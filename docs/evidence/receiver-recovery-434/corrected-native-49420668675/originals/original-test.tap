@@ -1,0 +1,19 @@
+✔ an authenticated dormant-frame response reopens the same capability and preserves the current game (1209.39391ms)
+▶ generic direct and public gateway failures cannot authorize an extra open
+  ✔ direct transport 503 (1750.08958ms)
+  ✔ gateway 503 with recovering text (1788.251539ms)
+✔ generic direct and public gateway failures cannot authorize an extra open (3539.050284ms)
+✔ an ended session stays ended without opening a replacement (780.048998ms)
+✔ authenticated recovery never replays keyboard input or unnumbered navigation (467.186039ms)
+▶ closing or hiding a pane before a held recovery reply prevents reopening it
+  ✔ close (847.36051ms)
+  ✔ hide (790.813736ms)
+✔ closing or hiding a pane before a held recovery reply prevents reopening it (1638.964688ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7939.52198

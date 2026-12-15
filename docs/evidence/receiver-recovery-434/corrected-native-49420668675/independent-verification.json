@@ -1,0 +1,58 @@
+{
+  "reviewer": "Agent 2 / web_streaming",
+  "status": "focused-native-passed-not-full-qualification",
+  "run": 49420668675,
+  "artifactId": 16823956462,
+  "artifactDigest": "sha256:a36e6edb2022c6e7e0227eb3702ce2f23553b2da941ef724da847065468f7a66",
+  "source": "d058944998b3b7a3ddd16469925e65a382f99765",
+  "tree": "94837b48b7ab1b4d7f8c69e0ead5c454e52c3e18",
+  "verifiedFiles": {
+    "cloud/test/peer-session-recovery.test.mjs": {
+      "sha256": "f5d6a94d50383be23b248ff46915cc379c569deb9d23deb76fcb8038f86b71c1",
+      "matched": true
+    },
+    ".github/workflows/diagnostic-receiver-recovery.yml": {
+      "sha256": "6593bbe5d598755a7ada22d30c7ffa2a5d1d64d39af339d6578bb7689c6fcca2",
+      "matched": true
+    },
+    "app/src/main/assets/cloud/unified.js": {
+      "sha256": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+      "matched": true
+    },
+    "app/src/main/assets/cloud/direct-client.js": {
+      "sha256": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+      "matched": true
+    },
+    "app/src/main/assets/cloud/direct-worker.js": {
+      "sha256": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+      "matched": true
+    },
+    "cloud/control.mjs": {
+      "sha256": "e664b543b449a0da361f82f9c45e8e528f532f5ade52c6f62b1e3808e4aaacc7",
+      "matched": true
+    },
+    "cloud/package.json": {
+      "sha256": "85ddd19b9f773f6a0dc6acbdb4e49afe49d33f61ae83dedf4afb8dfb56a537ac",
+      "matched": true
+    },
+    "cloud/package-lock.json": {
+      "sha256": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a",
+      "matched": true
+    }
+  },
+  "candidateTestCommit": "a54b0f884ab614de4e2e4c4a08bfe2d4e1fdc12d",
+  "sameReviewedTestBytes": true,
+  "frozenProductUnchanged": true,
+  "exitCode": 0,
+  "scope": "Whole original peer recovery suite in real Chrome at controlled authenticated-worker-result boundary; not remote native Host or full Cloud qualification.",
+  "nativeResults": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 7939.52198
+  },
+  "rawOutputSHA256": "ebedd79e9f0e97bc63daa3a4ca46350fa7f03ded88df5bfeb07d817080fd0bca"
+}

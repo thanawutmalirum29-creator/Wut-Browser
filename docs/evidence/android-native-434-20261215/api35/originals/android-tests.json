@@ -1,0 +1,8 @@
+{
+  "tests": 42,
+  "passed": 39,
+  "failed": 1,
+  "skipped": 2,
+  "runnerCompleted": true,
+  "incompleteTests": 0
+}

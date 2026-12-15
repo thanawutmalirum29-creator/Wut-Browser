@@ -1,0 +1,50 @@
+{
+  "run": 49418134247,
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "attempt": 1,
+  "status": "completed",
+  "conclusion": "cancelled",
+  "requestedByUser": "Postpone 30/60-minute endurance to final frozen-source release qualification",
+  "parentObservation": "First cancellation rejected while canonical was active. No action then. Cancellation accepted after all non-endurance executing jobs finished; no Android work interrupted.",
+  "canonicalCompletedAt": "2026-12-14T23:45:05Z",
+  "allJobsTerminal": true,
+  "cancelledJobs": [
+    {
+      "id": 152111469698,
+      "name": "cloud-endurance-30",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-14T23:20:11Z",
+      "completed_at": "2026-12-14T23:46:22Z",
+      "decodedLogBytes": 21882,
+      "decodedLogSha256": "8044af6d79db878298ae163f489e159d35cedb2713227132fe49c85867a747ce",
+      "losslessGzip": "cancelled-152111469698.log.gz",
+      "gzipSha256": "d0060e96b8902e7ee4c0e5527f778f4d8ba43f72f334ad430260f5877a443335"
+    },
+    {
+      "id": 152111470108,
+      "name": "cloud-endurance-60",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-14T23:20:11Z",
+      "completed_at": "2026-12-14T23:46:22Z",
+      "decodedLogBytes": 21874,
+      "decodedLogSha256": "6911aaa26b67b648158b1eb0614995276d4237438e1a7e0652b2a844b9db85ee",
+      "losslessGzip": "cancelled-152111470108.log.gz",
+      "gzipSha256": "32580c963343e7f87bcdb93ee7b185104f13b62b3f5d4d5a5090db06ad8e63ac"
+    },
+    {
+      "id": 152126812189,
+      "name": "verify-complete-evidence",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-12-14T23:46:23Z",
+      "completed_at": "2026-12-14T23:46:22Z",
+      "scope": "Dependent aggregate gate cancelled; no test execution claimed"
+    }
+  ],
+  "enduranceArtifactsPresent": [],
+  "qualification": false,
+  "scope": "Cancellation is not a test pass. Previously successful component artifacts remain separate; original Cloud-play and API35 failures remain failures.",
+  "reviewNote": "Initial shorthand said only two cancelled jobs; final API also shows dependent verify-complete-evidence cancelled automatically. This receipt retains that distinction."
+}

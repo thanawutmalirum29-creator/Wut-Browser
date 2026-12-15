@@ -1,0 +1,168 @@
+{
+  "run": 49418134247,
+  "artifact": 16823836522,
+  "artifactSha256": "244620626eed82c685009730fd690e894fa9a101abcdb61f780ac0258345aba0",
+  "retainedOriginals": {
+    "device-fingerprint.txt": {
+      "sha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "bytes": 85
+    },
+    "device-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118
+    },
+    "build-inputs.json": {
+      "sha256": "0d2a5f441031b049aaeb6e0a5c004e42f91bb2e9234656d40baf08eff73937bd",
+      "bytes": 3224
+    },
+    "emulator-version.txt": {
+      "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "bytes": 185
+    },
+    "webview-provider.txt": {
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "bytes": 855
+    },
+    "cpu-after.txt": {
+      "sha256": "08f17d6fffb7f7e64c265342d384b519ab7cc77c531ddd76cf3d1b9778a6c6a4",
+      "bytes": 8401
+    },
+    "preserved-candidate-inputs.json": {
+      "sha256": "3e38049cbda5bb6cc53829b7f3b4c40933f5b1f48b0f3b3734e6cf92a0219494",
+      "bytes": 283
+    },
+    "device-run.json": {
+      "sha256": "7c97bca0687a089234493cad560584887020a5a946233c938761f006a1bd84e0",
+      "bytes": 668
+    },
+    "emulator-image-package.xml": {
+      "sha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "bytes": 19307
+    },
+    "network-fixture-pki.json": {
+      "sha256": "59e8b13080ffcbbcbf6a39998bf3a3bee671e16f751a1fba964bea7048fee962",
+      "bytes": 381
+    },
+    "network-fixture-packaging.json": {
+      "sha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "bytes": 246
+    },
+    "resource-provenance/system-memory-after.txt": {
+      "sha256": "0b9ee92ceb89db519c1e7eaaa25b30c2fd72426b7aa7d5f5f3ce5ed9e25a3f3a",
+      "bytes": 31422
+    },
+    "resource-provenance/thermal-after.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/kernel-memory-before.txt": {
+      "sha256": "35f5c0427af88c1eba257f1b1464dfbaf219073d3c48c319f193fd048b2d5bbb",
+      "bytes": 1291
+    },
+    "resource-provenance/runner-after.json": {
+      "sha256": "0d7bc3ad606c843f0d08ade88378d71d3e9ae1cbb3542300ee37082d911610d1",
+      "bytes": 3246
+    },
+    "resource-provenance/system-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118
+    },
+    "resource-provenance/runner-before-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "resource-provenance/kernel-memory-after.txt": {
+      "sha256": "6560a27d160d1a82ae8cc46aeaabe4a88cef2dcc9cab64a54289c64a8b1b66ed",
+      "bytes": 1292
+    },
+    "resource-provenance/thermal-before.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/runner-before.json": {
+      "sha256": "00db3d0494c4bffaa0b1e001cff5b1272af1dbb232ba15b5bf1a21750ed9f0e6",
+      "bytes": 3249
+    },
+    "resource-provenance/runner-after-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "source-migration/baseline-checkpoint.json": {
+      "sha256": "9ccf3c247c98f137f058aa40bfc940619a1eb8cd93216bbcc1be9b751f2b668d",
+      "bytes": 151
+    },
+    "source-migration/baseline-seed.txt": {
+      "sha256": "6bc9449afae05a05273fd5f1a0d483483fbb748a05b9ffa31ab413264901b72b",
+      "bytes": 695
+    },
+    "source-migration/network-apk-metadata.json": {
+      "sha256": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5",
+      "bytes": 400
+    },
+    "source-migration/network-verify.txt": {
+      "sha256": "57a45032defa2f9fffe8af87768ebcc90d24575f40f9b0b55fb04e313a563e88",
+      "bytes": 723
+    },
+    "source-migration/baseline-seed.xml": {
+      "sha256": "97500617d776cf92749b8bc48c90e932732bb6acbd3978df12112a8bf987ce83",
+      "bytes": 215
+    },
+    "source-migration/baseline-seed.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114
+    },
+    "source-migration/observations.json": {
+      "sha256": "3d095f3aa4b98973f927e26a04f66138d99d4d6712bb23b8de9abd2701704b2e",
+      "bytes": 1866
+    },
+    "source-migration/network-apk-signature.txt": {
+      "sha256": "8b8398e24f8423ab7399b185e081791767fdad0009d29726bf22dbe1eeb6c68f",
+      "bytes": 955
+    },
+    "source-migration/device-disk-after.txt": {
+      "sha256": "3b233754e4ddc43b6ab57c21a4a11a670912057c76348003f5fdf845b72f664c",
+      "bytes": 98
+    },
+    "source-migration/baseline-preflight.txt": {
+      "sha256": "ac25368d70503038ee3e7fce60816a3201e91208cfa21d9242f91897079a6d34",
+      "bytes": 711
+    },
+    "source-migration/baseline-preflight.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114
+    },
+    "source-migration/provenance.json": {
+      "sha256": "945014ff55ee5fc1dee50acdd412e90dd2e4f7d70c75e41e7a687c5c5e730c45",
+      "bytes": 1100
+    },
+    "source-migration/baseline-preflight-observations.json": {
+      "sha256": "1b69c149155e7dae4d66f0bd878da3feb87db8a90f066b66863f56222f4fd993",
+      "bytes": 1596
+    },
+    "source-migration/baseline-preflight.xml": {
+      "sha256": "989fc710621417051c2d2c198d220cb3d1692877877bc82ab2ab6188899f6c96",
+      "bytes": 223
+    },
+    "source-migration/device-disk-before-seed.txt": {
+      "sha256": "51b90a38e567ea57ff157c5761477e44e6984a4d181db394ea0c649ccdb8df37",
+      "bytes": 98
+    },
+    "source-migration/baseline-apk-signature.txt": {
+      "sha256": "8b8398e24f8423ab7399b185e081791767fdad0009d29726bf22dbe1eeb6c68f",
+      "bytes": 955
+    },
+    "source-migration/network-verify.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114
+    },
+    "source-migration/network-verify.xml": {
+      "sha256": "cc00a6f9f6e6a2c34a16efd551a364ce234cfb9f23d56e13179a17e68122dc06",
+      "bytes": 229
+    },
+    "source-migration/baseline-apk-metadata.json": {
+      "sha256": "163ac6216c712352455b464214afa0bf8e5b4765ee4f3faf6468d2a4ddf394c1",
+      "bytes": 400
+    }
+  },
+  "scope": "Unmodified native originals; complete archive digest verified. Large logcat/process series and duplicate TARs remain in original GitHub artifact."
+}

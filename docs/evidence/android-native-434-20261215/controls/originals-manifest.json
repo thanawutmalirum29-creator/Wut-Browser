@@ -1,0 +1,194 @@
+{
+  "run": 49418134247,
+  "job": 152113752180,
+  "artifact": 16822317490,
+  "artifactSha256": "15e0bfc30db656011a55bb8984eb37677020e3250d90cb5b180013201c087967",
+  "originalZipRetainedAt": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134247/artifacts/16822317490",
+  "retainedOriginals": {
+    "device-fingerprint.txt": {
+      "sha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "bytes": 85
+    },
+    "device-test-evidence.json": {
+      "sha256": "12e041f21fd8b1ab3645986d80e32370925423bf067564a3f6bd9d8df70dba8d",
+      "bytes": 9125
+    },
+    "instrumentation-raw.txt": {
+      "sha256": "3a151f00aeba4fc575da911ab6a88449128941b41a9989b84dc9e19ccab166ed",
+      "bytes": 6259
+    },
+    "android-tests.xml": {
+      "sha256": "781d7d029f57966581a908b34152fea39869261402f906cf25644a99f0b3970a",
+      "bytes": 1322
+    },
+    "build-inputs.json": {
+      "sha256": "0d2a5f441031b049aaeb6e0a5c004e42f91bb2e9234656d40baf08eff73937bd",
+      "bytes": 3224
+    },
+    "emulator-version.txt": {
+      "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "bytes": 185
+    },
+    "webview-provider.txt": {
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "bytes": 855
+    },
+    "preserved-candidate-inputs.json": {
+      "sha256": "3e38049cbda5bb6cc53829b7f3b4c40933f5b1f48b0f3b3734e6cf92a0219494",
+      "bytes": 283
+    },
+    "android-tests.json": {
+      "sha256": "acf42daef41f840529baf61a309daef6ea4e4f8263335f3b33d069c7b228582b",
+      "bytes": 114
+    },
+    "device-run.json": {
+      "sha256": "edb851ec02ae346a0b0289f0086b2810ad270915448e69e9f72b21412225b880",
+      "bytes": 640
+    },
+    "emulator-image-package.xml": {
+      "sha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "bytes": 19307
+    },
+    "network-fixture-pki.json": {
+      "sha256": "59e8b13080ffcbbcbf6a39998bf3a3bee671e16f751a1fba964bea7048fee962",
+      "bytes": 381
+    },
+    "gaming-controls-evidence.json": {
+      "sha256": "ae9e3b1686972cb08d9684f2697d032c79f37c02d92ced2d5ef154b054bf08a2",
+      "bytes": 29907
+    },
+    "network-fixture-packaging.json": {
+      "sha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "bytes": 246
+    },
+    "adaptive-fullscreen/with-tabs.png": {
+      "sha256": "a1ca8a363695281d767da08973024aa5d388e678842231af31294b8fc227f802",
+      "bytes": 181929
+    },
+    "adaptive-fullscreen/floating.xml": {
+      "sha256": "d4f15c5d87fed35f2342a8afa404c706f18cface89d2c9bc3b5f489e8b3e15eb",
+      "bytes": 32358
+    },
+    "adaptive-fullscreen/plain.xml": {
+      "sha256": "ba5091b414002c4fb96916dd59f2be37061e05989e53c4e426d2caf62e4796bb",
+      "bytes": 32742
+    },
+    "adaptive-fullscreen/with-tabs.xml": {
+      "sha256": "86bff110f96cbb55c65792eb9c0d0470c807e54cdaac66390feae3299c5a6c7e",
+      "bytes": 38951
+    },
+    "adaptive-fullscreen/plain.png": {
+      "sha256": "e2574bfb518bde6255f9f499e8a5776d3476e9a18eb50a931c94da522db0684d",
+      "bytes": 183672
+    },
+    "adaptive-fullscreen/floating.png": {
+      "sha256": "6d4f0e37029b62f661ee97e800db5a2e78fc0a02fb9788d90ada8e5e9582d345",
+      "bytes": 184630
+    },
+    "gaming-controls/popup_return-popup-return-banner.png": {
+      "sha256": "c05966ba1d619b7c9c8c3240143d5ae2a95bb0300267c00b84a5c0cb8c7d8b2b",
+      "bytes": 171996
+    },
+    "gaming-controls/popup_return-external-explanation.png": {
+      "sha256": "830a64fb2208094377418101f6a92b1cd62cda2b2740c2d699abfe262ab2a04c",
+      "bytes": 180782
+    },
+    "gaming-controls/fullscreen_choice-unremembered-tabs.xml": {
+      "sha256": "c2ea20c25191df59b8f547e1b712c9a37e17d5cd747b98c9f86d4c90b5b3fa30",
+      "bytes": 36891
+    },
+    "gaming-controls/popup_return-popup-returned.xml": {
+      "sha256": "9c451985fa31ba9cae703d563b595c6ddcc6c615bbd10d3c720900dc87cb7250",
+      "bytes": 34020
+    },
+    "gaming-controls/resource_warning-warning-accepted.xml": {
+      "sha256": "9beaaf74d00220537a1102f69cc322bf5a8882c8953b26b9d27cf39f31fed8f2",
+      "bytes": 43079
+    },
+    "gaming-controls/fullscreen_choice-unremembered-tabs.png": {
+      "sha256": "4cefcd2031e8b887a8cd403c8f849023fe7d76b22d87e873b0ab5237ec970085",
+      "bytes": 177297
+    },
+    "gaming-controls/fullscreen_choice-picker-remember.png": {
+      "sha256": "2644afa7bffb289771372c1002cdbb7fdfe71b58ff4e19e4bfb5d26f0355d0d8",
+      "bytes": 131947
+    },
+    "gaming-controls/resource_warning-warning-cancel.png": {
+      "sha256": "98b1164d0bce8961bc301b8e7adde03d621aba7bb0480c0943d6243781d6997b",
+      "bytes": 166608
+    },
+    "gaming-controls/fullscreen_choice-remembered-after-recreate.png": {
+      "sha256": "c1ac4a79e8fa17daa2ebf1db6bb2d899245c7fe261a2eb0ae166ea5c69b4afc8",
+      "bytes": 184350
+    },
+    "gaming-controls/popup_return-popup-before-gesture.png": {
+      "sha256": "df89d3be9ad94ad3d2e2eefa8a7f6cb3bab72550a9fbff0501c8c4d24a8a8ecb",
+      "bytes": 143729
+    },
+    "gaming-controls/resource_warning-warning-accept.xml": {
+      "sha256": "30fd488749ff3b85ede77f7a7f69054a92be61ef046908795129c2495fc71ca8",
+      "bytes": 19874
+    },
+    "gaming-controls/resource_warning-warning-accepted.png": {
+      "sha256": "475ddaa823898fb502685255e6285419a1bbb0733e95ba9f21addb40d3964dfb",
+      "bytes": 212967
+    },
+    "gaming-controls/popup_return-popup-before-gesture.xml": {
+      "sha256": "2f3681535e2fef26beb496305a7a012bcadafe05572913403b71fa07e07924d9",
+      "bytes": 31283
+    },
+    "gaming-controls/resource_warning-warning-cancel.xml": {
+      "sha256": "30fd488749ff3b85ede77f7a7f69054a92be61ef046908795129c2495fc71ca8",
+      "bytes": 19874
+    },
+    "gaming-controls/popup_return-external-explanation.xml": {
+      "sha256": "207a7d8bd3ae0f197ea7dd7bb95806ff53743e0935d30393debd72f03b4ca164",
+      "bytes": 20292
+    },
+    "gaming-controls/popup_return-popup-returned.png": {
+      "sha256": "df89d3be9ad94ad3d2e2eefa8a7f6cb3bab72550a9fbff0501c8c4d24a8a8ecb",
+      "bytes": 143729
+    },
+    "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": {
+      "sha256": "58ce00ff5de18b6d170b5ffadf8a92cc9f70a92a176c8869dbbac0e4268d84f1",
+      "bytes": 32741
+    },
+    "gaming-controls/fullscreen_choice-picker-cancel.xml": {
+      "sha256": "971011c7b0eb9e3ab174d92642ae760f7320634526c55e0bdc1769cec67af8c3",
+      "bytes": 22704
+    },
+    "gaming-controls/popup_return-popup-return-banner.xml": {
+      "sha256": "606fb6eabd915e335515c1a50605f5bd82c122222dc5edb1c0c8f61298d1ca2a",
+      "bytes": 38220
+    },
+    "gaming-controls/resource_warning-warning-accept.png": {
+      "sha256": "98b1164d0bce8961bc301b8e7adde03d621aba7bb0480c0943d6243781d6997b",
+      "bytes": 166608
+    },
+    "gaming-controls/fullscreen_choice-picker-cancel.png": {
+      "sha256": "bd5b9995d6c1810f9d240709bc71db2a38d8bd265dcf6cf80b4193b0004f5245",
+      "bytes": 133216
+    },
+    "gaming-controls/fullscreen_choice-picker-remember.xml": {
+      "sha256": "5f47f615135328b5d2fc19cc2244bcd46f69d8e9c690d4dc818b14b534f6e7e9",
+      "bytes": 22700
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-after.xml": {
+      "sha256": "a94b12ebc4f793c0b4d86b656562d8139c953ea4ba7c7029f6869566e5f0f66d",
+      "bytes": 38952
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-before.xml": {
+      "sha256": "0ed1520b402801758326411060bc025561dd6fd4a440892d809b0dd8f4e246d8",
+      "bytes": 16194
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-before.png": {
+      "sha256": "7e5f7c78f9c677ee1bf0872a564f1a8879c5c26dddc497a952b164b91f57866a",
+      "bytes": 132508
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-after.png": {
+      "sha256": "848fa1a4639bd80ac7f1890802e0ba0aae2f834ae780323a07cab27b2d056ebd",
+      "bytes": 183451
+    }
+  },
+  "scope": "Selected unmodified originals are retained here; complete artifact ZIP was verified and retained in the workspace. Large logcat/resource series remain in the original GitHub artifact."
+}

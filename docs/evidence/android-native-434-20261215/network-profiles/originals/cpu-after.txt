@@ -1,0 +1,43 @@
+Load: 15.35 / 15.6 / 6.93
+CPU usage from 27544ms to 1421ms ago (2026-12-14 23:29:39.053 to 2026-12-14 23:30:05.176):
+  26% 497/surfaceflinger: 1.2% user + 25% kernel / faults: 150 minor
+  18% 471/android.hardware.graphics.composer3-service.ranchu: 0.2% user + 18% kernel
+  9.5% 617/system_server: 4.2% user + 5.3% kernel / faults: 11197 minor 2 major
+  4.6% 1045/com.android.systemui: 0.9% user + 3.7% kernel / faults: 1468 minor
+  2% 1314/com.google.android.apps.nexuslauncher: 0.2% user + 1.7% kernel / faults: 273 minor
+  1.9% 503/android.hardware.graphics.allocator-service.ranchu: 0% user + 1.8% kernel
+  0.6% 3825/dev.wut.browser.test: 0% user + 0.5% kernel / faults: 2199 minor 2893 major
+  1.2% 502/adbd: 0% user + 1.1% kernel / faults: 72187 minor
+  0.8% 462/android.hardware.sensors-service.multihal: 0.1% user + 0.6% kernel
+  0.2% 39/kcompactd0: 0% user + 0.2% kernel
+  0.6% 559/logcat: 0% user + 0.5% kernel
+  0.4% 266/logd: 0.1% user + 0.3% kernel / faults: 2558 minor
+  0.3% 1522/com.google.android.gms: 0.2% user + 0.1% kernel / faults: 3120 minor 216 major
+  0.3% 1769/kworker/1:3: 0% user + 0.3% kernel
+  0.2% 47/kworker/1:1-virtio_vsock: 0% user + 0.2% kernel
+  0.1% 6018/com.google.android.settings.intelligence: 0% user + 0% kernel / faults: 396 minor 1597 major
+  0.1% 10/kworker/0:1-events: 0% user + 0.1% kernel
+  0.1% 1578/com.google.android.inputmethod.latin: 0% user + 0% kernel / faults: 334 minor 1 major
+  0% 20/rcuop/0: 0% user + 0% kernel
+  0% 33/rcuop/1: 0% user + 0% kernel
+  0% 61/khvcd: 0% user + 0% kernel
+  0% 268/servicemanager: 0% user + 0% kernel
+  0% 293/keystore2: 0% user + 0% kernel / faults: 2 minor
+  0% 1404/com.google.android.gms.persistent: 0% user + 0% kernel / faults: 543 minor 1 major
+  0% 1807/com.google.android.as: 0% user + 0% kernel / faults: 199 minor
+  0% 12/kworker/u8:0-loop31: 0% user + 0% kernel
+  0% 30/ksoftirqd/1: 0% user + 0% kernel
+  0% 267/lmkd: 0% user + 0% kernel
+  0% 327/jbd2/dm-6-8: 0% user + 0% kernel
+  0% 430/statsd: 0% user + 0% kernel
+  0% 457/android.hardware.health-service.example: 0% user + 0% kernel / faults: 1 minor
+  0% 551/traced: 0% user + 0% kernel / faults: 160 minor
+  0% 623/kworker/1:3H: 0% user + 0% kernel
+  0% 745/vivid-000-tch-cap: 0% user + 0% kernel
+  0% 1101/webview_zygote: 0% user + 0% kernel / faults: 48 minor
+  0% 1151/com.android.networkstack.process: 0% user + 0% kernel / faults: 208 minor
+  0% 1907/com.android.printspooler: 0% user + 0% kernel / faults: 2 minor 8 major
+  0% 2172/com.google.android.partnersetup: 0% user + 0% kernel / faults: 12 minor 18 major
+  0% 5301/kworker/1:4-events: 0% user + 0% kernel
+ +0% 6511/dumpsys: 0% user + 0% kernel
+71% TOTAL: 12% user + 58% kernel + 0.2% iowait + 0.9% irq + 0.1% softirq

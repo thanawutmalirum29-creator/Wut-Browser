@@ -1,0 +1,39 @@
+{
+  "label": "shareddefault-4",
+  "startedElapsedMs": 523329,
+  "timestampEpochMs": 1797291238688,
+  "rendererAttribution": "verified-service-bindings",
+  "renderers": [
+    {
+      "pid": 8189,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:39",
+      "memoryIdentityVerified": true,
+      "pssKb": 48599,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    },
+    {
+      "pid": 8224,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:40",
+      "memoryIdentityVerified": true,
+      "pssKb": 39491,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    },
+    {
+      "pid": 8254,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:41",
+      "memoryIdentityVerified": true,
+      "pssKb": 38728,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    }
+  ],
+  "scope": "App\/instrumentation process and only renderer PIDs verified by live service binding, process list, and meminfo identity; not per-tab or game-only memory",
+  "rawEvidenceDirectory": "files\/independent-session-metrics\/shareddefault-4",
+  "main": {
+    "pid": 3326,
+    "processName": "dev.wut.browser",
+    "memoryIdentityVerified": true,
+    "pssKb": 301466
+  },
+  "finishedElapsedMs": 524084,
+  "verifiedMainAndRendererPssKb": 428284
+}

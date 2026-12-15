@@ -1,0 +1,194 @@
+{
+  "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "run": 49418134247,
+  "cases": 68,
+  "passed": 60,
+  "skipped": 8,
+  "failed": 0,
+  "devices": {
+    "browser-cloud": {
+      "status": "passed",
+      "lane": "browser-cloud",
+      "serial": "emulator-5554",
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "browser-cloud-code12"
+      ],
+      "startedEpochMs": 1797290778719,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797291000689
+    },
+    "isolation": {
+      "status": "passed",
+      "lane": "isolation",
+      "serial": "emulator-5554",
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "isolation-code12"
+      ],
+      "startedEpochMs": 1797290785252,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797291061287
+    },
+    "localization": {
+      "status": "passed",
+      "lane": "localization",
+      "serial": "emulator-5554",
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "localization-code12"
+      ],
+      "startedEpochMs": 1797290787171,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797290881567
+    },
+    "network-profiles": {
+      "status": "passed",
+      "lane": "network-profiles",
+      "serial": "emulator-5554",
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "network-profiles-code12"
+      ],
+      "startedEpochMs": 1797290821001,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797291007337
+    },
+    "controls": {
+      "status": "passed",
+      "lane": "controls",
+      "serial": "emulator-5554",
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "controls-code12"
+      ],
+      "startedEpochMs": 1797290792279,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797291182687
+    },
+    "profile-upgrade": {
+      "status": "passed",
+      "lane": "profile-upgrade",
+      "serial": "emulator-5554",
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "profile-upgrade-12-to-13"
+      ],
+      "startedEpochMs": 1797291055154,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797291169910
+    },
+    "published-source-migration": {
+      "status": "passed",
+      "lane": "published-source-migration",
+      "serial": "emulator-5554",
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "published-source-11-to-12"
+      ],
+      "startedEpochMs": 1797291166672,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797291286407
+    },
+    "same-source-upgrade": {
+      "status": "passed",
+      "lane": "same-source-upgrade",
+      "serial": "emulator-5554",
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "same-source-12-to-13"
+      ],
+      "startedEpochMs": 1797291192543,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797291335537
+    }
+  },
+  "completeCurrentSourceInventory": true,
+  "allRawShardsAndUpgradePhasesReparsed": true,
+  "existingValidatorsPassed": [
+    "required-cases",
+    "localization",
+    "network",
+    "gaming",
+    "adaptive",
+    "profiles-with-native-upgrade-and-profile-ui",
+    "published-source-migration",
+    "same-source-upgrade"
+  ],
+  "canonicalComparison": "pending",
+  "qualification": false,
+  "scope": "All original API37 shadows reviewed; canonical still running and API35 has a real failure. No final qualification claim."
+}

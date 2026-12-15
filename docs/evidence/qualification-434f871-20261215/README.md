@@ -17,3 +17,15 @@ The same job contains42 passing actual Chromium receiver cases/subcases,11 passi
 The decoded GitHub job log and full API observations are retained losslessly as gzip, with original and encoded hashes. Source receipt ZIPs and their pinned input hashes bind the runner environment to this merge. Package gates, full endurance, device lanes and release qualification remain separate pending work.
 
 No candidate source was changed. Original48af endurance evidence is kept separately and cannot qualify this receiver revision. Do not merge or release based on these partial results.
+
+## Verified Desktop and Cloud Host components
+
+The same frozen merge produced **72/72 Node tests on Linux and 72/72 on Windows**, with no skipped cases. Original app/network/installer launch records and actual installer byte hashes match the unchanged Desktop validator. The Cloud Host original contains **28/28 Node tests**, valid Direct HTTPS/WSS and Caddy loopback markers, 10 decoded TURN frames, and the same restarted image identity in both Host and image artifacts. The inner Docker archive hash matches its original manifest. No downloaded program or image was executed locally.
+
+The exact small original reports are copied into `native-report-originals.zip`, with per-member source-artifact IDs and hashes in `host-desktop-checkpoint.json`. This compact copy is explicitly distinct from a GitHub-original archive. Large original ZIP digests, member image/package hashes and original artifact metadata are retained; the larger binary archives remain available in GitHub Actions and the local evidence cache.
+
+The whole candidate remains blocked by the original Cloud-play failure and subsequent API35 localization failure. Component successes do not authorize a release. The independently reviewed peer assertion correction and its focused native run are separate followup evidence.
+
+### Updated endurance scheduling
+
+The user postponed further 30/60-minute development runs until final frozen-source qualification before release. Endurance is no longer an intermediate development milestone. Previously produced originals stay preserved. The mixed 434 workflow also contains active Android work, so its cancellation is handled separately and must be recorded as cancellation, never as a successful endurance result. Final release gates remain unchanged.

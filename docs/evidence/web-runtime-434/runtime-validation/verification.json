@@ -1,0 +1,143 @@
+{
+  "reviewer": "Agent 2 / web_streaming",
+  "reviewedAtUTC": "2026-12-14T23:22:24.161615+00:00",
+  "workflow": "web-experiments",
+  "run": 49418134289,
+  "attempt": 1,
+  "expectedHead": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "expectedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "expectedTree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "validatorPath": "scripts/merge_evidence.py",
+  "validatorSHA256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+  "transport": "Retained actual GitHub API responses and digest-verified original connector ZIPs; validator predicates unchanged.",
+  "metadataSHA256": {
+    "run": "52bd642397bb5b1f96cf0f3a1bf2512f56f6ebff823251180af5c34a68f3c4bb",
+    "jobs": "4d3ea4b21704084dcc78e3052a6b3dd54c09c94e92a86cbfc2bf7e95baf51d89",
+    "artifacts": "ec6b2210a7d427ace330cf5a2b3fd77ef58ae6b50d475bfed7c6e6654bdd7518"
+  },
+  "localProductTestsExecuted": false,
+  "status": "passed",
+  "sourceReceipt": {
+    "workflow": "web-experiments",
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "platform": null,
+    "inputs": {
+      ".github/workflows/web-experiments.yml": "df913204d2120d3abe5ef1f066e2cef6bdd5e75387645c5cbc0fe980c2b5a7c9",
+      "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+      "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+      "web/package.json": "151f548c74b499b798de14dfbd03764b38315d5579c364ba1b129df0a51aed38",
+      "web/vite.config.ts": "cfd2a1ac83f85ce7f83602ca71b0d81889d4a75792b78f094604707648b308cb"
+    },
+    "run": 49418134289,
+    "attempt": 1,
+    "commit": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+    "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+    "before": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "pr": 31,
+    "mode": "test",
+    "environment": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_OS": "Linux",
+      "chrome": "Google Chrome 158.0.8127.88"
+    },
+    "reason": "Run required suites",
+    "schema": 2,
+    "fingerprints": {
+      "web-experiments": "5a398eba0e2645131e32ca4329bec1f6239feca221a693ca63a8115d2550f7f8"
+    },
+    "components": {
+      "native": "269f716742a8da527af7aa786ab5ef2f978e22672cb5a9f6ef3f44e7b6a0a3db",
+      "core": "47ce92d63e8b0c9ebf749ebfe329b974e307526766adbbfeca6103304e16a1e8",
+      "android-ui": "2d5e8023e60436779b49fbffff0b2a3c36d3118f83fc380d4f73a1187e3b6fed",
+      "android-network": "8f226c48399fa926b2d3163112c9cdaa220e12de012dbb4b36f5f8b5f79c4399",
+      "android-perf": "be815b9705524b9dcd283b21cf6efef7bd9c88585efec36f227169879ffbd185",
+      "android-keyboard": "5a1e6b735d1071e9ab78a988fa99eb30289cc62fac3ccc71daa30fcb0744dda7",
+      "android-host": "7eee427e1724d36543e3c100e2cafd23ebc03a3e2f64c3265901eb9cbc7966a8",
+      "receiver": "1e64b18cb9c6d60c758dad087329b4bd6a4d6adc369876cb3c21848be52895f9",
+      "network": "707cb6ecc430c694e276c9f0ea667ac97aa4ecd6ffa5f123dc730c6901eaf98c",
+      "keyboard": "eb5e7c7a6a553aec063199b85f17020e3bb43e5dccdf42e31390781198fa303f",
+      "direct-client": "238b7fb2a686ea7cd3129055003b267855160f1f06658932c63168cedad949c0",
+      "protocol": "25ccdb04b11f34f2f3044802673437225fea33540b0c8d86455f08cf39c2ee26",
+      "web": "efc64fab937a8a952afe04d2bcb6c3bfd5f15a0d500244c13ba353ec0c5421b0",
+      "web-app": "044c7e12781922e57b8097a54baffd9cdd8f297e5c4b6b594451ba30be80d7b2",
+      "web-runtime": "0dedb194e25c871f930b997e7a4b3527c83a91c1ce0218f8dda3cc497a0fe754",
+      "web-deps": "45263eda17cacea814ef7b7f5ff42ef49bb593bcefff9c39081002251f8d222d",
+      "web-ui": "634b8f8c13ffa5fcb1f1899bd2785fefede45efd9297b8b48b14d5d0d5468890",
+      "web-perf": "6927d5e25dae66f02881007a8475e92d70290ad24df206b115aaa362408412ae",
+      "web-experiments": "5a398eba0e2645131e32ca4329bec1f6239feca221a693ca63a8115d2550f7f8",
+      "experiments-source": "0e2c91290b2cad9d851dd2ef944e5ac1eb048b9766339e5f31554bb0ed1a0ff6",
+      "windows": "2968c4a2f72db1c2e5b595166e5b4eb78808064b3cbfc51128922050b1686319",
+      "linux": "cf8ce0ae93a7d50175bae240196a3688263c4497bc7113c5e8bb33510a0e3f43",
+      "desktop": "5b9fd53cd115da2ab83b3b515dc5fef693bdd7760d47b58e91dc994adcfc72a8",
+      "desktop-packaging": "b684cafd2d1f21d30191cf3fa05cd9e53fe102d77c004b44667e6c711f84efd4",
+      "gateway": "9e0ad900161228a0668c1d700c97f86f371ca747afb0e63e1c2c3a46cb50806b",
+      "direct-host": "ff6e4171ab288c83f6e1d572240334b26625dea174c9d31fab1e41e003574f6b",
+      "cloud-runtime": "972a7150e69208fd67dc093cb47b21bd84f1fd408514c073df300892dd614146",
+      "supervisor": "71cd43d4c1b72baa96e44ca152109a441ecf515c4b8a4c9fc0f72e6621764bc0",
+      "provider": "9f4714ddc8fd038e2f9b0fd171209ecce475ae7e5ce62644d52073360d82577e",
+      "docker": "7f84252e39b1b89f3e52622b8191e5ee84a53f78469386e501b6156b4d7ed65f",
+      "android": "e5f4743e9e31896b88ef7d0c5e51cae3ac8c7a1d4da18276ffe4e279ee914696",
+      "android-tests": "ac25e8464e555b3a482bc90429519e01ff2cf234f9527e0180d2e4071fb30b65",
+      "ci": "8c22f9a6f51a0852fcdac80e4d84a26dbec9aeb567c5ef0799b9221281bcd8cc",
+      "web-ci": "8e4620a332da37c437d19b723a348095891df9a1a6a3dfa18b57d8cb227f79e5",
+      "prototype-ci": "9bc8c3e7838fbdc5532a0dc1732717ac7cde9c4ab7f3ead4da947b492799f966",
+      "host": "b83899a357cdc21bf0f9a63b25b36a7d9cb2a67ae4e288e723d1428a999b7eb0",
+      "host-tests": "fe8d8742512708ceae2c0125319d6d18353ef9f02a7d1a3cfadea4fd51928a1c",
+      "cloud": "c5a1ad796858947ee020f453f613273f7aeb1eb038f294c8a26b998e3499a9ac",
+      "cloud-tests": "633c5b12c48a9db4add2221a21a5adbd4122a90b9ebeb1c401ace29ef13976bf",
+      "packaging": "e5c0c04b864d4966fd3b818a24999187028c0efe0646316e67881733d78905c4",
+      "scheduling": "be4cd5ce8bf6772a9cf6ee222d39c6219426bc7f9d646aa84f2bdf7ad534dc23",
+      "release": "7d9524831f695ab527511724a45d2728bf914a11ee055587ffa1a685225c60dd"
+    },
+    "suites": {
+      "web-experiments": {
+        "Owned WASI host and package contracts": "4b62e7aa1e2bc4ad3309e0703d130b6500d0f1bf43873c3178c5fdbe2554d194",
+        "Owned runtime contracts on chromium": "3a00ee84c324b64718ae5de1f283d0f932350fb63db5cacf0630c7a9e1abcec1",
+        "Owned runtime contracts on firefox": "d183be77f7f00af44e7aec44d6d51a134ebdade7b37c5a61bfaa34c7f8754faf",
+        "Owned runtime contracts on webkit": "3326284e0f755a604e40c5872d371a8d128cbcfa889fed3de8847e48c647b0ea"
+      }
+    },
+    "reused": {},
+    "required": {
+      "web-experiments": "Dependency or test inputs changed"
+    },
+    "schedule": {
+      "web-experiments": {
+        "action": "Run"
+      }
+    },
+    "retire": []
+  },
+  "artifacts": {
+    "source-1": {
+      "id": 16822390333,
+      "digest": "sha256:cd3585f5038d8e56dae4cccd2f2099c6d7799c88a67af897113867771206def9"
+    },
+    "wut-runtime-prototype-host-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1": {
+      "id": 16822910053,
+      "digest": "sha256:4be55482118d7f85caac51c1a7aa4751f00a479a75a3d1e6ef089a415ccf81e5"
+    },
+    "wut-runtime-prototype-chromium-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1": {
+      "id": 16821772277,
+      "digest": "sha256:daad2c2385e068235367f63a3bc5de2153b457f0dd48aa353128ce0ab7b1a2f3"
+    },
+    "wut-runtime-prototype-firefox-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1": {
+      "id": 16822880289,
+      "digest": "sha256:0c7b70004e8caa114d61c5fba6639da0e4d43d36436bf3232eb1b0977751f0ee"
+    },
+    "wut-runtime-prototype-webkit-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1": {
+      "id": 16823205082,
+      "digest": "sha256:60fbe71ce4e88270cf4988cbda6a9587464be28fc7c182642cea42b81ff77c3d"
+    }
+  },
+  "requiredJobs": [
+    "Owned WASI host and package contracts",
+    "Owned runtime contracts on chromium",
+    "Owned runtime contracts on firefox",
+    "Owned runtime contracts on webkit"
+  ],
+  "scope": "Existing Web evidence gate on the frozen PR source. No release, deployment, physical Safari, third-party gameplay or continuous-duration qualification is inferred."
+}

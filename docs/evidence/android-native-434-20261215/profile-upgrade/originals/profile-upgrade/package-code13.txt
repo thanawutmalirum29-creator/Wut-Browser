@@ -1,0 +1,225 @@
+Activity Resolver Table:
+  Schemes:
+      http:
+        d7ab514 dev.wut.browser/.MainActivity filter ac663b2
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+      https:
+        d7ab514 dev.wut.browser/.MainActivity filter ac663b2
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "http"
+          Scheme: "https"
+
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        d7ab514 dev.wut.browser/.MainActivity filter 1e361bd
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        4695cb9 dev.wut.browser/androidx.profileinstaller.ProfileInstallReceiver filter bef92ac
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        4695cb9 dev.wut.browser/androidx.profileinstaller.ProfileInstallReceiver filter b3308fe
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        4695cb9 dev.wut.browser/androidx.profileinstaller.ProfileInstallReceiver filter 3ec685f
+          Action: "androidx.profileinstaller.action.SKIP_FILE"
+      androidx.profileinstaller.action.BENCHMARK_OPERATION:
+        4695cb9 dev.wut.browser/androidx.profileinstaller.ProfileInstallReceiver filter ba0b75
+          Action: "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+      android.intent.action.BOOT_COMPLETED:
+        684df03 dev.wut.browser/.host.HostBootReceiver filter 1d80e80
+          Action: "android.intent.action.BOOT_COMPLETED"
+
+Domain verification status:
+
+Permissions:
+  Permission [dev.wut.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (db25487):
+    sourcePackage=dev.wut.browser
+    uid=10234 gids=[] type=0 prot=signature
+    perm=PermissionInfo{2194fb4 dev.wut.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+    flags=0x0
+
+Registered ContentProviders:
+  dev.wut.browser/com.google.mlkit.common.internal.MlKitInitProvider:
+    Provider{447f7dd dev.wut.browser/com.google.mlkit.common.internal.MlKitInitProvider}
+  dev.wut.browser/androidx.startup.InitializationProvider:
+    Provider{2180f52 dev.wut.browser/androidx.startup.InitializationProvider}
+  dev.wut.browser/androidx.core.content.FileProvider:
+    Provider{455b223 dev.wut.browser/androidx.core.content.FileProvider}
+
+ContentProvider Authorities:
+  [dev.wut.browser.files]:
+    Provider{455b223 dev.wut.browser/androidx.core.content.FileProvider}
+      applicationInfo=ApplicationInfo{ed5b320 dev.wut.browser}
+  [dev.wut.browser.mlkitinitprovider]:
+    Provider{447f7dd dev.wut.browser/com.google.mlkit.common.internal.MlKitInitProvider}
+      applicationInfo=ApplicationInfo{85134d9 dev.wut.browser}
+  [dev.wut.browser.androidx-startup]:
+    Provider{2180f52 dev.wut.browser/androidx.startup.InitializationProvider}
+      applicationInfo=ApplicationInfo{183ce9e dev.wut.browser}
+
+Key Set Manager:
+  [dev.wut.browser]
+      Signing KeySets: 66
+
+Packages:
+  Package [dev.wut.browser] (fbde629):
+    appId=10234
+    pccId=-1
+    pkg=Package{a474d7f dev.wut.browser}
+    codePath=/data/app/~~LWk0wVg8Hz3WBi6we_q70g==/dev.wut.browser-AIJz0yuJ-hmxhuCy7OYNwg==
+    resourcePath=/data/app/~~LWk0wVg8Hz3WBi6we_q70g==/dev.wut.browser-AIJz0yuJ-hmxhuCy7OYNwg==
+    legacyNativeLibraryDir=/data/app/~~LWk0wVg8Hz3WBi6we_q70g==/dev.wut.browser-AIJz0yuJ-hmxhuCy7OYNwg==/lib
+    extractNativeLibs=false
+    primaryCpuAbi=x86_64
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=13 minSdk=26 targetSdk=36
+    minExtensionVersions=[]
+    versionName=0.2.1
+    hiddenApiEnforcementPolicy=2
+    usesNonSdkApi=false
+    splits=[base]
+    apkSigningVersion=2
+    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE HAS_DOMAIN_URLS PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    pageSizeCompat=0
+    queriesIntents=[Intent { act=android.support.customtabs.action.CustomTabsService }]
+    scannedAsStoppedSystemApp=false
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    timeStamp=2026-12-14 23:32:36
+    lastUpdateTime=2026-12-14 23:32:36
+    installerPackageName=null
+    installerPackageUid=-1
+    initiatingPackageName=com.android.shell
+    originatingPackageName=null
+    packageSource=1
+    appMetadataFilePath=null
+    appMetadataSource=0
+    signatures=PackageSignatures{12cb672 version:2, signatures:[8a588b25], past signatures:[]}
+    installPermissionsFixed=false
+    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE HAS_DOMAIN_URLS PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    apexModuleName=null
+    declared permissions:
+      dev.wut.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature
+    requested permissions:
+      android.permission.POST_NOTIFICATIONS
+      android.permission.ACCESS_FINE_LOCATION
+      android.permission.ACCESS_LOCAL_NETWORK
+      android.permission.FOREGROUND_SERVICE
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.FOREGROUND_SERVICE_SPECIAL_USE
+      android.permission.INTERNET
+      android.permission.ACCESS_COARSE_LOCATION
+      android.permission.ACCESS_NETWORK_STATE
+      dev.wut.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+      android.permission.CAMERA
+      android.permission.REQUEST_INSTALL_PACKAGES
+      android.permission.RECORD_AUDIO
+      android.permission.WAKE_LOCK
+    install permissions:
+      android.permission.FOREGROUND_SERVICE: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+      android.permission.FOREGROUND_SERVICE_SPECIAL_USE: granted=true
+      android.permission.INTERNET: granted=true
+      android.permission.ACCESS_NETWORK_STATE: granted=true
+      dev.wut.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+      android.permission.WAKE_LOCK: granted=true
+    User 0: ceDataInode=360451 deDataInode=66131 pccCeDataInode=0 pccDeDataInode=0 installed=true hidden=false suspended=false appLockEnabled=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=/data/user/0/dev.wut.browser
+      firstInstallTime=2026-12-14 23:30:57
+      uninstallReason=0
+      overlay paths:
+        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+        /data/resource-cache/com.android.systemui-neutral-IhMl.frro
+        /data/resource-cache/com.android.systemui-accent-Yx5C.frro
+        /data/resource-cache/com.android.systemui-dynamic-lXN7.frro
+      legacy overlay paths:
+        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+      gids=[3003]
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACCESS_FINE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACCESS_LOCAL_NETWORK: granted=true, flags=[ REVOKE_WHEN_REQUESTED|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACCESS_COARSE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.RECORD_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+
+Queries:
+  system apps queryable: false
+  queries via forceQueryable:
+  queries via package name:
+    dev.wut.browser:
+      dev.wut.browser.test
+    dev.wut.browser.test:
+      dev.wut.browser
+  queries via component:
+    com.google.android.apps.safetyhub:
+      dev.wut.browser
+    com.google.android.apps.restore:
+      dev.wut.browser
+    com.google.android.apps.messaging:
+      dev.wut.browser
+    com.google.android.settings.intelligence:
+      dev.wut.browser
+    com.google.android.dialer:
+      dev.wut.browser
+    com.google.android.apps.wellbeing:
+      dev.wut.browser
+    com.google.android.as:
+      dev.wut.browser
+    com.google.android.googlequicksearchbox:
+      dev.wut.browser
+    com.google.android.as.oss:
+      dev.wut.browser
+    com.google.android.gm:
+      dev.wut.browser
+    com.google.android.apps.accessibility.voiceaccess:
+      dev.wut.browser
+    com.google.android.youtube:
+      dev.wut.browser
+    com.google.android.contacts:
+      dev.wut.browser
+    com.google.android.calendar:
+      dev.wut.browser
+    com.google.android.apps.youtube.music:
+      dev.wut.browser
+    com.google.android.apps.maps:
+      dev.wut.browser
+    com.google.android.apps.docs:
+      dev.wut.browser
+    com.google.android.inputmethod.latin:
+      dev.wut.browser
+    com.google.android.accessibility.switchaccess:
+      dev.wut.browser
+    com.android.wallpaper:
+      dev.wut.browser
+    com.google.android.apps.wallpaper:
+      dev.wut.browser
+    com.android.systemui.accessibility.accessibilitymenu:
+      dev.wut.browser
+    com.google.android.gms:
+      dev.wut.browser
+    dev.wut.browser:
+      com.android.chrome
+  queryable via interaction:
+    User 0:
+  queryable via uses-library:
+
+Dexopt state:
+  [dev.wut.browser]
+    path: /data/app/~~LWk0wVg8Hz3WBi6we_q70g==/dev.wut.browser-AIJz0yuJ-hmxhuCy7OYNwg==/base.apk
+      x86_64: [status=run-from-apk] [reason=unknown] [primary-abi]
+        [location is error]

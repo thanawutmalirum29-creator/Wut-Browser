@@ -1,6 +1,6 @@
 # Wut Browser — current handoff
 
-Updated: 2026-12-15 06:28 Asia/Bangkok. Continue the existing PR; do not restart the project.
+Updated: 2026-12-15 06:49 Asia/Bangkok. Continue the existing PR; do not restart the project.
 
 ## Current source and release boundary
 
@@ -8,6 +8,15 @@ Updated: 2026-12-15 06:28 Asia/Bangkok. Continue the existing PR; do not restart
 - Previous failed candidate: `48af8cdf02594d14f102d06cc6fbf337635c1f7f`, tree `8b097947776609e5db86ff4c050826031d964758`, tested PR merge `9c4943138fe23ad44732e45f5b5da7c77f3c5cf7`. Main/base remains `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`. PR #29 and #30 are already ancestors; do not merge their work again.
 - Published: [Stable v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0), Android code 11, production Web 0.3.5. Candidate Android/Desktop/Cloud 0.2.1, code 12, Web 0.3.6 is not released.
 - Merge and publication remain on hold. Preserve main, signed stable assets and `web/production-web.json` until the existing release gates pass.
+
+## Latest state — read this before starting work
+
+- **Current PR remains `434f871`; development title is `[qualify-shards]`.** Work branch contains reviewed peer assertion correction `a54b0f8`; product bytes are unchanged. Isolated full Cloud verification `49421523766` on `5f006bb` passes **150/150**, no skips, with all 38 file hashes and 31 tracked Cloud test files checked independently. Combine it with the proven Android repair for the next short-suite PR update.
+- **Only unresolved Android failure:** API 35 `ProfileLocalizationDeviceTest.englishAndThaiExplainProfilesAndCancelDestructiveActions`; actual sheet disappears during scrolling. The isolated observation branch `diagnostic/api35-profile-panel-20261215` is published at `b17a571`, tree `242961bc`, run `49422529639`. It retains original gestures/assertions/deadlines and exact image/provider; its fresh isolated state differs from preceding full-suite state. Await originals before changing product or observer logic.
+- **Canonical and every API 37 shadow/upgrade are independently validated:** exact 68 methods = 60 pass + 8 explicit skips, all eight shadow comparisons and all upgrade phases accepted. API 35 still has 39 pass / 1 fail / 2 explicit skips. Android originals survived cancellation.
+- **User-requested intermediate endurance cancellation is complete.** After all Android jobs were terminal, only 30/60 were executing; the UI accepted cancellation. Both stopped at `2026-12-14T23:46:22Z`, run `49418134247` is cancelled, dependent aggregate was cancelled without running. Earlier cancellation was blocked while canonical was active; it was not bypassed. No cancelled work is a pass or forced reuse.
+- Web `49418134377` is cancelled because static-web hit its existing 20-minute job timeout: APT downloaded 68.4 MB in 17m07s, leaving only 2m25s for product tests. Seven other jobs and Runtime originals passed, but the whole Web gate is not accepted. Preserve the infrastructure failure; use the next fresh short-source run, no deadline or validator relaxation.
+- Desktop Linux/Windows each validate 72/72; Cloud Host 28/28 plus its actual package/image/Direct/TURN checks pass on 434. They remain source-scoped evidence, not release acceptance. Main and Stable stay unchanged.
 
 ## Progress — unchanged acceptance rubric
 
@@ -38,7 +47,7 @@ Overall **10/21 = 47.6% (48% rounded)**. A bug fix or a passing subset does not 
 | API 35 regression | 41 methods: 38 pass, 1 fail, 2 allowed unsupported-provider skips; same rendered-control failure |
 | API 37 canonical | 67 methods: 58 pass, 1 fail, 8 deliberate skips; runner complete, same rendered-control failure; no timeout in this run |
 | API 37 other primary shards and three isolated upgrade lanes | GitHub jobs report success; failed controls/canonical cannot be replaced by these |
-| Cloud 8-stream 30/60 minutes | Original 30-minute report verified: 1,800,277 ms, 61 checkpoints, 8 streams. 60 minutes still running; neither certifies repaired input bytes |
+| Cloud 8-stream 30/60 minutes | Original 30/60 reports both verified: 1,800,277 / 3,600,259 ms, 61 / 121 checkpoints. Historical 48af inputs only; neither certifies repaired input bytes |
 
 Original job logs, artifact IDs, hashes and exact-source bindings are retained in the continuation evidence. A missing native trace remains unknown, even when a separate defect is reproduced.
 

@@ -1,0 +1,65 @@
+{
+  "status": "approved_for_isolated_diagnostic_only",
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "qualification": false,
+  "files": {
+    ".github/workflows/diagnostic-api35-profile-panel.yml": "95e9fe89bbd5986bd94835cddc46cef9cb727089d5cf6f69b2a9d88a9bd7603c",
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt": "f694ff794a7b78fdf67bee8df3d22eb1b235398f5ae8b559ccf25d9ebe7bcbb9",
+    "scripts/diagnose-api35-profile-panel.sh": "9c867087a4d76c417d0c498504bc183ef1c1af2518c8b8db224fad4f92ace351"
+  },
+  "originalTestSha256": "b40ec508066618957b22e3f1d1fc722c65cd4cf8b995cb5da09797d539241879",
+  "originalTestReconstruction": "All 65 added Kotlin lines removed reconstruct the original test byte for byte; no removed or replaced lines",
+  "runtimeDiffEmpty": true,
+  "checks": [
+    {
+      "check": "shell_syntax",
+      "exitCode": 0
+    },
+    {
+      "check": "workflow_lint",
+      "exitCode": 0
+    },
+    {
+      "check": "diff_whitespace",
+      "exitCode": 0
+    }
+  ],
+  "matchedOriginalEmulatorSettings": [
+    "api-level: '35'",
+    "system-image-api-level: '35'",
+    "target: google_apis",
+    "arch: x86_64",
+    "channel: stable",
+    "profile: pixel_2",
+    "cores: 2",
+    "ram-size: 4096M",
+    "heap-size: 512M",
+    "emulator-boot-timeout: 300",
+    "emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none",
+    "disable-animations: true"
+  ],
+  "originalAssertionsActionsSelectorsAndDeadlinesUnchanged": true,
+  "boundedObservations": {
+    "panelCaptures": 64,
+    "selectorCounts": 512,
+    "xml": "Reuses the existing panelViewport hierarchy dump; no extra native selector",
+    "screenshots": "Read-only captures before/after original swipes and failure; may affect timing"
+  },
+  "runnerSafety": [
+    "Original failure rethrown after best-effort diagnostic capture",
+    "Pinned actions, contents read only, isolated push branch, sandbox unchanged",
+    "Exact API35 package metadata SHA and WebView124 required, network fixtures true, packages absent before install",
+    "Original test runner outcome and parse result retained; no retry or pass substitution"
+  ],
+  "scopeLimits": [
+    "Does not replay the preceding 42-case API35 suite or retained profiles and journals",
+    "Old passing API35 artifact restored 3 profiles; English Go-to-tab required 6 DOWN plus 3 UP. New failure Thai required 6 DOWN plus 4 UP before sheet disappearance",
+    "An isolated success cannot qualify or explain the original sequence-dependent failure",
+    "Diagnostic read-only screenshots/file writes can affect timing; no native result yet"
+  ],
+  "originalFailurePreserved": {
+    "run": 49418134247,
+    "artifact": 16824596069,
+    "sha256": "82d58c4f745a41125b6a95ca75c83d6cd88a840994947123aa2bb670e60f60d7"
+  }
+}

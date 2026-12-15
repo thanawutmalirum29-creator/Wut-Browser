@@ -1,0 +1,722 @@
+{
+  "total_count": 6,
+  "jobs": [
+    {
+      "id": 152111067508,
+      "run_id": 49418134289,
+      "workflow_name": "Web runtime prototype CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaoaxdA",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111067508",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289/job/152111067508",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:29Z",
+      "started_at": "2026-12-14T23:19:32Z",
+      "completed_at": "2026-12-14T23:19:46Z",
+      "name": "evidence",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:33Z",
+          "completed_at": "2026-12-14T23:19:34Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:34Z",
+          "completed_at": "2026-12-14T23:19:37Z"
+        },
+        {
+          "name": "Validate CI decision logic",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:37Z",
+          "completed_at": "2026-12-14T23:19:38Z"
+        },
+        {
+          "name": "Verify previous test results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:38Z",
+          "completed_at": "2026-12-14T23:19:42Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:42Z",
+          "completed_at": "2026-12-14T23:19:44Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:19:44Z",
+          "completed_at": "2026-12-14T23:19:44Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:19:44Z",
+          "completed_at": "2026-12-14T23:19:44Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111067508",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002409,
+      "runner_name": "GitHub Actions 1000002409",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111245463,
+      "run_id": 49418134289,
+      "workflow_name": "Web runtime prototype CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaololw",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111245463",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289/job/152111245463",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:47Z",
+      "started_at": "2026-12-14T23:19:49Z",
+      "completed_at": "2026-12-14T23:20:03Z",
+      "name": "Owned WASI host and package contracts",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:49Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:53Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:53Z",
+          "completed_at": "2026-12-14T23:19:59Z"
+        },
+        {
+          "name": "Check the restricted host and pinned owned packages",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:19:59Z",
+          "completed_at": "2026-12-14T23:19:59Z"
+        },
+        {
+          "name": "Preserve the exact source identity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:19:59Z",
+          "completed_at": "2026-12-14T23:19:59Z"
+        },
+        {
+          "name": "Upload host evidence without a product build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:19:59Z",
+          "completed_at": "2026-12-14T23:20:00Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-14T23:20:00Z",
+          "completed_at": "2026-12-14T23:20:00Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-14T23:20:00Z",
+          "completed_at": "2026-12-14T23:20:01Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-14T23:20:01Z",
+          "completed_at": "2026-12-14T23:20:01Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111245463",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002423,
+      "runner_name": "GitHub Actions 1000002423",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111245595,
+      "run_id": 49418134289,
+      "workflow_name": "Web runtime prototype CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaolpGw",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111245595",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289/job/152111245595",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:47Z",
+      "started_at": "2026-12-14T23:19:50Z",
+      "completed_at": "2026-12-14T23:21:19Z",
+      "name": "Owned runtime contracts on webkit",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:54Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:54Z",
+          "completed_at": "2026-12-14T23:19:54Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:54Z",
+          "completed_at": "2026-12-14T23:19:54Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:54Z",
+          "completed_at": "2026-12-14T23:19:59Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:59Z",
+          "completed_at": "2026-12-14T23:20:05Z"
+        },
+        {
+          "name": "Install the existing locked test dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:20:05Z",
+          "completed_at": "2026-12-14T23:20:05Z"
+        },
+        {
+          "name": "Install the selected desktop test engine",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:20:05Z",
+          "completed_at": "2026-12-14T23:20:55Z"
+        },
+        {
+          "name": "Check actual owned WASM execution and cancellation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:20:55Z",
+          "completed_at": "2026-12-14T23:21:02Z"
+        },
+        {
+          "name": "Check atomic install, rollback and process reopen",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-14T23:21:02Z",
+          "completed_at": "2026-12-14T23:21:05Z"
+        },
+        {
+          "name": "Check competing real IndexedDB transactions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:21:05Z",
+          "completed_at": "2026-12-14T23:21:06Z"
+        },
+        {
+          "name": "Check actual Worker lifecycle, queue and manual recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:21:06Z",
+          "completed_at": "2026-12-14T23:21:10Z"
+        },
+        {
+          "name": "Check durable owned profiles, native locks and process reopen",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:21:10Z",
+          "completed_at": "2026-12-14T23:21:14Z"
+        },
+        {
+          "name": "Preserve exact source and harness provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-14T23:21:14Z",
+          "completed_at": "2026-12-14T23:21:14Z"
+        },
+        {
+          "name": "Upload bounded prototype evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-14T23:21:14Z",
+          "completed_at": "2026-12-14T23:21:16Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-14T23:21:16Z",
+          "completed_at": "2026-12-14T23:21:16Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-12-14T23:21:16Z",
+          "completed_at": "2026-12-14T23:21:16Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-14T23:21:16Z",
+          "completed_at": "2026-12-14T23:21:16Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111245595",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002421,
+      "runner_name": "GitHub Actions 1000002421",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111245610,
+      "run_id": 49418134289,
+      "workflow_name": "Web runtime prototype CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaolpKg",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111245610",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289/job/152111245610",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:47Z",
+      "started_at": "2026-12-14T23:19:49Z",
+      "completed_at": "2026-12-14T23:20:33Z",
+      "name": "Owned runtime contracts on chromium",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:53Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:53Z",
+          "completed_at": "2026-12-14T23:19:59Z"
+        },
+        {
+          "name": "Install the existing locked test dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:19:59Z",
+          "completed_at": "2026-12-14T23:19:59Z"
+        },
+        {
+          "name": "Install the selected desktop test engine",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:19:59Z",
+          "completed_at": "2026-12-14T23:20:17Z"
+        },
+        {
+          "name": "Check actual owned WASM execution and cancellation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:20:17Z",
+          "completed_at": "2026-12-14T23:20:18Z"
+        },
+        {
+          "name": "Check atomic install, rollback and process reopen",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-14T23:20:18Z",
+          "completed_at": "2026-12-14T23:20:20Z"
+        },
+        {
+          "name": "Check competing real IndexedDB transactions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:20:20Z",
+          "completed_at": "2026-12-14T23:20:21Z"
+        },
+        {
+          "name": "Check actual Worker lifecycle, queue and manual recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:20:21Z",
+          "completed_at": "2026-12-14T23:20:25Z"
+        },
+        {
+          "name": "Check durable owned profiles, native locks and process reopen",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:20:25Z",
+          "completed_at": "2026-12-14T23:20:29Z"
+        },
+        {
+          "name": "Preserve exact source and harness provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-14T23:20:29Z",
+          "completed_at": "2026-12-14T23:20:29Z"
+        },
+        {
+          "name": "Upload bounded prototype evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-14T23:20:29Z",
+          "completed_at": "2026-12-14T23:20:30Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-14T23:20:30Z",
+          "completed_at": "2026-12-14T23:20:30Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-12-14T23:20:30Z",
+          "completed_at": "2026-12-14T23:20:31Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-14T23:20:31Z",
+          "completed_at": "2026-12-14T23:20:31Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111245610",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002422,
+      "runner_name": "GitHub Actions 1000002422",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111245628,
+      "run_id": 49418134289,
+      "workflow_name": "Web runtime prototype CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaolpPA",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111245628",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289/job/152111245628",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:47Z",
+      "started_at": "2026-12-14T23:19:49Z",
+      "completed_at": "2026-12-14T23:20:56Z",
+      "name": "Owned runtime contracts on firefox",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:53Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:53Z",
+          "completed_at": "2026-12-14T23:20:00Z"
+        },
+        {
+          "name": "Install the existing locked test dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:20:00Z",
+          "completed_at": "2026-12-14T23:20:01Z"
+        },
+        {
+          "name": "Install the selected desktop test engine",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:20:01Z",
+          "completed_at": "2026-12-14T23:20:20Z"
+        },
+        {
+          "name": "Check actual owned WASM execution and cancellation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:20:20Z",
+          "completed_at": "2026-12-14T23:20:24Z"
+        },
+        {
+          "name": "Check atomic install, rollback and process reopen",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-14T23:20:24Z",
+          "completed_at": "2026-12-14T23:20:31Z"
+        },
+        {
+          "name": "Check competing real IndexedDB transactions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:20:31Z",
+          "completed_at": "2026-12-14T23:20:36Z"
+        },
+        {
+          "name": "Check actual Worker lifecycle, queue and manual recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:20:36Z",
+          "completed_at": "2026-12-14T23:20:42Z"
+        },
+        {
+          "name": "Check durable owned profiles, native locks and process reopen",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:20:42Z",
+          "completed_at": "2026-12-14T23:20:52Z"
+        },
+        {
+          "name": "Preserve exact source and harness provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-14T23:20:52Z",
+          "completed_at": "2026-12-14T23:20:52Z"
+        },
+        {
+          "name": "Upload bounded prototype evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-14T23:20:52Z",
+          "completed_at": "2026-12-14T23:20:53Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-14T23:20:53Z",
+          "completed_at": "2026-12-14T23:20:53Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-12-14T23:20:53Z",
+          "completed_at": "2026-12-14T23:20:53Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-14T23:20:53Z",
+          "completed_at": "2026-12-14T23:20:54Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111245628",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002424,
+      "runner_name": "GitHub Actions 1000002424",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111248332,
+      "run_id": 49418134289,
+      "workflow_name": "Web runtime prototype CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaolzzA",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111248332",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134289/job/152111248332",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-14T23:19:47Z",
+      "started_at": "2026-12-14T23:19:47Z",
+      "completed_at": "2026-12-14T23:19:46Z",
+      "name": "retire",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111248332",
+      "labels": [],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ]
+}

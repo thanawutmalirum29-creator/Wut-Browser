@@ -1,0 +1,7 @@
+{
+  "tests": 28,
+  "image": "sha256:daf66be205281a6e58dedc90d0a1bdb0111a9d7360cb1d35a7abbbfd646bf55e",
+  "loopbackFrames": 10,
+  "directLoopback": "passed",
+  "caddyLoopback": "passed"
+}

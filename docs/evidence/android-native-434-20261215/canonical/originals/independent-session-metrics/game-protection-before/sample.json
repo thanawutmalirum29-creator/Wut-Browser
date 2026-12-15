@@ -1,0 +1,46 @@
+{
+  "label": "game-protection-before",
+  "startedElapsedMs": 480272,
+  "timestampEpochMs": 1797291195631,
+  "rendererAttribution": "verified-service-bindings",
+  "renderers": [
+    {
+      "pid": 7773,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:34",
+      "memoryIdentityVerified": true,
+      "pssKb": 42281,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    },
+    {
+      "pid": 7939,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:36",
+      "memoryIdentityVerified": true,
+      "pssKb": 32919,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    },
+    {
+      "pid": 7967,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:37",
+      "memoryIdentityVerified": true,
+      "pssKb": 32569,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    },
+    {
+      "pid": 7996,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:38",
+      "memoryIdentityVerified": true,
+      "pssKb": 33434,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    }
+  ],
+  "scope": "App\/instrumentation process and only renderer PIDs verified by live service binding, process list, and meminfo identity; not per-tab or game-only memory",
+  "rawEvidenceDirectory": "files\/independent-session-metrics\/game-protection-before",
+  "main": {
+    "pid": 3326,
+    "processName": "dev.wut.browser",
+    "memoryIdentityVerified": true,
+    "pssKb": 295957
+  },
+  "finishedElapsedMs": 481239,
+  "verifiedMainAndRendererPssKb": 437160
+}

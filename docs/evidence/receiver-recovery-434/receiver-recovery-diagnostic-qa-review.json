@@ -1,0 +1,67 @@
+{
+  "reviewer": "qa_security",
+  "run": 49419622019,
+  "attempt": 1,
+  "artifact": 16822506899,
+  "zipSha256": "193fb9534baec3f3b845c75858f0425689de8a48546e08148b9e3a7391b5a32e",
+  "zipBytes": 2189,
+  "githubDigestVerified": true,
+  "source": "d5782a74433142615f31d882cd064bf98f3662c2",
+  "tree": "e54b91a77de1cbcbd151966ecc8589d16ad0f350",
+  "all8SourceHashesVerified": {
+    "cloud/test/peer-session-recovery.test.mjs": true,
+    ".github/workflows/diagnostic-receiver-recovery.yml": true,
+    "app/src/main/assets/cloud/unified.js": true,
+    "app/src/main/assets/cloud/direct-client.js": true,
+    "app/src/main/assets/cloud/direct-worker.js": true,
+    "cloud/control.mjs": true,
+    "cloud/package.json": true,
+    "cloud/package-lock.json": true
+  },
+  "originalTestExit": 1,
+  "traceSha256": "e14bd7ef10bd234c3d7a653afeda5916c7412b8363d06b4f175a1ea60e8f7bce",
+  "observedControls": [
+    {
+      "seq": 8,
+      "commands": [
+        {
+          "op": "game",
+          "type": "key",
+          "key": "KeyA",
+          "down": true
+        }
+      ],
+      "op": "control",
+      "host": "<same-owned-host>",
+      "token": "<same-owned-token>",
+      "id": "<same-owned-id>"
+    },
+    {
+      "seq": 8,
+      "commands": [
+        {
+          "op": "game",
+          "type": "key",
+          "key": "KeyA",
+          "down": false
+        }
+      ],
+      "op": "control",
+      "host": "<same-owned-host>",
+      "token": "<same-owned-token>",
+      "id": "<same-owned-id>"
+    }
+  ],
+  "navigationCount": 1,
+  "openCount": 1,
+  "allocationCount": 1,
+  "retainedProfileFields": "host,id,token,url,saved.score and all other original fields unchanged; seq7\u21928 only",
+  "assertionAndLaterSnapshotsAgree": true,
+  "scope": "Shipped receiver in real Chromium with the original authenticated-worker-result fixture; not a native remote Host execution.",
+  "finding": "The second control is an acknowledged cleanup KeyA-up, not a replayed KeyA-down. The fixture increments only its command sequence; no replacement session or navigation result appears.",
+  "limits": [
+    "This is an actual Chromium receiver with controlled authenticated-worker-result fixture; not an executing remote native Host.",
+    "The original count assertion fails and is retained.",
+    "Recovering alone is not treated as a cross-version proof that an earlier command never executed."
+  ]
+}

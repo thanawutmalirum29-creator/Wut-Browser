@@ -1,0 +1,65 @@
+{
+  "total_count": 3,
+  "artifacts": [
+    {
+      "id": 16822910053,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgyMjkxMDA1Mw==",
+      "name": "wut-runtime-prototype-host-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "size_in_bytes": 2498,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16822910053",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16822910053/zip",
+      "expired": false,
+      "digest": "sha256:4be55482118d7f85caac51c1a7aa4751f00a479a75a3d1e6ef089a415ccf81e5",
+      "created_at": "2026-12-14T23:20:00Z",
+      "updated_at": "2026-12-14T23:20:00Z",
+      "expires_at": "2027-01-13T23:19:59Z",
+      "workflow_run": {
+        "id": 49418134289,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2"
+      }
+    },
+    {
+      "id": 16822390333,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgyMjM5MDMzMw==",
+      "name": "source-1",
+      "size_in_bytes": 2964,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16822390333",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16822390333/zip",
+      "expired": false,
+      "digest": "sha256:cd3585f5038d8e56dae4cccd2f2099c6d7799c88a67af897113867771206def9",
+      "created_at": "2026-12-14T23:19:44Z",
+      "updated_at": "2026-12-14T23:19:44Z",
+      "expires_at": "2027-01-13T23:19:43Z",
+      "workflow_run": {
+        "id": 49418134289,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2"
+      }
+    },
+    {
+      "id": 16821772277,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgyMTc3MjI3Nw==",
+      "name": "wut-runtime-prototype-chromium-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "size_in_bytes": 836322,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16821772277",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16821772277/zip",
+      "expired": false,
+      "digest": "sha256:daad2c2385e068235367f63a3bc5de2153b457f0dd48aa353128ce0ab7b1a2f3",
+      "created_at": "2026-12-14T23:20:30Z",
+      "updated_at": "2026-12-14T23:20:30Z",
+      "expires_at": "2027-01-13T23:20:29Z",
+      "workflow_run": {
+        "id": 49418134289,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2"
+      }
+    }
+  ]
+}

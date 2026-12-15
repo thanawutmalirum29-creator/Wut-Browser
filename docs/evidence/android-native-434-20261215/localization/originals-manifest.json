@@ -1,0 +1,144 @@
+{
+  "run": 49418134247,
+  "artifact": 16823980202,
+  "artifactSha256": "0eefc4b90e94f898af34529c50e3bda75338c205ed032a712f3e15e853e9b520",
+  "retainedOriginals": {
+    "device-fingerprint.txt": {
+      "sha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "bytes": 85
+    },
+    "device-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118
+    },
+    "instrumentation-raw.txt": {
+      "sha256": "ccfda2e9768cb5986d50612aa5fc120b12672ec2f0821949417784e1edc7221f",
+      "bytes": 797
+    },
+    "android-tests.xml": {
+      "sha256": "5f805a4b229176c82e84258872b4114f7e182ee0570a6eeedcdf0960be70942f",
+      "bytes": 263
+    },
+    "build-inputs.json": {
+      "sha256": "0d2a5f441031b049aaeb6e0a5c004e42f91bb2e9234656d40baf08eff73937bd",
+      "bytes": 3224
+    },
+    "emulator-version.txt": {
+      "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "bytes": 185
+    },
+    "webview-provider.txt": {
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "bytes": 855
+    },
+    "cpu-after.txt": {
+      "sha256": "e9cb4f397fc894f195743587b243e76e0216136f8e479d82ffac06617c474918",
+      "bytes": 6983
+    },
+    "preserved-candidate-inputs.json": {
+      "sha256": "3e38049cbda5bb6cc53829b7f3b4c40933f5b1f48b0f3b3734e6cf92a0219494",
+      "bytes": 283
+    },
+    "android-tests.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114
+    },
+    "device-run.json": {
+      "sha256": "487804fbf21588c8e090fd13184012de2ab4db12b47cc2bb2b13faa9dc54a0e6",
+      "bytes": 648
+    },
+    "emulator-image-package.xml": {
+      "sha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "bytes": 19307
+    },
+    "wut-upload-fixture.txt": {
+      "sha256": "f006e37dfd80a512d6fac54455d9ebfb41f00332f92cb5158e7ae605f3340464",
+      "bytes": 54
+    },
+    "network-fixture-pki.json": {
+      "sha256": "59e8b13080ffcbbcbf6a39998bf3a3bee671e16f751a1fba964bea7048fee962",
+      "bytes": 381
+    },
+    "network-fixture-packaging.json": {
+      "sha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "bytes": 246
+    },
+    "localization/th.png": {
+      "sha256": "6035777bec9c96357d5731a7747b9c309b5c51b8ea6506f0c4cf054241d20208",
+      "bytes": 172078
+    },
+    "localization/en-menu.png": {
+      "sha256": "37d114df8e2f9b1cf3186ab775f6c3c3b5ad6c16ac38b6327e1ff833e3aef40c",
+      "bytes": 146270
+    },
+    "localization/evidence.json": {
+      "sha256": "2d828ea51b0d9e8f22de6fdc9dad899b3f32a1dd644c3259dd6f818b70e22700",
+      "bytes": 13005
+    },
+    "localization/en-menu.xml": {
+      "sha256": "72933c55a0695b220576daf368b32d1554177157ac8667362bb6a3b696b5bb17",
+      "bytes": 31759
+    },
+    "localization/th-menu.png": {
+      "sha256": "85519ca99d569faffa386f9549e43ae61e980a864dfedc1b10a36d93c314d8fb",
+      "bytes": 164790
+    },
+    "localization/th-menu.xml": {
+      "sha256": "e2432dcdcf9719df21b8c103c6328690d14f873b5661f9d1668ec7453ba40eff",
+      "bytes": 32303
+    },
+    "localization/en.png": {
+      "sha256": "b138ed61ca35e46b4ee920a25996fd7bb1a04f389829dab368f6c79629f5375e",
+      "bytes": 124848
+    },
+    "localization/en.xml": {
+      "sha256": "e8f9cf919823c7a8196f2e6745aae3cfb6c6e0e0b539931595e0575fa178b64a",
+      "bytes": 31350
+    },
+    "localization/th.xml": {
+      "sha256": "f38e9031664ec62eef055bb13a5f3ad9cc167162fe68b91c0c051ef0a9876875",
+      "bytes": 31803
+    },
+    "resource-provenance/system-memory-after.txt": {
+      "sha256": "09021d5070c087a7ec206ab4f43bb3689c5146c5d1fdc55db528d17ac9a5846e",
+      "bytes": 31544
+    },
+    "resource-provenance/thermal-after.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/kernel-memory-before.txt": {
+      "sha256": "2013941ded5b7ec0e80bb4a1093c075fe777b391cea2d4fc208ebb0e66a62810",
+      "bytes": 1291
+    },
+    "resource-provenance/runner-after.json": {
+      "sha256": "ba8bc6095a8581d6cdb9e034ac8693ba1b63a75362c7a4e1b8c81c31790b7430",
+      "bytes": 3247
+    },
+    "resource-provenance/system-memory-before.txt": {
+      "sha256": "d320e7ce03708bc6bf614a287447b6f987229e305e86663c3fb258bea2aaf84e",
+      "bytes": 25090
+    },
+    "resource-provenance/runner-before-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "resource-provenance/kernel-memory-after.txt": {
+      "sha256": "db9c444681555c8aed5280f906df79dd31676f91bd7098183b33dd0353769888",
+      "bytes": 1292
+    },
+    "resource-provenance/thermal-before.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/runner-before.json": {
+      "sha256": "aa5f48bea5fdc43aabe6a4c26acd7a49ab946eae0d8da7a0c42e464dd442babd",
+      "bytes": 3248
+    },
+    "resource-provenance/runner-after-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "scope": "Unmodified native originals; complete archive digest verified. Large logcat/process series and duplicate TARs remain in original GitHub artifact."
+}
