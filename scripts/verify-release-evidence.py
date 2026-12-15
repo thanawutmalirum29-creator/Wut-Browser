@@ -122,15 +122,7 @@ def source_cases(source_root):
     return expected
 
 
-def validate_api35_regression(evidence, source_sha, source_root):
-    result = read_json(evidence / "regression.json")
-    require(result.get("status") == "passed" and result.get("finishedStage") == "complete"
-            and result.get("exitCode") == 0 and result.get("source") == source_sha
-            and result.get("lane") == "api35-regression" and result.get("androidApi") == 35 and result.get("abi") == "x86_64"
-            and result.get("fullControlledSuite") is False and result.get("externalGameNavigation") is False
-            and result.get("instrumentationTimeoutSeconds") == 1200
-            and result.get("appVersion") == VERSION and result.get("versionCode") == CODE,
-            "API35 regression is incomplete or belongs to another source/version")
+def regression_cases(source_root):
     expected = set()
     inventory = source_cases(source_root)
     for klass, methods in REGRESSION_CASES.items():
@@ -143,12 +135,40 @@ def validate_api35_regression(evidence, source_sha, source_root):
         if klass == "IndependentSessionDeviceTest":
             available.discard((f"dev.wut.browser.{klass}", "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments"))
         expected.update(available)
+    return expected
+
+
+def validate_api35_device(evidence, source_sha, group="all"):
+    result = read_json(evidence / "regression.json")
+    require(result.get("status") == "passed" and result.get("finishedStage") == "complete"
+            and result.get("exitCode") == 0 and result.get("source") == source_sha
+            and result.get("group", "all") == group
+            and result.get("lane") == "api35-regression" and result.get("androidApi") == 35 and result.get("abi") == "x86_64"
+            and result.get("fullControlledSuite") is False and result.get("externalGameNavigation") is False
+            and result.get("instrumentationTimeoutSeconds") == 1200
+            and result.get("appVersion") == VERSION and result.get("versionCode") == CODE,
+            "API35 regression is incomplete or belongs to another source/version")
+    image_path = evidence / "emulator-image-package.xml"
+    require(image_path.is_file() and hashlib.sha256(image_path.read_bytes()).hexdigest() == result.get("systemImageMetadataSha256")
+            and result.get("systemImagePackage") == "system-images;android-35;google_apis;x86_64",
+            "API35 emulator provenance is missing")
+
+
+def validate_api35_regression(evidence, source_sha, source_root):
+    validate_api35_device(evidence, source_sha)
+    expected = regression_cases(source_root)
     ordinary = summary(evidence / "android-tests.json")
     actual = cases(evidence / "android-tests.xml")
     selected = read_json(evidence / "selected-cases.json")
     require(len(selected) == len(expected) and {(row.get("class"), row.get("method")) for row in selected} == expected
             and set(actual) == expected and len(actual) == ordinary["tests"]
             and sum(actual.values()) == ordinary["passed"], "API35 selected source cases and actual runner disagree")
+    details = validate_api35_observations(actual, evidence, evidence, evidence, evidence)
+    return {"status": "passed", "source": source_sha, "androidApi": 35, "summary": ordinary, **details}
+
+
+def validate_api35_observations(actual, evidence, controls, display, languages):
+    """Validate each observation at its original location, without merging device files."""
     operations = validate_operations(evidence, actual, required=False)
     allowed_skips = {("dev.wut.browser.BrowserDeviceTest", "rendererTerminationIsReportedAndRecoveryRequiresExplicitAction")}
     if operations["status"] == "unsupported":
@@ -166,19 +186,14 @@ def validate_api35_regression(evidence, source_sha, source_root):
                 and row.get("status") == "passed" and row.get("requiredMultiProfileObserved") is True,
                 f"Missing older-provider independent result: {key}")
     popup = validate_popup(evidence, independent["popup_profile_sharing"])
-    gaming = validate_gaming(evidence, actual, lane="api35-regression")
-    adaptive = validate_adaptive(evidence, actual, lane="api35-regression")
-    profile_ui = validate_profile_ui(evidence, actual, required=False)
-    network = read_json(evidence / "network-test-evidence.json").get("profile_storage_route_changes", {})
+    gaming = validate_gaming(controls, actual, lane="api35-regression")
+    adaptive = validate_adaptive(display, actual, lane="api35-regression")
+    profile_ui = validate_profile_ui(languages, actual, required=False)
+    network = read_json(display / "network-test-evidence.json").get("profile_storage_route_changes", {})
     require(network.get("status") == "passed" and network.get("appVersion") == VERSION,
             "API35 profile storage and route-change regression did not pass")
-    image_path = evidence / "emulator-image-package.xml"
-    require(image_path.is_file() and hashlib.sha256(image_path.read_bytes()).hexdigest() == result.get("systemImageMetadataSha256")
-            and result.get("systemImagePackage") == "system-images;android-35;google_apis;x86_64",
-            "API35 emulator provenance is missing")
-    return {"status": "passed", "source": source_sha, "androidApi": 35, "summary": ordinary,
-            "profileOperations": operations, "websitePopup": popup,
-            "gamingControls": gaming, "adaptiveControls": adaptive, "localization": validate_localization(evidence, actual),
+    return {"profileOperations": operations, "websitePopup": popup,
+            "gamingControls": gaming, "adaptiveControls": adaptive, "localization": validate_localization(languages, actual),
             "profileUi": profile_ui,
             "scope": "Focused older-provider regression; unsupported native operations remain explicitly skipped"}
 

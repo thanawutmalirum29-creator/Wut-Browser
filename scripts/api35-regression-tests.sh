@@ -134,41 +134,14 @@ revision='.'.join((item.text or '0') for item in revision)
 assert local.get('path')=='system-images;android-35;google_apis;x86_64'
 emulator=subprocess.run([str(Path(sdk,'emulator','emulator')),'-version'],capture_output=True,text=True,timeout=20)
 (root/'emulator-version.txt').write_text(emulator.stdout+emulator.stderr)
-# Inventory selected methods from this exact checkout; newly added focused tests are not
-# hidden by a fixed test count. Only the expensive matched-population matrix is excluded.
-groups={
- 'BrowserDeviceTest':{
-  'sameProfileSharesStorageAndDifferentProfilesIsolateStorage',
-  'splitVisibilityAndOrientationKeepTheSameDocuments',
-  'backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs',
-  'metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings',
-  'rendererTerminationIsReportedAndRecoveryRequiresExplicitAction'},
- 'AdaptiveDeviceTest':None,
- 'SessionStoreDeviceTest':None,
- 'NetworkDeviceTest':{'isolatedProfileStoresAndWebViewsSurviveBothRouteChanges'},
- 'LocalizationDeviceTest':None,
- 'ProfileLocalizationDeviceTest':None,
- 'IndependentSessionDeviceTest':None,
- 'ProfileOperationDeviceTest':None,
- 'GamingControlsDeviceTest':None,
- 'CloudPlayerDeviceTest':None, 'UnifiedCloudDeviceTest':None,
-}
-excluded={'matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments'}
-selected=[]
-for klass,requested in groups.items():
-    source=Path('app/src/androidTest/java/dev/wut/browser',klass+'.kt')
-    methods=set(re.findall(r'@Test\s+fun\s+(\w+)\s*\(',source.read_text()))
-    if requested is not None:
-        assert requested.issubset(methods),(klass,requested-methods)
-        methods=requested
-    if klass=='IndependentSessionDeviceTest':
-        assert excluded.issubset(methods)
-        methods-=excluded
-    selected.extend({'class':'dev.wut.browser.'+klass,'method':method} for method in sorted(methods))
-assert selected
+import os
+sys.path.insert(0, "scripts")
+from android_regression import select
+group = os.environ.get("WUT_API35_GROUP", "all")
+selected = select(group, Path.cwd())
 (root/'selected-cases.json').write_text(json.dumps(selected,indent=2)+'\n')
 (root/'selectors.txt').write_text(','.join(row['class']+'#'+row['method'] for row in selected)+'\n')
-value={'status':'running','lane':'api35-regression','fullControlledSuite':False,
+value={'status':'running','lane':'api35-regression','group':group,'fullControlledSuite':False,
        'source':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
        'androidApi':api,'abi':prop('ro.product.cpu.abi'),'systemImagePackage':local.get('path'),
        'systemImageRevision':revision,'systemImageMetadataSha256':hashlib.sha256(image_bytes).hexdigest(),
@@ -249,6 +222,12 @@ if [[ "$runner_status" != 0 ]]; then exit "$runner_status"; fi
 if [[ "$parser_status" != 0 ]]; then exit "$parser_status"; fi
 
 stage=validate-focused-evidence
+if [[ "${WUT_API35_GROUP:-all}" != all ]]; then
+  python3 scripts/android_regression.py check "$WUT_API35_GROUP" "$out"
+  adb shell am force-stop dev.wut.browser
+  stage=complete
+  exit 0
+fi
 python3 - "$out" <<'PY'
 import importlib.util,json,sys
 from pathlib import Path
