@@ -48,6 +48,10 @@ test('frame results carry only bounded Snapshot V2 measurements and a real pendi
   assert.deepEqual(result({...frame,metadataOnly:true},info),{...caps,sentFps:6.25})
   assert.deepEqual(result({op:'open'},info),caps)
   assert.equal(result(frame,{...info,data:'/9j/AA=='}).framePending,undefined)
+  assert.equal(result(frame,{...info,snapshotLoad:2}).snapshotLoad,2)
+  for (const snapshotLoad of [3,-1,true,'2',1.25]) {
+    assert.equal(result(frame,{...info,snapshotLoad}).snapshotLoad,undefined)
+  }
   for (const sentFps of [-1,Infinity,121,'8',true,null,{}]) {
     assert.equal(result(frame,{...info,sentFps}).sentFps,undefined)
   }

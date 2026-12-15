@@ -127,7 +127,7 @@
   let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, intentEpoch = 0, connectedAt
   const network = new WutNetwork()
   let rtpJitter, rtpLost, inputDelay
-  let pendingFrames = 0
+  let pendingFrames = 0, snapshotLoad = 0
   let hostSentFps, sentAt = -Infinity, latencyAt = -Infinity, metricsAt = -Infinity, metricsTimer
   const sampleWindow = 5000
   const recentPaints = []
@@ -142,7 +142,7 @@
       result.period = 1000 / session.snapshotRate
     }
     const adaptive = session.fps === 1 && session.mode === 'auto' && !session.fixedRate && session.snapshotRate === 1
-    return smart.adjust(result, adaptive ? network.snapshotPeriod(performance.now(),host) : 0)
+    return smart.adjust(result, adaptive ? network.snapshotPeriod(performance.now(),host,snapshotLoad) : 0,snapshotLoad)
   }
   const diagnostic = (stage, start, error) => {
     if (!direct) return
@@ -249,7 +249,7 @@
     }
     metrics.push(tr('JSON sent ', 'ส่ง JSON ') + size(outbound) + tr(' · received ', ' · รับ ') + size(inbound))
     if (rtcBytes) metrics.push(tr('RTP video received ', 'รับภาพ RTP ') + size(rtcBytes))
-    if (host?.cpuPercent >= 85 || host?.gpuPercent >= 85 || host?.totalMiB > 0 && host.freeMiB != null && host.freeMiB < host.totalMiB * .1) {
+    if ((snapshotLoad && now-sentAt < sampleWindow) || host?.cpuPercent >= 85 || host?.gpuPercent >= 85 || host?.totalMiB > 0 && host.freeMiB != null && host.freeMiB < host.totalMiB * .1) {
       summary.unshift(tr('⚠ High host resource use', '⚠ เครื่องปลายทางใช้ทรัพยากรสูง'))
     }
     $('#summary').textContent = summary.join(' · ')
@@ -470,6 +470,8 @@
       // Only current replies can replace measurements. The sender reports
       // successful previous sends, never the requested rate of this capture.
       sentAt = performance.now()
+      snapshotLoad = result.snapshotV2 === true && result.adaptiveFps === 10 &&
+        [1,2].includes(result.snapshotLoad) ? result.snapshotLoad : 0
       hostSentFps = result.snapshotV2 === true && Number.isFinite(result.sentFps) &&
         result.sentFps >= 0 && result.sentFps <= 120 ? result.sentFps : undefined
       if (pending) {

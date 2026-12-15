@@ -947,3 +947,25 @@ test('a tab shows measured sends, local paints and RTT separately and expires st
     assert.equal((await panel()).sentFps,'')
     await r.retained()
   })
+
+test('Android automatic capture lowers resolution and cadence under load and keeps explicit quality',
+  {timeout:20000},async t => {
+    const caps = {...v2(720),adaptiveFps:10}
+    const r = await receiver(t,{...caps,snapshotLoad:2},
+      {height:720,hostHeight:720,snapshotRate:1,mode:'auto',stream:{delivery:'adaptive'}})
+    const pressured = await r.operation(r.full,()=>{})
+    assert.equal(pressured.capture.height,180)
+    assert.equal(pressured.capture.fps,1)
+    assert.equal(pressured.capture.jpeg,38)
+    assert.equal((await r.stored()).height,720)
+    await r.advertise({...caps,snapshotLoad:0})
+    const normal = await r.operation(r.full,()=>{})
+    assert.ok(normal.capture.height>=360)
+    assert.ok(normal.capture.fps>=5)
+    await r.page.locator('#mode').selectOption('custom')
+    await r.advertise({...caps,snapshotLoad:2})
+    const manual = await r.operation(r.full,()=>{})
+    assert.equal(manual.capture.height,720)
+    assert.equal(manual.capture.jpeg,67)
+    await r.retained()
+  })

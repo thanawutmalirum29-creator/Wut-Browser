@@ -217,6 +217,15 @@ class AndroidHostDeviceTest {
                     assertEquals(120, screenshot.width)
                     assertEquals(240, screenshot.height)
                     screenshot.recycle()
+                    // Only A sent an image. Wait for the initial sample window and
+                    // read both tabs through the authenticated WebSocket fixture.
+                    delay(1100)
+                    suspend fun metrics(id: String) = request(id, "frame",
+                        JSONObject().put("metadataOnly", true)).getJSONObject("value")
+                    val rate = metrics(a)
+                    assertTrue(rate.getDouble("sentFps") > 0.0)
+                    assertEquals(0.0, metrics(b).getDouble("sentFps"), 0.0)
+                    assertEquals(0, rate.getInt("snapshotLoad"))
                     title(a, text)
                     assertEquals(2, documents.get())
                     assertFalse(request(a, "navigate", JSONObject().put("url", "https://127.0.0.1/")).getBoolean("ok"))

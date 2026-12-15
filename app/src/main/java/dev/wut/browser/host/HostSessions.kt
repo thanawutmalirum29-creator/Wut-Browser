@@ -115,6 +115,7 @@ internal class HostSessions(
         }
     }
 
+    val load = HostLoad()
     var videoCapabilities = HostVideoCapabilities()
 
     fun dashboard() = JSONArray().apply {
@@ -286,7 +287,7 @@ internal class HostSessions(
                 // Only the transport can count this image. A probe, a missed draw or
                 // an unchanged hash must never raise the measured send rate.
                 if (!reply.isNull("data") && reply.optString("data").isNotEmpty()) receipt?.counter = tab.sentFrames
-                result.put("sentFps", tab.sentFrames.rate())
+                result.put("sentFps", tab.sentFrames.rate()).put("snapshotLoad", load.level)
             }
             return result
         } finally { tab.pending-- }

@@ -204,14 +204,23 @@
       latest = demand = true
       sharp = hd
     }
-    function adjust(plan, autoPeriod) {
+    function adjust(plan, autoPeriod, load = 0) {
       if (!joined) return plan
       const c = shared.budget.config
       const main = shared.budget.focus === id
       const target = {...plan}
-      if (adaptiveFps && autoPeriod && delivery()==='adaptive' && !view.limit && !shared.budget.rate) {
-        target.period = autoPeriod
-        target.jpeg = Math.min(target.jpeg, 62)
+      if (adaptiveFps && autoPeriod && delivery()==='adaptive') {
+        if (!view.limit && !shared.budget.rate) {
+          target.period = autoPeriod
+          target.jpeg = Math.min(target.jpeg,62)
+        }
+        // Only reduce an automatic request. The explicit image overrides
+        // below and the byte/cap ledger keep their original precedence.
+        if (load) {
+          target.height = Math.min(target.height,load === 2 ? 180 : 240)
+          target.jpeg = Math.min(target.jpeg,load === 2 ? 38 : 48)
+          target.period = Math.max(target.period,autoPeriod)
+        }
       }
       if (view.seconds && view.delivery === 'interval') target.period = interval(view.seconds)*1000
       if (view.height) target.height = view.height

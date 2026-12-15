@@ -127,3 +127,15 @@ test('Android auto snapshots ramp up only with sustained motion and back off for
   n.sample({now:1500,elapsed:950,bytes:12000})
   assert.equal(n.snapshotPeriod(1500,{}),1000)
 })
+
+test('Android resource feedback never speeds up a congested link or a quiet screen', () => {
+  const n = new WutNetwork()
+  for (let i=0; i<4; i++) n.sample({now:100*i,elapsed:70,bytes:24000})
+  assert.equal(n.snapshotPeriod(400,{},0),100)
+  assert.equal(n.snapshotPeriod(400,{},1),500)
+  assert.equal(n.snapshotPeriod(400,{},2),1000)
+  n.sample({now:500,elapsed:980,bytes:12000})
+  assert.equal(n.snapshotPeriod(510,{},1),1000)
+  for (let i=0; i<3; i++) n.sample({now:600+i*100,elapsed:30,bytes:0})
+  assert.equal(n.snapshotPeriod(1100,{},1),1000)
+})
