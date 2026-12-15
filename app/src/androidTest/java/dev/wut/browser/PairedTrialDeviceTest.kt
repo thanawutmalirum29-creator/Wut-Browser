@@ -80,7 +80,7 @@ class PairedTrialDeviceTest {
                             }
                             check(rows.length() <= 1 && loads.get() <= 1)
                             record.put("loads",loads.get()).put("frames",state.getLong("frames"))
-                                .put("thermal",state.getInt("thermal")).put("displays",rows.length())
+                                .put("cpu",state.optLong("cpu")).put("thermal",state.getInt("thermal")).put("displays",rows.length())
                                 .put("screenOn",power.isInteractive).put("saver",power.isPowerSaveMode)
                                 .put("sameTab",previous!=null && rows.length()==1)
                             if (rows.length() > 0) record.put("encoder",
@@ -126,7 +126,7 @@ class PairedTrialDeviceTest {
                 withContext(Dispatchers.Main) {
                     view.evaluateJavascript("""(() => {
                         const i=window.wutTab?.info()
-                        return {status:i?.status||'boot',page:i?.title==='Paired motion',
+                        return {rate:document.querySelector('#rate')?.value,status:i?.status||'boot',page:i?.title==='Paired motion',
                           frames:Number(document.querySelector('#snapshot')?.dataset.frame||0)}
                     })()""") { result.complete(it) }
                 }
@@ -137,11 +137,24 @@ class PairedTrialDeviceTest {
                 withTimeout(240_000) {
                     while (!file("done").exists()) {
                         delay(500)
+                        val control = file("rate")
+                        if (control.exists()) {
+                            val rate = control.readText().trim()
+                            check(rate == "s5" || rate == "auto")
+                            control.delete()
+                            withContext(Dispatchers.Main) {
+                                view.evaluateJavascript("""(() => {
+                                    const option = document.querySelector('#rate')
+                                    option.value = '$rate'
+                                    option.dispatchEvent(new Event('change'))
+                                })()""", null)
+                            }
+                        }
                         val actual = inspect()
                         withContext(Dispatchers.Main) {
                             check(!lost)
                             actual.put("samples",samples)
-                            for (key in listOf("rtt","sent","painted","load","height","reconnects","mode","frame")) {
+                            for (key in listOf("rtt","sent","painted","load","height","reconnects","mode","frame","captureMs","encodeMs","requestedFps","replyBytes")) {
                                 if (latest.has(key)) actual.put(key,latest.get(key))
                             }
                             report("receiver",actual)

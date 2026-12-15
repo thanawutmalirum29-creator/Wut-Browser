@@ -4,6 +4,7 @@ import json
 import socket
 import socketserver
 import struct
+import statistics
 import subprocess as sp
 import threading
 import time
@@ -16,6 +17,7 @@ TEST = PACKAGE + '.PairedTrialDeviceTest'
 runner = PACKAGE + '.test/androidx.test.runner.AndroidJUnitRunner'
 lag = 0
 outage = False
+times = []
 tests = {}
 results = {}
 
@@ -85,9 +87,11 @@ class Bridge(socketserver.BaseRequestHandler):
         if outage: return
         try:
             request=packet(self.request,128*1024)
+            begin_at = time.monotonic()
             with socket.create_connection(('127.0.0.1',49638),timeout=25) as upstream:
                 upstream.sendall(request)
                 reply=packet(upstream,4*1024*1024)
+                times.append((begin_at, time.monotonic(), len(reply)))
                 time.sleep(lag)
                 if not outage: self.request.sendall(reply)
         except (ValueError,EOFError,OSError):
@@ -96,13 +100,26 @@ class Bridge(socketserver.BaseRequestHandler):
 def sample(label,seconds=7,required=True):
     start=report(B)
     at=time.monotonic()
-    time.sleep(seconds)
+    readings = {}
+    while time.monotonic() < at+seconds:
+        time.sleep(.65)
+        obs = report(B)
+        if obs.get('samples'): readings[obs['samples']] = obs
     end=report(B)
     rate=(end.get('frames',0)-start.get('frames',0))/(time.monotonic()-at)
     host=report(A)
     public={'paintedPerSecond':round(rate,2),'delayAddedMs':round(lag*1000),
             'end':end,'host':host,'seconds':seconds}
+    exchange = [x for x in times if x[0]>=at]
+    public['packets'] = len(exchange)
+    if len(exchange)>1:
+        public['medianUpstreamMs'] = round(1000*statistics.median(y-x for x,y,_ in exchange))
+        public['medianBetweenCallsMs'] = round(1000*statistics.median(x[0]-y[1]-lag for x,y in zip(exchange[1:], exchange)))
+    for key in ['captureMs','encodeMs','rtt','requestedFps']:
+        values = [r[key] for r in readings.values() if isinstance(r.get(key),(float,int))]
+        if values: public['median_'+key] = statistics.median(values)
     print(label,json.dumps(public),flush=True)
+    public['samples'] = list(readings.values())
     results[label]=public
     if required:
         assert end.get('page') and end.get('status')=='Online' and rate>0, label
@@ -111,6 +128,11 @@ def sample(label,seconds=7,required=True):
 def online():
     r=report(B)
     return r.get('status')=='Online' and r.get('page') and r.get('frames',0)>=2
+
+def rate(value):
+    send(B,'rate',value.encode())
+    wait_for(value+' receiver selection',lambda:report(B).get('rate')==value,14)
+    time.sleep(2)
 
 def launch(serial):
     apk=Path('trial/Wut-Browser-0.3.9-test.3.apk')
@@ -143,10 +165,17 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',49637),Bridge) as bridge:
         del ticket
         begin(B,'receiver')
         wait_for('paired moving page',online,60)
-        sample('local')
+        time.sleep(8)
+        sample('local',10)
+        rate('s5')
+        sample('local-fixed-5',10)
+        rate('auto')
         lag=.170
         time.sleep(3)
-        sample('simulated-delay',9)
+        sample('simulated-delay',10)
+        rate('s5')
+        sample('delay-fixed-5',10)
+        rate('auto')
         lag=0
         outage=True
         wait_for('observed connection loss',lambda:report(B).get('status') in ('Recovering','Unreachable'),16)
@@ -156,7 +185,10 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',49637),Bridge) as bridge:
         sample('restored',5)
         adb(A,'shell','input','keyevent','KEYCODE_SLEEP')
         wait_for('non-interactive host',lambda:report(A).get('screenOn') is False,12)
-        sample('host-display-off',7,False)
+        sample('host-display-off',9,False)
+        rate('s5')
+        sample('screen-off-fixed-5',9,False)
+        rate('auto')
         adb(A,'shell','input','keyevent','KEYCODE_WAKEUP')
         adb(A,'shell','wm','dismiss-keyguard')
         wait_for('display on',lambda:report(A).get('screenOn') and online(),25)
