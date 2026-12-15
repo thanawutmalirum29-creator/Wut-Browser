@@ -500,6 +500,8 @@ class ProfileLocalizationDeviceTest {
             var unchanged = 0
             for (step in 0 until limit) {
                 val before = panelViewport(device, panelClass)
+                // Recheck the target after the newer viewport observation.
+                find()?.let { return it }
                 val bounds = before.bounds
                 val upper = bounds.top + bounds.height() / 4
                 val lower = bounds.bottom - bounds.height() / 4
