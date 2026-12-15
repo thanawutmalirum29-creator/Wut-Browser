@@ -41,6 +41,7 @@ internal class CloudTabReceiver(
     private val location: (CloudLocation) -> Unit,
     private val alternative: (String, CloudTarget) -> Unit,
     private val lost: (WebView, RenderProcessGoneDetail) -> Unit,
+    private val sample: (JSONObject) -> Unit = {},
 ) : WebViewClient() {
     private val paired = DirectHosts(dev.wut.browser.data.SessionStore(context.applicationContext))
     @Volatile private var grants: List<JSONObject> = emptyList()
@@ -89,6 +90,10 @@ internal class CloudTabReceiver(
             if (!main || origin.toString().trimEnd('/') != ORIGIN) return@addWebMessageListener
             val data = msg.data?.takeIf { it.length <= 32768 } ?: return@addWebMessageListener
             val info = runCatching { JSONObject(data) }.getOrNull() ?: return@addWebMessageListener
+            if (info.has("sample")) {
+                info.optJSONObject("sample")?.let(sample)
+                return@addWebMessageListener
+            }
             val url = info.optString("url").takeIf(UrlPolicy::isAllowedNavigation)
             val title = (info.opt("title") as? String)?.filterNot(Char::isISOControl)?.trim()?.take(160)?.ifBlank { null }
             val name = info.optJSONObject("host")?.optString("name") ?: info.opt("host") as? String

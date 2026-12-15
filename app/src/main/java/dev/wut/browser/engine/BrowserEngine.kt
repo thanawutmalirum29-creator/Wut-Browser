@@ -171,6 +171,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private var warningDecision: ((Boolean) -> Unit)? = null
     private var customViewTabId: String? = null
     private val handler = Handler(Looper.getMainLooper())
+    internal val fpsReport = FpsReport()
     private var foreground = true
     private var disposed = false
     private var ownsSession = false
@@ -1213,6 +1214,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     fun onStart() {
+        if (!foreground) fpsReport.lifecycle(true)
         foreground = true
         syncLifecycle()
         if (usable()) {
@@ -1221,6 +1223,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
     }
     fun onStop() {
+        if (foreground) fpsReport.lifecycle(false)
         foreground = false
         refreshLocalQuality()
         views.values.filterIsInstance<ReceiverView>().forEach { it.setPaneVisible(false) }
@@ -1439,6 +1442,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                 if (views[id] === view && foreground && id in visibleIds && id == selectedId) {
                     addTab(url, cloud = target)
                 }
+            }, sample = { values ->
+                if (foreground && views[id] === view && id == selectedId && id in visibleIds)
+                    fpsReport.record(values, view, activity)
             }, lost = { lost, detail ->
                 if (views[id] === lost) {
                     client(id).onRenderProcessGone(lost, detail)

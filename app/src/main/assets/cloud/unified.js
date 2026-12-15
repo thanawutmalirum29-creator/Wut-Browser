@@ -129,6 +129,25 @@
   let rtpJitter, rtpLost, inputDelay
   let pendingFrames = 0, snapshotLoad = 0
   let hostSentFps, sentAt = -Infinity, latencyAt = -Infinity, metricsAt = -Infinity, metricsTimer
+  // Sample only the installed Android receiver. No new host requests or image reads.
+  let reportTimer
+  function reportVisibility() {
+    clearInterval(reportTimer)
+    if (!window.WutLocation || !visible() || closed) return
+    reportTimer = setInterval(() => {
+      if (!visible() || closed) return
+      const now = performance.now()
+      const live = state === 'Online'
+      const fresh = live && video.hidden && now - sentAt < sampleWindow
+      const painted = live && video.hidden && connectedAt != null ? recentFps(now) : undefined
+      const sample = { state, mode: video.hidden ? 'snapshot' : 'rtc', reconnects: network.reconnects,
+        sent: fresh ? hostSentFps : undefined, painted: painted && painted !== '—' ? Number(painted) : undefined,
+        rtt: live && now - latencyAt < sampleWindow ? latency : undefined,
+        height: live ? (video.hidden ? image.height : video.videoHeight) : undefined,
+        load: fresh && hostSentFps != null ? snapshotLoad : undefined }
+      window.WutLocation.postMessage(JSON.stringify({ sample }))
+    }, 1000)
+  }
   const sampleWindow = 5000
   const recentPaints = []
   function recentFps(now) {
@@ -837,6 +856,7 @@
     clearTimeout(timer)
     clearTimeout(fitTimer)
     clearInterval(metricsTimer)
+    clearInterval(reportTimer)
     observer.disconnect()
     smart.leave()
     stopVideo()
@@ -861,6 +881,7 @@
     const active = visible()
     if (active === wasVisible) return
     wasVisible = active
+    reportVisibility()
     recentPaints.length = 0
     sentAt = latencyAt = -Infinity
     advance()
@@ -885,6 +906,7 @@
     shown = value
     visibilityChange()
   }
+  reportVisibility()
   window.wutTab = { info, close, keyboard, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
