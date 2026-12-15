@@ -1,0 +1,39 @@
+✔ native peer accepts authenticated fragmented replies and retains address validation (320.898833ms)
+✔ silent native peer retains the existing information timeout (3504.534667ms)
+✔ continuously progressing information reply cannot retain a native socket (3504.585094ms)
+✔ command response deadline preserves the same packet on fallback without replaying input (20008.299602ms)
+✔ late authenticated completion is rejected even if deadline delivery is delayed (4016.084156ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ws' imported from /workspace/scratch/a3dade00c754/Wut-Browser-host-p0/cloud/public/relay.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.24.0
+✖ desktop/host/test/peer.test.mjs (102.680662ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31489.424056
+
+✖ failing tests:
+
+test at desktop/host/test/peer.test.mjs:1:1
+✖ desktop/host/test/peer.test.mjs (102.680662ms)
+  'test failed'

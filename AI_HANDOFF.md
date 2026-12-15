@@ -1,12 +1,14 @@
 # Wut Browser — current handoff
 
-Updated: 2026-12-15 09:45 Asia/Bangkok. Root owns refs, PR integration and release. Main remains `eefcbb041b2a285bc1145794867d6aa33c948ba8` (tree `26aef40623b7afb5bad8d280fa76d1f26ba35428`).
+Updated: 2026-12-15, after opening P0 PR32 (Asia/Bangkok). Root owns refs, PR integration and release. Main remains `eefcbb041b2a285bc1145794867d6aa33c948ba8` (tree `26aef40623b7afb5bad8d280fa76d1f26ba35428`).
 
 ## Current decision
 
 **Preview 0.2.1 is published and independently verified.** [Release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.1-preview), [completed release run](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395). Public prerelease has 19 assets; Stable Latest remains v0.2.0, production Web remains 0.3.5. This is not a Stable promotion.
 
-The owner's urgent Desktop/Cloud report takes priority: Windows Host a6eabf/session 6, hardware keyboard default, reliable Escape/F11/exit overlay. These are **unaccepted P0 fixes on separate branches**, not part of the published Preview. Do not merge or call them fixed until actual acceptance is complete. No new release version has been selected.
+The owner's urgent Desktop/Cloud report takes priority: Windows Host a6eabf/session 6, hardware keyboard default, reliable Escape/F11/exit overlay. Combined, independently source-reviewed changes are now published in **draft [PR32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32)** on `fix/desktop-p0-20261215`. Actual short qualification [CI49453037479](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49453037479), Web49453036963 and runtime49453036995 have started. Endurance matrix is skipped as requested. These remain **unaccepted P0 fixes**, not part of the published Preview. Do not merge or call them fixed until actual acceptance is complete. No new release version has been selected.
+
+Frozen remote source is `a9635ea92ec9784d3614b7f810255d5d619b4da4`, tree `0e547821b00238981f9981ce52b50c7b8177cafb`, exactly matching local integration `a6bbc87731420f512bc9a6346726dda1938b3cb0` (43 changed files). Keep evidence-only checkpoint updates on `work/continuous-20261215` while qualification runs. Original/fixed source blobs and local logs are preserved in [PR32 checkpoint](docs/evidence/p0-pr32-qualification/checkpoint.json). The superseded partial local branch `fix/desktop-cloud-p0-20261215` must not be published or mistaken for this candidate.
 
 ## Actual release evidence
 
@@ -24,26 +26,32 @@ The owner's urgent Desktop/Cloud report takes priority: Windows Host a6eabf/sess
 
 | Agent | Isolated branch | Active work |
 | --- | --- | --- |
-| Root | fix/desktop-fullscreen-p0 | Main-process native Escape/F11, separate window/site state, sandboxed always-above-game exit view; preserve bounds/menu/focus/tab state. Initial source exists; TS/Vite/WASM build passed, native acceptance pending. |
-| host_android | fix/host-recovery-p0 | Actual restart regression and consent-bound durable WUT2 authority/grants/replay. Source proves current authority is in-memory while tabs persist. Do not assert this is the user's actual cause without diagnostics. |
-| web_streaming | fix/desktop-hardware-keyboard-p0 | Desktop hardware default/optional Wut Keyboard, local/Cloud IME and target ownership, typed reconnect reasons, preserve Android/iPad. |
-| qa_security | isolated QA worktree | Independent review and actual native20-cycle harness, screenshots/video/logs, additive existing CI coverage. |
+| Root | fix/desktop-p0-20261215 | Integrated and published the exact reviewed tree; owns concrete CI fixes/integration, publication guard and persistent checkpoints. |
+| host_android | fix/host-recovery-p0 | Owns actual Linux Desktop, Cloud Host and Android CI originals; verify durable authority, native recovery and runtime lock. Source tip27535ca integrated. |
+| web_streaming | fix/desktop-hardware-keyboard-p0 | Owns Cloud/Web originals, receiver focus/IME and complete loopback-route outage recovery. Source tip762d53c integrated. |
+| qa_security | work/qa-p0-review-evidence-20261215 | Owns Windows Desktop original artifacts, independent baseline/fixed20-cycle classification and native input review. Source tip6e63d7e integrated. |
+
+Host source-function suite11/11 and bounded TCP/startup4/4 passed; QA independently confirmed old frame replay is rejected by repaired real-AES authority. An eight-stream checkpoint microbenchmark processed960 frames with two durable writes at16,000 nonces; this is not browser/network performance. The combined Host/receiver focused group passed22/22. Desktop unit and Web TS/Vite/WASM checks passed within their recorded source scope. Independent keyboard/focus/privacy negative controls and corrected outputs are retained. Do not add these partly overlapping counts or treat them as native acceptance.
+
+Evidence: [Host](docs/evidence/p0-host-recovery-20261215/README.md), [keyboard](docs/evidence/desktop-input-p0-20261215/README.md), [keyboard follow-up](docs/evidence/desktop-input-p0-20261215/FOLLOWUP.md), [independent QA](docs/evidence/desktop-p0-qa-20261215/README.md), [required acceptance](docs/DESKTOP_P0_ACCEPTANCE.md). The native comparison requires original-source behavioral failure and repaired20-cycle success with original PNG/video/logs; setup failure is not an accepted negative control.
 
 Shared fresh workspace has exact locked Web/Desktop dependencies; Electron binary downloaded normally. Official Playwright Chromium provisioning failed; installed Chromium wrapper has no real binary. An authenticated local Xorg test display failed to open listening sockets. These are setup failures, not behavioral passes. Use approved Linux/Windows CI; do not bypass sandbox or TLS. First Root unit attempt lacked Cloud dependencies and is also a setup failure, not a code verdict.
 
 ## Required P0 acceptance / next steps
 
-1. Finish and independently review minimal Host/client, keyboard and fullscreen patches. Preserve pairing protocol, consent/revoke/replay boundaries and selected tab/profile identity.
-2. Integrate only in a new P0 branch/PR, with short qualification (no intermediate30/60). Run unchanged gates plus actual native tests.
+1. Inspect the first actual CI49453037479 outputs and fix concrete failures; all three specialists own non-overlapping original artifact retrieval. Source review/integration is complete for the first candidate. Preserve pairing protocol, consent/revoke/replay boundaries and selected tab/profile identity.
+2. Keep PR32 draft and qualify only the exact current source with short shards (no intermediate30/60). Retain unchanged gates plus actual native tests. Do not reuse Preview results as changed-source P0 acceptance.
 3. Run actual Windows app20 fullscreen cycles with focused native game, Escape/F11 and reachable overlay. Verify toolbar/menu/bounds/split/tab/profile/document identity and all durable stores remain unchanged. Do not use DOM-only exit as acceptance.
 4. Verify physical Thai/English keyboard/IME, no duplicate/wrong-target typing, Local and Cloud, Android/iPad unchanged.
 5. Complete network outage/recovery, firewall/network changes, expired/revoked/lost/offline distinctions, real authorized Windows↔Android path. Existing gateway failover alone is insufficient. User versions and copied diagnostics are requested asynchronously; continue useful work meanwhile.
 6. Keep screenshots/video/logs and source bindings in repository evidence. Do not merge/release until required actual behavior is accepted.
 
+Known open limits: Cloud advanced undo/redo/Home/End/Delete or unsupported modified navigation is explicitly blocked by the existing semantic edit protocol; do not claim all standard shortcuts. Runtime lock contains a dead-daemon/blocked-orphan competing-writer scenario, but autonomous orphan termination is not established. Actual user Host a6eabf/session6 remains undiagnosed without authorized device access and the requested redacted report; unreachable does not establish that the physical machine is powered off. Native CI OS-synthesized Unicode input is not a physical keyboard or installed IME test.
+
 ## Progress / preservation
 
 Original rubric unchanged: 11/21 = **52%** after verified Preview. No Hotfix completion credit while urgent P0 acceptance is open. Earlier48% snapshot remains historical.
 
-Continuation ref before this checkpoint: `76483c4bd19a15421f206068f0ddb622b46d2e5b`. PR31 merged; PR29/30 included by ancestry. Product main stayed frozen through publication. Optional transport benchmark proposal is preserved at `work/transport-benchmark-current-20261215` / `845124b6331b49f606ee53c0c506e12499edea95`, untested and paused for P0.
+Continuation ref before this checkpoint: `4511736684bf3b5e8720e891f1c43a13b6f84d3d`. Its09:45 handoff/status are preserved under [pre-PR32 archive](docs/handoffs/20261215-before-p0-pr32/AI_HANDOFF.md). PR31 merged; PR29/30 included by ancestry. Product main stayed frozen through publication. Optional transport benchmark proposal is preserved at `work/transport-benchmark-current-20261215` / `845124b6331b49f606ee53c0c506e12499edea95`, untested and paused for P0.
 
 Executor returned with a fresh filesystem. Old unpublished local commits4126/bee50436/508f557d/fea3ae5c/5c8006f2 are absent; do not claim byte-for-byte recovery. Durable source/checkpoints survived on GitHub, and relevant original release/native proof was rehydrated and checked. No current CUA activity or manual takeover is pending.

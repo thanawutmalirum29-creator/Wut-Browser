@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "at": "2026-12-15T03:03:26.875Z",
+  "source": {
+    "desktop/host/peer.mjs": "828025de94acdc1892882cf31bfb6a16f11b5335a986014356d209b3d227d7da",
+    "desktop/host/state.mjs": "65f831236da8338cc11b2b50969d30ea6859a486bd2598ddaa2f941f3247f807"
+  },
+  "runtime": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "scope": "Short real AES-GCM, queued flush:true file writes and atomic rename. Recording browser pool; no rendering, TCP, Windows, phone or endurance claim. Synthetic nonce density is a storage stress fixture, not an executed command history. No production test criterion changed.",
+  "results": [
+    {
+      "nonceCount": 136,
+      "streamCount": 8,
+      "requestedFrames": 960,
+      "completedFrames": 960,
+      "elapsedMs": 1984.4248870000001,
+      "completedAll": true,
+      "everyDispatchHadDurableTimestampCoverage": true,
+      "framesPerSecond": 483.76736569319183,
+      "checkpointCount": 2,
+      "fileBytesBefore": 5879,
+      "fileBytesAfter": 5891,
+      "estimatedEncryptedBytesWritten": 11782,
+      "requestMs": {
+        "p50": 0.09505300000000716,
+        "p95": 0.45786199999997734,
+        "max": 5.221708000000007
+      },
+      "checkpointMs": {
+        "p50": 3.3740860000000055,
+        "p95": 3.3740860000000055,
+        "max": 3.3740860000000055
+      },
+      "scheduleLagMs": {
+        "p50": 0.07904566666638857,
+        "p95": 1.930071333333217,
+        "max": 28.80819199999985
+      },
+      "streamOutcomes": [
+        {
+          "stream": 0,
+          "completed": 120
+        },
+        {
+          "stream": 1,
+          "completed": 120
+        },
+        {
+          "stream": 2,
+          "completed": 120
+        },
+        {
+          "stream": 3,
+          "completed": 120
+        },
+        {
+          "stream": 4,
+          "completed": 120
+        },
+        {
+          "stream": 5,
+          "completed": 120
+        },
+        {
+          "stream": 6,
+          "completed": 120
+        },
+        {
+          "stream": 7,
+          "completed": 120
+        }
+      ]
+    },
+    {
+      "nonceCount": 16000,
+      "streamCount": 8,
+      "requestedFrames": 960,
+      "completedFrames": 960,
+      "elapsedMs": 1997.524837,
+      "completedAll": true,
+      "everyDispatchHadDurableTimestampCoverage": true,
+      "framesPerSecond": 480.5947752027876,
+      "checkpointCount": 2,
+      "fileBytesBefore": 656303,
+      "fileBytesAfter": 656315,
+      "estimatedEncryptedBytesWritten": 1312630,
+      "requestMs": {
+        "p50": 1.7949220000000423,
+        "p95": 14.65862100000004,
+        "max": 79.8597279999999
+      },
+      "checkpointMs": {
+        "p50": 30.17520000000013,
+        "p95": 30.17520000000013,
+        "max": 30.17520000000013
+      },
+      "scheduleLagMs": {
+        "p50": 8.277891333333173,
+        "p95": 87.77323533333356,
+        "max": 107.91047733333335
+      },
+      "streamOutcomes": [
+        {
+          "stream": 0,
+          "completed": 120
+        },
+        {
+          "stream": 1,
+          "completed": 120
+        },
+        {
+          "stream": 2,
+          "completed": 120
+        },
+        {
+          "stream": 3,
+          "completed": 120
+        },
+        {
+          "stream": 4,
+          "completed": 120
+        },
+        {
+          "stream": 5,
+          "completed": 120
+        },
+        {
+          "stream": 6,
+          "completed": 120
+        },
+        {
+          "stream": 7,
+          "completed": 120
+        }
+      ]
+    }
+  ]
+}

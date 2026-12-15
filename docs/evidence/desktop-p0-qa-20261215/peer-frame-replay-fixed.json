@@ -1,0 +1,19 @@
+{
+  "sourceCommit": "27535ca5d1afe113319ba8272d876320495cef96",
+  "scope": "Actual peer authority/AES reconstruction and protocol dispatch; browser pool is a recording stub. No native capture claim.",
+  "firstAccepted": true,
+  "replayAccepted": false,
+  "calls": [
+    {
+      "op": "frame",
+      "metadataOnly": true,
+      "suspend": true
+    }
+  ],
+  "sameAuthority": true,
+  "files": {
+    "peer.mjs": "828025de94acdc1892882cf31bfb6a16f11b5335a986014356d209b3d227d7da",
+    "state.mjs": "65f831236da8338cc11b2b50969d30ea6859a486bd2598ddaa2f941f3247f807",
+    "browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e"
+  }
+}

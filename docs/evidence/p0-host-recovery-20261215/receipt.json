@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "sourceCommit": "27535ca5d1afe113319ba8272d876320495cef96",
+  "sourceTree": "a5b681cb59f1b310b2aa213efcc711d538a5f836",
+  "baseCommit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "commits": [
+    "7d5aee14351916cd591ed55ed3e468ae0de668c0",
+    "552bdac7ed3e98536204ebc371aca1581a8f88a7",
+    "27535ca5d1afe113319ba8272d876320495cef96"
+  ],
+  "sourceInputs": {
+    "desktop/host/index.mjs": "72dc5f86126675a870668b326aada01eb0cf87a1cad0af26ca775f0fb57ebbb8",
+    "desktop/host/peer.mjs": "828025de94acdc1892882cf31bfb6a16f11b5335a986014356d209b3d227d7da",
+    "desktop/host/state.mjs": "65f831236da8338cc11b2b50969d30ea6859a486bd2598ddaa2f941f3247f807",
+    "desktop/host/test/peer-authority-state.test.mjs": "29568177059a3db03ce382ff421499758e263cca77d560d5d9520680d7f81e9e",
+    "desktop/host/test/peer-authority-tcp-fixture.mjs": "8d345346899a4260445fec28679c3f12381e387def3aefb2ec4b7af4a4d65bc8",
+    "desktop/host/test/peer-runtime-recovery-fixture.mjs": "d2a2c7e095a56a9a065c255d32c828e5d7055de014feefc7552a241b1dbfa1e0",
+    "desktop/host/test/startup-retention.test.mjs": "887cb5daff71f4de5f57348c2d1218f26365aebc12dd65f1022ea330327d71c1",
+    "desktop/supervisor/runtime-lock.cjs": "7ff47cfe78e3d672c53851de767c7f59c012c22a9072efcc4c03fc4bd0adfc25",
+    "desktop/supervisor/runtime.cjs": "fac92b845701ee13d55b67c64c4333961a2c092be8b9b117beb091b6590636f4",
+    "desktop/supervisor/state.cjs": "a6dfa6f99ffe12ced01cd1f3f8ec6c69c1279336ae33b3c5de583f03a58b35f9",
+    "desktop/supervisor/test/runtime-lock-worker.cjs": "4b18d9089d8152648f394a491a0df357eadb9eb43182380ecc53b24c403fe099",
+    "desktop/supervisor/test/runtime-lock.test.cjs": "43411999ca93448148318f7fa41583de7db15e6aca0654503a4f8fd185c665f8"
+  },
+  "results": {
+    "finalFocused": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "original": "peer-reservation-after.tap"
+    },
+    "lifetimeLock": {
+      "testedCommit": "552bdac7ed3e98536204ebc371aca1581a8f88a7",
+      "setupFailures": 2,
+      "scenariosExecuted": 0,
+      "reason": "OS IPC socket setup EPERM",
+      "original": "runtime-lifetime-after-2.tap"
+    },
+    "boundedTcpPriorSource": {
+      "testedCommit": "7d5aee14351916cd591ed55ed3e468ae0de668c0",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "browserAndInterfaceMetadataStubbed": true,
+      "original": "startup-tcp-after.tap"
+    },
+    "realBrowserRecovery": {
+      "scenariosExecuted": 0,
+      "reason": "Missing Chromium executable; official pinned CDN provisioning failed",
+      "originals": [
+        "restart-before.tap",
+        "browser-provision.log"
+      ]
+    },
+    "performance": {
+      "before": "peer-checkpoint-eight-streams.json",
+      "after": "peer-checkpoint-eight-streams-after.json",
+      "scope": "Real AES and filesystem flush/rename. Synthetic nonce density and recording browser pool; no native rendering/network or endurance acceptance."
+    },
+    "boundedTcpFinalSource": {
+      "sourceCommit": "27535ca5d1afe113319ba8272d876320495cef96",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "browserAndInterfaceMetadataStubbed": true,
+      "original": "startup-tcp-final.tap"
+    },
+    "independentQa": {
+      "sourceCommit": "27535ca5d1afe113319ba8272d876320495cef96",
+      "focusedPassed": 11,
+      "focusedFailed": 0,
+      "focusedSkipped": 0,
+      "exactFrameReplayRejected": true,
+      "originals": [
+        "qa-peer-frame-replay-fixed27535ca.json",
+        "qa-host27535ca-independent.tap"
+      ],
+      "scope": "Recording browser pool, actual authority/protocol and encrypted state. Actual OS lock/native browser CI still required."
+    }
+  },
+  "limits": [
+    "No cause attributed to the reported owner Host a6eabf/session6 without diagnostics or authorized endpoint.",
+    "The actual Linux/Windows runtime lifetime tests and real Chromium/TCP profile recovery require supported CI.",
+    "A Host service/browser restart fixture is separate from the actual child-process lock/crash fixture.",
+    "Frame replay reserves one second of timestamps; after restart, covered fresh timestamps conservatively return authenticated recovering without replacing capability/session.",
+    "Clock rollback can extend the conservative wait; info remains authenticated and ingress skew checks remain unchanged.",
+    "Linux abstract sockets and Windows named pipes are in scope; no macOS runtime crash-recovery claim.",
+    "Physical Windows-to-Android networking and actual keyboard/IME remain unverified.",
+    "A blocked orphan after simultaneous daemon loss remains excluded until actual process exit. The forced-exit test kills the owned child explicitly; it does not establish production autonomous orphan discovery/termination."
+  ],
+  "originals": {
+    "browser-provision.log": {
+      "bytes": 4182,
+      "sha256": "e0408176a93d8b5026d52870c4f55e33fe5df24b72a6833fcf12de60c92f4f35"
+    },
+    "cloud-public-npm-ci.log": {
+      "bytes": 174,
+      "sha256": "4e5b712232d74c916aafdeaabe9a5fc3675b53e8ef5fceb3893c963051cd1865"
+    },
+    "peer-before-exact.mjs": {
+      "bytes": 12188,
+      "sha256": "21f2bab00dc533ad23d9719b7d7180bfee45f79e5ed04a2cb6ab9af44107871a"
+    },
+    "peer-checkpoint-eight-streams-after.json": {
+      "bytes": 3522,
+      "sha256": "7a0c2314039ce74e4a3ce43c527f8a63bb4bb6c089d5b81be84b9f65bc143450"
+    },
+    "peer-checkpoint-eight-streams-after.log": {
+      "bytes": 619,
+      "sha256": "69acceea58ab6e4a2c4dba7afbe33443dcbce3926c619ece7fbfdfa84c7602e7"
+    },
+    "peer-checkpoint-eight-streams-before.mjs": {
+      "bytes": 5684,
+      "sha256": "937187331db29e2f4caacb9b99c804827fe43d2d943587202bac88d2aa0183b5"
+    },
+    "peer-checkpoint-eight-streams.json": {
+      "bytes": 3368,
+      "sha256": "882e04316f195ca3e4fd796a1b3c2f8b414f6a87afdaec7f1731a175315ddb86"
+    },
+    "peer-checkpoint-eight-streams.log": {
+      "bytes": 593,
+      "sha256": "66225f41b51d88865527c3ab1c01ebafa9b2dcafe1d57e9f2dc0627ac0d02179"
+    },
+    "peer-checkpoint-eight-streams.mjs": {
+      "bytes": 6253,
+      "sha256": "249c60605b1df7f633e720cfe6d0f74eff2c7c5f9d65deee006a23cc6b7f7e7d"
+    },
+    "peer-existing-after.tap": {
+      "bytes": 1832,
+      "sha256": "3cbd7929cb66147c53b188dd0389c87f192e113e86a45f0cc0b3912a4444e700"
+    },
+    "peer-reservation-after.tap": {
+      "bytes": 1337,
+      "sha256": "ed248efc4d97fda800369926758d874bd9efaa938bec1a0c524ea9a9e799225b"
+    },
+    "peer-state-after-2.tap": {
+      "bytes": 967,
+      "sha256": "d005e232e01aad5c4b0630f5fda6d98c1b98d34dfa97fcb49db435850dc41f50"
+    },
+    "peer-state-after.tap": {
+      "bytes": 1720,
+      "sha256": "aea411371782110677f49d05f7a4d333cd96e219a73500213f441fae5f8082be",
+      "storedAs": "peer-state-after.tap.gz",
+      "compression": "gzip",
+      "storedSha256": "812d2dd2c33816023099d2ac59dfbfb762372e73802618b7ccac62a428a8556f",
+      "storedBytes": 904
+    },
+    "peer-tcp-after-2.tap": {
+      "bytes": 228,
+      "sha256": "c8c89acd6abc8f9806e7395066d9f2c92ff6821c5ca6c5a0406702ae45b343ea"
+    },
+    "peer-tcp-after.tap": {
+      "bytes": 2725,
+      "sha256": "f4e8b42f25426d57249d7e0788daf6f51fa4388b41ba7d04f987a0c7d88049b0",
+      "storedAs": "peer-tcp-after.tap.gz",
+      "compression": "gzip",
+      "storedSha256": "92136a6c6ad5218e3fe99824657f87b2ca7564c778023b352e53aa94130f345a",
+      "storedBytes": 911
+    },
+    "peer-tcp-before-2.log": {
+      "bytes": 578,
+      "sha256": "c517351d3032067ad854d8d1998e88f093ef5f68d6eebd5882d3d966d7fb3f54"
+    },
+    "peer-tcp-before-3.log": {
+      "bytes": 753,
+      "sha256": "ad679743fda2cc0860292ad3bfeb36fa618acd667b4b32fe12bd2193331d97f0"
+    },
+    "peer-tcp-before.log": {
+      "bytes": 722,
+      "sha256": "1ef9ce477a476d42e41dc0070d3a076f52134aaea2858094031c797dbe746c0a"
+    },
+    "peer-watermark-after-2.tap": {
+      "bytes": 1074,
+      "sha256": "d15a9a6e4f2ebdfe982ee02ff1559af20e14e0ab1eea02dc88089d70f15d54cc"
+    },
+    "peer-watermark-after-3.tap": {
+      "bytes": 1193,
+      "sha256": "b56b29cce8b3f8e037523e2654694e36a2146cd7b757c3a6c7fa0bf1c2408211"
+    },
+    "peer-watermark-after.tap": {
+      "bytes": 1076,
+      "sha256": "98e674ee5a61d5ee56b8cb51d76a44c00ce404cd8553afe49a728db9be086b53"
+    },
+    "qa-original-peer-frame-replay-probe.json": {
+      "bytes": 736,
+      "sha256": "d3c3e874da40ec4cc2ff63f5ef73804fdbf7a50444afc8206e74814177aa9ab5"
+    },
+    "qa-original-peer-frame-replay-probe.mjs": {
+      "bytes": 2361,
+      "sha256": "d96b3725580bcf18edf07f527a252dd980e0706c106aaa41599244f5f2da6c05"
+    },
+    "restart-before.tap": {
+      "bytes": 19808,
+      "sha256": "4b77ccc2fb434b83c999615fbb48bf923a4725e27e0a7fe179c642d2a068ca58",
+      "storedAs": "restart-before.tap.gz",
+      "compression": "gzip",
+      "storedSha256": "f36de9d9fdaf4001ffb334d6ed73c73dc4833af4d6d7d969fa940f996b3c9883",
+      "storedBytes": 2549
+    },
+    "runtime-lifetime-after-2.tap": {
+      "bytes": 1968,
+      "sha256": "30d16c4ed371d31eb7cfb7b7a70e74ceeec05f1f3f9e1a0f8ad812b459bbf48d",
+      "storedAs": "runtime-lifetime-after-2.tap.gz",
+      "compression": "gzip",
+      "storedSha256": "bbac3be314cbf70ca76a51ec6cc49d33112e106132682ccbd6c187d145526ed2",
+      "storedBytes": 659
+    },
+    "runtime-lifetime-after.tap": {
+      "bytes": 1946,
+      "sha256": "60bce66594e8f5ba091fabd6f41af3995e0e2c9355ef7184ea9d2a167fd9cb7d",
+      "storedAs": "runtime-lifetime-after.tap.gz",
+      "compression": "gzip",
+      "storedSha256": "da9333791cac2d58a5b1c41422d070dd1685a7bcd8df8eb381c02f8b1f9ddb1b",
+      "storedBytes": 646
+    },
+    "startup-tcp-after.tap": {
+      "bytes": 536,
+      "sha256": "c050a94b468814f6901cc95276de02404bead7dae1cba2112370b17a81d1f01e"
+    },
+    "web-reconnect-independent.tap": {
+      "bytes": 497,
+      "sha256": "bdee2a217bee6458e8f7b784e566d1b4d40f77b9f33c1005355db9910e3068dd"
+    },
+    "startup-tcp-final.tap": {
+      "bytes": 533,
+      "sha256": "81412466e1ebc128ac8a4ce8cb43c17116cb88483c63ea064b2a9bd70e162b18"
+    },
+    "qa-peer-frame-replay-fixed27535ca.mjs": {
+      "bytes": 2368,
+      "sha256": "9ec75bb2ea69b4b52f3149b279256b2895c9c719ae9f493f67ac5144efd02e65"
+    },
+    "qa-peer-frame-replay-fixed27535ca.json": {
+      "bytes": 653,
+      "sha256": "37bfdf1ce6dfcb0ccef29043b2eb2e680132656cf2223ef0bb5710b8883d2926"
+    },
+    "qa-host27535ca-independent.tap": {
+      "bytes": 1336,
+      "sha256": "9cf28fbd14a2c8053b65d5be691f5128bb70ac444f947d746d8f781d3110790a"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "reviewedCommit": "b9fb1203c4ae3d1bfdfb7de7b590f01aa0566855",
+  "decision": "Source approved; native receiver proof remains pending",
+  "scope": [
+    "Only unavailable() presentation changes; retained capability, status transition and retry schedule unchanged.",
+    "No direct-client/worker/Host protocol edits.",
+    "HTTP 401/403 does not prove revocation; transport silence remains unconfirmed."
+  ],
+  "sourceInputs": {
+    "app/src/main/assets/cloud/unified.js": "e4febbe28f56f7d17b171aaf5ba0e74f77440e1ae0dbc519dc2db363bbfa0e83",
+    "cloud/test/receiver-connection-status.test.mjs": "5bb4c0679f8883c4a4d30362193ad790da484818e7667ef00e00500b686b7e61",
+    "cloud/test/peer-session-recovery.test.mjs": "c32a83bc1c1cac0256c1f7eb6c6d503aa0c6ebfa13c2a39feb6cd31fd32537f9"
+  },
+  "verification": {
+    "command": "node --test cloud/test/receiver-connection-status.test.mjs",
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "original": "web-reconnect-independent.tap"
+  }
+}

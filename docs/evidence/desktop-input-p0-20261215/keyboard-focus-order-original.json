@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "source": "e90664de5bc3521405e1a6c09aacf24ad475c284",
+  "unifiedSha256": "6901ae4c8451d835f5d8e16a6b89a1f9a6aaa7dfbd1cb7a1c144af101d5176eb",
+  "scope": "Actual shipped control/keyboard and blur handler with deferred RPC and explicit focus model; no native browser claim",
+  "cases": [
+    {
+      "kind": "old-ack-inactive",
+      "oldPaneVisible": true,
+      "oldPaneHasFocus": false,
+      "reopened": [
+        "owned-first:0"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "old-ack-after-refocus",
+      "oldPaneVisible": true,
+      "oldPaneHasFocus": true,
+      "reopened": [
+        "owned-first:0"
+      ],
+      "passed": false
+    },
+    {
+      "kind": "cleanup-ack-inactive",
+      "oldPaneVisible": true,
+      "oldPaneHasFocus": false,
+      "reopened": [
+        "owned-first:0"
+      ],
+      "passed": false
+    }
+  ],
+  "passed": false
+}

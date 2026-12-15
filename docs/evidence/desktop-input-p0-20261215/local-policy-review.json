@@ -1,0 +1,44 @@
+{
+  "baselineCommit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "scope": "Shipped editor and preload under a DOM/IPC model; no native or physical IME claim",
+  "results": [
+    {
+      "source": "baseline",
+      "exit": 1,
+      "log": "/workspace/scratch/a3dade00c754/evidence/web/desktop-keyboard-p0/baseline-local-keyboard.tap",
+      "sha256": "57c7820dc6c191a7a48daec392dcbf16b5daa7b47ea80d4f2d1b20edf0df5729",
+      "summary": [
+        "# tests 2",
+        "# pass 1",
+        "# fail 1",
+        "# skipped 0"
+      ]
+    },
+    {
+      "source": "fixed",
+      "exit": 0,
+      "log": "/workspace/scratch/a3dade00c754/evidence/web/desktop-keyboard-p0/fixed-local-keyboard.tap",
+      "sha256": "d3b05e7c26cd61ea48cb5f968cb93ab615fb367999027b8afe0e2e739b5dcaaf",
+      "summary": [
+        "# tests 2",
+        "# pass 2",
+        "# fail 0",
+        "# skipped 0"
+      ]
+    }
+  ],
+  "files": {
+    "app/src/main/assets/cloud/keyboard.js": "68e40a9f6fa11600509a04593897ac793fb2fc9d85f97195da90abad84199cf2",
+    "app/src/main/assets/cloud/unified.js": "6901ae4c8451d835f5d8e16a6b89a1f9a6aaa7dfbd1cb7a1c144af101d5176eb",
+    "desktop/local-preload.cjs": "73fd9b312796a2a7714ade507b813f134079a7871f36e27dfee2713343365e65",
+    "desktop/test/local-keyboard.test.cjs": "0a5d272abfb93fdc6f9adb463f93c15189c07d3094d0572b4f9f6ece7d59922e",
+    "desktop/test/desktop-smoke.cjs": "1b17a01f985d663dc6b7ede8b2b7c87c062b25c27e11a0106f36736a6eb70576",
+    "cloud/test/desktop-keyboard.test.mjs": "5c2eaab8dc138ea3476e5905e63cfc2fca0bb2eeb5f7805d4fbf4e4a1b6778a7",
+    "web/src/browser-tabs.ts": "9cc629b32fca965dec87cee19f49d38b7fb8aad484e2d4624d632e1b128b8c51"
+  },
+  "pending": [
+    "Fresh actual-browser receiver tests",
+    "Actual Electron Windows keyboard/IME path",
+    "Physical Windows IME/keyboard and actual network"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "commits": {
+    "6994977": "69949773f519e0c877611cf2e0d5ea46feff6977",
+    "ec05ef8": "ec05ef864144fa18837072f996f0ebfe998c3da2",
+    "ced9162": "ced9162a512be75ccdaa26b881af84b9bf873d6c",
+    "762d53c": "762d53c04b57f3b0220e75c757ec716ad7dc0d65"
+  },
+  "nativeExecutedLocally": false,
+  "logs": [
+    {
+      "archive": "privacy-baseline.tap.gz",
+      "rawSha256": "b6ea7ccd31b6bafc21d399e46729d6bafb81ef2a9f1c4a287e40af70b4a6fc81",
+      "summary": [
+        "# tests 3",
+        "# pass 2",
+        "# fail 1",
+        "# skipped 0"
+      ]
+    },
+    {
+      "archive": "privacy-fixed.tap.gz",
+      "rawSha256": "b199ddd1e0955f04df286558098884a1773ae023abadfeaa65c96fdddce4b301",
+      "summary": [
+        "# tests 3",
+        "# pass 3",
+        "# fail 0",
+        "# skipped 0"
+      ]
+    },
+    {
+      "archive": "retained-receiver-lifecycle.tap.gz",
+      "rawSha256": "0017fa4636c4420d9ebac3496c7d1c1e9d130327733e0e8b86044755219165c4",
+      "summary": [
+        "# tests 11",
+        "# pass 11",
+        "# fail 0",
+        "# skipped 0"
+      ]
+    },
+    {
+      "archive": "keyboard-final-independent.tap.gz",
+      "rawSha256": "ee51c99d553eab586e5abde74f16559e7b87367bf2afa0f0f3e9bff7b45716a8",
+      "summary": [
+        "\u2139 tests 10",
+        "\u2139 pass 10",
+        "\u2139 fail 0",
+        "\u2139 skipped 0"
+      ]
+    },
+    {
+      "archive": "receiver-focus-independent.tap.gz",
+      "rawSha256": "8fd844b48c4fb54520c6297da95f53363eee8f6c15fea4ea60b5724b7cd7fee5",
+      "summary": [
+        "\u2139 tests 4",
+        "\u2139 pass 4",
+        "\u2139 fail 0",
+        "\u2139 skipped 0"
+      ]
+    }
+  ],
+  "currentSources": {
+    "app/src/main/assets/cloud/unified.js": "667d8dc286ea812f4924aef4abb1b3b5999ce307f9464823324bf87b299c4472",
+    "app/src/main/assets/cloud/keyboard.js": "c81688f4de5551263d0db6a6b5c8ee26c143c31b6feecb78bdae9e81adcd27f3",
+    "desktop/local-preload.cjs": "de982ad275a29d51f5e6ebbf13fd6938ac45ae4b7d297852f0d40f6ff44dccd7",
+    "cloud/test/receiver-focus.test.mjs": "0dd3695f1e93f82cb6e2710ccf741c260c1708908f5304114f33b974a1e0d576",
+    "desktop/test/full-route-recovery.mjs": "f8efc8623c1ad30469b6ba3721b51cf275430d477a1535ed7a0324990b2a1783",
+    "desktop/test/network-smoke.mjs": "b5dcbbd26aa9d61a6bd2e4e481f933234ddd4f8af6c79853cea067a1176f3efd"
+  },
+  "files": {
+    "keyboard-late-ack-original.json": "378fe76473aea57cb4dfedba0cc8cb00a6faf8186808e7a3a978b55067bac1f5",
+    "keyboard-late-ack-working.json": "add7388165410ceb3b174484f71b3d51d3232b64b22d1db1314869200016fa31",
+    "keyboard-focus-order-original.json": "3bbd25794eff5eaa498e1a8ed03e866839cbea34d85a4745c895910c70ea4ca3",
+    "keyboard-focus-order-working.json": "37d53be91f9c28b5ac1018765d7788f001a4b93fe07bf2964922ea8f09973a3f",
+    "keyboard-focus-order-probe.mjs": "224b8e88914be2f08a3aa91aec5874ecb04cb20f245d2ee0eea5cd59f0a70b49",
+    "keyboard-late-ack-probe.mjs": "ddf57ef94008b5d425123a9df3913466e51253b5e1688bb126ed2030ce925f60",
+    "privacy-baseline.tap.gz": "e454dd69d3bbe224485d88eb9ec5aff4dee028c08eec52e22d7e230fcfe63315",
+    "privacy-fixed.tap.gz": "43365cac63e1bfd7f8ab4156cfc89cd2cefc07548c46fead73701e3c296f4aad",
+    "retained-receiver-lifecycle.tap.gz": "3f633c11b72934c1b26ccedd6affd73f22aaaf27fa0636dfc8fa4cc9df499919",
+    "keyboard-final-independent.tap.gz": "1cce465aa49a647f98282194baec89cacb24387c222418f664f2e928a00abd93",
+    "receiver-focus-independent.tap.gz": "2d6a6b6601d5775d3c48f251f115961520786fa9e0683fda78906eb2d32fbd5b",
+    "retained-receiver-lifecycle.json": "0ed99e55093ecabbb74d7226dd55b9881e4ede7c60cbd7f4737adf076e603988",
+    "FOLLOWUP.md": "5af10a8913f52df6caad3553000a8b02d0d25886ff4c6f6da925545ec0fff030"
+  }
+}

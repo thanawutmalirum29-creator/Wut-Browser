@@ -1,0 +1,18 @@
+✔ unsupported Cloud edit chords cannot mutate the hidden proxy or report a remote command (11.99658ms)
+✔ supported navigation and semantic clipboard shortcuts stay distinct from normal text and AltGr (1.39796ms)
+✔ composition commits once and late composition from a replaced proxy cannot reach its new target (4.935491ms)
+✔ Desktop delayed input ACK cannot reclaim the old visible receiver after focus leaves (4.02115ms)
+✔ Desktop blur retires the old input ACK even if that receiver later regains focus (1.374956ms)
+✔ Desktop blur cleanup ACK cannot create an input proxy in an unfocused receiver (1.4833ms)
+✔ Desktop current focused field activation still creates its hardware input target (1.406202ms)
+✔ Desktop field activation preserves native input mode and sends only its category (5.620635ms)
+✔ scripted clicks and a different focused field cannot select a keyboard target (1.320123ms)
+✔ native password focus stays private if the same field is later displayed as text (1.600887ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.262797

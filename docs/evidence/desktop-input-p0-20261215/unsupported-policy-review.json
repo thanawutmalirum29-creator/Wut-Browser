@@ -1,0 +1,30 @@
+{
+  "baseline": "cb5e239db5cdc7f1d37c3f2da993ecef3d6d344f",
+  "scope": "actual shipped event handlers under event/ownership model; not native or physical IME",
+  "results": [
+    {
+      "name": "unsupported-baseline",
+      "exit": 1,
+      "sha256": "db9836e7037edeb009614c4fd0f4b8782c6e1d178a5b9f25a4d7faf54cb3142e",
+      "summary": [
+        "# tests 3",
+        "# pass 2",
+        "# fail 1",
+        "# skipped 0"
+      ]
+    },
+    {
+      "name": "unsupported-fixed",
+      "exit": 0,
+      "sha256": "a212d67e101a55ba38c5f3bde88c4ea3d0a737270f314173f2a966e6a07d7fa5",
+      "summary": [
+        "# tests 3",
+        "# pass 3",
+        "# fail 0",
+        "# skipped 0"
+      ]
+    }
+  ],
+  "runtimeSha256": "c81688f4de5551263d0db6a6b5c8ee26c143c31b6feecb78bdae9e81adcd27f3",
+  "testSha256": "e37040a32c4f28e150daece0afa03d94a911b2a1c119ba268a93ac4ab9ec2c90"
+}

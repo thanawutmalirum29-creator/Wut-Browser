@@ -1,0 +1,16 @@
+✔ same-consent encrypted peer reconstruction retains grants and mutation replay without tickets or typed payloads (29.333604ms)
+✔ a failed peer checkpoint never dispatches a mutation or confirms an undurable new grant (3.2644ms)
+✔ peer authority is consent-bound, rejects damaged checkpoints, and cannot commit through owner revocation (14.734992ms)
+✔ only an authenticated request-bound peer reply produces a recovery rejection (15.683845ms)
+✔ peer pairing consumes an invitation, rejects tampering, binds the device and allows 130 sessions (52.991877ms)
+✔ opaque relay routes only to the registered device and returns its authenticated response (35.840165ms)
+✔ Android and Desktop recover the same single-use WUT2 grant after a dropped reply (1.223738ms)
+✔ browser relay requires exact owner-approved sites and host IDs (10.387416ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 351.925758

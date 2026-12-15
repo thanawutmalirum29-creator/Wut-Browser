@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "reviewedCommit": "762d53c04b57f3b0220e75c757ec716ad7dc0d65",
+  "decision": "Source approved for actual native CI; no test execution claim",
+  "files": {
+    "desktop/test/full-route-recovery.mjs": "f8efc8623c1ad30469b6ba3721b51cf275430d477a1535ed7a0324990b2a1783",
+    "desktop/test/network-smoke.mjs": "b5dcbbd26aa9d61a6bd2e4e481f933234ddd4f8af6c79853cea067a1176f3efd"
+  },
+  "checks": [
+    "Both owned loopback routes fully close, then fresh gateways use the exact original ports.",
+    "The original Host pool stays alive; both new registries must observe the same Host before recovery is accepted.",
+    "Retained id/token/profile/document/account/focus/selection bindings remain exact; raw capabilities are not written to proof.",
+    "No outage-time controls, open or unnumbered navigation; a fresh post-recovery edit targets the same session and permits only identical numbered acknowledgement retries.",
+    "Fresh evidence directory rejects repeat invocation instead of overwriting original proof.",
+    "No existing timeout/assertion relaxed; no WUT2 restart or physical Internet acceptance claim."
+  ]
+}

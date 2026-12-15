@@ -1,0 +1,12 @@
+✔ transient peer startup failure preserves authorized encrypted sessions and profiles through retry (595.1934ms)
+✔ peer startup failure forgets guests when owner consent is withdrawn (366.640024ms)
+✔ peer startup failure forgets old guests without overwriting a newer consent revision (588.348199ms)
+✔ a same-consent WUT2 peer listener restart preserves its encrypted authority over native TCP (2140.611337ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3845.39007

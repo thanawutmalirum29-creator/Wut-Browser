@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-15T03:09:33.438719+00:00",
+  "status": "source-approved-for-CI",
+  "ownerP0Accepted": false,
+  "bindings": {
+    "fullscreen": {
+      "commit": "86f6c87c6bb96e83f289b37d8d36dab134223067",
+      "tree": "849edfc6e780ea69eed014f54fa182290dc07703",
+      "files": {
+        "desktop/fullscreen.cjs": {
+          "gitBlob": "2e2abf6b3dc30ce6483f124e14aee92328d12af3",
+          "sha256": "05aa29a00659b4f857222e8cc1f5dcf2def83a0b7c8ad08df5a5ad20c0190d34"
+        },
+        "desktop/main.cjs": {
+          "gitBlob": "528c6fa82fe0a66937c9830de8ea3b111baee875",
+          "sha256": "e7453a582757b4990968cccb4691aa0fb017bcb1ce1f53005313dc2f019d86a1"
+        },
+        "desktop/tabs.cjs": {
+          "gitBlob": "9b5b742b556d9f852f979710339a481f89cb71e3",
+          "sha256": "e8614533162c2dc92f48bb57de644276245dbedd97695748e844d1c35f7e7e80"
+        },
+        "desktop/preload.cjs": {
+          "gitBlob": "bda4f239e1c29f302c913fa86e185bf170b8d6a0",
+          "sha256": "12cdb6f0eecf72df35bf75de18f7a094a7c9397277dc23d0771e90d4ff5f302a"
+        },
+        "desktop/electron-builder.yml": {
+          "gitBlob": "68a977cd60ebfc6da7fedfc157934aa761394a49",
+          "sha256": "91b23f675d9c3adad5ff115071fb5b6c22a7a55d7e84c0aba913b7ca5191c62e"
+        }
+      }
+    },
+    "host": {
+      "commit": "27535ca5d1afe113319ba8272d876320495cef96",
+      "tree": "a5b681cb59f1b310b2aa213efcc711d538a5f836",
+      "files": {
+        "desktop/host/peer.mjs": {
+          "gitBlob": "4eefc54dc0b8dc5175b818fbc21a602dd4369090",
+          "sha256": "828025de94acdc1892882cf31bfb6a16f11b5335a986014356d209b3d227d7da"
+        },
+        "desktop/host/state.mjs": {
+          "gitBlob": "f4d2554248438399cf1f360c1fa5e363ada5add2",
+          "sha256": "65f831236da8338cc11b2b50969d30ea6859a486bd2598ddaa2f941f3247f807"
+        },
+        "desktop/host/index.mjs": {
+          "gitBlob": "460810e7a84507f02017879c35acb83171ecb420",
+          "sha256": "72dc5f86126675a870668b326aada01eb0cf87a1cad0af26ca775f0fb57ebbb8"
+        },
+        "desktop/supervisor/runtime-lock.cjs": {
+          "gitBlob": "4c5ef2310f23aad605f728add656b2b4914d9506",
+          "sha256": "7ff47cfe78e3d672c53851de767c7f59c012c22a9072efcc4c03fc4bd0adfc25"
+        },
+        "desktop/supervisor/runtime.cjs": {
+          "gitBlob": "8094a682fb8483834e048c315ba885e675a2f515",
+          "sha256": "fac92b845701ee13d55b67c64c4333961a2c092be8b9b117beb091b6590636f4"
+        },
+        "desktop/supervisor/state.cjs": {
+          "gitBlob": "b8dd68fcd409b7d90cc4a0fae5530bb08c3db751",
+          "sha256": "a6dfa6f99ffe12ced01cd1f3f8ec6c69c1279336ae33b3c5de583f03a58b35f9"
+        }
+      }
+    },
+    "keyboard": {
+      "commit": "762d53c04b57f3b0220e75c757ec716ad7dc0d65",
+      "tree": "b11b7e7a88a515b4fbf6307e9f3cbf92457ff11c",
+      "files": {
+        "desktop/local-preload.cjs": {
+          "gitBlob": "6f327cd3978c87fb01f7a8072ed801ba86a8f648",
+          "sha256": "de982ad275a29d51f5e6ebbf13fd6938ac45ae4b7d297852f0d40f6ff44dccd7"
+        },
+        "app/src/main/assets/cloud/keyboard.js": {
+          "gitBlob": "c19a7ac875c9064171df8c55a075d7bacf16d9bb",
+          "sha256": "c81688f4de5551263d0db6a6b5c8ee26c143c31b6feecb78bdae9e81adcd27f3"
+        },
+        "app/src/main/assets/cloud/unified.js": {
+          "gitBlob": "3f7299e44135b13eb4842c74b7b3cc77cd976fde",
+          "sha256": "667d8dc286ea812f4924aef4abb1b3b5999ce307f9464823324bf87b299c4472"
+        },
+        "cloud/test/receiver-focus.test.mjs": {
+          "gitBlob": "8a7df68602666a3a44905ee6a3e90a86eb00da9c",
+          "sha256": "0dd3695f1e93f82cb6e2710ccf741c260c1708908f5304114f33b974a1e0d576"
+        },
+        "cloud/test/desktop-keyboard.test.mjs": {
+          "gitBlob": "ae1e8e6d81ff418ee9efce03208dc150a0e7226f",
+          "sha256": "fff2038778d2ba202e4da2e0c21c1496ec3ebe56578485fa02cfc3bd22c5d328"
+        },
+        "desktop/test/full-route-recovery.mjs": {
+          "gitBlob": "1258fa1c739acb825c43e3bb144548fb4b42867c",
+          "sha256": "f8efc8623c1ad30469b6ba3721b51cf275430d477a1535ed7a0324990b2a1783"
+        }
+      }
+    },
+    "nativeHarness": {
+      "commit": "6e63d7e6fd2cc55bf39984426c5a0bc3c6db243a",
+      "tree": "c559c1fd516fc4729f877387508f4c2b3789e610",
+      "files": {
+        "desktop/test/fullscreen-native.cjs": {
+          "gitBlob": "e8722e94053e8636ee4e2ff9eeb935bdf207e6bc",
+          "sha256": "dc7b07cd3a41699a1f3d66ec8cde0f9a23fcdab981b55825914cea32aa1b8ff0"
+        },
+        "desktop/test/fullscreen-comparison.cjs": {
+          "gitBlob": "2fdc0498b4bee085ce13c95cec69acd5e5885dcc",
+          "sha256": "2e38c86538394a4b8ae07e2d8c3f24a368dc4c3c6fd92c5e56c6aec31c519e1f"
+        },
+        "desktop/test/windows-native-input.ps1": {
+          "gitBlob": "51c944b79220ea941dd2414d7b6c65a6e114d909",
+          "sha256": "99e923f08c1a9eb1e7700431e0a5b8ef458a4c6794a2efa8d9d529c3a77ce564"
+        },
+        "desktop/test/windows-keyboard.cjs": {
+          "gitBlob": "f32592a09a4c92cb201173288297df944c1074c0",
+          "sha256": "e2c64de7356170ca798108581c63263298556f470dc3e6b3915d8144b30c013a"
+        },
+        ".github/workflows/ci.yml": {
+          "gitBlob": "db1d3f05150a7f726f8dfb37676401835a2d4138",
+          "sha256": "6bc5e5bde3be5c2f0b74c6943faa7cbbebb96ff32d85d1b8f0f08a9590740c8e"
+        }
+      }
+    }
+  },
+  "independentResults": {
+    "hostStateAndPeer": {
+      "passed": 11,
+      "failed": 0,
+      "scope": "Real authority/protocol/AES; fixture pools explicit"
+    },
+    "keyboardPolicyAndFocus": {
+      "passed": 10,
+      "failed": 0,
+      "scope": "Actual shipped handlers under explicit DOM/transport models"
+    },
+    "baselineClassifier": {
+      "passed": 3,
+      "failed": 0,
+      "scope": "Evidence rejection/acceptance negative controls; no native process run"
+    },
+    "exactFrameReplay": {
+      "originalDispatches": 2,
+      "fixedDispatches": 1,
+      "originalReplayAccepted": true,
+      "fixedReplayAccepted": false
+    },
+    "lateKeyboardAck": {
+      "originalFailures": 3,
+      "fixedPasses": 3,
+      "positiveFocusedActivationAlsoPasses": true
+    }
+  },
+  "sourceFindings": [
+    "Initial fullscreen module packaging omission fixed before frozen Root commit.",
+    "Old peer frame exclusion allowed stateful suspend replay after AES reconstruction; fixed before current Host candidate.",
+    "Old Desktop proxy could regain focus from delayed ACK after blur; actual focus plus epoch retirement closes the reproduced cases.",
+    "Removing input suppression also removed early private-field tracking; passive classification preserves sticky secrets.",
+    "Native acceptance reads restored focus before any new focus action, retains originals, compares split/layout/menu and does not accept setup failure as baseline proof."
+  ],
+  "pending": [
+    "Actual Windows native twenty-cycle baseline/candidate comparison and Unicode target tests.",
+    "Actual Chromium held-ACK/composition/mobile regression.",
+    "Actual Linux/Windows lifetime-lock child-process and native Host restart tests.",
+    "Physical keyboard/installed IME, real phone and real Internet interruption were not supplied.",
+    "Continuous direct video is required evidence when available; missing FFmpeg remains explicitly pending."
+  ],
+  "limits": [
+    "A blocked orphan plus a dead daemon remains excluded until actual process exit; test-controlled kill proves subsequent lock release, not a new production orphan-kill path.",
+    "Controlled two-gateway loopback outage is distinct from Host process restart and physical Internet loss.",
+    "The root fullscreen implementation is source-reviewed; no local native display pass is inferred from build or unit results."
+  ],
+  "originalEvidence": {
+    "peer-frame-replay-original.json": {
+      "bytes": 736,
+      "sha256": "d3c3e874da40ec4cc2ff63f5ef73804fdbf7a50444afc8206e74814177aa9ab5"
+    },
+    "peer-frame-replay-original.mjs": {
+      "bytes": 2361,
+      "sha256": "d96b3725580bcf18edf07f527a252dd980e0706c106aaa41599244f5f2da6c05"
+    },
+    "peer-frame-replay-fixed.json": {
+      "bytes": 653,
+      "sha256": "37bfdf1ce6dfcb0ccef29043b2eb2e680132656cf2223ef0bb5710b8883d2926"
+    },
+    "peer-frame-replay-fixed.mjs": {
+      "bytes": 2368,
+      "sha256": "9ec75bb2ea69b4b52f3149b279256b2895c9c719ae9f493f67ac5144efd02e65"
+    },
+    "keyboard-late-ack-original.json": {
+      "bytes": 407,
+      "sha256": "378fe76473aea57cb4dfedba0cc8cb00a6faf8186808e7a3a978b55067bac1f5"
+    },
+    "keyboard-focus-order-original.json": {
+      "bytes": 888,
+      "sha256": "3bbd25794eff5eaa498e1a8ed03e866839cbea34d85a4745c895910c70ea4ca3"
+    },
+    "keyboard-focus-order-fixed.json": {
+      "bytes": 758,
+      "sha256": "37d53be91f9c28b5ac1018765d7788f001a4b93fe07bf2964922ea8f09973a3f"
+    },
+    "keyboard-focus-order-probe.mjs": {
+      "bytes": 3278,
+      "sha256": "224b8e88914be2f08a3aa91aec5874ecb04cb20f245d2ee0eea5cd59f0a70b49"
+    },
+    "host-independent.log": {
+      "bytes": 1336,
+      "sha256": "9cf28fbd14a2c8053b65d5be691f5128bb70ac444f947d746d8f781d3110790a"
+    },
+    "keyboard-independent.log": {
+      "bytes": 1128,
+      "sha256": "ee51c99d553eab586e5abde74f16559e7b87367bf2afa0f0f3e9bff7b45716a8"
+    },
+    "baseline-classifier.log": {
+      "bytes": 427,
+      "sha256": "0a0a73352bef11412ce4fa6a104483ebc79d179efae06b1193104206cac97ab1"
+    }
+  }
+}

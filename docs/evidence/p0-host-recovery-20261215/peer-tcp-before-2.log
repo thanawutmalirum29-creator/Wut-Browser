@@ -1,0 +1,11 @@
+file:///workspace/scratch/a3dade00c754/Wut-Browser-host-p0/desktop/host/test/peer-authority-tcp-fixture.mjs:46
+    socket.once('close', () => finish(Error('Peer closed without an authenticated reply')))
+                                      ^
+
+Error: Peer closed without an authenticated reply
+    at Socket.<anonymous> (file:///workspace/scratch/a3dade00c754/Wut-Browser-host-p0/desktop/host/test/peer-authority-tcp-fixture.mjs:46:39)
+    at Socket.wrapper (node:events:639:12)
+    at Socket.emit (node:events:514:28)
+    at TCP.<anonymous> (node:net:362:12)
+
+Node.js v24.24.0

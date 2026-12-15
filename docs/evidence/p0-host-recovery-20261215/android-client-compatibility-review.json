@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "sourceCommit": "27535ca5d1afe113319ba8272d876320495cef96",
+  "sourceInputs": {
+    "app/src/main/java/dev/wut/browser/host/PeerWire.kt": "751814602d055ddac47b39b4ecf8de920d5d53af80b3bb36e7250c8547e4b816",
+    "app/src/main/java/dev/wut/browser/engine/DirectHosts.kt": "e5f6944245dfaf21ca19b47eea892508bdd78e556626629210b959f9a9c2eaea",
+    "app/src/main/java/dev/wut/browser/engine/CloudTabReceiver.kt": "51f65bf3e4c40f31bfd70618ded686353f78bcbdce953cde90ec9b5a61cf5c88",
+    "app/src/main/assets/cloud/unified.js": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/peer.mjs": "828025de94acdc1892882cf31bfb6a16f11b5335a986014356d209b3d227d7da"
+  },
+  "review": "Read-only source compatibility review, not a new Android or physical-network execution",
+  "findings": [
+    "Desktop internal authority checkpoint version is not sent on WUT2; request/reply encryption, route id/token format and seeded grant derivation remain unchanged.",
+    "Android PeerWire authenticates replies with the original request binding before converting an authenticated error into HostRejection.",
+    "Android peerFailure exposes recovering only for HostRejection; a transport exception or raw error string cannot authorize the receiver reopen path.",
+    "CloudTabReceiver restricts the bridge to the packaged main-frame origin, saved Host grant and current tab identity.",
+    "The receiver recovering-frame path uses a fresh idempotent open with the original capability; it does not replay controls or unnumbered navigation.",
+    "Desktop browser execute(open) returns existing page metadata, so an already-live page is not navigated by this bounded recovery path.",
+    "The per-device one-second reservation may conservatively defer frames after reconstruction; info and the original capability remain available."
+  ],
+  "limits": [
+    "No owner endpoint, device versions or exported diagnostics were available; no cause is assigned to Host a6eabf/session6.",
+    "No real Windows-to-Android network, firewall, physical phone or clock-adjustment test was executed by this review.",
+    "Shared receiver asset changes require their applicable existing Android/native gates before release acceptance."
+  ]
+}

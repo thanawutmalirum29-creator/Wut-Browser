@@ -1,0 +1,12 @@
+{
+  "scope": "Existing actual receiver queue/status + orderedControl model regression; no native/physical claim",
+  "sourceCommit": "b9fb120",
+  "unifiedAtRunSha256": "e4febbe28f56f7d17b171aaf5ba0e74f77440e1ae0dbc519dc2db363bbfa0e83",
+  "tapSha256": "0017fa4636c4420d9ebac3496c7d1c1e9d130327733e0e8b86044755219165c4",
+  "summary": [
+    "# tests 11",
+    "# pass 11",
+    "# fail 0",
+    "# skipped 0"
+  ]
+}

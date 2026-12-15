@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "source": "e90664de5bc3521405e1a6c09aacf24ad475c284",
+  "unifiedSha256": "6901ae4c8451d835f5d8e16a6b89a1f9a6aaa7dfbd1cb7a1c144af101d5176eb",
+  "scope": "Actual shipped control/keyboard functions with a deferred RPC and explicit DOM focus model; not a native browser pass",
+  "oldPaneVisible": true,
+  "oldPaneHasFocus": false,
+  "reopened": [
+    "owned-first:0"
+  ],
+  "passed": false
+}

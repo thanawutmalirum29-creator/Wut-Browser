@@ -1,0 +1,12 @@
+✔ only an authenticated recovery marker describes Host restoration (2.802727ms)
+✔ refusal and busy messages do not invent revocation, low memory or session loss (1.466938ms)
+✔ transport silence remains unconfirmed and preserves the existing bounded retry schedule (3.834367ms)
+✔ Thai connection text preserves uncertainty without exposing internal reason codes (0.630763ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.341519

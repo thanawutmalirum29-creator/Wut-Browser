@@ -1,0 +1,11 @@
+✔ fullscreen baseline classification requires a delivered OS key and retained native failure (2.866048ms)
+✔ fullscreen baseline classification rejects source substitution success and cleanup failures (1.334916ms)
+✔ fullscreen baseline missing overlay requires preceding completed native cycles (0.200753ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.752038

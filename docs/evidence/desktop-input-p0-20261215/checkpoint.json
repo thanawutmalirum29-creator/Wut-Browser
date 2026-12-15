@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "baseline": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "hardwareCommit": "cb5e239db5cdc7f1d37c3f2da993ecef3d6d344f",
+  "unsupportedCommit": "e90664de5bc3521405e1a6c09aacf24ad475c284",
+  "reconnectCommit": "b9fb1203c4ae3d1bfdfb7de7b590f01aa0566855",
+  "standardBlockUnchanged": true,
+  "standardBlockSha256": "37cc75aee94071c9c4ece3cfebea2f3e21b71c184b1f67a07debb8640e548d02",
+  "verification": {
+    "modelTests": 9,
+    "nativeCasesExecutedLocally": 0,
+    "nodeSyntax": "pass",
+    "gitDiffCheck": "pass",
+    "webTypecheck": "pass at cb5; TypeScript source unchanged since"
+  },
+  "limitations": [
+    "Browser/Electron execution awaits isolated CI; supported Chromium download failed at official CDN and no display is available locally.",
+    "Native protocol/DOM composition is distinct from physical Windows IME or keyboard qualification.",
+    "Cloud Z/Y/Home/End/Delete and modified navigation remain unsupported and are blocked before local proxy mutation.",
+    "No authenticated-error contract or Host authorization/replay behavior changed."
+  ],
+  "sha256": {
+    "fixed-local-keyboard.tap.gz": "c7cc91132532474006202b826342a6d95d6ce9c6701120da8af7292741dc3ba6",
+    "README.md": "2ff820570b9a719a1c1ea6a852da547683d628d20e23b0d7f750654422a5814f",
+    "baseline-local-keyboard.tap.gz": "3c57ec959875a5a99cd0ec965bc3581ec707e50e18b94d3e5eed63bab8f75d79",
+    "unsupported-baseline.tap.gz": "86c152f3cedd45dcf32de25fcb9f1691929475da8c19de7b95f5d43ec08676d2",
+    "reconnect-baseline.tap.gz": "ecf5f19be66e413d76661c1c435c023eac18d0352e1c364097f26cf06b8aad72",
+    "combined-policy.tap.gz": "9ce09743e01bc5dba9d5573aae959332eb8d2c97341a471d9674e6aa81b33c0f",
+    "local-policy-review.json": "9deabe407b640a1a583078dd57e3a5e37239e4144e9f3d013b18331f2266f09a",
+    "reconnect-policy-review.json": "c8eb9b402d4d790f540104c9c7431cf2f7794d0ef83aa6bc03a8869196c4163a",
+    "unsupported-policy-review.json": "3c8a8def1871697b87e33bbc3bc32abda5bfdbe5b20505eaadcaf8a2764f223e",
+    "reconnect-fixed.tap.gz": "54cd222ebd6b82320b9ccee92c1518e560aec14ca81f7c765611c18c1e3285e1",
+    "unsupported-fixed.tap.gz": "3c682f2974e1f2b6c9c09398250b0fdee6b624910fd34cbaf99899ddb22e8e15"
+  },
+  "originalLogArchives": [
+    {
+      "archive": "fixed-local-keyboard.tap.gz",
+      "rawName": "fixed-local-keyboard.tap",
+      "rawSha256": "d3b05e7c26cd61ea48cb5f968cb93ab615fb367999027b8afe0e2e739b5dcaaf",
+      "archiveSha256": "c7cc91132532474006202b826342a6d95d6ce9c6701120da8af7292741dc3ba6"
+    },
+    {
+      "archive": "unsupported-baseline.tap.gz",
+      "rawName": "unsupported-baseline.tap",
+      "rawSha256": "db9836e7037edeb009614c4fd0f4b8782c6e1d178a5b9f25a4d7faf54cb3142e",
+      "archiveSha256": "86c152f3cedd45dcf32de25fcb9f1691929475da8c19de7b95f5d43ec08676d2"
+    },
+    {
+      "archive": "reconnect-fixed.tap.gz",
+      "rawName": "reconnect-fixed.tap",
+      "rawSha256": "2fc7f2802e405b03fa73fd6545b9d155beb8a317d748efb63858d20b725be6ae",
+      "archiveSha256": "54cd222ebd6b82320b9ccee92c1518e560aec14ca81f7c765611c18c1e3285e1"
+    },
+    {
+      "archive": "combined-policy.tap.gz",
+      "rawName": "combined-policy.tap",
+      "rawSha256": "0729affc2e5341afe72b6a37915a5e3983c198b9bcc1259682764f75cf4a97df",
+      "archiveSha256": "9ce09743e01bc5dba9d5573aae959332eb8d2c97341a471d9674e6aa81b33c0f"
+    },
+    {
+      "archive": "reconnect-baseline.tap.gz",
+      "rawName": "reconnect-baseline.tap",
+      "rawSha256": "fc0430be6650c212b363cfce7c15bee26bd7b7afd9c4be0574fd1058b6bfa2e6",
+      "archiveSha256": "ecf5f19be66e413d76661c1c435c023eac18d0352e1c364097f26cf06b8aad72"
+    },
+    {
+      "archive": "unsupported-fixed.tap.gz",
+      "rawName": "unsupported-fixed.tap",
+      "rawSha256": "a212d67e101a55ba38c5f3bde88c4ea3d0a737270f314173f2a966e6a07d7fa5",
+      "archiveSha256": "3c682f2974e1f2b6c9c09398250b0fdee6b624910fd34cbaf99899ddb22e8e15"
+    },
+    {
+      "archive": "baseline-local-keyboard.tap.gz",
+      "rawName": "baseline-local-keyboard.tap",
+      "rawSha256": "57c7820dc6c191a7a48daec392dcbf16b5daa7b47ea80d4f2d1b20edf0df5729",
+      "archiveSha256": "3c57ec959875a5a99cd0ec965bc3581ec707e50e18b94d3e5eed63bab8f75d79"
+    }
+  ]
+}

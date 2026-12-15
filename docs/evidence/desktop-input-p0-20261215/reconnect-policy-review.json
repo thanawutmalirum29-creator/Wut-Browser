@@ -1,0 +1,33 @@
+{
+  "baseline": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "scope": "Shipped unavailable handler with model scheduling and retained-session state; actual browser peer recovery case pending CI",
+  "results": [
+    {
+      "name": "reconnect-baseline",
+      "exit": 1,
+      "sha256": "fc0430be6650c212b363cfce7c15bee26bd7b7afd9c4be0574fd1058b6bfa2e6",
+      "summary": [
+        "# tests 4",
+        "# pass 0",
+        "# fail 4",
+        "# skipped 0"
+      ]
+    },
+    {
+      "name": "reconnect-fixed",
+      "exit": 0,
+      "sha256": "2fc7f2802e405b03fa73fd6545b9d155beb8a317d748efb63858d20b725be6ae",
+      "summary": [
+        "# tests 4",
+        "# pass 4",
+        "# fail 0",
+        "# skipped 0"
+      ]
+    }
+  ],
+  "files": {
+    "app/src/main/assets/cloud/unified.js": "e4febbe28f56f7d17b171aaf5ba0e74f77440e1ae0dbc519dc2db363bbfa0e83",
+    "cloud/test/receiver-connection-status.test.mjs": "5bb4c0679f8883c4a4d30362193ad790da484818e7667ef00e00500b686b7e61",
+    "cloud/test/peer-session-recovery.test.mjs": "c32a83bc1c1cac0256c1f7eb6c6d503aa0c6ebfa13c2a39feb6cd31fd32537f9"
+  }
+}
