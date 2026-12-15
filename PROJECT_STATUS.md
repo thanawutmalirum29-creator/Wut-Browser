@@ -1,15 +1,15 @@
-# Wut Browser 0.3.7 Stable · Main CI passed and signed release started
+# Wut Browser 0.3.7 Stable · Stable APK and Desktop update signed
 
-2026-12-15 06:58:53 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 07:04:34 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-Main CI run 49478505632 completed successfully on attempt 2 with 22 passed jobs and 2 intentional skips. Verified aggregate 16851679923 pins canonical API 37 artifact 16853010583 (60 pass, 8 scoped skips), browser-cloud 16851688497 and API 35 artifact 16851481936 (40 pass, 2 provider skips) on the tested tree. Both profile languages, the 54-byte file picker, background resume and window recreation passed. Seven upgrade checks ran in separate lanes. Third-party game access was not enabled. Five Cloud smoke jobs were verified. Automatic Stable release 49483790569 passed its source check.
+Release 49483790569 completed source, validate, package, build and signing on the verified commit. Verified artifact 16852198509, its stable receipt and APK independently. The non-debug APK is dev.wut.browser 0.3.7 code 13, signatures v2 and v3 match the signer of the public 0.2.0 and 0.2.1-preview APKs. Its compiled manifest declares the separate CloudHostService process. No test CA, private fixture key or fixture network config was found. The production install-over check is running. Desktop update hashes are signed. Windows EXEs have no Authenticode.
 
 - [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 22 success, 2 skipped
-- [Run 49483790569](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49483790569) · 1 success, 3 in progress
+- [Run 49483790569](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49483790569) · 5 success, 1 in progress
 
 **Next action**
 
-Keep main on 6061427 through release 49483790569. Monitor build, validate, package, signing, signed update on API 35, assemble, verify, publish and post. For any failed job review evidence before a targeted retry. Independently verify GitHub Latest, 19 downloads, APK identity and Desktop updater. Confirm that promotion changes only web/production-web.json and check the production site against the verified archive.
+Check the signed upgrade on API 35 in job 152335940664 and follow assemble, verify, publish and post in release 49483790569. Do not advance main by hand. After publication check all 19 assets against their digests, confirm the APK matches the signed candidate, and verify Latest, the automatic Web pin and the production site.
 
 <!-- v037-current-end -->
 
