@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "scope": "Read-only host runner context; not guest CPU, game FPS, or a benchmark",
+  "timestampUTC": "2026-12-15T00:28:47.610932+00:00",
+  "monotonicNs": 870214745003,
+  "collectorSha256": "8d50b68a0d19c11710d4e07de42a6cee38ba5d7c87531e1fdc3d38b5762dbb7c",
+  "logicalCpuCount": 4,
+  "affinity": {
+    "status": "observed",
+    "logicalCpuCount": 4
+  },
+  "cpuIdentity": {
+    "status": "observed",
+    "listedLogicalProcessors": 4,
+    "descriptors": {
+      "vendor_id": [
+        "AuthenticAMD"
+      ],
+      "model name": [
+        "AMD EPYC 9V74 80-Core Processor"
+      ],
+      "cpu family": [
+        "25"
+      ],
+      "model": [
+        "17"
+      ]
+    },
+    "virtualizationFlags": [
+      "hypervisor",
+      "svm"
+    ]
+  },
+  "cpuCounterUnits": "Kernel ticks; use before/after deltas, not cumulative values as percentages",
+  "cpuCounters": {
+    "status": "observed",
+    "rows": {
+      "cpu": [
+        "48107",
+        "130",
+        "7113",
+        "283321",
+        "7688",
+        "0",
+        "325",
+        "0",
+        "21255",
+        "0"
+      ]
+    }
+  },
+  "uptime": {
+    "status": "observed",
+    "text": "870.21 2833.21"
+  },
+  "loadAverage": {
+    "status": "observed",
+    "text": "3.56 2.12 0.91 1/413 4413"
+  },
+  "memory": {
+    "status": "observed",
+    "rows": {
+      "MemTotal": [
+        "16366632",
+        "kB"
+      ],
+      "MemFree": [
+        "638960",
+        "kB"
+      ],
+      "MemAvailable": [
+        "10419380",
+        "kB"
+      ],
+      "SwapTotal": [
+        "3145724",
+        "kB"
+      ],
+      "SwapFree": [
+        "3145724",
+        "kB"
+      ],
+      "Dirty": [
+        "61868",
+        "kB"
+      ],
+      "Writeback": [
+        "0",
+        "kB"
+      ]
+    }
+  },
+  "pressure": {
+    "cpu": {
+      "status": "observed",
+      "text": "some avg10=39.39 avg60=24.06 avg300=11.60 total=53301490\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0"
+    },
+    "memory": {
+      "status": "observed",
+      "text": "some avg10=0.00 avg60=0.00 avg300=0.00 total=188\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=4"
+    },
+    "io": {
+      "status": "observed",
+      "text": "some avg10=0.19 avg60=3.00 avg300=6.16 total=43962523\nfull avg10=0.19 avg60=2.70 avg300=5.75 total=41657426"
+    }
+  },
+  "cgroupScope": "Visible conventional cgroup mount files; missing files do not establish an unlimited quota",
+  "cgroup": {
+    "v2CpuMax": {
+      "status": "unavailable",
+      "reason": "FileNotFoundError"
+    },
+    "v2CpuStat": {
+      "status": "observed",
+      "text": "usage_usec 556772000\nuser_usec 482376000\nsystem_usec 74396000\nnice_usec 1305000\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0"
+    },
+    "v2MemoryMax": {
+      "status": "unavailable",
+      "reason": "FileNotFoundError"
+    },
+    "v2MemoryCurrent": {
+      "status": "unavailable",
+      "reason": "FileNotFoundError"
+    },
+    "v1CpuQuotaUs": {
+      "status": "unavailable",
+      "reason": "FileNotFoundError"
+    },
+    "v1CpuPeriodUs": {
+      "status": "unavailable",
+      "reason": "FileNotFoundError"
+    }
+  },
+  "kvmDevice": {
+    "exists": true,
+    "readWriteAccessible": true
+  },
+  "collectionElapsedMs": 0.711578
+}

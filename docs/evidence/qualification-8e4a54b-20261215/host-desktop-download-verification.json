@@ -1,0 +1,138 @@
+[
+  {
+    "id": 16825783647,
+    "name": "desktop-linux-1",
+    "size": 257318382,
+    "sha256": "391242de1678055aa62fa9b6217d8e0f0f96151aa63f5ad715de8c23c06cbeb1",
+    "local": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/original-16825783647.zip",
+    "actualSize": 257318382,
+    "actualSha256": "391242de1678055aa62fa9b6217d8e0f0f96151aa63f5ad715de8c23c06cbeb1",
+    "seconds": 38.516,
+    "members": [
+      {
+        "name": "desktop.xml",
+        "bytes": 15936,
+        "compressed": 15936
+      },
+      {
+        "name": "installers.log",
+        "bytes": 397,
+        "compressed": 397
+      },
+      {
+        "name": "network.log",
+        "bytes": 187,
+        "compressed": 187
+      },
+      {
+        "name": "app.log",
+        "bytes": 449,
+        "compressed": 449
+      },
+      {
+        "name": "results.json",
+        "bytes": 7423,
+        "compressed": 7423
+      },
+      {
+        "name": "wut-browser-0.2.1.AppImage",
+        "bytes": 129311057,
+        "compressed": 129311057
+      },
+      {
+        "name": "wut-browser-0.2.1.deb",
+        "bytes": 127260036,
+        "compressed": 127260036
+      },
+      {
+        "name": "wut-web-0.3.6-static.zip",
+        "bytes": 721887,
+        "compressed": 721887
+      }
+    ]
+  },
+  {
+    "id": 16827227575,
+    "name": "desktop-windows-1",
+    "size": 237224375,
+    "sha256": "2f1a39d3ec45e42d733e02408b5924172686d451bdb6230caac7109e6df1689c",
+    "local": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/original-16827227575.zip",
+    "actualSize": 237224375,
+    "actualSha256": "2f1a39d3ec45e42d733e02408b5924172686d451bdb6230caac7109e6df1689c",
+    "seconds": 30.624,
+    "members": [
+      {
+        "name": "app.log",
+        "bytes": 449,
+        "compressed": 449
+      },
+      {
+        "name": "desktop.xml",
+        "bytes": 14998,
+        "compressed": 14998
+      },
+      {
+        "name": "installers.log",
+        "bytes": 557,
+        "compressed": 557
+      },
+      {
+        "name": "network.log",
+        "bytes": 319,
+        "compressed": 319
+      },
+      {
+        "name": "results.json",
+        "bytes": 7548,
+        "compressed": 7548
+      },
+      {
+        "name": "wut-browser-0.2.1-portable.exe",
+        "bytes": 112742514,
+        "compressed": 112742514
+      },
+      {
+        "name": "wut-browser-0.2.1-setup.exe",
+        "bytes": 124457100,
+        "compressed": 124457100
+      }
+    ]
+  },
+  {
+    "id": 16827262919,
+    "name": "cloud-image-1",
+    "size": 377796152,
+    "sha256": "080d2bc4c257583e7ff3d1ce2c5e83467fd2dd2c0de171dc862f3f9a6fa6be5d",
+    "local": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/original-16827262919.zip",
+    "actualSize": 377796152,
+    "actualSha256": "080d2bc4c257583e7ff3d1ce2c5e83467fd2dd2c0de171dc862f3f9a6fa6be5d",
+    "seconds": 46.452,
+    "members": [
+      {
+        "name": "SHA256SUMS",
+        "bytes": 101,
+        "compressed": 101
+      },
+      {
+        "name": "image.txt",
+        "bytes": 72,
+        "compressed": 72
+      },
+      {
+        "name": "container.log",
+        "bytes": 255,
+        "compressed": 255
+      },
+      {
+        "name": "source.txt",
+        "bytes": 91,
+        "compressed": 91
+      },
+      {
+        "name": "wut-cloud-host-0.2.1.docker.tar.gz",
+        "bytes": 377794999,
+        "compressed": 377794999
+      }
+    ]
+  }
+]

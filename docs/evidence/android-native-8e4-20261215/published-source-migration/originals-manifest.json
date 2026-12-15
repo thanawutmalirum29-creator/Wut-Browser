@@ -1,0 +1,323 @@
+{
+  "run": 49426996803,
+  "artifact": 16828315640,
+  "artifactSha256": "fb805f409cc8e8b5b7237cb55fb04484efbead18b99242caff571e83b681fce4",
+  "retainedOriginals": {
+    "build-inputs.json": {
+      "sha256": "eab22591a1e1065df5f940b8e7551134a6a277e098560fc34b23df72fe0d0c5b",
+      "bytes": 3224,
+      "storedPath": "originals/build-inputs.json",
+      "storedSha256": "eab22591a1e1065df5f940b8e7551134a6a277e098560fc34b23df72fe0d0c5b",
+      "compression": "none"
+    },
+    "cpu-after.txt": {
+      "sha256": "b4ef34f49b196eb6c35e25c162fb2aaee9d5bc6c21fcc785658a153b905205a9",
+      "bytes": 8420,
+      "storedPath": "originals/cpu-after.txt",
+      "storedSha256": "b4ef34f49b196eb6c35e25c162fb2aaee9d5bc6c21fcc785658a153b905205a9",
+      "compression": "none"
+    },
+    "device-fingerprint.txt": {
+      "sha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "bytes": 85,
+      "storedPath": "originals/device-fingerprint.txt",
+      "storedSha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "compression": "none"
+    },
+    "device-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118,
+      "storedPath": "originals/device-memory-before.txt",
+      "storedSha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "compression": "none"
+    },
+    "device-run.json": {
+      "sha256": "0c45320609dfe5473256b73bfe2200e1cc67f37e9a7b476d384cd1328897f65f",
+      "bytes": 668,
+      "storedPath": "originals/device-run.json",
+      "storedSha256": "0c45320609dfe5473256b73bfe2200e1cc67f37e9a7b476d384cd1328897f65f",
+      "compression": "none"
+    },
+    "emulator-image-package.xml": {
+      "sha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "bytes": 19307,
+      "storedPath": "originals/emulator-image-package.xml",
+      "storedSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "compression": "none"
+    },
+    "emulator-version.txt": {
+      "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "bytes": 185,
+      "storedPath": "originals/emulator-version.txt",
+      "storedSha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "compression": "none"
+    },
+    "logcat.txt": {
+      "sha256": "f946c3b4b3f38d39522578fd381bb048a0b6d04c87203492268b4a11b77fedd1",
+      "bytes": 8919638,
+      "storedPath": "originals/logcat.txt.gz",
+      "storedSha256": "c7a93bbf89fc7b1e411bcd9b1d3e16499a745c622c0e0984c2e9e3ff6a275cb4",
+      "compression": "gzip"
+    },
+    "network-fixture-packaging.json": {
+      "sha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "bytes": 246,
+      "storedPath": "originals/network-fixture-packaging.json",
+      "storedSha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "compression": "none"
+    },
+    "network-fixture-pki.json": {
+      "sha256": "a89462f484df72217812816a44048837e3ff55bb4a7fc8eadafd99a8d3ccfba2",
+      "bytes": 381,
+      "storedPath": "originals/network-fixture-pki.json",
+      "storedSha256": "a89462f484df72217812816a44048837e3ff55bb4a7fc8eadafd99a8d3ccfba2",
+      "compression": "none"
+    },
+    "preserved-candidate-inputs.json": {
+      "sha256": "5cf406baac725b82952f545bf1085f58cd49c9deb3c9bad8ee7b78621433eec5",
+      "bytes": 283,
+      "storedPath": "originals/preserved-candidate-inputs.json",
+      "storedSha256": "5cf406baac725b82952f545bf1085f58cd49c9deb3c9bad8ee7b78621433eec5",
+      "compression": "none"
+    },
+    "resource-provenance/kernel-memory-after.txt": {
+      "sha256": "d31261699c3fac44eb4b739949f3e6d158a54d36e1c3ac51a98aaf6c340b7e15",
+      "bytes": 1292,
+      "storedPath": "originals/resource-provenance/kernel-memory-after.txt",
+      "storedSha256": "d31261699c3fac44eb4b739949f3e6d158a54d36e1c3ac51a98aaf6c340b7e15",
+      "compression": "none"
+    },
+    "resource-provenance/kernel-memory-before.txt": {
+      "sha256": "20c9d37491e078ab015f8765e6510bb2edc1e5896c55152013ac51d17b649446",
+      "bytes": 1291,
+      "storedPath": "originals/resource-provenance/kernel-memory-before.txt",
+      "storedSha256": "20c9d37491e078ab015f8765e6510bb2edc1e5896c55152013ac51d17b649446",
+      "compression": "none"
+    },
+    "resource-provenance/runner-after-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/resource-provenance/runner-after-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "resource-provenance/runner-after.json": {
+      "sha256": "cbcb92b952cf2b2c1de89db06239288db99160c2cc276ebd76053de1497125c3",
+      "bytes": 3240,
+      "storedPath": "originals/resource-provenance/runner-after.json",
+      "storedSha256": "cbcb92b952cf2b2c1de89db06239288db99160c2cc276ebd76053de1497125c3",
+      "compression": "none"
+    },
+    "resource-provenance/runner-before-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/resource-provenance/runner-before-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "resource-provenance/runner-before.json": {
+      "sha256": "ce2f947b301fb930d1b8bd59e8bcceeade8202b16c4ea7fc3d4a252af9d78b5c",
+      "bytes": 3245,
+      "storedPath": "originals/resource-provenance/runner-before.json",
+      "storedSha256": "ce2f947b301fb930d1b8bd59e8bcceeade8202b16c4ea7fc3d4a252af9d78b5c",
+      "compression": "none"
+    },
+    "resource-provenance/system-memory-after.txt": {
+      "sha256": "6ba923dc037f76d7c41fd046f070caddc98f1aa20b5f0c74f70313f340dc44b8",
+      "bytes": 31472,
+      "storedPath": "originals/resource-provenance/system-memory-after.txt",
+      "storedSha256": "6ba923dc037f76d7c41fd046f070caddc98f1aa20b5f0c74f70313f340dc44b8",
+      "compression": "none"
+    },
+    "resource-provenance/system-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118,
+      "storedPath": "originals/resource-provenance/system-memory-before.txt",
+      "storedSha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "compression": "none"
+    },
+    "resource-provenance/thermal-after.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004,
+      "storedPath": "originals/resource-provenance/thermal-after.txt",
+      "storedSha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "compression": "none"
+    },
+    "resource-provenance/thermal-before.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004,
+      "storedPath": "originals/resource-provenance/thermal-before.txt",
+      "storedSha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "compression": "none"
+    },
+    "source-migration/baseline-apk-metadata.json": {
+      "sha256": "163ac6216c712352455b464214afa0bf8e5b4765ee4f3faf6468d2a4ddf394c1",
+      "bytes": 400,
+      "storedPath": "originals/source-migration/baseline-apk-metadata.json",
+      "storedSha256": "163ac6216c712352455b464214afa0bf8e5b4765ee4f3faf6468d2a4ddf394c1",
+      "compression": "none"
+    },
+    "source-migration/baseline-apk-signature.txt": {
+      "sha256": "b51e6912116f8ca4841f82e7808082a802a1d8a72a33f448ed84a5e9d8af541f",
+      "bytes": 955,
+      "storedPath": "originals/source-migration/baseline-apk-signature.txt",
+      "storedSha256": "b51e6912116f8ca4841f82e7808082a802a1d8a72a33f448ed84a5e9d8af541f",
+      "compression": "none"
+    },
+    "source-migration/baseline-checkpoint.json": {
+      "sha256": "f1c391e4896ca0939b1e60c01225705b81cf5b3c0f70dc6066401a481ef2c322",
+      "bytes": 151,
+      "storedPath": "originals/source-migration/baseline-checkpoint.json",
+      "storedSha256": "f1c391e4896ca0939b1e60c01225705b81cf5b3c0f70dc6066401a481ef2c322",
+      "compression": "none"
+    },
+    "source-migration/baseline-preflight-observations.json": {
+      "sha256": "13f5ddeec73bed52d3c4bffb606e024abdc451c810b27d0a50ff3358c72b5a42",
+      "bytes": 1596,
+      "storedPath": "originals/source-migration/baseline-preflight-observations.json",
+      "storedSha256": "13f5ddeec73bed52d3c4bffb606e024abdc451c810b27d0a50ff3358c72b5a42",
+      "compression": "none"
+    },
+    "source-migration/baseline-preflight.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114,
+      "storedPath": "originals/source-migration/baseline-preflight.json",
+      "storedSha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "compression": "none"
+    },
+    "source-migration/baseline-preflight.txt": {
+      "sha256": "e936a2a3c69a27f3450ffc363ce75b95aaad64472ca8b3fc6cb784bf8b8f1230",
+      "bytes": 711,
+      "storedPath": "originals/source-migration/baseline-preflight.txt",
+      "storedSha256": "e936a2a3c69a27f3450ffc363ce75b95aaad64472ca8b3fc6cb784bf8b8f1230",
+      "compression": "none"
+    },
+    "source-migration/baseline-preflight.xml": {
+      "sha256": "989fc710621417051c2d2c198d220cb3d1692877877bc82ab2ab6188899f6c96",
+      "bytes": 223,
+      "storedPath": "originals/source-migration/baseline-preflight.xml",
+      "storedSha256": "989fc710621417051c2d2c198d220cb3d1692877877bc82ab2ab6188899f6c96",
+      "compression": "none"
+    },
+    "source-migration/baseline-seed.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114,
+      "storedPath": "originals/source-migration/baseline-seed.json",
+      "storedSha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "compression": "none"
+    },
+    "source-migration/baseline-seed.txt": {
+      "sha256": "0ec7fc95c2eb6b0e5d6c15bea518d97f98eb98ec53a826ff85dda355ef393aee",
+      "bytes": 695,
+      "storedPath": "originals/source-migration/baseline-seed.txt",
+      "storedSha256": "0ec7fc95c2eb6b0e5d6c15bea518d97f98eb98ec53a826ff85dda355ef393aee",
+      "compression": "none"
+    },
+    "source-migration/baseline-seed.xml": {
+      "sha256": "97500617d776cf92749b8bc48c90e932732bb6acbd3978df12112a8bf987ce83",
+      "bytes": 215,
+      "storedPath": "originals/source-migration/baseline-seed.xml",
+      "storedSha256": "97500617d776cf92749b8bc48c90e932732bb6acbd3978df12112a8bf987ce83",
+      "compression": "none"
+    },
+    "source-migration/checkpoint-copy-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/source-migration/checkpoint-copy-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "source-migration/device-disk-after.txt": {
+      "sha256": "acde1f9163ddeee14ee634d468a74ebe69298716ef0ec085312ecbace8fbdc1a",
+      "bytes": 98,
+      "storedPath": "originals/source-migration/device-disk-after.txt",
+      "storedSha256": "acde1f9163ddeee14ee634d468a74ebe69298716ef0ec085312ecbace8fbdc1a",
+      "compression": "none"
+    },
+    "source-migration/device-disk-before-seed.txt": {
+      "sha256": "229aa82bc5c55db2dc682097501925cd1a12c3639879c2ee3b5aaf11083b6638",
+      "bytes": 98,
+      "storedPath": "originals/source-migration/device-disk-before-seed.txt",
+      "storedSha256": "229aa82bc5c55db2dc682097501925cd1a12c3639879c2ee3b5aaf11083b6638",
+      "compression": "none"
+    },
+    "source-migration/logcat.txt": {
+      "sha256": "b85b8ac14626ec7538c847f705f68ee9824163c0d42d545cfd60a52fa9a0485e",
+      "bytes": 8904705,
+      "storedPath": "originals/source-migration/logcat.txt.gz",
+      "storedSha256": "b7cb10d15414f57eb6642655a47dda2c186b9b9062abd9fd9972a24db05a7501",
+      "compression": "gzip"
+    },
+    "source-migration/network-apk-metadata.json": {
+      "sha256": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5",
+      "bytes": 400,
+      "storedPath": "originals/source-migration/network-apk-metadata.json",
+      "storedSha256": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5",
+      "compression": "none"
+    },
+    "source-migration/network-apk-signature.txt": {
+      "sha256": "b51e6912116f8ca4841f82e7808082a802a1d8a72a33f448ed84a5e9d8af541f",
+      "bytes": 955,
+      "storedPath": "originals/source-migration/network-apk-signature.txt",
+      "storedSha256": "b51e6912116f8ca4841f82e7808082a802a1d8a72a33f448ed84a5e9d8af541f",
+      "compression": "none"
+    },
+    "source-migration/network-verify.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114,
+      "storedPath": "originals/source-migration/network-verify.json",
+      "storedSha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "compression": "none"
+    },
+    "source-migration/network-verify.txt": {
+      "sha256": "4d5c68d51a0142eb8327e934c3a1814ed24e0692a2b2d3bc23313bce9fe3ce94",
+      "bytes": 723,
+      "storedPath": "originals/source-migration/network-verify.txt",
+      "storedSha256": "4d5c68d51a0142eb8327e934c3a1814ed24e0692a2b2d3bc23313bce9fe3ce94",
+      "compression": "none"
+    },
+    "source-migration/network-verify.xml": {
+      "sha256": "cc00a6f9f6e6a2c34a16efd551a364ce234cfb9f23d56e13179a17e68122dc06",
+      "bytes": 229,
+      "storedPath": "originals/source-migration/network-verify.xml",
+      "storedSha256": "cc00a6f9f6e6a2c34a16efd551a364ce234cfb9f23d56e13179a17e68122dc06",
+      "compression": "none"
+    },
+    "source-migration/observations-copy-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/source-migration/observations-copy-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "source-migration/observations.json": {
+      "sha256": "9e34441e2cb8d7ee155ae1b8628c70d9469ca5e6bd4a255c8ae6b5e5530c5079",
+      "bytes": 1866,
+      "storedPath": "originals/source-migration/observations.json",
+      "storedSha256": "9e34441e2cb8d7ee155ae1b8628c70d9469ca5e6bd4a255c8ae6b5e5530c5079",
+      "compression": "none"
+    },
+    "source-migration/preflight-copy-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/source-migration/preflight-copy-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "source-migration/provenance.json": {
+      "sha256": "4a791e1eb12a34aa32ede8e35d76b6e1a46ae70a86d733ad2d5688aa5a0d075d",
+      "bytes": 1100,
+      "storedPath": "originals/source-migration/provenance.json",
+      "storedSha256": "4a791e1eb12a34aa32ede8e35d76b6e1a46ae70a86d733ad2d5688aa5a0d075d",
+      "compression": "none"
+    },
+    "webview-provider.txt": {
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "bytes": 855,
+      "storedPath": "originals/webview-provider.txt",
+      "storedSha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "compression": "none"
+    }
+  },
+  "scope": "All artifact evidence members preserved byte-for-byte; large text originals are losslessly gzip-compressed with original and stored digests. The original GitHub ZIP digest is verified."
+}

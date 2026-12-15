@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "runToken": "c7d0bc1735624a56b024d32064b0f636",
+  "serial": "emulator-5554",
+  "startedEpochMs": 1797294358463,
+  "beforeVersionCode": 12,
+  "afterVersionCode": 13,
+  "scope": "Eight independent same-origin profiles, settled data, real process stop, same-source debug install-r",
+  "uninstallOrDataClearBetweenPhases": false,
+  "downgradeUsed": false,
+  "baselineApkSha256": "50cb8a6b051f80d54456b80778826fbb12e29a5a4d33ce441a0d00ee1495b4a9",
+  "candidateApkSha256": "dc41c7a90b5a4b0edd5d4e479b6147da52081fd31160ca05726f28de6d83598d",
+  "testApkSha256": "c0f381b13ad3e0341b8d0bdb53c4cf8cee779a77f73733a7c2bd07c973e6da3a",
+  "sourceSha256": "81dd64a8e54763f2ebdd78f45b1c852ccc34f2130b48b67d6f99cddf0dc38104",
+  "checkpointSha256": "96de066acf856ff4f9076fd2c716fdf2670c1e7a33f2e4a9b39797fc7293f382",
+  "ownedProfileCount": 8,
+  "retainedClosedProfiles": 1,
+  "exactProfileIdsPreserved": true,
+  "allFivePersistentMarkersPreserved": true,
+  "pendingRetirementCompletedInFreshProcess": true,
+  "unknownNativeProfilePreserved": true,
+  "originalTabAndProfileMetadataPreserved": true,
+  "temporaryPageContinuityClaimed": false,
+  "phasePids": {
+    "seed": 3257,
+    "preflight": 5182,
+    "verify": 5659
+  },
+  "finishedEpochMs": 1797294493070
+}

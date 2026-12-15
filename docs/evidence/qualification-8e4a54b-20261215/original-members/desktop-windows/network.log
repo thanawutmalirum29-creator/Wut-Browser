@@ -1,0 +1,9 @@
+
+> wut-browser@0.2.1 test:network
+> npm run sync && node test/network-smoke.mjs
+
+
+> wut-browser@0.2.1 sync
+> node scripts/sync.cjs
+
+{"status":"passed","platform":"win32","scope":"cloud-profiles-input-navigation-failover-and-host","recovery":"os-vault-reopen","versions":{"electron":"45.7.0","chrome":"156.0.8078.129"}}

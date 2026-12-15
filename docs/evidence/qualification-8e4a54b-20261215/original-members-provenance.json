@@ -1,0 +1,111 @@
+{
+  "note": "These are exact copied members of the GitHub original archives, not replacement original ZIPs. Complete large archives remain retained locally and on GitHub Actions; receipts bind their exact IDs, byte counts and digests.",
+  "members": [
+    {
+      "artifact": 16825783647,
+      "member": "app.log",
+      "copy": "original-members/desktop-linux/app.log",
+      "bytes": 449,
+      "sha256": "79edaff3eb330bc5b74d9dd609da43795a048945172592e15beb4a007d0132c5"
+    },
+    {
+      "artifact": 16825783647,
+      "member": "desktop.xml",
+      "copy": "original-members/desktop-linux/desktop.xml",
+      "bytes": 15936,
+      "sha256": "0562048e324b605ba2bc939469a2e25fb4e12ca8cfb346f6d7428f62d47763df"
+    },
+    {
+      "artifact": 16825783647,
+      "member": "installers.log",
+      "copy": "original-members/desktop-linux/installers.log",
+      "bytes": 397,
+      "sha256": "32cff303e69cf6beca5a7c3125fdc82da044a31890a2861c894dbd11b116f973"
+    },
+    {
+      "artifact": 16825783647,
+      "member": "network.log",
+      "copy": "original-members/desktop-linux/network.log",
+      "bytes": 187,
+      "sha256": "75ddc5a0214622815390a77aaae5108e1aaf9b9920242c9576e2c6f7c72bd934"
+    },
+    {
+      "artifact": 16825783647,
+      "member": "results.json",
+      "copy": "original-members/desktop-linux/results.json",
+      "bytes": 7423,
+      "sha256": "2948e5a2a0d735dbfeea3e1dce9adec9199270e85848bf38ded1b88b31b7fb8b"
+    },
+    {
+      "artifact": 16825783647,
+      "member": "wut-web-0.3.6-static.zip",
+      "copy": "original-members/desktop-linux/wut-web-0.3.6-static.zip",
+      "bytes": 721887,
+      "sha256": "dc00d17db65e9fbd18f092adf9f6f6ffa523b257fcfa5c0ea9de4264ed6fc340"
+    },
+    {
+      "artifact": 16827227575,
+      "member": "app.log",
+      "copy": "original-members/desktop-windows/app.log",
+      "bytes": 449,
+      "sha256": "6e6df0c1f02b888329170c81d2c612858b914fac49e1a221404ceacde538452a"
+    },
+    {
+      "artifact": 16827227575,
+      "member": "desktop.xml",
+      "copy": "original-members/desktop-windows/desktop.xml",
+      "bytes": 14998,
+      "sha256": "8c186a7c9ddf8270e56aa5d5b2985dc69289d94b9fc59a23e8c85ab7e1b05501"
+    },
+    {
+      "artifact": 16827227575,
+      "member": "installers.log",
+      "copy": "original-members/desktop-windows/installers.log",
+      "bytes": 557,
+      "sha256": "eed38dbdca0048bd818549a810ed78a85f539357260c1c2b763dab9d5186b9aa"
+    },
+    {
+      "artifact": 16827227575,
+      "member": "network.log",
+      "copy": "original-members/desktop-windows/network.log",
+      "bytes": 319,
+      "sha256": "a90239e672b4cb0595493f2514b1407ec9c03c5d45df52b8dcf8db96195355d9"
+    },
+    {
+      "artifact": 16827227575,
+      "member": "results.json",
+      "copy": "original-members/desktop-windows/results.json.gz",
+      "bytes": 7548,
+      "sha256": "5491cf0be81e0228c495ec5b11db4e60ba281110c0389b31842763e6d5474142",
+      "storageEncoding": "lossless gzip; original CRLF bytes unchanged"
+    },
+    {
+      "artifact": 16827262919,
+      "member": "SHA256SUMS",
+      "copy": "original-members/cloud-image/SHA256SUMS",
+      "bytes": 101,
+      "sha256": "ab6bd8ffb4c32ae9ef9b869509d83aab431505592ce7c72735d512cd3ff44370"
+    },
+    {
+      "artifact": 16827262919,
+      "member": "container.log",
+      "copy": "original-members/cloud-image/container.log",
+      "bytes": 255,
+      "sha256": "b0405fdb2b1fd3598d6fa9a6d8ba1d797e534e7e4dd57eb642f282b8cf324f8b"
+    },
+    {
+      "artifact": 16827262919,
+      "member": "image.txt",
+      "copy": "original-members/cloud-image/image.txt",
+      "bytes": 72,
+      "sha256": "30a7b8bd0fde7130f255ed414e184115283912ce603db0732f525b418da8d921"
+    },
+    {
+      "artifact": 16827262919,
+      "member": "source.txt",
+      "copy": "original-members/cloud-image/source.txt",
+      "bytes": 91,
+      "sha256": "203ed642f45eece4ae14c58d14e5dc18d58ffad6de4351298da12c19db673e23"
+    }
+  ]
+}

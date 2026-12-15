@@ -1,0 +1,60 @@
+{
+  "streams": 4,
+  "minutes": 0,
+  "run": 49426996803,
+  "attempt": 1,
+  "job": 152142134794,
+  "artifact": 16826469703,
+  "zipBytes": 3119,
+  "zipSha256": "56d73ccd084d1bdf5467476f349743b8dd5689d912ca2a6b94342c4004c395a6",
+  "reportSha256": "53d860f6f4428760e4ae91cafa77caf1d045a8c7f7560d1f4f6b38f9f733f2b4",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "inputCount": 37,
+  "allInputHashesMatch": true,
+  "validatorSha256": "397f0af0cfeb8fd77b2a2517ed10b7f8d156166e58ef27b860404d13d64d11c6",
+  "validatorPassed": true,
+  "durationMs": 5268,
+  "frames": 387,
+  "result": {
+    "streams": 4,
+    "minutes": 0,
+    "durationMs": 5268,
+    "browser": "158.0.8127.88",
+    "totals": [
+      {
+        "sessionId": "608a4fbb-5968-4570-8336-36248c772ee8",
+        "seconds": 5.27005908203125,
+        "frames": 79,
+        "bytes": 97281,
+        "decodedFps": 14.990344277041931,
+        "kbps": 147.6734867458143
+      },
+      {
+        "sessionId": "fce5ff59-fab3-450a-b64f-1b64a9d778ec",
+        "seconds": 5.27006005859375,
+        "frames": 78,
+        "bytes": 97399,
+        "decodedFps": 14.800590341054543,
+        "kbps": 147.85258447470474
+      },
+      {
+        "sessionId": "3660e714-61ff-4565-8c8a-7a4c634fc9c6",
+        "seconds": 5.27006103515625,
+        "frames": 80,
+        "bytes": 99559,
+        "decodedFps": 15.180089844562515,
+        "kbps": 151.13145648347995
+      },
+      {
+        "sessionId": "3eb01f3c-9b01-43cf-9203-403844eb37a0",
+        "seconds": 5.27006005859375,
+        "frames": 150,
+        "bytes": 422011,
+        "decodedFps": 28.4626737327972,
+        "kbps": 640.6166082480788
+      }
+    ]
+  },
+  "scope": "Actual Chromium, owned Orbit game, independent HTTPS loopback servers; no WAN/device/release inference"
+}

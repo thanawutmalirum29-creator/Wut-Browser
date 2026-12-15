@@ -1,0 +1,11 @@
+{
+  "scope": "Settled owned fixture, explicit process death, then install-r",
+  "seedRunnerInitialDelayMs": 30000,
+  "seedRunnerPostTestTeardownGraceMs": 30000,
+  "basis": "Chromium 124 CacheStorage foreground index delay 20050 ms; async background flush 150 ms; AndroidX Test 1.7.0 DelayInjector",
+  "nativeFlushAcknowledgementAvailable": false,
+  "seedReadbackRequired": true,
+  "freshProcessPreflightRequired": true,
+  "allFourStorageAssertionsRequired": true,
+  "immediateCrashDurabilityClaimed": false
+}

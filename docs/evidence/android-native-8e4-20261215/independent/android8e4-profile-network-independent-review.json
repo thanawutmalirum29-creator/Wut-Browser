@@ -1,0 +1,281 @@
+{
+  "reviewer": "Agent 2 / web_streaming",
+  "scope": "Independent selected profile-observer review of the completed API37 network-profiles shard; API35 full42 gate remains separate",
+  "run": 49426996803,
+  "attempt": 1,
+  "artifact": 16827104140,
+  "archiveSha256": "4d258ce9cdd21acea5cab37c5f8b636bee526e201b12d88814ca4ac51d8e6003",
+  "githubDigestVerified": true,
+  "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "status": "passed within API37 shard scope",
+  "sdk": 37,
+  "webView": "com.google.android.webview 145.0.7632.218",
+  "shardSummary": {
+    "tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "targetCase": {
+    "classname": "dev.wut.browser.ProfileLocalizationDeviceTest",
+    "name": "englishAndThaiExplainProfilesAndCancelDestructiveActions"
+  },
+  "correctedTestFileSha256": "d1ad29c9a71f858419ad6841ac131c0b365a51d348982dba7765fb89475c38eb",
+  "originalArchiveMemberChecks": [
+    {
+      "member": "evidence/device-run.json",
+      "sha256": "b67bed206cbbdfde679408d2ff078d708198a4300640f6393e7cd37de681856c",
+      "bytes": 656
+    },
+    {
+      "member": "evidence/build-inputs.json",
+      "sha256": "eab22591a1e1065df5f940b8e7551134a6a277e098560fc34b23df72fe0d0c5b",
+      "bytes": 3224
+    },
+    {
+      "member": "evidence/android-tests.json",
+      "sha256": "8c1089b1cd97090a955c07180b5b5ceb8157494267a22fec1a39a26f64f7b159",
+      "bytes": 116
+    },
+    {
+      "member": "evidence/android-tests.xml",
+      "sha256": "ac3307cd1d77bdc4fadb3654175c6de01b1769b74b247d0ca80c3d8a2a782b78",
+      "bytes": 1706
+    },
+    {
+      "member": "evidence/profile-localization/evidence.json",
+      "sha256": "b5f41f5770221f8a9fb4e9457b9254aa6e8047444c283d1b306a87197e5725d4",
+      "bytes": 9056
+    },
+    {
+      "member": "evidence/profile-localization/en-clear.xml",
+      "sha256": "ed0e21504247b068af68c0b9480e085f56a7321b8de0905ca7d6a2733b8f8261",
+      "bytes": 19873
+    },
+    {
+      "member": "evidence/profile-localization/en-delete.xml",
+      "sha256": "c342732fe643711029893d7aef14fa38c36e26d37ca6a8173c687806918b2f71",
+      "bytes": 19856
+    },
+    {
+      "member": "evidence/profile-localization/en-new-tab.xml",
+      "sha256": "8001ca18c29dd12c50638c96e1ff33daf854dbd1d66da1fd8d5580a1499d9dcb",
+      "bytes": 34492
+    },
+    {
+      "member": "evidence/profile-localization/en-profiles.xml",
+      "sha256": "4af122d32be021a0a81c64b32cc673fd4a1c587fa1cecc08078a7ed46c7bb88e",
+      "bytes": 38682
+    },
+    {
+      "member": "evidence/profile-localization/th-clear.xml",
+      "sha256": "db752db83be589aabd1cedb96c87ede1f43c1ea65642d9a66737e47fb8379738",
+      "bytes": 20212
+    },
+    {
+      "member": "evidence/profile-localization/th-delete.xml",
+      "sha256": "b571e1b608c921886eba5edcfe315a8feb53f760f75611a947ae655576921cbf",
+      "bytes": 20165
+    },
+    {
+      "member": "evidence/profile-localization/th-new-tab.xml",
+      "sha256": "ba6c32081ab58c58479d99075468399774c99be3dc86ada738f39d3ac3734b2a",
+      "bytes": 35713
+    },
+    {
+      "member": "evidence/profile-localization/th-profiles.xml",
+      "sha256": "b3e6c07cefacd7ac1e3252172c6d101a9e24c610a67247945c3be80b736f6226",
+      "bytes": 37000
+    },
+    {
+      "member": "evidence/profile-localization/en-clear.png",
+      "sha256": "b0a9457faa6c68ca63ad02f4854b7a1c583eb93affd4f0d033e0eb74dbcef74b",
+      "bytes": 130043
+    },
+    {
+      "member": "evidence/profile-localization/en-delete.png",
+      "sha256": "1ffc8ceecabd000f43911629d6d21dd80be05d1e22a01d4c27f1559992e2f669",
+      "bytes": 128422
+    },
+    {
+      "member": "evidence/profile-localization/en-new-tab.png",
+      "sha256": "ed7838491347d2849d2f44d9e64466ac61288cf46f0509034f56d616ae57db1f",
+      "bytes": 136886
+    },
+    {
+      "member": "evidence/profile-localization/en-profiles.png",
+      "sha256": "c2f60bcde8983edcccd03dad279d3ad405b2c9e3bfafa58e83dcab38a8096616",
+      "bytes": 118233
+    },
+    {
+      "member": "evidence/profile-localization/th-clear.png",
+      "sha256": "8bdcb1968be9874f47ccbcefeae196f885d6709ad30fd06bd6399d9deb5e34db",
+      "bytes": 160479
+    },
+    {
+      "member": "evidence/profile-localization/th-delete.png",
+      "sha256": "3028101ab8d3df24b06cf0d48f00d7eeb3160dd6b5314bc06eb57afc439c0558",
+      "bytes": 155603
+    },
+    {
+      "member": "evidence/profile-localization/th-new-tab.png",
+      "sha256": "eca269d9f55e9e3f89c9b2a1f93f0e1e04e05a497e044655491bb6ed2b5cc645",
+      "bytes": 148047
+    },
+    {
+      "member": "evidence/profile-localization/th-profiles.png",
+      "sha256": "2f747e8aaaaca8aa6125edb4c95daa5f5fb0c03d88210b11bf94470bbe4acc83",
+      "bytes": 128149
+    }
+  ],
+  "visualOwnership": [
+    {
+      "language": "en",
+      "profilesPngViewed": true,
+      "profilesPngSha256": "c2f60bcde8983edcccd03dad279d3ad405b2c9e3bfafa58e83dcab38a8096616",
+      "profilesXmlSha256": "4af122d32be021a0a81c64b32cc673fd4a1c587fa1cecc08078a7ed46c7bb88e",
+      "ownedHeaderBounds": "[143,338][869,401]",
+      "owningCardBounds": "[53,333][1027,842]",
+      "panelBounds": "[53,333][1027,1857]",
+      "actions": [
+        {
+          "label": "Go to tab",
+          "textBounds": "[117,595][266,648]",
+          "clickableControlBounds": "[85,559][298,685]",
+          "enabled": true,
+          "explicitlyInsidePanel": true
+        },
+        {
+          "label": "Clear data",
+          "textBounds": "[351,595][518,648]",
+          "clickableControlBounds": "[319,559][550,685]",
+          "enabled": true,
+          "explicitlyInsidePanel": true
+        },
+        {
+          "label": "Delete profile",
+          "textBounds": "[117,721][334,774]",
+          "clickableControlBounds": "[85,685][366,811]",
+          "enabled": true,
+          "explicitlyInsidePanel": true
+        }
+      ]
+    },
+    {
+      "language": "th",
+      "profilesPngViewed": true,
+      "profilesPngSha256": "2f747e8aaaaca8aa6125edb4c95daa5f5fb0c03d88210b11bf94470bbe4acc83",
+      "profilesXmlSha256": "b3e6c07cefacd7ac1e3252172c6d101a9e24c610a67247945c3be80b736f6226",
+      "ownedHeaderBounds": "[143,702][869,765]",
+      "owningCardBounds": "[53,638][1027,1206]",
+      "panelBounds": "[53,333][1027,1857]",
+      "actions": [
+        {
+          "label": "ไปยังแท็บ",
+          "textBounds": "[117,959][270,1012]",
+          "clickableControlBounds": "[85,923][302,1049]",
+          "enabled": true,
+          "explicitlyInsidePanel": true
+        },
+        {
+          "label": "ล้างข้อมูล",
+          "textBounds": "[355,959][505,1012]",
+          "clickableControlBounds": "[323,923][537,1049]",
+          "enabled": true,
+          "explicitlyInsidePanel": true
+        },
+        {
+          "label": "ลบโปรไฟล์",
+          "textBounds": "[117,1085][289,1138]",
+          "clickableControlBounds": "[85,1049][321,1175]",
+          "enabled": true,
+          "explicitlyInsidePanel": true
+        }
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "language": "en",
+      "status": "passed",
+      "scrollGestureCount": 1,
+      "scrollDirections": [
+        "DOWN"
+      ],
+      "reopen": {
+        "status": "passed",
+        "profileId": "profile-ui-483d8efc-e30f-48c5-ad6b-cc18421fc302",
+        "actualNativeProfileId": "profile-ui-483d8efc-e30f-48c5-ad6b-cc18421fc302",
+        "closedTabId": "dc054800-34c9-4f56-b43f-9824d0b9e7a7",
+        "reopenedTabId": "913d2988-4597-44e5-b8ee-0bbac73d3f09",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "Clear Owned profile 483d8efc? This closes its live pages and erases this profile's cookies, logins, website storage, caches and service workers. All tabs using this profile are affected.",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "Permanently delete Owned profile 483d8efc, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      }
+    },
+    {
+      "language": "th",
+      "status": "passed",
+      "scrollGestureCount": 0,
+      "scrollDirections": [],
+      "reopen": {
+        "status": "passed",
+        "profileId": "profile-ui-483d8efc-e30f-48c5-ad6b-cc18421fc302",
+        "actualNativeProfileId": "profile-ui-483d8efc-e30f-48c5-ad6b-cc18421fc302",
+        "closedTabId": "913d2988-4597-44e5-b8ee-0bbac73d3f09",
+        "reopenedTabId": "28f17dd6-961b-4964-8319-a17139be940e",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "ล้างข้อมูล Owned profile 483d8efc หรือไม่? หน้าเว็บที่กำลังทำงานจะปิด และลบคุกกี้ บัญชีล็อกอิน ข้อมูลเว็บไซต์ แคช และ Service Worker ของโปรไฟล์นี้ ทุกแท็บที่ใช้โปรไฟล์นี้ได้รับผลด้วย",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "ลบ Owned profile 483d8efc ข้อมูลเว็บไซต์ และแท็บทั้งหมดของโปรไฟล์นี้อย่างถาวรหรือไม่? หาก WebView ยังเก็บโปรไฟล์ไว้ การลบขั้นสุดท้ายจะรอเมื่อเริ่มโปรเซสแอปใหม่",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      }
+    }
+  ],
+  "originalSessionRestored": true,
+  "finalDurableJournalPreserved": true,
+  "restoredTabs": 2,
+  "restoredProfiles": 1,
+  "observerRetries": [],
+  "limits": [
+    "Only the two profile-panel PNGs were independently visually reviewed here; all16 profile PNG/XML files were byte-bound to the original ZIP, and exact metadata predicates were checked.",
+    "The build/source and APK inventory are independently owned by Host/QA. This review checks the original shard build manifest identity, not the entire108MB android-inputs archive.",
+    "English required one original DOWN gesture and Thai zero; neither implies that all late layout observations are impossible.",
+    "This API37 shard does not substitute for the original required API35 full42 suite or prove the original dismissal mechanism.",
+    "No source changes, native reruns, deadlines, sandbox settings, gesture definitions or test predicates were changed."
+  ]
+}

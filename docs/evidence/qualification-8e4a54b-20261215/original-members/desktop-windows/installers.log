@@ -1,0 +1,10 @@
+
+> wut-browser@0.2.1 test:installers
+> node test/installers.cjs
+
+Installing the Windows setup package
+Checking the installed application
+{"status":"passed","executable":"Wut Browser.exe","platform":"win32","scope":"installer-launch-and-isolation","versions":{"electron":"45.7.0","chrome":"156.0.8078.129"}}
+Removing the installed application
+Checking the portable package
+{"status":"passed","executable":"wut-browser-0.2.1-portable.exe","platform":"win32","scope":"installer-launch-and-isolation","versions":{"electron":"45.7.0","chrome":"156.0.8078.129"}}

@@ -1,0 +1,2 @@
+{"scope":"isolated Docker, one local document, no network","cores":1,"totalMiB":1024,"freeMiB":760,"swapMiB":0,"cpuPercent":32,"ackMs":8,"imageBytes":3685}
+Wut container smoke passed sha256:c6db988414affe9bcdf499bbe4a6f7645e2c736fbe646d882921364175131e37

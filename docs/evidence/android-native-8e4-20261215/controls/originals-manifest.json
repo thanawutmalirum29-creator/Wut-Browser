@@ -1,0 +1,248 @@
+{
+  "run": 49426996803,
+  "artifact": 16826848787,
+  "artifactSha256": "f167c7ff57e423726c4a48d31af4d01b8a5848c102f6811abe5d38626cbe7016",
+  "retainedOriginals": {
+    "device-fingerprint.txt": {
+      "sha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "bytes": 85
+    },
+    "device-test-evidence.json": {
+      "sha256": "e0da7d95865f4423d3a91ff5a4d3b268136aaa0800b9581c94592cd220cd1340",
+      "bytes": 9123
+    },
+    "device-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118
+    },
+    "instrumentation-raw.txt": {
+      "sha256": "db2b4f03e1b4b45428a59f3c5dc604522b59d51f15afbf854655fe4e61525e94",
+      "bytes": 6258
+    },
+    "android-tests.xml": {
+      "sha256": "781d7d029f57966581a908b34152fea39869261402f906cf25644a99f0b3970a",
+      "bytes": 1322
+    },
+    "build-inputs.json": {
+      "sha256": "eab22591a1e1065df5f940b8e7551134a6a277e098560fc34b23df72fe0d0c5b",
+      "bytes": 3224
+    },
+    "emulator-version.txt": {
+      "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "bytes": 185
+    },
+    "webview-provider.txt": {
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "bytes": 855
+    },
+    "main-suite-metrics.json": {
+      "sha256": "e0da7d95865f4423d3a91ff5a4d3b268136aaa0800b9581c94592cd220cd1340",
+      "bytes": 9123
+    },
+    "cpu-after.txt": {
+      "sha256": "1666c8c535a4a3c3c5956b5c569c95e8d30f5277cf4730ae5d91f3873fa723e4",
+      "bytes": 5066
+    },
+    "preserved-candidate-inputs.json": {
+      "sha256": "5cf406baac725b82952f545bf1085f58cd49c9deb3c9bad8ee7b78621433eec5",
+      "bytes": 283
+    },
+    "android-tests.json": {
+      "sha256": "acf42daef41f840529baf61a309daef6ea4e4f8263335f3b33d069c7b228582b",
+      "bytes": 114
+    },
+    "device-run.json": {
+      "sha256": "8bc553b18087c04533fb9b71378e7b2500670e31a0973a63aafb1ea031f71139",
+      "bytes": 640
+    },
+    "emulator-image-package.xml": {
+      "sha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "bytes": 19307
+    },
+    "wut-upload-fixture.txt": {
+      "sha256": "f006e37dfd80a512d6fac54455d9ebfb41f00332f92cb5158e7ae605f3340464",
+      "bytes": 54
+    },
+    "network-fixture-pki.json": {
+      "sha256": "a89462f484df72217812816a44048837e3ff55bb4a7fc8eadafd99a8d3ccfba2",
+      "bytes": 381
+    },
+    "gaming-controls-evidence.json": {
+      "sha256": "d1c0ef690fcaae5631dc5a612cacc0374c0bf78a6c364600a87622f10f5ebe17",
+      "bytes": 29906
+    },
+    "network-fixture-packaging.json": {
+      "sha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "bytes": 246
+    },
+    "adaptive-fullscreen/with-tabs.png": {
+      "sha256": "e901e81a9969cb858cfa1b68668a12e115b393cf885a46bfe2ae87aae80fabf3",
+      "bytes": 182108
+    },
+    "adaptive-fullscreen/floating.xml": {
+      "sha256": "a94f25be278d5e11d5e453a529bdbbfa89ecc7e328b52ca816fceb2124f38530",
+      "bytes": 32358
+    },
+    "adaptive-fullscreen/plain.xml": {
+      "sha256": "ff6edaed79bac57517abd0957dc0624f3347bb71b11d991d49ee68e47454c946",
+      "bytes": 32741
+    },
+    "adaptive-fullscreen/with-tabs.xml": {
+      "sha256": "34abe3494a663497ce87c47ba09cfe94b6f5b136f85efaeac19371b57b2dd5e0",
+      "bytes": 38951
+    },
+    "adaptive-fullscreen/plain.png": {
+      "sha256": "4fbc8844f03d10db936142cf9cffb236dbc5cd27829ec5baf4892847dd8f5f47",
+      "bytes": 184560
+    },
+    "adaptive-fullscreen/floating.png": {
+      "sha256": "80700117ca1f2b016f193d55501ea0db3a66cd8298d35015e1f43e93c0fe2c78",
+      "bytes": 183709
+    },
+    "gaming-controls/popup_return-popup-return-banner.png": {
+      "sha256": "1c8b900c97009b3acd001fb329d34325b76f63c1848be7ebbe77ccde3f51b4b0",
+      "bytes": 171453
+    },
+    "gaming-controls/popup_return-external-explanation.png": {
+      "sha256": "9475d218e2c8c44080243e62753d5c113187e9b106741494c5a35e75ebf9b4fe",
+      "bytes": 181156
+    },
+    "gaming-controls/fullscreen_choice-unremembered-tabs.xml": {
+      "sha256": "afcea872c14f2a0f3c8b670bdf8930084c1b64f5e727314a24b7d8c8ac051aa3",
+      "bytes": 36890
+    },
+    "gaming-controls/popup_return-popup-returned.xml": {
+      "sha256": "69f0a96b57a32f69b0be74aff66dc55ecf4bc629bdafcbbc0da2b86a27653ec1",
+      "bytes": 34443
+    },
+    "gaming-controls/resource_warning-warning-accepted.xml": {
+      "sha256": "dc964887398d8d6b1fa79b6ec0708b12c6bfbb0cc6de00ba584096422bb446e0",
+      "bytes": 43507
+    },
+    "gaming-controls/fullscreen_choice-unremembered-tabs.png": {
+      "sha256": "0ce3a81fef0b628df32b58b094cf458b2be82aa6db9a86bd70ba20fba872a290",
+      "bytes": 178795
+    },
+    "gaming-controls/fullscreen_choice-picker-remember.png": {
+      "sha256": "855a792fb4a805b79b2bcc0340673f78b7693ed9c187fe35b1b0a255adbb8bf8",
+      "bytes": 132274
+    },
+    "gaming-controls/resource_warning-warning-cancel.png": {
+      "sha256": "515df9f0ccd892318f897366e9b2e39837cef2f531f44d39dddd69eaf807aab3",
+      "bytes": 166935
+    },
+    "gaming-controls/fullscreen_choice-remembered-after-recreate.png": {
+      "sha256": "d89fcc3070c632061f549ecf7f0ed012b9df7aa5d4cdb8ccc036dabf40b97af6",
+      "bytes": 182137
+    },
+    "gaming-controls/popup_return-popup-before-gesture.png": {
+      "sha256": "67c6eccc3c4fa2beb03d831057fc8dbdf764e3320b84408acab5353967fcefb4",
+      "bytes": 147458
+    },
+    "gaming-controls/resource_warning-warning-accept.xml": {
+      "sha256": "9df43f20e5f86cb98dc854a3fb4bb780f0a06e990298955820eb597996faccbf",
+      "bytes": 20302
+    },
+    "gaming-controls/resource_warning-warning-accepted.png": {
+      "sha256": "eb60894050664ce9c6f6adf9124153a5f94e415a97c8d8c52b3dd60d27383354",
+      "bytes": 214523
+    },
+    "gaming-controls/popup_return-popup-before-gesture.xml": {
+      "sha256": "46fdf76cd46175684e2d727e5fe6a095fb00d2c689b053398416698a31072ff1",
+      "bytes": 31706
+    },
+    "gaming-controls/resource_warning-warning-cancel.xml": {
+      "sha256": "9df43f20e5f86cb98dc854a3fb4bb780f0a06e990298955820eb597996faccbf",
+      "bytes": 20302
+    },
+    "gaming-controls/popup_return-external-explanation.xml": {
+      "sha256": "339ec2afe3bd2c032b2d8dc11b3a7c7e3aa240ca09173b23babe21beed54eca2",
+      "bytes": 20715
+    },
+    "gaming-controls/popup_return-popup-returned.png": {
+      "sha256": "67c6eccc3c4fa2beb03d831057fc8dbdf764e3320b84408acab5353967fcefb4",
+      "bytes": 147458
+    },
+    "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": {
+      "sha256": "1c3381f572fb69da82cc4263572c12e8a090b03bd2d16e013c03101e732571cf",
+      "bytes": 32741
+    },
+    "gaming-controls/fullscreen_choice-picker-cancel.xml": {
+      "sha256": "0f70ea17823271710f80185a4726bc73563dad0155c5533647cd49d4de3e31fa",
+      "bytes": 23131
+    },
+    "gaming-controls/popup_return-popup-return-banner.xml": {
+      "sha256": "53bc8f02385418804973c28c8bf3bb2a9c1aead7ec442b1240527b8138487f47",
+      "bytes": 38643
+    },
+    "gaming-controls/resource_warning-warning-accept.png": {
+      "sha256": "515df9f0ccd892318f897366e9b2e39837cef2f531f44d39dddd69eaf807aab3",
+      "bytes": 166935
+    },
+    "gaming-controls/fullscreen_choice-picker-cancel.png": {
+      "sha256": "5e1226c3c4093fc5279b2e877bc74055038ef17543b80f11f98aa459ccfdcee9",
+      "bytes": 133036
+    },
+    "gaming-controls/fullscreen_choice-picker-remember.xml": {
+      "sha256": "314d9cf16342bbd8a78a2ad188db8933e7cb10f7380fba5618f7007fddc0ce4f",
+      "bytes": 23128
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-after.xml": {
+      "sha256": "d8e6ce34b3aea8e82d8331efdc77d2111dbfff7162651f2514f77d4883c8d146",
+      "bytes": 38952
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-before.xml": {
+      "sha256": "cd1604886a52b02918605e1b67c66d23fc2e0f329b73570e3048f896c7bcdf22",
+      "bytes": 16194
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-before.png": {
+      "sha256": "681674c13c0366de3a3e48d8bd01910032546c7879bdd80f2f6255ec9493cb3a",
+      "bytes": 130691
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-after.png": {
+      "sha256": "a971fe2e9d0e0eaf38c82c9f7ce04d960360cf37ea3d5c166b7e8371971430bd",
+      "bytes": 182261
+    },
+    "resource-provenance/system-memory-after.txt": {
+      "sha256": "de7f4278d475ecf7a316a6bff90d528b37fdbd79ecebdd440fc871dd833d378f",
+      "bytes": 31290
+    },
+    "resource-provenance/thermal-after.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/kernel-memory-before.txt": {
+      "sha256": "73c3eddfbc702b9c8dae579a1cb48f3ede2bd977b78322a135eaa053f6762761",
+      "bytes": 1291
+    },
+    "resource-provenance/runner-after.json": {
+      "sha256": "893400d7337b7a25c782a65ed9f3afb873b9f78ac4d1e4c0e3e55af37e63505c",
+      "bytes": 3248
+    },
+    "resource-provenance/system-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118
+    },
+    "resource-provenance/runner-before-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "resource-provenance/kernel-memory-after.txt": {
+      "sha256": "1990c7d472fdfa6f784148d393665564abcc9d3f1f4af618eff20ba18036dfd2",
+      "bytes": 1292
+    },
+    "resource-provenance/thermal-before.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/runner-before.json": {
+      "sha256": "ab0ea1ea8b9fedd119bbd37f490b0e61ee3304216877ea9d35cd9d989401a4fe",
+      "bytes": 3249
+    },
+    "resource-provenance/runner-after-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "scope": "Unmodified native originals. Full ZIP digest verified; large logcat/process series and duplicate TARs remain in original GitHub artifact."
+}
