@@ -229,7 +229,13 @@ export async function qualifyShellRecovery({ name, candidate, closure, eq, check
     await step('wrong-preview-policy-build-fails-closed',async () => {
       await evict(previewCache,'/'); await evict(previewCache,'/network/direct-worker.js');
       const payload = JSON.parse(await readFile(file(stable.path),'utf8'));
-      const wrong = Buffer.from(payload['/'],'base64'); check(hash(wrong) !== digest(expected(configuration.assets,'/')),'real Stable root differs from pinned Preview policy source');
+      // Receiver-only patches can share the exact launcher with the latest
+      // release. Supply a different, genuine released HTML response in that case.
+      const expectedRoot = digest(expected(configuration.assets,'/'));
+      const path = digest(expected(stable.assets,'/')) === expectedRoot ? '/lab/' : '/';
+      const wrong = Buffer.from(payload[path],'base64');
+      eq(hash(wrong),digest(expected(stable.assets,path)),'wrong response comes from the pinned release');
+      check(hash(wrong) !== expectedRoot,'wrong HTML differs from the pinned Preview policy source');
       faults.set('/',{kind:'body',bytes:wrong}); const start = host.requests.length;
       eq(await read('/lab/'),[{failed:true}],'wrong-build200 cannot become the policy source');
       eq(pathsSince(start),[stable.path,'/'],'wrong policy source is downloaded and rejected before any asset fallback');

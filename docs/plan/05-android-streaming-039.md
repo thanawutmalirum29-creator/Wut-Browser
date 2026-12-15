@@ -44,3 +44,5 @@ WUT_CHROMIUM=/usr/bin/chromium node --test --test-concurrency=1 \
   cloud/test/smart-network.test.mjs cloud/test/stream-budget.test.mjs \
   cloud/test/stream-receiver.test.mjs cloud/public/test/frame-options.test.mjs
 ```
+
+เมื่อใช้หลาย WebView ตรวจการเปลี่ยนค่าระหว่างที่ยังขอภาพอยู่ด้วย การอ่านและเขียนคิวร่วมใช้ธุรกรรมเดียวใน IndexedDB ของตัวรับ เก็บเฉพาะรหัสสุ่มรายจอกับข้อมูลการจัดสรรงาน ไม่เก็บภาพ เนื้อหาอินพุต หรือโทเคน ทดสอบว่าข้อมูลค้างจากการเก็บคิวแบบเดิมไม่ทำให้จอหยุดขอภาพ และตรวจการคิดปริมาณข้อมูลเมื่อเครื่องปิด IndexedDB แยกต่างหาก

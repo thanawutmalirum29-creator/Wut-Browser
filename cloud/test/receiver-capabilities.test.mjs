@@ -18,13 +18,16 @@ const v2 = maximum => ({ snapshotV2:true, maxSnapshot:maximum, autoFit:true, tou
 // the shipped receiver's actual requests. It is not a physical Host benchmark.
 // The same suite can run with WUT_RECEIVER_ENGINE=firefox or webkit locally;
 // the existing Cloud CI test glob runs Chromium with its sandbox enabled.
-async function receiver(t, capabilities, preferences = {}, rtc = false, standalone = false) {
+async function receiver(t, capabilities, preferences = {}, rtc = false, standalone = false, disableDatabase = false) {
   const browser = await browserType.launch({
     ...(engine === 'chromium' ? { executablePath:process.env.WUT_CHROMIUM, chromiumSandbox:true } : {})
   })
   t.after(() => browser.close())
   t.diagnostic(`${engine} ${browser.version()}`)
   const context = await browser.newContext({ viewport:{width:900,height:700} })
+  if (disableDatabase) await context.addInitScript(()=>Object.defineProperty(window,'indexedDB',{
+    get() { throw new DOMException('Database disabled','SecurityError') }
+  }))
   const page = await context.newPage()
   page.setDefaultTimeout(5000)
   const errors = [], calls = [], serverErrors = [], frames = [], captures = new EventEmitter(), holds = new Set()
@@ -991,7 +994,15 @@ test('two Android receivers share input focus, reduce secondary work and resume 
     await other.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)>0)
     const normal = id => b=>r.full(b) && b.id===id && b.capture.fps>=5 && b.capture.height>=360
     const reduced = id => b=>r.full(b) && b.id===id && b.capture.fps===2 && b.capture.height===240
-    await r.operation(normal(first),()=>{})
+    const preference = r.page.locator('#stream-preferActive')
+    const prefer = async value => {
+      await preference.evaluate(el=>el.click())
+      await other.waitForFunction(v=>window.wutStreamGroup.budget.config.preferActive===v,value)
+    }
+    await prefer(false)
+    await r.operation(normal(first),()=>other.mouse.click(200,200))
+    await r.operation(normal(second),()=>{})
+    await prefer(true)
     await r.operation(reduced(first),()=>other.mouse.click(200,200))
     await r.operation(normal(second),()=>{})
     await r.page.evaluate(()=>window.wutTab.connection())
@@ -1005,4 +1016,34 @@ test('two Android receivers share input focus, reduce secondary work and resume 
     assert.deepEqual(r.calls.filter(b=>b.op==='open').map(b=>b.id),[first,second])
     assert.equal((await r.stored()).height,720)
     assert.deepEqual(errors,[])
+  })
+
+test('a stale cross-WebView snapshot cannot restore a completed capture or lose its byte charge',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{stream:{delivery:'manual'}},false,true)
+    const hold = r.holdNext('frame')
+    await r.page.locator('#stream-refresh').click()
+    const first = await hold.received.promise
+    const stale = await r.budget()
+    assert.ok(stale.views[0][1].flight)
+    hold.release()
+    await r.charged(first.bytes)
+    // Simulate a renderer observing another page's delayed storage update
+    // from before the first response was accounted for.
+    await r.page.evaluate(previous=>localStorage.setItem('wut.stream.v1.leases',
+      JSON.stringify({...previous,time:Date.now()})),stale)
+    await r.capture()
+    await r.charged(first.bytes+r.frames[1].bytes)
+    assert.equal((await r.budget()).views[0][1].flight,undefined)
+    await r.retained()
+  })
+
+test('a standalone receiver with IndexedDB disabled retains one charge per completed request',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{stream:{delivery:'manual'}},false,true,true)
+    await r.capture()
+    await r.capture()
+    await r.charged(r.frames.reduce((sum,item)=>sum+item.bytes,0))
+    assert.equal((await r.budget()).views[0][1].flight,undefined)
+    await r.retained()
   })

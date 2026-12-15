@@ -26,16 +26,61 @@
   }
   const shared = group()
   const solo = window === shell && location.hostname === 'wut-cloud.invalid'
+  // A Web Lock serializes callers, but localStorage in another renderer can
+  // still return a stale copy and resurrect an already settled image request.
+  // Keep all screens' counters and permits in one atomic read/write record.
+  let database
+  function openLedger() {
+    return new Promise((resolve,reject) => {
+      const request = indexedDB.open(key+'controller',1)
+      request.onupgradeneeded = () => request.result.createObjectStore('leases')
+      request.onsuccess = () => {
+        const db = request.result
+        db.onversionchange = () => { db.close(); database = undefined }
+        db.onclose = () => { database = undefined }
+        resolve(db)
+      }
+      request.onerror = () => reject(request.error)
+      request.onblocked = () => { request.onsuccess = () => request.result.close(); resolve(null) }
+    }).catch(()=>null)
+  }
   function transact(fn) {
     if (!solo || !navigator.locks?.request) return fn(shared.budget)
-    return navigator.locks.request(key+'controller', () => {
-      const saved = read('leases',null)
-      if (saved && Date.now()-saved.time < 90000 && Array.isArray(saved.views)) {
-        try { shared.budget = new Budget(read('config',{}), saved) } catch {}
+    return navigator.locks.request(key+'controller', async () => {
+      const db = await (database ??= openLedger())
+      let value, snapshot
+      function apply(saved) {
+        if (saved && Date.now()-saved.time < 90000 && Array.isArray(saved.views)) {
+          try { shared.budget = new Budget(read('config',{}),saved) } catch {}
+        }
+        value = fn(shared.budget)
+        snapshot = {...shared.budget.export(),time:Date.now()}
+        return snapshot
       }
-      const result = fn(shared.budget)
-      write('leases',{...shared.budget.export(), time:Date.now()})
-      return result
+      // Keep the previous Web Lock fallback for storage-restricted devices.
+      // A failed write must never run the mutation or consume a ticket twice.
+      function fallback() {
+        write('leases',snapshot ?? apply(read('leases',null)))
+        return value
+      }
+      if (!db) return fallback()
+      return new Promise((resolve,reject) => {
+        let tx, failed = false
+        try { tx = db.transaction('leases','readwrite',{durability:'relaxed'}) }
+        catch { database = undefined; resolve(fallback()); return }
+        const store = tx.objectStore('leases')
+        const get = store.get('group')
+        get.onsuccess = () => {
+          try { store.put(apply(get.result),'group') }
+          catch (error) { failed = true; tx.abort(); reject(error) }
+        }
+        tx.oncomplete = () => resolve(value)
+        tx.onabort = () => {
+          if (failed) return
+          database = Promise.resolve(null)
+          try { resolve(fallback()) } catch (error) { reject(error) }
+        }
+      })
     })
   }
   const money = n => (n/1e6).toFixed(3)+' MB'
