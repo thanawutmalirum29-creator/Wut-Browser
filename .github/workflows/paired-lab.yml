@@ -37,35 +37,25 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          sdkmanager 'emulator' 'platforms;android-36' 'build-tools;36.0.0' 'system-images;android-37.0;google_apis;x86_64' > "$RUNNER_TEMP/sdk.log"
-          for name in sender receiver; do
-            echo no | avdmanager create avd --name "$name" --package 'system-images;android-37.0;google_apis;x86_64' --device pixel_2
-          done
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - name: Build Android test drivers without extra certificate trust
         run: bash gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
-      - name: Run actual trial launch and measure two Android processes
-        run: |
-          set -euo pipefail
-          adb start-server
-          launch_emulator() {
-            "$ANDROID_HOME/emulator/emulator" -port "$1" -avd "$2" -no-window -gpu software -cores 2 -memory 3072 -no-snapshot -noaudio -no-boot-anim -camera-back none > "$RUNNER_TEMP/$2.log" 2>&1 &
-          }
-          launch_emulator 5554 sender
-          sleep 4
-          launch_emulator 5556 receiver
-          for device in emulator-5554 emulator-5556; do
-            for attempt in {1..150}; do
-              if adb -s "$device" shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
-              sleep 2
-            done
-            adb -s "$device" shell getprop sys.boot_completed | grep -q 1 || { tail -20 "$RUNNER_TEMP/sender.log" "$RUNNER_TEMP/receiver.log"; exit 1; }
-            adb -s "$device" shell input keyevent KEYCODE_WAKEUP
-            adb -s "$device" shell wm dismiss-keyguard
-            adb -s "$device" shell settings put system screen_off_timeout 600000
-            adb -s "$device" shell settings put global animator_duration_scale 0
-          done
-          adb devices
-          python3 -u scripts/paired-trial.py
+      - name: Launch and measure the paired devices
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: '37.0'
+          system-image-api-level: '37.0'
+          target: google_apis
+          arch: x86_64
+          avd-name: sender
+          profile: pixel_2
+          cores: 2
+          ram-size: 3072M
+          heap-size: 512M
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash scripts/paired-emulators.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

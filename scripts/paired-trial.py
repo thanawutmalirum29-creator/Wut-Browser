@@ -170,6 +170,7 @@ with socketserver.ThreadingTCPServer(('127.0.0.1',49637),Bridge) as bridge:
         wait_for('online after saver',online,25)
         send(A,'finish')
         done(A,20)
+        del tests[A]
         assert get(A,'revoked').strip()==b'1'
         wait_for('revoked receiver',lambda: report(B).get('status') in ('Recovering','Unreachable'),20)
         send(B,'done')
