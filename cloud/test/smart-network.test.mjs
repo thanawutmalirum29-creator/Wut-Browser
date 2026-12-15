@@ -3,6 +3,35 @@ import assert from 'node:assert/strict'
 import '../../app/src/main/assets/cloud/smart-network.js'
 
 const settings = { mode: 'auto', height: 1080 }
+test('small moving Android images stay responsive at mobile RTT without promoting hash-only replies', () => {
+  const n = new WutNetwork()
+  let now = 0
+  const sample = (elapsed, bytes = 1800) => {
+    n.sample({now:now+=500, elapsed, bytes, androidAuto:true})
+    return n.snapshotPeriod(now, {sessions:1}, 1)
+  }
+  for (let i=0; i<6; i++) for (const ms of [145,174,134,200]) sample(ms)
+  assert.equal(n.level,2)
+  assert.equal(sample(175),200)
+  assert.equal(n.snapshotPeriod(now,{sessions:2},1),500)
+  assert.equal(n.snapshotPeriod(now,{},2),1000)
+  assert.equal(sample(315),500)
+  for (let i=0; i<4; i++) sample(120,0)
+  assert.equal(sample(120,0),1000)
+  assert.equal(sample(650),1000)
+  sample(650)
+  now+=8000
+  sample(650)
+  sample(650)
+  assert.equal(n.level,0)
+  now+=8000
+  for (let i=0; i<12; i++) sample(140,0)
+  assert.equal(n.level,0)
+  for (let i=0; i<8; i++) sample(140,960)
+  assert.equal(n.level,1)
+  assert.equal(sample(145),200)
+  assert.equal(n.plan(now,settings).height,240)
+})
 test('Fast hashes cannot erase a slow picture or trigger a burst on a slow link', () => {
   const n = new WutNetwork()
   n.sample({ now: 0, elapsed: 1100, bytes: 12000 })

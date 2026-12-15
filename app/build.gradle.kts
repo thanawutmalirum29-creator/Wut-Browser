@@ -7,6 +7,8 @@ plugins {
 // Local certificate trust exists only in explicitly opted-in disposable test builds.
 // Release builds and ordinary debug APKs never include the fixture manifest, CA or keys.
 val networkFixtures = providers.gradleProperty("wutNetworkFixtures").orNull == "true"
+val streamingTrial = providers.gradleProperty("wutStreamingTrial").orNull == "true"
+require(!streamingTrial || !networkFixtures) { "The side-by-side trial cannot use test certificate trust" }
 val networkFixtureOutput = layout.buildDirectory.dir("generated/networkFixtures")
 
 android {
@@ -33,7 +35,8 @@ android {
     }
     buildTypes {
         debug {
-            isDebuggable = true
+            isDebuggable = !streamingTrial
+            if (streamingTrial) applicationIdSuffix = ".trial039"
             buildConfigField("boolean", "WUT_NETWORK_FIXTURES", networkFixtures.toString())
         }
         release {
@@ -51,6 +54,7 @@ android {
     kotlinOptions { jvmTarget = "21" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     lint { abortOnError = true }
+    if (streamingTrial) sourceSets.getByName("debug").res.srcDir("src/streamingTrial/res")
     if (networkFixtures) {
         sourceSets.getByName("debug") {
             manifest.srcFile("src/networkFixtures/AndroidManifest.xml")
@@ -86,6 +90,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.webkit:webkit:1.14.0")
+    implementation("io.github.webrtc-sdk:android:150.7871.10")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")

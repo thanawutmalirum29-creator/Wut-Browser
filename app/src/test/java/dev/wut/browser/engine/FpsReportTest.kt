@@ -50,4 +50,27 @@ class FpsReportTest {
         assertFalse(report.hasSamples())
         assertTrue(report.snapshot().isEmpty())
     }
+
+    @Test fun separatesSampledSnapshotResponsesFromPresentedVideo() {
+        val report = FpsReport { 0L }
+        val view = Any()
+        val data = JSONObject().put("state","Online").put("mode","snapshot")
+            .put("requestedFps",5).put("frame","unchanged").put("captureMs",12)
+            .put("encodeMs",3).put("replyBytes",220).put("presented",12.5)
+            .put("videoId","secret").put("offer","secret").put("hash","secret")
+        report.addSample(data,view,"mobile")
+        report.addSample(data.put("frame","secret").put("replyBytes",-1).put("requestedFps",999),view,"wifi")
+        report.addSample(data.put("mode","rtc").put("painted",3).put("sent",17),view,"wifi")
+        val json = FpsReport.encode(report.snapshot(),"test",30)
+        assertFalse(json.contains("secret"))
+        val rows = JSONObject(json).getJSONArray("timeline")
+        assertEquals("unchanged",rows.getJSONObject(0).getString("frame"))
+        assertEquals(5,rows.getJSONObject(0).getInt("requestedFps"))
+        assertFalse(rows.getJSONObject(0).has("presented"))
+        assertFalse(rows.getJSONObject(1).has("replyBytes"))
+        assertFalse(rows.getJSONObject(1).has("requestedFps"))
+        val video = rows.getJSONObject(2)
+        assertEquals(12.5,video.getDouble("presented"),0.0)
+        assertFalse(video.has("sent") || video.has("painted") || video.has("captureMs"))
+    }
 }

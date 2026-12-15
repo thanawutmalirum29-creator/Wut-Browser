@@ -25,6 +25,18 @@ class PeerRecoveryTest {
         var closed = false
         var edits = 0
         var captures = 0
+        val videos = mutableListOf<Publisher>()
+        override fun publisher(plan: VideoPlan) = Publisher(plan).also(videos::add)
+        class Publisher(val plan: VideoPlan) : TabPublisher {
+            override var closed = false
+            override val moving = true
+            val result = CompletableDeferred<String>()
+            override suspend fun answer(offer: String): String {
+                check(!offer.contains("candidate:"))
+                return result.await()
+            }
+            override fun close() { closed = true }
+        }
         override fun navigate(url: String) { this.url = url }
         override fun history(op: String) {}
         override fun resize(height: Int, viewport: HostViewport?) {}
@@ -378,5 +390,110 @@ class PeerRecoveryTest {
         assertEquals("gone", (runCatching { read(stoppedPeer, stoppedTable, device.key) }.exceptionOrNull() as? HostRejection)?.code)
         assertEquals(2, pages.size)
         assertEquals(0, pages.sumOf { it.captures })
+    }
+
+    private fun capable() = sessions().apply {
+        videoCapabilities = HostVideoCapabilities(listOf(
+            HostVideoCapabilities.Candidate("VP8") { w, h, fps -> w == 640 && h == 360 && fps == 15 }
+        ))
+    }
+
+    private fun offer(ticket: String) = body("rtc").put("videoId", ticket).put("offer", JSONObject()
+        .put("type", "offer").put("sdp", "v=0\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\na=recvonly\r\n" +
+            "a=fingerprint:sha-256 01:02\r\na=candidate:1 1 udp 1 192.168.1.2 60000 typ host\r\n"))
+
+    @Test fun privateVideoRequiresFreshBoundTicketAndStopsOnSuspensionOrGrantLoss() = runBlocking {
+        val device = pair()
+        val tabs = capable()
+        suspend fun send(data: JSONObject) = tabs.executePeer(grants.accept(packet(device.key, data)), grants) {}
+        val opened = send(body("open"))
+        assertEquals("[15]", opened.getJSONArray("videoRates").toString())
+        val page = pages.single()
+        assertTrue(runCatching { send(body("quality").put("prepareVideo",30)) }.isFailure)
+        suspend fun prepare() = send(body("quality").put("prepareVideo",15)).getString("videoId")
+        val first = prepare()
+        assertFalse(tabs.snapshot().toString().contains(first))
+        assertTrue(runCatching { send(offer("f".repeat(64))) }.isFailure)
+        assertTrue(runCatching { send(offer(first).put("token","b".repeat(64))) }.isFailure)
+        assertTrue(page.videos.isEmpty())
+        val result = async(start = CoroutineStart.UNDISPATCHED) { send(offer(first)) }
+        val video = page.videos.single()
+        assertEquals(15, video.plan.fps)
+        assertEquals(HostViewport(640,360), video.plan.size)
+        video.result.complete("owned-answer")
+        assertEquals("owned-answer", result.await().getJSONObject("answer").getString("sdp"))
+        assertTrue(runCatching { send(offer(first)) }.isFailure)
+        val heartbeat = body("frame").put("metadataOnly",true).put("videoId", first)
+        assertTrue(send(heartbeat).getBoolean("videoActive"))
+        send(heartbeat.put("suspend",true))
+        assertTrue(video.closed)
+        assertEquals(0,page.captures)
+        send(body("frame"))
+        assertEquals(1,page.captures)
+        assertFalse(page.closed)
+        val second = prepare()
+        val pending = async(start = CoroutineStart.UNDISPATCHED) { runCatching { send(offer(second)) } }
+        val next = page.videos.last()
+        assertFalse(next.closed)
+        tabs.disconnect(device.handle)
+        next.result.complete("late")
+        assertTrue(pending.await().isFailure)
+        assertTrue(page.closed && next.closed)
+        assertEquals(0,page.edits)
+    }
+
+    @Test fun ownerPauseExpiryAndThermalPressureReleaseOnlyTheEncoder() = runBlocking {
+        val device = pair()
+        val tabs = capable()
+        suspend fun send(data: JSONObject) = tabs.executePeer(grants.accept(packet(device.key, data)), grants) {}
+        send(body("open"))
+        val key = tabs.dashboard().getJSONObject(0).getString("key")
+        val page = pages.single()
+        suspend fun prepare() = send(body("quality").put("prepareVideo",15)).getString("videoId")
+        val stale = prepare()
+        now += 16_000
+        assertTrue(runCatching { send(offer(stale)) }.isFailure)
+        assertTrue(page.videos.isEmpty())
+        suspend fun start(): Page.Publisher {
+            val ticket = prepare()
+            val answer = async(start = CoroutineStart.UNDISPATCHED) { send(offer(ticket)) }
+            val video = page.videos.last()
+            video.result.complete("answer")
+            answer.await()
+            return video
+        }
+        val one = start()
+        tabs.manage("pauseTab",key)
+        assertTrue(one.closed)
+        assertTrue(runCatching { prepare() }.isFailure)
+        tabs.manage("resumeTab",key)
+        val two = start()
+        now += 26_000
+        tabs.sweep()
+        assertTrue(two.closed)
+        val three = start()
+        tabs.load.update(now, null, 0, 0, true, 0)
+        tabs.checkVideo()
+        assertTrue(three.closed)
+        assertEquals(0,send(body("frame")).getJSONArray("videoRates").length())
+        assertEquals(1,page.captures)
+        assertFalse(page.closed)
+        assertEquals(1,pages.size)
+        assertEquals(0,page.edits)
+    }
+
+    @Test fun rejectsOtherMediaAndUnpairedVideo() = runBlocking {
+        val tabs = capable()
+        val open = tabs.execute(body("open").put("session", tabToken))
+        assertFalse(open.has("videoRates"))
+        assertTrue(runCatching { tabs.execute(offer(tabToken).put("session", tabToken)) }.isFailure)
+        val data = offer(tabToken).getJSONObject("offer")
+        val original = data.getString("sdp")
+        assertFalse(receiverOffer(data).contains("candidate"))
+        for (extra in listOf("m=audio 9 RTP/AVP 0","m=application 9 UDP/DTLS/SCTP webrtc-datachannel",
+                "a=sendrecv","a=sendonly","m=video 9 RTP/AVP 96","a=bad\u0000value")) {
+            assertTrue(runCatching { receiverOffer(data.put("sdp", original + extra + "\r\n")) }.isFailure)
+        }
+        assertTrue(pages.single().videos.isEmpty())
     }
 }

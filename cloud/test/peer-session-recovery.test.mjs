@@ -15,7 +15,7 @@ const assets = new Set(['unified.html','unified.css','unified.js','editor.js','d
 // This fixture starts at the authenticated worker-result boundary. The real
 // encrypted peer and native bridge tests separately establish that authority;
 // this suite exercises the shipped receiver, scheduling, visibility and input.
-function installPeerFixture({ host, savedUrl, direct }) {
+function installPeerFixture({ host, savedUrl, direct, video }) {
   const failures = [], held = new Map()
   const fixture = window.receiverFixture = { calls:[], settled:0, allocations:0, profile:null, held:0 }
   fixture.fail = (op, error, hold = false) => failures.push({ op, error, hold })
@@ -25,6 +25,11 @@ function installPeerFixture({ host, savedUrl, direct }) {
     fixture.held = 0
   }
   const machine = { id:host, name:'Owned recovery fixture', status:'Online', unbounded:true, sessions:1, rtc:false }
+  if (video) {
+    machine.peer = true
+    fixture.samples = []
+    window.WutLocation = {postMessage:data=>fixture.samples.push(JSON.parse(data).sample)}
+  }
   const session = async body => {
     fixture.calls.push(structuredClone(body))
     if (body.op === 'frame' && !body.metadataOnly && fixture.pendingDraws > 0) {
@@ -49,8 +54,61 @@ function installPeerFixture({ host, savedUrl, direct }) {
     if (body.op === 'control') fixture.profile.seq = body.seq
     if (body.op === 'navigate') fixture.profile.url = body.url
     fixture.settled++
+    const extra = {}
+    if (video) {
+      extra.videoRates = [15,30]
+      extra.adaptiveFps = 10
+      extra.autoFit = true
+      if (body.op==='quality' || body.suspend || body.op==='close') {
+        fixture.stop?.()
+        if (body.prepareVideo) {
+          fixture.rate = body.prepareVideo
+          extra.videoId = fixture.ticket = crypto.randomUUID().replaceAll('-','').repeat(2)
+        }
+      }
+      if (body.op==='frame' && !body.metadataOnly) {
+        const canvas = document.createElement('canvas')
+        extra.data = canvas.toDataURL('image/jpeg').split(',')[1]
+        extra.hash = 'picture'
+      }
+      if (body.op==='frame' && body.videoId) extra.videoActive = body.videoId===fixture.ticket
+      if (body.op==='rtc') {
+        if (body.videoId!==fixture.ticket || fixture.reject) throw Error('owned rejection')
+        // Browser-to-browser RTP exercises the receiver. Mirror the Android
+        // answerer's passive ICE policy, without claiming MediaCodec coverage.
+        const pc = new RTCPeerConnection({iceServers:[]})
+        const canvas = document.createElement('canvas')
+        canvas.width = 640
+        canvas.height = 360
+        const pen = canvas.getContext('2d')
+        let frame = 0
+        const draw = () => {
+          pen.fillStyle = 'hsl('+(++frame*29%360)+' 80% 50%)'
+          pen.fillRect(0,0,640,360)
+        }
+        draw()
+        const stream = canvas.captureStream(fixture.rate)
+        const timer = setInterval(draw,1000/fixture.rate)
+        fixture.stop = () => {
+          clearInterval(timer)
+          stream.getTracks().forEach(track=>track.stop())
+          pc.close()
+          fixture.ticket = null
+        }
+        pc.addTrack(stream.getVideoTracks()[0],stream)
+        const sdp = body.offer.sdp.split('\r\n').filter(v=>!v.startsWith('a=candidate:') &&
+          v!=='a=end-of-candidates').join('\r\n')
+        await pc.setRemoteDescription({type:'offer',sdp})
+        await pc.setLocalDescription()
+        if (pc.iceGatheringState!=='complete') await new Promise(resolve=>{
+          pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete') resolve()}
+          setTimeout(resolve,2000)
+        })
+        extra.answer = pc.localDescription.toJSON()
+      }
+    }
     return { seq:fixture.profile?.seq ?? 0, title:'Retained owned game',
-      url:fixture.profile?.url ?? savedUrl, autoFit:false, snapshotV2:true, maxSnapshot:720,
+      url:fixture.profile?.url ?? savedUrl, autoFit:false, snapshotV2:true, maxSnapshot:720, ...extra,
       ...(body.op === 'control' ? {results:body.commands.map(() => ({ok:true}))} : {}) }
   }
   fixture.session = session
@@ -62,7 +120,7 @@ function installPeerFixture({ host, savedUrl, direct }) {
   }
 }
 
-async function receiver(t, { direct = true, limit = 4 } = {}) {
+async function receiver(t, { direct = true, limit = 4, video = false } = {}) {
   const browser = await chromium.launch({ executablePath:process.env.WUT_CHROMIUM, chromiumSandbox:true })
   t.after(() => browser.close())
   const context = await browser.newContext()
@@ -84,7 +142,7 @@ async function receiver(t, { direct = true, limit = 4 } = {}) {
     }
     if (!assets.has(path)) return route.fulfill({status:404})
     let body = await readFile(new URL('../../app/src/main/assets/cloud/'+path,import.meta.url),'utf8')
-    if (path === 'direct-client.js') body += '\n;('+installPeerFixture.toString()+')('+JSON.stringify({host,savedUrl,direct})+');\n'
+    if (path === 'direct-client.js') body += '\n;('+installPeerFixture.toString()+')('+JSON.stringify({host,savedUrl,direct,video})+');\n'
     return route.fulfill({contentType:path.endsWith('.js')?'text/javascript':
       path.endsWith('.css')?'text/css':'text/html',body})
   })
@@ -244,3 +302,62 @@ test('a missed live draw retries capture without reopening, blocking controls or
     assert.equal((await r.calls()).filter(b=>b.op==='open').length,1)
     await r.unchanged()
   })
+
+test('paired receiver negotiates 15 and 30, suspends, reconnects and falls back in the same tab',
+  {timeout:45000},async t => {
+    const r = await receiver(t,{limit:0,video:true})
+    const {page} = r
+    page.setDefaultTimeout(9500)
+    await page.locator('#signal').click()
+    const choices = await page.locator('#rate option').evaluateAll(list=>list
+      .filter(opt=>Number(opt.value)>1 && !opt.disabled).map(opt=>Number(opt.value)))
+    assert.deepEqual(choices,[15,30])
+    await page.locator('#mode').selectOption('kb128')
+    assert.equal(await page.locator('#rate option[value="15"]').evaluate(option=>option.disabled && option.hidden),true)
+    await page.locator('#mode').selectOption('auto')
+    const playing = () => page.waitForFunction(()=>!document.querySelector('video').hidden &&
+      document.querySelector('video').videoWidth===640)
+    for (const rate of [15,30]) {
+      await page.locator('#rate').selectOption(String(rate))
+      await playing()
+      const number = () => page.evaluate(()=>document.querySelector('video').getVideoPlaybackQuality().totalVideoFrames)
+      const start = await number(), at = performance.now()
+      await page.waitForTimeout(2200)
+      const displayed = await number() - start
+      t.diagnostic(JSON.stringify({loopbackVideo:true,rate,displayed,elapsed:performance.now()-at}))
+      assert.ok(displayed>=5)
+    }
+    await page.waitForFunction(()=>window.receiverFixture.samples.some(s=>s?.mode==='rtc' && s.presented>0))
+    assert.equal(await page.evaluate(()=>window.receiverFixture.samples.some(s=>s?.mode==='rtc' && s.painted!=null)),false)
+    await page.evaluate(()=>window.wutTab.visible(false))
+    await page.waitForFunction(()=>window.receiverFixture.calls.some(c=>c.suspend) && !document.querySelector('video').srcObject)
+    await page.evaluate(()=>window.wutTab.visible(true))
+    await playing()
+    await page.context().setOffline(true)
+    await page.waitForFunction(()=>window.wutTab.info().status==='Offline' && !document.querySelector('video').srcObject)
+    await page.context().setOffline(false)
+    await playing()
+    await page.evaluate(()=>{window.receiverFixture.reject=true})
+    const frames = await page.locator('#snapshot').getAttribute('data-frame')
+    await page.locator('#rate').selectOption('15')
+    await page.waitForFunction(before=>!document.querySelector('#snapshot').hidden &&
+      document.querySelector('#snapshot').dataset.frame!==before,frames)
+    assert.match(await page.textContent('#notice'),/Snapshot/)
+    const calls = await r.calls()
+    assert.deepEqual(calls.filter(c=>c.prepareVideo).map(c=>c.prepareVideo),[15,30,30,30,15])
+    assert.equal(calls.filter(c=>c.op==='open').length,1)
+    assert.equal(calls.filter(c=>c.op==='control').length,0)
+    for (const offer of calls.filter(c=>c.op==='rtc')) {
+      assert.match(offer.offer.sdp,/a=recvonly/)
+      assert.doesNotMatch(offer.offer.sdp,/m=audio|m=application/)
+      assert.equal(offer.token, r.initial.token)
+    }
+    await r.unchanged()
+  })
+
+test('paired video stays unavailable with a shared snapshot budget',async t => {
+  const r = await receiver(t,{limit:128,video:true})
+  assert.equal(await r.page.locator('#rate option').evaluateAll(list=>list.some(opt=>Number(opt.value)>1 && !opt.disabled)),false)
+  assert.equal((await r.calls()).some(c=>c.op==='rtc'),false)
+  await r.unchanged()
+})

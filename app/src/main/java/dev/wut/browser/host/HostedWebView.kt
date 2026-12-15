@@ -103,6 +103,7 @@ internal class HostedWebView(
     private var view: WebView? = null
     private var viewport = HostViewport.display
     private var controls: RemoteViewInput? = null
+    private var publisher: TabPublisher? = null
     private var closed = false
     private var faults = 0
     private var retryAt = 0L
@@ -246,6 +247,7 @@ internal class HostedWebView(
 
     override fun resize(height: Int, viewport: HostViewport?) {
         if (height == this.height && (viewport == null || viewport == this.viewport)) return
+        publisher?.close()
         if (viewport != null && viewport != this.viewport) {
             val page = current()
             controls?.cancelTouch()
@@ -260,6 +262,29 @@ internal class HostedWebView(
         this.height = height
         generation++
         cache = null
+    }
+
+    override fun publisher(plan: VideoPlan): TabPublisher {
+        val page = current()
+        val size = viewport
+        require(!closed && page.isAttachedToWindow && page.width == size.width && page.height == size.height)
+        val position = IntArray(2).also(page::getLocationInWindow)
+        val crop = Rect(position[0], position[1], position[0] + page.width, position[1] + page.height)
+        require(Rect(0, 0, WIDTH, HEIGHT).contains(crop) && size.videoSize(height) == plan.size)
+        publisher?.close()
+        return AndroidTabPublisher(page.context.applicationContext, plan, crop) { surface ->
+            if (surface != null) check(!closed && page === view && size == viewport)
+            // Switch only the sink. Keep the same virtual display, WebView,
+            // layout and storage partition on both negotiation and fallback.
+            generation++
+            cache = null
+            latest?.close()
+            latest = null
+            if (!closed) {
+                display.surface = surface ?: sink.surface
+                page.postInvalidateOnAnimation()
+            }
+        }.also { publisher = it }
     }
 
     override suspend fun input(command: JSONObject) =
@@ -376,6 +401,8 @@ internal class HostedWebView(
     }
 
     private fun detach() {
+        publisher?.close()
+        publisher = null
         val previous = view ?: return
         view = null
         latest?.close()

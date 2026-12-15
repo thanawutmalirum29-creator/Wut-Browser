@@ -85,6 +85,15 @@ internal class FpsReport(private val clock: () -> Long = { SystemClock.elapsedRe
                 number("sent", 120.0)
                 number("painted", 240.0)
                 number("load", 2.0)
+                number("captureMs", 120_000.0)
+                number("encodeMs", 120_000.0)
+                number("replyBytes", 4_194_304.0)
+                val requested = data.opt("requestedFps")
+                if (requested is Int && requested in listOf(1, 2, 5, 10)) row.put("requestedFps", requested)
+                val frame = data.optString("frame")
+                if (frame in setOf("image", "unchanged", "pending", "empty")) row.put("frame", frame)
+            } else if (row.getString("mode") == "rtc") {
+                number("presented", 240.0)
             }
         }
         append(row)
@@ -155,14 +164,14 @@ internal class FpsReport(private val clock: () -> Long = { SystemClock.elapsedRe
             val first = input.first().first
             val samples = JSONArray()
             val summary = JSONObject()
-            for (key in listOf("sent", "painted", "rtt")) {
+            for (key in listOf("sent", "painted", "presented", "rtt")) {
                 val values = input.mapNotNull { (_, row) -> (row.opt(key) as? Number)?.toDouble() }.sorted()
                 if (values.isNotEmpty()) summary.put(key, JSONObject().put("samples", values.size)
                     .put("min", values.first()).put("mean", values.average()).put("max", values.last()))
             }
             for ((at, row) in input) samples.put(JSONObject(row.toString()).put("elapsedMs", at - first))
             return JSONObject().put("format", "wut-fps-1").put("appVersion", version).put("receiverApi", api)
-                .put("description", "Selected receiver tab. sent and painted are rolling 5s snapshot FPS. rtt in ms. Missing fields are unavailable. Each tab change starts a new segment.")
+                .put("description", "Selected receiver tab. Rolling 5s FPS for JPEG sent/painted or video presented to the compositor. Last sampled snapshot reply includes frame state, requestedFps (capture hint), replyBytes and timings in ms. rtt is session request time in ms. Missing fields are unavailable. Each tab change starts a new segment.")
                 .put("durationMs", input.last().first - first).put("summary", summary).put("timeline", samples).toString(2)
         }
     }

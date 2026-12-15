@@ -102,7 +102,9 @@
     let latest = true, sharp = false, demand = false, probe, lastCheck = 0, previous, lastResult, details, storageError = false
     let changedAt = 0, decoded = 0, repeated = 0, total = 0, paints = 0, began = 0, targetPeriod = 0
     const store = (name,v) => { if (!write(name,v)) storageError = true }
-    const canVideo = () => rtc && !shared.budget.rate && !view.limit &&
+    let peerRates
+    const canVideo = fps => rtc && (!peerRates || peerRates.includes(fps)) && !shared.budget.rate && !view.limit &&
+      !['kb64','kb128','kb512'].includes(session()?.mode) &&
       delivery() === 'adaptive' && shared.budget.config.share === 'equal' &&
       !['capHour','capDay','capSession'].some(n=>shared.budget.config[n])
     const legacyHeights = [144,240,360,480,720,1080]
@@ -146,15 +148,18 @@
         'เมื่อภาพเปลี่ยน → ตามเครือข่ายบน Host นี้'))
       if (lines.length>1) lines.push(tr('Saved targets are kept. Choosing a new value replaces that target.',
         'เก็บเป้าหมายเดิมไว้ การเลือกค่าใหม่จะแทนที่เป้าหมายนั้น'))
+      if (peerRates?.some(canVideo)) lines.push(tr(
+        'Direct WebRTC uses the paired tab only. Snapshot resumes if the route fails.',
+        'WebRTC ส่งวิดีโอโดยตรงเฉพาะแท็บที่จับคู่ ถ้าเชื่อมต่อไม่ได้จะกลับมาใช้ Snapshot'))
       notice.textContent = lines.join(' · ')
     }
     function checkVideo() {
       for (const option of rate.options) {
-        if (Number(option.value)>1) option.hidden = option.disabled = !canVideo()
+        if (Number(option.value)>1) option.hidden = option.disabled = !canVideo(Number(option.value))
         if (option.value.startsWith('s')) option.hidden = option.disabled = !max
       }
       displayCapture()
-      if (!canVideo() && session()?.fps>1) setVideo()
+      if (session()?.fps>1 && !canVideo(session().fps)) setVideo()
     }
     function changed(next) {
       if (next) {
@@ -212,12 +217,14 @@
       shared.clients.delete(id)
       void transact(b => b.drop(id))
     }
-    function capabilities(result, hasVideo) {
+    function capabilities(result, hasVideo, allowedRates) {
       const limit = result.snapshotV2===true && [720,1080].includes(result.maxSnapshot) ? result.maxSnapshot : 0
       const enabled = result.autoFit===true
-      const video = hasVideo===true
+      const video = hasVideo===true || !!allowedRates?.length
       const adaptive = !!limit && result.adaptiveFps === 10
-      if (negotiated && max===limit && rtc===video && enabled===canFit && adaptiveFps===adaptive) return
+      if (negotiated && max===limit && rtc===video && enabled===canFit && adaptiveFps===adaptive &&
+          peerRates?.join()===allowedRates?.join()) return
+      peerRates = allowedRates
       adaptiveFps = adaptive
       negotiated = true
       max = limit

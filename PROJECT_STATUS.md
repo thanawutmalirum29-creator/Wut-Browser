@@ -1,6 +1,6 @@
 # Android streaming development for 0.3.9
 
-Follow [#36](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/36) and the [device acceptance plan](docs/plan/05-android-streaming-039.md). This branch adds an Android encoder capability check, per-tab send and paint rates, load feedback and a short preference for the last active screen. Android still uses JPEG Snapshot. A declared codec or requested rate cannot establish end-to-end video performance. Physical phone, locked-screen and WebRTC checks are pending. Stable remains 0.3.8.
+Follow [#36](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/36) and the [device acceptance plan](docs/plan/05-android-streaming-039.md). The paired Android Host can negotiate silent, send-only WebRTC video for one private tab at a time. Snapshot remains the default and the fallback. The receiver uses separate measurements for JPEG paints and video presentation. See the [trial and field checks](docs/plan/05-android-streaming-039.md#trial-039) for the build, network limitations and outstanding device measurements. Stable remains 0.3.8.
 
 # Wut Browser 0.3.8 Stable
 

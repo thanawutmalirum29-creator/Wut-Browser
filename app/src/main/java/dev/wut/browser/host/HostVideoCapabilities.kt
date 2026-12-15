@@ -5,29 +5,28 @@ import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.os.Build
 
-/** Local diagnostics only. A declared format does not mean a live encoder or WebRTC session exists. */
+/** A declared format does not mean a live encoder or WebRTC session exists. */
 internal class HostVideoCapabilities(
     private val candidates: List<Candidate> = emptyList(),
 ) {
     internal class Candidate(
         val format: String,
+        val name: String = format,
         val accepts: (width: Int, height: Int, fps: Int) -> Boolean,
     )
 
     internal data class Mode(val format: String, val fps: Int)
 
-    fun best(size: HostViewport): Mode? {
+    fun encoders(size: HostViewport, rate: Int): List<Candidate> {
         if (size.width !in 2..1280 || size.height !in 2..720 ||
-            size.width % 2 != 0 || size.height % 2 != 0) return null
-        for (rate in listOf(30, 15)) {
-            for (codec in candidates) {
-                // A vendor codec may reject a portrait layout even if it accepts its transpose.
-                if (runCatching { codec.accepts(size.width, size.height, rate) }.getOrDefault(false)) {
-                    return Mode(codec.format, rate)
-                }
-            }
+            size.width % 2 != 0 || size.height % 2 != 0 || rate !in listOf(15, 30)) return emptyList()
+        return candidates.filter { codec ->
+            runCatching { codec.accepts(size.width, size.height, rate) }.getOrDefault(false)
         }
-        return null
+    }
+
+    fun best(size: HostViewport): Mode? = listOf(30, 15).firstNotNullOfOrNull { rate ->
+        encoders(size, rate).firstOrNull()?.let { Mode(it.format, rate) }
     }
 
     companion object {
@@ -48,7 +47,7 @@ internal class HostVideoCapabilities(
                     }.getOrNull() ?: continue
                     if (MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface !in caps.colorFormats) continue
                     val video = caps.videoCapabilities ?: continue
-                    candidates.add(Candidate(label) { width, height, fps ->
+                    candidates.add(Candidate(label, device.name) { width, height, fps ->
                         video.areSizeAndRateSupported(width, height, fps.toDouble())
                     })
                 }

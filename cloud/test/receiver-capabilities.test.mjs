@@ -18,7 +18,7 @@ const v2 = maximum => ({ snapshotV2:true, maxSnapshot:maximum, autoFit:true, tou
 // the shipped receiver's actual requests. It is not a physical Host benchmark.
 // The same suite can run with WUT_RECEIVER_ENGINE=firefox or webkit locally;
 // the existing Cloud CI test glob runs Chromium with its sandbox enabled.
-async function receiver(t, capabilities, preferences = {}, rtc = false, standalone = false, disableDatabase = false) {
+async function receiver(t, capabilities, preferences = {}, rtc = false, standalone = false, disableDatabase = false, frameDelay = 0) {
   const browser = await browserType.launch({
     ...(engine === 'chromium' ? { executablePath:process.env.WUT_CHROMIUM, chromiumSandbox:true } : {})
   })
@@ -85,6 +85,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         if (capture) captures.emit('capture',body)
         if (body.op==='frame' && !body.metadataOnly) frames.push(receipt)
         if (hold) await hold.gate.promise
+        if (capture && frameDelay) await new Promise(resolve=>setTimeout(resolve,frameDelay))
         receipt.sentAt = Date.now()
         return reply(hold?.status ?? 200,'application/json',serialized)
       }
@@ -925,6 +926,22 @@ test('Android Auto paints motion, stops requesting images when hidden and resume
     await r.page.locator('#rate').selectOption('1')
     assert.equal(await r.selected('#rate'),'1')
     assert.equal(r.calls.filter(b=>b.op==='open').length,1)
+    await r.retained()
+  })
+
+test('Android Auto keeps moving small images responsive across a 170 ms round trip',
+  {timeout:20000},async t => {
+    const r = await receiver(t,{...v2(720),adaptiveFps:10,snapshotLoad:1},
+      {height:360,snapshotRate:1,mode:'auto',stream:{delivery:'adaptive'}},false,false,false,170)
+    const count = () => r.page.evaluate(()=>Number(document.querySelector('#snapshot').dataset.frame))
+    const start = await count(), began = performance.now()
+    await new Promise(resolve=>setTimeout(resolve,5000))
+    const frames = await count()-start, elapsed = performance.now()-began
+    t.diagnostic(JSON.stringify({delay:170,frames,elapsed,paintedFps:frames*1000/elapsed}))
+    const requests = r.frames.slice(1).map(f=>f.request.capture)
+    assert.ok(requests.some(c=>c.height===240 && c.fps===5))
+    assert.ok(requests.every(c=>c.height<=240 && c.fps<=5))
+    assert.ok(frames>=10)
     await r.retained()
   })
 

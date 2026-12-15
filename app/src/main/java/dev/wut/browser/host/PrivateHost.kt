@@ -232,6 +232,7 @@ internal class PrivateHost(
         val memory = ActivityManager.MemoryInfo().also { context.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
         val thermal = if (android.os.Build.VERSION.SDK_INT >= 29) context.getSystemService(PowerManager::class.java).currentThermalStatus else 0
         tabs.load.update(elapsed, cpu, memory.availMem, memory.totalMem, memory.lowMemory, thermal)
+        tabs.checkVideo()
         val devices = JSONArray()
         grants.devices.values.forEach { device ->
             devices.put(JSONObject().put("id", device.handle).put("name", device.name)

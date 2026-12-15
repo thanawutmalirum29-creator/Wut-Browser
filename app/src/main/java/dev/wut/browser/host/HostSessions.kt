@@ -27,6 +27,10 @@ internal data class HostViewport(val width: Int, val height: Int) {
         val output = minOf(limit, height)
         return HostViewport((width.toDouble() * output / height).roundToInt().coerceAtLeast(1), output)
     }
+
+    fun videoSize(limit: Int): HostViewport = image(limit).let {
+        HostViewport(it.width and -2, it.height and -2)
+    }
 }
 
 internal interface HostPage : AutoCloseable {
@@ -34,6 +38,7 @@ internal interface HostPage : AutoCloseable {
     val url: String
     fun preserve() = close()
     fun health() {}
+    fun publisher(plan: VideoPlan): TabPublisher = throw HostRejection("unsupported")
     suspend fun thumbnail(): String? = null
     fun navigate(url: String)
     fun history(op: String)
@@ -55,6 +60,8 @@ internal class HostSessions(
     private inner class Tab(val page: HostPage, var seen: Long, val owner: String, val profile: String,
         val tabId: String, var height: Int, var viewport: HostViewport? = null) {
         val sentFrames = SentFrames(now)
+        val video = TabVideo(now)
+        val videoSize get() = (viewport ?: HostViewport.display).videoSize(height)
         var muted = false
         val queue = Mutex()
         val capture = Mutex()
@@ -110,7 +117,7 @@ internal class HostSessions(
         val tab = tabs[key] ?: return
         when (op) {
             "stopTab" -> remove(key)
-            "pauseTab" -> tab.muted = true
+            "pauseTab" -> { tab.muted = true; tab.video.stop() }
             "resumeTab" -> tab.muted = false
         }
     }
@@ -118,13 +125,24 @@ internal class HostSessions(
     val load = HostLoad()
     var videoCapabilities = HostVideoCapabilities()
 
+    fun checkVideo() {
+        for (tab in tabs.values) {
+            if (load.level == 2) tab.video.stop() else tab.video.expire()
+        }
+    }
+
+    private fun videoRates(tab: Tab, size: HostViewport = tab.videoSize): List<Int> {
+        if (tab.muted || load.level == 2 || tabs.values.any { it !== tab && it.video.active }) return emptyList()
+        return listOf(15, 30).filter { videoCapabilities.encoders(size, it).isNotEmpty() }
+    }
+
     fun dashboard() = JSONArray().apply {
         tabs.forEach { (key,t) ->
-            val size = (t.viewport ?: HostViewport.display).image(t.height)
+            val size = t.videoSize
             val mode = videoCapabilities.best(size)
             put(JSONObject().put("key",key).put("title",t.page.title.take(80))
                 .put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)
-                .put("sentFps",t.sentFrames.rate())
+                .put("sentFps",if (t.video.active) null else t.sentFrames.rate()).put("video",t.video.active)
                 .put("encoderSize", "${size.width}×${size.height}")
                 .put("encoderFormat", mode?.format).put("encoderMaxTarget", mode?.fps))
         }
@@ -177,7 +195,28 @@ internal class HostSessions(
             // Owner revocation, pause or stop can occur while storage is writing.
             grants.authorize(request)
         }
-        return execute(body, owner, receipt).also { grants.authorize(request) }
+        // Video is available only on the authenticated WUT2 route, never
+        // through a public gateway, an invitation or a dormant profile.
+        if (body.getString("op") == "rtc") {
+            val tab = tabs[session] ?: throw HostRejection("gone")
+            if (tab.owner != owner || tab.muted || load.level == 2 ||
+                tabs.values.any { it !== tab && it.video.active }) throw HostRejection("denied")
+            val answer = tab.video.negotiate(tab.page, body)
+            try {
+                grants.authorize(request)
+                if (tabs[session] !== tab || tab.muted) throw HostRejection("gone")
+                return answer
+            } catch (error: Exception) {
+                tab.video.stop()
+                throw error
+            }
+        }
+        return execute(body, owner, receipt).also { result ->
+            grants.authorize(request)
+            if (frame || body.getString("op") == "open") tabs[session]?.let { tab ->
+                result.put("videoRates", JSONArray(videoRates(tab)))
+            }
+        }
     }
 
     suspend fun execute(task: JSONObject, owner: String = "", receipt: FrameReceipt? = null): JSONObject {
@@ -238,6 +277,14 @@ internal class HostSessions(
         try {
             val page = tab.page
             val reply = if (op == "frame") {
+                if (hiddenMetadata(task)) tab.video.stop()
+                if (task.has("videoId") && task.optBoolean("metadataOnly")) {
+                    val active = tab.video.keepAlive(task.getString("videoId"))
+                    return metadata(JSONObject().put("videoActive",active).put("videoMoving",active && tab.video.moving),
+                        page.url, tab.seq)
+                        .put("title",page.title.take(160)).put("snapshotLoad",load.level)
+                }
+                if (!task.optBoolean("metadataOnly") && tab.video.active) tab.video.stop()
                 // A slow capture or JPEG encoder must never hold the control queue.
                 if (task.optBoolean("metadataOnly") || tab.muted) JSONObject()
                 else {
@@ -263,22 +310,31 @@ internal class HostSessions(
                 }
             } else tab.queue.withLock {
                 if (tabs[session] !== tab) throw HostRejection("gone")
+                val response = JSONObject()
                 when (op) {
-                    "open" -> if (viewport != null) page.resize(height(task), viewport) else Unit
+                    "open", "quality" -> {
+                        val h = height(task)
+                        val video = if (op == "quality" && task.has("prepareVideo")) {
+                            val fps = task.get("prepareVideo") as Int
+                            val size = (viewport ?: tab.viewport ?: HostViewport.display).videoSize(h)
+                            if (!PeerWire.hex.matches(owner) || fps !in videoRates(tab,size)) throw HostRejection("unsupported")
+                            VideoPlan(size, fps, videoCapabilities.encoders(size, fps))
+                        } else null
+                        tab.video.stop()
+                        if (op == "quality" || viewport != null) page.resize(h, viewport)
+                        tab.height = h
+                        if (viewport != null) tab.viewport = viewport
+                        if (video != null) response.put("videoId", tab.video.prepare(video))
+                    }
                     "navigate" -> page.navigate(website(task))
-                    "quality" -> page.resize(height(task), viewport)
                     "back", "forward", "reload" -> page.history(op)
                     "control" -> return@withLock control(tab, task)
                     else -> throw HostRejection("invalid")
                 }
-                JSONObject()
+                response
             }
             if (tabs[session] !== tab) throw HostRejection("gone")
             if (op != "frame" && op != "control") {
-                if (op == "open" || op == "quality") {
-                    tab.height = height(task)
-                    if (viewport != null) tab.viewport = viewport
-                }
                 persist()
                 if (tabs[session] !== tab) throw HostRejection("gone")
             }
@@ -322,10 +378,12 @@ internal class HostSessions(
     private fun remove(session: String) {
         val tab = tabs.remove(session) ?: return
         ended[session] = now()
+        tab.video.stop()
         tab.page.close()
     }
 
     fun sweep() {
+        checkVideo()
         val time = now()
         ended.entries.removeAll { time - it.value >= 180_000 }
         tabs.entries.toList().forEach { (id, tab) ->
@@ -342,7 +400,7 @@ internal class HostSessions(
 
     fun releaseForRestart() {
         stopped = true
-        tabs.values.forEach { it.page.preserve() }
+        tabs.values.forEach { it.video.stop(); it.page.preserve() }
         tabs.clear()
     }
     override fun close() {

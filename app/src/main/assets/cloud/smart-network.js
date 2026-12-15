@@ -37,6 +37,7 @@
     fast = 0
     still = 0
     motion = 0
+    responsiveImages = 0
     quiet = false
     changedAt = -Infinity
     activeUntil = -Infinity
@@ -45,7 +46,7 @@
     frames = 0
 
     resetMotion() {
-      this.still = this.motion = 0
+      this.still = this.motion = this.responsiveImages = 0
       this.quiet = false
     }
 
@@ -54,7 +55,7 @@
       this.resetMotion()
     }
 
-    sample({ now, elapsed, bytes, host, failed = false }) {
+    sample({ now, elapsed, bytes, host, failed = false, androidAuto = false }) {
       if (!failed) {
         if (this.response != null) {
           const delta = Math.abs(elapsed - this.response)
@@ -71,16 +72,22 @@
       const transfer = bytes >= 1024 && elapsed > 0 ? bytes * 8 / elapsed : undefined
       if (transfer != null) this.goodput = transfer
       const pressure = host?.cpuPercent >= 85 || (host?.freeMiB != null && host.freeMiB < 384)
-      const slow = failed || pressure || elapsed > 900 || transfer < 160
+      // Serial Android captures include a full round trip and the encoder.
+      // A small JPEG delivered within the next 2 FPS slot can have very low
+      // payload kbps even on a healthy link. Reducing its size compounds this.
+      const timely = androidAuto && !failed && !pressure && bytes > 0 && elapsed <= 350
+      this.responsiveImages = timely ? this.responsiveImages + 1 : 0
+      const slow = failed || pressure || elapsed > 900 || (!timely && transfer < 160)
       const fast = !slow && transfer >= 512 && elapsed < 400 && !(this.variation > 180)
       // A quick hash-only reply cannot contradict a slow image transfer.
       // Only a substantive transfer, pressure or a timeout changes evidence.
-      if (slow || transfer != null) {
+      if (slow || transfer != null || this.responsiveImages >= 3) {
         this.slow = slow ? this.slow + 1 : 0
         this.fast = fast ? this.fast + 1 : 0
       } else return
       if (now - this.changedAt < 8000) return
       const next = this.slow >= 2 ? Math.max(0, this.level - 1)
+        : this.level === 0 && this.responsiveImages >= 4 ? 1
         : this.fast >= 4 ? Math.min(levels.length - 1, this.level + 1) : this.level
       if (next !== this.level) {
         this.level = next
@@ -93,9 +100,14 @@
     // target only after sustained motion and short responses. Hash-only
     // replies must not qualify a slow link for the fastest cadence.
     snapshotPeriod(now, host, load = 0) {
-      if (load === 2 || this.slow || this.level < 2 || this.response > 500 ||
+      if (load === 2 || this.slow || this.response > 500 ||
           host?.cpuPercent >= 85 || host?.freeMiB < 384) return 1000
       if (this.still >= 3 && now >= this.activeUntil) return 1000
+      // Keep the 240p load cap. A single moving pane can spend the savings
+      // on cadence without promoting the resolution or bypassing byte limits.
+      if (this.responsiveImages >= 3 && this.level >= 1 && this.response <= 220 &&
+          !(this.variation > 140) && !(host?.sessions > 1) && (load === 1 || this.level === 1)) return 200
+      if (this.level < 2) return this.responsiveImages >= 2 ? 500 : 1000
       if (load === 1 || this.response > 220 || this.variation > 140 || host?.sessions > 3) return 500
       return this.motion >= 3 && this.response < 100 && this.goodput >= 512 &&
         !(host?.sessions > 1) ? 100 : 200
