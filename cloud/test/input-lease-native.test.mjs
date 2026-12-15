@@ -125,10 +125,10 @@ async function nativeLease(t, viaAgent = false) {
       if (response.url() !== origin + '/api/control') return
       void (async () => {
         const request = JSON.parse(response.request().postData())
-        const row = { at: now(), status: response.status(), seq: request.seq, commands: request.commands }
+        const row = { at: now(), status: response.status(), seq: request.seq ?? request.sync, sync: request.sync, commands: request.commands ?? [] }
         if (row.status === 200) {
           const body = await response.json()
-          row.accepted = body.seq === row.seq && body.sessionId === request.sessionId && body.results.every(result => result.ok)
+          row.accepted = body.seq === row.seq && body.sessionId === request.sessionId && (request.sync ? true : body.results.every(result => result.ok))
         }
         controls.push(row)
       })().catch(error => pageErrors.push(error.message))
@@ -185,13 +185,15 @@ async function nativeLease(t, viaAgent = false) {
     const denied = controls.filter(row => row.status === 503)
     assert.ok(denied.length >= 3)
     assert.equal(new Set(denied.map(row => row.seq)).size, 1)
-    assert.equal(new Set(denied.map(row => JSON.stringify(row.commands))).size, 1, 'unknown outcome retries retain the exact command batch')
+    assert.equal(denied.filter(row => row.commands.length).length, 1, 'only the first request carries input')
+    assert.ok(denied.slice(1).every(row => row.sync === denied[0].seq && !row.commands.length))
     const liveFrames = frames.filter(row => row.at > outageStarted && row.status === 200 && row.type === 'image/webp')
     assert.ok(liveFrames.length >= 5, 'original native images continue while input expires')
     blocked = false
     const recoveredAt = now()
     await poll(() => controls.some(row => row.at > recoveredAt && row.accepted &&
-      row.commands.some(command => command.type === 'up')), 'ordered keyup and pointerup recovery', 8000)
+      row.commands.some(command => command.type === 'release')), 'retire sequence and release all holds', 8000)
+    assert.equal(controls.filter(row => row.at > recoveredAt && row.commands.length).length, 1)
     const after = await native()
     assert.deepEqual(after.events, expired.events, 'late confirmed releases do not inject duplicate native events')
     assert.ok(after.events.every(event => event.trusted))
@@ -209,7 +211,7 @@ async function nativeLease(t, viaAgent = false) {
     t.diagnostic(JSON.stringify({ scope: 'real legacy Snapshot on owned loopback, native keys/pointer, Chromium sandbox enabled',
       viaAuthenticatedGatewayAndAgentRuntime: viaAgent,
       browser: uiBrowser.version(), legitimateHoldMs: outageStarted - holdStarted, acceptedKeeps: keeps.length,
-      deniedSameSequenceRetries: denied.length, liveWebPFramesDuringOutage: liveFrames.length,
+      deniedSyncProbes: denied.length - 1, liveWebPFramesDuringOutage: liveFrames.length,
       leaseReleaseMsAfterLastKeep: releases.map(event => event.at - lastKeep), nativeEvents: after.events.map(event => event.type) }))
     const leaseTimer = await ui.evaluate(() => {
       const id = [...sessions][0].inputKeep

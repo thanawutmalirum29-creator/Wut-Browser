@@ -394,6 +394,42 @@
     }
     if (!gone && navigator.onLine) schedule(Math.min(30000, 1000 * 2 ** Math.min(5, failures - 1)))
   }
+  async function drawFrame(result,region,version,at,now) {
+    const {patch,data,hash} = result
+    if (patch!=null && (!region || patch.base!==known || !hash || hash===known ||
+        ![patch.x,patch.y,patch.width,patch.height].every(Number.isSafeInteger) ||
+        patch.x<0 || patch.y<0 || patch.width<=0 || patch.height<=0 ||
+        patch.fullWidth!==image.width || patch.fullHeight!==image.height ||
+        patch.x+patch.width>image.width || patch.y+patch.height>image.height ||
+        !data?.startsWith('iVBORw0KGgo'))) throw Error('Invalid region')
+    const raw = atob(data)
+    const bytes = new Uint8Array(raw.length)
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+    const next = URL.createObjectURL(new Blob([bytes], { type: patch ? 'image/png' : 'image/jpeg' }))
+    const decoded = new Image()
+    decoded.src = next
+    try {
+      try { await decoded.decode() }
+      catch { throw Object.assign(Error('Invalid image'), { reason:'decode' }) }
+      if (closed || version!==epoch || !visible() || !video.hidden) return false
+      // The decoder stays off-DOM to avoid iPad image action sheets.
+      const first = !image.width
+      if (patch) {
+        if (patch.base!==known || decoded.naturalWidth!==patch.width ||
+            decoded.naturalHeight!==patch.height) throw Error('Region mismatch')
+      } else {
+        if (image.width!==decoded.naturalWidth) image.width = decoded.naturalWidth
+        if (image.height!==decoded.naturalHeight) image.height = decoded.naturalHeight
+      }
+      image.getContext('2d', { alpha:false }).drawImage(decoded,patch?.x ?? 0,patch?.y ?? 0)
+      if (first || state!=='Online') diagnostic('frame',at)
+      smart.painted(bytes.length,performance.now()-now,!!patch)
+      image.dataset.frame = ++network.frames
+      image.hidden = false
+      known = hash
+      return true
+    } finally { URL.revokeObjectURL(next) }
+  }
   async function poll() {
     if (closed || joining || polling || applying || fitting || pendingActions) return
     if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
@@ -425,9 +461,10 @@
       if (version !== epoch || !ownsIntent() || buffered && !hidden && state === 'Online') return schedule(0)
       metadataOnly = !!permit.metadata
       if (!metadataOnly) lastSnapshot = at
-      const fps = kbps ? 1 : [1,2,5,10].find(rate => rate >= 1000 / period) || 10
+      const fps = kbps ? 1 : smart.captureFps(period)
+      const region = !!known && smart.regions() && !hidden
       const result = await rpc('frame', metadataOnly ? { metadataOnly, suspend: hidden } :
-        permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps} }, true, observation)
+        permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps}, ...(region?{region:true}:{}) }, true, observation)
       const bytesIn = metadataOnly ? 0 : observation.bytes
       if (!metadataOnly && kbps) { network.charge(mode,at,bytesIn); charged=true }
       await smart.settle(permit,bytesIn,result,currentSnapshot())
@@ -438,34 +475,21 @@
       capability(result)
       const now = performance.now()
       if (!metadataOnly && !permit.probe && visible()) {
-        if (result.data) {
-          const raw = atob(result.data)
-          const bytes = new Uint8Array(raw.length)
-          for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
-          const next = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }))
-          const decoded = new Image()
-          decoded.src = next
+        if (result.data || result.patch != null) {
           try {
-            try { await decoded.decode() }
-            catch { throw Object.assign(Error('Invalid image'), { reason: 'decode' }) }
-            if (closed || version !== epoch || !visible() || !video.hidden) {
-              retryAfterFit()
+            const painted = await drawFrame(result,region,version,at,now)
+            if (!painted) { retryAfterFit(); return schedule(0) }
+          } catch (error) {
+            // Never treat a region as a full frame. A lost, corrupted or
+            // out-of-order patch leaves the old canvas intact. Rebuild from a
+            // full frame, including one-shot requests, under the same budget.
+            if (version===epoch && currentSnapshot() && region && result.patch!=null) {
+              known = undefined
+              smart.retry(permit)
+              lastSnapshot = -Infinity
               return schedule(0)
             }
-            // The decoder stays off-DOM. iPad browsers can offer an image
-            // action sheet for a visible blob URL even with callout disabled.
-            const first = !image.width
-            if (image.width !== decoded.naturalWidth) image.width = decoded.naturalWidth
-            if (image.height !== decoded.naturalHeight) image.height = decoded.naturalHeight
-            image.getContext('2d', { alpha: false }).drawImage(decoded, 0, 0)
-            if (first || state !== 'Online') diagnostic('frame', at)
-            smart.painted(bytes.length, performance.now()-now)
-            network.frames++
-            image.dataset.frame = network.frames
-            image.hidden = false
-            known = result.hash
-          } finally {
-            URL.revokeObjectURL(next)
+            throw error
           }
         }
         // Count a corrupt frame as a failure only, and ignore stale decodes.

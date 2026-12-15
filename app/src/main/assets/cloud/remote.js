@@ -18,16 +18,82 @@ if (window.WutClipboard && location.origin === 'https://wut-cloud.invalid') {
 }
 
 // A lane belongs to one immutable capability, even during peer replacement.
-// Commands sent during a slow request retain their original order. An unknown
-// outcome retries the same batch number; a rejected capability fails closed.
+// Keep order on a healthy connection. After an ambiguous outcome, retire the
+// number with a command-free fence. Never retransmit a gesture or typed text.
 function controlLane(s) {
   const { origin, stopKey, sessionId } = s
   const queue = []
   let seq = 0, sending = false, closed = false, pendingKeep
   const keep = command => command.op === 'game' && command.type === 'keep'
+  let generation = 0, recovering = false
+  function discard() {
+    generation++
+    for (const item of queue.splice(0)) item.resolve(false)
+  }
   function close() {
     closed = true
-    for (const item of queue.splice(0)) item.resolve(false)
+    discard()
+  }
+  function interrupt() {
+    discard()
+    if (WutKeyboard.target?.session === s) WutKeyboard.hide()
+    // No synthetic key-up or click. The Host cancels its native holds on
+    // peer replacement or when it receives the explicit release below.
+    for (const [key,owner] of held) if (owner === s) held.delete(key)
+    s.drag = null
+    s.focus++
+  }
+  const terminal = error => /^4\d\d$/.test(error.message) && error.message !== '429'
+  async function reconcile(before, items) {
+    let synced = false
+    // Recover an ACK (e.g. for a pending keyboard edit) without resending
+    // input. A transport or visibility change also revokes this fast path.
+    if (s.controlSync && generation === before) {
+      try {
+        const fence = await post(origin, 'control', stopKey, { sessionId, sync:seq })
+        if (closed) return
+        if (fence?.sessionId !== sessionId || fence.seq !== seq) return close()
+        if (generation === before && fence.results?.length === items.length) return fence
+        synced = true
+      } catch (error) {
+        if (terminal(error)) return close()
+      }
+    }
+    if (closed) return
+    interrupt()
+    recovering = true
+    if (active === s) $('notice').textContent = t('Input interrupted. Pending actions were discarded.',
+      'การควบคุมขาดช่วง ยกเลิกคำสั่งค้างแล้ว')
+    // An older server cannot retire an ambiguous sequence. Keep the game
+    // running and decline new input until the user opens another session.
+    if (!s.controlSync) {
+      s.controlBlocked = true
+      if (active === s) $('notice').textContent = t('Input paused. Reopen this game to regain control.',
+        'พักการควบคุม เปิดเกมใหม่เพื่อควบคุมอีกครั้ง')
+      return
+    }
+    let delay = 250
+    while (!closed) {
+      try {
+        if (!synced) {
+          const fence = await post(origin, 'control', stopKey, { sessionId, sync:seq })
+          if (closed) return
+          if (fence?.sessionId !== sessionId || fence.seq !== seq) return close()
+        }
+        synced = false
+        const cleared = await post(origin, 'control', stopKey, { sessionId, seq:++seq,
+          commands:[{op:'game',type:'release'}] })
+        if (cleared?.sessionId !== sessionId || cleared.seq !== seq || cleared.results?.[0]?.ok !== true) return close()
+        recovering = false
+        return
+      } catch (error) {
+        if (terminal(error)) return close()
+        // A failed release itself has an ambiguous number. Only the fence
+        // and an idempotent cancellation can run before new input is accepted.
+        await new Promise(resolve => setTimeout(resolve,delay))
+        delay = Math.min(4000,delay*2)
+      }
+    }
   }
   async function drain() {
     if (sending || closed) return
@@ -44,18 +110,24 @@ function controlLane(s) {
         if (command.op === 'copy') break
       }
       const body = { sessionId, seq: ++seq, commands: items.map(item => item.command) }
-      let answer, delay = 250
-      while (!closed) {
-        try {
-          answer = await post(origin, 'control', stopKey, body)
-          if (answer?.sessionId !== sessionId || answer?.seq !== seq || answer.results?.length !== items.length) close()
-          break
-        } catch (error) {
-          if (/^4\d\d$/.test(error.message) && error.message !== '429') { close(); break }
-          if (!s.ended && active === s) $('notice').textContent = t('Waiting for input confirmation…', 'กำลังรอยืนยันคำสั่ง…')
-          await new Promise(resolve => setTimeout(resolve, delay))
-          delay = Math.min(4000, delay * 2)
+      const before = generation
+      let answer
+      try {
+        answer = await post(origin, 'control', stopKey, body)
+        if (answer?.sessionId !== sessionId || answer?.seq !== seq || answer.results?.length !== items.length) close()
+      } catch (error) {
+        if (terminal(error)) close()
+        else if (!closed) {
+          answer = await reconcile(before,items)
+          if (!answer) {
+            for (const item of items) item.resolve(false)
+            continue
+          }
         }
+      }
+      if (before !== generation) {
+        for (const item of items) item.resolve(false)
+        continue
       }
       for (const [i, item] of items.entries()) {
         const result = answer?.results?.[i]
@@ -79,7 +151,7 @@ function controlLane(s) {
     if (closed && !s.ended) stop(s, t('Input session ended. Check the host.', 'เซสชันรับคำสั่งสิ้นสุดแล้ว ตรวจเครื่องปลายทาง'))
   }
   function send(command, ack) {
-    if (closed || s.ended || command.text?.length > 32768) return Promise.resolve(false)
+    if (closed || recovering || s.ended || s.reconnecting || window.navigator?.onLine === false || command.text?.length > 32768) return Promise.resolve(false)
     // One heartbeat can wait behind an unknown command outcome. Do not grow
     // an offline queue, reorder user input, or change its numbered retry body.
     if (keep(command) && pendingKeep) return pendingKeep
@@ -98,7 +170,7 @@ function controlLane(s) {
     }
     return pending
   }
-  return { send, close }
+  return { send, close, interrupt }
 }
 
 function openKeyboard(s, kind = 'text', caret, tapped = false) {
@@ -118,7 +190,7 @@ async function startSnapshot(s, key, options) {
     return
   }
   if (result.serverId !== origin || !result.sessionId || !result.stopKey) throw new Error('identity')
-  Object.assign(s, { snapshot: true, serverId: origin, stopKey: result.stopKey, sessionId: result.sessionId,
+  Object.assign(s, { snapshot: true, controlSync: result.controlSync === true, serverId: origin, stopKey: result.stopKey, sessionId: result.sessionId,
     inputLeaseMs: result.inputLeaseMs === 15000 ? 15000 : 0,
     video: document.createElement('canvas'), fps: '—', size: '—' })
   const canvas = s.video
@@ -173,6 +245,7 @@ async function startSnapshot(s, key, options) {
       s.reconnecting = false
     } catch (error) {
       if (['401','403','409','410'].includes(error.message)) return stop(s, explain(error))
+      if (!failed) s.control?.interrupt()
       failed++
       s.reconnecting = true
     } finally {

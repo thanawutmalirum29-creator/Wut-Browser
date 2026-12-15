@@ -2,8 +2,6 @@ package dev.wut.browser.ui
 
 import android.Manifest
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.graphics.asImageBitmap
@@ -40,10 +38,6 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     var lastReport by remember { mutableLongStateOf(0) }
     var details by remember { mutableStateOf(JSONObject()) }
     var show by remember { mutableStateOf(false) }
-    val previews = remember { mutableStateMapOf<String,Bitmap>() }
-    var monitor by remember { mutableStateOf("manage") }
-    var selected by remember { mutableStateOf("") }
-    var previewPeriod by remember { mutableLongStateOf(1000L) }
     var confirm by remember { mutableStateOf<Pair<String,String>?>(null) }
     val running = state in setOf("ready", "connecting")
     fun manage(op: String, value: String = "") {
@@ -56,45 +50,20 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     DisposableEffect(activity) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                if (intent.action == CloudHostService.PREVIEW) {
-                    if (!activity.hasWindowFocus() || !show || monitor == "manage") return
-                    val key = intent.getStringExtra("key") ?: return
-                    val jpeg = intent.getStringExtra("jpeg")?.takeIf { it.length in 4..80000 } ?: return
-                    val image = runCatching {
-                        val bytes = Base64.decode(jpeg,Base64.NO_WRAP)
-                        BitmapFactory.decodeByteArray(bytes,0,bytes.size)
-                    }.getOrNull()
-                    if (image != null) previews[key] = image
-                    return
-                }
                 state = intent.getStringExtra("state") ?: "off"
                 details = JSONObject(intent.getStringExtra("details") ?: "{}")
                 sessions = intent.getIntExtra("sessions", 0)
                 lastReport = SystemClock.elapsedRealtime()
             }
         }
-        ContextCompat.registerReceiver(activity, receiver, IntentFilter(CloudHostService.STATUS).apply { addAction(CloudHostService.PREVIEW) },
+        ContextCompat.registerReceiver(activity, receiver, IntentFilter(CloudHostService.STATUS),
             ContextCompat.RECEIVER_NOT_EXPORTED)
         onDispose { activity.unregisterReceiver(receiver) }
     }
-    val dashboard = details.optJSONArray("dashboard")
-    val keys = List(dashboard?.length() ?: 0) { dashboard!!.getJSONObject(it).getString("key") }
-    LaunchedEffect(activity, show, monitor, selected, previewPeriod, keys, state) {
-        previews.keys.toList().filter { it !in keys || !show || monitor == "manage" ||
-            (monitor == "preview" && it != selected) }.forEach { previews.remove(it) }
-        if (!show || state != "ready" || monitor == "manage" || keys.isEmpty()) return@LaunchedEffect
-        var index = 0
-        while (true) {
-            if (activity.hasWindowFocus()) {
-                val key = if (monitor == "grid") keys[index++ % keys.size] else selected
-                if (key in keys) manage("preview",key)
-            }
-            delay(previewPeriod)
-        }
-    }
     LaunchedEffect(activity) {
         while (true) {
-            if (running && SystemClock.elapsedRealtime() - lastReport > 6_000) state = "off"
+            if ((state == "ready" || state == "connecting") && SystemClock.elapsedRealtime() - lastReport > 6_000)
+                state = "off"
             activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName))
             delay(2_000)
         }
@@ -169,10 +138,15 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     val displays=details.optInt("displays")
     val dormant=details.optInt("dormant")
     val battery=details.optInt("battery",-1)
-    val elapsed=details.optLong("upMs")
+    if (details.optBoolean("batteryRestricted"))
+        Text(t("Battery optimization may limit background network access.", "การเพิ่มประสิทธิภาพแบตเตอรี่อาจจำกัดเครือข่ายขณะอยู่เบื้องหลัง"), fontSize=12.sp)
+    if (details.optBoolean("locked")) Text(t("CPU wake lock active", "กำลังให้ CPU ทำงานขณะล็อกจอ"))
+    val connected = details.optInt("connected")
     Text(t("$displays displays · $dormant waiting to reconnect","$displays จอเสมือน · $dormant รอเชื่อมต่อ"))
-    val fps=if (elapsed>1000) "%.2f".format(details.optLong("frames")*1000.0/elapsed) else "—"
-    Text(t("All tabs $fps FPS · battery ","รวม $fps FPS · แบตเตอรี่ ")+if(battery>=0) "$battery%" else "—")
+    Text(t("$connected devices active in the last 35 s", "อุปกรณ์ที่เชื่อมต่อใน 35 วินาทีล่าสุด $connected เครื่อง"))
+    fun measured(key: String) = details.optDouble(key).takeIf { it.isFinite() }?.let { "%.2f".format(it) } ?: "—"
+    val fps = measured("fps")
+    Text(t("Client image replies $fps FPS · battery ","ภาพตอบกลับ Client $fps FPS · แบตเตอรี่ ")+if(battery>=0) "$battery%" else "—")
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     var name by remember(details.optString("name")) { mutableStateOf(details.optString("name")) }
     WutTextField(th, name, { name = it.take(48) }, label = { Text(t("Device name", "ชื่อเครื่อง")) })
@@ -219,9 +193,12 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         SelectionContainer { Text(code, fontSize = 11.sp, lineHeight = 14.sp) }
     }
     Button({ manage("invite") }, Modifier.fillMaxWidth()) { Text(t("New code and QR", "สร้างรหัสและ QR ใหม่")) }
-    Text("↓ " + details.optLong("received") + " B   ↑ " + details.optLong("sent") + " B")
+    Text(t("Encrypted peer data · current rate and session total", "ข้อมูลเข้ารหัสระหว่างเครื่อง · อัตราปัจจุบันและยอดรวมรอบนี้"), fontSize=12.sp)
+    Text("↓ " + measured("downloadKbps") + " kbps · " + details.optLong("received") + " B")
+    Text("↑ " + measured("uploadKbps") + " kbps · " + details.optLong("sent") + " B")
+    val cpu = if (details.has("cpu")) details.optString("cpu") + "%" else "—"
     Text("RAM " + details.optLong("free") + "/" + details.optLong("total") + " MiB " + t("free", "ว่าง") +
-        "   CPU " + details.optString("cpu", "—") + "%   " + t("Thermal level ", "ระดับความร้อน ") + details.optInt("thermal"), fontSize = 12.sp)
+        "   Host CPU " + cpu + "   " + t("Thermal level ", "ระดับความร้อน ") + details.optInt("thermal"), fontSize = 12.sp)
     if (details.optBoolean("warning")) Text(t("High resource use", "เครื่องใช้ทรัพยากรสูง"), color = MaterialTheme.colorScheme.error)
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     Text(t("Paired devices", "อุปกรณ์ที่จับคู่"))
@@ -240,46 +217,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
             }
         }
     }
-    Text(t("Running tabs", "แท็บที่กำลังทำงาน"))
-    Row {
-        TextButton({ monitor="manage" }) { Text(t("Manage","จัดการ")) }
-        TextButton({ monitor="grid" }) { Text(t("Grid","ภาพรวม")) }
+    HostMonitor(activity, th, details.optJSONArray("dashboard")) { op, key ->
+        if (op == "resumeTab") manage(op, key) else confirm = op to key
     }
-    if (monitor!="manage") {
-        Text(t("Last received images · refresh interval","ภาพล่าสุดที่ได้รับ · ช่วงเวลารีเฟรช"))
-        Row { listOf(500L,1000L,5000L).forEach { period ->
-            TextButton({previewPeriod=period},enabled=previewPeriod!=period) {
-                Text((period / 1000.0).toString().removeSuffix(".0") + t(" s"," วิ"))
-            }
-        } }
-    }
-    if (monitor=="grid") keys.chunked(2).forEach { pair ->
-        Row(Modifier.fillMaxWidth()) {
-            pair.forEach { key ->
-                TextButton({ selected=key;monitor="preview" },Modifier.weight(1f)) {
-                    val bmp=previews[key]
-                    if (bmp!=null) Image(bmp.asImageBitmap(), t("Last received Host tab image","ภาพแท็บ Host ล่าสุดที่ได้รับ"), Modifier.fillMaxWidth().height(108.dp))
-                    else Text(key.take(6))
-                }
-            }
-        }
-    }
-    dashboard?.let { rows -> repeat(rows.length()) { i ->
-        val tab=rows.getJSONObject(i)
-        val key=tab.getString("key")
-        val paused=tab.optBoolean("paused")
-        Text(tab.optString("device")+" · "+tab.optString("title")+" · "+
-            t("Quality setting: ","ค่าคุณภาพที่ตั้งไว้: ")+tab.optInt("height")+"p",fontSize=12.sp)
-        if (monitor=="preview" && selected==key) previews[key]?.let {
-            Image(it.asImageBitmap(),t("Last received image for selected tab","ภาพล่าสุดที่ได้รับของแท็บที่เลือก"), Modifier.fillMaxWidth().height(176.dp))
-        }
-        Row {
-            TextButton({ selected=key;monitor="preview" }) { Text(t("Preview","ดูภาพ")) }
-            TextButton({ if (paused) manage("resumeTab",key) else confirm="pauseTab" to key }) {
-                Text(if (paused) t("Resume","ส่งต่อ") else t("Pause","พักภาพ"))
-            }
-            TextButton({ confirm="stopTab" to key }) { Text(t("Close","ปิดแท็บ")) }
-        }
-    } }
-
 }

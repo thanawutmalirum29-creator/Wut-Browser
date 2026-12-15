@@ -32,8 +32,8 @@
       capSession:number(value.capSession,0,0,1e9), action:one(value.action,['warn','lower','slower','pause']) }
   }
   function pane(v = {}) {
-    return { delivery:one(v.delivery,['adaptive','interval','input','manual','change','freeze']),
-      seconds:number(v.seconds,1,.1,86400), weight:number(v.weight,1,1,100),
+    return { delivery:one(v.delivery,['adaptive','interval','input','manual','change','freeze','hybrid']),
+      region:v.region !== false, seconds:number(v.seconds,1,.1,86400), weight:number(v.weight,1,1,100),
       limit:number(v.limit,0,0,1000000), rotate:v.rotate !== false, interaction:v.interaction !== false,
       height:Number.isInteger(v.height) ? number(v.height,0,64,1080) : 0,
       jpeg:number(v.jpeg,0,30,90), background:number(v.background,0,0,86400),

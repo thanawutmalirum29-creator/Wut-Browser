@@ -55,3 +55,113 @@ test('a receiver charges a frame body arriving after the pane closes without res
     assert.deepEqual(operations,['open','frame','close'])
     assert.deepEqual(errors,[])
   })
+
+test('a Cloud player retires a missed edit, clears queued gestures and fences a lost cancellation', async () => {
+  const vm = await import('node:vm')
+  const source = await readFile(new URL('../../app/src/main/assets/cloud/remote.js',import.meta.url),'utf8')
+  const calls = [], pending = Promise.withResolvers(), state = {sessionId:'game',focus:0}
+  const context = vm.createContext({window:{}, location:{origin:'https://player.invalid'},performance,
+    active:state, held:new Map(), WutKeyboard:{}, t:v=>v, $:()=>({}), refresh() {},
+    setTimeout:fn=>queueMicrotask(fn),
+    post:async (_origin,_path,_key,body)=>{
+      calls.push(structuredClone(body))
+      if (body.sync) return {sessionId:'game',seq:body.sync}
+      if (body.seq===1) return pending.promise
+      if (body.seq===2) throw Error('lost cancel response')
+      return {sessionId:'game',seq:body.seq,results:[{ok:true}]}
+    }})
+  vm.runInContext(source,context)
+  state.controlSync = true
+  const lane = context.controlLane(state)
+  const a = lane.send({op:'insert',text:'missed'})
+  const b = lane.send({op:'game',type:'tap',x:.4,y:.5})
+  pending.reject(Error('no acknowledgement'))
+  assert.deepEqual(await Promise.all([a,b]),[false,false])
+  assert.equal(await lane.send({op:'insert',text:'new'}),true)
+  assert.deepEqual(calls,[
+    {sessionId:'game',seq:1,commands:[{op:'insert',text:'missed'}]},
+    {sessionId:'game',sync:1},
+    {sessionId:'game',seq:2,commands:[{op:'game',type:'release'}]},
+    {sessionId:'game',sync:2},
+    {sessionId:'game',seq:3,commands:[{op:'game',type:'release'}]},
+    {sessionId:'game',seq:4,commands:[{op:'insert',text:'new'}]}
+  ])
+})
+
+test('negotiated PNG patches require a matching canvas, invalid bases recover with a full frame and a user can disable regions',
+  {timeout:20000}, async t => {
+    const browser = await chromium.launch({ executablePath:process.env.WUT_CHROMIUM,chromiumSandbox:true })
+    t.after(()=>browser.close())
+    const page = await browser.newPage()
+    const errors = [], frames = []
+    page.on('pageerror',e=>errors.push(e.message))
+    page.setDefaultTimeout(5000)
+    const host = 'a'.repeat(64), origin = 'https://patch.wut.invalid'
+    const images = await page.evaluate(()=>{
+      const image = (width,height,color,type) => {
+        const canvas = document.createElement('canvas')
+        canvas.width=width; canvas.height=height
+        const ctx=canvas.getContext('2d')
+        ctx.fillStyle=color; ctx.fillRect(0,0,width,height)
+        return canvas.toDataURL(type).split(',')[1]
+      }
+      return [image(200,100,'#ff0000','image/jpeg'),image(3,4,'#0000ff','image/png'),
+        image(200,100,'#00ff00','image/jpeg')]
+    })
+    const recovery = Promise.withResolvers()
+    t.after(()=>recovery.resolve())
+    await page.route(origin+'/**',async route=>{
+      const path = new URL(route.request().url()).pathname.slice(1)
+      if (path==='network.json') return route.fulfill({json:{sameOrigin:true}})
+      if (path==='v1/hosts') return route.fulfill({json:{recommended:host,
+        hosts:[{id:host,name:'Fixture',status:'Online',unbounded:true,sessions:1,rtc:false}]}})
+      if (path==='v1/session') {
+        const req = route.request().postDataJSON()
+        const result = {seq:0,snapshotV2:true,maxSnapshot:720,maxSnapshotFps:10,region:true}
+        if (req.op==='frame' && !req.metadataOnly) {
+          frames.push(req)
+          if (frames.length===1) Object.assign(result,{hash:'one',data:images[0]})
+          if ([2,3].includes(frames.length)) Object.assign(result,{hash:frames.length===2?'two':'three',data:images[1],
+            patch:{base:'one',x:8,y:12,width:3,height:4,fullWidth:200,fullHeight:100}})
+          if (frames.length===4) await recovery.promise
+          if (frames.length>=4) Object.assign(result,{hash:'four',data:images[2]})
+        }
+        return route.fulfill({json:result})
+      }
+      if (!/^[a-z-]+\.(html|js|css)$/.test(path)) return route.abort()
+      return route.fulfill({contentType:path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':'text/html',
+        body:await readFile(new URL('../../app/src/main/assets/cloud/'+path,import.meta.url))})
+    })
+    await page.addInitScript(()=>localStorage.setItem('wut.stream.v1.defaults',JSON.stringify({delivery:'interval',seconds:1/7})))
+    await page.goto(origin+'/unified.html#'+new URLSearchParams({id:randomUUID(),host,url:'https://game.example/',lang:'en'}))
+    await page.waitForFunction(()=>document.querySelector('#snapshot').dataset.frame==='2')
+    const pixels = await page.locator('#snapshot').evaluate(el=>{
+      const at=(x,y)=>[...el.getContext('2d').getImageData(x,y,1,1).data]
+      return [el.width,el.height,at(7,12),at(8,12),at(10,15),at(11,15)]
+    })
+    assert.deepEqual(pixels.slice(0,2),[200,100])
+    assert.ok(pixels[2][0]>250 && pixels[5][0]>250)
+    assert.deepEqual(pixels[3],[0,0,255,255])
+    assert.deepEqual(pixels[4],[0,0,255,255])
+    recovery.resolve()
+    await page.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)>=3)
+    assert.equal(frames[0].region,undefined)
+    assert.equal(frames[0].capture.fps,7)
+    assert.equal(frames[1].region,true)
+    assert.equal(frames[1].known,'one')
+    assert.equal(frames[2].known,'two')
+    assert.equal(frames[3].known,undefined,'a stale patch was never applied')
+    assert.ok(await page.locator('#snapshot').evaluate(el=>el.getContext('2d').getImageData(8,12,1,1).data[1]>250))
+    await page.click('#signal')
+    await page.locator('#smart-stream details').filter({has:page.locator('#stream-region')}).locator('summary').click()
+    await page.uncheck('#stream-region')
+    await page.selectOption('#stream-interval','60')
+    await page.selectOption('#stream-delivery','hybrid')
+    await page.fill('#stream-fps','3')
+    await page.locator('#stream-fps').blur()
+    assert.equal(await page.inputValue('#stream-delivery'),'hybrid')
+    assert.equal(Number(await page.inputValue('#stream-intervalValue')),1/3)
+    await page.click('#stream-refresh')
+    assert.equal(frames.at(-1).region,undefined)
+    assert.deepEqual(errors,[])
+  })

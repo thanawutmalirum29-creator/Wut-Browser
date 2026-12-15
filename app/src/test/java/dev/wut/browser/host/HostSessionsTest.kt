@@ -25,10 +25,17 @@ class HostSessionsTest {
         override val title = "Test"
         var edits = 0
         var snapshots = 0
+        var previews = 0
         var viewport = HostViewport.display
         var rate = 0
         var closed = false
         val allowCapture = CompletableDeferred<Unit>()
+        val allowPreview = CompletableDeferred<Unit>()
+        override suspend fun thumbnail(): String {
+            previews++
+            allowPreview.await()
+            return "jpeg"
+        }
         override fun navigate(url: String) { this.url = url }
         override fun history(op: String) { error("unexpected") }
         override fun resize(height: Int, viewport: HostViewport?) {
@@ -257,5 +264,92 @@ class HostSessionsTest {
         assertTrue(pages.first().closed)
         assertFalse(pages.last().closed)
         assertEquals(1,sessions.count)
+    }
+
+    @Test fun localMonitorRemainsLiveWhenRemoteIsPausedAndDropsLateOrDuplicateCaptures() = runBlocking {
+        val open = sessions.execute(task("open"))
+        assertEquals(10, open.getInt("maxSnapshotFps"))
+        val page = pages.single()
+        sessions.manage("pauseTab", first)
+        assertTrue(sessions.dashboard().getJSONObject(0).getBoolean("paused"))
+        assertEquals(0, page.previews)
+        val waiting = async(start = CoroutineStart.UNDISPATCHED) { sessions.preview(first) }
+        assertNull(sessions.preview(first))
+        assertEquals(1, page.previews)
+        assertFalse(sessions.execute(task("frame")).has("data"))
+        assertEquals(0, page.snapshots)
+        sessions.manage("resumeTab", first)
+        page.allowCapture.complete(Unit)
+        withTimeout(2000) {
+            for (fps in 1..10) {
+                val capture = JSONObject().put("height", 200).put("jpeg", 65).put("fps", fps)
+                sessions.execute(task("frame").put("capture", capture))
+                assertEquals(fps, page.rate)
+            }
+            sessions.execute(control(1))
+        }
+        assertEquals(1, page.edits)
+        sessions.manage("stopTab", first)
+        page.allowPreview.complete(Unit)
+        assertNull(waiting.await())
+        assertEquals(0, sessions.dashboard().length())
+    }
+
+    @Test fun dashboardCanManageSavedTabsWithoutLoadingOrExposingTheirUrls() = runBlocking {
+        val owner = "a".repeat(64)
+        val id = java.util.UUID.randomUUID().toString()
+        val other = java.util.UUID.randomUUID().toString()
+        sessions.allowRecovery = true
+        sessions.execute(task("open").put("id",id),owner)
+        sessions.execute(task("open",second).put("id",other),owner)
+        val retired = mutableListOf<String>()
+        sessions.retireProfile = { retired.add(it) }
+        now += 180_001
+        sessions.sweep()
+        assertEquals(0, sessions.count)
+        assertEquals(2, sessions.resting)
+        val saved = sessions.dashboard()
+        assertEquals(2, saved.length())
+        assertTrue(saved.getJSONObject(0).getBoolean("dormant"))
+        assertFalse(saved.toString().contains(site))
+        assertNull(sessions.preview(first))
+        sessions.manage("pauseTab", first)
+        assertTrue(sessions.snapshot().getJSONObject(0).getBoolean("muted"))
+        sessions.manage("resumeTab", first)
+        assertFalse(sessions.snapshot().getJSONObject(0).getBoolean("muted"))
+        sessions.manage("stopTab", first)
+        assertEquals(listOf(pages.first().profile), retired)
+        assertEquals(second, sessions.dashboard().getJSONObject(0).getString("key"))
+        assertTrue(runCatching { sessions.execute(task("open").put("id", id), owner) }.isFailure)
+        sessions.disconnect(owner)
+        assertEquals(0, sessions.resting)
+        assertEquals(2, pages.size)
+        assertEquals(pages.map { it.profile }, retired)
+    }
+
+    @Test fun previewReturnsOnlyLocallyAndDoesNotRenewTheRemoteLeaseOrIncreaseFrames() = runBlocking {
+        sessions.execute(task("open"))
+        val page = pages.single()
+        page.allowPreview.complete(Unit)
+        now = 179_999
+        assertEquals("jpeg", sessions.preview(first))
+        assertEquals(0, page.snapshots)
+        assertEquals(0L, sessions.sentFrames)
+        now += 2
+        sessions.sweep()
+        assertTrue(page.closed)
+    }
+
+    @Test fun wakeLockAndMonitorMeasurementsFollowRealConditions() {
+        assertTrue(HostBackoff.keepAwake(true,false,false,false,1))
+        assertFalse(HostBackoff.keepAwake(false,false,false,false,1))
+        assertFalse(HostBackoff.keepAwake(true,true,false,false,1))
+        assertFalse(HostBackoff.keepAwake(true,false,true,false,1))
+        assertFalse(HostBackoff.keepAwake(true,false,false,true,1))
+        assertFalse(HostBackoff.keepAwake(true,false,false,false,0))
+        val rates = HostRates(10_000L, 8)
+        assertNull(rates.update(10_500L, 9, 12, 5))
+        assertEquals(HostRates.Sample(2.5, 8.0, 2.0), rates.update(12_000L, 13, 2000, 500))
+        assertEquals(HostRates.Sample(0.0, 0.0, 0.0), rates.update(13_000L, 13, 2000, 500))
     }
 }

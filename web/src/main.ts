@@ -4,6 +4,7 @@ import '../../app/src/main/assets/cloud/keyboard.js';
 import './style.css';
 import './library/navigation.css';
 import './runtime-launcher.css';
+import { hostInstall } from './host-install';
 import { bindCloudPlay } from './cloud-play';
 import './app-shell.css';
 import { bindBrowserTabs, desktop, supportsLocal } from './browser-tabs';
@@ -78,7 +79,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
   </aside>
   <div class="main-wrap">
     <header class="topbar"><div class="app-title"><img class="brand-mark mobile-brand" src="/icons/icon.svg" alt="" width="32" height="32"><strong class="mobile-brand">WUT BROWSER</strong><div id="section-name">${esc(t('home'))}</div></div>
-      <div class="top-actions"><span class="version">${desktop ? '0.2.0 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
+      <div class="top-actions"><span class="version">${desktop ? '<span data-desktop-version>Desktop</span>' : esc(APP_VERSION) + ' · ' + text('edition')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
     </header>
     <div class="profiles" data-views="home library history workspace settings">
       <div id="profile-tabs" role="tablist"></div>
@@ -165,8 +166,22 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             <div id="host-installer" hidden>
               <button id="show-installer" type="button" aria-expanded="false" aria-controls="installer-body">${text('hostInstall')}</button>
               <div id="installer-body" hidden>
-                <p>${text('hostUpgrade')} <code>wut update</code></p>
-                <p>${text('hostInstallInfo')}</p>
+                <label class="field">${text('hostPlatform')}<select id="host-platform">
+                  <option value="docker">Linux VPS · Docker</option>
+                  <option value="windows">Windows x64 · PowerShell</option>
+                  <option value="linux">Linux x64 · Debian / Ubuntu Desktop</option>
+                  <option value="android">Android</option>
+                </select></label>
+                <div id="docker-advice">
+                  <p>${text('hostUpgrade')} <code>wut update</code></p>
+                  <p>${text('hostInstallInfo')}</p>
+                </div>
+                <div id="native-advice" hidden>
+                  <a rel="noopener noreferrer" target="_blank"></a>
+                  <p class="installer-digest"></p>
+                  ${text('nativeHostInstall','p')}
+                  ${text('nativeHostConsent','p')}
+                </div>
                 <textarea readonly rows="4" aria-label="Install Wut Cloud Host"></textarea>
                 <button type="button" id="copy-install">${text('copyInstall')}</button>
               </div>
@@ -229,14 +244,14 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
         <details class="panel fold" id="desktop-quality" hidden></details>
         <div class="panel" id="desktop-settings" hidden>
-          <h3>Wut Desktop · 0.2.0</h3>
+          <h3>Wut <span data-desktop-version>Desktop</span></h3>
           <label class="row"><input type="checkbox" id="share-host" role="switch">Cloud Host <output id="host-status"></output></label>
           ${text('sharingHint', 'p', 'class="hint"')}
           <div class="row"><button id="desktop-update">${text('checkUpdate')}</button><output id="desktop-result"></output></div>
         </div>
         <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select><small>${text('effects')} · <strong id="metric-effects" role="status"></strong></small>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
         <details class="panel fold">${text('capabilitiesTitle','summary')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</details>
-        <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${desktop ? '0.2.0 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
+        <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${desktop ? '<span data-desktop-version>Desktop</span>' : esc(APP_VERSION) + ' · ' + text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
         <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p><p class="link-line"><a id="session-lab-link" href="/session-lab/" target="_blank" rel="noopener noreferrer" data-i18n="sessionLab"></a></p>${text('sessionLabHint','p','class="hint"')}</div>
         <div class="panel backup-panel">${text('launcherBackup','h3')}<div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
         <details class="panel fold">${text('knownLimits','summary')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></details>
@@ -266,7 +281,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
     ${menuItem('diagnostics','diagnoseHost','M2 9q10-9 20 0M5 13q7-7 14 0M9 17q3-3 6 0M12 20h.1')}
     ${menuItem('settings','settings','M3 7h8m4 0h6M3 17h5m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0')}
     ${menuItem('lab','playground','M8 3h8M10 3v8L4 20h16l-6-9V3M7 16h10')}
-    <small>${desktop ? 'v0.2.0 · Desktop' : 'v' + esc(APP_VERSION) + ' · Web Edition'}</small>
+    <small>${desktop ? '<span data-desktop-version>Desktop</span>' : 'v' + esc(APP_VERSION) + ' · Web Edition'}</small>
   </dialog>
   <dialog class="sheet" id="split-sheet" aria-labelledby="split-title">
     <div class="handle"></div>
@@ -934,6 +949,24 @@ if (/^https:\/\/([a-z0-9-]+\.)?wut-browser-web\.pages\.dev$/.test(location.origi
   const src = 'https://raw.githubusercontent.com/thanawutmalirum29-creator/Wut-Browser/' + hostRevision + '/cloud/bootstrap.sh';
   // Verify the full file before invoking Bash, including on a truncated download.
   command.value = `(set -eu; f=$(mktemp); trap 'unlink "$f"' EXIT; curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$f" ${src}; echo "${__HOST_SHA__}  $f" | sha256sum -c -; bash "$f" ${hostRevision} ${location.origin})`;
+  const dockerCommand = command.value;
+  const platform = $<HTMLSelectElement>('#host-platform');
+  const native = $('#native-advice');
+  const choosePlatform = () => {
+    const item = hostInstall[platform.value as keyof typeof hostInstall];
+    $('#docker-advice').hidden = !!item;
+    native.hidden = !item;
+    command.value = item ? item.command : dockerCommand;
+    command.hidden = $('#copy-install').hidden = !command.value;
+    if (!item) return;
+    const link = native.querySelector('a')!;
+    link.href = item.url;
+    link.textContent = 'Stable · ' + item.label + ' · ' + item.url.split('/').pop();
+    native.querySelector('p')!.textContent = 'SHA-256 ' + item.hash;
+    native.querySelector<HTMLElement>('[data-i18n=nativeHostInstall]')!.hidden = !command.value;
+  };
+  platform.onchange = choosePlatform;
+  choosePlatform();
   installer.hidden = false;
   $('#copy-install').onclick = async () => {
     try { await navigator.clipboard.writeText(command.value); toast(t('copiedSetup')); }

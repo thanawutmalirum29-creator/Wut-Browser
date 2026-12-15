@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.os.PowerManager
 import android.net.ConnectivityManager
+import android.net.LinkProperties
 import android.net.Network
 import dev.wut.browser.data.SessionStore
 import kotlinx.coroutines.sync.Mutex
@@ -58,16 +59,29 @@ class CloudHostService : Service() {
     private var lastSaved: String? = null
     private var lastNotice: String? = null
     private var observingNetwork = false
+    private var renewAt = 0L
     private val connectivity = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) = changed()
         override fun onLost(network: Network) = changed()
+        private var addresses = emptySet<String>()
+        override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
+            val next = linkProperties.linkAddresses.map { it.toString() }.toSet()
+            if (next != addresses) {
+                addresses = next
+                changed()
+            }
+        }
         private fun changed() { scope.launch { peer?.networkChanged() } }
     }
     private val observer = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            val op = intent.getStringExtra("op")
+            val op = intent.getStringExtra("op").takeIf { intent.action == QUERY }
             val value = intent.getStringExtra("value").orEmpty()
             if (terminating) return
+            if (!owner.notifications) {
+                stopByOwner()
+                return
+            }
             when (op) {
                 "boot", "wake" -> owner.option(op, value == "true")
                 "stopTab", "pauseTab", "resumeTab" -> {
@@ -75,9 +89,11 @@ class CloudHostService : Service() {
                     scope.launch { runCatching { checkpoint() } }
                 }
                 "preview" -> {
+                    val generation = intent.getStringExtra("generation") ?: return
                     scope.launch {
                         val image = runCatching { withTimeout(2000) { sessions?.preview(value) } }.getOrNull()
                         if (!terminating && image != null) sendBroadcast(Intent(PREVIEW).setPackage(packageName)
+                            .putExtra("generation",generation)
                             .putExtra("key",value).putExtra("jpeg",image))
                     }
                     return
@@ -97,7 +113,16 @@ class CloudHostService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        ContextCompat.registerReceiver(this, observer, IntentFilter(QUERY), ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(this, observer, IntentFilter(QUERY).apply {
+            // Acquire at screen-off. A sleeping CPU can't run the next timer.
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+            if (Build.VERSION.SDK_INT >= 28) {
+                addAction(NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED)
+                addAction(NotificationManager.ACTION_NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED)
+            }
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     override fun onBind(intent: Intent?) = null
@@ -107,6 +132,7 @@ class CloudHostService : Service() {
             stopByOwner()
             return START_NOT_STICKY
         }
+        if (terminating) return START_NOT_STICKY
         if (state != "off") return START_STICKY
         when (intent?.action) {
             START -> runCatching { owner.start() }.getOrElse { stopSelf(); return START_NOT_STICKY }
@@ -117,9 +143,18 @@ class CloudHostService : Service() {
             else -> { stopSelf(); return START_NOT_STICKY }
         }
         state = "connecting"
-        val notice = notification()
-        if (Build.VERSION.SDK_INT >= 34) startForeground(NOTICE, notice, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        else startForeground(NOTICE, notice)
+        try {
+            val notice = notification()
+            if (Build.VERSION.SDK_INT >= 34) startForeground(NOTICE, notice, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            else startForeground(NOTICE, notice)
+        } catch (_: RuntimeException) {
+            // Background starts may be refused even after the boot broadcast.
+            // Leave the saved profiles for a manual foreground start.
+            owner.option("boot", false)
+            state = "failed"
+            stopSelf()
+            return START_NOT_STICKY
+        }
         report()
         try {
             if (!dataDirectoryReady) {
@@ -129,6 +164,14 @@ class CloudHostService : Service() {
             require(HostedWebView.supported())
             network.registerDefaultNetworkCallback(connectivity)
             observingNetwork = true
+            scope.launch {
+                // Check independently of listener startup and network backoff.
+                while (isActive && !terminating) {
+                    if (!owner.notifications) { stopByOwner(); break }
+                    updatePower()
+                    delay(3000)
+                }
+            }
             scope.launch {
                 try { startHost() }
                 catch (e: CancellationException) {
@@ -144,6 +187,7 @@ class CloudHostService : Service() {
 
     private fun stopByOwner() {
         terminating = true
+        updatePower()
         owner.stop()
         peer?.close()
         peer = null
@@ -178,15 +222,18 @@ class CloudHostService : Service() {
 
     private fun updatePower() {
         if (Build.VERSION.SDK_INT < 33) return
-        val requested = !terminating && owner.wake && !power.isInteractive && !power.isPowerSaveMode &&
-            power.currentThermalStatus < PowerManager.THERMAL_STATUS_SEVERE && (sessions?.count ?: 0)>0
+        val requested = HostBackoff.keepAwake(!terminating && owner.wake, power.isInteractive, power.isPowerSaveMode,
+            power.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE, sessions?.count ?: 0)
         if (!requested) {
             wake?.let { if (it.isHeld) it.release() }
             return
         }
+        val now = SystemClock.elapsedRealtime()
+        if (wake?.isHeld == true && now < renewAt) return
         val lock = wake ?: power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Wut:HostTabs")
             .also { it.setReferenceCounted(false); wake = it }
         lock.acquire(30_000)
+        renewAt = now + 15_000
     }
 
     private suspend fun checkpoint() {
@@ -217,6 +264,7 @@ class CloudHostService : Service() {
         withTimeout(10_000) { applied.await() }
         val activation = requireNotNull(owner.activation)
         val saved = withContext(Dispatchers.IO) { store.hostCheckpoint(activation) }
+        if (terminating || !owner.notifications || owner.activation != activation) { stopByOwner(); return }
         val interrupted = owner.interrupted
         if (saved != null) grants.restore(saved.getJSONObject("authority"), interrupted)
         val editor = assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
@@ -232,6 +280,7 @@ class CloudHostService : Service() {
             .forEach { runCatching { profiles.deleteProfile(it) } }
         sessions = tabs
         tabs.allowRecovery = true
+        tabs.retireProfile = { HostedWebView.retireProfile(it) }
         tabs.persist = { checkpoint() }
         checkpoint()
         interrupted.forEach { (id, op) -> owner.recorded(id, op) }
@@ -243,19 +292,25 @@ class CloudHostService : Service() {
                 peer = null
                 state = "connecting"
                 report()
+                var pending: PrivateHost? = null
                 try {
                     val host = withContext(Dispatchers.IO) {
-                        PrivateHost(this@CloudHostService, tabs, grants) { checkpoint() }
+                        PrivateHost(this@CloudHostService, tabs, grants) { checkpoint() }.also { pending = it }
                     }
-                    peer = host
+                    if (terminating || !owner.notifications || owner.activation != activation) { stopByOwner(); return }
                     host.start()
+                    if (terminating || !owner.notifications || owner.activation != activation) { stopByOwner(); return }
+                    peer = host
+                    pending = null
                     state = "ready"
                     failures = 0
                 } catch (e: CancellationException) { throw e }
                 catch (_: Exception) {
+                    pending?.releaseForRestart()
+                    pending = null
                     delay(HostBackoff.delayMs(failures++))
                     continue
-                }
+                } finally { pending?.releaseForRestart() }
             }
             tabs.health()
             tabs.sweep()
@@ -281,6 +336,7 @@ class CloudHostService : Service() {
         sendBroadcast(Intent(STATUS).setPackage(packageName).putExtra("state", state)
             .putExtra("sessions", sessions?.count ?: 0)
             .putExtra("details", peer?.report()?.put("boot",owner.boot)?.put("wake",owner.wake)
+                ?.put("batteryRestricted", !power.isIgnoringBatteryOptimizations(packageName))
                 ?.put("saving",power.isPowerSaveMode)?.put("locked",wake?.isHeld == true)?.toString()))
     }
 

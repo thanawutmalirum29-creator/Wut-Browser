@@ -51,6 +51,7 @@
     const panel = document.querySelector('#smart-stream')
     const rate = document.querySelector('#rate')
     let view = pane(), max = 0, negotiated = false, canFit = false, rtc = false, joined = false, ended = false
+    let region = false, integerFps = false, patches = 0, patchBytes = 0, interactiveUntil = 0
     let latest = true, sharp = false, demand = false, probe, lastCheck = 0, previous, lastResult, details, storageError = false
     let changedAt = 0, decoded = 0, repeated = 0, total = 0, paints = 0, began = 0, targetPeriod = 0
     const store = (name,v) => { if (!write(name,v)) storageError = true }
@@ -166,7 +167,12 @@
       const limit = result.snapshotV2===true && [720,1080].includes(result.maxSnapshot) ? result.maxSnapshot : 0
       const enabled = result.autoFit===true
       const video = hasVideo===true
-      if (negotiated && max===limit && rtc===video && enabled===canFit) return
+      const nextRegion = !!limit && result.region===true
+      const nextFps = !!limit && result.maxSnapshotFps===10
+      if (negotiated && max===limit && rtc===video && enabled===canFit &&
+          nextRegion===region && nextFps===integerFps) return
+      region = nextRegion
+      integerFps = nextFps
       negotiated = true
       max = limit
       rtc = video
@@ -181,6 +187,7 @@
     }
     function interact() {
       if (!joined || ended) return
+      interactiveUntil = Date.now()+2500
       void transact(b=>b.interact(id,Date.now()))
       if (view.delivery==='input' || view.interaction && !['manual','freeze'].includes(view.delivery)) latest = true
     }
@@ -202,12 +209,18 @@
       const c = shared.budget.config
       const main = shared.budget.focus === id
       const target = {...plan}
-      if (view.seconds && view.delivery === 'interval') target.period = interval(view.seconds)*1000
+      if (view.delivery === 'interval') target.period = interval(view.seconds)*1000
+      // Hybrid keeps interactive cadence while the user is active. Once
+      // idle, prefer low-cost change probes or back off on older Hosts.
+      if (view.delivery === 'hybrid') {
+        const busy = Date.now()<interactiveUntil
+        target.period = busy ? interval(view.seconds)*1000 : Math.max(1000,target.period)
+      }
       if (view.height) target.height = view.height
       if (view.jpeg) target.jpeg = view.jpeg
       if (!main && c.share==='priority') target.period = Math.max(target.period,c.secondary*1000)
       if (sharp) { target.height = max || 1080; target.jpeg = 88 }
-      if (delivery()==='adaptive' && !sharp && shared.budget.rate && session().mode==='auto') {
+      if (['adaptive','hybrid'].includes(delivery()) && !sharp && shared.budget.rate && session().mode==='auto') {
         const per = shared.budget.rate / Math.max(1,[...shared.budget.views.values()].filter(r=>r.active).length)
         if (per<=512) {
           const height = per<=8 ? 64 : per<=16 ? 96 : per<=32 ? 120 : per<=64 ? 144 : per<=128 ? 240 : 360
@@ -234,6 +247,7 @@
       const hold = ['manual','freeze','input'].includes(view.delivery) && !latest
       const background = hidden && !!view.background && !video
       const change = max && !latest && (view.delivery==='change' ||
+        (view.delivery==='hybrid' && Date.now()>=interactiveUntil) ||
         (['change','hybrid'].includes(c.focus) && shared.budget.focus !== id))
       const probeOnly = !!change && (!hidden || background) && !video && !hold
       const idle = hidden && !background || video || hold
@@ -296,7 +310,8 @@
         if (ended) b.drop(id)
       })
     }
-    function painted(bytes,delay) {
+    function painted(bytes,delay,partial) {
+      if (partial) { patches++; patchBytes+=bytes }
       changedAt=Date.now()
       paints++
       total+=bytes
@@ -314,10 +329,11 @@
         (id===group.focus ? tr('Streaming focus','จอหลักรับภาพ') : tr('Secondary','จอรอง'))+' · '+group.views.size+tr(' screens',' จอ'),
         tr('Frames received','ภาพใหม่')+' '+paints+' · '+(paints*1000/Math.max(1,now-began)).toFixed(2)+' FPS',
         tr('Last change','ภาพเปลี่ยนล่าสุด')+' '+age+' · '+tr('Unchanged','ภาพเดิม')+' '+repeated,
-        tr('This screen','จอนี้')+' '+money(row?.bytes||0)+' · '+tr('Mean JPEG','JPEG เฉลี่ย')+' '+(paints ? Math.round(total/paints/1000)+' KB' : '—'),
+        tr('This screen','จอนี้')+' '+money(row?.bytes||0)+' · '+tr('Mean image','ภาพเฉลี่ย')+' '+(paints ? Math.round(total/paints/1000)+' KB' : '—'),
         tr('All snapshot replies','ข้อมูลตอบกลับภาพรวม')+' '+money(usage.bytes),
         kb.toFixed(1)+' KB/s · '+(kb*.06).toFixed(2)+' MB/min · '+(kb*3.6).toFixed(1)+' MB/h',
       ]
+      if (patches) lines.push(tr('Region updates ','ภาพเฉพาะส่วน ')+patches+' · '+money(patchBytes))
       if (group.config.auto) lines.push(tr('Auto target ','เป้าหมายอัตโนมัติ ')+labelRate(group.rate))
       if (targetPeriod) lines.push(tr('Target ','เป้าหมาย ')+(['freeze','manual','input'].includes(view.delivery) ? tr('On demand','เมื่อร้องขอ') : (1000/targetPeriod).toFixed(3)+' FPS'))
       if (paints) lines.push(tr('Decode + draw','ถอดรหัสและวาด')+' '+decoded.toFixed(1)+' ms')
@@ -412,11 +428,16 @@
       const screen = section('This screen','เฉพาะจอนี้')
       const mode = [['adaptive',tr('Follow network','ตามเครือข่าย')],['interval',tr('Interval','ตามเวลา')],
         ['input',tr('On interaction','เมื่อควบคุม')],['manual',tr('On demand','เมื่อร้องขอ')],['freeze',tr('Freeze','หยุดภาพ')]]
+      mode.push(['hybrid',tr('Automatic hybrid','ผสมอัตโนมัติ')])
       if (max) mode.push(['change',tr('When changed','เมื่อภาพเปลี่ยน')])
       options(screen,'delivery',tr('Receive','รับภาพ'),mode)
       options(screen,'interval',tr('Interval','ช่วงเวลา'),[...(max ? [10,5,2].map(n=>[1/n,n+' FPS']) : []),
         ...intervals.map(n=>[n,n+' s']),['custom',tr('Custom','กำหนดเอง')]])
-      num(screen,'intervalValue',tr('Seconds','วินาที'),max ? .1 : 1,86400,.1)
+      num(screen,'intervalValue',tr('Seconds','วินาที'),max ? .1 : 1,86400,'any')
+      num(screen,'fps',tr('Custom FPS','FPS กำหนดเอง'),1/86400,max ? 10 : 1,'any')
+      if (region) toggle(screen,'region',tr('Changed regions','ส่งเฉพาะส่วนที่เปลี่ยน'))
+      screen.append(fragment('small',tr('Hybrid uses this interval during input, then checks for changes when idle.',
+        'โหมดผสมใช้ช่วงเวลานี้เมื่อควบคุม แล้วตรวจภาพเปลี่ยนเมื่อว่าง')))
       const supported = max ? heights.filter(v=>v<=max) : legacyHeights
       options(screen,'resolution',tr('Capture','ความสูงภาพ'),[[0,tr('Use above','ใช้ค่าด้านบน')],
         ...supported.map(n=>[n,n+'p']),...(max?[['custom',tr('Custom','กำหนดเอง')]]:[])])
@@ -505,9 +526,10 @@
           await configure({...shared.budget.config,auto:value==='auto',limit:value==='auto'?0:Number(value)})
         } else if (allFields.has(prop)) {
           await configure({...shared.budget.config,[prop]:value,...(prop==='limit'?{auto:false}:{})})
-        } else if (prop==='interval' || prop==='intervalValue') {
+        } else if (prop==='interval' || prop==='intervalValue' || prop==='fps') {
           if (value==='custom') return custom('intervalValue')
-          changed({...view,seconds:Number(value),delivery:'interval'})
+          const seconds = prop==='fps' ? 1/Number(value) : Number(value)
+          changed({...view,seconds,delivery:view.delivery==='hybrid'?'hybrid':'interval'})
         } else if (prop==='resolution') {
           if (value==='custom') return custom('height')
           changed({...view,height:Number(value)})
@@ -552,6 +574,7 @@
       set('height',height)
       choice('interval',interval(view.seconds),'intervalValue')
       set('intervalValue',interval(view.seconds))
+      set('fps',1/interval(view.seconds))
       set('delivery',delivery())
       set('tabLimit',view.limit)
       field('system').textContent=tr('System reserve ','สำรองระบบ ')+c.system+'%'
@@ -560,6 +583,9 @@
     }
     return { join, leave, capabilities, fit, interact, visibility, permit, settle, painted,
       metrics, adjust, canVideo, captureHeight, retry, cancelDemand, refresh:checkVideo,
+      regions:()=>region && view.region,
+      captureFps:period=>integerFps ? Math.max(1,Math.min(10,Math.ceil(1000/period))) :
+        [1,2,5,10].find(rate=>rate>=1000/period) || 10,
       forced:()=>latest, inspect:()=>({primary:shared.budget.focus===id,delivery:view.delivery}) }
   }
   globalThis.WutStreamControls = {create}

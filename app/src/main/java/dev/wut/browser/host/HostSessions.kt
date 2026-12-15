@@ -57,6 +57,7 @@ internal class HostSessions(
         var muted = false
         val queue = Mutex()
         val capture = Mutex()
+        val preview = Mutex()
         var seq = 0L
         var digest: ByteArray? = null
         var answer: JSONObject? = null
@@ -68,6 +69,7 @@ internal class HostSessions(
     private val dormant = mutableMapOf<String, JSONObject>()
     private val ended = mutableMapOf<String, Long>()
     var persist: suspend () -> Unit = {}
+    var retireProfile: (String) -> Unit = {}
     var allowRecovery = false
     private var frames = 0L
     val sentFrames get() = frames
@@ -108,22 +110,36 @@ internal class HostSessions(
     }
 
     fun manage(op: String, key: String) {
-        val tab = tabs[key] ?: return
+        // A saved tab must remain manageable without recreating its display or
+        // loading a website on the owner's behalf.
         when (op) {
             "stopTab" -> remove(key)
-            "pauseTab" -> tab.muted = true
-            "resumeTab" -> tab.muted = false
+            "pauseTab", "resumeTab" -> {
+                val paused = op == "pauseTab"
+                tabs[key]?.muted = paused
+                dormant[key]?.put("muted", paused)
+            }
         }
     }
 
     fun dashboard() = JSONArray().apply {
         tabs.forEach { (key,t) -> put(JSONObject().put("key",key).put("title",t.page.title.take(80))
-            .put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)) }
+            .put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)
+            .put("id",t.tabId.take(8)).put("viewportWidth",(t.viewport ?: HostViewport.display).width)
+            .put("viewportHeight",(t.viewport ?: HostViewport.display).height)) }
+        dormant.forEach { (key,row) -> put(JSONObject().put("key",key).put("dormant",true)
+            .put("device",row.getString("owner").take(10)).put("id",row.getString("id").take(8))
+            .put("height",row.getInt("height")).put("paused",row.optBoolean("muted"))) }
     }
+
     suspend fun preview(key: String): String? {
         val tab = tabs[key] ?: return null
-        if (tab.muted || tab.capture.isLocked) return null
-        return tab.page.thumbnail()?.takeIf { tabs[key] === tab && !tab.muted && it.length in 4..80000 }
+        // The owner can inspect a live page even while its remote stream is
+        // paused. Never wait behind another preview or hold the client's lock.
+        if (!tab.preview.tryLock()) return null
+        return try {
+            tab.page.thumbnail()?.takeIf { tabs[key] === tab && it.length in 4..80000 }
+        } finally { tab.preview.unlock() }
     }
     private var stopped = false
     val count get() = tabs.size
@@ -135,15 +151,12 @@ internal class HostSessions(
 
     private fun hiddenMetadata(task: JSONObject) = task.optBoolean("metadataOnly") && task.optBoolean("suspend")
     private fun metadata(reply: JSONObject, url: String, seq: Long) = reply
-        .put("snapshotV2", true).put("maxSnapshot", 720).put("autoFit", true).put("touchScroll", true)
+        .put("snapshotV2", true).put("maxSnapshot", 720).put("maxSnapshotFps", MAX_SNAPSHOT_FPS)
+        .put("autoFit", true).put("touchScroll", true)
         .put("url", url).put("seq", seq)
 
-    fun describe() = JSONArray().apply {
-        tabs.values.forEach { put(it.owner.take(10) + " · " + it.page.title.take(80)) }
-    }
-
     fun disconnect(owner: String) {
-        dormant.entries.removeAll { it.value.getString("owner") == owner }
+        dormant.filterValues { it.getString("owner") == owner }.keys.forEach(::remove)
         tabs.filterValues { it.owner == owner }.keys.toList().forEach(::remove)
     }
 
@@ -188,10 +201,7 @@ internal class HostSessions(
                     return metadata(JSONObject(), saved.getString("url"), saved.getLong("seq"))
                 }
                 if (op == "close") {
-                    dormant.remove(session)
-                    // Match active-tab close: a delayed open must not create a
-                    // replacement while the encrypted removal is being saved.
-                    ended[session] = now()
+                    remove(session)
                     persist()
                     return JSONObject()
                 }
@@ -238,7 +248,7 @@ internal class HostSessions(
                         val jpeg = capture?.getInt("jpeg") ?: 65
                         val fps = if (capture?.has("fps") == true) capture.getInt("fps") else 1
                         require((limit == null || limit in 64..1080) &&
-                            jpeg in 30..90 && fps in listOf(1, 2, 5, 10))
+                            jpeg in 30..90 && fps in 1..MAX_SNAPSHOT_FPS)
                         page.snapshot(task.optString("known"), limit, jpeg, fps).also {
                             if (task.optBoolean("probe") || tab.muted) it.put("data", JSONObject.NULL)
                             else if (!it.isNull("data")) frames++
@@ -297,6 +307,11 @@ internal class HostSessions(
     }
 
     private fun remove(session: String) {
+        dormant.remove(session)?.let {
+            ended[session] = now()
+            retireProfile(it.getString("profile"))
+            return
+        }
         val tab = tabs.remove(session) ?: return
         ended[session] = now()
         tab.page.close()
@@ -324,8 +339,12 @@ internal class HostSessions(
     }
     override fun close() {
         stopped = true
-        dormant.clear()
+        dormant.keys.toList().forEach(::remove)
         tabs.keys.toList().forEach(::remove)
         ended.clear()
+    }
+
+    private companion object {
+        const val MAX_SNAPSHOT_FPS = 10
     }
 }

@@ -130,6 +130,26 @@ class AndroidHostDeviceTest {
                     }
                     title(a, text)
                     title(b, "fresh")
+                    // No client snapshot yet. Owner-only PixelCopy must work
+                    // independently without changing the client resolution.
+                    withContext(Dispatchers.Main) {
+                        tabs.manage("pauseTab", a)
+                        val before = tabs.sentFrames
+                        val preview = withTimeout(5_000) {
+                            var jpeg: String? = null
+                            while (jpeg == null) {
+                                delay(50)
+                                jpeg = runCatching { tabs.preview(a) }.getOrNull()
+                            }
+                            jpeg
+                        }
+                        val local = Base64.decode(preview, Base64.DEFAULT)
+                        val thumb = checkNotNull(BitmapFactory.decodeByteArray(local, 0, local.size))
+                        assertTrue(thumb.width in 1..240 && thumb.height in 1..160)
+                        thumb.recycle()
+                        assertEquals(before, tabs.sentFrames)
+                        tabs.manage("resumeTab", a)
+                    }
                     val bytes = Base64.decode(request(a, "frame").getJSONObject("value").getString("data"), Base64.DEFAULT)
                     val image = checkNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
                     assertEquals(360, image.height)

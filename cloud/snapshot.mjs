@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises'
 import { createHash } from 'node:crypto'
 import { gameInput, inputLeaseMs, launchChromium, loadGame } from './host.mjs'
 import { browserControls } from './control.mjs'
@@ -14,17 +15,27 @@ export function readSnapshot(body, games, maxHeight) {
 // One capture at a time, no frame queue. Do not compare against "last sent".
 // The client may have lost that response or discarded the frame.
 export function captureLatest(capture, format, now = Date.now) {
-  let inFlight, last, at = -Infinity
-  return async known => {
-    if (!inFlight && now() - at >= 160) {
-      at = now()
-      inFlight = capture().then(bytes => {
+  let inFlight, last, at = -Infinity, pending
+  return async (known, options) => {
+    const profile = options ? [options.height, options.quality].join(':') : ''
+    // Never queue competing requests or serve the previous quality after a switch.
+    if (inFlight && profile !== pending) return null
+    if (!inFlight && (options || now() - at >= 160)) {
+      pending = profile
+      // Coalesce one scheduled read, including refreshes just after input.
+      // The receiver requests 10 FPS for one-shots, so these wait at most
+      // 100 ms for the next slot and do not reuse a pre-input image.
+      const wait = options ? 1000 / options.fps - (now() - at) : 0
+      inFlight = (async () => {
+        if (wait > 0) await delay(wait)
+        at = now()
+        const bytes = await capture(options)
         const hash = createHash('sha256').update(bytes).digest('base64url')
-        last = { hash, bytes, format }
-      }).finally(() => { inFlight = undefined })
+        last = { hash, bytes, format, profile, captureMs: Math.max(0, Math.round(now() - at)) }
+      })().finally(() => { inFlight = undefined })
     }
     await inFlight
-    return !last || known === last.hash ? null : last
+    return !last || last.profile !== profile || known === last.hash ? null : last
   }
 }
 
@@ -50,8 +61,16 @@ export async function launchSnapshot({ executablePath, sandbox, game, snapshot, 
     page.on('close', end)
     await loadGame(page, game, 10)
     const cdp = await context.newCDPSession(page)
-    const capture = async () => {
-      const { data } = await cdp.send('Page.captureScreenshot', { format, quality, optimizeForSpeed: true })
+    const capture = async options => {
+      let clip
+      if (options && options.height !== height) {
+        const { cssVisualViewport: view } = await cdp.send('Page.getLayoutMetrics')
+        clip = { ...page.viewportSize(), x: view.pageX, y: view.pageY, scale: options.height / height }
+      }
+      const { data } = await cdp.send('Page.captureScreenshot', {
+        format, quality: options?.quality ?? quality, optimizeForSpeed: true, captureBeyondViewport: false,
+        ...(clip && { clip })
+      })
       return Buffer.from(data, 'base64')
     }
     onFrame(captureLatest(capture, format))

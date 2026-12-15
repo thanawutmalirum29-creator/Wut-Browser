@@ -38,10 +38,19 @@ test('in-flight, replay and gap handling are isolated by session', async () => {
   assert.deepEqual(first, retry)
   assert.deepEqual(await control(batch), first)
   assert.equal(calls, 2)
+  assert.deepEqual(await control({ sessionId: 'a', sync: 1 }), first)
+  assert.equal(await control({ sessionId: 'b', sync: 2 }), null)
+  assert.equal(await control({ ...batch, sync: 1 }), null)
+  assert.equal(await control({ sessionId: 'a', sync: 3 }), null)
   for (const invalid of [{ sessionId: 'b' }, { seq: 3 }, { commands: [{ op: 'copy' }] },
     { seq: 2, commands: [{ op: 'key', key: 'Control+w' }] }, { seq: 2, commands: [{ op: 'insert', text: 'a'.repeat(32769) }] }]) {
     assert.equal(await control({ ...batch, ...invalid }), null)
   }
+  assert.deepEqual(await control({ sessionId: 'a', sync: 2 }), { sessionId: 'a', seq: 2 })
+  assert.equal(await control({ ...batch, seq: 2 }), null)
+  assert.equal(calls, 2, 'late input was retired')
+  assert.equal((await control({ ...batch, seq: 3 })).seq, 3)
+  assert.equal(calls, 4)
 })
 
 test('real Snapshot Orbit Catch sends WebP and JPEG, one reservation per reconnect', { timeout: 65000 }, async t => {
@@ -50,7 +59,8 @@ test('real Snapshot Orbit Catch sends WebP and JPEG, one reservation per reconne
     const request = { game: 'orbit-catch', requestId: randomUUID(), format }
     const start = await api('snapshot', key, request)
     assert.equal(start.status, 200)
-    const { stopKey, sessionId } = await start.json()
+    const { stopKey, sessionId, controlSync } = await start.json()
+    assert.equal(controlSync, true)
     const resume = await api('snapshot', key, request)
     assert.ok((await resume.json()).sessionId === sessionId)
     assert.equal((await api('frame', key, { sessionId })).status, 401)
@@ -58,6 +68,17 @@ test('real Snapshot Orbit Catch sends WebP and JPEG, one reservation per reconne
     const frame = await api('frame', stopKey, { sessionId })
     assert.equal(frame.headers.get('content-type'), 'image/' + format)
     assert.ok((await frame.arrayBuffer()).byteLength > 1000)
+    const capture = { height: 180, quality: 55, fps: 10 }
+    for (const invalid of [null, { height: 63 }, { height: 8000 }, { quality: 130 }, { fps: 11 }]) {
+      assert.equal((await api('frame', stopKey, { sessionId, capture: invalid && { ...capture, ...invalid } })).status, 400)
+    }
+    await new Promise(resolve => setTimeout(resolve, 110))
+    const scaled = await api('frame', stopKey, { sessionId, capture })
+    assert.equal(scaled.status, 200)
+    assert.match(scaled.headers.get('x-wut-capture-ms'), /^\d+$/)
+    const bytes = Buffer.from(await scaled.arrayBuffer())
+    const jpg = bytes.indexOf(Buffer.from([0xff,0xc0]))
+    assert.equal(format === 'jpeg' ? bytes.readUInt16BE(jpg+5) : (bytes.readUInt16LE(28) & 16383), 180)
     const ctl = { sessionId, seq: 1, commands: [{ op: 'game', type: 'tap', x: 0.4, y: 0.7 }] }
     assert.ok((await (await api('control', stopKey, ctl)).json()).results[0].ok)
     assert.equal((await api('stop', stopKey, {})).status, 204)

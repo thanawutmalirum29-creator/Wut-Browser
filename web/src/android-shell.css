@@ -89,6 +89,7 @@
 :is(#show-installer,#show-report)[aria-expanded=true]::after { transform: rotate(180deg); }
 #cloud-play .cloud-body #direct-report, #cloud-play .cloud-body #host-installer { padding-block: 2px; scroll-margin-top: 70px; }
 :is(#report-body,#installer-body) { padding-bottom: 12px; }
+#native-advice :is(a, .installer-digest) { overflow-wrap: anywhere; }
 .shell #cloud-play .cloud-body #direct-code { flex: 1 1 125px; min-width: 0; min-height: 44px; }
 #cloud-play .cloud-body .cloud-controls { flex-wrap: wrap; }
 #cloud-play .cloud-body .cloud-controls #direct-connect { flex: 0 0 auto; white-space: nowrap; }

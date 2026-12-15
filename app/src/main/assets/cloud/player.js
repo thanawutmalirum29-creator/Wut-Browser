@@ -273,7 +273,9 @@ async function sample(s) {
 function warn() {
   const overloaded = order.some(s => s.pressure >= 2 || s.stalled >= 3)
   const small = order.some(s => !s.tile.hidden && (s.tile.clientWidth < 128 || s.tile.clientHeight < 72))
-  $('notice').textContent = overloaded ?
+  $('notice').textContent = active?.controlBlocked ?
+    t('Input paused. Reopen this game to regain control.', 'พักการควบคุม เปิดเกมใหม่เพื่อควบคุมอีกครั้ง') :
+    overloaded ?
     t('Frames are dropping or stalled. Lower quality or show fewer streams.', 'เฟรมตกหรือภาพหยุด ลองลดคุณภาพหรือจำนวนจอ') :
     small ? t('Limited space. Expand a game to control it.', 'พื้นที่จำกัด ขยายเกมเพื่อควบคุม') : ''
 }
@@ -575,6 +577,7 @@ async function connect(s, key, deadline) {
   if (s.serverId !== origin || (resume && (result.sessionId !== s.sessionId || result.serverId !== origin))) {
     throw new Error('identity')
   }
+  s.controlSync = result.controlSync === true
   s.inputLeaseMs = result.inputLeaseMs === 15000 ? 15000 : 0
   const timeout = resume ? Math.min(10000, deadline - performance.now()) : 20000
   if (timeout <= 0) throw new Error('timeout')
@@ -588,7 +591,8 @@ async function reconnect(s) {
   if (!s.sessionId) return stop(s, t('Legacy host disconnected.', 'โฮสต์รุ่นเดิมหลุดการเชื่อมต่อ'))
   s.reconnecting = true
   clearTimeout(s.disconnect)
-  releaseInput(s)
+  if (s.control) s.control.interrupt()
+  else releaseInput(s)
   refresh(s)
   const deadline = performance.now() + 55000
   let delay = 400
@@ -710,6 +714,9 @@ window.onkeydown = window.onkeyup = event => {
   send(active, { type: 'key', key, down })
 }
 window.onblur = () => releaseInput()
+window.addEventListener('offline', () => {
+  for (const s of sessions) s.control?.interrupt()
+})
 document.onvisibilitychange = () => {
   if (document.hidden) releaseInput()
   sessions.forEach(quality)

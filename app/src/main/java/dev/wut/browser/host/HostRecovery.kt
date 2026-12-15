@@ -14,6 +14,9 @@ internal object HostBackoff {
 
     fun automatic(armed: Boolean, boot: Boolean, optIn: Boolean, stopped: Boolean, notice: Boolean) =
         armed && (!boot || optIn) && !stopped && notice
+
+    fun keepAwake(enabled: Boolean, interactive: Boolean, saving: Boolean, hot: Boolean, tabs: Int) =
+        enabled && !interactive && !saving && !hot && tabs > 0
 }
 
 /** The service and the non-exported boot receiver run in the same private process. */
@@ -53,9 +56,9 @@ internal class HostOwner(context: Context) {
         if (Build.VERSION.SDK_INT < 33 || activation == null || fromBoot && !boot) return false
         val began = prefs.getLong("started", Long.MAX_VALUE)
         val stopped = runCatching {
-            app.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null,0,16).any {
+            app.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null,0,0).any {
                 it.timestamp >= began && it.reason in setOf(ApplicationExitInfo.REASON_USER_REQUESTED,
-                    ApplicationExitInfo.REASON_USER_STOPPED)
+                    ApplicationExitInfo.REASON_USER_STOPPED, ApplicationExitInfo.REASON_PERMISSION_CHANGE)
             }
         }.getOrDefault(true)
         val resume = HostBackoff.automatic(activation != null,fromBoot,boot,stopped,notifications)

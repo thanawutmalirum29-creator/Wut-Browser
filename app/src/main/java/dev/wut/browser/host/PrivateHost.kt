@@ -37,6 +37,7 @@ internal class PrivateHost(
     val healthy get() = accepting?.isActive == true && !listener.isClosed
     private val startedAt = SystemClock.elapsedRealtime()
     private val initialFrames = tabs.sentFrames
+    private val rates = HostRates(startedAt, initialFrames)
     private val settings = context.getSharedPreferences("host-owner", Context.MODE_PRIVATE)
     private var name = settings.getString("name", null) ?: "Android · " + grants.id.take(6)
     private val listener = ServerSocket(PeerWire.PORT)
@@ -69,6 +70,7 @@ internal class PrivateHost(
                             val input = PeerWire.receive(it, PeerWire.REQUEST)
                             val output = handle(input) ?: return@use
                             PeerWire.send(it, output)
+                            sent.addAndGet(output.size.toLong())
                         }
                     } catch (_: Exception) {
                         // Malformed requests receive no session information.
@@ -117,7 +119,8 @@ internal class PrivateHost(
                     scope.launch(Dispatchers.IO) {
                         try {
                             val answer = handle(bytes.substring(16).toByteArray()) ?: return@launch
-                            webSocket.send((bytes.substring(0, 16).toByteArray() + answer).toByteString())
+                            if (webSocket.send((bytes.substring(0, 16).toByteArray() + answer).toByteString()))
+                                sent.addAndGet(answer.size.toLong())
                         } finally { handshakes.release() }
                     }
                 }
@@ -158,7 +161,7 @@ internal class PrivateHost(
         } catch (e: Exception) {
             result.put("ok", false).put("error", (e as? HostRejection)?.code ?: "denied")
         }
-        return PeerWire.seal(grants.id, req.key, result, input).also { sent.addAndGet(it.size.toLong()) }
+        return PeerWire.seal(grants.id, req.key, result, input)
     }
 
     private fun issue() {
@@ -214,13 +217,19 @@ internal class PrivateHost(
         val memory = ActivityManager.MemoryInfo().also { context.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
         val thermal = if (android.os.Build.VERSION.SDK_INT >= 29) context.getSystemService(PowerManager::class.java).currentThermalStatus else 0
         val devices = JSONArray()
+        var connected = 0
         grants.devices.values.forEach { device ->
+            val active = !device.paused && now - device.seen in 0..35_000
+            if (active) connected++
             devices.put(JSONObject().put("id", device.handle).put("name", device.name)
-                .put("paused", device.paused).put("active", !device.paused && now - device.seen in 0..35_000))
+                .put("paused", device.paused).put("active", active))
         }
         val battery = context.getSystemService(android.os.BatteryManager::class.java)
             .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
-        return JSONObject().put("name", name).put("devices", devices).put("tabs", tabs.describe())
+        val up = sent.get()
+        val down = received.get()
+        val measured = rates.update(elapsed, tabs.sentFrames, up, down)
+        return JSONObject().put("name", name).put("devices", devices).put("connected", connected)
             .put("battery", battery).put("displays", tabs.count).put("dormant", tabs.resting)
             .put("frames", tabs.sentFrames - initialFrames).put("upMs", elapsed-startedAt)
             .put("dashboard", tabs.dashboard())
@@ -228,7 +237,8 @@ internal class PrivateHost(
             .put("peerId", grants.id).put("relayOrigin",relay.orEmpty())
             .put("lan", addresses.isNotEmpty()).put("relay", relayReady)
             .put("public", addresses.any { !PeerWire.address(it).isSiteLocalAddress && !it.startsWith("fc") && !it.startsWith("fd") })
-            .put("sent", sent.get()).put("received", received.get()).put("cpu", cpu)
+            .put("sent", up).put("received", down).put("cpu", cpu)
+            .put("fps", measured?.fps).put("uploadKbps", measured?.uploadKbps).put("downloadKbps", measured?.downloadKbps)
             .put("free", memory.availMem / 1048576).put("total", memory.totalMem / 1048576)
             .put("thermal", thermal).put("warning", memory.lowMemory || memory.availMem < memory.totalMem / 10 ||
                 thermal >= PowerManager.THERMAL_STATUS_SEVERE || (cpu ?: 0) >= 85)

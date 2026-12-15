@@ -2,6 +2,9 @@ export const copy = {
   th: {
     hostUpgrade: 'ติดตั้งแล้วแต่ยังเป็นภาพแนวนอน ให้บันทึกเกมแล้วอัปเดต Host บน VPS เดิมด้วย', hostInstall: 'ติดตั้ง Cloud Host',
     hostInstallInfo: 'วางครั้งเดียวใน Terminal ของ Ubuntu 24.04 หรือ Debian 13 แบบ x86-64 ที่มี IPv4 สาธารณะและเปิดพอร์ต 80, 443 คำสั่งนี้ติดตั้ง Docker ด้วยสิทธิ์ผู้ดูแล เครื่อง RAM 1–2 GB อาจเพิ่ม Swap 2 GB แล้วแสดง QR ส่วนตัว',
+    hostPlatform: 'ระบบของเครื่อง Host',
+    nativeHostInstall: 'คำสั่งสำหรับติดตั้งใหม่เท่านั้น ตรวจ SHA-256 ก่อนติดตั้งและเปิดแอป ใช้บัญชีปกติ บน Windows ต้องมี Chrome หรือ Edge ส่วน Linux ใช้ sudo เมื่อติดตั้งแพ็กเกจ',
+    nativeHostConsent: 'เปิด Cloud Host ในแอปเมื่อพร้อมแชร์ แล้วสแกน QR ส่วนตัว ใช้แอป Android หรือ Desktop บนเครือข่ายเดียวกัน สำหรับ Web ที่ใช้ WUT2 ต้องมี Relay ที่เจ้าของอนุญาต',
     copyInstall: 'คัดลอกคำสั่ง',
     copiedSetup: 'คัดลอกคำสั่งแล้ว',
     menuHint: 'พื้นที่สำหรับเกมถัดไปของคุณ',
@@ -142,6 +145,9 @@ export const copy = {
   en: {
     hostUpgrade: 'Already installed but still seeing a landscape image? Save your game, then run this on the existing Host', hostInstall: 'Install Cloud Host',
     hostInstallInfo: 'Paste once on an x86-64 Ubuntu 24.04 or Debian 13 VPS with public IPv4 and TCP 80 and 443 open. Runs as administrator, installs Docker, may add 2 GiB of swap on 1–2 GiB hosts and prints a private QR.',
+    hostPlatform: 'Host operating system',
+    nativeHostInstall: 'For a new installation, run as a regular user. The command checks SHA-256, installs and opens Wut. Windows needs Chrome or Edge. Linux uses sudo for package installation.',
+    nativeHostConsent: 'Enable Cloud Host in the app when ready to share, then scan its private QR. Use the Android or Desktop app on the same network. Web access with WUT2 requires an owner-approved relay.',
     copyInstall: 'Copy command',
     copiedSetup: 'Command copied',
     menuHint: 'Space for your next game.',

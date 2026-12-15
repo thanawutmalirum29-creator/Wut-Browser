@@ -27,7 +27,10 @@ const pages = new Map([
   ['/player.js', ['player.js', 'application/javascript']]
 ])
 const api = new Set(['/api/device', '/api/config', '/api/snapshot', '/api/frame', '/api/control', '/api/play', '/api/stop', '/api/pair', '/api/resume', '/api/health', '/api/reserve'])
-const inputCapability = session => session.inputLeaseMs === inputLeaseMs ? { inputLeaseMs } : {}
+const inputCapability = session => ({
+  ...(session.control && { controlSync: true }),
+  ...(session.inputLeaseMs === inputLeaseMs && { inputLeaseMs })
+})
 function exactOrigin(value) {
   if (!value.startsWith('https://') || value.includes('*') || !URL.canParse(value)) return false
   const url = new URL(value)
@@ -226,12 +229,18 @@ export function createHost(options, launch = launchGame) {
         }
         if (!session.frame) return reply(410)
         if (body.metadataOnly === true) return reply(204)
+        const capture = body.capture
+        if (capture !== undefined && (session.agent || !Number.isInteger(capture?.height) ||
+            capture.height < 64 || capture.height > maxHeight || !Number.isInteger(capture.quality) ||
+            capture.quality < 20 || capture.quality > 95 || !Number.isInteger(capture.fps) ||
+            capture.fps < 1 || capture.fps > 10)) return reply(400)
         try {
-          const frame = await session.frame(body.known)
+          const frame = await session.frame(body.known, capture)
           if (!frame) return reply(204)
           if (!res.destroyed) {
             res.writeHead(200, { 'Content-Type': 'image/' + frame.format, 'X-Wut-Frame': frame.hash,
-              'Access-Control-Expose-Headers': 'X-Wut-Frame' }).end(frame.bytes)
+              ...(Number.isFinite(frame.captureMs) && { 'X-Wut-Capture-Ms': frame.captureMs }),
+              'Access-Control-Expose-Headers': 'X-Wut-Frame, X-Wut-Capture-Ms' }).end(frame.bytes)
           }
           return
         } catch { return reply(503) }
@@ -264,7 +273,7 @@ export function createHost(options, launch = launchGame) {
       } catch { return reply(503) }
     }
     const games = Array.from(catalog.values(), ({ id, title, agent, runtime }) => ({ id, title, agent, runtime }))
-    const common = { games, hosts, protocol: { version: 1, control: 1, videoV2: true, snapshot: ['jpeg','webp'], runtime: 'browser' }, serverId: origin, maxHeight, maxFps, update }
+    const common = { games, hosts, protocol: { version: 1, control: 1, videoV2: true, snapshotV2: true, snapshot: ['jpeg','webp'], runtime: 'browser' }, serverId: origin, maxHeight, maxFps, update }
     if (req.url === '/api/config') return reply(200, { ...common, providerCatalog, rtc: options.rtc() })
     if (req.url === '/api/health' || req.url === '/api/reserve') {
       const body = await readJson(req, 1024).catch(() => null)
@@ -314,6 +323,7 @@ export function createHost(options, launch = launchGame) {
     const stopKey = randomBytes(32).toString('base64url')
     const session = { id: randomUUID(), owner, deviceId, source, paired: access === 'paired', game: request.game.id, end }
     if (snapshot) {
+      session.agent = !!request.game.agent
       session.requestId = request.requestId
       session.touch = () => { clearTimeout(idle); idle = setTimeout(end, 120000) }
     }

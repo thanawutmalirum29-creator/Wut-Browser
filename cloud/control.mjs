@@ -22,6 +22,25 @@ function valid(c) {
 export function orderedControl(sessionId, apply) {
   let last = 0, digest, answer, expiry, busy = false
   return async body => {
+    // Retire an ambiguous request without ever sending its commands again.
+    // Reserve a missing sequence before yielding so a delayed POST cannot run.
+    if (body?.sync !== undefined) {
+      const { sync } = body
+      if (body.sessionId !== sessionId || !Number.isSafeInteger(sync) || sync < 1 ||
+          Object.keys(body).some(k => k !== 'sessionId' && k !== 'sync')) return null
+      if (sync === last + 1 && !busy) {
+        clearTimeout(expiry)
+        last = sync
+        digest = answer = undefined
+      }
+      if (sync !== last) return null
+      const prior = await answer
+      if (sync !== last) return null
+      if (!prior) return { sessionId, seq: sync }
+      // No clipboard text in reconciliation responses.
+      const results = prior.results.map(row => row?.text != null ? { ok: false } : row)
+      return { sessionId, seq: sync, results }
+    }
     const { seq, commands } = body ?? {}
     if (body?.sessionId !== sessionId || !Number.isSafeInteger(seq) || seq < 1 ||
         !Array.isArray(commands) || !commands.length || commands.length > 64 || !commands.every(valid)) return null
