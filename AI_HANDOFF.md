@@ -1,8 +1,8 @@
-# Wut Browser 0.3.7 Stable · Desktop installers and Web passed
+# Wut Browser 0.3.7 Stable · Waiting for Android canonical verification
 
-2026-12-15 06:07:36 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:13:52 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-PR head 294f9f1 passed Windows and Linux 88/88 apiece, both Windows installer launches and both Linux package launches. Windows artifact 16848559878 matched its GitHub digest. The rerun confirmed the original Escape failure, twenty successful repaired cycles, 44 verified screenshots, Local and Cloud keyboard checks and both offline routes returning to the same profiles and documents. Web CI passed 10 jobs. Prototype CI accepted unchanged results from 49474194701. The Android aggregate is pending. No release has started.
+The 294f9f1 Windows and Linux jobs passed 88/88 each and launched both installers. Both official PR artifact digests and all four installer checksums matched. The Web archive identifies Stable 0.3.7 with 64 matching asset digests. Recovery returned both tabs to the original sessions. The source-compatible run 49474194796 passed Cloud Play 165/165, Cloud Host 28/28, five short measurements, API 35 and the eight isolated API 37 lanes. Its Windows failure predates the repair. Wait for the current PR aggregate to validate the canonical Android result and all exact input bindings before merging.
 
 - [Run 49474554911](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554911) · 1 in progress, 2 success
 - [Run 49474555093](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474555093) · 10 success

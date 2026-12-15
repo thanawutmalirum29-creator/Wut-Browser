@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "observed": "2026-12-15 06:07:36 UTC",
+  "observed": "2026-12-15 06:13:52 UTC",
   "release": "v0.3.7",
   "androidCode": 13,
   "channel": "stable",
@@ -20,7 +20,7 @@
   "head": "294f9f1798a0c7f89ffecb46d328de11e38ba92d",
   "tree": "d65d69e3037015139291061a46618cdb834383b7",
   "main": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
-  "phase": "Desktop installers and Web passed",
+  "phase": "Waiting for Android canonical verification",
   "source": null,
   "next": "Read the current PR head and all three run links below. The checked merge ref at this checkpoint was 87f39053464b60a13dd46c15cf79dc7d02f3efe5. Resolve failures on the PR branch. Once the checks pass, recheck main, concurrent PRs and publication jobs, then mark ready and merge the exact approved head with title beginning `[publish-stable-v0.3.7] `. Keep main fixed until post-verification and the automated Web pin update. Confirm Latest, all 19 public assets and the live Web version. Record each milestone here.",
   "runs": [
@@ -140,9 +140,17 @@
     },
     "linux": {
       "job": 152302854166,
-      "artifact": 16849960013
+      "artifact": 16849960013,
+      "digest": "sha256:0057c6d0caa9aa1dca9093f5f8cb67c5b8a6f3d335ad91a8bc40141fc8696f39",
+      "web": {
+        "build": "ec9cbee8c6e859b774131ec2",
+        "version": "0.3.7",
+        "assets": 64,
+        "channel": "stable"
+      }
     },
     "web": 49474555093,
-    "prototypeSource": 49474194701
+    "prototypeSource": 49474194701,
+    "priorComponentRun": 49474194796
   }
 }
