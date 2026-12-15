@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "observed": "2026-12-15 06:49:14 UTC",
+  "observed": "2026-12-15 06:58:53 UTC",
   "release": "v0.3.7",
   "androidCode": 13,
   "channel": "stable",
@@ -20,9 +20,9 @@
   "head": "294f9f1798a0c7f89ffecb46d328de11e38ba92d",
   "tree": "d65d69e3037015139291061a46618cdb834383b7",
   "main": "606142767c960583c3378e7864df99093dca2c2c",
-  "phase": "API 37 file selection passed on retry",
+  "phase": "Main CI passed and signed release started",
   "source": "606142767c960583c3378e7864df99093dca2c2c",
-  "next": "Wait for canonical job 152324939668 then inspect JUnit, profile-localization evidence in both languages and aggregate verification. A successful main CI on 6061427 must trigger the signed production release. Watch all stages, check the public files and verify the actual live Web build. Preserve the exact source until verified Web promotion.",
+  "next": "Keep main on 6061427 through release 49483790569. Monitor build, validate, package, signing, signed update on API 35, assemble, verify, publish and post. For any failed job review evidence before a targeted retry. Independently verify GitHub Latest, 19 downloads, APK identity and Desktop updater. Confirm that promotion changes only web/production-web.json and check the production site against the verified archive.",
   "runs": [
     {
       "id": 49478505632,
@@ -31,7 +31,7 @@
         {
           "name": "device-tests",
           "id": 152324939668,
-          "state": "in_progress"
+          "state": "success"
         },
         {
           "name": "device-api37-browser-cloud",
@@ -142,78 +142,37 @@
           "name": "cloud-endurance-${{ matrix.minutes }}",
           "id": 152325018294,
           "state": "skipped"
+        },
+        {
+          "name": "verify-complete-evidence",
+          "id": 152333121578,
+          "state": "success"
         }
       ]
     },
     {
-      "id": 49478505616,
-      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505616",
+      "id": 49483790569,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49483790569",
       "jobs": [
         {
-          "name": "evidence",
-          "id": 152315894021,
+          "name": "source",
+          "id": 152333493513,
           "state": "success"
         },
         {
-          "name": "static-web",
-          "id": 152316156553,
-          "state": "skipped"
+          "name": "validate",
+          "id": 152333648777,
+          "state": "in_progress"
         },
         {
-          "name": "PWA and local files on Linux WebKit",
-          "id": 152316156780,
-          "state": "skipped"
+          "name": "package",
+          "id": 152333648834,
+          "state": "in_progress"
         },
         {
-          "name": "Cloud Play from Wut Web on ${{ matrix.engine }}",
-          "id": 152316157127,
-          "state": "skipped"
-        },
-        {
-          "name": "retire",
-          "id": 152316157235,
-          "state": "skipped"
-        },
-        {
-          "name": "Owned runtime on ${{ matrix.engine }}",
-          "id": 152316157477,
-          "state": "skipped"
-        }
-      ]
-    },
-    {
-      "id": 49478505615,
-      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505615",
-      "jobs": [
-        {
-          "name": "evidence",
-          "id": 152315893849,
-          "state": "success"
-        },
-        {
-          "name": "Owned runtime contracts on firefox",
-          "id": 152316080860,
-          "state": "success"
-        },
-        {
-          "name": "Owned runtime contracts on chromium",
-          "id": 152316080889,
-          "state": "success"
-        },
-        {
-          "name": "Owned WASI host and package contracts",
-          "id": 152316080891,
-          "state": "success"
-        },
-        {
-          "name": "Owned runtime contracts on webkit",
-          "id": 152316081079,
-          "state": "success"
-        },
-        {
-          "name": "retire",
-          "id": 152316082798,
-          "state": "skipped"
+          "name": "build",
+          "id": 152333648950,
+          "state": "in_progress"
         }
       ]
     }
@@ -348,6 +307,34 @@
       },
       "sameSourceUpgrade": 16851901344,
       "networkProfiles": 16850681488
+    },
+    "mainVerified": {
+      "verificationArtifact": 16851679923,
+      "attempt": 2,
+      "api37": {
+        "tests": 68,
+        "passed": 60,
+        "failed": 0,
+        "skipped": 8,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "api35": {
+        "tests": 42,
+        "passed": 40,
+        "failed": 0,
+        "skipped": 2,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "tree": "d65d69e3037015139291061a46618cdb834383b7",
+      "source": "606142767c960583c3378e7864df99093dca2c2c",
+      "canonical": {
+        "id": 16853010583,
+        "digest": "sha256:4a84f310fa96ffc733c8aa6f653c01aace05c62bd0a37c9e0b0630afd61bb2c9"
+      },
+      "release": 49483790569,
+      "releaseURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49483790569"
     }
   }
 }

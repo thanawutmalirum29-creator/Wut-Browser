@@ -1,8 +1,8 @@
-# Wut Browser 0.3.7 Stable · API 37 file selection passed on retry
+# Wut Browser 0.3.7 Stable · Main CI passed and signed release started
 
-2026-12-15 06:49:14 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:58:53 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-Verified SHA-256 and JUnit for browser-cloud attempt 2, job 152324939722 and artifact 16851688497. File selection passed and the final live WebView hierarchy shows wut-upload-fixture.txt (54 bytes) instead of a pending system dialog. The shard completed 30 passed and 8 expected skips with zero failures. The first attempt stopped in DocumentsUI at the Select confirmation. The code and assertions are unchanged. Canonical API 37 still running.
+Main CI run 49478505632 completed successfully on attempt 2 with 22 passed jobs and 2 intentional skips. Verified aggregate 16851679923 pins canonical API 37 artifact 16853010583 (60 pass, 8 scoped skips), browser-cloud 16851688497 and API 35 artifact 16851481936 (40 pass, 2 provider skips) on the tested tree. Both profile languages, the 54-byte file picker, background resume and window recreation passed. Seven upgrade checks ran in separate lanes. Third-party game access was not enabled. Five Cloud smoke jobs were verified. Automatic Stable release 49483790569 passed its source check.
 
 [Current status, exact references and next action](AI_HANDOFF.md)
 
