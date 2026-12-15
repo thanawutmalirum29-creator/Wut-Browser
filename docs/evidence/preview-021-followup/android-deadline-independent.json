@@ -1,0 +1,42 @@
+{
+  "reviewer": "android_recovery",
+  "status": "approved",
+  "scope": "Separate follow-up only; current qualification candidate remains unchanged",
+  "android": {
+    "files": {
+      "app/src/main/java/dev/wut/browser/host/PeerWire.kt": "751814602d055ddac47b39b4ecf8de920d5d53af80b3bb36e7250c8547e4b816",
+      "app/src/test/java/dev/wut/browser/host/PeerExchangeTest.kt": "b1b79284d3ec6a7e7cdb686b663cbd7ba78a2f373d81e8e8d9042cfe5df76022"
+    },
+    "actualTargetedTests": 4,
+    "baselineDripFailed": true,
+    "fixedTargetedTestsAllPassed": true,
+    "nativeSocketTimeoutClosesDescriptor": "Verified cached Okio 3.6.0 SocketAsyncTimeout bytecode and real blocked-write test",
+    "observations": [
+      "One monotonic per-endpoint deadline covers request write and complete response read",
+      "Original 1400/3500/18000 budgets, frame limit, cryptography, packet reuse and inbound code preserved",
+      "Socket.use and native watchdog provide cleanup; input stream not requested in blocked-write regression"
+    ]
+  },
+  "desktop": {
+    "files": {
+      "desktop/host/peer.mjs": "7d7d648ecb5dd54a2cfdff6c963b99f513b514f23fcee50b14def3debcf7a8f9",
+      "desktop/host/test/peer-transport.test.mjs": "52f338711ac8f42763fb224b4a0d53df714a40114209355b9ac75935416f52ac"
+    },
+    "actualCombinedTests": 14,
+    "baseline": {
+      "passed": 2,
+      "failed": 3
+    },
+    "corrected": {
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "observations": [
+      "Connect deadline and response timer cleared in finally with socket destruction",
+      "One shared sealed packet reused across endpoint fallback",
+      "Monotonic guard rejects a valid authenticated late completion despite delayed timer delivery",
+      "Owned loopback mapping retains production address validation and exact packet authentication; authority dispatch count proves no repeated effect"
+    ]
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "run": 49418134247,
+  "attempt": 1,
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "sourceInventoryCheckout": "Detached checkout of the exact tested merge; no candidate edits.",
+  "validatorSources": {
+    "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2",
+    "scripts/cloud_evidence.py": "397f0af0cfeb8fd77b2a2517ed10b7f8d156166e58ef27b860404d13d64d11c6"
+  },
+  "requiredOriginalJobSteps": "All required Desktop native/build/installer/validation steps and Cloud Host build/restart/export steps succeeded at attempt1. Unchanged Evidence.require_steps accepted original full API observations.",
+  "artifactMetadata": [
+    {
+      "id": 16823240355,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgyMzI0MDM1NQ==",
+      "name": "cloud-host-1",
+      "size_in_bytes": 3171,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16823240355",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16823240355/zip",
+      "expired": false,
+      "digest": "sha256:2b06bc4134f97f29849a5766cf24b718642e415661b2309413140392dd19641e",
+      "created_at": "2026-12-14T23:23:10Z",
+      "updated_at": "2026-12-14T23:23:10Z",
+      "expires_at": "2027-01-13T23:23:10Z",
+      "workflow_run": {
+        "id": 49418134247,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2"
+      }
+    },
+    {
+      "id": 16821188569,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgyMTE4ODU2OQ==",
+      "name": "cloud-image-1",
+      "size_in_bytes": 377805742,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16821188569",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16821188569/zip",
+      "expired": false,
+      "digest": "sha256:9bfc520ce5c9ecf2b6deccc2f8f7139a0bb5b9ad7e6ed2dc157e4cd5132f0109",
+      "created_at": "2026-12-14T23:23:23Z",
+      "updated_at": "2026-12-14T23:23:23Z",
+      "expires_at": "2026-12-28T23:23:20Z",
+      "workflow_run": {
+        "id": 49418134247,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2"
+      }
+    },
+    {
+      "id": 16820174111,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgyMDE3NDExMQ==",
+      "name": "desktop-linux-1",
+      "size_in_bytes": 257316831,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16820174111",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16820174111/zip",
+      "expired": false,
+      "digest": "sha256:bedf3396c25a288d26eb626dc43c82510f1b381bfaf16607cf46f28b5da28512",
+      "created_at": "2026-12-14T23:22:51Z",
+      "updated_at": "2026-12-14T23:22:51Z",
+      "expires_at": "2027-01-13T23:22:47Z",
+      "workflow_run": {
+        "id": 49418134247,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2"
+      }
+    },
+    {
+      "id": 16823220942,
+      "name": "desktop-windows-1",
+      "size_in_bytes": 237224457,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16823220942",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16823220942/zip",
+      "expired": false,
+      "created_at": "2026-12-14T23:26:35Z",
+      "expires_at": "2027-01-13T23:26:32Z",
+      "updated_at": "2026-12-14T23:26:35Z",
+      "digest": "sha256:a85403ac08916d3cd7f46d7f7b61ab0825330a09b3f0f83d26b7fa5b26a88712",
+      "workflow_run": {
+        "id": 49418134247,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2"
+      }
+    }
+  ],
+  "retainedSmallMembers": {
+    "cloud-host-1/caddy.log": {
+      "artifact": 16823240355,
+      "originalMember": "caddy.log",
+      "bytes": 114,
+      "sha256": "3210a6388db4d2a185f0193d64578edec147e97eb0ab07ab5b7473abb71676d8"
+    },
+    "cloud-host-1/container.log": {
+      "artifact": 16823240355,
+      "originalMember": "container.log",
+      "bytes": 256,
+      "sha256": "2ccc147fb908ed2115e01e7c8a14a6842c318473a88f2dc23f68fe5831fad515"
+    },
+    "cloud-host-1/cloud.xml": {
+      "artifact": 16823240355,
+      "originalMember": "cloud.xml",
+      "bytes": 6492,
+      "sha256": "6fc3cf29208a76bfa91262d025dce5cb75b7317fe8bde3b3c6b850b5ce55b8b8"
+    },
+    "cloud-host-1/direct.log": {
+      "artifact": 16823240355,
+      "originalMember": "direct.log",
+      "bytes": 115,
+      "sha256": "051f31bf1d4dec7184a32cf0701154a73d840ea44fb23f046ea23e7b3e8712b9"
+    },
+    "cloud-host-1/image.txt": {
+      "artifact": 16823240355,
+      "originalMember": "image.txt",
+      "bytes": 72,
+      "sha256": "a134e8f9d89568f34976827bbe689eed259ba18b7afe35a8796beb4250c0d014"
+    },
+    "cloud-host-1/source.txt": {
+      "artifact": 16823240355,
+      "originalMember": "source.txt",
+      "bytes": 91,
+      "sha256": "21ae8c20440e2c2b8761b6efc8ad7ae87a7fdb093b43737f5a9fcef337ae473f"
+    },
+    "cloud-host-1/turn.log": {
+      "artifact": 16823240355,
+      "originalMember": "turn.log",
+      "bytes": 86,
+      "sha256": "c5d7130c7ed50f03650fbc104571555719ef8d0602526c9efcbdf3634e650d20"
+    },
+    "cloud-image-1/SHA256SUMS": {
+      "artifact": 16821188569,
+      "originalMember": "SHA256SUMS",
+      "bytes": 101,
+      "sha256": "af3d71e9b507abc1abe1c8166bf4447084c4d46476e204eb3ceeb7a484cbb742"
+    },
+    "cloud-image-1/image.txt": {
+      "artifact": 16821188569,
+      "originalMember": "image.txt",
+      "bytes": 72,
+      "sha256": "a134e8f9d89568f34976827bbe689eed259ba18b7afe35a8796beb4250c0d014"
+    },
+    "cloud-image-1/container.log": {
+      "artifact": 16821188569,
+      "originalMember": "container.log",
+      "bytes": 256,
+      "sha256": "2ccc147fb908ed2115e01e7c8a14a6842c318473a88f2dc23f68fe5831fad515"
+    },
+    "cloud-image-1/source.txt": {
+      "artifact": 16821188569,
+      "originalMember": "source.txt",
+      "bytes": 91,
+      "sha256": "21ae8c20440e2c2b8761b6efc8ad7ae87a7fdb093b43737f5a9fcef337ae473f"
+    },
+    "desktop-linux-1/app.log": {
+      "artifact": 16820174111,
+      "originalMember": "app.log",
+      "bytes": 449,
+      "sha256": "79edaff3eb330bc5b74d9dd609da43795a048945172592e15beb4a007d0132c5"
+    },
+    "desktop-linux-1/installers.log": {
+      "artifact": 16820174111,
+      "originalMember": "installers.log",
+      "bytes": 397,
+      "sha256": "32cff303e69cf6beca5a7c3125fdc82da044a31890a2861c894dbd11b116f973"
+    },
+    "desktop-linux-1/desktop.xml": {
+      "artifact": 16820174111,
+      "originalMember": "desktop.xml",
+      "bytes": 15935,
+      "sha256": "92d96ddb698ef0c40b84a045021f1fc7baf63ae701db702c89d64f792530f5c9"
+    },
+    "desktop-linux-1/network.log": {
+      "artifact": 16820174111,
+      "originalMember": "network.log",
+      "bytes": 187,
+      "sha256": "75ddc5a0214622815390a77aaae5108e1aaf9b9920242c9576e2c6f7c72bd934"
+    },
+    "desktop-linux-1/results.json": {
+      "artifact": 16820174111,
+      "originalMember": "results.json",
+      "bytes": 7423,
+      "sha256": "aa2cc49a2c902ac5eb3ebb2e1d1fbafa986a3987aaad85760292e411a5d3f2d0"
+    },
+    "desktop-windows-1/app.log": {
+      "artifact": 16823220942,
+      "originalMember": "app.log",
+      "bytes": 449,
+      "sha256": "6e6df0c1f02b888329170c81d2c612858b914fac49e1a221404ceacde538452a"
+    },
+    "desktop-windows-1/installers.log": {
+      "artifact": 16823220942,
+      "originalMember": "installers.log",
+      "bytes": 557,
+      "sha256": "eed38dbdca0048bd818549a810ed78a85f539357260c1c2b763dab9d5186b9aa"
+    },
+    "desktop-windows-1/desktop.xml": {
+      "artifact": 16823220942,
+      "originalMember": "desktop.xml",
+      "bytes": 14998,
+      "sha256": "7c3ff4e8d0150c96efc8cb35a6d3f95ac114fbc8c8aba34c3d858caec2c8d12b"
+    },
+    "desktop-windows-1/network.log": {
+      "artifact": 16823220942,
+      "originalMember": "network.log",
+      "bytes": 319,
+      "sha256": "a90239e672b4cb0595493f2514b1407ec9c03c5d45df52b8dcf8db96195355d9"
+    },
+    "desktop-windows-1/results.json": {
+      "artifact": 16823220942,
+      "originalMember": "results.json",
+      "bytes": 7548,
+      "sha256": "78d56d7ffbeb7018e969936d99cea386dabb8bcb2cf3894d35937cf2d9124f25"
+    }
+  },
+  "compactArchiveScope": "native-report-originals.zip is a compact copy of exact small members from the verified original archives; it is not a GitHub-original ZIP. Large installer/image bytes remain in the original GitHub artifacts and local evidence cache.",
+  "checks": {
+    "desktopLinux": {
+      "nodeTests": 72,
+      "skips": 0,
+      "actualAndReportedChecksEqual": true,
+      "nativeAppNetworkAndBothInstallerLaunches": "passed"
+    },
+    "desktopWindows": {
+      "nodeTests": 72,
+      "skips": 0,
+      "actualAndReportedChecksEqual": true,
+      "nativeAppNetworkAndBothInstallerLaunches": "passed"
+    },
+    "cloudHost": {
+      "nodeTests": 28,
+      "skips": 0,
+      "turnDecodedFrames": 10,
+      "directLoopback": "passed",
+      "caddyLoopback": "passed",
+      "image": "sha256:daf66be205281a6e58dedc90d0a1bdb0111a9d7360cb1d35a7abbbfd646bf55e",
+      "dockerArchiveSha256": "d6f0801a49e249b1040d170af9b692ee85895b3dd32cf0867576a44db74b6aaa"
+    }
+  },
+  "candidateStatus": "blocked; original Cloud-play 149/150 and API35 localization failure are not erased by component passes",
+  "endurancePolicy": "User postponed further 30/60-minute development runs until final frozen-source qualification. Retain produced originals; cancellation of mixed run is managed separately and must not be reported as a pass.",
+  "localExecution": "Only original-data/source/hash validation; no installer, Docker image or native browser artifact was executed locally."
+}

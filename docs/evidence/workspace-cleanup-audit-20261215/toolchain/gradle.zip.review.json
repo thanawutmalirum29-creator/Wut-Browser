@@ -1,0 +1,69 @@
+{
+  "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/gradle.zip",
+  "archiveBytes": 136983045,
+  "archiveSha256": "20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78",
+  "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/gradle-8.13",
+  "archivePrefix": "gradle-8.13",
+  "criticalMatches": [
+    {
+      "archiveMember": "gradle-8.13/bin/gradle",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/gradle-8.13/bin/gradle",
+      "bytes": 8826,
+      "archiveMemberSha256": "5a7ae6e523747516cc026dea0314023a8e3ee9c89e6c4e975b75b5924b1e7a13",
+      "installedSha256": "5a7ae6e523747516cc026dea0314023a8e3ee9c89e6c4e975b75b5924b1e7a13",
+      "matched": true
+    },
+    {
+      "archiveMember": "gradle-8.13/lib/gradle-launcher-8.13.jar",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/gradle-8.13/lib/gradle-launcher-8.13.jar",
+      "bytes": 325108,
+      "archiveMemberSha256": "56a30262647231bf3ab30b2bf090f5ecacff9329d3f1af1a1de73fd1ab4c64b4",
+      "installedSha256": "56a30262647231bf3ab30b2bf090f5ecacff9329d3f1af1a1de73fd1ab4c64b4",
+      "matched": true
+    },
+    {
+      "archiveMember": "gradle-8.13/lib/plugins/gradle-wrapper-main-8.13.jar",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/gradle-8.13/lib/plugins/gradle-wrapper-main-8.13.jar",
+      "bytes": 42890,
+      "archiveMemberSha256": "78e3fe4f5eb0121f818ef2563eec8e6a7facf24203b7690fcdf9679befc5ae22",
+      "installedSha256": "78e3fe4f5eb0121f818ef2563eec8e6a7facf24203b7690fcdf9679befc5ae22",
+      "matched": true
+    }
+  ],
+  "probes": [
+    {
+      "argv": [
+        "/workspace/scratch/a3dade00c754/android-toolchain/gradle-8.13/bin/gradle",
+        "--offline",
+        "--no-daemon",
+        "--version"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 1.097,
+      "output": "\n------------------------------------------------------------\nGradle 8.13\n------------------------------------------------------------\n\nBuild time:    2025-02-25 09:22:14 UTC\nRevision:      073314332697ba45c16c0a0ce1891fa6794179ff\n\nKotlin:        2.0.21\nGroovy:        3.0.22\nAnt:           Apache Ant(TM) version 1.10.15 compiled on August 25 2024\nLauncher JVM:  21.0.2 (Oracle Corporation 21.0.2+13-58)\nDaemon JVM:    /workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2 (no JDK specified, using current Java home)\nOS:            Linux 6.18.64 amd64\n\n",
+      "expectedOutputSubstring": "Gradle 8.13",
+      "passed": true
+    }
+  ],
+  "removedAnything": false,
+  "archiveMemberCount": 319,
+  "regularFileCount": 313,
+  "missingOrMismatchedMembers": [
+    {
+      "path": "bin/gradle.bat",
+      "type": "file",
+      "archiveBytes": 3037,
+      "archiveExecutable": true,
+      "installedBytes": 3037,
+      "matched": false
+    }
+  ],
+  "installedInventoryComplete": false,
+  "inventory": {
+    "path": "/workspace/scratch/a3dade00c754/evidence/web/toolchain-installer-audit/gradle.zip.inventory.json.gz",
+    "uncompressedSha256": "e9fc4e9435a0b8a40fbb82fb57a8b98b052abd5707a383d82778ebc4f6c2e858",
+    "gzipSha256": "89f3aad7add13fe3e17b8b7f29f61435e1a424173fab830cbec4ef5e5cc9cb84"
+  },
+  "archiveUnchangedDuringAudit": true,
+  "eligibleForRootToRemoveRedundantDownload": false
+}

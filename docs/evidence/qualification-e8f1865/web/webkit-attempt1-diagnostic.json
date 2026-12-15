@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "status": "blocked-original-web-attempt1-setup-cancellation",
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "run": 49374819542,
+  "attempt": 1,
+  "tested": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "job": 151957275331,
+  "conclusion": "cancelled",
+  "stage": {
+    "name": "Install the selected browser",
+    "startedUTC": "2026-12-14T19:38:02Z",
+    "completedUTC": "2026-12-14T19:50:00Z",
+    "conclusion": "cancelled"
+  },
+  "observedCause": "The original log shows ongoing Ubuntu dependency downloads from azure.archive.ubuntu.com until the operation was cancelled. No product test ran in this job.",
+  "inference": "The cancellation timing is consistent with the unchanged cloud-browser job timeout of12minutes; no check-run annotation is available through this connector.",
+  "unchangedVerifierRejected": "Run not successful",
+  "verifierSha256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+  "originalLog": {
+    "path": "webkit-cloud-attempt1.log",
+    "sha256": "dcd46e9b218de98ef27e2ea69e1ae513fdd710f94b5f3b7ccdfb089110c3be88"
+  },
+  "partialArtifact": {
+    "id": 16800024856,
+    "bytes": 574,
+    "digest": "sha256:44d08ed5cb146637868d0ab27ca7d72125a6b01a7b22f72ffff125a7cb4e7e1d",
+    "files": [
+      "sha256.txt",
+      "source.txt"
+    ],
+    "productReports": 0
+  },
+  "skippedSteps": [
+    "Check local touch keyboard with a stopped origin",
+    "Verify unified Local and Cloud tabs",
+    "Verify one-screen layouts, profile isolation and retained browser tabs",
+    "Check out the profile-aware Web 0.2.1 source",
+    "Verify manual profile migration and offline reload",
+    "Prepare local relay for WebKit without starting a system service",
+    "Test touch layouts, HTTPS handoff and the real host",
+    "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+  ],
+  "rootCauseScope": "CI dependency installation; no product assertion failure observed",
+  "retryRequestedByThisAgent": false,
+  "sourceModified": false
+}

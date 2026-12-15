@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "status": "passed-with-capture-scope",
+  "reviewer": "web_streaming",
+  "createdUTC": "2026-12-14T20:54:54.440672+00:00",
+  "artifact": {
+    "id": 16806803931,
+    "run": 49383688332,
+    "attempt": 1,
+    "zip": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/android-api35-regression-evidence-1.zip",
+    "bytes": 11197529,
+    "sha256": "1207d40db6ae9f77b29c96fca28493a95c8b5beea8b2c3068cf801feeacddd52"
+  },
+  "source": {
+    "head": "e7a59afcaba550d6e030ef28044087f086403d63",
+    "testedMerge": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+    "tree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025"
+  },
+  "device": {
+    "api": 35,
+    "webView": "com.google.android.webview 124.0.6367.219"
+  },
+  "visuallyInspectedOriginalPngs": [
+    "gaming-controls/fullscreen_choice-picker-cancel.png",
+    "gaming-controls/fullscreen_choice-picker-remember.png",
+    "gaming-controls/fullscreen_choice-remembered-after-recreate.png",
+    "gaming-controls/fullscreen_choice-unremembered-tabs.png",
+    "gaming-controls/popup_return-external-explanation.png",
+    "gaming-controls/popup_return-popup-before-gesture.png",
+    "gaming-controls/popup_return-popup-return-banner.png",
+    "gaming-controls/popup_return-popup-returned.png",
+    "gaming-controls/resource_warning-warning-accept.png",
+    "gaming-controls/resource_warning-warning-accepted.png",
+    "gaming-controls/resource_warning-warning-cancel.png",
+    "independent-popup/back.png",
+    "independent-popup/before.png",
+    "independent-popup/google-return.png",
+    "independent-popup/open.png",
+    "independent-popup/warning.png"
+  ],
+  "originalMembersIndependentlyCompared": {
+    "gaming-controls/fullscreen_choice-picker-cancel.png": {
+      "bytes": 132901,
+      "sha256": "4f054c3bced23ff3ff8d8abdcf25fb2c7064c4c0426966b2f148add3001d36fb",
+      "originalZipMember": "gaming-controls/fullscreen_choice-picker-cancel.png"
+    },
+    "gaming-controls/fullscreen_choice-picker-remember.png": {
+      "bytes": 132334,
+      "sha256": "e7a553e5b3fa4cf9d9e2ce841991c19d5f35592ceb4f8f999b65e5556e4dd1d7",
+      "originalZipMember": "gaming-controls/fullscreen_choice-picker-remember.png"
+    },
+    "gaming-controls/fullscreen_choice-remembered-after-recreate.png": {
+      "bytes": 188464,
+      "sha256": "1b0ccad89f4f63ee5dbbd38349e80f8dd7b3cfeb8a351e7be3481231bbe40b78",
+      "originalZipMember": "gaming-controls/fullscreen_choice-remembered-after-recreate.png"
+    },
+    "gaming-controls/fullscreen_choice-unremembered-tabs.png": {
+      "bytes": 180802,
+      "sha256": "c6b239278b91b54013ac3f7519dd8f49cd6f597ea2fe3bdf0b9594d0c49e9c02",
+      "originalZipMember": "gaming-controls/fullscreen_choice-unremembered-tabs.png"
+    },
+    "gaming-controls/popup_return-external-explanation.png": {
+      "bytes": 181540,
+      "sha256": "e1d888f2f041e403fb4ed9a19d1b2699e17ab96d5aab4dd820d002267e4ac166",
+      "originalZipMember": "gaming-controls/popup_return-external-explanation.png"
+    },
+    "gaming-controls/popup_return-popup-before-gesture.png": {
+      "bytes": 148736,
+      "sha256": "13a3f6d8bc1a80f1ac033c8fc3a490cb683b00b734830fd29c6bd9d3d4472ff7",
+      "originalZipMember": "gaming-controls/popup_return-popup-before-gesture.png"
+    },
+    "gaming-controls/popup_return-popup-return-banner.png": {
+      "bytes": 174667,
+      "sha256": "10467e99e7b49b5b105f445003c7b408c0d6f4be87ca1d54ccea6406bd8bc4f2",
+      "originalZipMember": "gaming-controls/popup_return-popup-return-banner.png"
+    },
+    "gaming-controls/popup_return-popup-returned.png": {
+      "bytes": 148736,
+      "sha256": "13a3f6d8bc1a80f1ac033c8fc3a490cb683b00b734830fd29c6bd9d3d4472ff7",
+      "originalZipMember": "gaming-controls/popup_return-popup-returned.png"
+    },
+    "gaming-controls/resource_warning-warning-accept.png": {
+      "bytes": 168023,
+      "sha256": "c5926d27d723f8a595374c1de4f4d120701c1a872b6fad736274e2f2ee826e3c",
+      "originalZipMember": "gaming-controls/resource_warning-warning-accept.png"
+    },
+    "gaming-controls/resource_warning-warning-accepted.png": {
+      "bytes": 213668,
+      "sha256": "64076914eb0c1d3fd7f088027f33959dbb840ce1f2b030879c5c8e52184f081c",
+      "originalZipMember": "gaming-controls/resource_warning-warning-accepted.png"
+    },
+    "gaming-controls/resource_warning-warning-cancel.png": {
+      "bytes": 168023,
+      "sha256": "c5926d27d723f8a595374c1de4f4d120701c1a872b6fad736274e2f2ee826e3c",
+      "originalZipMember": "gaming-controls/resource_warning-warning-cancel.png"
+    },
+    "independent-popup/back.png": {
+      "bytes": 322234,
+      "sha256": "1a4ffd7134af9f2a16d4b6c449a4aab798d8e6907eb4714379fe8de87378e05a",
+      "originalZipMember": "independent-popup/back.png"
+    },
+    "independent-popup/before.png": {
+      "bytes": 322630,
+      "sha256": "fa5f495eb23182255a9272b4e6d4a407d424c57aecc50389840422e4d27a4837",
+      "originalZipMember": "independent-popup/before.png"
+    },
+    "independent-popup/google-return.png": {
+      "bytes": 322296,
+      "sha256": "dd12237c3c847c388b3c587db7e6a1b5c2aa050520250f059e1ec5342bfbbe76",
+      "originalZipMember": "independent-popup/google-return.png"
+    },
+    "independent-popup/open.png": {
+      "bytes": 174635,
+      "sha256": "0ed6a1e72e2a6d3a8e0ba5cc75bff124f28ecc247b669c4ab79bd4d7db3aeb36",
+      "originalZipMember": "independent-popup/open.png"
+    },
+    "independent-popup/warning.png": {
+      "bytes": 222712,
+      "sha256": "cf61263e9c064b50b5fa2716e93d3ade5c3372ff34972c5aafa2e9ea6bcbf1dd",
+      "originalZipMember": "independent-popup/warning.png"
+    },
+    "gaming-controls/fullscreen_choice-picker-cancel.xml": {
+      "bytes": 21710,
+      "sha256": "fff26d5dd24a95c60d0026d524aae459010a64d2e435719fae6323591e237530",
+      "originalZipMember": "gaming-controls/fullscreen_choice-picker-cancel.xml"
+    },
+    "gaming-controls/fullscreen_choice-picker-remember.xml": {
+      "bytes": 21709,
+      "sha256": "1e2c6cc130d1bb18793af4f2f28682c077807400ae0b8bc1f653f4bbce1e755b",
+      "originalZipMember": "gaming-controls/fullscreen_choice-picker-remember.xml"
+    },
+    "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": {
+      "bytes": 32521,
+      "sha256": "da5b56575cb56041836ea5d9b861e182402919892243a1457bc9110d1c9bfaa6",
+      "originalZipMember": "gaming-controls/fullscreen_choice-remembered-after-recreate.xml"
+    },
+    "gaming-controls/fullscreen_choice-unremembered-tabs.xml": {
+      "bytes": 35787,
+      "sha256": "bcebf1597f25716dfa6fd44feb81da9258ce00b058be31946424e673ec089416",
+      "originalZipMember": "gaming-controls/fullscreen_choice-unremembered-tabs.xml"
+    },
+    "gaming-controls/popup_return-external-explanation.xml": {
+      "bytes": 19298,
+      "sha256": "d00a358f9d9278b4641dc5da4bce32236c0d015f2f9b7267d36fe8e453b9f012",
+      "originalZipMember": "gaming-controls/popup_return-external-explanation.xml"
+    },
+    "gaming-controls/popup_return-popup-before-gesture.xml": {
+      "bytes": 33002,
+      "sha256": "b083292fe139bdfb1fe0a16009d2fbbd6f71300d075829a05e94788c347ed09b",
+      "originalZipMember": "gaming-controls/popup_return-popup-before-gesture.xml"
+    },
+    "gaming-controls/popup_return-popup-return-banner.xml": {
+      "bytes": 37202,
+      "sha256": "be6eb97d36ed4932f21feb370c1c529bfd83bf7b348935545aa14089bee18c86",
+      "originalZipMember": "gaming-controls/popup_return-popup-return-banner.xml"
+    },
+    "gaming-controls/popup_return-popup-returned.xml": {
+      "bytes": 33002,
+      "sha256": "94ab1e23c32fee9971c12f571918baccbaec9469c80c9d80636bae4f4ab8c646",
+      "originalZipMember": "gaming-controls/popup_return-popup-returned.xml"
+    },
+    "gaming-controls/resource_warning-warning-accept.xml": {
+      "bytes": 18881,
+      "sha256": "7db9065b5631d54f1fb66df38f3cdc5b81314838ba9b290b9fdbdeda9d116f54",
+      "originalZipMember": "gaming-controls/resource_warning-warning-accept.xml"
+    },
+    "gaming-controls/resource_warning-warning-accepted.xml": {
+      "bytes": 42044,
+      "sha256": "9418ed67149b07ff2ca270564727fdd68edcc5275ce43eff5ec02e8426cfb8c7",
+      "originalZipMember": "gaming-controls/resource_warning-warning-accepted.xml"
+    },
+    "gaming-controls/resource_warning-warning-cancel.xml": {
+      "bytes": 18881,
+      "sha256": "144d72c913a5c3972f064ff61852126fcc461969c76744230858919bdb0bd591",
+      "originalZipMember": "gaming-controls/resource_warning-warning-cancel.xml"
+    },
+    "independent-popup/back.xml": {
+      "bytes": 36041,
+      "sha256": "99b092739681c484e770444dcae6c050ffaa985865ef60760b9f9ce3be020f9f",
+      "originalZipMember": "independent-popup/back.xml"
+    },
+    "independent-popup/before.xml": {
+      "bytes": 36041,
+      "sha256": "45960d7c61a1acb0ae53c452f60ba3d13ee6b4f2a0e8bbe4776e6b319f77f499",
+      "originalZipMember": "independent-popup/before.xml"
+    },
+    "independent-popup/google-return.xml": {
+      "bytes": 35991,
+      "sha256": "2c10f50bfee7d6d8df1157231e48e68d300aabbbba579108b0507724bd38aef3",
+      "originalZipMember": "independent-popup/google-return.xml"
+    },
+    "independent-popup/open.xml": {
+      "bytes": 38271,
+      "sha256": "3c139b7519de0c81ba3534522d6cbba06e7083152ca68f68b3d31547835b21ba",
+      "originalZipMember": "independent-popup/open.xml"
+    },
+    "independent-popup/warning.xml": {
+      "bytes": 19174,
+      "sha256": "0dea655849296867d83512b5f9130c44bb6201990b5203c9fa0ea60eb7c3ee83",
+      "originalZipMember": "independent-popup/warning.xml"
+    },
+    "gaming-controls-evidence.json": {
+      "bytes": 28340,
+      "sha256": "86785cc7aecc2276c84ce493c14236acb99df5ec74165fa7a754cb68944631e7",
+      "originalZipMember": "gaming-controls-evidence.json"
+    },
+    "independent-session-evidence.json": {
+      "bytes": 19874,
+      "sha256": "044790d6abebad97bbe942e6ddde0451fa1b7da00908cf6352e51d0f68c7c40a",
+      "originalZipMember": "independent-session-evidence.json"
+    },
+    "build-inputs.json": {
+      "bytes": 3224,
+      "sha256": "b1c088c2f155e7d83f61274d05daa901bc2d37d732b6444008db4e3db3e32a32",
+      "originalZipMember": "build-inputs.json"
+    },
+    "device-test-evidence.json": {
+      "bytes": 10915,
+      "sha256": "9d94fcdc06bf6998478872a8d71c2f26a0f16b8968fd384c11cf5c78be7e796e",
+      "originalZipMember": "device-test-evidence.json"
+    }
+  },
+  "rememberSwitchXml": {
+    "cancel": {
+      "checked": "false",
+      "enabled": "true",
+      "bounds": "[760,1050][897,1176]"
+    },
+    "remember": {
+      "checked": "true",
+      "enabled": "true",
+      "bounds": "[760,1050][897,1176]"
+    }
+  },
+  "findings": [
+    "Both fullscreen picker captures expose all three modes and Cancel without overlap; Remember my choice is visibly off/on respectively, confirmed by original XML checked=false/true.",
+    "The unremembered-tabs capture shows the top tab strip and exit control with local page content beneath. The remembered-after-recreate capture shows the floating W control and local page. No SystemUI fullscreen notice obscures these four supplied captures.",
+    "Resource warning captures state the requested two tabs versus recommended one, explain memory/heat/disconnection risk, and keep Cancel and Accept risk and open fully readable. The accepted capture visibly selects Controls B alongside Controls A; this is a warning with an explicit continuation path, not evidence of a hard tab cap.",
+    "Gaming popup captures show the owned loopback origin and Back to site banner; the returned capture restores the visible opener instance. The external sign-in explanation clearly separates external-browser sign-in and network settings from Wut profiles/proxy, with BACK TO GAME and OPEN GAME both unobscured.",
+    "Independent-popup captures show the synthetic owned fixture before opening, a readable Thai resource warning, the Thai return banner, and the opener after return. Visible marker text and instance identifiers are consistent across the before/back/Google-return views; full state equality remains a raw-test claim rather than something inferred solely from pixels.",
+    "Long tab titles use ellipses and the tab strip can show partial neighboring tabs, while the return/banner and dialog actions remain visible. No visual blocker was found in the supplied captures."
+  ],
+  "limits": [
+    "Static visual/source review of these sixteen original captures only; no new emulator, browser, probe, input, external account or source change.",
+    "The local fixture marker output extends below the viewport; this review does not claim every storage value is visible. Complete storage/document identity is covered separately by the unchanged raw validator.",
+    "The Google-return filename denotes a synthetic owned return path. No Google authentication or external browser session is qualified; raw gaming evidence explicitly reports externalBrowserLaunched=false.",
+    "Remembered-after-recreate is an Activity recreation scenario; a new visible document instance there is not asserted to equal the pre-recreation instance.",
+    "These images do not establish physical-device performance, unlimited tab capacity, a canonical whole-suite pass, or resolution of the separate profile-retirement failure.",
+    "Original copy-error sidecars are preserved; all reviewed complete PNG/XML bytes match the original ZIP members."
+  ],
+  "sourceEdits": [],
+  "newTestRuns": []
+}

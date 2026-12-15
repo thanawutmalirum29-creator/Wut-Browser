@@ -1,0 +1,266 @@
+[
+  {
+    "className": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation"
+  },
+  {
+    "className": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions"
+  },
+  {
+    "className": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
+  },
+  {
+    "className": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "normalRecoveryDoesNotOverrideManualSuspension"
+  },
+  {
+    "className": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument"
+  },
+  {
+    "className": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments"
+  },
+  {
+    "className": "dev.wut.browser.AndroidHostDeviceTest",
+    "method": "signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession"
+  },
+  {
+    "className": "dev.wut.browser.BrowserDeviceTest",
+    "method": "backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs"
+  },
+  {
+    "className": "dev.wut.browser.BrowserDeviceTest",
+    "method": "canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage"
+  },
+  {
+    "className": "dev.wut.browser.BrowserDeviceTest",
+    "method": "clearingOneProfilePreservesAnotherProfilesStorageAndDocument"
+  },
+  {
+    "className": "dev.wut.browser.BrowserDeviceTest",
+    "method": "closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab"
+  },
+  {
+    "className": "dev.wut.browser.BrowserDeviceTest",
+    "method": "metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings"
+  },
+  {
+    "className": "dev.wut.browser.BrowserDeviceTest",
+    "method": "oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments"
+  },
+  {
+    "className": "dev.wut.browser.BrowserDeviceTest",
+    "method": "rendererTerminationIsReportedAndRecoveryRequiresExplicitAction"
+  },
+  {
+    "className": "dev.wut.browser.BrowserDeviceTest",
+    "method": "sameProfileSharesStorageAndDifferentProfilesIsolateStorage"
+  },
+  {
+    "className": "dev.wut.browser.BrowserDeviceTest",
+    "method": "selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename"
+  },
+  {
+    "className": "dev.wut.browser.BrowserDeviceTest",
+    "method": "splitVisibilityAndOrientationKeepTheSameDocuments"
+  },
+  {
+    "className": "dev.wut.browser.CloudPlayerDeviceTest",
+    "method": "packagedReceiverKeepsDocumentAcrossResize"
+  },
+  {
+    "className": "dev.wut.browser.GamingControlsDeviceTest",
+    "method": "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation"
+  },
+  {
+    "className": "dev.wut.browser.GamingControlsDeviceTest",
+    "method": "popupReturnControlAndExternalSignInExplanationPreserveTheOpener"
+  },
+  {
+    "className": "dev.wut.browser.GamingControlsDeviceTest",
+    "method": "resourceWarningCancellationAndAcceptanceUseTheVisibleControls"
+  },
+  {
+    "className": "dev.wut.browser.IndependentSessionDeviceTest",
+    "method": "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile"
+  },
+  {
+    "className": "dev.wut.browser.IndependentSessionDeviceTest",
+    "method": "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments"
+  },
+  {
+    "className": "dev.wut.browser.IndependentSessionDeviceTest",
+    "method": "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile"
+  },
+  {
+    "className": "dev.wut.browser.IndependentSessionDeviceTest",
+    "method": "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions"
+  },
+  {
+    "className": "dev.wut.browser.IndependentSessionDeviceTest",
+    "method": "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation"
+  },
+  {
+    "className": "dev.wut.browser.LocalizationDeviceTest",
+    "method": "persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "cancellingTheNativeProbeClosesItsStalledTunnel"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "failedHttpSubresourceRetainsThePageAndSanitizesItsIssue"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "nativeDiagnosticRejectsUntrustedTls"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "rejectedManualTunnelNeverFallsBackToTheOrigin"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "systemAndManualProxyUseRealTlsAndKeepTheExistingDocument"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "untrustedCertificateNeverLoadsOwnedHttpContent"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "untrustedTlsSubresourceDoesNotDisconnectTheHealthyDocument"
+  },
+  {
+    "className": "dev.wut.browser.NetworkDeviceTest",
+    "method": "updaterUsesTheSelectedProxyAndStopsOnItsRejection"
+  },
+  {
+    "className": "dev.wut.browser.OfficialGameSmokeDeviceTest",
+    "method": "openOneOfficialWolvesvillePageForVisualReview"
+  },
+  {
+    "className": "dev.wut.browser.ProfileLocalizationDeviceTest",
+    "method": "englishAndThaiExplainProfilesAndCancelDestructiveActions"
+  },
+  {
+    "className": "dev.wut.browser.ProfileOperationDeviceTest",
+    "method": "deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles"
+  },
+  {
+    "className": "dev.wut.browser.ProfileOperationDeviceTest",
+    "method": "scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation"
+  },
+  {
+    "className": "dev.wut.browser.ProfileUpgradeDeviceTest",
+    "method": "seedIndependentProfiles"
+  },
+  {
+    "className": "dev.wut.browser.ProfileUpgradeDeviceTest",
+    "method": "verifyIndependentProfilesAfterUpgrade"
+  },
+  {
+    "className": "dev.wut.browser.ProfileUpgradeDeviceTest",
+    "method": "verifyIndependentProfilesBeforeUpgrade"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "encryptedMetadataAndNavigationStateRoundTrip"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "malformedRetirementReferencesCannotHideBehindDiscardedTabUrls"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "schemaThreeLabelsRetainedLocationAndExactOperationRoundTrip"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup"
+  },
+  {
+    "className": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "tabStateIdentifiersCannotEscapeTheirPrivateDirectory"
+  },
+  {
+    "className": "dev.wut.browser.UnifiedCloudDeviceTest",
+    "method": "sameMachineReceiversUseSeparateNativeProfilesAndRetainTheirOwnStorage"
+  },
+  {
+    "className": "dev.wut.browser.UpgradeDeviceTest",
+    "method": "seedUpgradeData"
+  },
+  {
+    "className": "dev.wut.browser.UpgradeDeviceTest",
+    "method": "verifyBaselineSourceMigration"
+  },
+  {
+    "className": "dev.wut.browser.UpgradeDeviceTest",
+    "method": "verifySeedBeforeUpgrade"
+  },
+  {
+    "className": "dev.wut.browser.UpgradeDeviceTest",
+    "method": "verifyUpgradeData"
+  }
+]

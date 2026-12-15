@@ -1,0 +1,29 @@
+{
+  "expected": [
+    "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+    "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+    "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+    "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+  ],
+  "started": [
+    "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+    "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+    "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+    "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+  ],
+  "completed": [
+    "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+    "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+    "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+    "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+  ],
+  "matches": true,
+  "outcomes": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+  ],
+  "preludeActuallyPassed": true,
+  "targetNotSkipped": true
+}

@@ -1,0 +1,72 @@
+{
+  "android-deadline-before.json": {
+    "original": "android-evidence/peer-deadline/baseline/receipt.json",
+    "bytes": 1222,
+    "sha256": "59bdf6393335d5b46b95b2a29843ec7ead6fa4842d48d5bf46a9e38754576748"
+  },
+  "android-deadline-before.xml": {
+    "original": "android-evidence/peer-deadline/baseline/TEST-dev.wut.browser.host.PeerExchangeTest.xml",
+    "bytes": 4560,
+    "sha256": "860b8efe9569ef7985c3db204e6fb6f55afc21098b4fdbf275ed4b0033a9e0a3"
+  },
+  "android-deadline-after.json": {
+    "original": "android-evidence/peer-deadline/fixed/receipt.json",
+    "bytes": 1250,
+    "sha256": "377222ca24f8934e40375299ac76b90dd7703e9b9654070d64f685ea7751958e"
+  },
+  "android-deadline-after.xml": {
+    "original": "android-evidence/peer-deadline/fixed/TEST-dev.wut.browser.host.PeerExchangeTest.xml",
+    "bytes": 866,
+    "sha256": "bc664e173784a18d8cbb795c1232df67b6aaa103ef6b385b7c7880954d6c9ad3"
+  },
+  "android-deadline-independent.json": {
+    "original": "android-evidence/peer-deadline/independent-review.json",
+    "bytes": 1902,
+    "sha256": "15345f238b9d340f7ddaa620f0147f2e77492213193d223f9d796a7c6835b599"
+  },
+  "android-unit.json": {
+    "original": "evidence/integrated-preview-followup/android-unit.json",
+    "bytes": 14445,
+    "sha256": "059a13fa120b6c0848170e0334551696e26260ce5ac02c1f6c1d412c1e4519fb"
+  },
+  "desktop-deadline-before.tap": {
+    "original": "evidence/peer-response-deadline/before.tap",
+    "bytes": 3438,
+    "sha256": "7b19797e0a2fbcfee59fec40f6414d6c2be2265ae24500ddcb47d75b41a22458"
+  },
+  "desktop-deadline-after.tap": {
+    "original": "evidence/peer-response-deadline/after.tap",
+    "bytes": 3313,
+    "sha256": "261c24ff6458c7608af8a2b1890b6b415550a8aa37a9adcb2770d0f0e829dac6"
+  },
+  "desktop-deadline.json": {
+    "original": "evidence/peer-response-deadline/verification.json",
+    "bytes": 1479,
+    "sha256": "b0a23071a61cb381edb07e8c4a7e3f50ff4d3cd67a2416f2757512bab5c579e0"
+  },
+  "relay-before.tap": {
+    "original": "evidence/peer-relay-body-cap/before.tap",
+    "bytes": 5601,
+    "sha256": "f50275d01df9df300905ecad39331db57828f5b0d2d5332e3a09ba100b3459f3"
+  },
+  "relay-after.tap": {
+    "original": "evidence/peer-relay-body-cap/after-combined.tap",
+    "bytes": 5176,
+    "sha256": "51d918af53af4e6dff5b378eb6b9304c85e0d8eb96a9de8219aa43391d08b061"
+  },
+  "relay-after.json": {
+    "original": "evidence/peer-relay-body-cap/after-combined-receipt.json",
+    "bytes": 1003,
+    "sha256": "04378d58e08684f13e5f3408211e6241a747a36b1dfb11aa3b1b62582f0f8d54"
+  },
+  "relay-independent.tap": {
+    "original": "evidence/peer-relay-body-cap/independent.tap",
+    "bytes": 1977,
+    "sha256": "ab7fac18cc2796f2bde878ac5c5a919dc22aef3a4525bee8e49c4b46516e2e58"
+  },
+  "relay-empty-fragments.json": {
+    "original": "evidence/peer-relay-body-cap/independent-empty-fragment.json",
+    "bytes": 334,
+    "sha256": "1586bf4e5463517e2140441eb219203d67a20e299aba26b391b7a87c2e2c2341"
+  }
+}

@@ -1,0 +1,6 @@
+
+> wut-browser@0.2.1 test:installers
+> node test/installers.cjs
+
+{"status":"passed","executable":"wut-browser","platform":"linux","scope":"installer-launch-and-isolation","versions":{"electron":"45.7.0","chrome":"156.0.8078.129"}}
+{"status":"passed","executable":"wut-browser","platform":"linux","scope":"installer-launch-and-isolation","versions":{"electron":"45.7.0","chrome":"156.0.8078.129"}}

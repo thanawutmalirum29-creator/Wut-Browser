@@ -1,0 +1,1911 @@
+{
+  "status": "original-zip-derived-observation-not-causal-proof",
+  "scope": "Compare only fully passing current raw-instrumentation methods to same methods in earlier complete canonical run. Later logcat completions are excluded from canonical pass counts.",
+  "runs": {
+    "previous": {
+      "run": "49383688332",
+      "artifact": 16807797156,
+      "archiveDigest": "sha256:c686f432b9e195b580eb07e80555b06a33ede1ff668967e4d71dd1ede6814e30",
+      "archiveSize": 22795900,
+      "zipCRC": true,
+      "xml": {
+        "name": "AndroidJUnitRunner",
+        "tests": "64",
+        "failures": "0",
+        "skipped": "8",
+        "errors": "0"
+      },
+      "completedPassDurations": {
+        "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments": 25.753,
+        "dev.wut.browser.BrowserDeviceTest#oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments": 48.475,
+        "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions": 14.059,
+        "dev.wut.browser.IndependentSessionDeviceTest#matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments": 91.176,
+        "dev.wut.browser.SessionStoreDeviceTest#authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving": 0.03,
+        "dev.wut.browser.NetworkDeviceTest#cancellingTheNativeProbeClosesItsStalledTunnel": 7.156,
+        "dev.wut.browser.BrowserDeviceTest#canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage": 9.443,
+        "dev.wut.browser.ProfileOperationDeviceTest#scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation": 12.59,
+        "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls": 18.203,
+        "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs": 9.489,
+        "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile": 11.7,
+        "dev.wut.browser.NetworkDeviceTest#untrustedTlsSubresourceDoesNotDisconnectTheHealthyDocument": 4.445,
+        "dev.wut.browser.SessionStoreDeviceTest#corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten": 0.012,
+        "dev.wut.browser.SessionStoreDeviceTest#authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes": 0.076,
+        "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticRejectsUntrustedTls": 6.882,
+        "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions": 65.851,
+        "dev.wut.browser.AndroidHostDeviceTest#signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession": 4.579,
+        "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments": 17.29,
+        "dev.wut.browser.SessionStoreDeviceTest#mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings": 0.121,
+        "dev.wut.browser.SessionStoreDeviceTest#malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting": 0.01,
+        "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions": 8.47,
+        "dev.wut.browser.NetworkDeviceTest#failedHttpSubresourceRetainsThePageAndSanitizesItsIssue": 6.093,
+        "dev.wut.browser.NetworkDeviceTest#systemAndManualProxyUseRealTlsAndKeepTheExistingDocument": 6.695,
+        "dev.wut.browser.SessionStoreDeviceTest#legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot": 0.025,
+        "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges": 7.81,
+        "dev.wut.browser.BrowserDeviceTest#clearingOneProfilePreservesAnotherProfilesStorageAndDocument": 7.969,
+        "dev.wut.browser.BrowserDeviceTest#selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename": 10.167,
+        "dev.wut.browser.SessionStoreDeviceTest#moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration": 0.14,
+        "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations": 155.802,
+        "dev.wut.browser.NetworkDeviceTest#untrustedCertificateNeverLoadsOwnedHttpContent": 5.348,
+        "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation": 47.585,
+        "dev.wut.browser.NetworkDeviceTest#updaterUsesTheSelectedProxyAndStopsOnItsRejection": 5.787,
+        "dev.wut.browser.SessionStoreDeviceTest#authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault": 0.279,
+        "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize": 7.971,
+        "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings": 6.573,
+        "dev.wut.browser.SessionStoreDeviceTest#corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving": 0.008,
+        "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument": 25.798,
+        "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction": 5.014,
+        "dev.wut.browser.SessionStoreDeviceTest#tabStateIdentifiersCannotEscapeTheirPrivateDirectory": 0.002,
+        "dev.wut.browser.UnifiedCloudDeviceTest#sameMachineReceiversUseSeparateNativeProfilesAndRetainTheirOwnStorage": 7.293,
+        "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile": 9.448,
+        "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension": 5.301,
+        "dev.wut.browser.NetworkDeviceTest#rejectedManualTunnelNeverFallsBackToTheOrigin": 6.945,
+        "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener": 14.831,
+        "dev.wut.browser.NetworkDeviceTest#unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection": 11.575,
+        "dev.wut.browser.ProfileOperationDeviceTest#deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles": 7.513,
+        "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation": 7.201,
+        "dev.wut.browser.SessionStoreDeviceTest#schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup": 0.013,
+        "dev.wut.browser.SessionStoreDeviceTest#schemaTwoLabelsRetainedLocationAndExactOperationRoundTrip": 0.121,
+        "dev.wut.browser.SessionStoreDeviceTest#encryptedMetadataAndNavigationStateRoundTrip": 0.334,
+        "dev.wut.browser.BrowserDeviceTest#closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab": 9.048,
+        "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage": 8.782,
+        "dev.wut.browser.NetworkDeviceTest#closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests": 5.297,
+        "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls": 72.509,
+        "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation": 16.206,
+        "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent": 6.783
+      },
+      "logOnlyDurations": {
+        "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments": 17.29,
+        "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls": 72.509,
+        "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions": 8.47,
+        "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation": 7.201,
+        "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument": 25.798,
+        "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension": 5.301,
+        "dev.wut.browser.AndroidHostDeviceTest#signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession": 4.579,
+        "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs": 9.489,
+        "dev.wut.browser.BrowserDeviceTest#selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename": 10.167,
+        "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage": 8.782,
+        "dev.wut.browser.BrowserDeviceTest#oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments": 48.475,
+        "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings": 6.573,
+        "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments": 25.753,
+        "dev.wut.browser.BrowserDeviceTest#closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab": 9.048,
+        "dev.wut.browser.BrowserDeviceTest#canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage": 9.443,
+        "dev.wut.browser.BrowserDeviceTest#clearingOneProfilePreservesAnotherProfilesStorageAndDocument": 7.969,
+        "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction": 5.014,
+        "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize": 7.971,
+        "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation": 47.585,
+        "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener": 14.831,
+        "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls": 18.203,
+        "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation": 16.206,
+        "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile": 11.7,
+        "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions": 14.059,
+        "dev.wut.browser.IndependentSessionDeviceTest#matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments": 91.176,
+        "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile": 9.448,
+        "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations": 155.802,
+        "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent": 6.783,
+        "dev.wut.browser.NetworkDeviceTest#closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests": 5.297,
+        "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticRejectsUntrustedTls": 6.882,
+        "dev.wut.browser.NetworkDeviceTest#unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection": 11.575,
+        "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges": 7.81,
+        "dev.wut.browser.NetworkDeviceTest#failedHttpSubresourceRetainsThePageAndSanitizesItsIssue": 6.093,
+        "dev.wut.browser.NetworkDeviceTest#untrustedCertificateNeverLoadsOwnedHttpContent": 5.348,
+        "dev.wut.browser.NetworkDeviceTest#updaterUsesTheSelectedProxyAndStopsOnItsRejection": 5.787,
+        "dev.wut.browser.NetworkDeviceTest#untrustedTlsSubresourceDoesNotDisconnectTheHealthyDocument": 4.445,
+        "dev.wut.browser.NetworkDeviceTest#rejectedManualTunnelNeverFallsBackToTheOrigin": 6.945,
+        "dev.wut.browser.NetworkDeviceTest#cancellingTheNativeProbeClosesItsStalledTunnel": 7.156,
+        "dev.wut.browser.NetworkDeviceTest#systemAndManualProxyUseRealTlsAndKeepTheExistingDocument": 6.695,
+        "dev.wut.browser.OfficialGameSmokeDeviceTest#openOneOfficialWolvesvillePageForVisualReview": 0.004,
+        "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions": 65.851,
+        "dev.wut.browser.ProfileOperationDeviceTest#scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation": 12.59,
+        "dev.wut.browser.ProfileOperationDeviceTest#deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles": 7.513,
+        "dev.wut.browser.ProfileUpgradeDeviceTest#verifyIndependentProfilesAfterUpgrade": 0.182,
+        "dev.wut.browser.ProfileUpgradeDeviceTest#seedIndependentProfiles": 0.013,
+        "dev.wut.browser.ProfileUpgradeDeviceTest#verifyIndependentProfilesBeforeUpgrade": 0.001,
+        "dev.wut.browser.SessionStoreDeviceTest#authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault": 0.279,
+        "dev.wut.browser.SessionStoreDeviceTest#encryptedMetadataAndNavigationStateRoundTrip": 0.334,
+        "dev.wut.browser.SessionStoreDeviceTest#schemaTwoLabelsRetainedLocationAndExactOperationRoundTrip": 0.121,
+        "dev.wut.browser.SessionStoreDeviceTest#mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings": 0.121,
+        "dev.wut.browser.SessionStoreDeviceTest#authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving": 0.03,
+        "dev.wut.browser.SessionStoreDeviceTest#corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten": 0.012,
+        "dev.wut.browser.SessionStoreDeviceTest#malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting": 0.01,
+        "dev.wut.browser.SessionStoreDeviceTest#moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration": 0.14,
+        "dev.wut.browser.SessionStoreDeviceTest#legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot": 0.025,
+        "dev.wut.browser.SessionStoreDeviceTest#tabStateIdentifiersCannotEscapeTheirPrivateDirectory": 0.002,
+        "dev.wut.browser.SessionStoreDeviceTest#authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes": 0.076,
+        "dev.wut.browser.SessionStoreDeviceTest#corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving": 0.008,
+        "dev.wut.browser.SessionStoreDeviceTest#schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup": 0.013,
+        "dev.wut.browser.UnifiedCloudDeviceTest#sameMachineReceiversUseSeparateNativeProfilesAndRetainTheirOwnStorage": 7.293,
+        "dev.wut.browser.UpgradeDeviceTest#seedUpgradeData": 0.008,
+        "dev.wut.browser.UpgradeDeviceTest#verifySeedBeforeUpgrade": 0.001,
+        "dev.wut.browser.UpgradeDeviceTest#verifyBaselineSourceMigration": 0.005,
+        "dev.wut.browser.UpgradeDeviceTest#verifyUpgradeData": 0.001
+      },
+      "events": [
+        {
+          "time": "2026-12-14T20:30:07.254000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments"
+        },
+        {
+          "time": "2026-12-14T20:30:24.544000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments"
+        },
+        {
+          "time": "2026-12-14T20:30:24.546000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
+        },
+        {
+          "time": "2026-12-14T20:31:37.055000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
+        },
+        {
+          "time": "2026-12-14T20:31:37.058000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions"
+        },
+        {
+          "time": "2026-12-14T20:31:45.528000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions"
+        },
+        {
+          "time": "2026-12-14T20:31:45.626000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation"
+        },
+        {
+          "time": "2026-12-14T20:31:52.827000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation"
+        },
+        {
+          "time": "2026-12-14T20:31:52.828000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument"
+        },
+        {
+          "time": "2026-12-14T20:32:18.626000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument"
+        },
+        {
+          "time": "2026-12-14T20:32:18.689000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension"
+        },
+        {
+          "time": "2026-12-14T20:32:23.990000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension"
+        },
+        {
+          "time": "2026-12-14T20:32:23.994000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AndroidHostDeviceTest#signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession"
+        },
+        {
+          "time": "2026-12-14T20:32:28.573000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AndroidHostDeviceTest#signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession"
+        },
+        {
+          "time": "2026-12-14T20:32:28.609000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs"
+        },
+        {
+          "time": "2026-12-14T20:32:38.098000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs"
+        },
+        {
+          "time": "2026-12-14T20:32:38.103000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename"
+        },
+        {
+          "time": "2026-12-14T20:32:48.270000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename"
+        },
+        {
+          "time": "2026-12-14T20:32:48.282000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage"
+        },
+        {
+          "time": "2026-12-14T20:32:57.064000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage"
+        },
+        {
+          "time": "2026-12-14T20:32:57.077000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments"
+        },
+        {
+          "time": "2026-12-14T20:33:45.552000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments"
+        },
+        {
+          "time": "2026-12-14T20:33:45.553000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings"
+        },
+        {
+          "time": "2026-12-14T20:33:52.126000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings"
+        },
+        {
+          "time": "2026-12-14T20:33:52.126000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments"
+        },
+        {
+          "time": "2026-12-14T20:34:17.879000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments"
+        },
+        {
+          "time": "2026-12-14T20:34:17.888000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab"
+        },
+        {
+          "time": "2026-12-14T20:34:26.936000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab"
+        },
+        {
+          "time": "2026-12-14T20:34:26.995000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage"
+        },
+        {
+          "time": "2026-12-14T20:34:36.438000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage"
+        },
+        {
+          "time": "2026-12-14T20:34:36.443000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#clearingOneProfilePreservesAnotherProfilesStorageAndDocument"
+        },
+        {
+          "time": "2026-12-14T20:34:44.412000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#clearingOneProfilePreservesAnotherProfilesStorageAndDocument"
+        },
+        {
+          "time": "2026-12-14T20:34:44.422000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction"
+        },
+        {
+          "time": "2026-12-14T20:34:49.436000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction"
+        },
+        {
+          "time": "2026-12-14T20:34:49.441000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize"
+        },
+        {
+          "time": "2026-12-14T20:34:57.412000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize"
+        },
+        {
+          "time": "2026-12-14T20:34:57.429000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation"
+        },
+        {
+          "time": "2026-12-14T20:35:45.014000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation"
+        },
+        {
+          "time": "2026-12-14T20:35:45.047000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener"
+        },
+        {
+          "time": "2026-12-14T20:35:59.878000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener"
+        },
+        {
+          "time": "2026-12-14T20:35:59.879000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls"
+        },
+        {
+          "time": "2026-12-14T20:36:18.082000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls"
+        },
+        {
+          "time": "2026-12-14T20:36:18.084000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation"
+        },
+        {
+          "time": "2026-12-14T20:36:34.290000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation"
+        },
+        {
+          "time": "2026-12-14T20:36:34.296000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile"
+        },
+        {
+          "time": "2026-12-14T20:36:45.996000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile"
+        },
+        {
+          "time": "2026-12-14T20:36:46.010000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions"
+        },
+        {
+          "time": "2026-12-14T20:37:00.069000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions"
+        },
+        {
+          "time": "2026-12-14T20:37:00.102000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments"
+        },
+        {
+          "time": "2026-12-14T20:38:31.278000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments"
+        },
+        {
+          "time": "2026-12-14T20:38:31.282000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile"
+        },
+        {
+          "time": "2026-12-14T20:38:40.730000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile"
+        },
+        {
+          "time": "2026-12-14T20:38:40.731000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations"
+        },
+        {
+          "time": "2026-12-14T20:41:16.533000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations"
+        },
+        {
+          "time": "2026-12-14T20:41:16.539000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent"
+        },
+        {
+          "time": "2026-12-14T20:41:23.322000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent"
+        },
+        {
+          "time": "2026-12-14T20:41:23.326000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests"
+        },
+        {
+          "time": "2026-12-14T20:41:28.623000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests"
+        },
+        {
+          "time": "2026-12-14T20:41:28.625000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticRejectsUntrustedTls"
+        },
+        {
+          "time": "2026-12-14T20:41:35.507000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticRejectsUntrustedTls"
+        },
+        {
+          "time": "2026-12-14T20:41:35.513000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection"
+        },
+        {
+          "time": "2026-12-14T20:41:47.088000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection"
+        },
+        {
+          "time": "2026-12-14T20:41:47.094000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"
+        },
+        {
+          "time": "2026-12-14T20:41:54.904000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"
+        },
+        {
+          "time": "2026-12-14T20:41:54.915000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#failedHttpSubresourceRetainsThePageAndSanitizesItsIssue"
+        },
+        {
+          "time": "2026-12-14T20:42:01.008000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#failedHttpSubresourceRetainsThePageAndSanitizesItsIssue"
+        },
+        {
+          "time": "2026-12-14T20:42:01.012000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#untrustedCertificateNeverLoadsOwnedHttpContent"
+        },
+        {
+          "time": "2026-12-14T20:42:06.360000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#untrustedCertificateNeverLoadsOwnedHttpContent"
+        },
+        {
+          "time": "2026-12-14T20:42:06.363000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#updaterUsesTheSelectedProxyAndStopsOnItsRejection"
+        },
+        {
+          "time": "2026-12-14T20:42:12.150000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#updaterUsesTheSelectedProxyAndStopsOnItsRejection"
+        },
+        {
+          "time": "2026-12-14T20:42:12.153000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#untrustedTlsSubresourceDoesNotDisconnectTheHealthyDocument"
+        },
+        {
+          "time": "2026-12-14T20:42:16.598000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#untrustedTlsSubresourceDoesNotDisconnectTheHealthyDocument"
+        },
+        {
+          "time": "2026-12-14T20:42:16.602000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#rejectedManualTunnelNeverFallsBackToTheOrigin"
+        },
+        {
+          "time": "2026-12-14T20:42:23.547000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#rejectedManualTunnelNeverFallsBackToTheOrigin"
+        },
+        {
+          "time": "2026-12-14T20:42:23.570000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#cancellingTheNativeProbeClosesItsStalledTunnel"
+        },
+        {
+          "time": "2026-12-14T20:42:30.726000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#cancellingTheNativeProbeClosesItsStalledTunnel"
+        },
+        {
+          "time": "2026-12-14T20:42:30.729000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#systemAndManualProxyUseRealTlsAndKeepTheExistingDocument"
+        },
+        {
+          "time": "2026-12-14T20:42:37.424000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#systemAndManualProxyUseRealTlsAndKeepTheExistingDocument"
+        },
+        {
+          "time": "2026-12-14T20:42:37.426000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.OfficialGameSmokeDeviceTest#openOneOfficialWolvesvillePageForVisualReview"
+        },
+        {
+          "time": "2026-12-14T20:42:37.430000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.OfficialGameSmokeDeviceTest#openOneOfficialWolvesvillePageForVisualReview"
+        },
+        {
+          "time": "2026-12-14T20:42:37.437000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        },
+        {
+          "time": "2026-12-14T20:43:43.288000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        },
+        {
+          "time": "2026-12-14T20:43:43.300000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.ProfileOperationDeviceTest#scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation"
+        },
+        {
+          "time": "2026-12-14T20:43:55.890000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.ProfileOperationDeviceTest#scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation"
+        },
+        {
+          "time": "2026-12-14T20:43:55.919000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.ProfileOperationDeviceTest#deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles"
+        },
+        {
+          "time": "2026-12-14T20:44:03.432000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.ProfileOperationDeviceTest#deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles"
+        },
+        {
+          "time": "2026-12-14T20:44:03.467000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#verifyIndependentProfilesAfterUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:44:03.649000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#verifyIndependentProfilesAfterUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:44:03.651000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#seedIndependentProfiles"
+        },
+        {
+          "time": "2026-12-14T20:44:03.664000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#seedIndependentProfiles"
+        },
+        {
+          "time": "2026-12-14T20:44:03.679000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#verifyIndependentProfilesBeforeUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:44:03.680000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#verifyIndependentProfilesBeforeUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:44:04.179000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault"
+        },
+        {
+          "time": "2026-12-14T20:44:04.458000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault"
+        },
+        {
+          "time": "2026-12-14T20:44:04.460000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#encryptedMetadataAndNavigationStateRoundTrip"
+        },
+        {
+          "time": "2026-12-14T20:44:04.794000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#encryptedMetadataAndNavigationStateRoundTrip"
+        },
+        {
+          "time": "2026-12-14T20:44:04.802000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#schemaTwoLabelsRetainedLocationAndExactOperationRoundTrip"
+        },
+        {
+          "time": "2026-12-14T20:44:04.923000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#schemaTwoLabelsRetainedLocationAndExactOperationRoundTrip"
+        },
+        {
+          "time": "2026-12-14T20:44:04.925000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings"
+        },
+        {
+          "time": "2026-12-14T20:44:05.046000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings"
+        },
+        {
+          "time": "2026-12-14T20:44:05.046000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving"
+        },
+        {
+          "time": "2026-12-14T20:44:05.076000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving"
+        },
+        {
+          "time": "2026-12-14T20:44:05.078000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten"
+        },
+        {
+          "time": "2026-12-14T20:44:05.090000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten"
+        },
+        {
+          "time": "2026-12-14T20:44:05.090000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting"
+        },
+        {
+          "time": "2026-12-14T20:44:05.100000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting"
+        },
+        {
+          "time": "2026-12-14T20:44:05.101000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration"
+        },
+        {
+          "time": "2026-12-14T20:44:05.241000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration"
+        },
+        {
+          "time": "2026-12-14T20:44:05.242000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot"
+        },
+        {
+          "time": "2026-12-14T20:44:05.267000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot"
+        },
+        {
+          "time": "2026-12-14T20:44:05.268000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#tabStateIdentifiersCannotEscapeTheirPrivateDirectory"
+        },
+        {
+          "time": "2026-12-14T20:44:05.270000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#tabStateIdentifiersCannotEscapeTheirPrivateDirectory"
+        },
+        {
+          "time": "2026-12-14T20:44:05.271000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes"
+        },
+        {
+          "time": "2026-12-14T20:44:05.347000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes"
+        },
+        {
+          "time": "2026-12-14T20:44:05.348000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving"
+        },
+        {
+          "time": "2026-12-14T20:44:05.356000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving"
+        },
+        {
+          "time": "2026-12-14T20:44:05.356000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup"
+        },
+        {
+          "time": "2026-12-14T20:44:05.369000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.SessionStoreDeviceTest#schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup"
+        },
+        {
+          "time": "2026-12-14T20:44:05.370000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UnifiedCloudDeviceTest#sameMachineReceiversUseSeparateNativeProfilesAndRetainTheirOwnStorage"
+        },
+        {
+          "time": "2026-12-14T20:44:12.663000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UnifiedCloudDeviceTest#sameMachineReceiversUseSeparateNativeProfilesAndRetainTheirOwnStorage"
+        },
+        {
+          "time": "2026-12-14T20:44:12.873000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UpgradeDeviceTest#seedUpgradeData"
+        },
+        {
+          "time": "2026-12-14T20:44:12.881000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UpgradeDeviceTest#seedUpgradeData"
+        },
+        {
+          "time": "2026-12-14T20:44:12.897000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifySeedBeforeUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:44:12.898000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifySeedBeforeUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:44:12.920000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifyBaselineSourceMigration"
+        },
+        {
+          "time": "2026-12-14T20:44:12.925000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifyBaselineSourceMigration"
+        },
+        {
+          "time": "2026-12-14T20:44:12.931000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifyUpgradeData"
+        },
+        {
+          "time": "2026-12-14T20:44:12.932000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifyUpgradeData"
+        },
+        {
+          "time": "2026-12-14T20:44:49.709000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#seedIndependentProfiles"
+        },
+        {
+          "time": "2026-12-14T20:45:09.991000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#seedIndependentProfiles"
+        },
+        {
+          "time": "2026-12-14T20:45:44.276000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#verifyIndependentProfilesBeforeUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:45:57.411000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#verifyIndependentProfilesBeforeUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:46:03.090000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#verifyIndependentProfilesAfterUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:46:16.215000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.ProfileUpgradeDeviceTest#verifyIndependentProfilesAfterUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:46:50.745000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UpgradeDeviceTest#seedUpgradeData"
+        },
+        {
+          "time": "2026-12-14T20:47:06.906000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UpgradeDeviceTest#seedUpgradeData"
+        },
+        {
+          "time": "2026-12-14T20:47:37.896000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifySeedBeforeUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:47:43.498000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifySeedBeforeUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:47:46.313000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifyBaselineSourceMigration"
+        },
+        {
+          "time": "2026-12-14T20:47:52.421000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifyBaselineSourceMigration"
+        },
+        {
+          "time": "2026-12-14T20:48:25.013000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UpgradeDeviceTest#seedUpgradeData"
+        },
+        {
+          "time": "2026-12-14T20:48:39.959000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UpgradeDeviceTest#seedUpgradeData"
+        },
+        {
+          "time": "2026-12-14T20:49:22.992000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifySeedBeforeUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:49:28.715000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifySeedBeforeUpgrade"
+        },
+        {
+          "time": "2026-12-14T20:49:30.643000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifyUpgradeData"
+        },
+        {
+          "time": "2026-12-14T20:49:36.388000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.UpgradeDeviceTest#verifyUpgradeData"
+        }
+      ],
+      "sourceMemberInventory": [
+        "evidence/cpu-after.txt",
+        "evidence/emulator-image-package.xml",
+        "evidence/gaming-controls/resource_warning-warning-accept.png",
+        "evidence/gaming-controls/resource_warning-warning-accept.xml",
+        "evidence/gaming-controls/resource_warning-warning-accepted.png",
+        "evidence/gaming-controls/resource_warning-warning-accepted.xml",
+        "evidence/gaming-controls/resource_warning-warning-cancel.png",
+        "evidence/gaming-controls/resource_warning-warning-cancel.xml",
+        "evidence/process-metrics/sample-0001/cpuinfo.txt",
+        "evidence/process-metrics/sample-0002/cpuinfo.txt",
+        "evidence/process-metrics/sample-0003/cpuinfo.txt",
+        "evidence/process-metrics/sample-0004/cpuinfo.txt",
+        "evidence/process-metrics/sample-0005/cpuinfo.txt",
+        "evidence/process-metrics/sample-0006/cpuinfo.txt",
+        "evidence/process-metrics/sample-0007/cpuinfo.txt",
+        "evidence/process-metrics/sample-0008/cpuinfo.txt",
+        "evidence/process-metrics/sample-0009/cpuinfo.txt",
+        "evidence/process-metrics/sample-0010/cpuinfo.txt",
+        "evidence/process-metrics/sample-0011/cpuinfo.txt",
+        "evidence/process-metrics/sample-0012/cpuinfo.txt",
+        "evidence/process-metrics/sample-0013/cpuinfo.txt",
+        "evidence/process-metrics/sample-0014/cpuinfo.txt",
+        "evidence/process-metrics/sample-0015/cpuinfo.txt",
+        "evidence/process-metrics/sample-0016/cpuinfo.txt",
+        "evidence/process-metrics/sample-0017/cpuinfo.txt",
+        "evidence/process-metrics/sample-0018/cpuinfo.txt",
+        "evidence/process-metrics/sample-0019/cpuinfo.txt",
+        "evidence/process-metrics/sample-0020/cpuinfo.txt",
+        "evidence/process-metrics/sample-0021/cpuinfo.txt",
+        "evidence/process-metrics/sample-0022/cpuinfo.txt",
+        "evidence/process-metrics/sample-0023/cpuinfo.txt",
+        "evidence/process-metrics/sample-0024/cpuinfo.txt",
+        "evidence/process-metrics/sample-0025/cpuinfo.txt",
+        "evidence/process-metrics/sample-0026/cpuinfo.txt",
+        "evidence/process-metrics/sample-0027/cpuinfo.txt",
+        "evidence/process-metrics/sample-0028/cpuinfo.txt",
+        "evidence/process-metrics/sample-0029/cpuinfo.txt",
+        "evidence/process-metrics/sample-0030/cpuinfo.txt",
+        "evidence/process-metrics/sample-0031/cpuinfo.txt",
+        "evidence/process-metrics/sample-0032/cpuinfo.txt",
+        "evidence/process-metrics/sample-0033/cpuinfo.txt",
+        "evidence/process-metrics/sample-0034/cpuinfo.txt",
+        "evidence/process-metrics/sample-0035/cpuinfo.txt",
+        "evidence/process-metrics/sample-0036/cpuinfo.txt",
+        "evidence/process-metrics/sample-0037/cpuinfo.txt",
+        "evidence/process-metrics/sample-0038/cpuinfo.txt",
+        "evidence/process-metrics/sample-0039/cpuinfo.txt",
+        "evidence/process-metrics/sample-0040/cpuinfo.txt",
+        "evidence/process-metrics/sample-0041/cpuinfo.txt",
+        "evidence/process-metrics/sample-0042/cpuinfo.txt",
+        "evidence/process-metrics/sample-0043/cpuinfo.txt",
+        "evidence/process-metrics/sample-0044/cpuinfo.txt",
+        "evidence/process-metrics/sample-0045/cpuinfo.txt",
+        "evidence/process-metrics/sample-0046/cpuinfo.txt",
+        "evidence/process-metrics/sample-0047/cpuinfo.txt",
+        "evidence/process-metrics/sample-0048/cpuinfo.txt",
+        "evidence/process-metrics/sample-0049/cpuinfo.txt",
+        "evidence/process-metrics/sample-0050/cpuinfo.txt",
+        "evidence/process-metrics/sample-0051/cpuinfo.txt",
+        "evidence/process-metrics/sample-0052/cpuinfo.txt",
+        "evidence/process-metrics/sample-0053/cpuinfo.txt",
+        "evidence/process-metrics/sample-0054/cpuinfo.txt",
+        "evidence/process-metrics/sample-0055/cpuinfo.txt",
+        "evidence/process-metrics/sample-0056/cpuinfo.txt",
+        "evidence/process-metrics/sample-0057/cpuinfo.txt",
+        "evidence/process-metrics/sample-0058/cpuinfo.txt",
+        "evidence/process-metrics/sample-0059/cpuinfo.txt",
+        "evidence/process-metrics/sample-0060/cpuinfo.txt",
+        "evidence/process-metrics/sample-0061/cpuinfo.txt",
+        "evidence/process-metrics/sample-0062/cpuinfo.txt",
+        "evidence/process-metrics/sample-0063/cpuinfo.txt",
+        "evidence/process-metrics/sample-0064/cpuinfo.txt",
+        "evidence/process-metrics/sample-0065/cpuinfo.txt",
+        "evidence/process-metrics/sample-0066/cpuinfo.txt",
+        "evidence/process-metrics/sample-0067/cpuinfo.txt",
+        "evidence/process-metrics/sample-0068/cpuinfo.txt",
+        "evidence/process-metrics/sample-0069/cpuinfo.txt",
+        "evidence/process-metrics/sample-0070/cpuinfo.txt",
+        "evidence/process-metrics/sample-0071/cpuinfo.txt",
+        "evidence/process-metrics/sample-0072/cpuinfo.txt",
+        "evidence/process-metrics/sample-0073/cpuinfo.txt",
+        "evidence/process-metrics/sample-0074/cpuinfo.txt",
+        "evidence/process-metrics/sample-0075/cpuinfo.txt",
+        "evidence/process-metrics/sample-0076/cpuinfo.txt",
+        "evidence/process-metrics/sample-0077/cpuinfo.txt",
+        "evidence/process-metrics/sample-0078/cpuinfo.txt",
+        "evidence/process-metrics/sample-0079/cpuinfo.txt",
+        "evidence/process-metrics/sample-0080/cpuinfo.txt",
+        "evidence/process-metrics/sample-0081/cpuinfo.txt",
+        "evidence/process-metrics/sample-0082/cpuinfo.txt",
+        "evidence/process-metrics/sample-0083/cpuinfo.txt",
+        "evidence/process-metrics/sample-0084/cpuinfo.txt",
+        "evidence/process-metrics/sample-0086/cpuinfo.txt",
+        "evidence/process-metrics/sample-0087/cpuinfo.txt",
+        "evidence/process-metrics/sample-0088/cpuinfo.txt",
+        "evidence/process-metrics/sample-0089/cpuinfo.txt",
+        "evidence/process-metrics/sample-0090/cpuinfo.txt",
+        "evidence/process-metrics/sample-0091/cpuinfo.txt",
+        "evidence/process-metrics/sample-0092/cpuinfo.txt",
+        "evidence/process-metrics/sample-0093/cpuinfo.txt",
+        "evidence/process-metrics/sample-0094/cpuinfo.txt",
+        "evidence/process-metrics/sample-0095/cpuinfo.txt",
+        "evidence/process-metrics/sample-0096/cpuinfo.txt",
+        "evidence/process-metrics/sample-0097/cpuinfo.txt",
+        "evidence/process-metrics/sample-0098/cpuinfo.txt",
+        "evidence/process-metrics/sample-0099/cpuinfo.txt",
+        "evidence/process-metrics/sample-0100/cpuinfo.txt",
+        "evidence/process-metrics/sample-0101/cpuinfo.txt",
+        "evidence/process-metrics/sample-0102/cpuinfo.txt",
+        "evidence/process-metrics/sample-0103/cpuinfo.txt",
+        "evidence/process-metrics/sample-0104/cpuinfo.txt",
+        "evidence/process-metrics/sample-0105/cpuinfo.txt",
+        "evidence/process-metrics/sample-0106/cpuinfo.txt",
+        "evidence/process-metrics/sample-0107/cpuinfo.txt",
+        "evidence/process-metrics/sample-0108/cpuinfo.txt",
+        "evidence/process-metrics/sample-0109/cpuinfo.txt",
+        "evidence/process-metrics/sample-0110/cpuinfo.txt",
+        "evidence/process-metrics/sample-0111/cpuinfo.txt",
+        "evidence/process-metrics/sample-0112/cpuinfo.txt",
+        "evidence/process-metrics/sample-0113/cpuinfo.txt",
+        "evidence/process-metrics/sample-0114/cpuinfo.txt",
+        "evidence/process-metrics/sample-0115/cpuinfo.txt",
+        "evidence/process-metrics/sample-0116/cpuinfo.txt",
+        "evidence/process-metrics/sample-0118/cpuinfo.txt",
+        "evidence/profile-upgrade/source-before-seed.json",
+        "evidence/profile-upgrade/source-before-update.json",
+        "evidence/resource-provenance/kernel-memory-after.txt",
+        "evidence/resource-provenance/kernel-memory-before.txt",
+        "evidence/resource-provenance/system-memory-after.txt",
+        "evidence/resource-provenance/system-memory-before.txt",
+        "evidence/resource-provenance/thermal-after.txt",
+        "evidence/resource-provenance/thermal-before.txt",
+        "evidence/source-migration/baseline-apk-metadata.json",
+        "evidence/source-migration/baseline-apk-signature.txt",
+        "evidence/source-migration/baseline-checkpoint.json",
+        "evidence/source-migration/baseline-preflight-observations.json",
+        "evidence/source-migration/baseline-preflight.json",
+        "evidence/source-migration/baseline-preflight.txt",
+        "evidence/source-migration/baseline-preflight.xml",
+        "evidence/source-migration/baseline-seed.json",
+        "evidence/source-migration/baseline-seed.txt",
+        "evidence/source-migration/baseline-seed.xml",
+        "evidence/source-migration/checkpoint-copy-error.txt",
+        "evidence/source-migration/device-disk-after.txt",
+        "evidence/source-migration/device-disk-before-seed.txt",
+        "evidence/source-migration/logcat.txt",
+        "evidence/source-migration/network-apk-metadata.json",
+        "evidence/source-migration/network-apk-signature.txt",
+        "evidence/source-migration/network-verify.json",
+        "evidence/source-migration/network-verify.txt",
+        "evidence/source-migration/network-verify.xml",
+        "evidence/source-migration/observations-copy-error.txt",
+        "evidence/source-migration/observations.json",
+        "evidence/source-migration/preflight-copy-error.txt",
+        "evidence/source-migration/provenance.json"
+      ],
+      "members": {
+        "evidence/logcat.txt": {
+          "bytes": 20650414,
+          "sha256": "5296f309343075726768e737289eb40e18fb981c2d1e3d53810e0c5fa2f487ff"
+        },
+        "evidence/android-tests.xml": {
+          "bytes": 11260,
+          "sha256": "c8a8f6795a69ef0ff4dbd418ca32dd01cd40682f07f3af29524181474c5649b9"
+        },
+        "evidence/instrumentation-raw.txt": {
+          "bytes": 46005,
+          "sha256": "108e6572cfc478d05e60fb0976236a5ae7ee21ccbb67024daed89ee326724792"
+        },
+        "evidence/cpu-after.txt": {
+          "bytes": 3676,
+          "sha256": "d42e54b60884841cfd5a19904533df6738591f2293ae0c60a02fe8af3a253d8d"
+        },
+        "evidence/resource-provenance/system-memory-before.txt": {
+          "bytes": 118,
+          "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528"
+        },
+        "evidence/resource-provenance/system-memory-after.txt": {
+          "bytes": 31334,
+          "sha256": "6d40c0792e231e79f4159dc604e60e223dc69145038f349e478cca2d93d1420d"
+        },
+        "evidence/resource-provenance/thermal-after.txt": {
+          "bytes": 1004,
+          "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004"
+        }
+      }
+    },
+    "current": {
+      "run": "49393004573",
+      "artifact": 16811373429,
+      "archiveDigest": "sha256:3362b6d9558149794e86eedf420f6c0aabf8d2c427afcf08d2d5038efad67275",
+      "archiveSize": 16191703,
+      "zipCRC": true,
+      "xml": {
+        "name": "AndroidJUnitRunner",
+        "tests": "33",
+        "failures": "0",
+        "skipped": "0",
+        "errors": "1"
+      },
+      "completedPassDurations": {
+        "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments": 45.416,
+        "dev.wut.browser.BrowserDeviceTest#oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments": 80.236,
+        "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions": 18.051,
+        "dev.wut.browser.IndependentSessionDeviceTest#matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments": 133.335,
+        "dev.wut.browser.BrowserDeviceTest#canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage": 14.767,
+        "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls": 36.795,
+        "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs": 15.882,
+        "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile": 18.206,
+        "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticRejectsUntrustedTls": 10.752,
+        "dev.wut.browser.AndroidHostDeviceTest#signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession": 6.736,
+        "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments": 27.658,
+        "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions": 15.947,
+        "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges": 13.218,
+        "dev.wut.browser.BrowserDeviceTest#clearingOneProfilePreservesAnotherProfilesStorageAndDocument": 17.458,
+        "dev.wut.browser.BrowserDeviceTest#selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename": 17.654,
+        "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations": 258.052,
+        "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation": 96.261,
+        "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize": 12.541,
+        "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings": 10.426,
+        "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument": 36.248,
+        "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction": 8.568,
+        "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile": 18.732,
+        "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension": 13.29,
+        "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener": 20.724,
+        "dev.wut.browser.NetworkDeviceTest#unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection": 18.521,
+        "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation": 12.045,
+        "dev.wut.browser.BrowserDeviceTest#closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab": 13.542,
+        "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage": 11.709,
+        "dev.wut.browser.NetworkDeviceTest#closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests": 9.808,
+        "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls": 134.421,
+        "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation": 22.242,
+        "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent": 10.051
+      },
+      "logOnlyDurations": {
+        "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments": 27.658,
+        "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls": 134.421,
+        "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions": 15.947,
+        "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation": 12.045,
+        "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument": 36.248,
+        "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension": 13.29,
+        "dev.wut.browser.AndroidHostDeviceTest#signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession": 6.736,
+        "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs": 15.882,
+        "dev.wut.browser.BrowserDeviceTest#selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename": 17.654,
+        "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage": 11.709,
+        "dev.wut.browser.BrowserDeviceTest#oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments": 80.236,
+        "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings": 10.426,
+        "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments": 45.416,
+        "dev.wut.browser.BrowserDeviceTest#closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab": 13.542,
+        "dev.wut.browser.BrowserDeviceTest#canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage": 14.767,
+        "dev.wut.browser.BrowserDeviceTest#clearingOneProfilePreservesAnotherProfilesStorageAndDocument": 17.458,
+        "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction": 8.568,
+        "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize": 12.541,
+        "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation": 96.261,
+        "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener": 20.724,
+        "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls": 36.795,
+        "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation": 22.242,
+        "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile": 18.206,
+        "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions": 18.051,
+        "dev.wut.browser.IndependentSessionDeviceTest#matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments": 133.335,
+        "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile": 18.732,
+        "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations": 258.052,
+        "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent": 10.051,
+        "dev.wut.browser.NetworkDeviceTest#closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests": 9.808,
+        "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticRejectsUntrustedTls": 10.752,
+        "dev.wut.browser.NetworkDeviceTest#unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection": 18.521,
+        "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges": 13.218,
+        "dev.wut.browser.NetworkDeviceTest#failedHttpSubresourceRetainsThePageAndSanitizesItsIssue": 10.845,
+        "dev.wut.browser.NetworkDeviceTest#untrustedCertificateNeverLoadsOwnedHttpContent": 13.066,
+        "dev.wut.browser.NetworkDeviceTest#updaterUsesTheSelectedProxyAndStopsOnItsRejection": 9.784,
+        "dev.wut.browser.NetworkDeviceTest#untrustedTlsSubresourceDoesNotDisconnectTheHealthyDocument": 12.09
+      },
+      "events": [
+        {
+          "time": "2026-12-14T21:16:43.999000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments"
+        },
+        {
+          "time": "2026-12-14T21:17:11.657000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments"
+        },
+        {
+          "time": "2026-12-14T21:17:11.758000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
+        },
+        {
+          "time": "2026-12-14T21:19:26.179000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
+        },
+        {
+          "time": "2026-12-14T21:19:26.211000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions"
+        },
+        {
+          "time": "2026-12-14T21:19:42.158000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions"
+        },
+        {
+          "time": "2026-12-14T21:19:42.187000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation"
+        },
+        {
+          "time": "2026-12-14T21:19:54.232000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation"
+        },
+        {
+          "time": "2026-12-14T21:19:54.234000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument"
+        },
+        {
+          "time": "2026-12-14T21:20:30.482000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument"
+        },
+        {
+          "time": "2026-12-14T21:20:30.498000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension"
+        },
+        {
+          "time": "2026-12-14T21:20:43.788000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension"
+        },
+        {
+          "time": "2026-12-14T21:20:43.789000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.AndroidHostDeviceTest#signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession"
+        },
+        {
+          "time": "2026-12-14T21:20:50.525000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.AndroidHostDeviceTest#signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession"
+        },
+        {
+          "time": "2026-12-14T21:20:50.555000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs"
+        },
+        {
+          "time": "2026-12-14T21:21:06.437000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs"
+        },
+        {
+          "time": "2026-12-14T21:21:06.468000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename"
+        },
+        {
+          "time": "2026-12-14T21:21:24.122000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename"
+        },
+        {
+          "time": "2026-12-14T21:21:24.245000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage"
+        },
+        {
+          "time": "2026-12-14T21:21:35.954000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage"
+        },
+        {
+          "time": "2026-12-14T21:21:36.103000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments"
+        },
+        {
+          "time": "2026-12-14T21:22:56.339000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments"
+        },
+        {
+          "time": "2026-12-14T21:22:56.342000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings"
+        },
+        {
+          "time": "2026-12-14T21:23:06.768000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings"
+        },
+        {
+          "time": "2026-12-14T21:23:06.847000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments"
+        },
+        {
+          "time": "2026-12-14T21:23:52.263000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments"
+        },
+        {
+          "time": "2026-12-14T21:23:52.274000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab"
+        },
+        {
+          "time": "2026-12-14T21:24:05.816000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab"
+        },
+        {
+          "time": "2026-12-14T21:24:05.851000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage"
+        },
+        {
+          "time": "2026-12-14T21:24:20.618000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage"
+        },
+        {
+          "time": "2026-12-14T21:24:20.630000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#clearingOneProfilePreservesAnotherProfilesStorageAndDocument"
+        },
+        {
+          "time": "2026-12-14T21:24:38.088000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#clearingOneProfilePreservesAnotherProfilesStorageAndDocument"
+        },
+        {
+          "time": "2026-12-14T21:24:38.180000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction"
+        },
+        {
+          "time": "2026-12-14T21:24:46.748000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction"
+        },
+        {
+          "time": "2026-12-14T21:24:46.754000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize"
+        },
+        {
+          "time": "2026-12-14T21:24:59.295000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize"
+        },
+        {
+          "time": "2026-12-14T21:24:59.329000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation"
+        },
+        {
+          "time": "2026-12-14T21:26:35.590000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation"
+        },
+        {
+          "time": "2026-12-14T21:26:35.610000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener"
+        },
+        {
+          "time": "2026-12-14T21:26:56.334000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener"
+        },
+        {
+          "time": "2026-12-14T21:26:56.346000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls"
+        },
+        {
+          "time": "2026-12-14T21:27:33.141000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls"
+        },
+        {
+          "time": "2026-12-14T21:27:33.144000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation"
+        },
+        {
+          "time": "2026-12-14T21:27:55.386000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation"
+        },
+        {
+          "time": "2026-12-14T21:27:55.420000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile"
+        },
+        {
+          "time": "2026-12-14T21:28:13.626000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile"
+        },
+        {
+          "time": "2026-12-14T21:28:13.628000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions"
+        },
+        {
+          "time": "2026-12-14T21:28:31.679000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions"
+        },
+        {
+          "time": "2026-12-14T21:28:31.681000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments"
+        },
+        {
+          "time": "2026-12-14T21:30:45.016000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments"
+        },
+        {
+          "time": "2026-12-14T21:30:45.023000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile"
+        },
+        {
+          "time": "2026-12-14T21:31:03.755000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile"
+        },
+        {
+          "time": "2026-12-14T21:31:03.757000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations"
+        },
+        {
+          "time": "2026-12-14T21:35:21.809000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations"
+        },
+        {
+          "time": "2026-12-14T21:35:21.818000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent"
+        },
+        {
+          "time": "2026-12-14T21:35:31.869000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent"
+        },
+        {
+          "time": "2026-12-14T21:35:31.963000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests"
+        },
+        {
+          "time": "2026-12-14T21:35:41.771000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests"
+        },
+        {
+          "time": "2026-12-14T21:35:41.774000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticRejectsUntrustedTls"
+        },
+        {
+          "time": "2026-12-14T21:35:52.526000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticRejectsUntrustedTls"
+        },
+        {
+          "time": "2026-12-14T21:35:52.528000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection"
+        },
+        {
+          "time": "2026-12-14T21:36:11.049000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection"
+        },
+        {
+          "time": "2026-12-14T21:36:11.066000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"
+        },
+        {
+          "time": "2026-12-14T21:36:24.284000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"
+        },
+        {
+          "time": "2026-12-14T21:36:24.286000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#failedHttpSubresourceRetainsThePageAndSanitizesItsIssue"
+        },
+        {
+          "time": "2026-12-14T21:36:35.131000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#failedHttpSubresourceRetainsThePageAndSanitizesItsIssue"
+        },
+        {
+          "time": "2026-12-14T21:36:35.149000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#untrustedCertificateNeverLoadsOwnedHttpContent"
+        },
+        {
+          "time": "2026-12-14T21:36:48.215000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#untrustedCertificateNeverLoadsOwnedHttpContent"
+        },
+        {
+          "time": "2026-12-14T21:36:48.218000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#updaterUsesTheSelectedProxyAndStopsOnItsRejection"
+        },
+        {
+          "time": "2026-12-14T21:36:58.002000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#updaterUsesTheSelectedProxyAndStopsOnItsRejection"
+        },
+        {
+          "time": "2026-12-14T21:36:58.032000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#untrustedTlsSubresourceDoesNotDisconnectTheHealthyDocument"
+        },
+        {
+          "time": "2026-12-14T21:37:10.122000+00:00",
+          "kind": "finished",
+          "method": "dev.wut.browser.NetworkDeviceTest#untrustedTlsSubresourceDoesNotDisconnectTheHealthyDocument"
+        },
+        {
+          "time": "2026-12-14T21:37:10.140000+00:00",
+          "kind": "started",
+          "method": "dev.wut.browser.NetworkDeviceTest#rejectedManualTunnelNeverFallsBackToTheOrigin"
+        }
+      ],
+      "sourceMemberInventory": [
+        "evidence/cpu-after.txt",
+        "evidence/emulator-image-package.xml",
+        "evidence/gaming-controls/resource_warning-warning-accept.png",
+        "evidence/gaming-controls/resource_warning-warning-accept.xml",
+        "evidence/gaming-controls/resource_warning-warning-accepted.png",
+        "evidence/gaming-controls/resource_warning-warning-accepted.xml",
+        "evidence/gaming-controls/resource_warning-warning-cancel.png",
+        "evidence/gaming-controls/resource_warning-warning-cancel.xml",
+        "evidence/process-metrics/sample-0001/cpuinfo.txt",
+        "evidence/process-metrics/sample-0002/cpuinfo.txt",
+        "evidence/process-metrics/sample-0003/cpuinfo.txt",
+        "evidence/process-metrics/sample-0004/cpuinfo.txt",
+        "evidence/process-metrics/sample-0005/cpuinfo.txt",
+        "evidence/process-metrics/sample-0006/cpuinfo.txt",
+        "evidence/process-metrics/sample-0007/cpuinfo.txt",
+        "evidence/process-metrics/sample-0008/cpuinfo.txt",
+        "evidence/process-metrics/sample-0009/cpuinfo.txt",
+        "evidence/process-metrics/sample-0010/cpuinfo.txt",
+        "evidence/process-metrics/sample-0011/cpuinfo.txt",
+        "evidence/process-metrics/sample-0012/cpuinfo.txt",
+        "evidence/process-metrics/sample-0013/cpuinfo.txt",
+        "evidence/process-metrics/sample-0014/cpuinfo.txt",
+        "evidence/process-metrics/sample-0015/cpuinfo.txt",
+        "evidence/process-metrics/sample-0016/cpuinfo.txt",
+        "evidence/process-metrics/sample-0017/cpuinfo.txt",
+        "evidence/process-metrics/sample-0018/cpuinfo.txt",
+        "evidence/process-metrics/sample-0019/cpuinfo.txt",
+        "evidence/process-metrics/sample-0020/cpuinfo.txt",
+        "evidence/process-metrics/sample-0021/cpuinfo.txt",
+        "evidence/process-metrics/sample-0022/cpuinfo.txt",
+        "evidence/process-metrics/sample-0023/cpuinfo.txt",
+        "evidence/process-metrics/sample-0024/cpuinfo.txt",
+        "evidence/process-metrics/sample-0025/cpuinfo.txt",
+        "evidence/process-metrics/sample-0026/cpuinfo.txt",
+        "evidence/process-metrics/sample-0027/cpuinfo.txt",
+        "evidence/process-metrics/sample-0028/cpuinfo.txt",
+        "evidence/process-metrics/sample-0029/cpuinfo.txt",
+        "evidence/process-metrics/sample-0030/cpuinfo.txt",
+        "evidence/process-metrics/sample-0031/cpuinfo.txt",
+        "evidence/process-metrics/sample-0032/cpuinfo.txt",
+        "evidence/process-metrics/sample-0033/cpuinfo.txt",
+        "evidence/process-metrics/sample-0034/cpuinfo.txt",
+        "evidence/process-metrics/sample-0035/cpuinfo.txt",
+        "evidence/process-metrics/sample-0036/cpuinfo.txt",
+        "evidence/process-metrics/sample-0037/cpuinfo.txt",
+        "evidence/process-metrics/sample-0038/cpuinfo.txt",
+        "evidence/process-metrics/sample-0039/cpuinfo.txt",
+        "evidence/process-metrics/sample-0040/cpuinfo.txt",
+        "evidence/process-metrics/sample-0041/cpuinfo.txt",
+        "evidence/process-metrics/sample-0042/cpuinfo.txt",
+        "evidence/process-metrics/sample-0043/cpuinfo.txt",
+        "evidence/process-metrics/sample-0044/cpuinfo.txt",
+        "evidence/process-metrics/sample-0045/cpuinfo.txt",
+        "evidence/process-metrics/sample-0046/cpuinfo.txt",
+        "evidence/process-metrics/sample-0047/cpuinfo.txt",
+        "evidence/process-metrics/sample-0048/cpuinfo.txt",
+        "evidence/process-metrics/sample-0049/cpuinfo.txt",
+        "evidence/process-metrics/sample-0050/cpuinfo.txt",
+        "evidence/process-metrics/sample-0051/cpuinfo.txt",
+        "evidence/process-metrics/sample-0052/cpuinfo.txt",
+        "evidence/process-metrics/sample-0053/cpuinfo.txt",
+        "evidence/process-metrics/sample-0054/cpuinfo.txt",
+        "evidence/process-metrics/sample-0055/cpuinfo.txt",
+        "evidence/process-metrics/sample-0056/cpuinfo.txt",
+        "evidence/process-metrics/sample-0057/cpuinfo.txt",
+        "evidence/process-metrics/sample-0058/cpuinfo.txt",
+        "evidence/process-metrics/sample-0059/cpuinfo.txt",
+        "evidence/process-metrics/sample-0060/cpuinfo.txt",
+        "evidence/process-metrics/sample-0061/cpuinfo.txt",
+        "evidence/process-metrics/sample-0062/cpuinfo.txt",
+        "evidence/process-metrics/sample-0063/cpuinfo.txt",
+        "evidence/process-metrics/sample-0064/cpuinfo.txt",
+        "evidence/process-metrics/sample-0065/cpuinfo.txt",
+        "evidence/process-metrics/sample-0066/cpuinfo.txt",
+        "evidence/process-metrics/sample-0067/cpuinfo.txt",
+        "evidence/process-metrics/sample-0068/cpuinfo.txt",
+        "evidence/process-metrics/sample-0069/cpuinfo.txt",
+        "evidence/process-metrics/sample-0070/cpuinfo.txt",
+        "evidence/process-metrics/sample-0071/cpuinfo.txt",
+        "evidence/process-metrics/sample-0072/cpuinfo.txt",
+        "evidence/process-metrics/sample-0073/cpuinfo.txt",
+        "evidence/process-metrics/sample-0074/cpuinfo.txt",
+        "evidence/process-metrics/sample-0075/cpuinfo.txt",
+        "evidence/process-metrics/sample-0076/cpuinfo.txt",
+        "evidence/process-metrics/sample-0077/cpuinfo.txt",
+        "evidence/process-metrics/sample-0078/cpuinfo.txt",
+        "evidence/process-metrics/sample-0079/cpuinfo.txt",
+        "evidence/process-metrics/sample-0080/cpuinfo.txt",
+        "evidence/process-metrics/sample-0081/cpuinfo.txt",
+        "evidence/process-metrics/sample-0082/cpuinfo.txt",
+        "evidence/process-metrics/sample-0083/cpuinfo.txt",
+        "evidence/process-metrics/sample-0084/cpuinfo.txt",
+        "evidence/process-metrics/sample-0085/cpuinfo.txt",
+        "evidence/process-metrics/sample-0086/cpuinfo.txt",
+        "evidence/process-metrics/sample-0087/cpuinfo.txt",
+        "evidence/process-metrics/sample-0088/cpuinfo.txt",
+        "evidence/process-metrics/sample-0089/cpuinfo.txt",
+        "evidence/process-metrics/sample-0090/cpuinfo.txt",
+        "evidence/process-metrics/sample-0091/cpuinfo.txt",
+        "evidence/process-metrics/sample-0092/cpuinfo.txt",
+        "evidence/process-metrics/sample-0093/cpuinfo.txt",
+        "evidence/process-metrics/sample-0094/cpuinfo.txt",
+        "evidence/process-metrics/sample-0095/cpuinfo.txt",
+        "evidence/process-metrics/sample-0096/cpuinfo.txt",
+        "evidence/process-metrics/sample-0097/cpuinfo.txt",
+        "evidence/process-metrics/sample-0098/cpuinfo.txt",
+        "evidence/process-metrics/sample-0099/cpuinfo.txt",
+        "evidence/process-metrics/sample-0100/cpuinfo.txt",
+        "evidence/process-metrics/sample-0101/cpuinfo.txt",
+        "evidence/process-metrics/sample-0102/cpuinfo.txt",
+        "evidence/process-metrics/sample-0103/cpuinfo.txt",
+        "evidence/process-metrics/sample-0104/cpuinfo.txt",
+        "evidence/process-metrics/sample-0105/cpuinfo.txt",
+        "evidence/process-metrics/sample-0106/cpuinfo.txt",
+        "evidence/process-metrics/sample-0107/cpuinfo.txt",
+        "evidence/process-metrics/sample-0108/cpuinfo.txt",
+        "evidence/process-metrics/sample-0109/cpuinfo.txt",
+        "evidence/process-metrics/sample-0110/cpuinfo.txt",
+        "evidence/process-metrics/sample-0111/cpuinfo.txt",
+        "evidence/process-metrics/sample-0112/cpuinfo.txt",
+        "evidence/process-metrics/sample-0113/cpuinfo.txt",
+        "evidence/process-metrics/sample-0114/cpuinfo.txt",
+        "evidence/process-metrics/sample-0115/cpuinfo.txt",
+        "evidence/process-metrics/sample-0116/cpuinfo.txt",
+        "evidence/process-metrics/sample-0117/cpuinfo.txt",
+        "evidence/process-metrics/sample-0118/cpuinfo.txt",
+        "evidence/process-metrics/sample-0119/cpuinfo.txt",
+        "evidence/resource-provenance/kernel-memory-after.txt",
+        "evidence/resource-provenance/kernel-memory-before.txt",
+        "evidence/resource-provenance/system-memory-after.txt",
+        "evidence/resource-provenance/system-memory-before.txt",
+        "evidence/resource-provenance/thermal-after.txt",
+        "evidence/resource-provenance/thermal-before.txt"
+      ],
+      "members": {
+        "evidence/logcat.txt": {
+          "bytes": 19198485,
+          "sha256": "85871b0f52db98f8b042946ed0e16797792e1edeef3d431da4b505ea8e72c0d9"
+        },
+        "evidence/android-tests.xml": {
+          "bytes": 4562,
+          "sha256": "1b3949c044b77aea1750632b843b05675168d59023742277800e22f71c0c47ed"
+        },
+        "evidence/instrumentation-raw.txt": {
+          "bytes": 22367,
+          "sha256": "4929341b9d3635b0edfe887eb2ff09aeb57b17edbd83b44e8dbcb9082491c24b"
+        },
+        "evidence/cpu-after.txt": {
+          "bytes": 2661,
+          "sha256": "927683978028d48ed6b37c0e06bff70c35521aa60e41082f0049ea3b845a0c0b"
+        },
+        "evidence/resource-provenance/system-memory-before.txt": {
+          "bytes": 118,
+          "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528"
+        },
+        "evidence/resource-provenance/system-memory-after.txt": {
+          "bytes": 24654,
+          "sha256": "8cbda138d0ab99fa1127eabb7f3f917569c16d4513f1a8c849bc8e2df83ad8a1"
+        },
+        "evidence/resource-provenance/thermal-after.txt": {
+          "bytes": 1004,
+          "sha256": "58fa658c28e1bd0e00d6f76f57cf7e1b17c1c11630a16f6852d78eb6dcfe55fb"
+        }
+      }
+    }
+  },
+  "matchedMethods": 32,
+  "previousMatchedSeconds": 707.189,
+  "currentMatchedSeconds": 1179.292,
+  "ratio": 1.6676,
+  "rows": [
+    {
+      "method": "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation",
+      "previousSeconds": 7.201,
+      "currentSeconds": 12.045,
+      "deltaSeconds": 4.844,
+      "ratio": 1.673
+    },
+    {
+      "method": "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions",
+      "previousSeconds": 8.47,
+      "currentSeconds": 15.947,
+      "deltaSeconds": 7.477,
+      "ratio": 1.883
+    },
+    {
+      "method": "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls",
+      "previousSeconds": 72.509,
+      "currentSeconds": 134.421,
+      "deltaSeconds": 61.912,
+      "ratio": 1.854
+    },
+    {
+      "method": "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension",
+      "previousSeconds": 5.301,
+      "currentSeconds": 13.29,
+      "deltaSeconds": 7.989,
+      "ratio": 2.507
+    },
+    {
+      "method": "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument",
+      "previousSeconds": 25.798,
+      "currentSeconds": 36.248,
+      "deltaSeconds": 10.45,
+      "ratio": 1.405
+    },
+    {
+      "method": "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments",
+      "previousSeconds": 17.29,
+      "currentSeconds": 27.658,
+      "deltaSeconds": 10.368,
+      "ratio": 1.6
+    },
+    {
+      "method": "dev.wut.browser.AndroidHostDeviceTest#signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession",
+      "previousSeconds": 4.579,
+      "currentSeconds": 6.736,
+      "deltaSeconds": 2.157,
+      "ratio": 1.471
+    },
+    {
+      "method": "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs",
+      "previousSeconds": 9.489,
+      "currentSeconds": 15.882,
+      "deltaSeconds": 6.393,
+      "ratio": 1.674
+    },
+    {
+      "method": "dev.wut.browser.BrowserDeviceTest#canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage",
+      "previousSeconds": 9.443,
+      "currentSeconds": 14.767,
+      "deltaSeconds": 5.324,
+      "ratio": 1.564
+    },
+    {
+      "method": "dev.wut.browser.BrowserDeviceTest#clearingOneProfilePreservesAnotherProfilesStorageAndDocument",
+      "previousSeconds": 7.969,
+      "currentSeconds": 17.458,
+      "deltaSeconds": 9.489,
+      "ratio": 2.191
+    },
+    {
+      "method": "dev.wut.browser.BrowserDeviceTest#closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab",
+      "previousSeconds": 9.048,
+      "currentSeconds": 13.542,
+      "deltaSeconds": 4.494,
+      "ratio": 1.497
+    },
+    {
+      "method": "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings",
+      "previousSeconds": 6.573,
+      "currentSeconds": 10.426,
+      "deltaSeconds": 3.853,
+      "ratio": 1.586
+    },
+    {
+      "method": "dev.wut.browser.BrowserDeviceTest#oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments",
+      "previousSeconds": 48.475,
+      "currentSeconds": 80.236,
+      "deltaSeconds": 31.761,
+      "ratio": 1.655
+    },
+    {
+      "method": "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction",
+      "previousSeconds": 5.014,
+      "currentSeconds": 8.568,
+      "deltaSeconds": 3.554,
+      "ratio": 1.709
+    },
+    {
+      "method": "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+      "previousSeconds": 8.782,
+      "currentSeconds": 11.709,
+      "deltaSeconds": 2.927,
+      "ratio": 1.333
+    },
+    {
+      "method": "dev.wut.browser.BrowserDeviceTest#selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename",
+      "previousSeconds": 10.167,
+      "currentSeconds": 17.654,
+      "deltaSeconds": 7.487,
+      "ratio": 1.736
+    },
+    {
+      "method": "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments",
+      "previousSeconds": 25.753,
+      "currentSeconds": 45.416,
+      "deltaSeconds": 19.663,
+      "ratio": 1.764
+    },
+    {
+      "method": "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize",
+      "previousSeconds": 7.971,
+      "currentSeconds": 12.541,
+      "deltaSeconds": 4.57,
+      "ratio": 1.573
+    },
+    {
+      "method": "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation",
+      "previousSeconds": 47.585,
+      "currentSeconds": 96.261,
+      "deltaSeconds": 48.676,
+      "ratio": 2.023
+    },
+    {
+      "method": "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener",
+      "previousSeconds": 14.831,
+      "currentSeconds": 20.724,
+      "deltaSeconds": 5.893,
+      "ratio": 1.397
+    },
+    {
+      "method": "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls",
+      "previousSeconds": 18.203,
+      "currentSeconds": 36.795,
+      "deltaSeconds": 18.592,
+      "ratio": 2.021
+    },
+    {
+      "method": "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile",
+      "previousSeconds": 11.7,
+      "currentSeconds": 18.206,
+      "deltaSeconds": 6.506,
+      "ratio": 1.556
+    },
+    {
+      "method": "dev.wut.browser.IndependentSessionDeviceTest#matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments",
+      "previousSeconds": 91.176,
+      "currentSeconds": 133.335,
+      "deltaSeconds": 42.159,
+      "ratio": 1.462
+    },
+    {
+      "method": "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile",
+      "previousSeconds": 9.448,
+      "currentSeconds": 18.732,
+      "deltaSeconds": 9.284,
+      "ratio": 1.983
+    },
+    {
+      "method": "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions",
+      "previousSeconds": 14.059,
+      "currentSeconds": 18.051,
+      "deltaSeconds": 3.992,
+      "ratio": 1.284
+    },
+    {
+      "method": "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation",
+      "previousSeconds": 16.206,
+      "currentSeconds": 22.242,
+      "deltaSeconds": 6.036,
+      "ratio": 1.372
+    },
+    {
+      "method": "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+      "previousSeconds": 155.802,
+      "currentSeconds": 258.052,
+      "deltaSeconds": 102.25,
+      "ratio": 1.656
+    },
+    {
+      "method": "dev.wut.browser.NetworkDeviceTest#closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests",
+      "previousSeconds": 5.297,
+      "currentSeconds": 9.808,
+      "deltaSeconds": 4.511,
+      "ratio": 1.852
+    },
+    {
+      "method": "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+      "previousSeconds": 7.81,
+      "currentSeconds": 13.218,
+      "deltaSeconds": 5.408,
+      "ratio": 1.692
+    },
+    {
+      "method": "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticRejectsUntrustedTls",
+      "previousSeconds": 6.882,
+      "currentSeconds": 10.752,
+      "deltaSeconds": 3.87,
+      "ratio": 1.562
+    },
+    {
+      "method": "dev.wut.browser.NetworkDeviceTest#nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent",
+      "previousSeconds": 6.783,
+      "currentSeconds": 10.051,
+      "deltaSeconds": 3.268,
+      "ratio": 1.482
+    },
+    {
+      "method": "dev.wut.browser.NetworkDeviceTest#unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection",
+      "previousSeconds": 11.575,
+      "currentSeconds": 18.521,
+      "deltaSeconds": 6.946,
+      "ratio": 1.6
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> wut-cloud-play@0.2.1 test
+> node --test --test-concurrency=3 test/*.test.mjs
+
+✔ outbound registry binds an approved machine to a player across IP changes, discovery and revocation (12.351288ms)
+✔ agent only opens configured resources and suppresses duplicate deliveries (2.983282ms)
+✔ local capability probe and pinned Ed25519 package validation (53.150955ms)
+✔ external resource must approve that exact session before any control or capture (7.414759ms)
+✔ one gateway receives two hosts and sends each frame and input only to the chosen machine (82.273817ms)
+✔ no pairing on public endpoints or by default; restrict origins and encoder ceilings (59.505685ms)
+✔ PIN grants are bounded, origin and listener scoped, while the long-key path stays available (39.538724ms)
+✔ private TLS proxy needs distinct client evidence, token expiry and rolling lockout (1.234483ms)
+✔ resume is bound to a single host, session, receiver origin and original audio policy (21.693166ms)
+✔ a second negotiation cannot race a pending resume; stopping takes precedence (8.295387ms)
+✔ a public device needs owner approval, fresh proof and PIN. Grants rotate and revoke (525.561194ms)
+✔ game navigation, asset and secure socket permissions are independent (4.775716ms)
+✔ a denied game stays denied, distinct from Wut authentication (0.46414ms)
+✔ gateway never forwards failed, masked or password copy responses (6.446348ms)
+✔ gateway keeps ordinary copy compatibility and only forwards bounded caret metadata (1.999437ms)
+✔ real Snapshot holds survive negotiated keep and expire during a control-only outage with live frames (38698.28111ms)
+ℹ {"scope":"real legacy Snapshot on owned loopback, native keys/pointer, Chromium sandbox enabled","viaAuthenticatedGatewayAndAgentRuntime":false,"browser":"151.0.7922.34","legitimateHoldMs":16213.209228515625,"acceptedKeeps":3,"deniedSameSequenceRetries":7,"liveWebPFramesDuringOutage":13,"leaseReleaseMsAfterLastKeep":[14995.827880859375,14996.6279296875],"nativeEvents":["keydown","mousedown","mouseup","keyup"]}
+✔ a real browser Agent preserves negotiated holds and bounded expiry through the authenticated gateway (38656.106282ms)
+ℹ {"scope":"real legacy Snapshot on owned loopback, native keys/pointer, Chromium sandbox enabled","viaAuthenticatedGatewayAndAgentRuntime":true,"browser":"151.0.7922.34","legitimateHoldMs":16213.805419921875,"acceptedKeeps":3,"deniedSameSequenceRetries":7,"liveWebPFramesDuringOutage":12,"leaseReleaseMsAfterLastKeep":[14995.9638671875,14997.163818359375],"nativeEvents":["keydown","mousedown","mouseup","keyup"]}
+✔ held native keys and pointer expire without frame renewal and late releases stay idempotent (7.093444ms)
+✔ a native down completing after expiry is released after completion without a fresh lease (1.225149ms)
+✔ an accepted keep before queued expiry protects the new lease from stale cleanup (0.81499ms)
+✔ same sequence retries acknowledge the original down without reapplying or renewing it (1.784783ms)
+✔ close drains accepted native input, cancels its lease and rejects queued or later commands (0.685875ms)
+✔ queued native commands own their input and cleanup attempts every held control (1.108903ms)
+✔ only an opted-in controller advertises the lease on initial, duplicate and resumed sessions (90.195927ms)
+✔ one pending keep preserves command order and never changes user ACK, focus or frame dirtiness (6.265054ms)
+✔ the client only renews a negotiated visible active hold and replaces its timer on resume (2.270316ms)
+✔ Agent open and gateway forwarding retain old booleans and only advertise an explicit supported lease (4.059275ms)
+✔ in-flight, replay and gap handling are isolated by session (2.155543ms)
+✔ real Snapshot Orbit Catch sends WebP and JPEG, one reservation per reconnect (657.626447ms)
+✔ same picture and overlapping reads never enqueue stale frames (0.634738ms)
+✔ two live tiles, actual clipboard, Unicode paste, focus, lost response and profile isolation (3433.239552ms)
+✔ private WebCrypto key survives reload, owner approval and revocation cover HTTP API (368.200692ms)
+✔ all tiles remain disjoint and fill the surface, including uneven and uncapped custom grids (9.360545ms)
+✔ focus, audio-independent video modes, manual and server caps (0.644833ms)
+✔ counter deltas lower only the stressed peer and sustained recovery restores quality (0.56992ms)
+✔ control endpoint requires exact origin, independent key, correct host and JSON. No SDK error disclosure (24.090353ms)
+✔ custom management connections fail closed on metadata, private, alternate IP formats and mixed DNS answers (6.773431ms)
+✔ denies wrong account, region, mismatched approval, unapproved or busy resources (2.284127ms)
+✔ commit budget before mutation. Serialize concurrent writes and reserve against both budgets (1.970633ms)
+✔ stale estimates, missing quota, zero daily limit, and quota-bound creation fail closed (0.737883ms)
+✔ ambiguous writes remain pending, create is single-use, idle policy is explicitly enabled (1.189956ms)
+✔ on-demand policy prefers available capacity and only wakes an authorized host when full (0.566195ms)
+✔ EC2 validates STS owner, paginates and issues scoped SDK commands against a fixture (3.079477ms)
+✔ Compute Engine scopes queries and operations to configured project and zone (1.1068ms)
+✔ Runpod v2 maps CPU/GPU, proxy address, fresh TCP ports, billing and typed actions without disclosing Pod env (1.347864ms)
+✔ DigitalOcean is read-only and does not follow upstream next links (0.407375ms)
+✔ bounded Retry-After for reads, no replay of mutation or upstream error body (3.016362ms)
+✔ a missing ready is recovered once on the same channel without replaying input or connecting twice (754.483545ms)
+✔ immediate ready is retained while applying the answer but the first frame is still required (1.101382ms)
+✔ stale and malformed markers cannot confirm a replacement, and cancellation cleans up (1.715919ms)
+✔ an open channel without publisher confirmation cannot complete a modern handshake (30.915332ms)
+✔ a closed control channel fails promptly and a legacy peer still opens without a ready marker (0.723772ms)
+✔ container admission uses reclaimable file cache without exceeding host or cgroup limits (1.873417ms)
+✔ one atomic update per revision with fallback and a safe public data schema (1.873196ms)
+✔ leases expire, bind key, origin and game and cannot be consumed twice (0.590781ms)
+✔ two receivers can reserve independently under memory pressure. Active and reserved games block drain (59.872268ms)
+✔ automatic placement excludes stale, unknown-capacity, unhealthy, full and incompatible hosts (1.201353ms)
+✔ Runpod exposure requires an explicit relay, matching proxy origin and no PIN (2.356867ms)
+Cloud Play Chromium startup timed out. Retrying once.
+Cloud Play Chromium startup timed out. Retrying once.
+✔ a cold Chromium timeout retries once with the same sandbox and launch options (252.613878ms)
+Cloud Play Chromium startup timed out. Retrying once.
+✔ permanent errors fail immediately and a second launch timeout is final (252.053687ms)
+✔ a cancelled session cannot start another process during retry backoff (1.40491ms)
+✔ Cloud Manager refreshes data, keeps secrets in memory and dispatches via the existing player (6693.016949ms)
+✔ private pairing UI exchanges a six-digit value for a grant and stores neither (394.178202ms)
+✔ browser worker forwards recovery only after authenticating the response to its exact request (308.914215ms)
+✔ native worker forwards the bounded recovery enum but never creates it from status (8.741691ms)
+✔ an authenticated dormant-frame response reopens the same capability and preserves the current game (563.934124ms)
+▶ generic direct and public gateway failures cannot authorize an extra open
+  ✔ direct transport 503 (1536.585042ms)
+  ✔ gateway 503 with recovering text (1597.047864ms)
+✔ generic direct and public gateway failures cannot authorize an extra open (3134.475799ms)
+✔ an ended session stays ended without opening a replacement (643.790605ms)
+✔ authenticated recovery never replays keyboard input or unnumbered navigation (955.593645ms)
+▶ closing or hiding a pane before a held recovery reply prevents reopening it
+  ✔ close (576.106556ms)
+  ✔ hide (532.843982ms)
+✔ closing or hiding a pane before a held recovery reply prevents reopening it (1109.949415ms)
+✔ input releases held controls once on disconnect, within one game only (1.946046ms)
+Cloud Play tab capture failed
+✖ real sender adapts without renegotiating and recovers the same capture after loss (5978.298501ms)
+✔ a 720p Host exposes effective capture choices and retains a saved 1080p target (468.69374ms)
+ℹ chromium 151.0.7922.34
+✔ downgrade and upgrade restore requested capture settings until the user replaces them (922.711576ms)
+ℹ chromium 151.0.7922.34
+✔ legacy Hosts retain discrete capture settings without advertising fast snapshots or a proven maximum (498.379419ms)
+ℹ chromium 151.0.7922.34
+✔ advanced saved targets and change-only mode have explicit effective fallbacks (560.244134ms)
+ℹ chromium 151.0.7922.34
+✔ capability fields require exact protocol types and supported maxima (896.030411ms)
+ℹ chromium 151.0.7922.34
+▶ video availability requires an actual boolean even when the streaming policy allows video
+  ✔ boolean (284.435203ms)
+  ℹ chromium 151.0.7922.34
+  ✔ string (335.779973ms)
+  ℹ chromium 151.0.7922.34
+✔ video availability requires an actual boolean even when the streaming policy allows video (621.035813ms)
+✔ saved targets survive a receiver reload without replacing the session or the website viewport (536.131094ms)
+ℹ chromium 151.0.7922.34
+✔ a truthy autoFit value cannot expose viewport controls (370.457883ms)
+ℹ chromium 151.0.7922.34
+✔ a saved change-only preference follows the effective legacy network policy without losing intent (636.19657ms)
+ℹ chromium 151.0.7922.34
+✔ Auto Fit retains one manual Refresh and admits a fresh image under byte debt (4509.736648ms)
+ℹ chromium 151.0.7922.34
+ℹ {"case":"manual-refit","frames":[{"view":{"width":900,"height":700},"bytes":1447,"requestedAt":1797284629704,"sentAt":1797284629846},{"view":{"width":960,"height":700},"bytes":1447,"requestedAt":1797284631635,"sentAt":1797284631635}],"charged":2894,"admissions":2}
+✔ Auto Fit retains one Sharp once and admits a fresh image under byte debt (4450.83806ms)
+ℹ chromium 151.0.7922.34
+ℹ {"case":"sharp-refit","frames":[{"view":{"width":900,"height":700},"bytes":1447,"requestedAt":1797284634154,"sentAt":1797284634293},{"view":{"width":960,"height":700},"bytes":1447,"requestedAt":1797284636083,"sentAt":1797284636083}],"charged":2894,"admissions":2}
+✔ a later freeze cancels a held manual image across Auto Fit (880.472076ms)
+ℹ chromium 151.0.7922.34
+✔ a later close cancels a held manual image across Auto Fit (822.482817ms)
+ℹ chromium 151.0.7922.34
+✔ a later hidden cancels a held manual image across Auto Fit (822.788387ms)
+ℹ chromium 151.0.7922.34
+✔ a later settings cancels a held manual image across Auto Fit (872.046662ms)
+ℹ chromium 151.0.7922.34
+✔ a later input cancels a held manual image across Auto Fit (849.75209ms)
+ℹ chromium 151.0.7922.34
+✔ a later navigation cancels a held manual image across Auto Fit (812.98199ms)
+ℹ chromium 151.0.7922.34
+✔ hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again (2625.411445ms)
+ℹ chromium 151.0.7922.34
+✔ an Auto Fit wake survives stale admission and a separately held native budget lock (958.824365ms)
+ℹ chromium 151.0.7922.34
+✔ a fresh Sharp once survives an older admission held by a native budget lock (768.831376ms)
+ℹ chromium 151.0.7922.34
+✔ a fresh Refresh survives an older admission held by a native budget lock (791.698749ms)
+ℹ chromium 151.0.7922.34
+✔ an explicitly allowed hidden change probe may request its changed image without painting the hidden pane (1303.498818ms)
+ℹ chromium 151.0.7922.34
+✔ hide and show cancels an unconsumed manual request waiting for native admission (714.510833ms)
+ℹ chromium 151.0.7922.34
+✔ a new manual request made during a held input ACK survives completion of that older input (853.33376ms)
+ℹ chromium 151.0.7922.34
+✔ a new Sharp once survives application of an older quality choice queued behind Auto Fit (953.064582ms)
+ℹ chromium 151.0.7922.34
+✔ a newer manual image waits for every older queued navigation before receiving the final page (1186.846354ms)
+ℹ chromium 151.0.7922.34
+✔ no built-in access key, no duplicate games, no cleartext games or credential URLs (1.858434ms)
+✔ CORS, authentication, game IDs and strict body checks run before Chromium launch (55.890689ms)
+✔ concurrent reservations use independent capabilities and survive unrelated shutdowns (14.93106ms)
+✔ per-peer TURN credentials do not disclose the shared secret (0.986268ms)
+✔ only bounded game input reaches the selected tab (0.652815ms)
+✔ Fast hashes cannot erase a slow picture or trigger a burst on a slow link (1.293552ms)
+✔ Quiet Auto caps image size without cycling on re-encoding, motion or manual changes (0.713747ms)
+✔ Auto requires repeated evidence, cooldown and fresh full images for promotion (0.227163ms)
+✔ Slow or missing replies, device pressure and manual settings (0.19878ms)
+✔ Five shaped payload rates with deterministic latency variation (0.272772ms)
+✔ 64/128/512 kbps presets budget real response bytes and keep pacing through a tap (0.195926ms)
+✔ aggregate ceiling charges JSON before the next pane even after input invalidation (3.379159ms)
+✔ rotation, change, oldest, interaction and lock only switch the streaming focus (0.480576ms)
+✔ a sequential queue releases failures, bounds stale leases and honors the per-screen limit (0.412762ms)
+✔ late frames still pay their byte debt after a lease expires or its pane leaves (0.320824ms)
+✔ an expired request cannot release or erase debt from a newer request in the same pane (0.218911ms)
+✔ hours, UTC days and sessions have separate counters and pause never charges a control (0.28489ms)
+✔ settings reject invalid ranges and contain no session credentials (0.257529ms)
+✔ a receiver charges a frame body arriving after the pane closes without restoring its lease (279.9342ms)
+Cloud Play tab capture failed
+page.evaluate: NotSupportedError: Not supported
+Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+Cloud Play tab capture failed
+page.evaluate: NotSupportedError: Not supported
+✖ default sessions negotiate no audio, explicit audio remains isolated, and stops are independent (6416.71861ms)
+ℹ tests 124
+ℹ suites 0
+ℹ pass 122
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88676.002966
+
+✖ failing tests:
+
+test at test/publisher.test.mjs:42:1
+✖ real sender adapts without renegotiating and recovers the same capture after loss (5978.298501ms)
+  page.evaluate: NotSupportedError: Not supported
+      at launchGame (/workspace/scratch/7b31a3e72acd/Wut-Browser-legacy-input-lease/cloud/host.mjs:280:21)
+      at async TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-legacy-input-lease/cloud/test/publisher.test.mjs:112:18) {
+    log: []
+  }
+
+test at test/stream.test.mjs:21:1
+✖ default sessions negotiate no audio, explicit audio remains isolated, and stops are independent (6416.71861ms)
+  Error: เซิร์ฟเวอร์เริ่มเกมนี้ไม่ได้
+      at Object.start (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-legacy-input-lease/cloud/test/fixture.mjs:48:24)
+      at async Promise.all (index 1)
+      at async TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-legacy-input-lease/cloud/test/stream.test.mjs:27:3)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)

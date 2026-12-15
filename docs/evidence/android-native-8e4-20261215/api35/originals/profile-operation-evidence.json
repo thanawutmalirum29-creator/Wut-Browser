@@ -1,0 +1,15 @@
+{
+  "capabilities": {
+    "MULTI_PROFILE": true,
+    "DELETE_BROWSING_DATA": false,
+    "SERVICE_WORKER_BASIC_USAGE": true,
+    "providerPackage": "com.google.android.webview",
+    "providerVersion": "124.0.6367.219",
+    "status": "unsupported",
+    "requiredByRun": false,
+    "timestampEpochMs": 1797294516616
+  },
+  "fixture": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+  "device": "sdk_gphone64_x86_64",
+  "sdk": 35
+}

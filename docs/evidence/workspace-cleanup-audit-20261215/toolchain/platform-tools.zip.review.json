@@ -1,0 +1,78 @@
+{
+  "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/platform-tools.zip",
+  "archiveBytes": 9562182,
+  "archiveSha256": "dc3b78d8707b2163a510bc6a4715315e7735df71282d5112544fceeb96ad9ec8",
+  "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools",
+  "archivePrefix": "platform-tools",
+  "criticalMatches": [
+    {
+      "archiveMember": "platform-tools/adb",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/adb",
+      "bytes": 11142088,
+      "archiveMemberSha256": "7ec1bd2cb7929014cc9f39dfbf921c69a3137bfeb7d7c7eda44da808a2351de9",
+      "installedSha256": "7ec1bd2cb7929014cc9f39dfbf921c69a3137bfeb7d7c7eda44da808a2351de9",
+      "matched": true
+    },
+    {
+      "archiveMember": "platform-tools/fastboot",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/fastboot",
+      "bytes": 3476440,
+      "archiveMemberSha256": "4641c91cb836e928c6b74ab6a811fac80c435da022134da5fbea978f675a843a",
+      "installedSha256": "4641c91cb836e928c6b74ab6a811fac80c435da022134da5fbea978f675a843a",
+      "matched": true
+    },
+    {
+      "archiveMember": "platform-tools/source.properties",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/source.properties",
+      "bytes": 38,
+      "archiveMemberSha256": "8094e24a124dce1b2c5ddc79e26218b3d56a23714aa56563609aaf4429dfdf3d",
+      "installedSha256": "8094e24a124dce1b2c5ddc79e26218b3d56a23714aa56563609aaf4429dfdf3d",
+      "matched": true
+    }
+  ],
+  "probes": [
+    {
+      "argv": [
+        "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/adb",
+        "version"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.003,
+      "output": "Android Debug Bridge version 1.0.41\nVersion 37.0.4-17106620\nInstalled as /workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/adb\nRunning on Linux 6.18.64 (x86_64)\n",
+      "expectedOutputSubstring": "Android Debug Bridge version",
+      "passed": true
+    },
+    {
+      "argv": [
+        "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/fastboot",
+        "--version"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.001,
+      "output": "fastboot version 37.0.4-17106620\nInstalled as /workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/fastboot\n",
+      "expectedOutputSubstring": "fastboot version",
+      "passed": true
+    }
+  ],
+  "removedAnything": false,
+  "archiveMemberCount": 12,
+  "regularFileCount": 12,
+  "missingOrMismatchedMembers": [
+    {
+      "path": "lib64/libc++.so",
+      "type": "file",
+      "archiveBytes": 1539032,
+      "archiveExecutable": true,
+      "installedBytes": 1539032,
+      "matched": false
+    }
+  ],
+  "installedInventoryComplete": false,
+  "inventory": {
+    "path": "/workspace/scratch/a3dade00c754/evidence/web/toolchain-installer-audit/platform-tools.zip.inventory.json.gz",
+    "uncompressedSha256": "c8a0d5018a466eb3d64c7b6913a8277ab026499768045bf6b87ca62302bf2975",
+    "gzipSha256": "b49a368ce3e869ec96474e7d02e5241e96cfbaf0658a2bde69b7c9feb4ede9d4"
+  },
+  "archiveUnchangedDuringAudit": true,
+  "eligibleForRootToRemoveRedundantDownload": false
+}

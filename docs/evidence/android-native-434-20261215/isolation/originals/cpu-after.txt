@@ -1,0 +1,34 @@
+Load: 12.41 / 15.72 / 7.88
+CPU usage from 14615ms to 4871ms ago (2026-12-14 23:30:46.374 to 2026-12-14 23:30:56.119):
+  28% 466/android.hardware.graphics.composer3-service.ranchu: 0.2% user + 28% kernel / faults: 1 minor
+  27% 491/surfaceflinger: 1% user + 26% kernel / faults: 127 minor
+  15% 620/system_server: 7.4% user + 8.4% kernel / faults: 8767 minor 9 major
+  3.9% 1052/com.android.systemui: 0.6% user + 3.2% kernel / faults: 946 minor
+  3.5% 4614/dev.wut.browser.test: 0.2% user + 3.3% kernel / faults: 2258 minor 839 major
+  3.2% 500/android.hardware.graphics.allocator-service.ranchu: 0% user + 3.2% kernel
+  3% 1342/com.google.android.apps.nexuslauncher: 0.6% user + 2.4% kernel / faults: 404 minor
+  0.9% 556/logcat: 0% user + 0.9% kernel
+  0.8% 457/android.hardware.sensors-service.multihal: 0.1% user + 0.7% kernel
+  0.5% 499/adbd: 0% user + 0.5% kernel / faults: 15124 minor
+  0.4% 47/kworker/1:1-virtio_vsock: 0% user + 0.4% kernel
+  0.3% 262/logd: 0.1% user + 0.2% kernel / faults: 66 minor
+  0.3% 325/jbd2/dm-6-8: 0% user + 0.3% kernel
+  0.2% 290/keystore2: 0.1% user + 0.1% kernel / faults: 2 minor
+  0.2% 294/android.hardware.security.keymint-service: 0.1% user + 0.1% kernel / faults: 7 minor
+  0% 1227/com.android.phone: 0% user + 0% kernel / faults: 208 minor
+  0.2% 1748/kworker/0:3+events: 0% user + 0.2% kernel
+  0% 20/rcuop/0: 0% user + 0% kernel
+  0.1% 140/kworker/1:2H-kverityd: 0% user + 0.1% kernel
+  0% 263/lmkd: 0% user + 0% kernel
+  0.1% 264/servicemanager: 0% user + 0.1% kernel
+  0.1% 280/kworker/1:2-virtio_vsock: 0% user + 0.1% kernel
+  0% 426/netd: 0% user + 0% kernel / faults: 343 minor
+  0.1% 427/statsd: 0.1% user + 0% kernel
+  0% 430/ip6tables-restore: 0% user + 0% kernel
+  0% 459/android.hardware.wifi-service: 0% user + 0% kernel
+  0% 595/kworker/u8:3-loop29: 0% user + 0% kernel
+  0.1% 1102/webview_zygote: 0% user + 0.1% kernel / faults: 92 minor
+  0.1% 3527/com.google.android.as: 0.1% user + 0% kernel / faults: 115 minor
+ +0% 7738/kworker/u9:1-fscrypt_read_queue: 0% user + 0% kernel
+ +0% 7819/dumpsys: 0% user + 0% kernel
+89% TOTAL: 13% user + 74% kernel + 0.5% iowait + 1.1% irq + 0.2% softirq

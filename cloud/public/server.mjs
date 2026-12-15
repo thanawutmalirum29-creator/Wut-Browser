@@ -11,7 +11,7 @@ export function exactOrigin(text) {
   return url.protocol === 'https:' && url.origin === text && !text.includes('*') && url.port !== '0'
 }
 
-export function rateLimit(now) {
+export function rateLimit(now, { agentPerSecond = .25 } = {}) {
   const clients = new Map()
   return {
     allow(address, lane) {
@@ -25,7 +25,7 @@ export function rateLimit(now) {
       c.time = time
       c.traffic = Math.min(360, c.traffic + 180 * elapsed)
       c.open = Math.min(32, c.open + elapsed / 2)
-      c.agent = Math.min(16, c.agent + elapsed / 4)
+      c.agent = Math.min(16, c.agent + elapsed * agentPerSecond)
       if (c[lane] < 1) return false
       c[lane]--
       return true

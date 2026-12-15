@@ -1,0 +1,365 @@
+{
+  "schema": 1,
+  "status": "failure-reviewed-not-requalified",
+  "reviewer": "web_streaming",
+  "runId": 49374819338,
+  "runAttempt": 1,
+  "jobId": 151960506092,
+  "candidateHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "testedMerge": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "artifact": {
+    "id": 16803936464,
+    "name": "android-device-test-evidence-1",
+    "bytes": 14940546,
+    "sha256": "91f4715bc9cd3eece4c3d51597fe919a8c8c31a9262a9f4d79bd5dc0ebf73bb4"
+  },
+  "sourceSha256": {
+    "app/src/androidTest/java/dev/wut/browser/fixtures/SystemFullscreenNotice.kt": "38a1b84512e999cbb766596cd81bcac8139ea96c461db636377256bf123d0538",
+    "app/src/androidTest/java/dev/wut/browser/AdaptiveDeviceTest.kt": "c7ce97b8bb387d828ce9043bae9fba110e403690dc0ca43afd824b4100bbeac2",
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "241fa4ab3401eee214eabc1d88355d7625d4809295e353474415d481955c0ac1"
+  },
+  "originalFiles": {
+    "main-suite-logcat.txt": {
+      "sha256": "5e4ce90788d7983cbe7fc737abcd5df2ce43aae989a80d3bda1e2a341a4d7e27",
+      "bytes": 18398896,
+      "zipEntry": "evidence/main-suite-logcat.txt"
+    },
+    "device-test-evidence.json": {
+      "sha256": "db4fb23a62b30de43574c56c672adbcae9fdaa4ae1338b8dffb0a9d7781b517a",
+      "bytes": 8725,
+      "zipEntry": "evidence/device-test-evidence.json"
+    },
+    "gaming-controls-evidence.json": {
+      "sha256": "8d555a511e388be7dd048a78a3351ec735d3241485874e44e5b027a3d4ae68eb",
+      "bytes": 28332,
+      "zipEntry": "evidence/gaming-controls-evidence.json"
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-before.xml": {
+      "sha256": "b83c920448e05ec108faa3a2c64bb9b58ec06ed2bfbe3ca5360d60dd19b4602b",
+      "bytes": 16195,
+      "zipEntry": "evidence/system-fullscreen-notices/adaptive-with-tabs-before.xml"
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-before.png": {
+      "sha256": "34366e30485b8e39767c707a0cf8d227965d5ac76351d57dc89c0ce71aa8c57d",
+      "bytes": 131635,
+      "zipEntry": "evidence/system-fullscreen-notices/adaptive-with-tabs-before.png"
+    },
+    "adaptive-fullscreen/failure.xml": {
+      "sha256": "529c18d9034e1496799aa01d45d1b251e379bf7ec0863fbba26be456494014bb",
+      "bytes": 38953,
+      "zipEntry": "evidence/adaptive-fullscreen/failure.xml"
+    },
+    "adaptive-fullscreen/failure.png": {
+      "sha256": "5962c1d318d5c3214b61a35ad8a85534b07ac3cd607a04611c4eff898d66f08c",
+      "bytes": 183247,
+      "zipEntry": "evidence/adaptive-fullscreen/failure.png"
+    }
+  },
+  "originalJobLog": {
+    "path": "canonical-job-151960506092-original.log",
+    "sha256": "22bca33f36249cfeea0419a07b08e5e2fffa9b8c33c0a3dfdb8af79be2dcbcd6",
+    "timingCaution": "Instrumentation stdout was buffered until20:05:36Z; event chronology below uses original device logcat."
+  },
+  "timeline": [
+    {
+      "line": 17782,
+      "text": "12-14 19:46:23.905  2970  3333 I TestRunner: started: fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls(dev.wut.browser.AdaptiveDeviceTest)"
+    },
+    {
+      "line": 23508,
+      "text": "12-14 19:46:48.133  2970  3333 D UiDevice: Clicking on (460, 848)."
+    },
+    {
+      "line": 23729,
+      "text": "12-14 19:46:49.431  2970  3333 D UiDevice: Executing shell command: settings --user current get secure immersive_mode_confirmations"
+    },
+    {
+      "line": 23760,
+      "text": "12-14 19:46:49.532  2970  3333 D UiDevice: Executing shell command: settings --user current get secure immersive_mode_confirmations"
+    },
+    {
+      "line": 23775,
+      "text": "12-14 19:46:49.572  2970  3333 D UiDevice: Retrieving nodes with selector: BySelector [PKG='\\Qandroid\\E', RES='\\Qandroid:id/immersive_cling_title\\E']."
+    },
+    {
+      "line": 24235,
+      "text": "12-14 19:46:51.148   624   650 D WindowManager: setClientSurface Surface(name=VRI-ImmersiveModeConfirmation#187)/@0x57c7385 for 54e3de5 ImmersiveModeConfirmation"
+    },
+    {
+      "line": 26122,
+      "text": "12-14 19:46:59.745  2970  3333 D UiDevice: Retrieving nodes with selector: BySelector [PKG='\\Qcom.android.systemui\\E', RES='\\Qcom.android.systemui:id/immersive_cling_title\\E']."
+    },
+    {
+      "line": 26139,
+      "text": "12-14 19:47:00.201  2970  3333 D UiObject2: Retrieving nodes with selector: BySelector [PKG='\\Qcom.android.systemui\\E', RES='\\Qcom.android.systemui:id/immersive_cling_description\\E']."
+    },
+    {
+      "line": 26144,
+      "text": "12-14 19:47:00.239  2970  3333 D UiObject2: Retrieving nodes with selector: BySelector [PKG='\\Qcom.android.systemui\\E', RES='\\Qcom.android.systemui:id/ok\\E']."
+    },
+    {
+      "line": 26241,
+      "text": "12-14 19:47:00.957  2970  3333 D UiDevice: Dumping window hierarchy to /data/user/0/dev.wut.browser/files/system-fullscreen-notices/adaptive-with-tabs-before.xml."
+    },
+    {
+      "line": 26438,
+      "text": "12-14 19:47:01.525  2970  3333 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /data/user/0/dev.wut.browser/files/system-fullscreen-notices/adaptive-with-tabs-before.png."
+    },
+    {
+      "line": 26627,
+      "text": "12-14 19:47:02.657  2970  3333 D UiDevice: Retrieving nodes with selector: BySelector [PKG='\\Qandroid\\E', RES='\\Qandroid:id/immersive_cling_title\\E']."
+    },
+    {
+      "line": 26659,
+      "text": "12-14 19:47:02.890  2970  3333 D UiDevice: Retrieving nodes with selector: BySelector [PKG='\\Qcom.android.systemui\\E', RES='\\Qcom.android.systemui:id/immersive_cling_title\\E']."
+    },
+    {
+      "line": 26709,
+      "text": "12-14 19:47:03.292  2970  3333 D UiObject2: Retrieving nodes with selector: BySelector [PKG='\\Qcom.android.systemui\\E', RES='\\Qcom.android.systemui:id/immersive_cling_description\\E']."
+    },
+    {
+      "line": 26710,
+      "text": "12-14 19:47:03.304  2970  3333 D UiObject2: Retrieving nodes with selector: BySelector [PKG='\\Qcom.android.systemui\\E', RES='\\Qcom.android.systemui:id/ok\\E']."
+    },
+    {
+      "line": 26713,
+      "text": "12-14 19:47:03.366  2970  3333 D UiDevice: Clicking on (926, 499)."
+    },
+    {
+      "line": 26773,
+      "text": "12-14 19:47:03.906  2970  3333 D UiDevice: Executing shell command: settings --user current get secure immersive_mode_confirmations"
+    },
+    {
+      "line": 26774,
+      "text": "12-14 19:47:03.948  2970  3333 D UiDevice: Retrieving nodes with selector: BySelector [PKG='\\Qandroid\\E', RES='\\Qandroid:id/immersive_cling_title\\E']."
+    },
+    {
+      "line": 26971,
+      "text": "12-14 19:47:05.295  2970  3333 W UiDevice: Active window root not found."
+    },
+    {
+      "line": 27013,
+      "text": "12-14 19:47:05.505  1793  2709 I AiAiEcho: Settings changed for uri: content://settings/secure/immersive_mode_confirmations"
+    },
+    {
+      "line": 27124,
+      "text": "12-14 19:47:06.020  2970  3333 W UiDevice: Skipping null root node for window: AccessibilityWindowInfo[title=Viewing full screen, displayId=0, id=11, taskId=-1, type=TYPE_SYSTEM, layer=1, region=SkRegion((0,0,1080,625)), bounds=Rect(0, 0 - 1080, 625), focused=true, active=true, pictureInPicture=false, transitionTime=171439, hasParent=false, isAnchored=false, hasChildren=false]"
+    },
+    {
+      "line": 29726,
+      "text": "12-14 19:47:16.151  2970  3333 D UiDevice: Retrieving nodes with selector: BySelector [PKG='\\Qcom.android.systemui\\E', RES='\\Qcom.android.systemui:id/immersive_cling_title\\E']."
+    },
+    {
+      "line": 29782,
+      "text": "12-14 19:47:16.690  2970  3333 D UiDevice: Dumping window hierarchy to /data/user/0/dev.wut.browser/files/adaptive-fullscreen-failure.xml."
+    },
+    {
+      "line": 29929,
+      "text": "12-14 19:47:17.059  2970  3333 D UiDevice: Taking screenshot (scale=1.000000, quality=90) and storing at /data/user/0/dev.wut.browser/files/adaptive-fullscreen-failure.png."
+    },
+    {
+      "line": 31667,
+      "text": "12-14 19:47:34.852  2970  3333 E TestRunner: failed: fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls(dev.wut.browser.AdaptiveDeviceTest)"
+    },
+    {
+      "line": 31711,
+      "text": "12-14 19:47:34.863  2970  3333 I TestRunner: finished: fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls(dev.wut.browser.AdaptiveDeviceTest)"
+    },
+    {
+      "line": 89348,
+      "text": "12-14 19:53:57.781  2970  3333 I TestRunner: started: fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation(dev.wut.browser.GamingControlsDeviceTest)"
+    },
+    {
+      "line": 92827,
+      "text": "12-14 19:55:41.130  2970  3333 I TestRunner: finished: fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation(dev.wut.browser.GamingControlsDeviceTest)"
+    }
+  ],
+  "observations": {
+    "visibleBefore": "Exact unobscured com.android.systemui immersive title, description and Got it button.",
+    "buttonBounds": [
+      835,
+      436,
+      1017,
+      562
+    ],
+    "actualTap": {
+      "coordinates": [
+        926,
+        499
+      ],
+      "logcatTime": "19:47:03.366",
+      "insideObservedButton": true
+    },
+    "settingReadAfterTap": "19:47:03.906",
+    "osSettingsChangeNotification": "19:47:05.505 (AiAiEcho; value not logged)",
+    "postTapAndroidLookup": "19:47:03.948",
+    "postTapSystemUiLookup": "19:47:16.151",
+    "failureCaptureStart": "19:47:16.690",
+    "failureImage": "OS notice absent; Second still selected; same fixture instance349edade-34b2-412d-9405-5f9d1aa587b3. Timer116→179 and Canvas180→285 between captured images.",
+    "laterGamingNotices": [
+      {
+        "status": "passed",
+        "phase": "gaming-unremembered-tabs",
+        "outcome": "already_confirmed",
+        "settingReadCommand": "settings --user current get secure immersive_mode_confirmations",
+        "settingBefore": "confirmed",
+        "settingAfter": "confirmed",
+        "settingReadCount": 2,
+        "settingWritePerformed": false,
+        "settingReadbacks": [
+          {
+            "read": 1,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 43
+          },
+          {
+            "read": 2,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 78
+          }
+        ],
+        "confirmationSemantics": "only_exact_confirmed_is_confirmed",
+        "noticeAbsentAfter": true,
+        "settingConfirmedBeforeAppAssertions": true,
+        "actions": [],
+        "actionsReplayed": false,
+        "captures": {},
+        "observerRetries": [],
+        "uiAutomatorIdleTimeoutMs": 1000,
+        "waitTimeoutMs": 15000,
+        "pollIntervalMs": 100,
+        "waitScope": "starting_new_observation_attempts",
+        "elapsedMs": 2538
+      },
+      {
+        "status": "passed",
+        "phase": "gaming-remembered-plain",
+        "outcome": "already_confirmed",
+        "settingReadCommand": "settings --user current get secure immersive_mode_confirmations",
+        "settingBefore": "confirmed",
+        "settingAfter": "confirmed",
+        "settingReadCount": 2,
+        "settingWritePerformed": false,
+        "settingReadbacks": [
+          {
+            "read": 1,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 58
+          },
+          {
+            "read": 2,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 91
+          }
+        ],
+        "confirmationSemantics": "only_exact_confirmed_is_confirmed",
+        "noticeAbsentAfter": true,
+        "settingConfirmedBeforeAppAssertions": true,
+        "actions": [],
+        "actionsReplayed": false,
+        "captures": {},
+        "observerRetries": [],
+        "uiAutomatorIdleTimeoutMs": 1000,
+        "waitTimeoutMs": 15000,
+        "pollIntervalMs": 100,
+        "waitScope": "starting_new_observation_attempts",
+        "elapsedMs": 2284
+      },
+      {
+        "status": "passed",
+        "phase": "gaming-remembered-entry",
+        "outcome": "already_confirmed",
+        "settingReadCommand": "settings --user current get secure immersive_mode_confirmations",
+        "settingBefore": "confirmed",
+        "settingAfter": "confirmed",
+        "settingReadCount": 2,
+        "settingWritePerformed": false,
+        "settingReadbacks": [
+          {
+            "read": 1,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 25
+          },
+          {
+            "read": 2,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 56
+          }
+        ],
+        "confirmationSemantics": "only_exact_confirmed_is_confirmed",
+        "noticeAbsentAfter": true,
+        "settingConfirmedBeforeAppAssertions": true,
+        "actions": [],
+        "actionsReplayed": false,
+        "captures": {},
+        "observerRetries": [],
+        "uiAutomatorIdleTimeoutMs": 1000,
+        "waitTimeoutMs": 15000,
+        "pollIntervalMs": 100,
+        "waitScope": "starting_new_observation_attempts",
+        "elapsedMs": 3463
+      },
+      {
+        "status": "passed",
+        "phase": "gaming-restored-entry",
+        "outcome": "already_confirmed",
+        "settingReadCommand": "settings --user current get secure immersive_mode_confirmations",
+        "settingBefore": "confirmed",
+        "settingAfter": "confirmed",
+        "settingReadCount": 2,
+        "settingWritePerformed": false,
+        "settingReadbacks": [
+          {
+            "read": 1,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 82
+          },
+          {
+            "read": 2,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 122
+          }
+        ],
+        "confirmationSemantics": "only_exact_confirmed_is_confirmed",
+        "noticeAbsentAfter": true,
+        "settingConfirmedBeforeAppAssertions": true,
+        "actions": [],
+        "actionsReplayed": false,
+        "captures": {},
+        "observerRetries": [],
+        "uiAutomatorIdleTimeoutMs": 1000,
+        "waitTimeoutMs": 15000,
+        "pollIntervalMs": 100,
+        "waitScope": "starting_new_observation_attempts",
+        "elapsedMs": 4908
+      }
+    ]
+  },
+  "inference": {
+    "description": "The helper snapshots the secure-setting value before the possibly long UI observation. This trace has an actual acknowledgement and a setting-change notification during the post-click observation. A stale pre-observation setting value can therefore cause the deadline failure after the notice disappears.",
+    "confidence": "Strongly supported ordering; exact failed-helper readback values are unavailable.",
+    "boundedFixDirection": "Consider reading the confirmation setting after the completed UI observation, preserving the existing15s deadline for starting attempts, exact-confirmed requirement and at-most-one actual tap. Persist failure diagnostics so the next run exposes readbacks/action/timing even when rejected."
+  },
+  "limitations": [
+    "No after helper capture or failed-helper readback/action JSON was persisted; the trace does not prove the exact confirmation value at its deadline.",
+    "Later already_confirmed results are not a substitute pass for the earlier failed method.",
+    "No source changes, rerun, timeout increase or test weakening performed.",
+    "The raw instrumentation cutoff and unfinished later tests remain the Android lane’s separate review."
+  ]
+}

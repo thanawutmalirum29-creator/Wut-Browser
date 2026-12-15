@@ -1,0 +1,100 @@
+{
+  "scope": "Read-only collection plan for the next frozen final-preview PR; no run or archive result claimed. No source edits or product tests executed.",
+  "source": {
+    "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "merge": "a1db52f94668656eac8ab89f61745c38ac028282",
+    "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+    "files": {
+      ".github/workflows/web.yml": "1eb303a370805a880425b3bfd6510e15df83f6b9debfa294f1a8fd81ff9d4309",
+      ".github/workflows/web-experiments.yml": "df913204d2120d3abe5ef1f066e2cef6bdd5e75387645c5cbc0fe980c2b5a7c9",
+      ".github/workflows/release.yml": "1c3b9264b776e00adf153555c49e27c3eeaa6862d20d3cba08b9c5b8f6f771c3",
+      "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+      "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2",
+      "scripts/release_pipeline.py": "8af25cb06652d90a4ef9eef865fe415dfd55e4ee6a16e0b59e3502747f18a267",
+      "scripts/release_assets.py": "b97790aaae0d754042df4d84a04c8a7f5df0c2a45090eb50988c3b5b03241246",
+      "web/scripts/production.py": "4135b3e60fd86063913ae5ca4adb7a1208acf176fb6099986e5417f68d947aca",
+      "web/scripts/pack-stable.py": "46b925a0d46be743a8f90c6cfe0bf343c1230e06d5e34043aa32c4fe0dfe3962"
+    }
+  },
+  "baselines": {
+    "ci": {
+      "run": 49426996803,
+      "latestAttempt": 2,
+      "sourceProducerAttempt": 1,
+      "status": "completed/success",
+      "originalFirstCloudFailureRetained": true
+    },
+    "web": {
+      "run": 49426996777,
+      "attempt": 1,
+      "requiredJobs": 8,
+      "status": "completed/success"
+    },
+    "web-experiments": {
+      "run": 49426996765,
+      "attempt": 1,
+      "requiredJobs": 4,
+      "status": "completed/success"
+    }
+  },
+  "existingArchives": {
+    "folder": "/workspace/scratch/a3dade00c754/evidence/web/qualification-8e4a54b/archives",
+    "manifest": "/workspace/scratch/a3dade00c754/evidence/web/qualification-8e4a54b/original-archives-manifest.json",
+    "policy": "Reuse exact retained original ZIP bytes only after matching fresh API artifact IDs/digests, expiry and producer metadata. Download only genuinely new or absent originals."
+  },
+  "collectionApi": {
+    "connector": "mcp__codex_apps__github_fetch",
+    "base": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser",
+    "endpoints": [
+      "pulls/31",
+      "actions/runs/{newRun}",
+      "actions/runs/{newRun}/attempts/{attempt}",
+      "actions/runs/{newRun}/attempts/{attempt}/jobs?per_page=100",
+      "actions/runs/{newRun}/artifacts?per_page=100",
+      "git/commits/{actualMerge}",
+      "actions/runs/{originalRun}",
+      "actions/runs/{originalRun}/attempts/{originalAttempt}/jobs?per_page=100",
+      "actions/runs/{originalRun}/artifacts?per_page=100",
+      "compare/8e4a54b947ee63d32b8259fc19135c77eb197c6e...{finalHead}?per_page=1"
+    ],
+    "logs": "mcp__codex_apps__github_fetch_workflow_job_logs for the actual evidence/planner producer; preserve exact decoded UTF-8 and deterministic gzip.",
+    "newSourceArchive": "mcp__codex_apps__github_download_workflow_artifact after the source-{actual producer attempt} entry is uniquely identified and its API SHA-256 recorded; enforce archive safety and digest before extraction."
+  },
+  "validationOrder": [
+    "Bind final PR head, base, synthetic merge parents and tree to the actual live workflow head; verify final product/test source closure before assuming reuse.",
+    "Read new source.json. Require exact current source/tree/workflow/PR, recorded environment/pins and successful planner.",
+    "For mode=test, validate every fresh required job and original artifact through unchanged merge_evidence.verify_web, with actual source markers and hashes.",
+    "For mode=incremental, use the unchanged impact.validate with the pinned original proof. Revalidate original source receipt, ancestor/base, selected inputs, suite fingerprint, environment, artifact identities and actual producer attempts. Treat intentionally skipped current jobs as scheduled reuse only after this succeeds.",
+    "Retain original tested merge a1db in reused reports; do not relabel old reports or ZIPs with the new merge. Never look past a failed/skipped latest producer.",
+    "Verify exact Web eight-job and Runtime four-job inventories. Check Update Center eight steps, all three real engines, preserved distribution bytes/SRI and pinned Stable bundle; static browser/hosting reports and source/lock/build hashes remain mandatory.",
+    "Preserve raw API, planner log, original source ZIP, pinned original archives and a replayable receipt. Final fresh API must still match the approved run/attempt/head/status before closure."
+  ],
+  "validatorTransport": "The earlier cached adapter assumes mode=test and cannot be reused unchanged for incremental receipts. Adapt only transport/source parameters when the actual new mode is known; retain all existing gate predicates and invoke the actual impact.validate path for reuse. No invented joined result and no optional native rerun.",
+  "previewWebArchive": {
+    "name": "wut-web-0.3.6-static.zip",
+    "producer": "Linux Desktop package evidence, resolved through actual job producer and immutable source receipt.",
+    "checks": [
+      "ZIP CRC passes; required index.html, _headers, network/unified.js, network/smart-network.js, manifest.webmanifest, sw.js and shell-manifest.json exist.",
+      "network/network.json bytes match the reviewed app asset.",
+      "Release related() requires exact member count and per-member SHA-256 equality with the validated static-Web dist; duplicate/extra/missing archive entries fail.",
+      "Update Center validates exact current source inputs before/after, all eight scenarios, real engine identity, no page errors, safe unique distribution paths, file sizes/hashes, shell-manifest routes and SHA-256 SRI, generated worker build and the pinned Stable channel bundle.",
+      "The production pin and prior Stable archive remain unchanged during preview."
+    ]
+  },
+  "publicAssetChecks": {
+    "source": [
+      "scripts/release_assets.py:verify_draft/inventory",
+      "scripts/release_pipeline.py:publish/post/promote_web"
+    ],
+    "requirements": [
+      "One matching release/tag/exact target source; exact expected asset inventory with uploaded nonempty assets and API digests.",
+      "Before publication, existing asset and source checks must succeed; source signing/release gates remain Root-owned.",
+      "Every public asset browser_download_url must equal the canonical HTTPS GitHub URL for the actual tag/name. HTTPS-only transfer and redirects; downloaded size and SHA-256 must match the verified distribution and live asset.",
+      "Preview publication sets prerelease=true and make_latest=false. promote_web explicitly requires stable channel in the post job; preview must not update web/production-web.json.",
+      "Production loader accepts only a pinned production release archive with matching digest, empty destination and safe ZIP paths; it does not substitute an unverified source build."
+    ]
+  },
+  "ownership": "Root publishes source/title/refs and starts final endurance; QA owns CI aggregate/producers; Agent2 owns final Web/Runtime and relevant archive/public-asset read-only review.",
+  "status": "PREPARED; awaiting actual frozen final head and workflow run IDs."
+}

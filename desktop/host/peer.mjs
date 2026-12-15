@@ -17,6 +17,23 @@ const check = ok => { if (!ok) throw Error('Invalid peer message') }
 const maxRequest = 128 * 1024
 const maxResponse = 4 * 1024 * 1024
 
+// This type is created only after authenticating a reply bound to our request.
+// A transport failure or arbitrary exception message cannot request a reopen.
+export class PeerRejection extends Error {
+  constructor(code) {
+    const known = ['gone','busy','recovering','denied'].includes(code) ? code : 'denied'
+    super(known)
+    this.code = known
+  }
+}
+
+// Matches Android PeerWire.grant. A missed first reply can be recovered
+// with a fresh, authenticated info request, never by replaying the ticket.
+export function peerGrant(id, ticket, seed) {
+  check(hex(id) && hex(ticket) && hex(seed))
+  return handle(['wut-peer-v2', 'grant', id, ticket, seed].join('|'))
+}
+
 function validAddress(ip) {
   if (!isIP(ip) || ip.includes('%') || ip === '168.63.129.16') return false
   const address = ipaddr.parse(ip)
@@ -28,7 +45,7 @@ function validate(row) {
     Array.isArray(row.addresses) && JSON.stringify(row.addresses).length <= 600 &&
     (row.addresses.length || row.relay === true) && row.addresses.every(validAddress))
   const { protocol, scope, id, token, expires, addresses, relay } = row
-  return { protocol, scope, id, token, expires, addresses, relay: relay === true }
+  return { protocol, scope, id, token, expires, addresses, relay: relay === true, seededGrant: row.seededGrant === true }
 }
 
 function cipherKey(row, replyTo) {
@@ -95,8 +112,8 @@ export function authority({ pool, metrics, now = Date.now }) {
     try {
       if (!guest) {
         check(body.op === 'pair')
+        const grant = body.seed === undefined ? token() : peerGrant(id, ticket, body.seed)
         ticket = null
-        const grant = token()
         devices.set(handle(grant), { token: grant, nonces: new Map() })
         value = { ...await info(), grant }
       } else {
@@ -123,7 +140,7 @@ export function authority({ pool, metrics, now = Date.now }) {
     issue(addresses, relay = false) {
       ticket = token()
       expires = now() + 300000
-      const data = validate({ protocol: 'wut-peer-v2', scope: 'tabs', addresses, id, token: ticket, expires, relay })
+      const data = validate({ protocol: 'wut-peer-v2', scope: 'tabs', addresses, id, token: ticket, expires, relay, seededGrant: true })
       const code = 'WUT2.' + Buffer.from(JSON.stringify(data)).toString('base64url')
       check(code.length <= 1205)
       return { code, expires }
@@ -201,6 +218,40 @@ export async function servePeers({ pool, metrics, owner, relay, report }) {
   }
 }
 
+async function readRelayResponse(response) {
+  const body = response.body
+  let reader, complete = false
+  try {
+    reader = body?.getReader()
+    check(response.ok && Number(response.headers.get('content-length')) <= maxResponse && reader)
+    let bytes = Buffer.alloc(0)
+    let size = 0
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) { complete = true; break }
+      const nextSize = size + value.byteLength
+      check(nextSize <= maxResponse)
+      if (nextSize === size) continue
+      // Keep one bounded accumulator even if a peer fragments every byte.
+      if (nextSize > bytes.length) {
+        const grown = Buffer.alloc(Math.min(maxResponse, Math.max(4096, bytes.length * 2, nextSize)))
+        bytes.copy(grown, 0, 0, size)
+        bytes = grown
+      }
+      bytes.set(value, size)
+      size = nextSize
+    }
+    return bytes.subarray(0, size)
+  } finally {
+    // A rejected or interrupted body must stop producing bytes. Cancellation
+    // acknowledgement cannot hold up rejection or replace the original error.
+    if (!complete) {
+      try { (reader ? reader.cancel() : body?.cancel())?.catch(() => {}) } catch {}
+    }
+    try { reader?.releaseLock() } catch {}
+  }
+}
+
 export async function call(row, body, relay) {
   validate(row)
   const packet = seal(row, { at: Date.now(), body })
@@ -209,23 +260,35 @@ export async function call(row, body, relay) {
   for (const ip of row.addresses) {
     const socket = connect({ host: ip, port })
     const timer = setTimeout(() => socket.destroy(), 1500)
+    let responseTimer, responseDeadline = 0
     socket.once('connect', () => {
       clearTimeout(timer)
-      socket.setTimeout(body.op === 'info' ? 3500 : 20000, () => socket.destroy())
+      const timeout = body.op === 'info' ? 3500 : 20000
+      // Activity can prolong an idle timeout. Bound writing and the complete
+      // reply separately, once per endpoint, without renewing on partial data.
+      responseDeadline = performance.now() + timeout
+      responseTimer = setTimeout(() => socket.destroy(), timeout)
+      socket.setTimeout(timeout, () => socket.destroy())
       socket.write(frame(packet))
     })
-    try { reply = open(row, await receive(socket, maxResponse), packet); break }
+    try {
+      const bytes = await receive(socket, maxResponse)
+      // A delayed timer must not admit a reply after its response budget.
+      check(performance.now() <= responseDeadline)
+      reply = open(row, bytes, packet)
+      break
+    }
     catch { /* Try the next address using the identical single-use packet. */ }
-    finally { clearTimeout(timer); socket.destroy() }
+    finally { clearTimeout(timer); clearTimeout(responseTimer); socket.destroy() }
   }
   if (!reply && row.relay && relay && /^https:\/\/[a-z0-9.-]+$/.test(relay)) {
     const response = await fetch(relay + '/route/' + row.id, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20000), body: packet
     })
-    check(response.ok && Number(response.headers.get('content-length')) <= maxResponse)
-    reply = open(row, Buffer.from(await response.arrayBuffer()), packet)
+    reply = open(row, await readRelayResponse(response), packet)
   }
-  if (!reply?.ok) throw Error(reply?.error || 'offline')
+  if (!reply) throw Error('offline')
+  if (reply.ok !== true) throw new PeerRejection(reply.error)
   return reply.value
 }
 
@@ -233,6 +296,5 @@ export function parseCode(code) {
   check(/^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(code))
   const row = validate(JSON.parse(Buffer.from(code.slice(5), 'base64url')))
   check(Number.isSafeInteger(row.expires) && row.expires > Date.now() && row.expires <= Date.now() + 660000)
-  const { protocol, scope, id, token, expires, addresses, relay } = row
-  return { protocol, scope, id, token, expires, addresses, relay: relay === true }
+  return row
 }

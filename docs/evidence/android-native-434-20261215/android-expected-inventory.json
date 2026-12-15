@@ -1,0 +1,108 @@
+{
+  "source": "5234754ab3bfb87f13924f01bc1b75a9ea4b9dbd",
+  "canonicalCount": 68,
+  "api35Count": 42,
+  "shards": {
+    "browser-cloud": {
+      "count": 38,
+      "classes": [
+        "BrowserDeviceTest",
+        "CloudPlayerDeviceTest",
+        "AndroidHostDeviceTest",
+        "UnifiedCloudDeviceTest",
+        "SessionStoreDeviceTest",
+        "UpgradeDeviceTest",
+        "ProfileUpgradeDeviceTest",
+        "OfficialGameSmokeDeviceTest"
+      ]
+    },
+    "isolation": {
+      "count": 7,
+      "classes": [
+        "IndependentSessionDeviceTest",
+        "ProfileOperationDeviceTest"
+      ]
+    },
+    "localization": {
+      "count": 1,
+      "classes": [
+        "LocalizationDeviceTest"
+      ]
+    },
+    "network-profiles": {
+      "count": 13,
+      "classes": [
+        "NetworkDeviceTest",
+        "ProfileLocalizationDeviceTest"
+      ]
+    },
+    "controls": {
+      "count": 9,
+      "classes": [
+        "AdaptiveDeviceTest",
+        "GamingControlsDeviceTest"
+      ]
+    }
+  },
+  "addedVersus48af": [
+    [
+      "dev.wut.browser.SessionStoreDeviceTest",
+      "rejectedSavesCannotReplaceAnAcceptedRetirementCheckpoint"
+    ]
+  ],
+  "removedVersus48af": [],
+  "api35AddedVersus48af": [
+    [
+      "dev.wut.browser.SessionStoreDeviceTest",
+      "rejectedSavesCannotReplaceAnAcceptedRetirementCheckpoint"
+    ]
+  ],
+  "controlsCases": [
+    [
+      "dev.wut.browser.AdaptiveDeviceTest",
+      "adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation"
+    ],
+    [
+      "dev.wut.browser.AdaptiveDeviceTest",
+      "criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions"
+    ],
+    [
+      "dev.wut.browser.AdaptiveDeviceTest",
+      "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
+    ],
+    [
+      "dev.wut.browser.AdaptiveDeviceTest",
+      "normalRecoveryDoesNotOverrideManualSuspension"
+    ],
+    [
+      "dev.wut.browser.AdaptiveDeviceTest",
+      "repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument"
+    ],
+    [
+      "dev.wut.browser.AdaptiveDeviceTest",
+      "unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments"
+    ],
+    [
+      "dev.wut.browser.GamingControlsDeviceTest",
+      "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation"
+    ],
+    [
+      "dev.wut.browser.GamingControlsDeviceTest",
+      "popupReturnControlAndExternalSignInExplanationPreserveTheOpener"
+    ],
+    [
+      "dev.wut.browser.GamingControlsDeviceTest",
+      "resourceWarningCancellationAndAcceptanceUseTheVisibleControls"
+    ]
+  ],
+  "upgradeLanes": [
+    "profile-upgrade",
+    "published-source-migration",
+    "same-source-upgrade"
+  ],
+  "scope": "Expected source inventory, not device pass counts. Actual skips/failures remain provider-dependent and must be read from raw runner results.",
+  "publishedHead": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "testedTree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "run": 49418134247
+}

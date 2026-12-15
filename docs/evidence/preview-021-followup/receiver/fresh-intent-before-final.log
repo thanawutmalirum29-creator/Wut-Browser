@@ -1,0 +1,30 @@
+✖ a fresh Sharp once survives an older admission held by a native budget lock (5867.848874ms)
+ℹ chromium 151.0.7922.34
+✖ a fresh Refresh survives an older admission held by a native budget lock (5670.412235ms)
+ℹ chromium 151.0.7922.34
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12351.589575
+
+✖ failing tests:
+
+test at test/receiver-capabilities.test.mjs:527:35
+✖ a fresh Sharp once survives an older admission held by a native budget lock (5867.848874ms)
+  page.waitForFunction: Timeout 5000ms exceeded.
+      at TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:541:18) {
+    name: 'TimeoutError',
+    log: []
+  }
+
+test at test/receiver-capabilities.test.mjs:527:35
+✖ a fresh Refresh survives an older admission held by a native budget lock (5670.412235ms)
+  page.waitForFunction: Timeout 5000ms exceeded.
+      at TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:541:18) {
+    name: 'TimeoutError',
+    log: []
+  }

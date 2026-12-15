@@ -1,0 +1,9 @@
+{
+  "jobId": 151960506092,
+  "run": 49374819338,
+  "attempt": 1,
+  "path": "canonical-job-151960506092-original.log",
+  "bytes": 240000,
+  "sha256": "22bca33f36249cfeea0419a07b08e5e2fffa9b8c33c0a3dfdb8af79be2dcbcd6",
+  "containsExactMerge": true
+}

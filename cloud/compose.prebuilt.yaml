@@ -1,0 +1,24 @@
+# The verified v0.2.0 amd64 image contains Chromium, the sandbox and all
+# locked dependencies. Mount only the reviewed Direct fixes, read-only.
+services:
+  host:
+    image: wut-direct-runtime:80297ec79df3
+    pull_policy: never
+    volumes:
+      - ./deploy/container.cjs:/opt/wut/desktop/deploy/container.cjs:ro
+      - ./public/package.json:/opt/wut/desktop/public/package.json:ro
+      - ../desktop/host/peer.mjs:/opt/wut/desktop/host/peer.mjs:ro
+      - ./public/direct-cli.mjs:/opt/wut/desktop/public/direct-cli.mjs:ro
+      - ./public/direct.mjs:/opt/wut/desktop/public/direct.mjs:ro
+      - ./public/protocol.mjs:/opt/wut/desktop/public/protocol.mjs:ro
+      - ./public/server.mjs:/opt/wut/desktop/public/server.mjs:ro
+      - ../desktop/host/sender.mjs:/opt/wut/desktop/host/sender.mjs:ro
+      - ./control.mjs:/opt/wut/desktop/host/vendor/control.mjs:ro
+      - ./runtime.mjs:/opt/wut/desktop/host/vendor/runtime.mjs:ro
+      - ./public/protocol.mjs:/opt/wut/desktop/host/vendor/protocol.mjs:ro
+      - ../desktop/host/browser.mjs:/opt/wut/desktop/host/browser.mjs:ro
+      - ../desktop/host/capture-lifetime.mjs:/opt/wut/desktop/host/capture-lifetime.mjs:ro
+      - ../desktop/host/index.mjs:/opt/wut/desktop/host/index.mjs:ro
+      - ../desktop/host/sessions.mjs:/opt/wut/desktop/host/sessions.mjs:ro
+  https:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0

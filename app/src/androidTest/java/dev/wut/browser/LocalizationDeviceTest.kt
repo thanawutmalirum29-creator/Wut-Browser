@@ -23,6 +23,7 @@ import dev.wut.browser.core.NetworkSettings
 import dev.wut.browser.core.TEST_URL
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.fixtures.swipePanel
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
@@ -251,6 +252,9 @@ class LocalizationDeviceTest {
                 // The proxy draft changes the scroll range. Do not retain its old UiObject2
                 // or treat UiObject2.scroll(false) as proof that the content reached an end.
                 val before = panelViewport(device, panelClass)
+                // A previous gesture can become visible between the settled read and this
+                // fresh hierarchy. Never scroll past a label that is now on screen.
+                findVisibleText(device, expected)?.let { return it }
                 val bounds = before.bounds
                 val upper = bounds.top + bounds.height() / 4
                 val lower = bounds.bottom - bounds.height() / 4
@@ -266,10 +270,9 @@ class LocalizationDeviceTest {
                 gesture.put("method", if (scrolled) "accessibility" else "swipe")
                 if (!scrolled) {
                     val x = if (unchangedGestures == 0) bounds.centerX() else bounds.left + bounds.width() / 5
-                    gesture.put("x", x)
-                    assertTrue("Panel swipe was injected", device.swipe(x, fromY, x, toY, 100))
+                    assertTrue("Panel swipe was injected", swipePanel(x, fromY, toY, gesture))
                 }
-                val after = settledPanelViewport(device, panelClass)
+                val after = settledPanelViewport(device, panelClass, before, gesture)
                 val moved = after.signature != before.signature
                 gesture.put("after", after.evidence()).put("contentMoved", moved).put("status", "observed")
                 findVisibleText(device, expected)?.let { return it }
@@ -338,16 +341,40 @@ class LocalizationDeviceTest {
         return Rect(values[0], values[1], values[2], values[3])
     }
 
-    private fun settledPanelViewport(device: UiDevice, className: String): PanelViewport {
-        val deadline = SystemClock.elapsedRealtime() + 5_000
+    private fun settledPanelViewport(device: UiDevice, className: String, before: PanelViewport, gesture: JSONObject): PanelViewport {
+        val started = SystemClock.elapsedRealtime()
+        val deadline = started + 5_000
         var previous: PanelViewport? = null
+        var unchanged: PanelViewport? = null
+        var movementObserved = false
+        gesture.put("movementObserved", false).put("settlement", "observing")
         while (SystemClock.elapsedRealtime() < deadline) {
             val current = panelViewport(device, className)
-            if (current.signature == previous?.signature && current.bounds == previous?.bounds) return current
+            val changed = current.signature != before.signature || current.bounds != before.bounds
+            movementObserved = movementObserved || changed
+            gesture.put("movementObserved", movementObserved)
+                .put("observationElapsedMs", SystemClock.elapsedRealtime() - started)
+            if (current.signature == previous?.signature && current.bounds == previous?.bounds) {
+                // Two cached pre-gesture snapshots do not acknowledge a delivered scroll.
+                // Wait for changed content to settle, or observe the unchanged viewport
+                // throughout the existing deadline before counting a no-change gesture.
+                if (changed) {
+                    gesture.put("settlement", "movement_settled")
+                    return current
+                }
+                unchanged = current
+            } else {
+                unchanged = null
+            }
             previous = current
             SystemClock.sleep(100)
         }
-        throw AssertionError("Panel text and bounds did not settle after the scroll gesture")
+        gesture.put("settlement", when {
+            unchanged == null -> "deadline_unsettled"
+            movementObserved -> "returned_to_start_at_deadline"
+            else -> "unchanged_at_deadline"
+        }).put("observationElapsedMs", SystemClock.elapsedRealtime() - started)
+        return unchanged ?: throw AssertionError("Panel text and bounds did not settle after the scroll gesture")
     }
 
     private fun capture(device: UiDevice, name: String): JSONObject {

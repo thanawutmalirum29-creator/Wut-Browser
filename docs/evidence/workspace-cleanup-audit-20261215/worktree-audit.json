@@ -1,0 +1,136 @@
+{
+  "readOnlyAudit": true,
+  "worktreesRemoved": 0,
+  "branchesRemoved": 0,
+  "audits": [
+    {
+      "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-web-negative",
+      "head": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+      "branch": null,
+      "trackedChanges": [
+        "M cloud/test/receiver-capabilities.test.mjs"
+      ],
+      "untrackedCount": 0,
+      "untracked": [],
+      "ignoredCount": 1,
+      "ignoredTop": {
+        "cloud": 1
+      },
+      "ignoredExamples": [
+        "cloud/node_modules"
+      ],
+      "topSymlinks": [],
+      "keptBranchesContainingExactCommit": [
+        "refs/heads/diagnostic/api35-profile-panel-20261215",
+        "refs/heads/diagnostic/api35-profile-state-20261215",
+        "refs/heads/feature/smart-streaming-host",
+        "refs/heads/fix/android-control-observation",
+        "refs/heads/fix/android-controls-recovery",
+        "refs/heads/fix/android-profile-target-recheck",
+        "refs/heads/fix/cloud-input-qualification",
+        "refs/heads/fix/desktop-host-startup-retention",
+        "refs/heads/fix/peer-recovery-cleanup-assertions",
+        "refs/heads/fix/receiver-lifecycle-queue",
+        "refs/heads/fix/session-retirement-rejections",
+        "refs/heads/work/android-native-evidence-434",
+        "refs/heads/work/android-native-evidence-8e4",
+        "refs/heads/work/qualification-434f871",
+        "refs/heads/work/receiver-recovery-diagnostic-434",
+        "refs/heads/work/web-runtime-evidence-434",
+        "refs/heads/work/web-runtime-evidence-8e4"
+      ],
+      "diskKiB": 86928
+    },
+    {
+      "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-web-verify",
+      "head": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "branch": null,
+      "trackedChanges": [],
+      "untrackedCount": 0,
+      "untracked": [],
+      "ignoredCount": 4,
+      "ignoredTop": {
+        "scripts": 4
+      },
+      "ignoredExamples": [
+        "scripts/__pycache__/android_versions.cpython-312.pyc",
+        "scripts/__pycache__/cloud_evidence.cpython-312.pyc",
+        "scripts/__pycache__/impact.cpython-312.pyc",
+        "scripts/__pycache__/merge_evidence.cpython-312.pyc"
+      ],
+      "topSymlinks": [],
+      "keptBranchesContainingExactCommit": [],
+      "diskKiB": 87992
+    },
+    {
+      "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-peer-correction",
+      "head": "a54b0f884ab614de4e2e4c4a08bfe2d4e1fdc12d",
+      "branch": "fix/peer-recovery-cleanup-assertions",
+      "trackedChanges": [],
+      "untrackedCount": 0,
+      "untracked": [],
+      "ignoredCount": 0,
+      "ignoredTop": {},
+      "ignoredExamples": [],
+      "topSymlinks": [],
+      "keptBranchesContainingExactCommit": [
+        "refs/heads/fix/peer-recovery-cleanup-assertions"
+      ],
+      "diskKiB": 87880
+    },
+    {
+      "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-desktop-startup",
+      "head": "35d3b6504e1ab2a3eea26d9d1beff085b5e78edd",
+      "branch": "fix/desktop-host-startup-retention",
+      "trackedChanges": [],
+      "untrackedCount": 0,
+      "untracked": [],
+      "ignoredCount": 2,
+      "ignoredTop": {
+        "cloud": 1,
+        "desktop": 1
+      },
+      "ignoredExamples": [
+        "cloud/public/node_modules",
+        "desktop/node_modules"
+      ],
+      "topSymlinks": [],
+      "keptBranchesContainingExactCommit": [
+        "refs/heads/fix/desktop-host-startup-retention"
+      ],
+      "diskKiB": 86984
+    },
+    {
+      "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-web-recovery",
+      "head": "078c32f115705ace6a25d89d7738ca5cf2521459",
+      "branch": "work/receiver-recovery-diagnostic-434",
+      "trackedChanges": [],
+      "untrackedCount": 0,
+      "untracked": [],
+      "ignoredCount": 0,
+      "ignoredTop": {},
+      "ignoredExamples": [],
+      "topSymlinks": [],
+      "keptBranchesContainingExactCommit": [
+        "refs/heads/work/receiver-recovery-diagnostic-434"
+      ],
+      "diskKiB": 87884
+    },
+    {
+      "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-web-evidence",
+      "head": "0ddc56da0714361bc1155186c54a81ca185841d1",
+      "branch": "work/web-runtime-evidence-434",
+      "trackedChanges": [],
+      "untrackedCount": 0,
+      "untracked": [],
+      "ignoredCount": 0,
+      "ignoredTop": {},
+      "ignoredExamples": [],
+      "topSymlinks": [],
+      "keptBranchesContainingExactCommit": [
+        "refs/heads/work/web-runtime-evidence-434"
+      ],
+      "diskKiB": 127008
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "reviewer": "Agent 3 / qa_security",
+  "status": "isolated observation passed; original failure not reproduced",
+  "qualification": false,
+  "run": 49422529639,
+  "artifact": 16825690041,
+  "artifactDigest": "sha256:4220f597925cf2e4951ec05ee1e9993028299ff0e5ae1691cf0fc33bc859bd19",
+  "artifactSize": 23385793,
+  "source": "b17a57103137cd2e9e30a2c31c48b67d9c00306f",
+  "tree": "242961bc481cc53a0f5b11321ead64da12b3c9cb",
+  "summary": {
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "allOriginalMembersMatchExtractedBytes": true,
+  "verifiedRecordedFiles": 14,
+  "archivedSourceAndGeneratedFiles": 13,
+  "remoteOnlySourceFiles": [
+    ".github/workflows/diagnostic-api35-profile-panel.yml"
+  ],
+  "missingArchiveExplanation": "Hidden .github workflow excluded by upload-artifact; its recorded hash matches actual Git object but is not claimed archived.",
+  "productDiffEmpty": true,
+  "matchedOriginalApi35ImageAndProvider": true,
+  "restoredOriginalProfiles": 1,
+  "restoredOriginalTabs": 0,
+  "swipes": {
+    "en": 0,
+    "th": 0
+  },
+  "panelSnapshots": 0,
+  "nativeFindRecords": 42,
+  "optionalTar": {
+    "bytes": 1103,
+    "valid": false,
+    "scope": "No directory was created because zero swipes occurred; original stream retained, not treated as a valid archive"
+  },
+  "conclusion": "No lookup or sheet-dismissal cause established. Original 42-case API35 failure still blocks qualification; this one-method fresh-state pass does not provide a repair or equivalence proof."
+}

@@ -1,0 +1,59 @@
+{
+  "status": "passed-independent-original-source-receipts",
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "tested": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "parents": [
+    "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "e8f1865254747eedafc91aae21e75458a8c97391"
+  ],
+  "sourceVerifierModified": false,
+  "verifierSha256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+  "impactSha256": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+  "results": [
+    {
+      "workflow": "web",
+      "run": 49374819542,
+      "attempt": 1,
+      "receipt": "source-web/source.json",
+      "receiptSha256": "1581024f3e44dc086cfff05ebdd8d109fd302dc69bb63978009099cd1d5ce6c0",
+      "pinsVerified": 6,
+      "componentsVerified": 42,
+      "suiteFingerprintsVerified": 8,
+      "fingerprint": "92a8674181f2d13d6e13175403b5cc4a92d45cd3af12bea7f27489371f62b771",
+      "historicalFingerprint8620": "1093df2330f1214bfac3398878bd5298a9bde1cdf1bc892ef67c79d824d537ca",
+      "sameEnvironmentSourceFingerprintChanged": true,
+      "freshRequired": true,
+      "reused": {},
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88"
+      }
+    },
+    {
+      "workflow": "web-experiments",
+      "run": 49374819324,
+      "attempt": 1,
+      "receipt": "source-runtime/source.json",
+      "receiptSha256": "084b711ea6299b68b5045ef07e5db94458a89585e4c74e479bc725d0a93d7ba1",
+      "pinsVerified": 6,
+      "componentsVerified": 42,
+      "suiteFingerprintsVerified": 4,
+      "fingerprint": "d9be451e348ad58202c4f5245c4aae344fefd64d364ea938c7d2ee6cc84f5a22",
+      "historicalFingerprint8620": "407f0f8b661e35b6e9be4a9367810aba194101d7d85e074f5bcedc7cf88539dc",
+      "sameEnvironmentSourceFingerprintChanged": true,
+      "freshRequired": true,
+      "reused": {},
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88"
+      }
+    }
+  ]
+}

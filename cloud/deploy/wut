@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Owner controls. Do not echo credentials or request a new code from status.
+set -euo pipefail
+if (( EUID != 0 )); then exec sudo /usr/local/bin/wut "$@"; fi
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+unset DOCKER_HOST DOCKER_CONTEXT COMPOSE_FILE COMPOSE_PROJECT_NAME
+cd /opt/wut-direct/current/cloud
+player=$(cat /opt/wut-direct/player)
+[[ $player =~ ^https://([a-z0-9-]+\.)?wut-browser-web\.pages\.dev$ ]] || exit 1
+compose=(docker compose -p wut-direct -f compose.host.yaml)
+case "${1:-help}" in
+  qr)
+    [[ -t 1 && -t 2 ]] || { echo 'Use a private interactive terminal for the QR.' >&2; exit 1; }
+    echo "Open $player/ and select Scan QR." >&2
+    exec bash install-direct.sh code ;;
+  status)
+    "${compose[@]}" ps
+    bash install-direct.sh health
+    "${compose[@]}" exec -T host node deploy/container.cjs verify ;;
+  restart)
+    # Restart only the two existing services. Never remove/recreate volumes.
+    for service in host https; do
+      id=$(docker ps -aq --filter label=com.docker.compose.project=wut-direct --filter "label=com.docker.compose.service=$service")
+      [[ $id =~ ^[a-f0-9]{12,64}$ ]] || { echo "Missing or ambiguous $service. Paste the setup command again." >&2; exit 1; }
+      docker restart --time 20 "$id" >/dev/null
+    done
+    echo 'Restarted. Check with wut status in a few seconds.' ;;
+  update)
+    # Read the release pin from this Web channel, never execute a mutable branch.
+    temp=$(mktemp -d)
+    trap 'rm -f "$temp/setup" "$temp/pin"; rmdir "$temp"' EXIT
+    fetch() { curl --proto '=https' --proto-redir '=https' --connect-timeout 15 --retry 2 -fsSL "$@"; }
+    fetch -o "$temp/pin" "$player/direct-host.json"
+    read -r revision hash < <(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["revision"], d["sha256"])' "$temp/pin")
+    [[ $revision =~ ^[a-f0-9]{40}$ && $hash =~ ^[a-f0-9]{64}$ ]] ||
+      { echo 'Invalid update metadata. Keeping the running version.' >&2; exit 1; }
+    if [[ $(git rev-parse HEAD) == "$revision" ]]; then echo 'Already current.'; exit 0; fi
+    fetch -o "$temp/setup" "https://raw.githubusercontent.com/thanawutmalirum29-creator/Wut-Browser/$revision/cloud/bootstrap.sh"
+    printf '%s  %s\n' "$hash" "$temp/setup" | sha256sum --check --status ||
+      { echo 'Update integrity check failed. Keeping the running version.' >&2; exit 1; }
+    bash "$temp/setup" "$revision" "$player" ;;
+  *) echo 'wut qr | wut status | wut restart | wut update' ;;
+esac

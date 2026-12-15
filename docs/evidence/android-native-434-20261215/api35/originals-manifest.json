@@ -1,0 +1,126 @@
+{
+  "run": 49418134247,
+  "job": 152113751834,
+  "artifact": 16824596069,
+  "artifactSha256": "82d58c4f745a41125b6a95ca75c83d6cd88a840994947123aa2bb670e60f60d7",
+  "originalZipRetainedAt": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134247/artifacts/16824596069",
+  "retainedOriginals": {
+    "device-fingerprint.txt": {
+      "sha256": "633fbfc3b92b012914165717ce367282664c75ad9f6e533b4a1ad6e2418ec93a",
+      "bytes": 82
+    },
+    "device-test-evidence.json": {
+      "sha256": "999091d0c27d08ffdeba4e7f2e5261a23bdce772b87362d9aa7b86d96aa1cab4",
+      "bytes": 10916
+    },
+    "regression.json": {
+      "sha256": "7e2cfd61002217f73f70cb9ca0a79085d1bde6d5da035bad1ee61584a3d23ddb",
+      "bytes": 928
+    },
+    "instrumentation-raw.txt": {
+      "sha256": "7a43ed096e2a30913d258c7513b6d693c8164de7dd2ce96107ab1835aa3e03df",
+      "bytes": 32932
+    },
+    "selectors.txt": {
+      "sha256": "3f63910550da49c426b5db50a86aadba309dd25c37bd7933694fb6b270232717",
+      "bytes": 4290
+    },
+    "android-tests.xml": {
+      "sha256": "7add6be33624dcf91ee63837020dd6bdea3e70268cf76324c69104bc67b2e71f",
+      "bytes": 7726
+    },
+    "build-inputs.json": {
+      "sha256": "0d2a5f441031b049aaeb6e0a5c004e42f91bb2e9234656d40baf08eff73937bd",
+      "bytes": 3224
+    },
+    "emulator-version.txt": {
+      "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "bytes": 185
+    },
+    "apk-output-metadata.json": {
+      "sha256": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5",
+      "bytes": 400
+    },
+    "webview-provider.txt": {
+      "sha256": "9e33c80ae6aacf2ac72052013cf84b65ac066c0d9d0a25704b3cb9e3ca01329d",
+      "bytes": 855
+    },
+    "selected-cases.json": {
+      "sha256": "984bd4ca4a4cc021f1ed12760fd09420ede01139bc9f85817ee5b21588d146fd",
+      "bytes": 6015
+    },
+    "android-tests.json": {
+      "sha256": "e5b291b1fbf22a483bea72760522e311f920d7fbb37220e7a3017c082d8617b8",
+      "bytes": 116
+    },
+    "emulator-image-package.xml": {
+      "sha256": "59248096a60c13aca907c4945f2aceec3264973ef3578b9e7b5a5d002d6f8b78",
+      "bytes": 19303
+    },
+    "network-fixture-pki.json": {
+      "sha256": "59e8b13080ffcbbcbf6a39998bf3a3bee671e16f751a1fba964bea7048fee962",
+      "bytes": 381
+    },
+    "gaming-controls-evidence.json": {
+      "sha256": "d3496523a4ce8577c616ef607272dfe557bd1f3193139aecd79ad94f80aa71cb",
+      "bytes": 29905
+    },
+    "network-fixture-packaging.json": {
+      "sha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "bytes": 246
+    },
+    "profile-localization/th-failure.png": {
+      "sha256": "6439f0fe0b23819bd44ecfe71778966b887ef9f8e4a8e5836c987b3c82710f0b",
+      "bytes": 159597
+    },
+    "profile-localization/en-new-tab.png": {
+      "sha256": "47868a9e30fceff9d1d42dc821a7857cccbcbea396c657f1dfc5fe94764662da",
+      "bytes": 135184
+    },
+    "profile-localization/en-profiles.xml": {
+      "sha256": "adbfa3ae191e634f5e2c701398ded59e42bb5dca2ad83f37bf6029ec979dfcab",
+      "bytes": 36274
+    },
+    "profile-localization/en-profiles.png": {
+      "sha256": "695dee56147c2f445de6c9e3c7637d549c438d6aa959878372061254b02b65f8",
+      "bytes": 144786
+    },
+    "profile-localization/en-clear.xml": {
+      "sha256": "adbfa3ae191e634f5e2c701398ded59e42bb5dca2ad83f37bf6029ec979dfcab",
+      "bytes": 36274
+    },
+    "profile-localization/th-failure.xml": {
+      "sha256": "daf3b87a7d9735ec0b382a639fb83215c91600b5dead2550a3dbd9fd6ca30259",
+      "bytes": 34877
+    },
+    "profile-localization/en-delete.xml": {
+      "sha256": "faa0b27002b34c39719bdbe6fec11f4984487ebc88bf314d2851a409c723b5a9",
+      "bytes": 18868
+    },
+    "profile-localization/evidence.json": {
+      "sha256": "bf95d0ee829fd4144f3741d235c6df3e3a590974b51ad3eb6d0fc44aab284521",
+      "bytes": 18080
+    },
+    "profile-localization/en-clear.png": {
+      "sha256": "695dee56147c2f445de6c9e3c7637d549c438d6aa959878372061254b02b65f8",
+      "bytes": 144786
+    },
+    "profile-localization/th-new-tab.png": {
+      "sha256": "5786fd38320e66d4e06e8c24b5606852ef4065f4c766c677831901f7b8f7b186",
+      "bytes": 145845
+    },
+    "profile-localization/en-new-tab.xml": {
+      "sha256": "33ce3e64c46c1f3b23eaed703fdc3ed6c6a76fea1751c80bcb1af178d2a4f324",
+      "bytes": 33503
+    },
+    "profile-localization/th-new-tab.xml": {
+      "sha256": "6ffb24f83d79017c97e4a2b5ce3f6a4ce9e8607068cfcd672181a2d70ccd440d",
+      "bytes": 34725
+    },
+    "profile-localization/en-delete.png": {
+      "sha256": "6a93441f7503688736093b731d683f73818af588b0f8449f05b13e021b1b3b78",
+      "bytes": 149563
+    }
+  },
+  "scope": "Selected unmodified originals are retained here; complete artifact ZIP was verified and retained in the workspace. Large logcat/resource series remain in the original GitHub artifact."
+}

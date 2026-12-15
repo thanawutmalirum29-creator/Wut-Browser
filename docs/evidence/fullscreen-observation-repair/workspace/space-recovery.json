@@ -1,0 +1,420 @@
+{
+  "recordType": "Historical large text-log extraction deduplication; exact log bytes retained in original digest-verified ZIPs",
+  "createdAtUTC": "2026-12-14T20:00:31.612333+00:00",
+  "status": "completed",
+  "archivesRetained": [
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-api35-regression-evidence-1.zip",
+      "artifactId": 16792328631,
+      "bytes": 11654678,
+      "sha256": "8d82e8ce11d8247435300693a481fc51e022f5bb7571d9142bbdd91a6aaec9c9",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-device-test-evidence-1.zip",
+      "artifactId": 16793273280,
+      "bytes": 23768698,
+      "sha256": "8df85fd9037b7c5860455dea5f60524ad13b0c5e61546064d8d110f1a25bdbb1",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-browser-cloud-1.zip",
+      "artifactId": 16789839797,
+      "bytes": 4871839,
+      "sha256": "ff317e16c1d842ae20720f6c8233169c1a3ff84dc46df132143dbe43849f8d24",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-controls-1.zip",
+      "artifactId": 16792512590,
+      "bytes": 8193698,
+      "sha256": "68ef219df7cccb9f6f46f58916697d481ddfb72ec1935625e71b83d25225c6ab",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-isolation-1.zip",
+      "artifactId": 16792602152,
+      "bytes": 4815089,
+      "sha256": "825abd635631d74e21346f8a2c4a98742855f6baf7690fdd7dcb383de3b03fae",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-localization-1.zip",
+      "artifactId": 16792661942,
+      "bytes": 3274426,
+      "sha256": "9df18debf358d7fe270cb5511ebf4a76c20a5fd1e22202363dcf44d7b814a7eb",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-network-profiles-1.zip",
+      "artifactId": 16791698848,
+      "bytes": 4213022,
+      "sha256": "bcd4e8b811c18c9857e60f1a98a4648eec3b02dfa9f8d98f147cfeb11fb4bef8",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-profile-upgrade-1.zip",
+      "artifactId": 16791844965,
+      "bytes": 1923603,
+      "sha256": "75977ce83c16011cb091e2f00dd050de7f256fc93f06c15782995a99b42b3651",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-published-source-migration-1.zip",
+      "artifactId": 16791994418,
+      "bytes": 1978187,
+      "sha256": "15326bec37c023fa947f501aef1671c123ab5edc5bc82ec80d7b78d1695697b6",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-same-source-upgrade-1.zip",
+      "artifactId": 16793815381,
+      "bytes": 1129114,
+      "sha256": "19ae8872ebd240c69c44ca5a590f399b43c1d9bf8409af6c8c1006801aa00538",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-device-test-evidence-1.zip",
+      "artifactId": 16801226295,
+      "bytes": 23890218,
+      "sha256": "b471c5bd4175ef626e39f9434103e476759bb50b2d38daaecf04dc9ce9091479",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-browser-cloud-1.zip",
+      "artifactId": 16798990242,
+      "bytes": 3888286,
+      "sha256": "7384e25c54b39bce533ed0b50244865a3821135c54e7d46071685b00745f15ab",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-controls-1.zip",
+      "artifactId": 16798739301,
+      "bytes": 7640231,
+      "sha256": "87856a668829701e8408c04e09455a43be981dd352b3bb37988edf3177f35516",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-isolation-1.zip",
+      "artifactId": 16797853176,
+      "bytes": 5214002,
+      "sha256": "4c6cbc6777596a76eec5810ce1167a6e90cfbeaddc45949e84632306e23b8561",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-localization-1.zip",
+      "artifactId": 16798519518,
+      "bytes": 3842451,
+      "sha256": "95f31522436bdedd303e9a39c7f9e5f60312041bb6d7d2121d55d23dc2bee4f5",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-network-profiles-1.zip",
+      "artifactId": 16799110600,
+      "bytes": 5638540,
+      "sha256": "f0c24cfed743b41fe1ed04b2156cd2c14f4a260041ece5e1992d6c9821bcb16c",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-profile-upgrade-1.zip",
+      "artifactId": 16796459760,
+      "bytes": 1934427,
+      "sha256": "9054e8c9fdf8d381e788420b4b80e7a4bbd60f83071b8cd94ba6561cf118f7d8",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-published-source-migration-1.zip",
+      "artifactId": 16799016253,
+      "bytes": 1773057,
+      "sha256": "c001754e39d204b3ab3de6297ffdd34d1d6b1fe1a45eecf809af6fa5f0ce1560",
+      "zipCrcPassed": true
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-same-source-upgrade-1.zip",
+      "artifactId": 16796599841,
+      "bytes": 1386251,
+      "sha256": "d18a5f99aedeb6a866a78a4b9bb322284899d26d5dcf1f1e0d8e99ed7a91cc67",
+      "zipCrcPassed": true
+    }
+  ],
+  "duplicates": [
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-api35-regression-evidence-1/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-api35-regression-evidence-1.zip",
+      "member": "logcat.txt",
+      "bytes": 12249206,
+      "sha256": "3d0fedfb4f79c1875b83b6a45a1b710bb53a816946fea2b0b4f551d11e558e83"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-device-test-evidence-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-device-test-evidence-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 21061411,
+      "sha256": "bfbd8fd1d95db2dd75e612a216c54e55955fd4a460df61a82c2a7a94ba2e490f"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-device-test-evidence-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-device-test-evidence-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 19612482,
+      "sha256": "bd7aa66584e71fde34a4f8bf05a0c76f5e85ad229b4a1933a33f4080941f9033"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-device-test-evidence-1/evidence/profile-upgrade/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-device-test-evidence-1.zip",
+      "member": "evidence/profile-upgrade/logcat.txt",
+      "bytes": 19970186,
+      "sha256": "762683f058668a4371a57dd1b73e858d606b705138960c0310af44073b1decd6"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-device-test-evidence-1/evidence/source-migration/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-device-test-evidence-1.zip",
+      "member": "evidence/source-migration/logcat.txt",
+      "bytes": 20407209,
+      "sha256": "025daff55d39ea26011682338feed87596390ef6e68316bf3102f2182326145c"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-browser-cloud-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-browser-cloud-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 13071238,
+      "sha256": "5961bc107ca92fdc2104193b7441a8f56d86be8654bd03ce622d0732e7a1bac2"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-browser-cloud-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-browser-cloud-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 13060264,
+      "sha256": "6082184ac8a5231c5fc9ae3cc612cfd6a664786d9e6f79a591c03f7d3fee0f20"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-controls-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-controls-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 11508557,
+      "sha256": "4b2c2d2735ee11a3631d089d8e87f790371151c23e23a881a4c27a2317276dab"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-controls-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-controls-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 11499201,
+      "sha256": "9069743c241a18461112d7ed303ddc695a2b05002cd8bfadc9d745d1186be2bc"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-isolation-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-isolation-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 10143235,
+      "sha256": "fd2dd6590fc4d7746c2a0aad380aa0d5841c9878e04e961ab67c90acf660b5ff"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-isolation-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-isolation-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 10132562,
+      "sha256": "8b084efc009b414b37b4d1466acb5d85dc3240d0e20fd12de7210da3537e98de"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-localization-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-localization-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 9055756,
+      "sha256": "ffd151b5f9e07ad3fbd7f1aabce27f371262570c9af01feb3a19b00bb4627afa"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-localization-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-localization-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 9051722,
+      "sha256": "5451f4342bd55fd9841c2c4524f4db080d7789de14184c6e7d20f4e8be804b03"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-network-profiles-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-network-profiles-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 9160659,
+      "sha256": "ff5cafdb3d9fc08ccbce9dd3fee735185c33d2e098fc478a374017b827de545b"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-network-profiles-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-network-profiles-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 9143570,
+      "sha256": "427bc2ae0edd15eddf0e2a4b30c083df0d5cb1ad2daf6d23964f2c21770c285c"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-profile-upgrade-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-profile-upgrade-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 9156647,
+      "sha256": "d3e69561017e4c297af1b876db9933ece3d5a271f709ceb4e6c9ad72091727ce"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-profile-upgrade-1/evidence/profile-upgrade/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-profile-upgrade-1.zip",
+      "member": "evidence/profile-upgrade/logcat.txt",
+      "bytes": 9146908,
+      "sha256": "4cb34b14effe3e17e50ae834165d1562aef7ddb4b355618734ddd02364f5b54b"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-published-source-migration-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-published-source-migration-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 9781087,
+      "sha256": "7bc25eb18c324aef92e855f08c302433f39a7d74c38b4a6e05d7b7548d824350"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-published-source-migration-1/evidence/source-migration/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-published-source-migration-1.zip",
+      "member": "evidence/source-migration/logcat.txt",
+      "bytes": 9767758,
+      "sha256": "546c15a11c8380276d78ff5394dbfa9e7aa4f8ccc8f8435167f405020d71b1ea"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-same-source-upgrade-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/shadow-same-source-upgrade-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 8550487,
+      "sha256": "d6b691525229304089caa3f4f6c02c65b5a9fd85aba4fcf66a2a7ecc694032ec"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-device-test-evidence-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-device-test-evidence-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 19572347,
+      "sha256": "adef18130f9e87a6582c5b2ad764b89d85f467c02f19e2e94aa9186b2c662cb1"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-device-test-evidence-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-device-test-evidence-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 18055567,
+      "sha256": "ad1aa85e8d9ad8d843a93db9e41de2314056f0595ef517ad1f46298aa7631bc4"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-device-test-evidence-1/evidence/profile-upgrade/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-device-test-evidence-1.zip",
+      "member": "evidence/profile-upgrade/logcat.txt",
+      "bytes": 18404014,
+      "sha256": "2cb4643d673def42c43d8baa9dee565b1f61c01481079ee7cbb0579d9439e894"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-device-test-evidence-1/evidence/source-migration/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-device-test-evidence-1.zip",
+      "member": "evidence/source-migration/logcat.txt",
+      "bytes": 18841588,
+      "sha256": "c6f8fb1a782f01dbee8cf4a3fe3e42875afc2bdc0bdac26d76dbc61f2b08b240"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-browser-cloud-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-browser-cloud-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 10783278,
+      "sha256": "31c677d3e17f98c5db9a79a80f0d0a8989a5747d09d471fae34ab162f27f5b51"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-browser-cloud-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-browser-cloud-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 10782362,
+      "sha256": "34abd4c8c32e09959f623ace1d447fb0fb7bbd26b7a0fa93b37d7d976a31273f"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-controls-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-controls-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 10121542,
+      "sha256": "9664c6e0959a4bd10ad04e00d188a9b7e362fa9771c0dbbd574edc7872eb3353"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-controls-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-controls-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 10111499,
+      "sha256": "978bd73a042b4dfb413f063bd43cd10a2aa3f1cab627b3526be9ff1a0e987d34"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-isolation-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-isolation-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 10753623,
+      "sha256": "da0894f025ca63704a2efcda0d53aeb1b918cf0f76669fad429af61e69bccde7"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-isolation-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-isolation-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 10747320,
+      "sha256": "15a1a83a229d6ab1947e8c792e35e974314390bf3e666cc806e908b93fb0ed20"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-localization-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-localization-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 8977509,
+      "sha256": "779bb53f1d95c1a572d6c369d24b7039d8decf98dc5f7e4dd66ef013ff57a1d9"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-localization-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-localization-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 8969384,
+      "sha256": "d80226dd0b27472d5d04c355ea09d56250bed3e5f68c3e44dd690b1f641ef2f2"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-network-profiles-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-network-profiles-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 12061799,
+      "sha256": "90e22d1a84da42b4fb672b827ba634453027f8c6ecb05025afe8a70423f72d09"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-network-profiles-1/evidence/main-suite-logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-network-profiles-1.zip",
+      "member": "evidence/main-suite-logcat.txt",
+      "bytes": 12057220,
+      "sha256": "37dd9a066e9d7ffebfb0eb8d0dd78004395f9ce2a65e50df7667c2188701a253"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-profile-upgrade-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-profile-upgrade-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 8879139,
+      "sha256": "644e76b867277a5be265658bbcafd0247599677877963ccbc7908bb32d650045"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-profile-upgrade-1/evidence/profile-upgrade/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-profile-upgrade-1.zip",
+      "member": "evidence/profile-upgrade/logcat.txt",
+      "bytes": 8867437,
+      "sha256": "b053e19766d2b19e70a3cd3c82d49912c724d80601173ba33e14224157465267"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-published-source-migration-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-published-source-migration-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 8796462,
+      "sha256": "2b8800e57eb3d6383d149964b3850586282ff10c9fcba8acf4e2218d591adfd4"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-published-source-migration-1/evidence/source-migration/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-published-source-migration-1.zip",
+      "member": "evidence/source-migration/logcat.txt",
+      "bytes": 8787433,
+      "sha256": "e7c6c6259f80f3fa99c3a0d5725b39b7f2e7ab3d402a81dc373b3915bbfbbb24"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-same-source-upgrade-1/evidence/logcat.txt",
+      "archive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-same-source-upgrade-1.zip",
+      "member": "evidence/logcat.txt",
+      "bytes": 9615843,
+      "sha256": "8af6022e60ac854514e833a2361616872e572e9da4b4c51f43434e567d7ad059"
+    }
+  ],
+  "currentCandidateUntouched": true,
+  "smallLogsScreenshotsXmlJsonReceiptsUntouched": true,
+  "restore": "Extract the recorded member from its retained original ZIP to its recorded path; verify the recorded SHA256.",
+  "reclaimedBytes": 470715511,
+  "freeBytesAfter": 1091399680
+}

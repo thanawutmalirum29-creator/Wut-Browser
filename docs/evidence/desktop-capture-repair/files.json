@@ -1,0 +1,245 @@
+{
+  "scope": "Exact copied development proof, negative controls, intermediate setup failures and independent reviews. Source commits retain their original local identities. Fresh Windows and required CI remain mandatory.",
+  "files": [
+    {
+      "file": "desktop-capture-lifetime/after-combined-setup.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-lifetime/after-combined-setup.tap",
+      "bytes": 4206,
+      "sha256": "c334b12d2f87b3b0bbd1077c50dc4df5860b550fc4a40420828e1aee724afe3a"
+    },
+    {
+      "file": "desktop-capture-lifetime/after-combined.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-lifetime/after-combined.tap",
+      "bytes": 4659,
+      "sha256": "0f99fc01ea3d199fced79e6ec59f171fefd15cfcb68c6e14518d83a41da9c0fa"
+    },
+    {
+      "file": "desktop-capture-lifetime/after-navigation.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-lifetime/after-navigation.tap",
+      "bytes": 535,
+      "sha256": "0d07b8845967b0626059280a6edd7568293fb38bb8174ef02ca2ac5fffe430c2"
+    },
+    {
+      "file": "desktop-capture-lifetime/android-packaging-closure-review.json",
+      "originalWorkspacePath": "evidence/desktop-capture-lifetime/android-packaging-closure-review.json",
+      "bytes": 4555,
+      "sha256": "bb0c9a88205abe81ff9bf9a3ee9bbbe371ae88436afe5a9f41a55947636bc109"
+    },
+    {
+      "file": "desktop-capture-lifetime/before-navigation.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-lifetime/before-navigation.tap",
+      "bytes": 1081,
+      "sha256": "e487d6fd73e331f0c48070d6f36140bbad03f94a0e89b2d774091949e092cc8a"
+    },
+    {
+      "file": "desktop-capture-lifetime/native-interface-limitation.json",
+      "originalWorkspacePath": "evidence/desktop-capture-lifetime/native-interface-limitation.json",
+      "bytes": 215,
+      "sha256": "b43bc3d88ee731ff08b30e3ba8f167826543e53f25da29676ed701acf2a49f22"
+    },
+    {
+      "file": "desktop-capture-lifetime/sources-before-combined.json",
+      "originalWorkspacePath": "evidence/desktop-capture-lifetime/sources-before-combined.json",
+      "bytes": 623,
+      "sha256": "0266687679bf3feecf0f8689c7776bca224fdf9a9c0cd17a7bf4058f0dd79448"
+    },
+    {
+      "file": "desktop-capture-lifetime/verification.json",
+      "originalWorkspacePath": "evidence/desktop-capture-lifetime/verification.json",
+      "bytes": 2396,
+      "sha256": "b7673e3b36608a6976daaf16d645027cad2e0865d0cfd44887f4716a26166049"
+    },
+    {
+      "file": "desktop-capture-independent/capture-lifetime-helper.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/capture-lifetime-helper.tap",
+      "bytes": 852,
+      "sha256": "bb529e4e59604f7d49700150c2ef97c8b98f6e992e9a5c4b9c0aaf01e5bbebc0"
+    },
+    {
+      "file": "desktop-capture-independent/close-waiter.json",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/close-waiter.json",
+      "bytes": 717,
+      "sha256": "f35b60e71970ef563abea4e118ea60c7f39279f2188f93c2c97c08ad22312ad9"
+    },
+    {
+      "file": "desktop-capture-independent/close-waiter.mjs",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/close-waiter.mjs",
+      "bytes": 3155,
+      "sha256": "f88c520374021607a306be79f15aab423a66daf8e8036a4d2a03e4bdbbe3bd0f"
+    },
+    {
+      "file": "desktop-capture-independent/close-waiter.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/close-waiter.tap",
+      "bytes": 288,
+      "sha256": "6df070a67b12d3631036492c43a6db032c4e6858baf92bbbb1b1090a37a1f85d"
+    },
+    {
+      "file": "desktop-capture-independent/deployment-doc-review.json",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/deployment-doc-review.json",
+      "bytes": 1952,
+      "sha256": "0152711a4e54e28d0ca80580ff975f04af688cb6bf7be11437eb3e86d3334d7c"
+    },
+    {
+      "file": "desktop-capture-independent/finite-history-primary-continuity.json",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/finite-history-primary-continuity.json",
+      "bytes": 4911,
+      "sha256": "1a7076b51f54e9b58a97cb71a5724b42a8ef83ac627e96630ed1134719d248b9"
+    },
+    {
+      "file": "desktop-capture-independent/finite-history-primary-continuity.mjs",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/finite-history-primary-continuity.mjs",
+      "bytes": 12304,
+      "sha256": "4e463249715b8f623af09a8d302f60c5073e9e14071694c1a4df47524aae260e"
+    },
+    {
+      "file": "desktop-capture-independent/finite-history-primary-continuity.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/finite-history-primary-continuity.tap",
+      "bytes": 229,
+      "sha256": "6559c3a03e1798322738289d202b18778b03490f80c9e66a570c0fb9012539d5"
+    },
+    {
+      "file": "desktop-capture-independent/independent-final-review.json",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/independent-final-review.json",
+      "bytes": 7045,
+      "sha256": "f221a09e26cce9cb5d15902048dbdb2e60f6dca5a7b499fab9e62284b33dd854"
+    },
+    {
+      "file": "desktop-capture-independent/scaled-autofit-setup-failure.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/scaled-autofit-setup-failure.tap",
+      "bytes": 1373,
+      "sha256": "88a94b8813210b03b8b32936682ee014e13b8e3e101fe558c3eeaceea8effdff"
+    },
+    {
+      "file": "desktop-capture-independent/scaled-autofit.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/scaled-autofit.tap",
+      "bytes": 222,
+      "sha256": "8b83628e11b5f98dab175f7f7acf52652a4188451355800dd514eae8bd92f6fd"
+    },
+    {
+      "file": "desktop-capture-independent/setup-cleanup-first-close-waiter.json",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/setup-cleanup-first-close-waiter.json",
+      "bytes": 717,
+      "sha256": "f35b60e71970ef563abea4e118ea60c7f39279f2188f93c2c97c08ad22312ad9"
+    },
+    {
+      "file": "desktop-capture-independent/setup-cleanup-first-close-waiter.mjs",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/setup-cleanup-first-close-waiter.mjs",
+      "bytes": 3176,
+      "sha256": "c72b2866c149130ff7c7c10f725c4fbbf90e90afe6be467917d4a619ee3ec7db"
+    },
+    {
+      "file": "desktop-capture-independent/setup-cleanup-first-close-waiter.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/setup-cleanup-first-close-waiter.tap",
+      "bytes": 773,
+      "sha256": "25971a953cb585abe1e1885ec76f3ba13269aa946d3d9bd27df9e4e75ad9db7e"
+    },
+    {
+      "file": "prebuilt-capture-closure/after-link.stderr",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/after-link.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "prebuilt-capture-closure/after-link.stdout",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/after-link.stdout",
+      "bytes": 65,
+      "sha256": "b1424df8aea70254714acf4ddad39c9c0533e4a1cd628b01717f1f3059a69d6a"
+    },
+    {
+      "file": "prebuilt-capture-closure/after-receipt.json",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/after-receipt.json",
+      "bytes": 7271,
+      "sha256": "beda9eb925ab59514da77e4779682229474aa48d2299de6d3b824010dd00e542"
+    },
+    {
+      "file": "prebuilt-capture-closure/after-unit.log",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/after-unit.log",
+      "bytes": 381,
+      "sha256": "820d864cfdece16391234e6f30bcaf134e1e3ac7375a7e36043c9ae0fd62907d"
+    },
+    {
+      "file": "prebuilt-capture-closure/before-link.stderr",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/before-link.stderr",
+      "bytes": 1274,
+      "sha256": "1e16b0730bc2a016250ad5df2002dad7931d9f949255c4c996091dee542fed83"
+    },
+    {
+      "file": "prebuilt-capture-closure/before-link.stdout",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/before-link.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "prebuilt-capture-closure/before-receipt.json",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/before-receipt.json",
+      "bytes": 7054,
+      "sha256": "d346405b3c790142722132e34207aad89668ff51b991b05e8bff00c67230f9ad"
+    },
+    {
+      "file": "prebuilt-capture-closure/before-unit.log",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/before-unit.log",
+      "bytes": 1719,
+      "sha256": "0dc25864f6f76b198cd847428c7029d9919e06b323a6ac318d34ac7d535bdc51"
+    },
+    {
+      "file": "prebuilt-capture-closure/check_overlay.py",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/check_overlay.py",
+      "bytes": 5794,
+      "sha256": "d976d0b115fe7ccd66c6ce475c11fca54d1abb21aedf253841613ac19e322ca6"
+    },
+    {
+      "file": "prebuilt-capture-closure/checkpoint.json",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/checkpoint.json",
+      "bytes": 857,
+      "sha256": "34cb9d380d6ed7f5e08e341d024ed1ad6f8b7b9c357e991212e1dee758b795f2"
+    },
+    {
+      "file": "prebuilt-capture-closure/independent-approval.json",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/independent-approval.json",
+      "bytes": 4264,
+      "sha256": "afd6cad7fb3ae943df5b3aa31223b14c99720f67a0def481acc3640ef3df1f67"
+    },
+    {
+      "file": "prebuilt-capture-closure/independent-review-link.stderr",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/independent-review-link.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "prebuilt-capture-closure/independent-review-link.stdout",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/independent-review-link.stdout",
+      "bytes": 65,
+      "sha256": "b1424df8aea70254714acf4ddad39c9c0533e4a1cd628b01717f1f3059a69d6a"
+    },
+    {
+      "file": "prebuilt-capture-closure/independent-review-receipt.json",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/independent-review-receipt.json",
+      "bytes": 7271,
+      "sha256": "fdf7afd77352776295ff9d3e89ffb1eae399a3032e3d85a9b3fe2d20a3ac07ee"
+    },
+    {
+      "file": "prebuilt-capture-closure/independent-review-unit.log",
+      "originalWorkspacePath": "evidence/prebuilt-capture-closure/independent-review-unit.log",
+      "bytes": 381,
+      "sha256": "9325067e08a94f6344dc77a716062a88c9d167502513450f960c9d6765c798f5"
+    },
+    {
+      "file": "desktop-capture-lifetime/literal-inventory-followup.json",
+      "originalWorkspacePath": "evidence/desktop-capture-lifetime/literal-inventory-followup.json",
+      "bytes": 1197,
+      "sha256": "85ad94b172686c9a525a789501357ecc029f2c5af0daace5cc615f7bc8c7109f"
+    },
+    {
+      "file": "desktop-capture-lifetime/after-literal-inventory.tap",
+      "originalWorkspacePath": "evidence/desktop-capture-lifetime/after-literal-inventory.tap",
+      "bytes": 1872,
+      "sha256": "1f83c92f1c4769cfdb1fd26094d9809c168b5a149fb97cf44c8af7e5712cc675"
+    },
+    {
+      "file": "desktop-capture-independent/integrated-inventory-review.json",
+      "originalWorkspacePath": "evidence/desktop-capture-independent/integrated-inventory-review.json",
+      "bytes": 8140,
+      "sha256": "c24e54517e5e45ba03c130cae6d485e48109d43600f83153744bb446549fbf13"
+    }
+  ]
+}

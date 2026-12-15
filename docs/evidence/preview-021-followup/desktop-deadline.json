@@ -1,0 +1,37 @@
+{
+  "base": "34632d163cc667b603d08205411579e9e3a92f0e",
+  "commit": "21b9cbf65145cc932cf1014447de3a1892583889",
+  "node": "v24.24.0",
+  "platform": "local Linux",
+  "sha256": {
+    "desktop/host/peer.mjs": "7d7d648ecb5dd54a2cfdff6c963b99f513b514f23fcee50b14def3debcf7a8f9",
+    "desktop/host/test/peer-transport.test.mjs": "52f338711ac8f42763fb224b4a0d53df714a40114209355b9ac75935416f52ac"
+  },
+  "original": {
+    "tests": 5,
+    "passed": 2,
+    "failed": 3,
+    "skipped": 0
+  },
+  "fixed": {
+    "tests": 14,
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0
+  },
+  "timing": {
+    "connectMs": 1500,
+    "informationResponseMs": 3500,
+    "otherResponseMs": 20000,
+    "budgetScope": "per connected endpoint; multiple addresses and relay can exceed 24 seconds",
+    "responseDeadlineCovers": "queued write and complete encrypted frame; monotonic guard handles delayed timer delivery"
+  },
+  "transport": "Real owned loopback TCP; fixture-only mapping of synthetic valid addresses, no production validation change. AEAD and real timers retained; late-result case delays only delivery of the absolute timer callback.",
+  "independentReview": {
+    "agent": "android_recovery",
+    "result": "approved, no blockers",
+    "reviewed": "source, exact original negative TAP and final combined TAP"
+  },
+  "setupFailurePreserved": "after-initial-setup.tap records missing public ws dependency/generated network.json before normal repository sync preparation",
+  "pushed": false
+}

@@ -32,7 +32,7 @@ private class TabAgent(data: JSONObject, val site: String, val view: WebsiteView
     private val id = data.getString("id").also { require(it.matches(Regex("[A-Za-z0-9_-]{1,80}"))) }
     private val key = data.getString("key").also { require(it.matches(Regex("[A-Za-z0-9_-]{32,128}"))) }
     private val hello = JSONObject().put("platform", "Android").put("arch", Build.SUPPORTED_ABIS.first())
-        .put("release", "0.2.0").put("cores", Runtime.getRuntime().availableProcessors())
+        .put("release", "0.2.1").put("cores", Runtime.getRuntime().availableProcessors())
         .put("capture", true).put("input", true)
         .put("apps", JSONArray().put(JSONObject().put("id", "wut-tab").put("runtime", "android").put("title", "Wut Browser")))
     private var session: String? = null

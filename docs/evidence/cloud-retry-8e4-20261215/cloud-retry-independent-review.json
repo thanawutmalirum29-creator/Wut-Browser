@@ -1,0 +1,354 @@
+{
+  "schema": 1,
+  "reviewer": "web_streaming",
+  "result": "PASS \u2014 actual unchanged Cloud retry execution; original attempt-1 failure remains retained",
+  "run": 49426996803,
+  "producerAttempt": 2,
+  "job": 152157206359,
+  "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "cloudTree": "5f7a70cfa75663446a500aa842d429c41ec78ae1",
+  "actualExecution": {
+    "name": "cloud-play",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-12-15T00:41:38Z",
+    "completed_at": "2026-12-15T00:43:35Z",
+    "runner_id": 1000002485,
+    "runner_name": "GitHub Actions 1000002485",
+    "labels": [
+      "ubuntu-latest"
+    ]
+  },
+  "originalLog": {
+    "path": "/workspace/scratch/a3dade00c754/evidence/web/cloud-retry-8e4/cloud-play-job-152157206359.log",
+    "transport": "GitHub connector decoded job log, retained exactly as returned using UTF-8 including initial BOM",
+    "bytes": 41547,
+    "sha256": "8f8699347809b051d7de380d518d6a412bc1a74d6212e1cdbe27ada83c9dd22e",
+    "gzip": "cloud-play-job-152157206359.log.gz",
+    "gzipBytes": 12838,
+    "gzipSha256": "4b42b9f5ae2cae07c65f3db27fd701d3b58dcf935a47f1e04db391eafb54c3a5",
+    "gzipMtime": 0,
+    "roundTripByteIdentical": true
+  },
+  "terminalApi": {
+    "final-run.json": {
+      "sha256": "5c18e79e51f639623d5289c8334ef1bd597b7bed6f8a7795913d307877213c8a"
+    },
+    "final-jobs.json": {
+      "sha256": "81e04709b8214c2e180deba4b53f1ff23cd73b5741d5f468a91d1731be744d37"
+    }
+  },
+  "actualSuite": {
+    "tests": 150,
+    "suites": 0,
+    "pass": 150,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 99646.501343
+  },
+  "inventory": {
+    "file": "case-inventory-comparison.json",
+    "sha256": "2f6f9d25d2452bdbc9ea1f8cc92130270ce8724159a661550f27c91836378fd4",
+    "same150CaseMultisetAsAttempt1": true,
+    "missingCases": [],
+    "extraCases": [],
+    "attempt1": {
+      "passed": 149,
+      "failed": 1
+    },
+    "attempt2": {
+      "passed": 150,
+      "failed": 0
+    }
+  },
+  "environment": {
+    "runnerImage": "ubuntu-26.04",
+    "imageVersion": "20261129.15.1",
+    "runnerVersion": "2.338.2",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "chrome": "158.0.8127.88",
+    "matchingRunnerImageStep": "success",
+    "WUT_CHROMIUM": "/usr/bin/google-chrome",
+    "WUT_TEST_NO_SANDBOX": "1 (existing suite environment; the two native lease fixtures explicitly force chromiumSandbox:true)",
+    "command": "node --test --test-concurrency=3 test/*.test.mjs",
+    "install": "npm ci --ignore-scripts",
+    "checkout": "11d5960a326750d5838078e36cf38b85af677262",
+    "setupNode": "49933ea5288caeca8642d1e84afbd3f7d6820020"
+  },
+  "nativeLease": {
+    "originalTestSha256": "27f1bd4beabe8bcdf638dc488b2dc107fc764306ea1f79a796844688d18c38e5",
+    "launchTimeoutMs": 12000,
+    "testTimeoutMs": 55000,
+    "chromiumSandbox": true,
+    "testCases": [
+      {
+        "name": "real Snapshot holds survive negotiated keep and expire during a control-only outage with live frames",
+        "status": "passed",
+        "durationMs": 49604.943839,
+        "logLine": 212
+      },
+      {
+        "name": "a real browser Agent preserves negotiated holds and bounded expiry through the authenticated gateway",
+        "status": "passed",
+        "durationMs": 38845.977296,
+        "logLine": 214
+      }
+    ],
+    "rawDiagnostics": [
+      {
+        "logLine": 213,
+        "scope": "real legacy Snapshot on owned loopback, native keys/pointer, Chromium sandbox enabled",
+        "viaAuthenticatedGatewayAndAgentRuntime": false,
+        "browser": "158.0.8127.88",
+        "legitimateHoldMs": 16210.699462890625,
+        "acceptedKeeps": 3,
+        "deniedSameSequenceRetries": 7,
+        "liveWebPFramesDuringOutage": 13,
+        "leaseReleaseMsAfterLastKeep": [
+          14995.264892578125,
+          14996.164794921875
+        ],
+        "nativeEvents": [
+          "keydown",
+          "mousedown",
+          "mouseup",
+          "keyup"
+        ]
+      },
+      {
+        "logLine": 215,
+        "scope": "real legacy Snapshot on owned loopback, native keys/pointer, Chromium sandbox enabled",
+        "viaAuthenticatedGatewayAndAgentRuntime": true,
+        "browser": "158.0.8127.88",
+        "legitimateHoldMs": 16211.649169921875,
+        "acceptedKeeps": 3,
+        "deniedSameSequenceRetries": 7,
+        "liveWebPFramesDuringOutage": 14,
+        "leaseReleaseMsAfterLastKeep": [
+          14991.917724609375,
+          14992.517822265625
+        ],
+        "nativeEvents": [
+          "keydown",
+          "mousedown",
+          "mouseup",
+          "keyup"
+        ]
+      }
+    ],
+    "assertionScope": "Unchanged test asserts native trusted events, held key/pointer survive legitimate keeps beyond 15 seconds, both release within 14500\u201318500 ms of the last accepted keep during a control-only outage with live frames, denied retries preserve exact sequence and batch, late releases add no native events, identity stays constant, heartbeat stops after release, and explicit stop clears the timer and hosted processes. Agent variant also asserts one open and one session."
+  },
+  "correctedPeerRecovery": [
+    {
+      "name": "authenticated recovery never replays keyboard input or unnumbered navigation",
+      "status": "passed",
+      "durationMs": 1135.863276,
+      "logLine": 274
+    }
+  ],
+  "originalFailurePreserved": {
+    "attempt": 1,
+    "job": 152142134708,
+    "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/cloud-play-job-152142134708.log",
+    "sha256": "d49a7398f928d7b3fc86477b0c95ec71c84c1a58d343f4e0370491b88b1109b9",
+    "tests": 150,
+    "passed": 149,
+    "failed": 1,
+    "failure": "Original native Snapshot UI browser launch timed out after 12000 ms before reaching the native assertions.",
+    "diagnosisReceipt": "/workspace/scratch/a3dade00c754/evidence/web/qualification-8e4a54b/cloud-startup-precondition-review.json",
+    "diagnosisSha256": "a84982eb288983aa6353425db062ce2fd263b1224d8fe3d5715767fb83714895",
+    "causeLimit": "Retry success does not establish why the first browser launch timed out; DBus/fontconfig warnings are not proven causes."
+  },
+  "producerProvenance": {
+    "freshExecution": "Job starts after attempt 2 start and has a new runner execution with all required steps successful. It is not a copied attempt-1 job.",
+    "originalSourceReceipt": {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/source-1/source.json",
+      "producerAttempt": 1,
+      "sha256": "0dfc27aed97398e49080036c171a3d2ae01f530c332e5e896ec766eacf1c5274"
+    },
+    "sourceBinding": "Fresh checkout log records the exact a1db merge SHA. Local immutable Git tree binds all tracked Cloud tests and selected product/workflow inputs; identical Cloud tree and original source receipt retained.",
+    "carriedArtifacts": "No attempt-1 source/build/native/Host/Desktop/smoke original is relabeled attempt 2 by this review. QA independently owns the aggregate producer resolution and all 24 original archive validations.",
+    "latestRunObserved": "completed/success at attempt 2",
+    "dependentGateObserved": {
+      "id": 152158271627,
+      "attempt": 2,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "gateScopeLimit": "API success is observed here; detailed aggregate log and artifact/producer validation belong to QA."
+  },
+  "sourceFiles": {
+    ".github/workflows/ci.yml": {
+      "sha256": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+      "gitBlob": "343df80abd5d9a1f43c0595f2adb76c3059d8648"
+    },
+    "app/src/main/assets/cloud/unified.js": {
+      "sha256": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+      "gitBlob": "e70e50b9e21e470e5d0ba876b12e41d30c9e8775"
+    },
+    "cloud/agent.mjs": {
+      "sha256": "3354999cf350bd227fbb51d929d0602437cdfee0b5743c05556f4dfcf37fd71a",
+      "gitBlob": "36918fa0703d87d0f0953d7cb5610d56d270be8b"
+    },
+    "cloud/control.mjs": {
+      "sha256": "e664b543b449a0da361f82f9c45e8e528f532f5ade52c6f62b1e3808e4aaacc7",
+      "gitBlob": "3ac52b350fc5c03944d21fe4d46da11aef24f9f5"
+    },
+    "cloud/gateway.mjs": {
+      "sha256": "9fc721b3dc75c959d820448f8c3590085cd57b7c6231690d2a482f8df08f0dd0",
+      "gitBlob": "bb7c0ec8e5bb0ac52207c28416ed62da8c1b17a2"
+    },
+    "cloud/host.mjs": {
+      "sha256": "bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac",
+      "gitBlob": "76959230de4cb3b9ac0b3cb5fe87273b02d4fb8d"
+    },
+    "cloud/package-lock.json": {
+      "sha256": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a",
+      "gitBlob": "4ba54f926906d0e17da0db80e1d14be85b4b3041"
+    },
+    "cloud/package.json": {
+      "sha256": "85ddd19b9f773f6a0dc6acbdb4e49afe49d33f61ae83dedf4afb8dfb56a537ac",
+      "gitBlob": "a4657e40f8735acf90146f437e61cca0c6103de5"
+    },
+    "cloud/snapshot.mjs": {
+      "sha256": "9580829f3e00103f0d47b9593bb61e80da3052499106e776b4edaf7a41680b8f",
+      "gitBlob": "8f0e5e8bbe94011d0b54afe0458798fcd33cdff4"
+    },
+    "cloud/test/agent.test.mjs": {
+      "sha256": "4d28b766c96e018a49b78acaba89628fceb515f2ddb8e580211af15974ced912",
+      "gitBlob": "98203ee66cb48cc7d8109cd9df5338cdfcc8f62c"
+    },
+    "cloud/test/auth.test.mjs": {
+      "sha256": "884a724e093babda9d2b69b85cd2ccaca5d384641dfd89cfd4da0fea7f7c89ac",
+      "gitBlob": "e92156691f189384275c1ae528e0d35da445e032"
+    },
+    "cloud/test/bench.mjs": {
+      "sha256": "8b27c1eb4219b275e078c592baf4ef880b8d1d2b852155111d4120c88c2ed61a",
+      "gitBlob": "f0b4405c504a64d50a5798c63eaa0e0c1a5cdc3a"
+    },
+    "cloud/test/devices.test.mjs": {
+      "sha256": "e470f781305071bf1bb87e595ccc6a5fdda316ab06b07357ef5db483e8760536",
+      "gitBlob": "3cc8883ab004416fe7e3b4606780d5e250a5313f"
+    },
+    "cloud/test/fixture.mjs": {
+      "sha256": "bbc418ce2da71d03f12bd10b688163585bbf608ff459b56d66c9b347f9ad7dc3",
+      "gitBlob": "3e6a419d906dc08b29049e461fe5d5621b562648"
+    },
+    "cloud/test/game-access.test.mjs": {
+      "sha256": "ba29b9ea312c23564f2f863024e574bdce263d23b9b80cf5631fecb9a84be307",
+      "gitBlob": "09dbef095dbcfb9f3cd1d3bd5926eb34104e9c7a"
+    },
+    "cloud/test/gateway-control.test.mjs": {
+      "sha256": "f4b0cefa6ebf8cde43d9968f21dc67db44a849f7c2009ab1728175508d90b3c9",
+      "gitBlob": "6441731ee0486ffd4337bd502ef1598737db48e7"
+    },
+    "cloud/test/input-lease-native.test.mjs": {
+      "sha256": "27f1bd4beabe8bcdf638dc488b2dc107fc764306ea1f79a796844688d18c38e5",
+      "gitBlob": "87533748dd3ef9222d6098539dff45ece89726d2"
+    },
+    "cloud/test/input-lease-phase.test.mjs": {
+      "sha256": "c5ea72156b56fb521966c0a68ae78106a5e95d04c363427164c87ac9bf9338e5",
+      "gitBlob": "9ca71ad0ea79b87d106f311ded751f395a4f0e9c"
+    },
+    "cloud/test/input-lease.test.mjs": {
+      "sha256": "57ab485cb4d1d74996e7fb4d5b50974679fdfb23dec1a8d70f3954ad06ff5aaa",
+      "gitBlob": "b522bc86ceac11d67d72c875aee25631a8b6b45f"
+    },
+    "cloud/test/keyboard.test.mjs": {
+      "sha256": "c25d0e26ca01cf29601101b2670b9b9034612455bf8630679a4b7a6d54bfb264",
+      "gitBlob": "d79aa84397a2d91cd53b75d357088c2eee54d213"
+    },
+    "cloud/test/layout.test.mjs": {
+      "sha256": "29c7126f31cabf65b400b35f5feee04b0162150c947ddad0df84c400b163e0ed",
+      "gitBlob": "1455146bde8be624ed7c69edac06b8a94b7a945d"
+    },
+    "cloud/test/multicloud-controller.test.mjs": {
+      "sha256": "c1b3281eaeb595ab43d98a6520bc39dfc6a037eaa2ea7b0c9cca04a9d7839882",
+      "gitBlob": "648c860348a8180f9194a11d49940713449e5c40"
+    },
+    "cloud/test/multicloud-providers.test.mjs": {
+      "sha256": "4726e85fafbd8ac7ec3269c40044c2cf64229e3e92a7640fc13f6518ae1d9076",
+      "gitBlob": "f5b45ebb3971ddb7acbcc20eefcfbef70c1583bc"
+    },
+    "cloud/test/multicloud-reconnect.test.mjs": {
+      "sha256": "c744c9f8c03f2383b4649e43698c708369cf4a82f6905d673dcb874bb8759912",
+      "gitBlob": "29a05cf89c3140d9adc18d9696ac7733f2b7f195"
+    },
+    "cloud/test/multicloud-runtime.test.mjs": {
+      "sha256": "89607b6477b74b1a6ce26a2e644316b001f52dcf49db423f808c8d4c7827e52e",
+      "gitBlob": "8a67d98d913cd53f5b7b41183688f4ba13abcf5c"
+    },
+    "cloud/test/multicloud-startup.test.mjs": {
+      "sha256": "cd977d84d13df074e642a336808586e40f25de5db568e5fbe48d854d9345b059",
+      "gitBlob": "f3520e091b8d2e2238a7b64574451cf7e0a1f652"
+    },
+    "cloud/test/multicloud-ui.test.mjs": {
+      "sha256": "c866f0c78ea15cb2994e386716829607bb742e49111257c62583f1f82d2aaf26",
+      "gitBlob": "6e3b182acce7cc8f752d14a9360b6f3e36fbeffe"
+    },
+    "cloud/test/multiscreen.mjs": {
+      "sha256": "567fc1852f95c728c3c0858276e6bcf0a0c5cda8974502950f77d9bb857b660b",
+      "gitBlob": "778f8bb190076bda785d251a2a76d9265003ee7e"
+    },
+    "cloud/test/pairing-ui.test.mjs": {
+      "sha256": "3394df95687f0a6eb4725eb0b2a132b2fc696291e1bfb9070ab98e92983a5688",
+      "gitBlob": "71feb891c3ec2efa7bee3fc0a7762721b671ac53"
+    },
+    "cloud/test/peer-error.test.mjs": {
+      "sha256": "7efc232687f19c324ce65ad3079e020be99a097f9a3809373e81ac868a016a82",
+      "gitBlob": "69eed4ac1c1d22292ef020a13130f56dd0400b27"
+    },
+    "cloud/test/peer-session-recovery.test.mjs": {
+      "sha256": "f5d6a94d50383be23b248ff46915cc379c569deb9d23deb76fcb8038f86b71c1",
+      "gitBlob": "a460f4f70c486f1ca5de0910f065b4d1f59a4a45"
+    },
+    "cloud/test/poll.mjs": {
+      "sha256": "8713b1b2d1879566c6229643a321ed01d29d70e11e99a621190c7520698dc922",
+      "gitBlob": "4336a527ead1b2f42e5b42261c74cd18a9a07dfd"
+    },
+    "cloud/test/publisher.test.mjs": {
+      "sha256": "98b524f88f1fb88b8691e0f97357f7a4b4efb59e63414104a75d0a7df48bb140",
+      "gitBlob": "993d71a5156832d5d20a0d34f5572b86fd74c70e"
+    },
+    "cloud/test/receiver-capabilities.test.mjs": {
+      "sha256": "f42afb63bade9b0418362c5f413c54c70ba2aff83e0b0684e480a5fd5081b3a8",
+      "gitBlob": "2e4ad0954fa8aeed2b25effd465c2a2247270bc2"
+    },
+    "cloud/test/receiver-lifecycle.test.mjs": {
+      "sha256": "7010e847f734505ab45c0808fd194fb8202132ad8633ef069ac4526a93972fb7",
+      "gitBlob": "ca0ea1295979bf08a5722525da5c845e97a229f0"
+    },
+    "cloud/test/server.test.mjs": {
+      "sha256": "9c9121fe9d55e378874420a270005be7ed5d053113cb552f912501ef77d5c436",
+      "gitBlob": "59a5cda3e5e8f72da24c93d3a835933f20635e51"
+    },
+    "cloud/test/smart-network.test.mjs": {
+      "sha256": "5aceecdbfa2a6411c7868389debf11b5d555b60a9b325964736512fc0dd0e9f7",
+      "gitBlob": "d8e7c3f2818748d320afc299ee693d66c943f25d"
+    },
+    "cloud/test/stream-budget.test.mjs": {
+      "sha256": "86223812b9816bdb1c9628128da98644583fad08cd346bfdca295492157a1eb0",
+      "gitBlob": "3a0f33af2c8a2135173306c17360d2ed81145485"
+    },
+    "cloud/test/stream-receiver.test.mjs": {
+      "sha256": "5c80d39c07c26a68c60b08f44a07f3db300be7d269889726e003aca2593e97cb",
+      "gitBlob": "f6f5dc02351dd570456d11fce8fd3ec8840ea854"
+    },
+    "cloud/test/stream.test.mjs": {
+      "sha256": "ef78402721441d36e2a1af457579485f6288d241da67c862cc29500acf93b798",
+      "gitBlob": "c765e513d023d0e1489df126cfcd90a212c055d1"
+    }
+  },
+  "limitations": [
+    "Owned loopback Snapshot/browser Agent native proof; no new commercial-game or external-provider claim.",
+    "No product, assertions, deadlines, sandbox settings, suite inventory or concurrency changed for this retry.",
+    "No retry or native test execution requested by this reviewer; Root alone initiated the single unchanged retry.",
+    "This is the short Cloud suite, not final 30/60-minute preview endurance or Stable qualification.",
+    "The three cold-start retry notices adjacent to startup-policy cases are retained in the original log; no additional product failure is inferred from those notices."
+  ]
+}

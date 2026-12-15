@@ -1,0 +1,43 @@
+{
+  "scope": "Live GitHub reads before final freeze; original full evidence preserved in QA closure",
+  "candidate": {
+    "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "base": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "title": "[qualify-shards] Smart Streaming, Android Host recovery and verified Web updates",
+    "state": "open",
+    "mergeable": true
+  },
+  "shortRun": {
+    "id": 49426996803,
+    "attempt": 2,
+    "status": "completed",
+    "conclusion": "success",
+    "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "updatedAt": "2026-12-15T00:44:38Z"
+  },
+  "continuation": {
+    "ref": "refs/heads/work/continuous-20261215",
+    "sha": "633d480bc80c4a64e311ae34d8598190f0fa63ce"
+  },
+  "publication": {
+    "api35": {
+      "sha": "8bdc5688d304b0389b25770ac54f6aac39bbb633",
+      "tree": "04947acb979774b3dbf3f20ad6430220cc3ff832",
+      "local": "c5e09bb2eb83578cbd9b2515c290c7341477724d"
+    },
+    "canonical": {
+      "sha": "633d480bc80c4a64e311ae34d8598190f0fa63ce",
+      "tree": "ee27688c31500ab4e2b7ecb13fd00e1230874431",
+      "local": "25844b784db7594bca1dc3f9fd7a9e75919f0160"
+    }
+  },
+  "selectiveRetry": {
+    "job": 152142134708,
+    "requestedExactlyOnce": true,
+    "unchangedSource": true,
+    "guard": "All attempt1 jobs terminal, canonical originals independently accepted, PR head and base unchanged. QA closure retains terminal guard and producer mapping.",
+    "newJob": 152157206359,
+    "aggregate": 152158271627,
+    "acceptedCloudCases": 150
+  }
+}

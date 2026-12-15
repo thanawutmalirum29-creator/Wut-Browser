@@ -1,0 +1,89 @@
+TAP version 13
+# Subtest: a fresh Sharp once survives an older admission held by a native budget lock
+not ok 1 - a fresh Sharp once survives an older admission held by a native budget lock
+  ---
+  duration_ms: 16.861123
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:534:35'
+  failureType: 'testCodeFailure'
+  error: "browserType.launch: Failed to launch chromium because executable doesn't exist at /home/agent/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome"
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    receiver (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:22:37)
+    TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:536:21)
+  ...
+# Subtest: a fresh Refresh survives an older admission held by a native budget lock
+not ok 2 - a fresh Refresh survives an older admission held by a native budget lock
+  ---
+  duration_ms: 5.66832
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:534:35'
+  failureType: 'testCodeFailure'
+  error: "browserType.launch: Failed to launch chromium because executable doesn't exist at /home/agent/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome"
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    receiver (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:22:37)
+    TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:536:21)
+  ...
+# Subtest: hide and show cancels an unconsumed manual request waiting for native admission
+not ok 3 - hide and show cancels an unconsumed manual request waiting for native admission
+  ---
+  duration_ms: 2.332027
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:574:1'
+  failureType: 'testCodeFailure'
+  error: "browserType.launch: Failed to launch chromium because executable doesn't exist at /home/agent/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome"
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    receiver (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:22:37)
+    TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:576:21)
+  ...
+# Subtest: a new manual request made during a held input ACK survives completion of that older input
+not ok 4 - a new manual request made during a held input ACK survives completion of that older input
+  ---
+  duration_ms: 11.510262
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:600:1'
+  failureType: 'testCodeFailure'
+  error: "browserType.launch: Failed to launch chromium because executable doesn't exist at /home/agent/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome"
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    receiver (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:22:37)
+    TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:602:21)
+  ...
+# Subtest: a new Sharp once survives application of an older quality choice queued behind Auto Fit
+not ok 5 - a new Sharp once survives application of an older quality choice queued behind Auto Fit
+  ---
+  duration_ms: 2.023412
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:622:1'
+  failureType: 'testCodeFailure'
+  error: "browserType.launch: Failed to launch chromium because executable doesn't exist at /home/agent/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome"
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    receiver (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:22:37)
+    refitting (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:377:19)
+    TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:624:21)
+  ...
+# Subtest: a newer manual image waits for every older queued navigation before receiving the final page
+not ok 6 - a newer manual image waits for every older queued navigation before receiving the final page
+  ---
+  duration_ms: 1.55784
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:640:1'
+  failureType: 'testCodeFailure'
+  error: "browserType.launch: Failed to launch chromium because executable doesn't exist at /home/agent/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome"
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    receiver (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:22:37)
+    TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:642:21)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 0
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 523.956855

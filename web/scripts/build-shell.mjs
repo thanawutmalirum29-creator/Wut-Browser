@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { assets as receiver, networkFiles, withGateways } from './network.mjs';
 import { readFile, readdir, writeFile, rm, mkdir, copyFile } from 'node:fs/promises';
@@ -14,7 +15,18 @@ await mkdir(join(dist, 'network'), { recursive: true });
 for (const file of networkFiles) await copyFile(new URL(file, receiver), join(dist, 'network', file));
 // Pages redirects standalone HTML filenames. Cache the byte-identical canonical directory entry.
 await copyFile(join(dist, 'network/unified.html'), join(dist, 'network/index.html'));
-const required = ['network/index.html', ...networkFiles.filter(file => !file.endsWith('.html')).map(file => 'network/' + file),
+// The two channels share one SW scope. CI, signed archives and Pages
+// include the digest-pinned release. Offline developers may supply the ZIP.
+const packageStable = base === '/' && (process.env.WUT_STABLE_ARCHIVE ||
+  process.env.CF_PAGES === '1' || process.env.GITHUB_ACTIONS === 'true');
+const stable = packageStable ? JSON.parse(execFileSync(process.platform === 'win32' ? 'python' : 'python3',
+  [join(root, 'scripts/pack-stable.py')],{encoding:'utf8'})) : null;
+const channels = base === '/' ? { version: JSON.parse(await readFile(join(root,'package.json'))).version, schema:1, stable } : null;
+const entry = join(dist,'index.html');
+const html = await readFile(entry,'utf8');
+if (channels) await writeFile(entry,html.replace('</head>', '<script defer src="/update-center.js"></script></head>'));
+const required = ['update-center.js', 'network/index.html', ...networkFiles.filter(file => !file.endsWith('.html')).map(file => 'network/' + file),
+  'direct-host.json', 'direct-test/index.html', 'direct-test/test.js', 'direct-test/test.css',
   'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/icon-maskable-512.png', 'lab/index.html', 'lab/style.css', 'lab/playground.js', 'diagnostics/index.html',
   'runtime/index.html', 'runtime/orbit-worker.js', 'runtime/orbit-core.wasm', 'runtime/orbit-core.json'];
@@ -47,13 +59,13 @@ for (const path of paths) {
   assets.push({ path: requestPath, integrity: 'sha256-' + createHash('sha256').update(bytes).digest('base64') });
 }
 const source = await readFile(join(root, 'public/sw-source.js'), 'utf8');
-const build = createHash('sha256').update(JSON.stringify(assets)).update(source).digest('hex').slice(0, 24);
+const build = createHash('sha256').update(JSON.stringify({assets,channels})).update(source).digest('hex').slice(0, 24);
 const manifest = JSON.stringify({ schema: 1, build, base, assets }, null, 2) + '\n';
 await writeFile(join(dist, 'shell-manifest.json'), manifest);
 assets.push({ path: base + 'shell-manifest.json', integrity: 'sha256-' + createHash('sha256').update(manifest).digest('base64') });
 const marker = '/*__WUT_SHELL__*/ null';
 if (source.split(marker).length !== 2) throw new Error('Service worker build marker is ambiguous.');
-await writeFile(join(dist, 'sw.js'), source.replace(marker, JSON.stringify({ schema: 1, build, base, assets })));
+await writeFile(join(dist, 'sw.js'), source.replace(marker, JSON.stringify({ schema: 1, build, base, assets, channels })));
 await rm(join(dist, 'sw-source.js'), { force: true });
 {
   const headers = await readFile(join(root, 'public/_headers'), 'utf8');

@@ -1,0 +1,121 @@
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+dev.wut.browser.GamingControlsDeviceTest:
+INSTRUMENTATION_STATUS: test=fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=popupReturnControlAndExternalSignInExplanationPreserveTheOpener
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Owned HTTPS fixture trust must be enabled in this test APK
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at dev.wut.browser.GamingControlsDeviceTest.popupReturnControlAndExternalSignInExplanationPreserveTheOpener$lambda$0(GamingControlsDeviceTest.kt:209)
+	at dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$5qzoT3HYL9lvfTrk75JuZC2xvU0(GamingControlsDeviceTest.kt:0)
+	at dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda26.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:325)
+	at dev.wut.browser.GamingControlsDeviceTest.popupReturnControlAndExternalSignInExplanationPreserveTheOpener(GamingControlsDeviceTest.kt:208)
+
+INSTRUMENTATION_STATUS: stream=
+Error in popupReturnControlAndExternalSignInExplanationPreserveTheOpener(dev.wut.browser.GamingControlsDeviceTest):
+java.lang.AssertionError: Owned HTTPS fixture trust must be enabled in this test APK
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at dev.wut.browser.GamingControlsDeviceTest.popupReturnControlAndExternalSignInExplanationPreserveTheOpener$lambda$0(GamingControlsDeviceTest.kt:209)
+	at dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$5qzoT3HYL9lvfTrk75JuZC2xvU0(GamingControlsDeviceTest.kt:0)
+	at dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda26.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:325)
+	at dev.wut.browser.GamingControlsDeviceTest.popupReturnControlAndExternalSignInExplanationPreserveTheOpener(GamingControlsDeviceTest.kt:208)
+
+INSTRUMENTATION_STATUS: test=popupReturnControlAndExternalSignInExplanationPreserveTheOpener
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=resourceWarningCancellationAndAcceptanceUseTheVisibleControls
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Rendered control: request the deferred tab through the tab strip
+	at org.junit.Assert.fail(Assert.java:89)
+	at dev.wut.browser.GamingControlsDeviceTest.waitFor(GamingControlsDeviceTest.kt:652)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl(GamingControlsDeviceTest.kt:468)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl$default(GamingControlsDeviceTest.kt:466)
+	at dev.wut.browser.GamingControlsDeviceTest.tap(GamingControlsDeviceTest.kt:476)
+	at dev.wut.browser.GamingControlsDeviceTest.tap$default(GamingControlsDeviceTest.kt:475)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls$lambda$0(GamingControlsDeviceTest.kt:175)
+	at dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$H4ARCSorB0Pn3Sxgaj4QD-MTX6c(GamingControlsDeviceTest.kt:0)
+	at dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda16.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:325)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls(GamingControlsDeviceTest.kt:142)
+
+INSTRUMENTATION_STATUS: stream=
+Error in resourceWarningCancellationAndAcceptanceUseTheVisibleControls(dev.wut.browser.GamingControlsDeviceTest):
+java.lang.AssertionError: Rendered control: request the deferred tab through the tab strip
+	at org.junit.Assert.fail(Assert.java:89)
+	at dev.wut.browser.GamingControlsDeviceTest.waitFor(GamingControlsDeviceTest.kt:652)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl(GamingControlsDeviceTest.kt:468)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl$default(GamingControlsDeviceTest.kt:466)
+	at dev.wut.browser.GamingControlsDeviceTest.tap(GamingControlsDeviceTest.kt:476)
+	at dev.wut.browser.GamingControlsDeviceTest.tap$default(GamingControlsDeviceTest.kt:475)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls$lambda$0(GamingControlsDeviceTest.kt:175)
+	at dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$H4ARCSorB0Pn3Sxgaj4QD-MTX6c(GamingControlsDeviceTest.kt:0)
+	at dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda16.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:325)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls(GamingControlsDeviceTest.kt:142)
+
+INSTRUMENTATION_STATUS: test=resourceWarningCancellationAndAcceptanceUseTheVisibleControls
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 230.061
+There were 2 failures:
+1) popupReturnControlAndExternalSignInExplanationPreserveTheOpener(dev.wut.browser.GamingControlsDeviceTest)
+java.lang.AssertionError: Owned HTTPS fixture trust must be enabled in this test APK
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at dev.wut.browser.GamingControlsDeviceTest.popupReturnControlAndExternalSignInExplanationPreserveTheOpener$lambda$0(GamingControlsDeviceTest.kt:209)
+	at dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$5qzoT3HYL9lvfTrk75JuZC2xvU0(GamingControlsDeviceTest.kt:0)
+	at dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda26.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:325)
+	at dev.wut.browser.GamingControlsDeviceTest.popupReturnControlAndExternalSignInExplanationPreserveTheOpener(GamingControlsDeviceTest.kt:208)
+2) resourceWarningCancellationAndAcceptanceUseTheVisibleControls(dev.wut.browser.GamingControlsDeviceTest)
+java.lang.AssertionError: Rendered control: request the deferred tab through the tab strip
+	at org.junit.Assert.fail(Assert.java:89)
+	at dev.wut.browser.GamingControlsDeviceTest.waitFor(GamingControlsDeviceTest.kt:652)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl(GamingControlsDeviceTest.kt:468)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl$default(GamingControlsDeviceTest.kt:466)
+	at dev.wut.browser.GamingControlsDeviceTest.tap(GamingControlsDeviceTest.kt:476)
+	at dev.wut.browser.GamingControlsDeviceTest.tap$default(GamingControlsDeviceTest.kt:475)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls$lambda$0(GamingControlsDeviceTest.kt:175)
+	at dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$H4ARCSorB0Pn3Sxgaj4QD-MTX6c(GamingControlsDeviceTest.kt:0)
+	at dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda16.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:325)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls(GamingControlsDeviceTest.kt:142)
+
+FAILURES!!!
+Tests run: 3,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1

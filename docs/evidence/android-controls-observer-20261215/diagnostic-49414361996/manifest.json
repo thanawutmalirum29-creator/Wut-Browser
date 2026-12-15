@@ -1,0 +1,123 @@
+{
+  "run": 49414361996,
+  "job": 152097879580,
+  "attempt": 1,
+  "source": "33379aa452eb721471e8d7d1b31bb3f00148965b",
+  "tree": "0b42270bd8bfc363a33da96c62ea8e118fc8241a",
+  "artifactId": 16819732278,
+  "artifactName": "android-control-observer-1",
+  "archiveBytes": 24153202,
+  "archiveSha256": "dc7563b5b701a2861f679afc8e1d069f0589a1053c0ac05854069aa0fff125a8",
+  "buildVariant": {
+    "wutNetworkFixtures": false
+  },
+  "sourceAndApkHashesVerified": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": true,
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": true,
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": true,
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": true,
+    "app/build.gradle.kts": true,
+    "build.gradle.kts": true,
+    "gradle/wrapper/gradle-wrapper.properties": true,
+    "app/build/outputs/apk/debug/app-debug.apk": true,
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": true,
+    ".github/workflows/diagnostic-android-controls.yml": true,
+    "scripts/diagnose-android-controls.sh": true
+  },
+  "tests": {
+    "total": 3,
+    "passed": 1,
+    "failed": 2,
+    "skipped": 0,
+    "runnerComplete": true
+  },
+  "failures": {
+    "popup_return": "Owned HTTPS fixture trust must be enabled in this test APK",
+    "resource_warning": "AssertionError: Rendered control: request the deferred tab through the tab strip"
+  },
+  "observerDiagnostic": {
+    "diagnosticOnly": true,
+    "originalFailurePreserved": true,
+    "startedAtElapsedMs": 304965,
+    "sdk": 37,
+    "beforeMetadata": {
+      "selectedTabId": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+      "residentViews": 1,
+      "pendingTabIds": [],
+      "tabs": [
+        {
+          "id": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+          "title": "Controls A",
+          "resident": true
+        },
+        {
+          "id": "d3670757-7449-4ac7-a9b3-a8a9ebbc0d97",
+          "title": "Controls B",
+          "resident": false
+        }
+      ]
+    },
+    "beforeControl": null,
+    "beforeCapture": {
+      "hierarchy": "files/gaming-controls/resource_warning-cache-before.xml",
+      "screenshot": "files/gaming-controls/resource_warning-cache-before.png"
+    },
+    "cacheClearSucceeded": true,
+    "afterControl": {
+      "label": "Controls B",
+      "className": "android.view.View",
+      "enabled": true,
+      "clickable": true,
+      "checked": false,
+      "bounds": [
+        322,
+        1474,
+        610,
+        1600
+      ]
+    },
+    "afterCapture": {
+      "hierarchy": "files/gaming-controls/resource_warning-cache-after.xml",
+      "screenshot": "files/gaming-controls/resource_warning-cache-after.png"
+    },
+    "afterMetadata": {
+      "selectedTabId": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+      "residentViews": 1,
+      "pendingTabIds": [],
+      "tabs": [
+        {
+          "id": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+          "title": "Controls A",
+          "resident": true
+        },
+        {
+          "id": "d3670757-7449-4ac7-a9b3-a8a9ebbc0d97",
+          "title": "Controls B",
+          "resident": false
+        }
+      ]
+    },
+    "metadataUnchanged": true,
+    "completedAtElapsedMs": 305899,
+    "status": "recorded"
+  },
+  "originalFailurePreserved": true,
+  "inputActions": 0,
+  "qualification": false,
+  "interpretation": "Native cache refresh exposes an already-rendered actionable B with unchanged metadata. This establishes a cached observation mismatch in this ordinary-debug build; it does not assign app/framework/cache-invalidation cause. The popup lead-in is absent because the fixture build flag was omitted. Corrected fixture-variant diagnostic pending.",
+  "files": {
+    "diagnostic-controls/source.json": "01c51938a0de917aadd898e04ea2b31c7498ac36e6c983b45e543e69a02bf6ec",
+    "diagnostic-controls/gaming-controls-evidence.json": "5c3921ed9aebe815aa0011d98bda43ff551c5b3155607344bcef0611890da940",
+    "diagnostic-controls/android-tests.xml": "c461f97865fef50034ed6026dbf706a05a66e680c1f51d2c61629118701af54f",
+    "diagnostic-controls/android-tests.json": "091a3b78ff2fbbf66d0dc8ffc32e68e3f34cb159e8f3052b40934fdbefc358da",
+    "diagnostic-controls/instrumentation-raw.txt": "0062f807ee9dcd2e672cb65472196b9bd8a27d50c67dc029d426756f963c46aa",
+    "diagnostic-controls/instrumentation-exit.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "diagnostic-controls/webview-provider.txt": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+    "files/gaming-controls/resource_warning-failure.xml": "4b32502d6d6e5f67bb1ab5005c3a002becc506df639481e051a26446c7de12bf",
+    "files/gaming-controls/resource_warning-failure.png": "6a27fd8ee3fe5b55f2163d51ba5741515827310bb15cd90bbe6f16315ccc97b1",
+    "files/gaming-controls/resource_warning-cache-before.xml": "4b32502d6d6e5f67bb1ab5005c3a002becc506df639481e051a26446c7de12bf",
+    "files/gaming-controls/resource_warning-cache-before.png": "5b0ac48b1cec1d0385e202522a60de64b0594266cfdd41e2a461f546df84c722",
+    "files/gaming-controls/resource_warning-cache-after.xml": "feefa5c187f2453e24fb921b3ca6c874ddf09c9660ef73256b39298064c5135c",
+    "files/gaming-controls/resource_warning-cache-after.png": "3db11cb9163d114e3aacaf2e8fa6353de1d5c0d40086caaa407fcd6ac773f4c0"
+  }
+}

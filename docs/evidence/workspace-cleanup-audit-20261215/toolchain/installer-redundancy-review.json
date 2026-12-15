@@ -1,0 +1,643 @@
+{
+  "scope": "Only the five explicitly selected installer downloads; no source, cache, test artifacts or archives deleted.",
+  "installedDistributionsModified": false,
+  "buildsLaunched": false,
+  "versionProbesOnly": true,
+  "archives": [
+    {
+      "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/platform-tools.zip",
+      "archiveBytes": 9562182,
+      "archiveSha256": "dc3b78d8707b2163a510bc6a4715315e7735df71282d5112544fceeb96ad9ec8",
+      "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools",
+      "archivePrefix": "platform-tools",
+      "criticalMatches": [
+        {
+          "archiveMember": "platform-tools/adb",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/adb",
+          "bytes": 11142088,
+          "archiveMemberSha256": "7ec1bd2cb7929014cc9f39dfbf921c69a3137bfeb7d7c7eda44da808a2351de9",
+          "installedSha256": "7ec1bd2cb7929014cc9f39dfbf921c69a3137bfeb7d7c7eda44da808a2351de9",
+          "matched": true
+        },
+        {
+          "archiveMember": "platform-tools/fastboot",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/fastboot",
+          "bytes": 3476440,
+          "archiveMemberSha256": "4641c91cb836e928c6b74ab6a811fac80c435da022134da5fbea978f675a843a",
+          "installedSha256": "4641c91cb836e928c6b74ab6a811fac80c435da022134da5fbea978f675a843a",
+          "matched": true
+        },
+        {
+          "archiveMember": "platform-tools/source.properties",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/source.properties",
+          "bytes": 38,
+          "archiveMemberSha256": "8094e24a124dce1b2c5ddc79e26218b3d56a23714aa56563609aaf4429dfdf3d",
+          "installedSha256": "8094e24a124dce1b2c5ddc79e26218b3d56a23714aa56563609aaf4429dfdf3d",
+          "matched": true
+        }
+      ],
+      "probes": [
+        {
+          "argv": [
+            "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/adb",
+            "version"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 0.003,
+          "output": "Android Debug Bridge version 1.0.41\nVersion 37.0.4-17106620\nInstalled as /workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/adb\nRunning on Linux 6.18.64 (x86_64)\n",
+          "expectedOutputSubstring": "Android Debug Bridge version",
+          "passed": true
+        },
+        {
+          "argv": [
+            "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/fastboot",
+            "--version"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 0.001,
+          "output": "fastboot version 37.0.4-17106620\nInstalled as /workspace/scratch/a3dade00c754/android-toolchain/sdk/platform-tools/fastboot\n",
+          "expectedOutputSubstring": "fastboot version",
+          "passed": true
+        }
+      ],
+      "removedAnything": false,
+      "archiveMemberCount": 12,
+      "regularFileCount": 12,
+      "missingOrMismatchedMembers": [
+        {
+          "path": "lib64/libc++.so",
+          "type": "file",
+          "archiveBytes": 1539032,
+          "archiveExecutable": true,
+          "installedBytes": 1539032,
+          "matched": false
+        }
+      ],
+      "installedInventoryComplete": false,
+      "inventory": {
+        "path": "/workspace/scratch/a3dade00c754/evidence/web/toolchain-installer-audit/platform-tools.zip.inventory.json.gz",
+        "uncompressedSha256": "c8a0d5018a466eb3d64c7b6913a8277ab026499768045bf6b87ca62302bf2975",
+        "gzipSha256": "b49a368ce3e869ec96474e7d02e5241e96cfbaf0658a2bde69b7c9feb4ede9d4"
+      },
+      "archiveUnchangedDuringAudit": true,
+      "eligibleForRootToRemoveRedundantDownload": false
+    },
+    {
+      "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/buildtools35.zip",
+      "archiveBytes": 61958799,
+      "archiveSha256": "bd3a4966912eb8b30ed0d00b0cda6b6543b949d5ffe00bea54c04c81e1561d88",
+      "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0",
+      "archivePrefix": "android-15",
+      "criticalMatches": [
+        {
+          "archiveMember": "android-15/aapt",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/aapt",
+          "bytes": 1541752,
+          "archiveMemberSha256": "393c4c87f675f9555c50921fb53be1f3893cacd29f2270c4863e2e3f99583c39",
+          "installedSha256": "393c4c87f675f9555c50921fb53be1f3893cacd29f2270c4863e2e3f99583c39",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-15/aapt2",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/aapt2",
+          "bytes": 6299424,
+          "archiveMemberSha256": "d1096e11aba9c974644369ee3c50d239acac3f3428ffa928e5b9c14dfb7a57de",
+          "installedSha256": "d1096e11aba9c974644369ee3c50d239acac3f3428ffa928e5b9c14dfb7a57de",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-15/aidl",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/aidl",
+          "bytes": 4847544,
+          "archiveMemberSha256": "9f66f710d044e7b8539441d75a34a873445f6e803c6377f15dda1377495172e6",
+          "installedSha256": "9f66f710d044e7b8539441d75a34a873445f6e803c6377f15dda1377495172e6",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-15/apksigner",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/apksigner",
+          "bytes": 2959,
+          "archiveMemberSha256": "b47549e373b895ce6ca620d0c7887e674d9615ffa837a86ac601dcfd04adb0f0",
+          "installedSha256": "b47549e373b895ce6ca620d0c7887e674d9615ffa837a86ac601dcfd04adb0f0",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-15/d8",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/d8",
+          "bytes": 2678,
+          "archiveMemberSha256": "b773a721be3d4988dea9660815a9e441b76100e5b0f5c72b5893cfadadc76c6f",
+          "installedSha256": "b773a721be3d4988dea9660815a9e441b76100e5b0f5c72b5893cfadadc76c6f",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-15/source.properties",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/source.properties",
+          "bytes": 63,
+          "archiveMemberSha256": "084847d70abc41284feee7ea717e7c92eab0d1be05f048c27445a359cfe109d8",
+          "installedSha256": "084847d70abc41284feee7ea717e7c92eab0d1be05f048c27445a359cfe109d8",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-15/zipalign",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/zipalign",
+          "bytes": 273032,
+          "archiveMemberSha256": "a205d94a45c8522ca1b571dcbe190df145c818f0a29dfb366e4dd78eef4f56a7",
+          "installedSha256": "a205d94a45c8522ca1b571dcbe190df145c818f0a29dfb366e4dd78eef4f56a7",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-15/lib/apksigner.jar",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/lib/apksigner.jar",
+          "bytes": 1074241,
+          "archiveMemberSha256": "00ef9948f843fe395d2440ae3ef41405b8040a6d5d46493bd1902ac0ee6deae7",
+          "installedSha256": "00ef9948f843fe395d2440ae3ef41405b8040a6d5d46493bd1902ac0ee6deae7",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-15/lib/d8.jar",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/lib/d8.jar",
+          "bytes": 16614740,
+          "archiveMemberSha256": "305622ad00535684534eb8f742cbf5e628a9abc09d8ea4d39d1babb95bf0cee5",
+          "installedSha256": "305622ad00535684534eb8f742cbf5e628a9abc09d8ea4d39d1babb95bf0cee5",
+          "matched": true
+        }
+      ],
+      "probes": [
+        {
+          "argv": [
+            "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/aapt2",
+            "version"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 0.004,
+          "output": "Android Asset Packaging Tool (aapt) 2.19-11948202\n",
+          "expectedOutputSubstring": "Android Asset Packaging Tool",
+          "passed": true
+        },
+        {
+          "argv": [
+            "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/d8",
+            "--version"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 0.176,
+          "output": "D8 8.6.2-dev (build abaab469b5ebd4dd2bb91ba0ed6f45277faae4ca from go/r8bot (luci-r8-custom-ci-archive-0-77gl))\n",
+          "expectedOutputSubstring": "D8",
+          "passed": true
+        },
+        {
+          "argv": [
+            "/workspace/scratch/a3dade00c754/android-toolchain/sdk/build-tools/35.0.0/apksigner",
+            "version"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 0.132,
+          "output": "0.9\n",
+          "expectedOutputSubstring": "0.9",
+          "passed": true
+        }
+      ],
+      "removedAnything": false,
+      "archiveMemberCount": 168,
+      "regularFileCount": 168,
+      "missingOrMismatchedMembers": [
+        {
+          "path": "lib64/libLLVM_android.so",
+          "type": "file",
+          "archiveBytes": 31974520,
+          "archiveExecutable": true,
+          "installedBytes": 31974520,
+          "matched": false
+        },
+        {
+          "path": "lib64/libbcc.so",
+          "type": "file",
+          "archiveBytes": 508080,
+          "archiveExecutable": true,
+          "installedBytes": 508080,
+          "matched": false
+        },
+        {
+          "path": "lib64/libbcinfo.so",
+          "type": "file",
+          "archiveBytes": 402624,
+          "archiveExecutable": true,
+          "installedBytes": 402624,
+          "matched": false
+        },
+        {
+          "path": "lib64/libc++.so",
+          "type": "file",
+          "archiveBytes": 1085776,
+          "archiveExecutable": true,
+          "installedBytes": 1085776,
+          "matched": false
+        },
+        {
+          "path": "lib64/libclang_android.so",
+          "type": "file",
+          "archiveBytes": 21203472,
+          "archiveExecutable": true,
+          "installedBytes": 21203472,
+          "matched": false
+        },
+        {
+          "path": "lld-bin/lld",
+          "type": "file",
+          "archiveBytes": 34338800,
+          "archiveExecutable": true,
+          "installedBytes": 34338800,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/intermediates/arm64-v8a/libc.so",
+          "type": "file",
+          "archiveBytes": 1135488,
+          "archiveExecutable": true,
+          "installedBytes": 1135488,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/intermediates/arm64-v8a/libm.so",
+          "type": "file",
+          "archiveBytes": 265496,
+          "archiveExecutable": true,
+          "installedBytes": 265496,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/intermediates/armeabi-v7a/libc.so",
+          "type": "file",
+          "archiveBytes": 786416,
+          "archiveExecutable": true,
+          "installedBytes": 786416,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/intermediates/armeabi-v7a/libm.so",
+          "type": "file",
+          "archiveBytes": 140720,
+          "archiveExecutable": true,
+          "installedBytes": 140720,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/intermediates/x86/libc.so",
+          "type": "file",
+          "archiveBytes": 1057296,
+          "archiveExecutable": true,
+          "installedBytes": 1057296,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/intermediates/x86/libm.so",
+          "type": "file",
+          "archiveBytes": 232532,
+          "archiveExecutable": true,
+          "installedBytes": 232532,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/intermediates/x86_64/libc.so",
+          "type": "file",
+          "archiveBytes": 1106040,
+          "archiveExecutable": true,
+          "installedBytes": 1106040,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/intermediates/x86_64/libm.so",
+          "type": "file",
+          "archiveBytes": 323448,
+          "archiveExecutable": true,
+          "installedBytes": 323448,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/arm64-v8a/libRSSupport.so",
+          "type": "file",
+          "archiveBytes": 1236904,
+          "archiveExecutable": true,
+          "installedBytes": 1236904,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/arm64-v8a/librsjni.so",
+          "type": "file",
+          "archiveBytes": 72000,
+          "archiveExecutable": true,
+          "installedBytes": 72000,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/arm64-v8a/librsjni_androidx.so",
+          "type": "file",
+          "archiveBytes": 70192,
+          "archiveExecutable": true,
+          "installedBytes": 70192,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/armeabi-v7a/libRSSupport.so",
+          "type": "file",
+          "archiveBytes": 866420,
+          "archiveExecutable": true,
+          "installedBytes": 866420,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/armeabi-v7a/librsjni.so",
+          "type": "file",
+          "archiveBytes": 59888,
+          "archiveExecutable": true,
+          "installedBytes": 59888,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/armeabi-v7a/librsjni_androidx.so",
+          "type": "file",
+          "archiveBytes": 54256,
+          "archiveExecutable": true,
+          "installedBytes": 54256,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/x86/libRSSupport.so",
+          "type": "file",
+          "archiveBytes": 1284312,
+          "archiveExecutable": true,
+          "installedBytes": 1284312,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/x86/librsjni.so",
+          "type": "file",
+          "archiveBytes": 57956,
+          "archiveExecutable": true,
+          "installedBytes": 57956,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/x86/librsjni_androidx.so",
+          "type": "file",
+          "archiveBytes": 65288,
+          "archiveExecutable": true,
+          "installedBytes": 65288,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/x86_64/libRSSupport.so",
+          "type": "file",
+          "archiveBytes": 1301136,
+          "archiveExecutable": true,
+          "installedBytes": 1301136,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/x86_64/librsjni.so",
+          "type": "file",
+          "archiveBytes": 67912,
+          "archiveExecutable": true,
+          "installedBytes": 67912,
+          "matched": false
+        },
+        {
+          "path": "renderscript/lib/packaged/x86_64/librsjni_androidx.so",
+          "type": "file",
+          "archiveBytes": 74256,
+          "archiveExecutable": true,
+          "installedBytes": 74256,
+          "matched": false
+        }
+      ],
+      "installedInventoryComplete": false,
+      "inventory": {
+        "path": "/workspace/scratch/a3dade00c754/evidence/web/toolchain-installer-audit/buildtools35.zip.inventory.json.gz",
+        "uncompressedSha256": "41e8434bc689d8582686244350165f8b4cf4afa28f8c787f9351837f74c48741",
+        "gzipSha256": "42d71b7d3471bbcc8eceb7d22f13ff1ea59f90f859351c8f786d01a0aa3b0515"
+      },
+      "archiveUnchangedDuringAudit": true,
+      "eligibleForRootToRemoveRedundantDownload": false
+    },
+    {
+      "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/platform36.zip",
+      "archiveBytes": 65878410,
+      "archiveSha256": "37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e",
+      "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36",
+      "archivePrefix": "android-36",
+      "criticalMatches": [
+        {
+          "archiveMember": "android-36/android.jar",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/android.jar",
+          "bytes": 27768026,
+          "archiveMemberSha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+          "installedSha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-36/core-for-system-modules.jar",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/core-for-system-modules.jar",
+          "bytes": 1464749,
+          "archiveMemberSha256": "4afd3df39082ca1ca32a1effeaff7971d878e75bd01a68a4205c105deec4c559",
+          "installedSha256": "4afd3df39082ca1ca32a1effeaff7971d878e75bd01a68a4205c105deec4c559",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-36/framework.aidl",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/framework.aidl",
+          "bytes": 121424,
+          "archiveMemberSha256": "d45522596d198f64877be16fef2c8c3384b095e83eafec46976f5c5836619b20",
+          "installedSha256": "d45522596d198f64877be16fef2c8c3384b095e83eafec46976f5c5836619b20",
+          "matched": true
+        },
+        {
+          "archiveMember": "android-36/source.properties",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/source.properties",
+          "bytes": 257,
+          "archiveMemberSha256": "72291ff6611dbfc46fdfb6de2821c4a62c87befa5200713847eda426e3a501c2",
+          "installedSha256": "72291ff6611dbfc46fdfb6de2821c4a62c87befa5200713847eda426e3a501c2",
+          "matched": true
+        }
+      ],
+      "probes": [],
+      "removedAnything": false,
+      "archiveMemberCount": 11342,
+      "regularFileCount": 11342,
+      "missingOrMismatchedMembers": [],
+      "installedInventoryComplete": true,
+      "inventory": {
+        "path": "/workspace/scratch/a3dade00c754/evidence/web/toolchain-installer-audit/platform36.zip.inventory.json.gz",
+        "uncompressedSha256": "d688bfeef688cd1328bcf8464c5263029efbffdb3111902a5eebb514a8c2d859",
+        "gzipSha256": "d54593c79236326674a056d79cd1ff97358778ddd19daa547425429beb0d6ac4"
+      },
+      "androidJarCheck": {
+        "crcFailureMember": null,
+        "requiredClassEntries": [
+          "android/app/Activity.class",
+          "android/os/Build.class",
+          "android/webkit/WebView.class"
+        ],
+        "requiredClassesPresent": true,
+        "passed": true
+      },
+      "archiveUnchangedDuringAudit": true,
+      "eligibleForRootToRemoveRedundantDownload": true
+    },
+    {
+      "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/gradle.zip",
+      "archiveBytes": 136983045,
+      "archiveSha256": "20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78",
+      "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/gradle-8.13",
+      "archivePrefix": "gradle-8.13",
+      "criticalMatches": [
+        {
+          "archiveMember": "gradle-8.13/bin/gradle",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/gradle-8.13/bin/gradle",
+          "bytes": 8826,
+          "archiveMemberSha256": "5a7ae6e523747516cc026dea0314023a8e3ee9c89e6c4e975b75b5924b1e7a13",
+          "installedSha256": "5a7ae6e523747516cc026dea0314023a8e3ee9c89e6c4e975b75b5924b1e7a13",
+          "matched": true
+        },
+        {
+          "archiveMember": "gradle-8.13/lib/gradle-launcher-8.13.jar",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/gradle-8.13/lib/gradle-launcher-8.13.jar",
+          "bytes": 325108,
+          "archiveMemberSha256": "56a30262647231bf3ab30b2bf090f5ecacff9329d3f1af1a1de73fd1ab4c64b4",
+          "installedSha256": "56a30262647231bf3ab30b2bf090f5ecacff9329d3f1af1a1de73fd1ab4c64b4",
+          "matched": true
+        },
+        {
+          "archiveMember": "gradle-8.13/lib/plugins/gradle-wrapper-main-8.13.jar",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/gradle-8.13/lib/plugins/gradle-wrapper-main-8.13.jar",
+          "bytes": 42890,
+          "archiveMemberSha256": "78e3fe4f5eb0121f818ef2563eec8e6a7facf24203b7690fcdf9679befc5ae22",
+          "installedSha256": "78e3fe4f5eb0121f818ef2563eec8e6a7facf24203b7690fcdf9679befc5ae22",
+          "matched": true
+        }
+      ],
+      "probes": [
+        {
+          "argv": [
+            "/workspace/scratch/a3dade00c754/android-toolchain/gradle-8.13/bin/gradle",
+            "--offline",
+            "--no-daemon",
+            "--version"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 1.097,
+          "output": "\n------------------------------------------------------------\nGradle 8.13\n------------------------------------------------------------\n\nBuild time:    2025-02-25 09:22:14 UTC\nRevision:      073314332697ba45c16c0a0ce1891fa6794179ff\n\nKotlin:        2.0.21\nGroovy:        3.0.22\nAnt:           Apache Ant(TM) version 1.10.15 compiled on August 25 2024\nLauncher JVM:  21.0.2 (Oracle Corporation 21.0.2+13-58)\nDaemon JVM:    /workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2 (no JDK specified, using current Java home)\nOS:            Linux 6.18.64 amd64\n\n",
+          "expectedOutputSubstring": "Gradle 8.13",
+          "passed": true
+        }
+      ],
+      "removedAnything": false,
+      "archiveMemberCount": 319,
+      "regularFileCount": 313,
+      "missingOrMismatchedMembers": [
+        {
+          "path": "bin/gradle.bat",
+          "type": "file",
+          "archiveBytes": 3037,
+          "archiveExecutable": true,
+          "installedBytes": 3037,
+          "matched": false
+        }
+      ],
+      "installedInventoryComplete": false,
+      "inventory": {
+        "path": "/workspace/scratch/a3dade00c754/evidence/web/toolchain-installer-audit/gradle.zip.inventory.json.gz",
+        "uncompressedSha256": "e9fc4e9435a0b8a40fbb82fb57a8b98b052abd5707a383d82778ebc4f6c2e858",
+        "gzipSha256": "89f3aad7add13fe3e17b8b7f29f61435e1a424173fab830cbec4ef5e5cc9cb84"
+      },
+      "archiveUnchangedDuringAudit": true,
+      "eligibleForRootToRemoveRedundantDownload": false
+    },
+    {
+      "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/jdk.tar.gz",
+      "archiveBytes": 203616881,
+      "archiveSha256": "a2def047a73941e01a73739f92755f86b895811afb1f91243db214cff5bdac3f",
+      "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2",
+      "archivePrefix": "jdk-21.0.2",
+      "criticalMatches": [
+        {
+          "archiveMember": "jdk-21.0.2/bin/java",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/bin/java",
+          "bytes": 12328,
+          "archiveMemberSha256": "5dda16a9b19944151e5bfc0684f438a6a1a3d2a2e28d19cb5bc0422daeaf185d",
+          "installedSha256": "5dda16a9b19944151e5bfc0684f438a6a1a3d2a2e28d19cb5bc0422daeaf185d",
+          "matched": true
+        },
+        {
+          "archiveMember": "jdk-21.0.2/bin/javac",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/bin/javac",
+          "bytes": 12416,
+          "archiveMemberSha256": "11b7944c5ca2a06b03c24452bb2841f0cec2abc891cd0379ddf57bc1edad89d5",
+          "installedSha256": "11b7944c5ca2a06b03c24452bb2841f0cec2abc891cd0379ddf57bc1edad89d5",
+          "matched": true
+        },
+        {
+          "archiveMember": "jdk-21.0.2/lib/modules",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/lib/modules",
+          "bytes": 139257677,
+          "archiveMemberSha256": "9d7505f88da56f28139935bdbd4dc4205dcc21145d8a6ff393ad509dd42c5b6d",
+          "installedSha256": "9d7505f88da56f28139935bdbd4dc4205dcc21145d8a6ff393ad509dd42c5b6d",
+          "matched": true
+        },
+        {
+          "archiveMember": "jdk-21.0.2/lib/server/libjvm.so",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/lib/server/libjvm.so",
+          "bytes": 25397168,
+          "archiveMemberSha256": "469622a2ac334812bed71790e7e8ba9c66e7d04ecee5dc628b4c4df77315bf9f",
+          "installedSha256": "469622a2ac334812bed71790e7e8ba9c66e7d04ecee5dc628b4c4df77315bf9f",
+          "matched": true
+        },
+        {
+          "archiveMember": "jdk-21.0.2/release",
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/release",
+          "bytes": 1223,
+          "archiveMemberSha256": "f99c9bbe8dc946d63909e319ba2d9dcd8cf7a3078721d1f7ab177bb275a740bb",
+          "installedSha256": "f99c9bbe8dc946d63909e319ba2d9dcd8cf7a3078721d1f7ab177bb275a740bb",
+          "matched": true
+        }
+      ],
+      "probes": [
+        {
+          "argv": [
+            "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/bin/java",
+            "-version"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 0.072,
+          "output": "openjdk version \"21.0.2\" 2024-01-16\nOpenJDK Runtime Environment (build 21.0.2+13-58)\nOpenJDK 64-Bit Server VM (build 21.0.2+13-58, mixed mode, sharing)\n",
+          "expectedOutputSubstring": "21.0.2",
+          "passed": true
+        },
+        {
+          "argv": [
+            "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/bin/javac",
+            "-version"
+          ],
+          "exitCode": 0,
+          "elapsedSeconds": 0.186,
+          "output": "javac 21.0.2\n",
+          "expectedOutputSubstring": "javac 21.0.2",
+          "passed": true
+        }
+      ],
+      "removedAnything": false,
+      "archiveMemberCount": 420,
+      "regularFileCount": 215,
+      "missingOrMismatchedMembers": [],
+      "installedInventoryComplete": true,
+      "inventory": {
+        "path": "/workspace/scratch/a3dade00c754/evidence/web/toolchain-installer-audit/jdk.tar.gz.inventory.json.gz",
+        "uncompressedSha256": "749d272c05d216afce7d6fdefe9d7e82591283b9e44de6a94184f47690fb4c7c",
+        "gzipSha256": "cbaab07b2c652bee03269a0d31d1193851d7753a8ba66753acdf4c35feb2882c"
+      },
+      "archiveUnchangedDuringAudit": true,
+      "eligibleForRootToRemoveRedundantDownload": true
+    }
+  ],
+  "totalArchiveBytes": 477999317,
+  "allEligibleForRootRemoval": false
+}

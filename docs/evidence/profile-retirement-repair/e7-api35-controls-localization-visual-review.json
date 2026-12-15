@@ -1,0 +1,170 @@
+{
+  "reviewedBy": "root, independent of Android source author",
+  "reviewedAtUTC": "2026-12-14T20:55:31.433395+00:00",
+  "artifactId": 16806803931,
+  "originalZipSHA256": "1207d40db6ae9f77b29c96fca28493a95c8b5beea8b2c3068cf801feeacddd52",
+  "testedSource": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+  "provider": "API35 / Android System WebView124.0.6367.219",
+  "imagesActuallyViewed": 7,
+  "all14OriginalPngXmlMembersMatch": [
+    {
+      "path": "localization/en.png",
+      "bytes": 125367,
+      "sha256": "aaaae2f891f87907895fd3dc80e28f4f6ab3bb4a0369fb3ac79c442b1b5883ed"
+    },
+    {
+      "path": "localization/en.xml",
+      "bytes": 29934,
+      "sha256": "bbfd276a0fb96d121db583373d3b5fa86f40a326a31d70ccc33b39c50e944c5e"
+    },
+    {
+      "path": "localization/th.png",
+      "bytes": 171256,
+      "sha256": "3f8a4ef139227205e59fad1b960d3213606ee35a27a86d56f696cb2ea4c0a74b"
+    },
+    {
+      "path": "localization/th.xml",
+      "bytes": 30381,
+      "sha256": "8c836c20eb42b8b1735d02f0dda2074a5e180a1bf031cb2c25ec19e8722a55b1"
+    },
+    {
+      "path": "system-fullscreen-notices/adaptive-with-tabs-before.png",
+      "bytes": 133225,
+      "sha256": "2568f03b89a4fe7e6a0f6278ff3020d5fff8a67c50a11994a7a2ba63c1d497b6"
+    },
+    {
+      "path": "system-fullscreen-notices/adaptive-with-tabs-before.xml",
+      "bytes": 8184,
+      "sha256": "2ea8ee3a09c37a6cac33f67af714a22b51a4b77094412bceb6362613dd68d050"
+    },
+    {
+      "path": "system-fullscreen-notices/adaptive-with-tabs-after.png",
+      "bytes": 186505,
+      "sha256": "148ca88e5f21f3d9fe43141580d822030cf4813e193b284cb023161a80757ab5"
+    },
+    {
+      "path": "system-fullscreen-notices/adaptive-with-tabs-after.xml",
+      "bytes": 14447,
+      "sha256": "3014d19f02b071e6142b697180888a91bffd12a6b2bf14d783f2f185f109b7e9"
+    },
+    {
+      "path": "adaptive-fullscreen/with-tabs.png",
+      "bytes": 188691,
+      "sha256": "132ea988eae743db92b7ad1f92046f9605508fae5e052b146d60a861152cc049"
+    },
+    {
+      "path": "adaptive-fullscreen/with-tabs.xml",
+      "bytes": 38732,
+      "sha256": "a66c5178e4ffe86e1f89f2e093bea0adeb0c98e48f135c1c0c2bafd0a93337ae"
+    },
+    {
+      "path": "adaptive-fullscreen/plain.png",
+      "bytes": 190490,
+      "sha256": "f5fe77aadc3d717aadab433129aeec6756fc9b29317c36a4ce47718f45d1e85c"
+    },
+    {
+      "path": "adaptive-fullscreen/plain.xml",
+      "bytes": 32522,
+      "sha256": "809b3a8677fdca311cb8735f26994b18e45410bfe98f201df7fcfd254632cdc0"
+    },
+    {
+      "path": "adaptive-fullscreen/floating.png",
+      "bytes": 189554,
+      "sha256": "a85e9b8d692607ee62464cf5d9400075c2ccadc3eedf790251452d901aec59fa"
+    },
+    {
+      "path": "adaptive-fullscreen/floating.xml",
+      "bytes": 32139,
+      "sha256": "34c5684630844a648f122c46354bae3d7fd390feb56d55b55af23c85ee6a8b07"
+    }
+  ],
+  "xmlObservations": {
+    "localization/en": {
+      "systemNoticePresent": false,
+      "systemNoticeButtonPresent": false,
+      "floatingControl": [],
+      "checkedLabels": [
+        "Network",
+        "Connection mode",
+        "Proxy host or IP",
+        "Port",
+        "8080"
+      ]
+    },
+    "localization/th": {
+      "systemNoticePresent": false,
+      "systemNoticeButtonPresent": false,
+      "floatingControl": [],
+      "checkedLabels": [
+        "เครือข่าย",
+        "โหมดการเชื่อมต่อ",
+        "ชื่อโฮสต์หรือ IP ของ Proxy",
+        "พอร์ต",
+        "8080"
+      ]
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-before": {
+      "systemNoticePresent": true,
+      "systemNoticeButtonPresent": true,
+      "floatingControl": []
+    },
+    "system-fullscreen-notices/adaptive-with-tabs-after": {
+      "systemNoticePresent": false,
+      "systemNoticeButtonPresent": false,
+      "floatingControl": []
+    },
+    "adaptive-fullscreen/with-tabs": {
+      "Instance ID": "45a02636-f390-4382-903b-8eff425b9e39",
+      "Timer ticks": "30",
+      "Canvas frame callbacks": "30",
+      "systemNoticePresent": false,
+      "systemNoticeButtonPresent": false,
+      "floatingControl": []
+    },
+    "adaptive-fullscreen/plain": {
+      "Instance ID": "45a02636-f390-4382-903b-8eff425b9e39",
+      "Timer ticks": "85",
+      "Canvas frame callbacks": "180",
+      "systemNoticePresent": false,
+      "systemNoticeButtonPresent": false,
+      "floatingControl": [
+        {
+          "text": "W",
+          "bounds": "[34,67][160,193]",
+          "description": ""
+        }
+      ]
+    },
+    "adaptive-fullscreen/floating": {
+      "Instance ID": "45a02636-f390-4382-903b-8eff425b9e39",
+      "Timer ticks": "122",
+      "Canvas frame callbacks": "315",
+      "systemNoticePresent": false,
+      "systemNoticeButtonPresent": false,
+      "floatingControl": [
+        {
+          "text": "1",
+          "bounds": "[700,543][826,669]",
+          "description": "Next tab"
+        }
+      ]
+    }
+  },
+  "visualObservations": {
+    "networkEnglish": "Network, Connection mode, selected administrator HTTP proxy, host and Port8080 plus validation text are readable. Initial explanatory paragraph is scrolled behind fixed heading; bottom content is below visible scroll boundary.",
+    "networkThai": "Thai network/mode/host/port8080 and proxy consent/validation labels readable. Last explanatory paragraph continues below viewport; no unintended overlap of editable labels.",
+    "noticeBefore": "Actual Android Viewing full screen / Got it overlay visibly covers upper page. Same page instance9d88a842-05a5-4a47-817d-ad8755a8bdfb; PNG timer44/canvas120.",
+    "noticeAfter": "Overlay absent; Second tab selected, First visible; same9d88a842 document PNG timer60/canvas150.",
+    "withTabs": "First tab selected and Second visible. Document45a02636-f390-4382-903b-8eff425b9e39 PNG timer40/canvas60.",
+    "plain": "Same45a02636 document with no tab strip; single W floating control near upper left, PNG timer101/canvas240. Floating control overlays a portion of page eyebrow as designed.",
+    "floating": "Same45a02636 document, draggable control now labelled1 at right-middle; PNG timer122/canvas315. No system tutorial blocking controls."
+  },
+  "limits": [
+    "XML and PNG are separate captures; changing counters are not assumed simultaneous. XML with-tabs30/30 and plain85/180 differ from later PNG values.",
+    "These are owned local fixture screenshots, not game FPS, external login or physical Android validation.",
+    "Profile, menus, gaming and popup images are reviewed in separate independent agent receipts.",
+    "Failed separate profile-upgrade lane still blocks Android qualification and release."
+  ],
+  "androidQualificationPassed": false,
+  "releaseQualified": false
+}

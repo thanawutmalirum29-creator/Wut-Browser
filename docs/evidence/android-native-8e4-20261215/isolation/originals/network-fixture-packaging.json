@@ -1,0 +1,8 @@
+{
+  "appApk": "app-debug.apk",
+  "fixtureCaPresent": true,
+  "fixtureConfigPresent": true,
+  "privateFixtureKeysInApp": false,
+  "scope": "ZIP packaging inspection, not a substitute for runtime TLS tests",
+  "serverKeysInAndroidTestOnly": true
+}

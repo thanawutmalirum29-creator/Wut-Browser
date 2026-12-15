@@ -1,0 +1,351 @@
+{
+  "schema": 1,
+  "reviewer": "web_streaming",
+  "scope": "Read-only final preview scheduling and producer provenance review; no CI run, retry, dispatch, test, policy or source mutation performed by this review.",
+  "candidate": {
+    "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "merge": "a1db52f94668656eac8ab89f61745c38ac028282",
+    "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+    "base": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "pr": 31
+  },
+  "reviewedDocsReference": {
+    "commit": "1b4d4e4cb12ce21c9245849e15ca42a96d13e18c",
+    "tree": "d86802ea5cef8b1d0d0e0d3828961bda1ac9454f",
+    "changedPathCount": 191,
+    "allSevenSourceFingerprintsEqual": true,
+    "comparisonFile": "actual-source-comparison.json",
+    "comparisonSha256": "41de13c1fff30d00b611bb8fcb3bd401267bfef7f1a12d5ec7154460af37328e",
+    "limit": "This proves the actual 1b4d4e4 checkpoint only. Re-evaluate the eventual final head; no future docs update is implicitly certified."
+  },
+  "pathClassification": {
+    "AI_HANDOFF.md": "documentation",
+    "PROJECT_STATUS.md": "documentation",
+    "docs/evidence/checkpoint.json": "documentation",
+    "docs/RELEASE_NOTES.md": "*",
+    "ROADMAP.md": "*"
+  },
+  "sourceFiles": {
+    "scripts/impact.py": {
+      "sha256": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+      "gitBlob": "b161439ebd6ea3597ef5ea6df01e0eb16bcf78af"
+    },
+    "scripts/merge_evidence.py": {
+      "sha256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "gitBlob": "89d7a5069219290cb0f5645209b0aeb9d34221af"
+    },
+    "scripts/cloud_evidence.py": {
+      "sha256": "397f0af0cfeb8fd77b2a2517ed10b7f8d156166e58ef27b860404d13d64d11c6",
+      "gitBlob": "df0653a6bdbbaafb9514f0d4b9d8dee7802569d2"
+    },
+    "scripts/verify-ci.py": {
+      "sha256": "2b6ae087673778cdc0325b56838ad4c3b865fc590391b4ededc24910e629d7c8",
+      "gitBlob": "bc6266fb3d371d4c4e7d52c1c9deecdfda5bfd4b"
+    },
+    "scripts/verify-release-evidence.py": {
+      "sha256": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+      "gitBlob": "be7f1648c0c515d0fd3a536ce7b8cb33ab130877"
+    },
+    "scripts/desktop_evidence.py": {
+      "sha256": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2",
+      "gitBlob": "db336f75ac77e160613afc942c9233f3abc62afc"
+    },
+    "scripts/android_versions.py": {
+      "sha256": "eaa5ecb3d66ef3260997c3571140079e9d54e1033d302bec5458c771b62b93db",
+      "gitBlob": "6f7f175d237fe1981fb305a618db417ceeba0bf7"
+    },
+    ".github/workflows/ci.yml": {
+      "sha256": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+      "gitBlob": "343df80abd5d9a1f43c0595f2adb76c3059d8648"
+    },
+    ".github/workflows/web.yml": {
+      "sha256": "1eb303a370805a880425b3bfd6510e15df83f6b9debfa294f1a8fd81ff9d4309",
+      "gitBlob": "05483cd40044aa70d81c11edd318896be5f07ea8"
+    },
+    ".github/workflows/web-experiments.yml": {
+      "sha256": "df913204d2120d3abe5ef1f066e2cef6bdd5e75387645c5cbc0fe980c2b5a7c9",
+      "gitBlob": "ec4defeb590215e0bb9c880afe371534c80f48a7"
+    },
+    ".github/actions/cloud-sample/action.yml": {
+      "sha256": "86e2cc97509a15a6304b3c1ec66d4cac1b817b3c7805bb8163c1795182598e5f",
+      "gitBlob": "003ffc1945a62d24329869443074b3fa52dd534d"
+    }
+  },
+  "latestObservedRun": {
+    "id": 49426996803,
+    "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "run_attempt": 2,
+    "status": "in_progress",
+    "conclusion": null,
+    "run_started_at": "2026-12-15T00:41:33Z",
+    "updated_at": "2026-12-15T00:41:39Z"
+  },
+  "latestObservationOriginal": {
+    "file": "live-run-at-review.json",
+    "sha256": "623aea58aeb67756af4f6a65d1541d246d7285ff1af10ea51f72183388c40410"
+  },
+  "priorAttempt": {
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "failure": "Cloud Snapshot browser launch precondition timed out at the unchanged 12000 ms limit; original 149/150 suite remains failed. Native build/canonical/API35/all eight shadows/Host/Desktop/smokes have retained direct evidence.",
+    "originalCount": 24
+  },
+  "qaSourceReceipts": {
+    "attempt1-terminal-run.json": {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/attempt1-terminal-run.json",
+      "sha256": "f27e392d0156aae0797f6c1baca4d6924df904127e8b3a268f4f5fb5e967c9a2"
+    },
+    "attempt1-terminal-attempt.json": {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/attempt1-terminal-attempt.json",
+      "sha256": "15c7a940a82930f39d90e2738a04f230571243d575828985c516a89a3381ef94"
+    },
+    "attempt1-terminal-jobs.json": {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/attempt1-terminal-jobs.json",
+      "sha256": "7af223bce0542c2d01979b10a88a6fc2da2c950e18ad5c96c36212b72c78ac3f"
+    },
+    "attempt1-terminal-artifacts.json": {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/attempt1-terminal-artifacts.json",
+      "sha256": "0f6e7e12ac27f57e9bb8416acafa35fc76734140039c3acdcc9b075b4a799da5"
+    },
+    "attempt1-terminal-retry-guard.json": {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/attempt1-terminal-retry-guard.json",
+      "sha256": "53995af5cc12810777814bfe97604be9bbdacf8a1d5013bc8c696f1b95241cb8"
+    },
+    "selective-retry-assessment.json": {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud8e4/selective-retry-assessment.json",
+      "sha256": "7073ec3840cbbc416d58dfd819783fa0465f5e14678170e3b6a18f957618eb04"
+    }
+  },
+  "groupPlan": [
+    {
+      "group": "android",
+      "sourceUnchanged": true,
+      "sourceRun": 49426996803,
+      "requiredSuiteInventory": [
+        "build",
+        "device-tests",
+        "device-tests-api35-regression",
+        "device-api37-browser-cloud",
+        "device-api37-isolation",
+        "device-api37-localization",
+        "device-api37-network-profiles",
+        "device-api37-controls",
+        "device-api37-profile-upgrade",
+        "device-api37-published-source-migration",
+        "device-api37-same-source-upgrade"
+      ],
+      "finalPreviewAction": "conditional original-evidence reuse",
+      "notes": "Exact environment, input/suite/fingerprint, lineage, latest status and original artifact validation required."
+    },
+    {
+      "group": "host",
+      "sourceUnchanged": true,
+      "sourceRun": 49426996803,
+      "requiredSuiteInventory": [
+        "cloud-host"
+      ],
+      "finalPreviewAction": "conditional original-evidence reuse",
+      "notes": "Exact environment, input/suite/fingerprint, lineage, latest status and original artifact validation required."
+    },
+    {
+      "group": "windows",
+      "sourceUnchanged": true,
+      "sourceRun": 49426996803,
+      "requiredSuiteInventory": [
+        "desktop-windows"
+      ],
+      "finalPreviewAction": "conditional original-evidence reuse",
+      "notes": "Exact environment, input/suite/fingerprint, lineage, latest status and original artifact validation required. Desktop jobs and evidence planners still start to validate reuse."
+    },
+    {
+      "group": "linux",
+      "sourceUnchanged": true,
+      "sourceRun": 49426996803,
+      "requiredSuiteInventory": [
+        "desktop-linux"
+      ],
+      "finalPreviewAction": "conditional original-evidence reuse",
+      "notes": "Exact environment, input/suite/fingerprint, lineage, latest status and original artifact validation required. Desktop jobs and evidence planners still start to validate reuse."
+    },
+    {
+      "group": "web",
+      "sourceUnchanged": true,
+      "sourceRun": 49426996777,
+      "requiredSuiteInventory": [
+        "static-web",
+        "PWA and local files on Linux WebKit",
+        "Owned runtime on chromium",
+        "Owned runtime on firefox",
+        "Owned runtime on webkit",
+        "Cloud Play from Wut Web on chromium",
+        "Cloud Play from Wut Web on firefox",
+        "Cloud Play from Wut Web on webkit"
+      ],
+      "finalPreviewAction": "conditional original-evidence reuse",
+      "notes": "Exact environment, input/suite/fingerprint, lineage, latest status and original artifact validation required."
+    },
+    {
+      "group": "web-experiments",
+      "sourceUnchanged": true,
+      "sourceRun": 49426996765,
+      "requiredSuiteInventory": [
+        "Owned WASI host and package contracts",
+        "Owned runtime contracts on chromium",
+        "Owned runtime contracts on firefox",
+        "Owned runtime contracts on webkit"
+      ],
+      "finalPreviewAction": "conditional original-evidence reuse",
+      "notes": "Exact environment, input/suite/fingerprint, lineage, latest status and original artifact validation required."
+    },
+    {
+      "group": "cloud",
+      "sourceUnchanged": true,
+      "sourceRun": 49426996803,
+      "requiredSuiteInventory": [
+        "cloud-play",
+        "cloud-smoke-1",
+        "cloud-smoke-2",
+        "cloud-smoke-4",
+        "cloud-smoke-6",
+        "cloud-smoke-8"
+      ],
+      "finalPreviewAction": "fresh",
+      "notes": "Endurance requested overrides equal source fingerprints; no manually mixed old smoke or npm-test proof."
+    }
+  ],
+  "preview": {
+    "trustedPrTitlePrefix": "[qualify-preview-v0.2.1] ",
+    "channel": "preview",
+    "minutes": [
+      30,
+      60
+    ],
+    "freshJobs": [
+      "cloud-play",
+      "cloud-smoke-1",
+      "cloud-smoke-2",
+      "cloud-smoke-4",
+      "cloud-smoke-6",
+      "cloud-smoke-8",
+      "cloud-endurance-30",
+      "cloud-endurance-60"
+    ],
+    "workloads": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        8,
+        30
+      ],
+      [
+        8,
+        60
+      ]
+    ],
+    "plannerSource": "scripts/impact.py:decide explicitly rejects Cloud reuse with Endurance requested; channel_for and remaining select preview and [30,60].",
+    "runtimeInputs": {
+      "STREAMS": "1/2/4/6/8 for smoke; 8 for endurance",
+      "MINUTES": "0 for smoke; 30 or 60 for endurance",
+      "WUT_CHANNEL": "smoke default for smoke action; explicit preview for endurance"
+    },
+    "artifactName": "cloud-streams-${streams}-${minutes}-${actual producer attempt}",
+    "sampleBinding": {
+      "source": "Exact eventual tested merge SHA required in every fresh report.",
+      "sha256": "Exact cloud_evidence.hashes manifest required; unchanged runtime bytes alone do not change the source binding.",
+      "policy": "status=passed, phase=complete, exact streams/minutes, recognized channel; every positive duration must be allowed by that report channel.",
+      "inventory": "Exactly five smoke plus two endurance JSON reports; cloud-play also must pass.",
+      "currentInputManifest": {
+        "cloud/test/multiscreen.mjs": "567fc1852f95c728c3c0858276e6bcf0a0c5cda8974502950f77d9bb857b660b",
+        "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a",
+        "web/public/runtime/orbit-worker.js": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8",
+        "web/public/runtime/orbit-core.wasm": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209",
+        "cloud/orbit.js": "13e53d0e9d40755546a36b28ed7b195f90cae2462cac322d7e2c36a716bf7055",
+        "cloud/runtime.mjs": "0aa494d46708c21cbca63ba2da7fbca185f493791579da3b9e82473593894e76",
+        "cloud/auth.mjs": "ce589c8c22c59a671ad1eed022c6ea5be4ce855532a00af58fcb4fd92eecbbff",
+        "cloud/devices.mjs": "9561a6be3fac3456e132fef3c31378e2f89abe8b49131f2a3051d2ac6c1288e1",
+        "cloud/control.mjs": "e664b543b449a0da361f82f9c45e8e528f532f5ade52c6f62b1e3808e4aaacc7",
+        "cloud/directory.mjs": "9716420007143c881b0fb8aaa178764def4c6bf98eb9e592a89d02fa7ad1940a",
+        "cloud/server.mjs": "818bbde31bbe184a084db19ab9f1459b5611fe59299cc3c8edb6bbfc5120c616",
+        "cloud/updates.mjs": "0ba1c708fbe6c5220845d0b47e9f04347a84c6977ebd1c178d4f5191d9dec27a",
+        "cloud/publisher.js": "c7d30e1bf99f26fe602b158b9294c046b53b527378066e5c340571d83e6c9986",
+        "cloud/host.mjs": "bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac",
+        "cloud/agent.mjs": "3354999cf350bd227fbb51d929d0602437cdfee0b5743c05556f4dfcf37fd71a",
+        "cloud/gateway.mjs": "9fc721b3dc75c959d820448f8c3590085cd57b7c6231690d2a482f8df08f0dd0",
+        "cloud/snapshot.mjs": "9580829f3e00103f0d47b9593bb61e80da3052499106e776b4edaf7a41680b8f",
+        "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+        "app/src/main/assets/cloud/devices.js": "a2f96e2694e67857d2c357a5c1a5a7750c3e769bf4cd95eb7042e030bab45641",
+        "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+        "app/src/main/assets/cloud/index.html": "80a39ca5ea1a5e524a457765e2f5cb1e144328dbcf60661099906a93ca2ed296",
+        "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+        "app/src/main/assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+        "app/src/main/assets/cloud/manager.js": "60f89b115590d36eca1469a4cbaf0787f0aac1f0ac6fe0b9f764305e52bbcd81",
+        "app/src/main/assets/cloud/pool.js": "f0cd8660a2bdc1a9d9825d50e875281e431cda73a60746ea8d018fa4a59d3845",
+        "app/src/main/assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+        "app/src/main/assets/cloud/accounts.js": "6ee5b96dd45f5762defaad16e205763bf554dc167812a7dad08b2629cd3dee8c",
+        "app/src/main/assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+        "app/src/main/assets/cloud/layout.js": "73e1e8aa9dee30301d6ed87ba4a2901697e8dad1e14e39b2d5d6b43d8c33750a",
+        "app/src/main/assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+        "app/src/main/assets/cloud/remote.js": "c53c1e2913d0ec1a74d7ea1392eebf7fa007b3ed8e550fbc08a0d511206c92e5",
+        "app/src/main/assets/cloud/unified.js": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+        "app/src/main/assets/cloud/player.js": "758d3228bb93f4f995271bd09010e1ec34460c19ea34dac7d0500ba308c54bb1",
+        "app/src/main/assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+        "app/src/main/assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+        "app/src/main/assets/cloud/rtc.js": "799e78e0051359241037b087044971d9d1e3c627167190362cebd5669d3bb596",
+        "app/src/main/assets/cloud/player.css": "3a7ae381d3dd2749d35df9ef08091c5a411f7f96e3a06b093f13e753716005a5"
+      }
+    },
+    "inputKeyDistinction": "PR title/channel are not entries in merge_evidence.inputs or component source hashes. The explicit Endurance requested policy forces new Cloud execution despite equal input hashes. Duration/channel are report-policy dimensions, not a license to relabel old smoke evidence.",
+    "stableLimit": "Preview [30,60] is not Stable qualification; unchanged Stable policy requests [30,60,120]."
+  },
+  "reuseConditions": [
+    "The latest relevant predecessor must be acceptable; never look past a newer failed/cancelled/stale predecessor.",
+    "Successful completed attempt 2 is eligible without changing policy, but actual latest run and dependent verify-complete-evidence must succeed before calling the short CI complete. At review time attempt 2 is in progress and no success is claimed.",
+    "The failed-sibling scheduling exception only accepts completed failure on attempt 1 in ci.yml and only independently successful groups. It does not authorize reuse after a failed attempt 2.",
+    "Same repository, PR, workflow, branch, base and ancestor relationship; tested synthetic merge parents/tree must match the source receipt.",
+    "Same component closure/fingerprint, suite inventory, selected pinned inputs, exact recorded runner/browser/toolchain environment. Equal source fingerprints are only a scheduling hint.",
+    "Use Evidence.for_job to resolve actual producers. Newly executed cloud-play and dependent aggregate belong to attempt 2; carried source/build/native/Host/Desktop/smoke jobs and artifacts remain attempt 1 only if exact original execution metadata proves this.",
+    "Prior attempt must be completed with exact run/head/ref/event/path/repository identity. A carried row needs unchanged original started/completed timestamps, runner ID/name and steps, and completion strictly before the new attempt starts.",
+    "A failed or skipped latest named execution cannot fall back. Missing or fresh metadata cannot be passed off as carried execution. A conflicting newer artifact invalidates fallback, even if that newer artifact expired.",
+    "Original unique artifacts must be unexpired, bound to the correct run/repository/head/producer attempt, have API SHA-256 digest verified, and pass unchanged group validators. A reused proof must remain byte-identical when revalidated.",
+    "Web and Runtime may reuse their separately successful attempt-1 runs; they do not acquire CI attempt 2 provenance. Planner and Desktop setup still execute their source/environment checks.",
+    "PR incremental reuse is not itself a release authorization. Existing completed-run, source, archive and release validators remain mandatory."
+  ],
+  "triggerAndCost": {
+    "titleOnly": "ci.yml has pull_request paths with no edited activity. GitHub defaults are opened/synchronize/reopened, so changing only the title is not a dependable trigger.",
+    "recommendedEvent": "After the short attempt is terminal and validated, set the final preview prefix before publishing the intended source-preserving docs checkpoint to create a new synchronize event. Confirm actual new head, merge tree, channel=preview and minutes=[30,60] in its source receipt before treating it as final qualification.",
+    "pathFilterLimit": "The PR still contains matching source paths against main. Actual new run creation must be checked; docs-only source comparison is not evidence that a workflow started.",
+    "oldRetry": "A retry remains bound to the original SHA/ref and the planner reads GITHUB_EVENT_PATH. Do not infer that editing the current PR title upgrades an old smoke event; verify recorded channel/minutes on a fresh intended event.",
+    "dispatch": "workflow_dispatch(channel=preview) selects [30,60] but does not call impact.decide, so ordinary PR incremental reuse is unavailable and redundant full groups may run. migration_only=true instead selects smoke and is not final preview qualification.",
+    "mainPromotion": "The existing main push path separately verifies an exact source tree and completed PR release proof before using remaining(channel, verified). It is not a workaround for an unqualified PR."
+  },
+  "primaryExternalSources": [
+    {
+      "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request",
+      "finding": "Default pull_request activities are opened, synchronize and reopened; PR checks run against the synthetic merge."
+    },
+    {
+      "url": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs",
+      "finding": "Re-runs retain original GITHUB_SHA and GITHUB_REF. Retrying a job also reruns its dependent jobs; other jobs retain prior outputs."
+    }
+  ],
+  "result": "SOURCE_PLAN_CONFIRMED; reuse remains conditional on actual latest completion, original producer evidence and unchanged environment. No final endurance result exists in this review."
+}

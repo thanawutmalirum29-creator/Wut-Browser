@@ -1,19 +1,31 @@
 # การเผยแพร่ Wut Browser และการรันต่อเมื่อบางขั้นตอนไม่ผ่าน
 
-Android 0.2.0 (11) และ Web 0.3.5 ใช้ APK ที่เผยแพร่จริง 0.1.9 (10) เป็นฐานทดสอบการติดตั้งทับ
+Android 0.2.1 (12) และ Web 0.3.6 ใช้ APK ที่เผยแพร่จริง 0.2.0 (11) เป็นฐานทดสอบการติดตั้งทับ
 
 | ช่องทาง | หัวข้อ PR สำหรับทดสอบ | ทดสอบต่อเนื่องที่ 8 สตรีม | ผลลัพธ์ |
 | --- | --- | --- | --- |
-| Preview | `[qualify-preview-v0.2.0] …` | 30, 60 นาที | APK ทดลองและ Web Preview ใช้แท็ก v0.2.0-preview ไม่ตั้ง Latest |
-| Stable | `[qualify-cloud-v0.2.0] …` | 30, 60, 120 นาที | ตรวจ Release Gate และการติดตั้งทับก่อนเผยแพร่ v0.2.0 และเว็บไซต์จริง |
+| Preview | `[qualify-preview-v0.2.1] …` | 30, 60 นาที | APK ทดลองและ Web Preview ใช้แท็ก v0.2.1-preview ไม่ตั้ง Latest |
+| Stable | `[qualify-cloud-v0.2.1] …` | 30, 60, 120 นาที | ตรวจ Release Gate และการติดตั้งทับก่อนเผยแพร่ v0.2.1 และเว็บไซต์จริง |
 
 รันแต่ละช่วงเวลาต่อเนื่องแยกกันและขนานกันได้เมื่อทรัพยากรพร้อม ห้ามรวมหลายรอบสั้นแทนรอบยาว เมื่อ PR ผ่าน Preview และ merge ไป Stable ด้วยต้นไม้ไฟล์เดียวกัน ระบบตรวจหลักฐานเดิมและรันเพิ่มเฉพาะ 120 นาทีเมื่อเงื่อนไขครบ ความแตกต่างในซอร์สหรือสภาพแวดล้อมที่ตรวจสอบไม่ได้ต้องรันใหม่ ห้ามแก้รายงานเก่า หลังยืนยันไฟล์ Stable ที่เผยแพร่แล้วจึงอัปเดต `web/production-web.json` เพื่อให้ Pages ใช้ ZIP ที่ตรวจ SHA-256 แล้ว ตรวจเว็บไซต์จริงกับ manifest อีกครั้ง
+
+## ลำดับทดสอบตามคำสั่งเจ้าของ · 15 ธันวาคม 2026
+
+ระหว่างพัฒนาและแก้บั๊กให้ใช้หัว PR `[qualify-shards] …` ซึ่งกลไกเดิมเลือก Cloud smoke และคง Android canonical/API 35/shards/upgrades ไว้ พัก 30/60 นาทีจนถึงการตรวจรับซอร์สสุดท้ายตามคำสั่งเจ้าของ
+
+สำหรับรอบ v0.2.1-preview นี้ ให้headเอกสารสุดท้ายผ่านshort PR gatesก่อน ตรวจว่าไม่มีRelease/recovery/publicationที่ยังทำงานบนmainและไม่มีงานPRทับซ้อน แล้วmergeตามปกติด้วย `[publish-preview-v0.2.1] …` ตรึงSHAจริงบนmainจนเผยแพร่เสร็จ ให้workflowเดิมตรวจชุดเต็มบนmain รวมnative/shards/Cloud/Web/Desktop/Hostและ8-stream30/60นาทีที่รันขนานกัน การลงนามและเผยแพร่ยังต้องรอทุกเกณฑ์บนSHAนี้ผ่าน
+
+เหตุผลที่เลือกfinal mainครั้งเดียว: `verify_pr` เดิมรับเฉพาะreceipt `mode=test`; ผลincremental PRไม่สามารถreuseในเส้นทางเผยแพร่ได้ หากรัน30/60บนincremental PRก่อน จะต้องรันอีกครั้งบนmain การจัดลำดับนี้สอดคล้องคำสั่งล่าสุดให้ทดสอบยาวเฉพาะตอนสุดท้าย โดยไม่เปลี่ยน assertions, validators, ระยะเวลา, native suites, signing, signed install-over หรือpublic-download gates และไม่บังคับreuseที่ระบบปฏิเสธ เก็บการตรวจอิสระไว้ใน[final freeze evidence](evidence/final-preview-freeze-20261215/)
+
+แนวทางPreview/Stable PRในตารางยังเป็นทางเลือกปกติเมื่อใช้receiptที่mainยอมรับ ส่วนคำสั่งรอบปัจจุบันนี้ใช้final mainก่อนrelease และบันทึกcheckpointต่อบนcontinuation branchเพื่อไม่เลื่อนmainระหว่างตรวจรับ
+
+หากมี workflow ผสมที่เริ่มรอบยาวไปแล้ว ให้เก็บผลของงานอิสระที่ใกล้จบก่อนยกเลิกส่วนที่เหลือเมื่อเครื่องมือยกเลิกได้ทั้ง workflow เท่านั้น บันทึก cancelled ตามจริง ห้ามนับเป็น passed หรือบังคับ reuse ที่ตัวตรวจเดิมปฏิเสธ
 
 ## ก่อนเริ่ม
 
 1. ตรวจ [PR #18](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/18), [#20](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/20) และ [#21](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/21) เมื่อต้องวิเคราะห์ปัญหาแป้นพิมพ์ทับปุ่มเขียนข้อมูล, Windows ปิด process ไม่ครบ หรือการอ่าน marker เร็วเกินไป
-2. ใช้ [CI และการนำหลักฐานกลับมาใช้](CI_REUSE.md) บนสาขางานก่อน Merge ตรวจ suite เดิม การทดสอบ Windows/Linux และ Web รวมถึง Cloud Play ตามช่องทางด้านบน ตรวจซ้ำบน main ตามกฎ reuse ของโครงการ
-3. เมื่อเจ้าของอนุญาตจึงใช้หัว commit บน main ที่เริ่มด้วย `[publish-stable-v0.2.0] ` หรือ `[publish-preview-v0.2.0] ` ตามช่องทาง ห้ามใส่ marker เพื่อทดลอง workflow เมื่อ Android CI บน main สำเร็จ workflow จะเริ่มเฉพาะ commit ที่ตรงกันและได้รับการระบุให้เผยแพร่
+2. ใช้ [CI และการนำหลักฐานกลับมาใช้](CI_REUSE.md) บนสาขางานก่อน Merge ตรวจ suite เดิม การทดสอบ Windows/Linux และ Web รวมถึง Cloud Play ตามช่องทางด้านบน โดยรอบปัจจุบันใช้ลำดับfinal-mainตามคำสั่งล่าสุดในหัวข้อก่อนเริ่มนี้ ตรวจบน main ตามกฎ reuse ของโครงการ
+3. เมื่อเจ้าของอนุญาตจึงใช้หัว commit บน main ที่เริ่มด้วย `[publish-stable-v0.2.1] ` หรือ `[publish-preview-v0.2.1] ` ตามช่องทาง ห้ามใส่ marker เพื่อทดลอง workflow เมื่อ Android CI บน main สำเร็จ workflow จะเริ่มเฉพาะ commit ที่ตรงกันและได้รับการระบุให้เผยแพร่
 4. กรณีเริ่มเอง ใช้ [Signed Wut Browser release](../.github/workflows/release.yml) บน main เลือก tag ที่ตรวจแล้ว ส่ง ID ของ CI เต็มบน SHA นั้น ค่าเริ่มต้นคือ Preview การเลือก Stable ยังต้องมี CI จาก main push ที่ระบุ marker สำหรับ Stable และผ่านเกณฑ์ทั้งหมด ห้ามแนบ key ลง artifact หรือส่ง secrets ผ่าน inputs
 
 ## ขั้นตอนและหลักฐาน

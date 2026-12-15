@@ -1,0 +1,29 @@
+WUT_RECOVERY_DIAGNOSTIC {"diagnosticOnly":true,"qualification":false,"originalAssertionsRetained":true,"scope":"Shipped receiver in real Chromium with the original authenticated-worker-result fixture; not a native remote Host execution.","initialProfile":{"host":"<same-owned-host>","id":"<same-owned-id>","token":"<same-owned-token>","url":"https://game.example/saved-progress","saved":{"score":137},"seq":7},"assertionCalls":[{"view":{"width":1280,"height":720},"url":"https://game.example/start","height":360,"fps":1,"op":"open","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"capture":{"height":64,"jpeg":30,"fps":1},"op":"frame","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"seq":8,"commands":[{"op":"game","type":"key","key":"KeyA","down":true}],"op":"control","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"metadataOnly":true,"suspend":false,"op":"frame","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"seq":8,"commands":[{"op":"game","type":"key","key":"KeyA","down":false}],"op":"control","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"url":"https://game.example/other","op":"navigate","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"metadataOnly":true,"suspend":false,"op":"frame","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"}],"stateAtDiagnostic":{"profile":{"host":"<same-owned-host>","id":"<same-owned-id>","token":"<same-owned-token>","url":"https://game.example/saved-progress","saved":{"score":137},"seq":8},"allocations":1,"calls":[{"view":{"width":1280,"height":720},"url":"https://game.example/start","height":360,"fps":1,"op":"open","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"capture":{"height":64,"jpeg":30,"fps":1},"op":"frame","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"seq":8,"commands":[{"op":"game","type":"key","key":"KeyA","down":true}],"op":"control","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"metadataOnly":true,"suspend":false,"op":"frame","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"seq":8,"commands":[{"op":"game","type":"key","key":"KeyA","down":false}],"op":"control","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"url":"https://game.example/other","op":"navigate","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"},{"metadataOnly":true,"suspend":false,"op":"frame","host":"<same-owned-host>","token":"<same-owned-token>","id":"<same-owned-id>"}]}}
+✖ authenticated recovery never replays keyboard input or unnumbered navigation (13894.29534ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14158.263666
+
+✖ failing tests:
+
+test at test/peer-session-recovery.test.mjs:156:1
+✖ authenticated recovery never replays keyboard input or unnumbered navigation (13894.29534ms)
+  AssertionError [ERR_ASSERTION]: recovery is not a lost control ACK
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///home/runner/work/Wut-Browser/Wut-Browser/cloud/test/peer-session-recovery.test.mjs:186:12)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

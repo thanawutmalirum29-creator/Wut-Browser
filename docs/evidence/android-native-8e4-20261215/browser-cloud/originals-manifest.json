@@ -1,0 +1,148 @@
+{
+  "run": 49426996803,
+  "artifact": 16827911569,
+  "artifactSha256": "140f4440e0b26a84f3d1abb476614a504d20e92a55a9651f52d6ee5c9bf4204c",
+  "retainedOriginals": {
+    "device-fingerprint.txt": {
+      "sha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "bytes": 85
+    },
+    "device-test-evidence.json": {
+      "sha256": "aa4ed2076e350f0c32ffa69e82ca638a04b41d93baf778b3a587550c60eaf18a",
+      "bytes": 5009
+    },
+    "device-memory-before.txt": {
+      "sha256": "7d013980a033803eaf005a790e58bd01698e1c86253dd69bdb5a969fc64db7c1",
+      "bytes": 22130
+    },
+    "instrumentation-raw.txt": {
+      "sha256": "8cbc2506cb0c8f4a11b94b40ce8961b4b011f1e4b97b9d50069ccbaf3827d8b2",
+      "bytes": 28165
+    },
+    "android-tests.xml": {
+      "sha256": "b51a608339a695d24b5c8d82a2de0cd5b01d5850123428da6b8a9ea9d0afb263",
+      "bytes": 7906
+    },
+    "build-inputs.json": {
+      "sha256": "eab22591a1e1065df5f940b8e7551134a6a277e098560fc34b23df72fe0d0c5b",
+      "bytes": 3224
+    },
+    "emulator-version.txt": {
+      "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "bytes": 185
+    },
+    "webview-provider.txt": {
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "bytes": 855
+    },
+    "main-suite-metrics.json": {
+      "sha256": "aa4ed2076e350f0c32ffa69e82ca638a04b41d93baf778b3a587550c60eaf18a",
+      "bytes": 5009
+    },
+    "cpu-after.txt": {
+      "sha256": "4453811825280d136e2efbedf2781874c69ef75f2c5e7e3f4f5f3b8be9decbf7",
+      "bytes": 3906
+    },
+    "preserved-candidate-inputs.json": {
+      "sha256": "5cf406baac725b82952f545bf1085f58cd49c9deb3c9bad8ee7b78621433eec5",
+      "bytes": 283
+    },
+    "android-tests.json": {
+      "sha256": "561c4fe1dd9abcb48edad2dc7087c468b70961cf888fc5aa2eef75ca0ba1942a",
+      "bytes": 116
+    },
+    "device-run.json": {
+      "sha256": "aa28df7d5d14ebe09aed3cb12392551416daf323e5e5105ce9f263b0101a5874",
+      "bytes": 650
+    },
+    "emulator-image-package.xml": {
+      "sha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "bytes": 19307
+    },
+    "wut-upload-fixture.txt": {
+      "sha256": "f006e37dfd80a512d6fac54455d9ebfb41f00332f92cb5158e7ae605f3340464",
+      "bytes": 54
+    },
+    "network-fixture-pki.json": {
+      "sha256": "a89462f484df72217812816a44048837e3ff55bb4a7fc8eadafd99a8d3ccfba2",
+      "bytes": 381
+    },
+    "network-fixture-packaging.json": {
+      "sha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "bytes": 246
+    },
+    "resource-provenance/system-memory-after.txt": {
+      "sha256": "1541affecb12d15880d92b372a55346c005c3f766700992f977fcf568f787b2b",
+      "bytes": 31734
+    },
+    "resource-provenance/thermal-after.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/kernel-memory-before.txt": {
+      "sha256": "e24ed16aca05da112e59ea4e466ac2fee11ae0ba9774117491591d653fb7560b",
+      "bytes": 1291
+    },
+    "resource-provenance/runner-after.json": {
+      "sha256": "566582b24b9a5cbb7c697fb7a005ec84a63321e05ec6b479155e608e7992ea36",
+      "bytes": 3250
+    },
+    "resource-provenance/system-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118
+    },
+    "resource-provenance/runner-before-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "resource-provenance/kernel-memory-after.txt": {
+      "sha256": "e69912d17cff47f56660fd6633b21da6a026367f9d28f4d59461ac10a98ba558",
+      "bytes": 1292
+    },
+    "resource-provenance/thermal-before.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/runner-before.json": {
+      "sha256": "6d42dd21e2c866fa521de1fce725cfd98b627bc8f76797c10478645b85fd9c80",
+      "bytes": 3251
+    },
+    "resource-provenance/runner-after-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "file-picker/cancel-final.png": {
+      "sha256": "14896500b860a0a6d1c15754336548947cdaa7cc1a40e752562cfc7aae8a20fb",
+      "bytes": 159887
+    },
+    "file-picker/cancel-final.xml": {
+      "sha256": "bba4ac505be31c0c8bff2355941fdc65f168c3d236b7a4aa6d3394bc0716e37c",
+      "bytes": 38498
+    },
+    "file-picker/select-open.xml": {
+      "sha256": "fddcc8f8e38a326351839baede6077d8b176567dcc08fae0a20184c8b67deab0",
+      "bytes": 42405
+    },
+    "file-picker/select-final.png": {
+      "sha256": "dda456405153532bb1547ce32930252aa5a7f4e3c6cd60a9a6fff00f8ddbabbb",
+      "bytes": 169290
+    },
+    "file-picker/select-open.png": {
+      "sha256": "f1bb1eb06cbcd605cda9b21e6ac63373efbcd7b0ed08be6952e8a90791617e4e",
+      "bytes": 81079
+    },
+    "file-picker/cancel-open.png": {
+      "sha256": "0b72d78cf8b88166cb90687a2133f6f79aae82c267997eb1750958e28fc5fc6c",
+      "bytes": 81294
+    },
+    "file-picker/cancel-open.xml": {
+      "sha256": "00cac5bca0bb19e71dd27da7c89a7c0f928d1c059a812feb1e9101ce7459d77c",
+      "bytes": 42406
+    },
+    "file-picker/select-final.xml": {
+      "sha256": "b6ec586d4f64874938f7dd5e9d91b4bf7377e955cb1d6f253c14feff397a71ca",
+      "bytes": 38105
+    }
+  },
+  "scope": "Unmodified native originals. Full ZIP digest verified; large logcat/process series and duplicate TARs remain in original GitHub artifact."
+}

@@ -1,0 +1,77 @@
+TAP version 13
+# Subtest: a reconnect discards queued game inputs before a late ACK on a current Host
+not ok 1 - a reconnect discards queued game inputs before a late ACK on a current Host
+  ---
+  duration_ms: 43.880204
+  type: 'test'
+  location: '/workspace/scratch/a3dade00c754/Wut-Browser-web/cloud/test/receiver-lifecycle-probe.test.mjs:760:36'
+  failureType: 'testCodeFailure'
+  error: |-
+    browserType.launch: Target page, context or browser has been closed
+    Browser logs:
+    
+    <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --user-data-dir=/tmp/playwright_chromiumdev_profile-ysV77f --remote-debugging-pipe --no-startup-window
+    <launched> pid=24
+    [pid=24][err] /usr/bin/chromium: 9: [: 5225701376: unexpected operator
+    [pid=24][err] /usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found
+    Call log:
+    [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --user-data-dir=/tmp/playwright_chromiumdev_profile-ysV77f --remote-debugging-pipe --no-startup-window[22m
+    [2m  - <launched> pid=24[22m
+    [2m  - [pid=24][err] /usr/bin/chromium: 9: [: 5225701376: unexpected operator[22m
+    [2m  - [pid=24][err] /usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found[22m
+    [2m  - [pid=24] <gracefully close start>[22m
+    [2m  - [pid=24] <kill>[22m
+    [2m  - [pid=24] <will force kill>[22m
+    [2m  - [pid=24] exception while trying to kill process: Error: kill ESRCH[22m
+    [2m  - [pid=24] <process did exit: exitCode=127, signal=null>[22m
+    [2m  - [pid=24] starting temporary directories cleanup[22m
+    [2m  - [pid=24] finished temporary directories cleanup[22m
+    [2m  - [pid=24] <gracefully close end>[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    receiver (/workspace/scratch/a3dade00c754/Wut-Browser-web/cloud/test/receiver-lifecycle-probe.test.mjs:22:37)
+    TestContext.<anonymous> (/workspace/scratch/a3dade00c754/Wut-Browser-web/cloud/test/receiver-lifecycle-probe.test.mjs:762:21)
+  ...
+# Subtest: a reconnect discards queued game inputs before a late ACK on a legacy Host
+not ok 2 - a reconnect discards queued game inputs before a late ACK on a legacy Host
+  ---
+  duration_ms: 29.758131
+  type: 'test'
+  location: '/workspace/scratch/a3dade00c754/Wut-Browser-web/cloud/test/receiver-lifecycle-probe.test.mjs:760:36'
+  failureType: 'testCodeFailure'
+  error: |-
+    browserType.launch: Target page, context or browser has been closed
+    Browser logs:
+    
+    <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --user-data-dir=/tmp/playwright_chromiumdev_profile-X8JWWq --remote-debugging-pipe --no-startup-window
+    <launched> pid=38
+    [pid=38][err] /usr/bin/chromium: 9: [: 5225701376: unexpected operator
+    [pid=38][err] /usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found
+    Call log:
+    [2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --user-data-dir=/tmp/playwright_chromiumdev_profile-X8JWWq --remote-debugging-pipe --no-startup-window[22m
+    [2m  - <launched> pid=38[22m
+    [2m  - [pid=38][err] /usr/bin/chromium: 9: [: 5225701376: unexpected operator[22m
+    [2m  - [pid=38][err] /usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found[22m
+    [2m  - [pid=38] <gracefully close start>[22m
+    [2m  - [pid=38] <kill>[22m
+    [2m  - [pid=38] <will force kill>[22m
+    [2m  - [pid=38] <process did exit: exitCode=127, signal=null>[22m
+    [2m  - [pid=38] starting temporary directories cleanup[22m
+    [2m  - [pid=38] finished temporary directories cleanup[22m
+    [2m  - [pid=38] <gracefully close end>[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    receiver (/workspace/scratch/a3dade00c754/Wut-Browser-web/cloud/test/receiver-lifecycle-probe.test.mjs:22:37)
+    TestContext.<anonymous> (/workspace/scratch/a3dade00c754/Wut-Browser-web/cloud/test/receiver-lifecycle-probe.test.mjs:762:21)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 567.934409

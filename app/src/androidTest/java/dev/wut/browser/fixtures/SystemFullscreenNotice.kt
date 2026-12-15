@@ -49,17 +49,24 @@ object SystemFullscreenNotice {
         for (state in listOf("before", "after")) for (extension in listOf("xml", "png")) {
             File(directory, "$phase-$state.$extension").delete()
         }
+        val failureJournal = File(directory, "$phase-failure.json")
+        assertTrue("A prior phase failure journal must be removed", !failureJournal.exists() || failureJournal.delete())
         val retries = JSONArray()
         val actions = JSONArray()
         val captures = JSONObject()
         val settingReadbacks = JSONArray()
         var reads = 0
+        var initialValue: String? = null
+        var lastValue: String? = null
+        var lastObservation: JSONObject? = null
+        var stage = "initial_setting"
         fun setting(): String {
             val raw = device.executeShellCommand(READ_SETTING)
             // Remove only the command's terminal line ending, never whitespace
             // inside the stored value: Android compares "confirmed" exactly.
             val value = raw.removeSuffix("\n").removeSuffix("\r")
             reads += 1
+            lastValue = value
             settingReadbacks.put(JSONObject().put("read", reads).put("rawOutput", raw)
                 .put("normalizedValue", value).put("confirmed", value == "confirmed")
                 .put("elapsedMs", SystemClock.elapsedRealtime() - started))
@@ -71,43 +78,88 @@ object SystemFullscreenNotice {
                 value.isEmpty() || value == "null" || value == "confirmed")
             return value
         }
-        val initial = setting()
-        while (SystemClock.elapsedRealtime() < deadline) {
-            val value = setting()
+        fun observation(): Notice? {
             val notice = observe(device, retries)
-            if (value == "confirmed" && notice == null) {
-                assertTrue("A new confirmation must follow this helper's one physical acknowledgement",
-                    initial == "confirmed" || actions.length() == 1)
-                if (actions.length() == 1) captures.put("after", capture(device, context, phase, "after"))
-                return JSONObject().put("status", "passed").put("phase", phase)
-                    .put("outcome", if (actions.length() == 0) "already_confirmed" else "acknowledged")
-                    .put("settingReadCommand", READ_SETTING).put("settingBefore", initial)
-                    .put("settingAfter", value).put("settingReadCount", reads).put("settingWritePerformed", false)
-                    .put("settingReadbacks", settingReadbacks)
+            lastObservation = JSONObject().put("elapsedMs", SystemClock.elapsedRealtime() - started)
+                .put("noticePresent", notice != null).put("notice", notice?.json() ?: JSONObject.NULL)
+            return notice
+        }
+        try {
+            val initial = setting().also { initialValue = it }
+            while (SystemClock.elapsedRealtime() < deadline) {
+                stage = "observe_notice"
+                val notice = observation()
+                // Accessibility can finish after the OS changes its setting. Read the
+                // confirmation after that observation, never use an earlier snapshot.
+                stage = "read_confirmation_after_observation"
+                val value = setting()
+                if (value == "confirmed" && notice == null) {
+                    assertTrue("A new confirmation must follow this helper's one physical acknowledgement",
+                        initial == "confirmed" || actions.length() == 1)
+                    if (actions.length() == 1) {
+                        stage = "capture_after"
+                        captures.put("after", capture(device, context, phase, "after"))
+                    }
+                    return JSONObject().put("status", "passed").put("phase", phase)
+                        .put("outcome", if (actions.length() == 0) "already_confirmed" else "acknowledged")
+                        .put("settingReadCommand", READ_SETTING).put("settingBefore", initial)
+                        .put("settingAfter", value).put("settingReadCount", reads).put("settingWritePerformed", false)
+                        .put("settingReadbacks", settingReadbacks)
+                        .put("confirmationSemantics", "only_exact_confirmed_is_confirmed")
+                        .put("noticeAbsentAfter", true).put("settingConfirmedBeforeAppAssertions", true)
+                        .put("actions", actions).put("actionsReplayed", false).put("captures", captures)
+                        .put("observerRetries", retries).put("uiAutomatorIdleTimeoutMs", 1_000)
+                        .put("waitTimeoutMs", 15_000).put("pollIntervalMs", 100)
+                        .put("waitScope", "starting_new_observation_attempts")
+                        .put("elapsedMs", SystemClock.elapsedRealtime() - started)
+                }
+                if (notice != null && actions.length() == 0 && initial != "confirmed") {
+                    stage = "capture_before"
+                    captures.put("before", capture(device, context, phase, "before"))
+                    // Reacquire after capture, then leave the observation retry before delivering input.
+                    stage = "reacquire_before_acknowledgement"
+                    val fresh = requireNotNull(observation()) { "Observed fullscreen education disappeared before its acknowledgement" }
+                    assertEquals("Same exact OS tutorial remains before the tap", notice.packageName, fresh.packageName)
+                    val action = fresh.json().put("action", "tap")
+                        .put("purpose", "acknowledge observed Android fullscreen education").put("replayed", false)
+                    actions.put(action)
+                    stage = "acknowledge_notice"
+                    action.put("startedElapsedMs", SystemClock.elapsedRealtime() - started)
+                    val delivered = device.click(fresh.bounds.centerX(), fresh.bounds.centerY())
+                    action.put("delivered", delivered).put("finishedElapsedMs", SystemClock.elapsedRealtime() - started)
+                    assertTrue("Physical Android tutorial acknowledgement delivered once", delivered)
+                }
+                stage = "await_next_observation"
+                SystemClock.sleep(100)
+            }
+            stage = "observation_deadline"
+            fail("Android fullscreen education was not confirmed and absent within its observation deadline: $phase")
+            error("unreachable")
+        } catch (failure: Throwable) {
+            try {
+                val files = JSONArray()
+                for (state in listOf("before", "after")) for (extension in listOf("xml", "png")) {
+                    val file = File(directory, "$phase-$state.$extension")
+                    if (file.isFile) files.put(JSONObject().put("path", "files/system-fullscreen-notices/${file.name}")
+                        .put("bytes", file.length()))
+                }
+                val record = JSONObject().put("status", "failed").put("phase", phase).put("stage", stage)
+                    .put("error", failure.toString()).put("settingReadCommand", READ_SETTING)
+                    .put("settingBefore", initialValue ?: JSONObject.NULL).put("lastSettingValue", lastValue ?: JSONObject.NULL)
+                    .put("settingReadCount", reads).put("settingReadbacks", settingReadbacks).put("settingWritePerformed", false)
+                    .put("lastCompletedObservation", lastObservation ?: JSONObject.NULL)
+                    .put("actions", actions).put("actionsReplayed", false).put("observerRetries", retries)
+                    .put("captures", captures).put("captureFiles", files)
                     .put("confirmationSemantics", "only_exact_confirmed_is_confirmed")
-                    .put("noticeAbsentAfter", true).put("settingConfirmedBeforeAppAssertions", true)
-                    .put("actions", actions).put("actionsReplayed", false).put("captures", captures)
-                    .put("observerRetries", retries).put("uiAutomatorIdleTimeoutMs", 1_000)
-                    .put("waitTimeoutMs", 15_000).put("pollIntervalMs", 100)
+                    .put("uiAutomatorIdleTimeoutMs", 1_000).put("waitTimeoutMs", 15_000).put("pollIntervalMs", 100)
                     .put("waitScope", "starting_new_observation_attempts")
                     .put("elapsedMs", SystemClock.elapsedRealtime() - started)
+                failureJournal.writeText(record.toString(2))
+            } catch (diagnosticFailure: Throwable) {
+                failure.addSuppressed(diagnosticFailure)
             }
-            if (notice != null && actions.length() == 0 && initial != "confirmed") {
-                captures.put("before", capture(device, context, phase, "before"))
-                // Reacquire after capture, then leave the observation retry before delivering input.
-                val fresh = requireNotNull(observe(device, retries)) { "Observed fullscreen education disappeared before its acknowledgement" }
-                assertEquals("Same exact OS tutorial remains before the tap", notice.packageName, fresh.packageName)
-                val action = fresh.json().put("action", "tap")
-                    .put("purpose", "acknowledge observed Android fullscreen education").put("replayed", false)
-                actions.put(action)
-                assertTrue("Physical Android tutorial acknowledgement delivered once",
-                    device.click(fresh.bounds.centerX(), fresh.bounds.centerY()))
-                action.put("delivered", true)
-            }
-            SystemClock.sleep(100)
+            throw failure
         }
-        fail("Android fullscreen education was not confirmed and absent within its observation deadline: $phase")
-        error("unreachable")
     }
 
     private fun observe(device: UiDevice, retries: JSONArray): Notice? {

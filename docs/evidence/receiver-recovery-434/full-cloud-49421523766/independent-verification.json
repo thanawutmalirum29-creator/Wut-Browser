@@ -1,0 +1,185 @@
+{
+  "reviewer": "Agent 2 / web_streaming",
+  "status": "full-cloud-suite-passed-isolated-check",
+  "qualification": false,
+  "run": 49421523766,
+  "artifactId": 16823782691,
+  "artifactDigest": "sha256:e2ca266cc58d8439dc5f4c0ea56385f0c2c4c02fc3fb635d7303b9939401acd2",
+  "source": "5f006bbf345b52503273a9b317a197ee4500e2ce",
+  "tree": "13fa0e9f0dda118108e9b4a7d98ec9f0a022b747",
+  "verifiedFiles": {
+    ".github/workflows/diagnostic-receiver-recovery.yml": {
+      "sha256": "4de1b1f94ee0bfbdc32e740e71d8209861bb066e7bd2fe922bd743d1aad97d33",
+      "matched": true
+    },
+    "app/src/main/assets/cloud/direct-client.js": {
+      "sha256": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+      "matched": true
+    },
+    "app/src/main/assets/cloud/direct-worker.js": {
+      "sha256": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+      "matched": true
+    },
+    "app/src/main/assets/cloud/unified.js": {
+      "sha256": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+      "matched": true
+    },
+    "cloud/control.mjs": {
+      "sha256": "e664b543b449a0da361f82f9c45e8e528f532f5ade52c6f62b1e3808e4aaacc7",
+      "matched": true
+    },
+    "cloud/package-lock.json": {
+      "sha256": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a",
+      "matched": true
+    },
+    "cloud/package.json": {
+      "sha256": "85ddd19b9f773f6a0dc6acbdb4e49afe49d33f61ae83dedf4afb8dfb56a537ac",
+      "matched": true
+    },
+    "cloud/test/agent.test.mjs": {
+      "sha256": "4d28b766c96e018a49b78acaba89628fceb515f2ddb8e580211af15974ced912",
+      "matched": true
+    },
+    "cloud/test/auth.test.mjs": {
+      "sha256": "884a724e093babda9d2b69b85cd2ccaca5d384641dfd89cfd4da0fea7f7c89ac",
+      "matched": true
+    },
+    "cloud/test/bench.mjs": {
+      "sha256": "8b27c1eb4219b275e078c592baf4ef880b8d1d2b852155111d4120c88c2ed61a",
+      "matched": true
+    },
+    "cloud/test/devices.test.mjs": {
+      "sha256": "e470f781305071bf1bb87e595ccc6a5fdda316ab06b07357ef5db483e8760536",
+      "matched": true
+    },
+    "cloud/test/fixture.mjs": {
+      "sha256": "bbc418ce2da71d03f12bd10b688163585bbf608ff459b56d66c9b347f9ad7dc3",
+      "matched": true
+    },
+    "cloud/test/game-access.test.mjs": {
+      "sha256": "ba29b9ea312c23564f2f863024e574bdce263d23b9b80cf5631fecb9a84be307",
+      "matched": true
+    },
+    "cloud/test/gateway-control.test.mjs": {
+      "sha256": "f4b0cefa6ebf8cde43d9968f21dc67db44a849f7c2009ab1728175508d90b3c9",
+      "matched": true
+    },
+    "cloud/test/input-lease-native.test.mjs": {
+      "sha256": "27f1bd4beabe8bcdf638dc488b2dc107fc764306ea1f79a796844688d18c38e5",
+      "matched": true
+    },
+    "cloud/test/input-lease-phase.test.mjs": {
+      "sha256": "c5ea72156b56fb521966c0a68ae78106a5e95d04c363427164c87ac9bf9338e5",
+      "matched": true
+    },
+    "cloud/test/input-lease.test.mjs": {
+      "sha256": "57ab485cb4d1d74996e7fb4d5b50974679fdfb23dec1a8d70f3954ad06ff5aaa",
+      "matched": true
+    },
+    "cloud/test/keyboard.test.mjs": {
+      "sha256": "c25d0e26ca01cf29601101b2670b9b9034612455bf8630679a4b7a6d54bfb264",
+      "matched": true
+    },
+    "cloud/test/layout.test.mjs": {
+      "sha256": "29c7126f31cabf65b400b35f5feee04b0162150c947ddad0df84c400b163e0ed",
+      "matched": true
+    },
+    "cloud/test/multicloud-controller.test.mjs": {
+      "sha256": "c1b3281eaeb595ab43d98a6520bc39dfc6a037eaa2ea7b0c9cca04a9d7839882",
+      "matched": true
+    },
+    "cloud/test/multicloud-providers.test.mjs": {
+      "sha256": "4726e85fafbd8ac7ec3269c40044c2cf64229e3e92a7640fc13f6518ae1d9076",
+      "matched": true
+    },
+    "cloud/test/multicloud-reconnect.test.mjs": {
+      "sha256": "c744c9f8c03f2383b4649e43698c708369cf4a82f6905d673dcb874bb8759912",
+      "matched": true
+    },
+    "cloud/test/multicloud-runtime.test.mjs": {
+      "sha256": "89607b6477b74b1a6ce26a2e644316b001f52dcf49db423f808c8d4c7827e52e",
+      "matched": true
+    },
+    "cloud/test/multicloud-startup.test.mjs": {
+      "sha256": "cd977d84d13df074e642a336808586e40f25de5db568e5fbe48d854d9345b059",
+      "matched": true
+    },
+    "cloud/test/multicloud-ui.test.mjs": {
+      "sha256": "c866f0c78ea15cb2994e386716829607bb742e49111257c62583f1f82d2aaf26",
+      "matched": true
+    },
+    "cloud/test/multiscreen.mjs": {
+      "sha256": "567fc1852f95c728c3c0858276e6bcf0a0c5cda8974502950f77d9bb857b660b",
+      "matched": true
+    },
+    "cloud/test/pairing-ui.test.mjs": {
+      "sha256": "3394df95687f0a6eb4725eb0b2a132b2fc696291e1bfb9070ab98e92983a5688",
+      "matched": true
+    },
+    "cloud/test/peer-error.test.mjs": {
+      "sha256": "7efc232687f19c324ce65ad3079e020be99a097f9a3809373e81ac868a016a82",
+      "matched": true
+    },
+    "cloud/test/peer-session-recovery.test.mjs": {
+      "sha256": "f5d6a94d50383be23b248ff46915cc379c569deb9d23deb76fcb8038f86b71c1",
+      "matched": true
+    },
+    "cloud/test/poll.mjs": {
+      "sha256": "8713b1b2d1879566c6229643a321ed01d29d70e11e99a621190c7520698dc922",
+      "matched": true
+    },
+    "cloud/test/publisher.test.mjs": {
+      "sha256": "98b524f88f1fb88b8691e0f97357f7a4b4efb59e63414104a75d0a7df48bb140",
+      "matched": true
+    },
+    "cloud/test/receiver-capabilities.test.mjs": {
+      "sha256": "f42afb63bade9b0418362c5f413c54c70ba2aff83e0b0684e480a5fd5081b3a8",
+      "matched": true
+    },
+    "cloud/test/receiver-lifecycle.test.mjs": {
+      "sha256": "7010e847f734505ab45c0808fd194fb8202132ad8633ef069ac4526a93972fb7",
+      "matched": true
+    },
+    "cloud/test/server.test.mjs": {
+      "sha256": "9c9121fe9d55e378874420a270005be7ed5d053113cb552f912501ef77d5c436",
+      "matched": true
+    },
+    "cloud/test/smart-network.test.mjs": {
+      "sha256": "5aceecdbfa2a6411c7868389debf11b5d555b60a9b325964736512fc0dd0e9f7",
+      "matched": true
+    },
+    "cloud/test/stream-budget.test.mjs": {
+      "sha256": "86223812b9816bdb1c9628128da98644583fad08cd346bfdca295492157a1eb0",
+      "matched": true
+    },
+    "cloud/test/stream-receiver.test.mjs": {
+      "sha256": "5c80d39c07c26a68c60b08f44a07f3db300be7d269889726e003aca2593e97cb",
+      "matched": true
+    },
+    "cloud/test/stream.test.mjs": {
+      "sha256": "ef78402721441d36e2a1af457579485f6288d241da67c862cc29500acf93b798",
+      "matched": true
+    }
+  },
+  "trackedCloudFiles": 31,
+  "candidateTestCommit": "a54b0f884ab614de4e2e4c4a08bfe2d4e1fdc12d",
+  "sameReviewedTestBytes": true,
+  "frozenProductUnchanged": true,
+  "exitCode": 0,
+  "results": {
+    "tests": 150,
+    "pass": 150,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 90148.428271
+  },
+  "rawLogSHA256": "d349c082cae7ee46b24ae261a9ac1f8cf3dc098ac329cc1932670b8eb1d7f624",
+  "testEnvironment": {
+    "WUT_CHROMIUM": "/usr/bin/google-chrome",
+    "WUT_TEST_NO_SANDBOX": "1"
+  },
+  "command": "npm test => node --test --test-concurrency=3 test/*.test.mjs",
+  "scope": "Complete unchanged Cloud npm test command in normal CI environment on the isolated reviewed test correction. Not a replacement for required current-source workflow, Android, Web, Desktop, release or final endurance gates."
+}

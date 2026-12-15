@@ -1,4 +1,5 @@
 """Read-only GitHub provenance checks shared by CI and the production gate."""
+import base64
 import hashlib
 import json
 import os
@@ -13,6 +14,16 @@ REPO = "thanawutmalirum29-creator/Wut-Browser"
 ENGINES = ("chromium", "firefox", "webkit")
 WORKFLOWS = ("ci", "web", "web-experiments")
 DESKTOP = ("linux", "windows")
+UPDATE_CENTER_SOURCES = (
+    "web/tests/update-center.mjs", "web/tests/local-runtime-support.mjs", "web/tests/helpers/pages-headers.mjs",
+    "web/public/update-center.js", "web/public/sw-source.js", "web/scripts/build-shell.mjs",
+    "web/scripts/pack-stable.py", "web/production-web.json", "web/package.json", "web/package-lock.json",
+)
+UPDATE_CENTER_STEPS = (
+    "seed-owned-launcher-and-encrypted-host", "reject-sibling-window", "reject-corrupt-stable-bundle",
+    "switch-to-released-stable", "offline-stable-preview-roundtrip", "reject-newer-storage-schema",
+    "reject-active-game", "no-page-errors",
+)
 
 
 def check(value, reason):
@@ -254,6 +265,72 @@ def web_inventory(workflow):
             **{f"Cloud Play from Wut Web on {e}": f"wut-web-cloud-{e}" for e in ENGINES}}
 
 
+def verify_update_center(folder, engine, build_checks):
+    """Require the tested channel switch, exact source and preserved build, not a console success line."""
+    report = json.loads((folder / "report.json").read_text())
+    check(report["schema"] == 1 and report["status"] == "passed", "Incomplete Update Center report")
+    expected_sources = {path: digest(path) for path in UPDATE_CENTER_SOURCES}
+    check(report["sources"] == expected_sources and report["sourcesAfter"] == expected_sources,
+          "Update Center source drift")
+    row = one(report["engines"], "Update Center engine")
+    check(row["engine"] == engine and engine in ENGINES and row["status"] == "passed" and row["version"]
+          and row["pageErrors"] == [], "Incorrect Update Center engine result")
+    check([step["name"] for step in row["steps"]] == list(UPDATE_CENTER_STEPS)
+          and all(step["status"] == "passed" for step in row["steps"]), "Missing Update Center scenario")
+    check(re.fullmatch(r"stage-[A-Za-z0-9_-]+", report["snapshot"]), "Unsafe Update Center snapshot")
+    snapshot = folder / report["snapshot"]
+    check(snapshot.is_dir() and not snapshot.is_symlink(), "Missing Update Center snapshot")
+    files = report["distribution"]
+    check(files and all(isinstance(item["path"], str) and re.fullmatch(r"[A-Za-z0-9_./-]+", item["path"])
+                        and not item["path"].startswith("/") and ".." not in item["path"].split("/")
+                        for item in files), "Unsafe Update Center distribution")
+    names = [item["path"] for item in files]
+    check(len(set(names)) == len(names), "Duplicate Update Center asset")
+    actual = []
+    for path in snapshot.rglob("*"):
+        check(not path.is_symlink(), "Unexpected Update Center symlink")
+        if path.is_file():
+            actual.append(path.relative_to(snapshot).as_posix())
+    check(sorted(actual) == sorted(names), "Update Center asset inventory changed")
+    for item in files:
+        path = snapshot / item["path"]
+        check(path.stat().st_size == item["bytes"] and digest(path) == item["sha256"],
+              "Update Center snapshot integrity failed")
+    manifest = json.loads((snapshot / "shell-manifest.json").read_text())
+    check(report["shell"] == manifest and manifest["schema"] == 1 and manifest["base"] == "/"
+          and re.fullmatch("[a-f0-9]{24}", manifest["build"]), "Wrong Update Center shell")
+    assets = manifest["assets"]
+    check(assets, "Empty Update Center shell")
+    canonical = set()
+    for asset in assets:
+        route = asset["path"]
+        check(isinstance(route, str) and re.fullmatch(r"/[A-Za-z0-9_./-]*", route)
+              and ".." not in route.split("/") and "//" not in route, "Unsafe Update Center shell route")
+        name = route[1:] + ("index.html" if route.endswith("/") else "")
+        check(name not in canonical, "Duplicate Update Center shell route")
+        canonical.add(name)
+        expected = "sha256-" + base64.b64encode(bytes.fromhex(digest(snapshot / name))).decode()
+        check(asset["integrity"] == expected, "Update Center shell asset integrity failed")
+    checks = build_checks.read_text().splitlines()
+    for name in names:
+        check(digest(snapshot / name) + "  dist/" + name in checks, "Update Center build mismatch")
+    pin = json.loads(Path("web/production-web.json").read_text())
+    version = re.fullmatch(r"wut-web-(\d+\.\d+\.\d+)-static\.zip", pin["archive"])
+    stable = report["stable"]
+    check(version and stable["version"] == version[1] and re.fullmatch("[a-f0-9]{64}", stable["bundleSha256"]),
+          "Wrong Update Center Stable version")
+    bundle = snapshot / "channels" / (stable["bundleSha256"] + ".json")
+    check(list((snapshot / "channels").iterdir()) == [bundle] and digest(bundle) == stable["bundleSha256"],
+          "Wrong Update Center Stable package")
+    configuration = one(re.findall(r"^const SHELL = (\{.*\});$", (snapshot / "sw.js").read_text(), re.M),
+                        "generated service worker configuration")
+    worker = json.loads(configuration)
+    declared = worker["channels"]["stable"]
+    check(worker["build"] == manifest["build"] and declared["version"] == stable["version"]
+          and declared["sha256"] == stable["bundleSha256"]
+          and declared["path"] == "/channels/" + bundle.name, "Update Center worker pins another package")
+
+
 def verify_web(evidence, workflow, tested, root):
     inventory = web_inventory(workflow)
     for job, name in inventory.items():
@@ -295,6 +372,11 @@ def verify_web(evidence, workflow, tested, root):
                   git("rev-parse", "HEAD:web/experiments" if prototype else "HEAD:web"), "Wrong Web sources")
             check(source.with_name("node-version.txt").read_text().strip() == "v24.24.0", "Node drift")
             checks = source.with_name("harness-sha256.txt" if prototype else "build-sha256.txt")
+            if not prototype and name.startswith("wut-runtime-"):
+                engine = name.removeprefix("wut-runtime-")
+                origin.require_steps(job, ["Verify Stable and Preview switching with retained data"])
+                channel = one(folder.rglob(f"update-center-{engine}/report.json"), "Update Center report")
+                verify_update_center(channel.parent, engine, checks)
         check(checks.stat().st_size and any(f.is_file() and f.stat().st_size and f.suffix in (".json", ".png")
                                           for f in folder.rglob("*")), f"Missing results for {name}")
         if name != "wut-runtime-prototype-host":

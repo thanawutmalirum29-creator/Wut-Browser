@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "status": "passed-with-scope",
+  "reviewer": "web_streaming",
+  "candidateHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "testedSource": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "runId": 49374819338,
+  "runAttempt": 1,
+  "artifact": {
+    "id": 16804265493,
+    "name": "android-api35-regression-evidence-1",
+    "bytes": 11906263,
+    "sha256": "b0613adc62b19de8fedb2bb24fd37cc3ba849615f6d5f337098828223fcafcd2"
+  },
+  "scope": "Read-only visual review of 8 actual API35 emulator PNGs plus XML and original fixture record. No app actions, reruns, destructive operation or source changes.",
+  "captures": 8,
+  "files": {
+    "en-clear.png": {
+      "bytes": 116001,
+      "sha256": "1844e2fe34ea022bb743519706e875e12f4b2c831839b3ca930d61e1bcec4793",
+      "zipEntry": "profile-localization/en-clear.png"
+    },
+    "en-clear.xml": {
+      "bytes": 40409,
+      "sha256": "da693044645da2c9cc4e7511f116ec6c69da787f760932d4458f2a328ad5f848",
+      "zipEntry": "profile-localization/en-clear.xml"
+    },
+    "en-delete.png": {
+      "bytes": 146624,
+      "sha256": "5b9588e047366b2ef7a61acda7025c6b384799c07697aa2b9b72ab8a82dad1a0",
+      "zipEntry": "profile-localization/en-delete.png"
+    },
+    "en-delete.xml": {
+      "bytes": 18866,
+      "sha256": "11e25b83ea102f811415d01c091d5c1b2295da7baebe3fef948f81098cba0c81",
+      "zipEntry": "profile-localization/en-delete.xml"
+    },
+    "en-new-tab.png": {
+      "bytes": 135436,
+      "sha256": "1dfdb2066209cb6d09be0a07a66c07dc721a4c87ecbc9e084c791e4bad464c52",
+      "zipEntry": "profile-localization/en-new-tab.png"
+    },
+    "en-new-tab.xml": {
+      "bytes": 33501,
+      "sha256": "007f8ebac657ecabb5a3d9871826d081b172757b1bf6dc36d75ea4e5955598ae",
+      "zipEntry": "profile-localization/en-new-tab.xml"
+    },
+    "en-profiles.png": {
+      "bytes": 116001,
+      "sha256": "1844e2fe34ea022bb743519706e875e12f4b2c831839b3ca930d61e1bcec4793",
+      "zipEntry": "profile-localization/en-profiles.png"
+    },
+    "en-profiles.xml": {
+      "bytes": 40409,
+      "sha256": "da693044645da2c9cc4e7511f116ec6c69da787f760932d4458f2a328ad5f848",
+      "zipEntry": "profile-localization/en-profiles.xml"
+    },
+    "evidence.json": {
+      "bytes": 15739,
+      "sha256": "005a7658e8837f05af988f0e33e1050d115c5f77e57add23986e10b19b3de9b4",
+      "zipEntry": "profile-localization/evidence.json"
+    },
+    "th-clear.png": {
+      "bytes": 156541,
+      "sha256": "456a33fd7efaac1dc4f763e6fd6274216a233f90e9ae895e2c9d5948f22cbcf1",
+      "zipEntry": "profile-localization/th-clear.png"
+    },
+    "th-clear.xml": {
+      "bytes": 36862,
+      "sha256": "6b1dba84c590115e2c00a17cf6c88cc369186b172bd106509a67fb79539d8f63",
+      "zipEntry": "profile-localization/th-clear.xml"
+    },
+    "th-delete.png": {
+      "bytes": 170609,
+      "sha256": "c4acb5ebffe38b5611abf8ea36fcbb0652e81400880fd00061c279a5f0dd260f",
+      "zipEntry": "profile-localization/th-delete.png"
+    },
+    "th-delete.xml": {
+      "bytes": 19170,
+      "sha256": "5bf703bcc7ccdd39ac8d4f97df9b3a35ba31453d0db5e4f5c91d2c852c108672",
+      "zipEntry": "profile-localization/th-delete.xml"
+    },
+    "th-new-tab.png": {
+      "bytes": 146227,
+      "sha256": "49c00817c295999b80e3681bf912dc7fd9adfb1b7bc7f0bf711a426cab8896d6",
+      "zipEntry": "profile-localization/th-new-tab.png"
+    },
+    "th-new-tab.xml": {
+      "bytes": 34723,
+      "sha256": "cd54791398b82cedca9d4053c473d4312a616f3e6c926b58c132ce3f3bcfc29f",
+      "zipEntry": "profile-localization/th-new-tab.xml"
+    },
+    "th-profiles.png": {
+      "bytes": 156541,
+      "sha256": "456a33fd7efaac1dc4f763e6fd6274216a233f90e9ae895e2c9d5948f22cbcf1",
+      "zipEntry": "profile-localization/th-profiles.png"
+    },
+    "th-profiles.xml": {
+      "bytes": 36862,
+      "sha256": "6b1dba84c590115e2c00a17cf6c88cc369186b172bd106509a67fb79539d8f63",
+      "zipEntry": "profile-localization/th-profiles.xml"
+    }
+  },
+  "languages": [
+    {
+      "language": "en",
+      "visual": "All four PNGs visually inspected. New-tab actions and delete confirmation are readable, with no obscured required buttons. Clear is greyed out.",
+      "disabledClearAncestors": [
+        [
+          {
+            "class": "android.view.View",
+            "enabled": "false",
+            "clickable": "true",
+            "bounds": "[319,667][550,793]"
+          }
+        ],
+        [
+          {
+            "class": "android.view.View",
+            "enabled": "false",
+            "clickable": "true",
+            "bounds": "[319,1267][550,1393]"
+          }
+        ],
+        [
+          {
+            "class": "android.view.View",
+            "enabled": "false",
+            "clickable": "true",
+            "bounds": "[369,1008][600,1134]"
+          }
+        ]
+      ],
+      "clearEffectProof": "Original fixture records disabledTapHadNoEffect, same document/profile, no operation and retained marker.",
+      "unsupportedExplanation": {
+        "text": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+        "originalFixtureObservedAfterScroll": true,
+        "visibleInSavedProfilesAndClearCaptures": false
+      },
+      "delete": "Scoped profile and data description; cancellation and continuation separate. Original fixture cancelled, without deletion."
+    },
+    {
+      "language": "th",
+      "visual": "All four PNGs visually inspected. New-tab actions and delete confirmation are readable, with no obscured required buttons. Clear is greyed out.",
+      "disabledClearAncestors": [
+        [
+          {
+            "class": "android.view.View",
+            "enabled": "false",
+            "clickable": "true",
+            "bounds": "[323,923][537,1049]"
+          }
+        ],
+        [
+          {
+            "class": "android.view.View",
+            "enabled": "false",
+            "clickable": "true",
+            "bounds": "[323,1523][537,1649]"
+          }
+        ]
+      ],
+      "clearEffectProof": "Original fixture records disabledTapHadNoEffect, same document/profile, no operation and retained marker.",
+      "unsupportedExplanation": {
+        "text": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+        "originalFixtureObservedAfterScroll": true,
+        "visibleInSavedProfilesAndClearCaptures": false
+      },
+      "delete": "Scoped profile and data description; cancellation and continuation separate. Original fixture cancelled, without deletion."
+    }
+  ],
+  "limitations": [
+    "The unsupported-clear explanation is supported by the original fixture scroll/read record, not visually present in the eight saved screenshots.",
+    "These are emulator captures, not a physical-phone visual test."
+  ],
+  "nonBlockingCopyNote": "English singular count reads 1 open tabs, as on API37."
+}

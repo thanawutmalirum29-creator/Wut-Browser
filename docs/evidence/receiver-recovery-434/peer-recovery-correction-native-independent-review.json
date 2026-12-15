@@ -1,0 +1,37 @@
+{
+  "reviewer": "qa_security",
+  "run": 49420668675,
+  "attempt": 1,
+  "artifact": 16823956462,
+  "source": "d058944998b3b7a3ddd16469925e65a382f99765",
+  "tree": "94837b48b7ab1b4d7f8c69e0ead5c454e52c3e18",
+  "zipBytes": 1681,
+  "zipSha256": "a36e6edb2022c6e7e0227eb3702ce2f23553b2da941ef724da847065468f7a66",
+  "githubDigestVerified": true,
+  "sourceHashesVerified": {
+    "cloud/test/peer-session-recovery.test.mjs": true,
+    ".github/workflows/diagnostic-receiver-recovery.yml": true,
+    "app/src/main/assets/cloud/unified.js": true,
+    "app/src/main/assets/cloud/direct-client.js": true,
+    "app/src/main/assets/cloud/direct-worker.js": true,
+    "cloud/control.mjs": true,
+    "cloud/package.json": true,
+    "cloud/package-lock.json": true
+  },
+  "approvedCorrectionBytesMatch": true,
+  "result": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "skip": 0,
+    "cancelled": 0,
+    "duration_ms": 7939.52198,
+    "exit_code": 0
+  },
+  "scope": "Full peer-session-recovery file in actual Chromium, original controlled authenticated-worker-result fixture. No executing native remote Host is modeled.",
+  "limits": [
+    "All other profile/capability and navigation assertions remain strict, including original sequence defaults outside the corrected case.",
+    "Original149/150 suite failure and separate diagnostic failure remain retained.",
+    "This focused result does not convert the original frozen434 suite to success or qualify an entire release."
+  ]
+}

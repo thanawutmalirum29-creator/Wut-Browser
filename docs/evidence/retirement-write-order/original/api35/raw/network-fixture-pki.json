@@ -1,0 +1,10 @@
+{
+  "scope": "Disposable test PKI; trust limited to localhost/127.0.0.1 in opted-in debug only",
+  "validityDays": 2,
+  "reuseRequiresRemainingSeconds": 3600,
+  "caSha256": {
+    "trusted": "ac2bc7e36464c8cb77885692dae5a8ebb3f6e6a74dc25ec2a7c71e2e1e9d712f",
+    "untrusted": "e6c139abbcd35635b8473c219e1ebbcb0ca439bc69e19545bef92da5aee61a50"
+  },
+  "privateCaKeysRetained": false
+}

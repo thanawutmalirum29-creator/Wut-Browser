@@ -1,0 +1,154 @@
+{
+  "source": {
+    "workflow": "ci",
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "platform": "windows",
+    "inputs": {
+      ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+      "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+      "desktop/electron-builder.yml": "bcf92b35eb857959bc990bf4a602c26f3c1a3811b443a9bfd9e360e2ebd63ae1",
+      "desktop/package.json": "d8dbfc48c3da7b74bc2dc7944c3b2685bdcce3e9bf4e3881a2a5137d8659a6dc",
+      "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+      "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+      "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+      "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+      "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2"
+    },
+    "run": 49418134247,
+    "attempt": 1,
+    "commit": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+    "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+    "before": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "pr": 31,
+    "mode": "test",
+    "environment": {
+      "ImageOS": "win25-vs2026",
+      "ImageVersion": "20261207.335.1",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_OS": "Windows",
+      "node": "v24.24.0",
+      "npm": "11.21.3",
+      "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+      "chrome": "158.0.8127.108",
+      "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+    },
+    "reason": "Run required suites",
+    "schema": 2,
+    "fingerprints": {
+      "windows": "ea469141561b262f1ceb40713eeaeac6d76454c656dccdcc9ce3c15bb65fdc97"
+    },
+    "components": {
+      "native": "9b4e7a3a4be71ffd72610da57050cb34bf8e683eb6a5b0d498afd2e2c3ddd16b",
+      "core": "1ce8ef31773086a6f910f57392b09d4fafe38ee2b6cd0249c25bd62d8793bff0",
+      "android-ui": "8a40459ccaa381d1cdbbb99f270c932b24843ca7264cb9f430fa81806a6d6c1c",
+      "android-network": "2306c8b303c7f50451f6a65cf845d2cf7a2cea8874ddc8b8f38c186d7fdc6ebc",
+      "android-perf": "b8a950b2bc078b7a97ed0bd3fccabcb2af8e3cee9c58c668059a3090a7faea2a",
+      "android-keyboard": "8b045ca780f82c8d3af63074d4ed07e00d772ca8f93cfe80aacda91820c29c7a",
+      "android-host": "5aca214b6387f1988b1349bdde46e2b2ed74325eeeb03f8459366ef784b5e990",
+      "receiver": "a98de828659809351de258a5a51fe458a2f5616cfa92d2cb32a6ec5cf7f64d40",
+      "network": "a4e9b8a1a470c6f1df81689a4654668212aa207eb5e0dfd2ae6d892debcdcb33",
+      "keyboard": "7b0ad4bc3fc03644bcc0d797470463b46b8463793401664b0cb22e7ba4e99835",
+      "direct-client": "a19aa9acca357af38a8aaa3e67bf920ec5e01cb386aed03fd67c5e19d2b6cfd1",
+      "protocol": "63a9bb3c1db5ac3ddb46bd451829dcb975ec3e82de81a2f5395a47f9988e6cf0",
+      "web": "a22b3f4ae2221f514d4c9add94a309f110a35c67bc3d9cf39ea8042b4adbb1cf",
+      "web-app": "46875eec804390ca1919967fe141e384375ca8226e68f61d0342d7ead7007fc4",
+      "web-runtime": "14f9bc97284481a488e7afcdb11afbfefa73e5c4fcae920d7c49dcf16884174d",
+      "web-deps": "9dd21042a0553963970e4f94d3ef3914e0017aa7180db999ebd547b0e17c95f5",
+      "web-ui": "50baa1bf0ada0f20ddaf9f2312fb25bfd22010eec2d19e3bd45cbc3b4b814060",
+      "web-perf": "47202d563b60046afd6bfe6790005f9ed3d4d3af3e27e08495db3b505d5bdd6a",
+      "web-experiments": "34bebb50d1c8b4285cea197188152dcc8711f4d0525b647930244aca8de70115",
+      "experiments-source": "9f78eaff2052e437f5345747470e6493f0638ec3e44d068c6dfcb2900412a72c",
+      "windows": "ea469141561b262f1ceb40713eeaeac6d76454c656dccdcc9ce3c15bb65fdc97",
+      "linux": "7ddf7a705feb658120baaede68d9a0aa45390f90202b68b85c13e8e59565b15b",
+      "desktop": "cab64093c37cc8c345368a69a47c3b1fa98b7402046bc3d7f53fa02ac6cd8c2e",
+      "desktop-packaging": "12aef8a2c119a1c20a92dafd887123780bf96b11fe38ec2471c65d48a18ed2e8",
+      "gateway": "5a7122ec111fce1c15f46154366d0d0c07d4f8d509eabd2dde76d77837f3f60b",
+      "direct-host": "78b98b55db5703b155504abd2467bfeb63f86cc5ca3ee7a8d85f4bb88855c066",
+      "cloud-runtime": "eb45eadb53ae0bc426457e8e3d4a1358d6cbc09fb8e539d543b0e8818f533f10",
+      "supervisor": "be8f2d6d89261a0a14d96c0b3cf33f542945b4f23a00114181ecb8e9767c328f",
+      "provider": "6ba56695624ff7dd66bda41bee0355a0b264b3cf4ed7d86406abc5ebc318d72e",
+      "docker": "3e1d6c3b5bb3f444d356989c9adb2d0254a44c847d9beb55b09918f5b93f0b30",
+      "android": "4937db2cc83d1e93a89dc06ba3a1fbf10283f529e766d25f4d11f32d4e771451",
+      "android-tests": "5637eeeef89e654012849029486bc4accdaf68cd7371afa26c2112c8329a586b",
+      "ci": "71b7b64dccd974614f3e457f0065606608956cd2712465e7f9ef950f4adc7458",
+      "web-ci": "9f5547adaf5f85c2bfaeb04c4e78cbbc822f276078139709e9769854193eef08",
+      "prototype-ci": "072e78e032b74ce14c8226033ceccfba891f57fbc198611f0fefca41d1b81b4f",
+      "host": "467cc202cc53057b77d726a8217d215521f40c10a282735ed48070883f851b20",
+      "host-tests": "7f068c13632f4491ade885dbc464026cc3de0ddc75908e093816beff1bf9ed73",
+      "cloud": "6804970791ebdfad189e5f929d68b976fc147925ac30aac507f7abe1f039b0d7",
+      "cloud-tests": "0a746c9011fcf299519c60dc0b195cd0feae36df4211c67383bd6be030143c9f",
+      "packaging": "904eb43a06d831383d0b5ecbcef81da6ed37e5df2c71028e92a344a4207a711c",
+      "scheduling": "f512d26b4672f78ab4a496febb2c918b9f4d158309a2cdf417d4ecf03dcd1c87",
+      "release": "3821c5a207ec950ba8d93e789c9cab6a4886c9a056f7272a9b2579426158d6a2"
+    },
+    "suites": {
+      "windows": {
+        "desktop-windows": "67835bd5309c8360f6bcfdbf3431390e36f26a8c416e3e612deddc4ce6c7fb7b"
+      }
+    },
+    "reused": {},
+    "required": {
+      "windows": "Dependency or test inputs changed"
+    },
+    "schedule": {
+      "windows": {
+        "action": "Run"
+      }
+    },
+    "retire": []
+  },
+  "actualChecks": {
+    "installers": [
+      {
+        "status": "passed",
+        "executable": "Wut Browser.exe",
+        "platform": "win32",
+        "scope": "installer-launch-and-isolation",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      },
+      {
+        "status": "passed",
+        "executable": "wut-browser-0.2.1-portable.exe",
+        "platform": "win32",
+        "scope": "installer-launch-and-isolation",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      }
+    ],
+    "sha256": {
+      "wut-browser-0.2.1-setup.exe": "ada3851b081cbb3a360ea9d4d14b8e0480235be55208a2b49b24d629e9d91174",
+      "wut-browser-0.2.1-portable.exe": "f95a4a3f345348b1f0eb8e51f657f1d655c3a986e9b595902a60e4263e4aabef"
+    },
+    "tests": 72,
+    "app": [
+      {
+        "status": "passed",
+        "platform": "win32",
+        "scope": "isolation-navigation-recovery-and-reopen",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      }
+    ],
+    "network": [
+      {
+        "status": "passed",
+        "platform": "win32",
+        "scope": "cloud-profiles-input-navigation-failover-and-host",
+        "recovery": "os-vault-reopen",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      }
+    ]
+  },
+  "reportedChecksMatch": true
+}

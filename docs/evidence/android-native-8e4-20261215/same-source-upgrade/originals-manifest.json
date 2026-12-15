@@ -1,0 +1,330 @@
+{
+  "run": 49426996803,
+  "artifact": 16828455461,
+  "artifactSha256": "6f7c6d3ce8e48c61972bc98cca191440ed0a71e95e395ae60c510df027f060e9",
+  "retainedOriginals": {
+    "build-inputs.json": {
+      "sha256": "eab22591a1e1065df5f940b8e7551134a6a277e098560fc34b23df72fe0d0c5b",
+      "bytes": 3224,
+      "storedPath": "originals/build-inputs.json",
+      "storedSha256": "eab22591a1e1065df5f940b8e7551134a6a277e098560fc34b23df72fe0d0c5b",
+      "compression": "none"
+    },
+    "cpu-after.txt": {
+      "sha256": "a1d90b84dc04fba0262ebda5932b5525b971d770a4203dbe780e3798e465421d",
+      "bytes": 7998,
+      "storedPath": "originals/cpu-after.txt",
+      "storedSha256": "a1d90b84dc04fba0262ebda5932b5525b971d770a4203dbe780e3798e465421d",
+      "compression": "none"
+    },
+    "device-fingerprint.txt": {
+      "sha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "bytes": 85,
+      "storedPath": "originals/device-fingerprint.txt",
+      "storedSha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "compression": "none"
+    },
+    "device-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118,
+      "storedPath": "originals/device-memory-before.txt",
+      "storedSha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "compression": "none"
+    },
+    "device-run.json": {
+      "sha256": "4c13b6923e6ae986f744a621d7f573f3d93df42ee73f98f096b564b24fe71d01",
+      "bytes": 656,
+      "storedPath": "originals/device-run.json",
+      "storedSha256": "4c13b6923e6ae986f744a621d7f573f3d93df42ee73f98f096b564b24fe71d01",
+      "compression": "none"
+    },
+    "emulator-image-package.xml": {
+      "sha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "bytes": 19307,
+      "storedPath": "originals/emulator-image-package.xml",
+      "storedSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "compression": "none"
+    },
+    "emulator-version.txt": {
+      "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "bytes": 185,
+      "storedPath": "originals/emulator-version.txt",
+      "storedSha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "compression": "none"
+    },
+    "legacy-upgrade-metrics.json": {
+      "sha256": "daaa8939e8e7577d01a23876841fbeb8174e2186fae18d0c21be094c1961c157",
+      "bytes": 589,
+      "storedPath": "originals/legacy-upgrade-metrics.json",
+      "storedSha256": "daaa8939e8e7577d01a23876841fbeb8174e2186fae18d0c21be094c1961c157",
+      "compression": "none"
+    },
+    "legacy-upgrade-metrics.json-copy-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/legacy-upgrade-metrics.json-copy-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "logcat.txt": {
+      "sha256": "6618f18dbb7980776264d0fa5cb299e51238c3c70316cf28a497160c966e1739",
+      "bytes": 5646537,
+      "storedPath": "originals/logcat.txt.gz",
+      "storedSha256": "4497431aa64d9af0af7b58ae7e25265c452e75935829a4b8437c586aa5004768",
+      "compression": "gzip"
+    },
+    "network-fixture-packaging.json": {
+      "sha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "bytes": 246,
+      "storedPath": "originals/network-fixture-packaging.json",
+      "storedSha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "compression": "none"
+    },
+    "network-fixture-pki.json": {
+      "sha256": "a89462f484df72217812816a44048837e3ff55bb4a7fc8eadafd99a8d3ccfba2",
+      "bytes": 381,
+      "storedPath": "originals/network-fixture-pki.json",
+      "storedSha256": "a89462f484df72217812816a44048837e3ff55bb4a7fc8eadafd99a8d3ccfba2",
+      "compression": "none"
+    },
+    "preserved-candidate-inputs.json": {
+      "sha256": "5cf406baac725b82952f545bf1085f58cd49c9deb3c9bad8ee7b78621433eec5",
+      "bytes": 283,
+      "storedPath": "originals/preserved-candidate-inputs.json",
+      "storedSha256": "5cf406baac725b82952f545bf1085f58cd49c9deb3c9bad8ee7b78621433eec5",
+      "compression": "none"
+    },
+    "process-restart-before.png": {
+      "sha256": "6965bcac4d2dbb5d8b47c1acf30e3f647d392225f153849a7d1157f7c211d213",
+      "bytes": 239924,
+      "storedPath": "originals/process-restart-before.png",
+      "storedSha256": "6965bcac4d2dbb5d8b47c1acf30e3f647d392225f153849a7d1157f7c211d213",
+      "compression": "none"
+    },
+    "process-restart-launch.txt": {
+      "sha256": "a5109a70d60ef76e85a42e24cb6962a72dfb08819afc2f5134e3c59a89b8089e",
+      "bytes": 164,
+      "storedPath": "originals/process-restart-launch.txt",
+      "storedSha256": "a5109a70d60ef76e85a42e24cb6962a72dfb08819afc2f5134e3c59a89b8089e",
+      "compression": "none"
+    },
+    "process-restart-window.xml": {
+      "sha256": "ff3c8648eb5f4d8a11cfe517445a05ba57a8d218a9508902316dffbe009ab672",
+      "bytes": 42355,
+      "storedPath": "originals/process-restart-window.xml",
+      "storedSha256": "ff3c8648eb5f4d8a11cfe517445a05ba57a8d218a9508902316dffbe009ab672",
+      "compression": "none"
+    },
+    "process-restart.json": {
+      "sha256": "042b9915136d9b5606627c48609f4fe25cecf876b7cee3120bf7001c3d57170d",
+      "bytes": 261,
+      "storedPath": "originals/process-restart.json",
+      "storedSha256": "042b9915136d9b5606627c48609f4fe25cecf876b7cee3120bf7001c3d57170d",
+      "compression": "none"
+    },
+    "processes-before-stop.txt": {
+      "sha256": "b381be674ff77382caa677456ce72e6b4607b57445fb92230bc092c1d1c8bc7c",
+      "bytes": 427802,
+      "storedPath": "originals/processes-before-stop.txt.gz",
+      "storedSha256": "4db01b59409859b1afa953d6766ea90ba835358327415a2a5ed631fb403f1809",
+      "compression": "gzip"
+    },
+    "resource-provenance/kernel-memory-after.txt": {
+      "sha256": "fd5532ec5858f5205730f6a55dbc9ad09120d446c7361de34c8b8597b0cade94",
+      "bytes": 1292,
+      "storedPath": "originals/resource-provenance/kernel-memory-after.txt",
+      "storedSha256": "fd5532ec5858f5205730f6a55dbc9ad09120d446c7361de34c8b8597b0cade94",
+      "compression": "none"
+    },
+    "resource-provenance/kernel-memory-before.txt": {
+      "sha256": "b8f68eb4f7d3f99e3105106b018febeb19f84d91311d3d7276f3bc551a1335e1",
+      "bytes": 1291,
+      "storedPath": "originals/resource-provenance/kernel-memory-before.txt",
+      "storedSha256": "b8f68eb4f7d3f99e3105106b018febeb19f84d91311d3d7276f3bc551a1335e1",
+      "compression": "none"
+    },
+    "resource-provenance/runner-after-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/resource-provenance/runner-after-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "resource-provenance/runner-after.json": {
+      "sha256": "f65f3eff3d29f55e9f8448f0bc1ff7e9dc4273a23fb25693a39ec5afa81dbc1b",
+      "bytes": 3255,
+      "storedPath": "originals/resource-provenance/runner-after.json",
+      "storedSha256": "f65f3eff3d29f55e9f8448f0bc1ff7e9dc4273a23fb25693a39ec5afa81dbc1b",
+      "compression": "none"
+    },
+    "resource-provenance/runner-before-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/resource-provenance/runner-before-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "resource-provenance/runner-before.json": {
+      "sha256": "0c4f56713d1d035ab995d7e348b73b6210bea3044609fa7cd04b1c4ef32125e7",
+      "bytes": 3256,
+      "storedPath": "originals/resource-provenance/runner-before.json",
+      "storedSha256": "0c4f56713d1d035ab995d7e348b73b6210bea3044609fa7cd04b1c4ef32125e7",
+      "compression": "none"
+    },
+    "resource-provenance/system-memory-after.txt": {
+      "sha256": "0dd3c7613e00737465d8ec7cf59076ad64ee088a29cd4d359bbc02bbbde5d0f8",
+      "bytes": 31362,
+      "storedPath": "originals/resource-provenance/system-memory-after.txt",
+      "storedSha256": "0dd3c7613e00737465d8ec7cf59076ad64ee088a29cd4d359bbc02bbbde5d0f8",
+      "compression": "none"
+    },
+    "resource-provenance/system-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118,
+      "storedPath": "originals/resource-provenance/system-memory-before.txt",
+      "storedSha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "compression": "none"
+    },
+    "resource-provenance/thermal-after.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004,
+      "storedPath": "originals/resource-provenance/thermal-after.txt",
+      "storedSha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "compression": "none"
+    },
+    "resource-provenance/thermal-before.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004,
+      "storedPath": "originals/resource-provenance/thermal-before.txt",
+      "storedSha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "compression": "none"
+    },
+    "upgrade-candidate.sha256": {
+      "sha256": "d3b09292292061a829630c28489276e59e4acd340304c0ce10e5a68754a2471f",
+      "bytes": 65,
+      "storedPath": "originals/upgrade-candidate.sha256",
+      "storedSha256": "d3b09292292061a829630c28489276e59e4acd340304c0ce10e5a68754a2471f",
+      "compression": "none"
+    },
+    "upgrade-observations-preflight.json": {
+      "sha256": "721659277a75ee2cb60ec6d6a3f4a964b91070ae69835beeca6348a3631b17f5",
+      "bytes": 1596,
+      "storedPath": "originals/upgrade-observations-preflight.json",
+      "storedSha256": "721659277a75ee2cb60ec6d6a3f4a964b91070ae69835beeca6348a3631b17f5",
+      "compression": "none"
+    },
+    "upgrade-observations-preflight.json-copy-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/upgrade-observations-preflight.json-copy-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "upgrade-observations-seed.json": {
+      "sha256": "defe8e6edd768b04643c3c9a98ab45cdfee236802fe1257e74178652f0ff37e0",
+      "bytes": 2162,
+      "storedPath": "originals/upgrade-observations-seed.json",
+      "storedSha256": "defe8e6edd768b04643c3c9a98ab45cdfee236802fe1257e74178652f0ff37e0",
+      "compression": "none"
+    },
+    "upgrade-observations-seed.json-copy-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/upgrade-observations-seed.json-copy-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "upgrade-observations-verify.json": {
+      "sha256": "917814af6717b845dc4277cd732194dd4d1c8ac0e0becd485bbfc76daeed4768",
+      "bytes": 1570,
+      "storedPath": "originals/upgrade-observations-verify.json",
+      "storedSha256": "917814af6717b845dc4277cd732194dd4d1c8ac0e0becd485bbfc76daeed4768",
+      "compression": "none"
+    },
+    "upgrade-observations-verify.json-copy-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "storedPath": "originals/upgrade-observations-verify.json-copy-error.txt",
+      "storedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compression": "none"
+    },
+    "upgrade-preflight.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114,
+      "storedPath": "originals/upgrade-preflight.json",
+      "storedSha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "compression": "none"
+    },
+    "upgrade-preflight.txt": {
+      "sha256": "b49362f146185f66c80f6fc9142d57ed077aaef5f45ec3a79e0046371e04e130",
+      "bytes": 711,
+      "storedPath": "originals/upgrade-preflight.txt",
+      "storedSha256": "b49362f146185f66c80f6fc9142d57ed077aaef5f45ec3a79e0046371e04e130",
+      "compression": "none"
+    },
+    "upgrade-preflight.xml": {
+      "sha256": "989fc710621417051c2d2c198d220cb3d1692877877bc82ab2ab6188899f6c96",
+      "bytes": 223,
+      "storedPath": "originals/upgrade-preflight.xml",
+      "storedSha256": "989fc710621417051c2d2c198d220cb3d1692877877bc82ab2ab6188899f6c96",
+      "compression": "none"
+    },
+    "upgrade-seed.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114,
+      "storedPath": "originals/upgrade-seed.json",
+      "storedSha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "compression": "none"
+    },
+    "upgrade-seed.txt": {
+      "sha256": "dd2c40367d1442eff69f469465c034fc05a06dc7df8b4408c50198858e93ffd7",
+      "bytes": 696,
+      "storedPath": "originals/upgrade-seed.txt",
+      "storedSha256": "dd2c40367d1442eff69f469465c034fc05a06dc7df8b4408c50198858e93ffd7",
+      "compression": "none"
+    },
+    "upgrade-seed.xml": {
+      "sha256": "97500617d776cf92749b8bc48c90e932732bb6acbd3978df12112a8bf987ce83",
+      "bytes": 215,
+      "storedPath": "originals/upgrade-seed.xml",
+      "storedSha256": "97500617d776cf92749b8bc48c90e932732bb6acbd3978df12112a8bf987ce83",
+      "compression": "none"
+    },
+    "upgrade-test-conditions.json": {
+      "sha256": "2445d79a8d6fc0d1e3646760fd9fd87482cdb267e59da0a7cea109ded418dc20",
+      "bytes": 509,
+      "storedPath": "originals/upgrade-test-conditions.json",
+      "storedSha256": "2445d79a8d6fc0d1e3646760fd9fd87482cdb267e59da0a7cea109ded418dc20",
+      "compression": "none"
+    },
+    "upgrade-verify.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114,
+      "storedPath": "originals/upgrade-verify.json",
+      "storedSha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "compression": "none"
+    },
+    "upgrade-verify.txt": {
+      "sha256": "81e7903bf5fef4bc73cc00a34901e9d3e6d07d0cb7761592e8a27ef0ce581e67",
+      "bytes": 699,
+      "storedPath": "originals/upgrade-verify.txt",
+      "storedSha256": "81e7903bf5fef4bc73cc00a34901e9d3e6d07d0cb7761592e8a27ef0ce581e67",
+      "compression": "none"
+    },
+    "upgrade-verify.xml": {
+      "sha256": "0a12c0bc66fcb2cd21b84413d5c7af422884c8f3fae5eb64e642ce6b2c552e38",
+      "bytes": 217,
+      "storedPath": "originals/upgrade-verify.xml",
+      "storedSha256": "0a12c0bc66fcb2cd21b84413d5c7af422884c8f3fae5eb64e642ce6b2c552e38",
+      "compression": "none"
+    },
+    "webview-provider.txt": {
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "bytes": 855,
+      "storedPath": "originals/webview-provider.txt",
+      "storedSha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "compression": "none"
+    }
+  },
+  "scope": "All artifact evidence members preserved byte-for-byte; large text originals are losslessly gzip-compressed with original and stored digests. The original GitHub ZIP digest is verified."
+}

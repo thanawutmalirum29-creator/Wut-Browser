@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.core.PressureTrackerTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:15:14.842Z" hostname="ip-10-0-136-81" time="0.025">
+  <properties/>
+  <testcase name="partial thermal callbacks do not lose an unresolved memory pressure source" classname="dev.wut.browser.core.PressureTrackerTest" time="0.003"/>
+  <testcase name="invalid observations remain unknown while zero available memory is a real critical reading" classname="dev.wut.browser.core.PressureTrackerTest" time="0.001"/>
+  <testcase name="valid device thresholds classify their actual boundaries and severe remains critical" classname="dev.wut.browser.core.PressureTrackerTest" time="0.004"/>
+  <testcase name="measured low memory and severe thermal status raise pressure immediately" classname="dev.wut.browser.core.PressureTrackerTest" time="0.001"/>
+  <testcase name="real trim pressure joins the same cooldown and lower trim cannot prematurely downgrade" classname="dev.wut.browser.core.PressureTrackerTest" time="0.0"/>
+  <testcase name="renewed pressure and clock rollback restart recovery cooldown" classname="dev.wut.browser.core.PressureTrackerTest" time="0.0"/>
+  <testcase name="recovery needs stable cooldown for every level rather than jumping back to normal" classname="dev.wut.browser.core.PressureTrackerTest" time="0.0"/>
+  <testcase name="device calibration keeps observed below-light headroom at normal pressure" classname="dev.wut.browser.core.PressureTrackerTest" time="0.001"/>
+  <testcase name="initial unknown device allows only two AUTO residents and two panes before sampling" classname="dev.wut.browser.core.PressureTrackerTest" time="0.0"/>
+  <testcase name="one core CPU percentage and power hints cannot declare critical pressure on their own" classname="dev.wut.browser.core.PressureTrackerTest" time="0.0"/>
+  <testcase name="calibration never overrides actual thermal status memory pressure or recovery cooldown" classname="dev.wut.browser.core.PressureTrackerTest" time="0.001"/>
+  <testcase name="automatic budgets start conservatively across actual RAM classes and low RAM flag wins" classname="dev.wut.browser.core.PressureTrackerTest" time="0.003"/>
+  <testcase name="missing partial and invalid device thresholds retain conservative fallback" classname="dev.wut.browser.core.PressureTrackerTest" time="0.007"/>
+  <testcase name="unknown and NaN metrics never stand in for a previously pressured source recovering" classname="dev.wut.browser.core.PressureTrackerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

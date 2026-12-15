@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "populations": [
+    2,
+    4,
+    8
+  ],
+  "sharedDefaultControls": true,
+  "persistentStores": [
+    "cookie",
+    "local",
+    "indexed",
+    "cache",
+    "serviceWorker"
+  ],
+  "actualIndependentSplit": true,
+  "operations": {
+    "status": "passed",
+    "providerVersion": "145.0.7632.218",
+    "scopedClears": 2,
+    "durableCompletionBeforeSuccess": true,
+    "loadedDeletion": "pending_restart"
+  },
+  "websitePopup": {
+    "status": "passed",
+    "openerProfileSharedIntentionally": true,
+    "realGesture": true,
+    "retainedLocationPreserved": true,
+    "riskDecisionAndDurableMapping": true,
+    "actualPostMessageAndBack": true,
+    "savedTabsBeforePopup": 32,
+    "ownedGoogleRedirect": true,
+    "realGoogleLoginTested": false,
+    "cookieTransferClaimed": false,
+    "visualReviewRequired": true
+  },
+  "profileUi": {
+    "status": "passed",
+    "languages": [
+      "en",
+      "th"
+    ],
+    "multiProfileSupported": true,
+    "clearDataSupported": true,
+    "cancelPreservesSession": true,
+    "visualReviewRequired": true
+  },
+  "profileUpgrade": "passed_code_12_to_13_eight_profiles",
+  "closedProfileRetained": true,
+  "unknownNativeProfilesPreserved": true,
+  "rememberedFullscreenModePreserved": true,
+  "scope": "Owned fixtures; synthetic login is live-server evidence, persistent cookies are separately checked across process/update. No real-game session continuity claim."
+}

@@ -1,0 +1,43 @@
+{
+  "base": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "createdUtc": "2026-12-14T21:00:37.969531+00:00",
+  "files": {
+    "app/src/test/java/dev/wut/browser/data/SessionRetirementMetadataTest.kt": {
+      "sha256": "8d654d4c10fc9f0c3a486daee9b71075bfa46230759750d93394d03e96a61430",
+      "bytes": 3264
+    },
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": {
+      "sha256": "472fababb4f928a27a1ab1d9c0a21ffdef53bd50210b1bdbb3ca9ce7afa1e66b",
+      "bytes": 5817
+    },
+    "core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt": {
+      "sha256": "e0595d42b070fcebae090820f24e17932c3de1a3ad0127950090c3c151cfbbc8",
+      "bytes": 10955
+    },
+    "app/src/androidTest/java/dev/wut/browser/ProfileOperationDeviceTest.kt": {
+      "sha256": "a1c85612b6edb0b4f9ca5323b253a8221048ef1ab6421d60b970b6ec091d4b7a",
+      "bytes": 27636
+    },
+    "app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt": {
+      "sha256": "c45ab4c0a0dacd7b26cc50115996a997c3bf1b88649285f2dec73ea4bf895fff",
+      "bytes": 34475
+    },
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": {
+      "sha256": "09be2ebdc47267b6a673a6aabf0b78e3caef250b7daf69a3162e24f462529422",
+      "bytes": 33065
+    },
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": {
+      "sha256": "8ff0cb313cb25e66dca7909d07de89353e6cef35083edddc6c765c836e1954a4",
+      "bytes": 36259
+    },
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": {
+      "sha256": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+      "bytes": 125994
+    },
+    "core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt": {
+      "sha256": "2a556ac045445620e6c32888d66629c18286d76b96bc1d832503e72e82bd83bf",
+      "bytes": 4545
+    }
+  },
+  "scope": "final product bytes unchanged from116-test ordered run; only instrumented regression now controls earlier writer deterministically"
+}

@@ -1,0 +1,17 @@
+{
+  "runId": 49393004573,
+  "attempt": 1,
+  "candidateHead": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "testedSource": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+  "tree": "cabb257a0b6f954508b7eedae4782f38c24413ca",
+  "parents": [
+    "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "bc3960a2084a55c8ece19bce98538d1b87dd790c"
+  ],
+  "localEvidenceCheckout": "/workspace/scratch/7b31a3e72acd/Wut-Browser-android-evidence-bc3960a",
+  "actualGitCommitObjectFetched": true,
+  "gitObjectShaVerified": true,
+  "trackedClean": true,
+  "qualification": "pending",
+  "snapshotAtUTC": "2026-12-14T21:09:02.566321+00:00"
+}

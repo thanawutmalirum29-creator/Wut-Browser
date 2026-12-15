@@ -1,0 +1,26 @@
+{
+  "reviewer": "qa_security",
+  "commit": "a54b0f884ab614de4e2e4c4a08bfe2d4e1fdc12d",
+  "path": "cloud/test/peer-session-recovery.test.mjs",
+  "sha256": "f5d6a94d50383be23b248ff46915cc379c569deb9d23deb76fcb8038f86b71c1",
+  "decision": "Source assertion correction approved; whole-file native verification still required.",
+  "basisDiagnosticRun": 49419622019,
+  "strictChecks": [
+    "Exactly two complete control RPC objects, original KeyA-down then KeyA-up only.",
+    "Both have the expected initial.seq+1 and exact original capability binding.",
+    "One navigation and one open remain mandatory.",
+    "The complete profile remains deeply equal except for the explicitly expected cleanup sequence increment.",
+    "Allocation count1 and empty page errors remain mandatory.",
+    "Other cases retain original default sequence equality."
+  ],
+  "unchanged": [
+    "runtime product",
+    "worker-result fixture",
+    "Chromium sandbox",
+    "all case timeouts",
+    "test titles",
+    "other test bodies"
+  ],
+  "failurePreservation": "Original149/150 suite and dedicated diagnostic failure remain separate, immutable evidence.",
+  "qualification": "pending actual whole-file native run; no pass inferred from source review"
+}

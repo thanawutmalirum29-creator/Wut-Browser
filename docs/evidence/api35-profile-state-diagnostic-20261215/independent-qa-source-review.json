@@ -1,0 +1,54 @@
+{
+  "reviewer": "Agent 3 / qa_security",
+  "status": "approved for four-original-method diagnostic",
+  "qualification": false,
+  "commit": "e1f478be37e769b83a0ef84127810968111d3a8a",
+  "tree": "9fd6efd6a03a008aad73505407d38ec576242513",
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "files": {
+    ".github/workflows/diagnostic-api35-profile-panel.yml": "67ba3e2d7a1fc1b615d686f450d9db893c67d316a38c246f3f1e06e6a65027f3",
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt": "a7c1b784eb9e154db0987d8b91c7012159c0e2c508d2e2e1a27dc5dfb2d1f2bc",
+    "scripts/diagnose-api35-profile-panel.sh": "896ef1f9be6db9c60512dee335f74cfcdff8409bca038b3d7d729f5005a14d47"
+  },
+  "unchangedPreludeFiles": {
+    "app/src/androidTest/java/dev/wut/browser/BrowserDeviceTest.kt": "fe55f7d1277a7e17e646819b1976c90d8c964fc16b3db8b7329a0a96f3a9888d",
+    "app/src/androidTest/java/dev/wut/browser/NetworkDeviceTest.kt": "1e0d8dade91e5982005fe11938308dc45fe68657e89b981ea73bf66633d52d4c",
+    "app/src/androidTest/java/dev/wut/browser/LocalizationDeviceTest.kt": "862472b7ff04f4743664384b4d18534d75b98b36e12e0ba84d2d306d7eda08ac"
+  },
+  "originalRun": 49418134247,
+  "originalArtifact": 16824596069,
+  "originalRawLogSha256": "7a43ed096e2a30913d258c7513b6d693c8164de7dd2ce96107ab1835aa3e03df",
+  "selectedOriginalMethods": [
+    "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+    "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+    "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+    "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+  ],
+  "originalActualStartPositions": [
+    2,
+    29,
+    30,
+    31
+  ],
+  "originalTestReconstruction": "Removing77 diagnostic-only inserted lines reconstructs the434 ProfileLocalization source byte for byte; no removed/replaced lines",
+  "metadataObservation": "Uses the existing original snapshot; adds no store load, barrier, mutation, cache clearing or gesture",
+  "runtimeDiffEmpty": true,
+  "runnerFidelity": [
+    "One instrumentation process with exact four starts and completion order required",
+    "First3 XML cases must actually pass without skipped/failure/error children",
+    "Target cannot skip; original target failure remains preserved through unchanged parser result",
+    "Original API35 image SHA, WebView124, fixture true and1200-second runner/35-minute job bounds unchanged",
+    "Hidden files allowed only in explicit diagnostic directory and two APK paths; archives source workflow copy"
+  ],
+  "checks": {
+    "bashSyntax": "passed",
+    "actionlint": "passed",
+    "sourceDiffWhitespace": "passed"
+  },
+  "scopeLimits": [
+    "Four selected original methods are a reduced diagnostic, not equivalent to all42 original cases",
+    "Omitted startups, cache state and rendering load remain unknown; profile counts alone cannot establish equivalence",
+    "Additional read-only capture and metadata logging can affect timing",
+    "Original full-suite failure and isolated no-swipe pass remain separate; no repair or qualification claimed"
+  ]
+}

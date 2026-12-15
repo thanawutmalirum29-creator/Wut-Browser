@@ -1,0 +1,64 @@
+{
+  "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/platform36.zip",
+  "archiveBytes": 65878410,
+  "archiveSha256": "37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e",
+  "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36",
+  "archivePrefix": "android-36",
+  "criticalMatches": [
+    {
+      "archiveMember": "android-36/android.jar",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/android.jar",
+      "bytes": 27768026,
+      "archiveMemberSha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+      "installedSha256": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+      "matched": true
+    },
+    {
+      "archiveMember": "android-36/core-for-system-modules.jar",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/core-for-system-modules.jar",
+      "bytes": 1464749,
+      "archiveMemberSha256": "4afd3df39082ca1ca32a1effeaff7971d878e75bd01a68a4205c105deec4c559",
+      "installedSha256": "4afd3df39082ca1ca32a1effeaff7971d878e75bd01a68a4205c105deec4c559",
+      "matched": true
+    },
+    {
+      "archiveMember": "android-36/framework.aidl",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/framework.aidl",
+      "bytes": 121424,
+      "archiveMemberSha256": "d45522596d198f64877be16fef2c8c3384b095e83eafec46976f5c5836619b20",
+      "installedSha256": "d45522596d198f64877be16fef2c8c3384b095e83eafec46976f5c5836619b20",
+      "matched": true
+    },
+    {
+      "archiveMember": "android-36/source.properties",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/source.properties",
+      "bytes": 257,
+      "archiveMemberSha256": "72291ff6611dbfc46fdfb6de2821c4a62c87befa5200713847eda426e3a501c2",
+      "installedSha256": "72291ff6611dbfc46fdfb6de2821c4a62c87befa5200713847eda426e3a501c2",
+      "matched": true
+    }
+  ],
+  "probes": [],
+  "removedAnything": false,
+  "archiveMemberCount": 11342,
+  "regularFileCount": 11342,
+  "missingOrMismatchedMembers": [],
+  "installedInventoryComplete": true,
+  "inventory": {
+    "path": "/workspace/scratch/a3dade00c754/evidence/web/toolchain-installer-audit/platform36.zip.inventory.json.gz",
+    "uncompressedSha256": "d688bfeef688cd1328bcf8464c5263029efbffdb3111902a5eebb514a8c2d859",
+    "gzipSha256": "d54593c79236326674a056d79cd1ff97358778ddd19daa547425429beb0d6ac4"
+  },
+  "androidJarCheck": {
+    "crcFailureMember": null,
+    "requiredClassEntries": [
+      "android/app/Activity.class",
+      "android/os/Build.class",
+      "android/webkit/WebView.class"
+    ],
+    "requiredClassesPresent": true,
+    "passed": true
+  },
+  "archiveUnchangedDuringAudit": true,
+  "eligibleForRootToRemoveRedundantDownload": true
+}

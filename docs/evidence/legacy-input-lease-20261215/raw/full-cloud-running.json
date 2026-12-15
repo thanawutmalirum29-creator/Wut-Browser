@@ -1,0 +1,11 @@
+{
+  "command": [
+    "npm",
+    "test"
+  ],
+  "cwd": "/workspace/scratch/7b31a3e72acd/Wut-Browser-legacy-input-lease/cloud",
+  "started": "2026-12-14T21:43:28.825284+00:00",
+  "browser": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell",
+  "sandboxDisabled": false,
+  "sourceInputs": 66
+}

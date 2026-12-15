@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "reviewer": "Agent2 independent read-only unchanged planner review",
+  "reviewedAtUTC": "2026-12-15T00:05:26.131935+00:00",
+  "baselineHead": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "scenario": "Only a proven ProfileLocalizationDeviceTest helper repair and exact approved peer-session-recovery.test.mjs correction, plus ordinary handoff/docs; no diagnostic workflow/script imported into the PR",
+  "sourceHashes": {
+    "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+    "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "scripts/cloud_evidence.py": "397f0af0cfeb8fd77b2a2517ed10b7f8d156166e58ef27b860404d13d64d11c6",
+    "scripts/android_versions.py": "eaa5ecb3d66ef3260997c3571140079e9d54e1033d302bec5458c771b62b93db",
+    ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+    ".github/workflows/web.yml": "1eb303a370805a880425b3bfd6510e15df83f6b9debfa294f1a8fd81ff9d4309",
+    ".github/workflows/web-experiments.yml": "df913204d2120d3abe5ef1f066e2cef6bdd5e75387645c5cbc0fe980c2b5a7c9",
+    ".github/workflows/pr-retire.yml": "0f99dd83ef89410a820a7205c66f40d78200edb3debe71fe568e884b3fa03625"
+  },
+  "classifications": [
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt",
+      "category": "native",
+      "affects": [
+        "android"
+      ]
+    },
+    {
+      "path": "cloud/test/peer-session-recovery.test.mjs",
+      "category": "cloud-tests",
+      "affects": [
+        "cloud",
+        "host",
+        "web"
+      ]
+    }
+  ],
+  "channel": {
+    "titlePrefix": "[qualify-shards] ",
+    "resolved": "smoke",
+    "enduranceMinutes": [],
+    "smokeStreams": [
+      1,
+      2,
+      4,
+      6,
+      8
+    ],
+    "finalReleaseGatesChanged": false
+  },
+  "freshGroups": {
+    "android": {
+      "reason": "The app/androidTest path is categorized native. Android is one aggregate fingerprint; the planner has no per-class or per-shard reuse for this change.",
+      "requiredSuites": [
+        "build",
+        "device-tests",
+        "device-tests-api35-regression",
+        "device-api37-browser-cloud",
+        "device-api37-isolation",
+        "device-api37-localization",
+        "device-api37-network-profiles",
+        "device-api37-controls",
+        "device-api37-profile-upgrade",
+        "device-api37-published-source-migration",
+        "device-api37-same-source-upgrade"
+      ]
+    },
+    "cloud": {
+      "reason": "Any cloud/test input changes the cloud-tests component. The isolated diagnostic150/150 run is scoped proof, not an eligible same-PR ci.yml predecessor.",
+      "requiredSuites": [
+        "cloud-play",
+        "cloud-smoke-1",
+        "cloud-smoke-2",
+        "cloud-smoke-4",
+        "cloud-smoke-6",
+        "cloud-smoke-8"
+      ]
+    },
+    "host": {
+      "reason": "Host explicitly includes cloud-tests in its dependency closure, even though product bytes do not change.",
+      "requiredSuites": [
+        "cloud-host"
+      ]
+    },
+    "web": {
+      "reason": "Web explicitly includes cloud-tests. All eight required jobs share the Web group fingerprint; there is no individual static/PWA/engine reuse here. Original434 Web was also cancelled.",
+      "requiredSuites": [
+        "static-web",
+        "PWA and local files on Linux WebKit",
+        "Owned runtime on chromium",
+        "Owned runtime on firefox",
+        "Owned runtime on webkit",
+        "Cloud Play from Wut Web on chromium",
+        "Cloud Play from Wut Web on firefox",
+        "Cloud Play from Wut Web on webkit"
+      ]
+    }
+  },
+  "sourceUnchangedGroups": {
+    "windows": {
+      "sameInputs": true,
+      "latestMatchingSourceRun": 49418134247,
+      "actualSourceConclusion": "cancelled",
+      "eligibleFromThatRun": false,
+      "expectedAction": "Run: latest matching source is cancelled, despite desktop-windows passing."
+    },
+    "linux": {
+      "sameInputs": true,
+      "latestMatchingSourceRun": 49418134247,
+      "actualSourceConclusion": "cancelled",
+      "eligibleFromThatRun": false,
+      "expectedAction": "Run: latest matching source is cancelled, despite desktop-linux passing."
+    },
+    "web-experiments": {
+      "sameInputs": true,
+      "latestSourceRun": 49418134289,
+      "actualSourceConclusion": "success",
+      "successfulGroupPredicate": true,
+      "requiredSuites": [
+        "Owned WASI host and package contracts",
+        "Owned runtime contracts on chromium",
+        "Owned runtime contracts on firefox",
+        "Owned runtime contracts on webkit"
+      ],
+      "expectedAction": "Eligible for PR component reuse only if the new planner proves identical actual environment, same-base ancestry, exact inputs/suites, original source and artifact contents. The new evidence/planner job still executes."
+    }
+  },
+  "actualCancellationSourceRestrictions": [
+    "Live CI49418134247 attempt1 is completed/cancelled. Both endurance jobs and verify-complete-evidence are cancelled; Desktop Linux/Windows, Host, build and all smoke jobs passed, while cloud-play and API35 failed.",
+    "successful_group permits a completed success or active source (then requires actual selected job/artifact checks). Its completed-failure exception is restricted to ci.yml attempt1, recognized independent groups, all job conclusions in success/skipped/failure, and failures entirely in other suites. A cancelled run never enters this exception.",
+    "candidate selects the newest matching source and validate fails closed. It does not search past that newer failed/cancelled matching evidence to an older green run.",
+    "Isolated push-only diagnostic workflows are unrelated: reuse requires the same workflow path, pull_request event, same repository/head branch/PR, an earlier run, ancestor head and exact synthetic merge parents with unchanged base.",
+    "Normal workflow concurrency has cancel-in-progress:false and includes source head in the group. Superseding a head alone does not cancel its run.",
+    "Automatic retire_candidates keeps a mixed CI run if any of Android, Cloud, Host, Linux or Windows still matches. It requires all five changed before cancelling the entire run, an active older attempt1 run and known job inventory. In this two-test-change scenario Linux/Windows still match, so that all-changed condition is false.",
+    "The separate cancellation guard rechecks current and old PR identity/base/head, actual ancestry, active jobs and attempt1 immediately before cancellation; active release/signing/publish/deploy/endurance jobs are protected (the named published-source emulator migration is explicitly a test-only exception). Unknown or unconfirmed state keeps the run."
+  ],
+  "reuseConditions": [
+    "Exact source/component hashes are necessary but not sufficient: hosted image identity, architecture/OS, actual Chrome and workflow-specific external tools/images must match the source receipt. Desktop environment is validated per platform.",
+    "The planner independently verifies raw source-bound original artifacts, producer metadata, digests, source/suite inventories and nonexpiry. It checks actual source run identity again afterward and follows only validated earlier direct-execution receipts.",
+    "Unknown root inputs, diagnostic workflow/script imports, release notes or gate changes can invalidate additional components. Ordinary docs/handoff files are excluded by the existing explicit category rule.",
+    "PR reuse does not certify a release. Final exact-source release and endurance gates remain unchanged."
+  ],
+  "liveApi": {
+    "ciRun": {
+      "id": 49418134247,
+      "status": "completed",
+      "conclusion": "cancelled",
+      "attempt": 1
+    },
+    "ciJobs": {
+      "total": 25,
+      "cancelled": [
+        "cloud-endurance-30",
+        "cloud-endurance-60",
+        "verify-complete-evidence"
+      ],
+      "failed": [
+        "cloud-play",
+        "device-tests-api35-regression"
+      ]
+    },
+    "runtimeRun": {
+      "id": 49418134289,
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    "retainedFiles": {
+      "ciRun.json": "bfaba77bafa62083782b93d73e53306a744496c1df70066e07edc0dc18447ff1",
+      "ciJobs.json": "0f944863efe6b4c779d6e3f144d6e42e7d30a8595f984489af3e37ca2768a4d7",
+      "runtimeRun.json": "f33a9837a274ff530388bb64b4ce8dca423532da67b8f0f4c6d274bd17a9d7f2"
+    }
+  },
+  "verificationScope": "Executed unchanged category/closure/suites/channel_for/successful_group logic on exact checked-out source and retained live API JSON. No test run, planner mutation, acceptance change, cancellation or CI dispatch was performed.",
+  "changedSourceFiles": []
+}

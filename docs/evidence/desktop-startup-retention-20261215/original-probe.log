@@ -1,0 +1,47 @@
+(node:5) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5) DeprecationWarning: mock.module(): options.namedExports is deprecated. Use options.exports instead.
+{
+  "source": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "scope": "Real encrypted state, filesystem and TCP bind; only Chromium preflight/tab execution mocked",
+  "files": {
+    "desktop/host/index.mjs": "429dc9017d56c6fd9bc2f5bb4736a7d4321708d3e269c9397936b88edda26977",
+    "desktop/host/sessions.mjs": "944bd5fc7cfda8326adc2582e230c8b164b3a9fbb4e40e52801308dd1c861133",
+    "desktop/host/state.mjs": "e8d83bc6fe119a76c2b792b6d298cea5b7ccd787af9ee1b96ac047cc87e42b80",
+    "desktop/host/peer.mjs": "21f2bab00dc533ad23d9719b7d7180bfee45f79e5ed04a2cb6ab9af44107871a"
+  },
+  "before": {
+    "sessions": 1,
+    "marker": true
+  },
+  "failure": {
+    "name": "Error",
+    "code": "EADDRINUSE",
+    "message": "listen EADDRINUSE: address already in use :::49637"
+  },
+  "launches": 1,
+  "closes": 1,
+  "after": {
+    "sessions": 0,
+    "marker": false,
+    "profile": false
+  }
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Transient bind failure must preserve still-authorized session metadata
+
+0 !== 1
+
+    at file:///workspace/scratch/a3dade00c754/desktop-startup-probe.mjs:56:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

@@ -1,0 +1,420 @@
+{
+  "lazy_admission": {
+    "status": "passed",
+    "metadataTabs": 8,
+    "sessionMode": "independent",
+    "independentMetadataProfiles": [
+      "wut_07248d8865ec46f997b41d475ebf5bbb",
+      "wut_32add9e814c74743881fb753c809a048",
+      "wut_a7183780de5842fdb06e50e0af45e8e8",
+      "wut_d733ace87672459ba734d7be43b12746",
+      "wut_4b0c135b83eb4c1fa26e4530639e0713",
+      "wut_c41542905e674a0881d80dcbf17c384d",
+      "wut_a5a555cbe53547f7889a962d155019e6"
+    ],
+    "pendingRegistrationsBeforeLoad": 0,
+    "residentBeforeExplicitLoad": 1,
+    "residentAfterExplicitLoad": 2,
+    "warningDeclinedPreservesSelection": true,
+    "acceptedRequestLoadsExactProfile": true,
+    "subsequentRequestWarnedAgain": true,
+    "subsequentRequestDeclinedPreservesBothDocuments": true,
+    "customResidentCapUnchanged": true,
+    "configuredResidentRecommendation": 1,
+    "subsequentRequestedResidents": 3,
+    "timestampEpochMs": 1797290802301
+  },
+  "sdk": 37,
+  "device": "sdk_gphone64_x86_64",
+  "webViewVersion": "145.0.7632.218",
+  "fullscreen_modes": {
+    "status": "passed",
+    "method": "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls",
+    "captures": {
+      "withTabs": {
+        "hierarchy": "files\/adaptive-fullscreen-with-tabs.xml",
+        "screenshot": "files\/adaptive-fullscreen-with-tabs.png"
+      },
+      "plain": {
+        "hierarchy": "files\/adaptive-fullscreen-plain.xml",
+        "screenshot": "files\/adaptive-fullscreen-plain.png"
+      },
+      "floating": {
+        "hierarchy": "files\/adaptive-fullscreen-floating.xml",
+        "screenshot": "files\/adaptive-fullscreen-floating.png"
+      }
+    },
+    "records": [
+      {
+        "tabId": "adaptive-fixture",
+        "profileId": "Default",
+        "nativeProfileId": "Default",
+        "documentIdBefore": "840b6e2d-3d9d-4640-bd7e-57114e27aaac",
+        "documentIdAfter": "840b6e2d-3d9d-4640-bd7e-57114e27aaac",
+        "sameWebView": true
+      },
+      {
+        "tabId": "4b1229df-38ce-4db6-a896-7efb51e1b46c",
+        "profileId": "Default",
+        "nativeProfileId": "Default",
+        "documentIdBefore": "ce8d8299-34d8-4686-b19a-ea3ee278b2e8",
+        "documentIdAfter": "ce8d8299-34d8-4686-b19a-ea3ee278b2e8",
+        "sameWebView": true
+      }
+    ],
+    "selectedFromStrip": "adaptive-fixture",
+    "modesObserved": [
+      "WITH_TABS",
+      "PLAIN",
+      "FLOATING"
+    ],
+    "floatingSelection": [
+      "adaptive-fixture",
+      "4b1229df-38ce-4db6-a896-7efb51e1b46c",
+      "adaptive-fixture"
+    ],
+    "dragPreservedSelection": true,
+    "multiProfileSupported": true,
+    "systemFullscreenNotices": [
+      {
+        "status": "passed",
+        "phase": "adaptive-with-tabs",
+        "outcome": "acknowledged",
+        "settingReadCommand": "settings --user current get secure immersive_mode_confirmations",
+        "settingBefore": "",
+        "settingAfter": "confirmed",
+        "settingReadCount": 3,
+        "settingWritePerformed": false,
+        "settingReadbacks": [
+          {
+            "read": 1,
+            "rawOutput": "\n",
+            "normalizedValue": "",
+            "confirmed": false,
+            "elapsedMs": 163
+          },
+          {
+            "read": 2,
+            "rawOutput": "\n",
+            "normalizedValue": "",
+            "confirmed": false,
+            "elapsedMs": 6183
+          },
+          {
+            "read": 3,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 13078
+          }
+        ],
+        "confirmationSemantics": "only_exact_confirmed_is_confirmed",
+        "noticeAbsentAfter": true,
+        "settingConfirmedBeforeAppAssertions": true,
+        "actions": [
+          {
+            "packageName": "com.android.systemui",
+            "titleResourceId": "com.android.systemui:id\/immersive_cling_title",
+            "title": "Viewing full screen",
+            "descriptionResourceId": "com.android.systemui:id\/immersive_cling_description",
+            "description": "To exit, swipe down from the top of your screen",
+            "buttonResourceId": "com.android.systemui:id\/ok",
+            "label": "Got it",
+            "className": "android.widget.Button",
+            "enabled": true,
+            "clickable": true,
+            "bounds": [
+              835,
+              436,
+              1017,
+              562
+            ],
+            "action": "tap",
+            "purpose": "acknowledge observed Android fullscreen education",
+            "replayed": false,
+            "startedElapsedMs": 8050,
+            "delivered": true,
+            "finishedElapsedMs": 8829
+          }
+        ],
+        "actionsReplayed": false,
+        "captures": {
+          "before": {
+            "hierarchy": "files\/system-fullscreen-notices\/adaptive-with-tabs-before.xml",
+            "screenshot": "files\/system-fullscreen-notices\/adaptive-with-tabs-before.png"
+          },
+          "after": {
+            "hierarchy": "files\/system-fullscreen-notices\/adaptive-with-tabs-after.xml",
+            "screenshot": "files\/system-fullscreen-notices\/adaptive-with-tabs-after.png"
+          }
+        },
+        "observerRetries": [],
+        "uiAutomatorIdleTimeoutMs": 1000,
+        "waitTimeoutMs": 15000,
+        "pollIntervalMs": 100,
+        "waitScope": "starting_new_observation_attempts",
+        "elapsedMs": 13742
+      },
+      {
+        "status": "passed",
+        "phase": "adaptive-plain",
+        "outcome": "already_confirmed",
+        "settingReadCommand": "settings --user current get secure immersive_mode_confirmations",
+        "settingBefore": "confirmed",
+        "settingAfter": "confirmed",
+        "settingReadCount": 2,
+        "settingWritePerformed": false,
+        "settingReadbacks": [
+          {
+            "read": 1,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 31
+          },
+          {
+            "read": 2,
+            "rawOutput": "confirmed\n",
+            "normalizedValue": "confirmed",
+            "confirmed": true,
+            "elapsedMs": 5363
+          }
+        ],
+        "confirmationSemantics": "only_exact_confirmed_is_confirmed",
+        "noticeAbsentAfter": true,
+        "settingConfirmedBeforeAppAssertions": true,
+        "actions": [],
+        "actionsReplayed": false,
+        "captures": {},
+        "observerRetries": [],
+        "uiAutomatorIdleTimeoutMs": 1000,
+        "waitTimeoutMs": 15000,
+        "pollIntervalMs": 100,
+        "waitScope": "starting_new_observation_attempts",
+        "elapsedMs": 5363
+      }
+    ],
+    "staleObservationRetries": [],
+    "uiAutomatorIdleTimeoutMs": 1000,
+    "scope": "Owned local fixture, rendered mode controls and real WebView\/document identity; no game graphics or public-site performance claim",
+    "timestampEpochMs": 1797290875954
+  },
+  "critical_game_protection": {
+    "status": "passed",
+    "sessionMode": "sharedDefault",
+    "scope": "Injected policy input with real WebView lifecycle actions; not measured OS memory pressure",
+    "ordinaryPinnedKeepAliveReclaimed": true,
+    "protectedDocumentsRetained": 2,
+    "automaticReloadsAfterRecovery": 0,
+    "timestampEpochMs": 1797290885282
+  },
+  "adaptive_settings_persistence": {
+    "status": "passed",
+    "sessionMode": "independent",
+    "allocatedProfileId": "wut_1c5ef1e447bb46289d3b483afd78dc08",
+    "fullscreenMode": "WITH_TABS",
+    "storedFullscreenMode": "WITH_TABS",
+    "restoredFullscreenMode": "WITH_TABS",
+    "scope": "Encrypted storage and Activity recreation; separate host script covers process stop and relaunch",
+    "timestampEpochMs": 1797290894392
+  },
+  "repeated_open_close": {
+    "status": "passed",
+    "cycles": 20,
+    "sessionMode": "sharedDefault",
+    "samples": [
+      {
+        "completedCycles": 5,
+        "appProcessPssKb": 264538,
+        "sessionMode": "sharedDefault",
+        "appProcessCpuMs": 4992,
+        "elapsedMs": 4944,
+        "appProcessCpuPercentOneCore": 100.97087378640776
+      },
+      {
+        "completedCycles": 10,
+        "appProcessPssKb": 262211,
+        "sessionMode": "sharedDefault",
+        "appProcessCpuMs": 9884,
+        "elapsedMs": 9772,
+        "appProcessCpuPercentOneCore": 101.1461318051576
+      },
+      {
+        "completedCycles": 15,
+        "appProcessPssKb": 265015,
+        "sessionMode": "sharedDefault",
+        "appProcessCpuMs": 15336,
+        "elapsedMs": 15030,
+        "appProcessCpuPercentOneCore": 102.03592814371258
+      },
+      {
+        "completedCycles": 20,
+        "appProcessPssKb": 262350,
+        "sessionMode": "sharedDefault",
+        "appProcessCpuMs": 20363,
+        "elapsedMs": 20649,
+        "appProcessCpuPercentOneCore": 98.6149450336578
+      }
+    ],
+    "scope": "Main app\/instrumentation process. Ownership release verified; PSS trend alone cannot prove absence of leaks.",
+    "timestampEpochMs": 1797290921535
+  },
+  "manual_suspend_preserved": {
+    "status": "passed",
+    "sessionMode": "sharedDefault",
+    "timestampEpochMs": 1797290927968
+  },
+  "background_and_memory_pressure": {
+    "status": "passed",
+    "sessionMode": "sharedDefault",
+    "scope": "Synthetic Android trim callback; protected fixture explicitly marked as a game; not an actual OS low-memory kill",
+    "timestampEpochMs": 1797290941352
+  },
+  "file_picker_selection": {
+    "status": "passed",
+    "scope": "One host-seeded synthetic Downloads file selected through Android UI; local fixture displayed its filename; no contents transmitted",
+    "timestampEpochMs": 1797290950807
+  },
+  "profile_storage": {
+    "status": "passed",
+    "checked": [
+      "cookies",
+      "localStorage",
+      "IndexedDB",
+      "CacheStorage"
+    ],
+    "timestampEpochMs": 1797290960289
+  },
+  "tabs_and_switches": {
+    "status": "passed",
+    "sessionMode": "sharedDefault",
+    "samples": [
+      {
+        "tabCount": 1,
+        "switchCount": 100,
+        "sessionMode": "sharedDefault",
+        "elapsedMs": 7178,
+        "appProcessCpuMs": 5224,
+        "appProcessCpuPercentOneCore": 72.777932571747,
+        "appProcessPssKb": 282711,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App\/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 2,
+        "switchCount": 100,
+        "sessionMode": "sharedDefault",
+        "elapsedMs": 10295,
+        "appProcessCpuMs": 11468,
+        "appProcessCpuPercentOneCore": 111.39388052452647,
+        "appProcessPssKb": 279199,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App\/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 4,
+        "switchCount": 100,
+        "sessionMode": "sharedDefault",
+        "elapsedMs": 10683,
+        "appProcessCpuMs": 12520,
+        "appProcessCpuPercentOneCore": 117.19554432275578,
+        "appProcessPssKb": 284487,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App\/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 8,
+        "switchCount": 100,
+        "sessionMode": "sharedDefault",
+        "elapsedMs": 10707,
+        "appProcessCpuMs": 12060,
+        "appProcessCpuPercentOneCore": 112.63659288316055,
+        "appProcessPssKb": 279933,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App\/instrumentation process only; excludes out-of-process WebView renderers"
+      }
+    ],
+    "timestampEpochMs": 1797291008347
+  },
+  "activity_recreation": {
+    "status": "passed",
+    "sessionMode": "independent",
+    "allocatedProfileId": "wut_9492ae5a3267479e8a74738bbd13b5b3",
+    "restoredProfileId": "wut_9492ae5a3267479e8a74738bbd13b5b3",
+    "actualWebViewProfileId": "wut_9492ae5a3267479e8a74738bbd13b5b3",
+    "scope": "Activity recreation and persisted metadata; not OS process-death simulation",
+    "timestampEpochMs": 1797291015816
+  },
+  "split_and_rotation": {
+    "status": "passed",
+    "sessionMode": "sharedDefault",
+    "visibility": [
+      {
+        "requested": 1,
+        "visible": 1,
+        "measuredPaneBudget": 2
+      },
+      {
+        "requested": 2,
+        "visible": 2,
+        "measuredPaneBudget": 2
+      },
+      {
+        "requested": 4,
+        "visible": 4,
+        "measuredPaneBudget": 2
+      },
+      {
+        "requested": 2,
+        "visible": 2,
+        "measuredPaneBudget": 2
+      },
+      {
+        "requested": 1,
+        "visible": 1,
+        "measuredPaneBudget": 2
+      }
+    ],
+    "scope": "Engine visibility, adaptive expansion gates and Activity orientation; a gated four-pane request is not a four-pane pass",
+    "timestampEpochMs": 1797291036122
+  },
+  "close_ownership": {
+    "status": "passed",
+    "sessionMode": "sharedDefault",
+    "scope": "Engine WebView ownership count; a long-running heap leak analysis is still required",
+    "timestampEpochMs": 1797291044262
+  },
+  "file_picker_cancel": {
+    "status": "passed",
+    "scope": "Real fixture input gesture, system picker, encrypted checkpoint and null cancellation callback",
+    "timestampEpochMs": 1797291054551
+  },
+  "profile_clear_scope": {
+    "status": "passed",
+    "checked": [
+      "cookies",
+      "localStorage",
+      "IndexedDB",
+      "CacheStorage",
+      "unaffected document identity"
+    ],
+    "timestampEpochMs": 1797291065058
+  },
+  "renderer_termination_recovery": {
+    "status": "passed",
+    "scope": "Actual renderer terminated through AndroidX API; not a native crash injection",
+    "timestampEpochMs": 1797291071208
+  }
+}

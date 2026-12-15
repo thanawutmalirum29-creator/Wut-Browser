@@ -1,0 +1,7 @@
+{
+  "recordedAtUTC": "2026-12-14T19:11:00Z",
+  "operation": "rerun_workflow_job",
+  "jobId": 151931728726,
+  "runId": 49366700829,
+  "scope": "Original connector response to targeted retry. The active-run lifecycle constraint is preserved; no cancellation or bypass was attempted."
+}

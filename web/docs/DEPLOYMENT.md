@@ -4,6 +4,10 @@
 
 Keep the Pages build command as `npm run build` from `web`. Branch builds compile Web Preview from source. On the production branch, Pages must use the SHA-256 pinned public release ZIP in `web/production-web.json`. A missing or invalid archive fails the build. A verified Stable release promotes the pin after the full 30/60/120 gate and public asset verification. Check the deployed shell-manifest.json and service worker against the ZIP after the promotion. Keep the pin inside the Pages project root so the release commit changes a watched path. The production origin stays unchanged. Earlier deployment notes below are historical.
 
+Pages build watch paths must include both `web/*` and `app/src/main/assets/cloud/*`. The Web build imports its shared receiver through `scripts/network.mjs` and copies those Android assets into `dist/network/`; a receiver-only change is therefore a Web input change. Watching only the project root can skip a required deployment even when Web CI passes. Pages' `*` wildcard includes nested paths, as documented in [build watch paths](https://developers.cloudflare.com/pages/configuration/build-watch-paths/).
+
+On 15 December 2026 at 02:18 Asia/Bangkok, Preview deployment `a666e7d9-ff9f-41e0-a9cd-047b1d263ee2` succeeded in 46 seconds from exact source `8620e2b2ab386df03d783b14994a0452175f39b3`. The previous automatic attempt had been skipped with the old `web/*`-only filter. The dashboard now confirms both required include paths, no exclude paths, and the unchanged `main` production branch. The [immutable Preview](https://a666e7d9.wut-browser-web.pages.dev/) and [branch alias](https://feature-smart-streaming-host.wut-browser-web.pages.dev/) are separate from Production. Both origins match all 73 public distribution files (1,915,675 bytes each) and their effective security/cache rules; the server-only `_headers` is verified through responses. Root `/` uses Pages' `public, max-age=0, must-revalidate`, while the worker and shell manifest use their explicit `no-cache` rules. A real Cloud Browser manually activated the waiting update and completed Preview 0.3.6 → Stable 0.3.5 → Preview 0.3.6 on the same origin, retaining one saved website, Main profile, English, System theme and Auto/Adaptive. The [source-bound evidence](../../docs/evidence/live-preview-8620/README.md) retains the original skipped-build mismatch and initial header-oracle correction. This does not establish physical iPad/PWA or gameplay acceptance. Android/Desktop release qualification remains separate.
+
 Status checkpoint: **13 December 2026 (Asia/Bangkok)**. The dedicated **`wut-browser-web`** Cloudflare Pages project serves **Web 0.2.1 Preview** at **[https://wut-browser-web.pages.dev/](https://wut-browser-web.pages.dev/)**. Existing projects were left intact. The account plan screen was checked during the initial 12 December deployment: **Free, $0, Current plan**. This release adds no paid upgrade, custom domain, Functions, database or storage binding.
 
 ## Verified production deployment — 0.2.1 Preview with profiles
@@ -90,15 +94,15 @@ At that first checkpoint the reviewed `main` transition was still pending. It is
 | Dedicated project | `wut-browser-web`; never reuse ZombiesVsTowers or another site |
 | Plan | Free, no paid upgrade or domain purchase |
 | Production branch | `main`; the initial deployment used `feature/web-edition` |
-| Preview branch | `feature/web-edition`, then explicit web feature branches |
+| Preview branch | Existing custom branch includes `*` and `feature/web-*`, with no exclusions; `feature/smart-streaming-host` is the current reviewed Preview branch |
 | Root directory | `web` |
 | Node version | `24.24.0` |
 | Build command | `npm run build` |
 | Output directory | `dist` |
-| Build watch include paths | `web/*` saved in the dashboard |
+| Build watch include paths | `web/*` and `app/src/main/assets/cloud/*`, saved and verified in the dashboard on 15 December 2026 |
 | Server runtime/resources | None: no Functions, database, KV, Durable Objects, game API or remote browser |
 
-The complete app is static. Configure Git integration to rebuild from the repository. Android source changes must not trigger a web build; web changes must not invoke the Android release/signing workflow. `.github/workflows/web.yml` runs locked dependency installation, build, real Chromium/Firefox product/storage/update tests and artifact capture separately.
+The complete app is static. Configure Git integration to rebuild from the repository. Android-only Kotlin, resources and build configuration do not trigger a Pages build; the shared receiver under `app/src/main/assets/cloud/` does. Pages remains a static Web deployment and never invokes Android release/signing. The repository's GitHub workflows retain their separate qualification and release gates for shared inputs.
 
 Cloudflare's published Free Pages limits at this checkpoint include **500 builds/month**, **one concurrent build**, **20,000 files/site**, **25 MiB/file** and a **20-minute build timeout**. These are hosting limits, not capacity promises for third-party games. More players do not create server-side game computation or session storage in this project. See [official limits](https://developers.cloudflare.com/pages/platform/limits/) and [build configuration](https://developers.cloudflare.com/pages/configuration/build-configuration/).
 

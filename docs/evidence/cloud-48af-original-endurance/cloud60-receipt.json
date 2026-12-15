@@ -1,0 +1,92 @@
+{
+  "run": 49409267785,
+  "attempt": 1,
+  "job": 152080292554,
+  "artifact": 16822667169,
+  "zipBytes": 31856,
+  "zipSha256": "c366d3e287adcdcd861b41b437c16da786d3f5fbc833e2dd11efbb76881d17f7",
+  "reportSha256": "51619fded840db333ac64726c780bafa94f09e744c06f1ab56b2cc06796c8584",
+  "source": "9c4943138fe23ad44732e45f5b5da7c77f3c5cf7",
+  "tree": "8b097947776609e5db86ff4c050826031d964758",
+  "inputCount": 37,
+  "allInputHashesMatch": true,
+  "validatorSha256": "397f0af0cfeb8fd77b2a2517ed10b7f8d156166e58ef27b860404d13d64d11c6",
+  "validatorPassed": true,
+  "checkpointCount": 121,
+  "result": {
+    "streams": 8,
+    "minutes": 60,
+    "durationMs": 3600259,
+    "browser": "158.0.8127.88",
+    "totals": [
+      {
+        "sessionId": "cbe496fc-c758-4ddc-8cec-a7bd9978f23f",
+        "seconds": 3600.268740966797,
+        "frames": 44635,
+        "bytes": 55620370,
+        "decodedFps": 12.39768562055008,
+        "kbps": 123.59159607638401
+      },
+      {
+        "sessionId": "8429436a-a4a4-4754-9c49-4530ae868b6f",
+        "seconds": 3600.26875,
+        "frames": 44610,
+        "bytes": 55872945,
+        "decodedFps": 12.390741663382768,
+        "kbps": 124.15283164624863
+      },
+      {
+        "sessionId": "cdeb4e4a-d5ad-4db4-8e74-c70f4e1284a3",
+        "seconds": 3600.2687509765624,
+        "frames": 44566,
+        "bytes": 55467898,
+        "decodedFps": 12.378520350157638,
+        "kbps": 123.25279435865335
+      },
+      {
+        "sessionId": "9d14ab11-8f51-4ff4-a5cb-d90855dd650d",
+        "seconds": 3600.268751953125,
+        "frames": 44620,
+        "bytes": 55363999,
+        "decodedFps": 12.393519227083786,
+        "kbps": 123.02192489372433
+      },
+      {
+        "sessionId": "825b6068-6882-4ebd-a09f-bf483b4a8642",
+        "seconds": 3600.247812988281,
+        "frames": 44603,
+        "bytes": 55846481,
+        "decodedFps": 12.38886941034722,
+        "kbps": 124.09474880818551
+      },
+      {
+        "sessionId": "0c2c3f91-41b5-4db6-8c14-80578ae93169",
+        "seconds": 3600.26875,
+        "frames": 44572,
+        "bytes": 55240837,
+        "decodedFps": 12.380186895769933,
+        "kbps": 122.74825205757209
+      },
+      {
+        "sessionId": "59ae7f70-ad54-459a-b8f8-aa9fe9174662",
+        "seconds": 3600.2687509765624,
+        "frames": 44653,
+        "bytes": 55399539,
+        "decodedFps": 12.402685212843625,
+        "kbps": 123.10089680937966
+      },
+      {
+        "sessionId": "ddcee7fe-6399-4ad7-8ce6-edba15fee1eb",
+        "seconds": 3600.233348144531,
+        "frames": 44604,
+        "bytes": 55293702,
+        "decodedFps": 12.38919694552237,
+        "kbps": 122.86692923056661
+      }
+    ]
+  },
+  "scope": "Chromium, owned Orbit game, independent HTTPS loopback servers on one machine",
+  "gateScope": "This one original workload only; does not infer any other workload, device, WAN or release gate.",
+  "repairedSourceQualified": false,
+  "policy": "Already-produced original retained after user postponed development-revision endurance; not a current development milestone."
+}

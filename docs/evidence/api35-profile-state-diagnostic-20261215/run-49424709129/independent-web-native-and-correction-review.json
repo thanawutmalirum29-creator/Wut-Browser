@@ -1,0 +1,566 @@
+{
+  "reviewer": "Agent 2 / web_streaming, independent of Android author",
+  "dateAsiaBangkok": "2026-12-15",
+  "decision": "Approve the exact two-line observer correction for combined fresh short CI; no release qualification claimed.",
+  "nativeEvidence": {
+    "run": 49424709129,
+    "attempt": 1,
+    "artifactId": 16827525712,
+    "artifactName": "api35-profile-panel-observer-1",
+    "archiveBytes": 27250831,
+    "archiveSha256": "718d7a693d7e418096eb1e469fc1e9af78483c4460be29476b747feb4fb64dd7",
+    "liveApiDigestMatched": true,
+    "source": "179de6bf4990681929c065c2fc6a37a06c85723f",
+    "tree": "9fd6efd6a03a008aad73505407d38ec576242513",
+    "approvedDiagnosticTreeMatched": true,
+    "sourceFileChecks": [
+      {
+        "path": "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt",
+        "sha256": "a7c1b784eb9e154db0987d8b91c7012159c0e2c508d2e2e1a27dc5dfb2d1f2bc",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "app/src/androidTest/java/dev/wut/browser/BrowserDeviceTest.kt",
+        "sha256": "fe55f7d1277a7e17e646819b1976c90d8c964fc16b3db8b7329a0a96f3a9888d",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "app/src/androidTest/java/dev/wut/browser/NetworkDeviceTest.kt",
+        "sha256": "1e0d8dade91e5982005fe11938308dc45fe68657e89b981ea73bf66633d52d4c",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "app/src/androidTest/java/dev/wut/browser/LocalizationDeviceTest.kt",
+        "sha256": "862472b7ff04f4743664384b4d18534d75b98b36e12e0ba84d2d306d7eda08ac",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "app/src/androidTest/java/dev/wut/browser/fixtures/PanelSwipe.kt",
+        "sha256": "23ffc98230b219dee7f63a294ac87fc054543183958b02ef6d5bc3ffd06302b9",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt",
+        "sha256": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt",
+        "sha256": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "app/src/main/java/dev/wut/browser/data/SessionStore.kt",
+        "sha256": "231d13a854bf126705e7fc4063be3e33776ad633f93be5d5f5ca72846fc73e28",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "app/build.gradle.kts",
+        "sha256": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "build.gradle.kts",
+        "sha256": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "gradle/wrapper/gradle-wrapper.properties",
+        "sha256": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "app/build/outputs/apk/debug/app-debug.apk",
+        "sha256": "3a79cd57e0fd7b22f462a7936542387edc15ae1a82dbe027401db8ef36e3cd66",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": false
+      },
+      {
+        "path": "app/build/outputs/apk/debug/output-metadata.json",
+        "sha256": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": false
+      },
+      {
+        "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+        "sha256": "d90712954745ceea609cf49bdcc619850ab716c4abc6ae37b2763edde14ced92",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": false
+      },
+      {
+        "path": ".github/workflows/diagnostic-api35-profile-panel.yml",
+        "sha256": "67ba3e2d7a1fc1b615d686f450d9db893c67d316a38c246f3f1e06e6a65027f3",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "scripts/diagnose-api35-profile-panel.sh",
+        "sha256": "896ef1f9be6db9c60512dee335f74cfcdff8409bca038b3d7d729f5005a14d47",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": true
+      },
+      {
+        "path": "app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java",
+        "sha256": "f5b5153d2d53ccb2cd809a57d9ba693cdf42ef10d34caa26106fa87a8d580e37",
+        "originalArchiveVerified": true,
+        "trackedGitVerified": false
+      }
+    ],
+    "originalPngXmlMembersVerified": 60,
+    "sourceReceiptSha256": "f5ed7a64fa303fd27e916b10431b17d8e4ba9eba8f09668f61895685d5ad1ff7",
+    "profileEvidenceSha256": "d38b003ff39791452471d7f6f96aa851c63bc66f9f76c695786df37e2a6b7b1b",
+    "actualOrderSha256": "964720384723c04a6429771ed5145fac20ba7c6515e087becbcf738cd51226ea",
+    "actualOrder": {
+      "expected": [
+        "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+        "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+        "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+        "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+      ],
+      "started": [
+        "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+        "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+        "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+        "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+      ],
+      "completed": [
+        "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+        "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+        "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+        "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+      ],
+      "matches": true,
+      "outcomes": [
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "preludeActuallyPassed": true,
+      "targetNotSkipped": true
+    },
+    "testSummary": {
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "webViewProvider": "com.google.android.webview 124.0.6367.219",
+    "initialState": {
+      "phase": "before_original_profile_test_setup",
+      "profiles": [
+        {
+          "id": "Default",
+          "name": "Default"
+        },
+        {
+          "id": "wut_2f20d52315b14a729ea221317eaf889a",
+          "name": "Owned route A"
+        },
+        {
+          "id": "wut_584c5ddbffb844649513446268d0a1bb",
+          "name": "Owned route B"
+        }
+      ],
+      "tabs": [
+        {
+          "id": "network-safe-seed",
+          "profileId": "Default"
+        },
+        {
+          "id": "dd5ebbe6-077e-479d-a85e-3312b1e2c7c7",
+          "profileId": "wut_2f20d52315b14a729ea221317eaf889a"
+        },
+        {
+          "id": "491aa2a1-5163-4084-9661-342a0314430a",
+          "profileId": "wut_584c5ddbffb844649513446268d0a1bb"
+        }
+      ],
+      "retiredProfileIds": [
+        "wut_cf70290943124ec18cf54f5af10c6346",
+        "wut_efe8e775d97742f4966011df40e0cf19"
+      ],
+      "profileOperations": [
+        {
+          "profileId": "wut_cf70290943124ec18cf54f5af10c6346",
+          "profileName": "wut_cf70290943124ec18cf54f5af10c6346",
+          "kind": "DELETE",
+          "status": "PENDING_RESTART",
+          "nativeComplete": false,
+          "affectedTabIds": []
+        },
+        {
+          "profileId": "wut_efe8e775d97742f4966011df40e0cf19",
+          "profileName": "wut_efe8e775d97742f4966011df40e0cf19",
+          "kind": "DELETE",
+          "status": "PENDING_RESTART",
+          "nativeComplete": false,
+          "affectedTabIds": []
+        }
+      ]
+    },
+    "lookupRecords": 53,
+    "snapshotRecords": 30,
+    "originalFailureReproduced": false
+  },
+  "causalObservation": {
+    "lastInitialLookup": [
+      {
+        "language": "en",
+        "elapsedRealtimeMs": 258981,
+        "label": "Go to tab",
+        "ownerCount": 1,
+        "actionCount": null
+      },
+      {
+        "language": "en",
+        "elapsedRealtimeMs": 258989,
+        "label": "Go to tab",
+        "ownerCount": 1,
+        "actionCount": 0
+      },
+      {
+        "language": "en",
+        "elapsedRealtimeMs": 258993,
+        "label": "Go to tab",
+        "ownerCount": 1,
+        "actionCount": 0
+      }
+    ],
+    "firstBeforeHierarchyTimeMs": 259073,
+    "deltaFromLastLookupMs": 80,
+    "beforeCaptureTimeMs": 259096,
+    "beforeFinishedMs": 259346,
+    "lookupCountAtFirstBefore": 9,
+    "nextLookup": {
+      "language": "en",
+      "elapsedRealtimeMs": 263163,
+      "label": "Go to tab",
+      "ownerCount": 0,
+      "actionCount": null
+    },
+    "firstGesture": {
+      "target": "Owned profile bede901b / Go to tab",
+      "direction": "DOWN"
+    },
+    "finding": "The initial owned-action search returned no action. Eighty milliseconds later, the pre-swipe native hierarchy and screenshot show the exact owned header and enabled clickable Go to tab control inside the same non-scrollable card and panel. No target query intervened before the first DOWN gesture. That gesture was no longer necessary at the observed pre-input state."
+  },
+  "visualAndOwnershipChecks": [
+    {
+      "capture": "00-en-before",
+      "pngViewed": true,
+      "sha256": {
+        ".xml": "1908bd7aa647530b2c54df97a2732b82341cac159eea50070a7687f49909f6a1",
+        ".png": "62a5528e895a902fabb7ec56d19cc768d531158f5a014b86a1cbaf663e5a1dd2"
+      },
+      "panelBounds": [
+        53,
+        333,
+        1027,
+        1857
+      ],
+      "ownedHeaderCount": 1,
+      "visibleGoToTabLabels": [
+        "[117,959][266,1012]",
+        "[117,1559][266,1612]"
+      ],
+      "ownedHeader": {
+        "index": "1",
+        "text": "Owned profile bede901b",
+        "resource-id": "",
+        "class": "android.widget.TextView",
+        "package": "dev.wut.browser",
+        "content-desc": "",
+        "checkable": "false",
+        "checked": "false",
+        "clickable": "false",
+        "enabled": "true",
+        "focusable": "false",
+        "focused": "false",
+        "scrollable": "false",
+        "long-clickable": "false",
+        "password": "false",
+        "selected": "false",
+        "visible-to-user": "true",
+        "bounds": "[143,702][869,765]",
+        "drawing-order": "1",
+        "hint": "",
+        "display-id": "0"
+      },
+      "owningNonScrollableCard": {
+        "index": "2",
+        "text": "",
+        "resource-id": "",
+        "class": "android.view.View",
+        "package": "dev.wut.browser",
+        "content-desc": "",
+        "checkable": "false",
+        "checked": "false",
+        "clickable": "false",
+        "enabled": "true",
+        "focusable": "false",
+        "focused": "false",
+        "scrollable": "false",
+        "long-clickable": "false",
+        "password": "false",
+        "selected": "false",
+        "visible-to-user": "true",
+        "bounds": "[53,638][1027,1206]",
+        "drawing-order": "2",
+        "hint": "",
+        "display-id": "0"
+      },
+      "ownedActionLabel": {
+        "index": "0",
+        "text": "Go to tab",
+        "resource-id": "",
+        "class": "android.widget.TextView",
+        "package": "dev.wut.browser",
+        "content-desc": "",
+        "checkable": "false",
+        "checked": "false",
+        "clickable": "false",
+        "enabled": "true",
+        "focusable": "false",
+        "focused": "false",
+        "scrollable": "false",
+        "long-clickable": "false",
+        "password": "false",
+        "selected": "false",
+        "visible-to-user": "true",
+        "bounds": "[117,959][266,1012]",
+        "drawing-order": "0",
+        "hint": "",
+        "display-id": "0"
+      },
+      "clickableControl": {
+        "index": "5",
+        "text": "",
+        "resource-id": "",
+        "class": "android.view.View",
+        "package": "dev.wut.browser",
+        "content-desc": "",
+        "checkable": "false",
+        "checked": "false",
+        "clickable": "true",
+        "enabled": "true",
+        "focusable": "true",
+        "focused": "false",
+        "scrollable": "false",
+        "long-clickable": "false",
+        "password": "false",
+        "selected": "false",
+        "visible-to-user": "true",
+        "bounds": "[85,923][298,1049]",
+        "drawing-order": "5",
+        "hint": "",
+        "display-id": "0"
+      },
+      "explicitHeaderActionControlFullyInsidePanel": true
+    },
+    {
+      "capture": "16-en-before",
+      "pngViewed": true,
+      "sha256": {
+        ".xml": "d1e033d0defd9128dda926072d7cec74055afd43c26e60c4a3e38cb7ba601c46",
+        ".png": "23c15f001c9b38bda48a07e67ce54a9aa6276c17ebc7e82cde3189b5ae8dba10"
+      },
+      "panelBounds": [
+        53,
+        333,
+        1027,
+        1857
+      ],
+      "ownedHeaderCount": 0,
+      "visibleGoToTabLabels": [
+        "[117,455][266,508]"
+      ]
+    },
+    {
+      "capture": "17-en-after",
+      "pngViewed": true,
+      "sha256": {
+        ".xml": "d4b8b33e7de27836894419269a9c180ec669b7b32fd9d0b5c438350654f30af6",
+        ".png": "9e6062a2480ec71117ac9631df2eb7d217634a3bfe30b0a698170b4d23f32af4"
+      },
+      "panelBounds": [
+        53,
+        333,
+        1027,
+        1857
+      ],
+      "ownedHeaderCount": 1,
+      "visibleGoToTabLabels": [
+        "[117,596][266,649]",
+        "[117,1196][266,1249]"
+      ],
+      "ownedHeader": {
+        "index": "1",
+        "text": "Owned profile bede901b",
+        "resource-id": "",
+        "class": "android.widget.TextView",
+        "package": "dev.wut.browser",
+        "content-desc": "",
+        "checkable": "false",
+        "checked": "false",
+        "clickable": "false",
+        "enabled": "true",
+        "focusable": "false",
+        "focused": "false",
+        "scrollable": "false",
+        "long-clickable": "false",
+        "password": "false",
+        "selected": "false",
+        "visible-to-user": "true",
+        "bounds": "[143,339][869,402]",
+        "drawing-order": "1",
+        "hint": "",
+        "display-id": "0"
+      },
+      "owningNonScrollableCard": {
+        "index": "0",
+        "text": "",
+        "resource-id": "",
+        "class": "android.view.View",
+        "package": "dev.wut.browser",
+        "content-desc": "",
+        "checkable": "false",
+        "checked": "false",
+        "clickable": "false",
+        "enabled": "true",
+        "focusable": "false",
+        "focused": "false",
+        "scrollable": "false",
+        "long-clickable": "false",
+        "password": "false",
+        "selected": "false",
+        "visible-to-user": "true",
+        "bounds": "[53,333][1027,843]",
+        "drawing-order": "0",
+        "hint": "",
+        "display-id": "0"
+      },
+      "ownedActionLabel": {
+        "index": "0",
+        "text": "Go to tab",
+        "resource-id": "",
+        "class": "android.widget.TextView",
+        "package": "dev.wut.browser",
+        "content-desc": "",
+        "checkable": "false",
+        "checked": "false",
+        "clickable": "false",
+        "enabled": "true",
+        "focusable": "false",
+        "focused": "false",
+        "scrollable": "false",
+        "long-clickable": "false",
+        "password": "false",
+        "selected": "false",
+        "visible-to-user": "true",
+        "bounds": "[117,596][266,649]",
+        "drawing-order": "0",
+        "hint": "",
+        "display-id": "0"
+      },
+      "clickableControl": {
+        "index": "5",
+        "text": "",
+        "resource-id": "",
+        "class": "android.view.View",
+        "package": "dev.wut.browser",
+        "content-desc": "",
+        "checkable": "false",
+        "checked": "false",
+        "clickable": "true",
+        "enabled": "true",
+        "focusable": "true",
+        "focused": "false",
+        "scrollable": "false",
+        "long-clickable": "false",
+        "password": "false",
+        "selected": "false",
+        "visible-to-user": "true",
+        "bounds": "[85,560][298,686]",
+        "drawing-order": "5",
+        "hint": "",
+        "display-id": "0"
+      },
+      "explicitHeaderActionControlFullyInsidePanel": true
+    }
+  ],
+  "lateUpInterpretation": {
+    "snapshot16": "Owned header is absent. A clipped upper card has one visible Go to tab above Owned route A. The visible label alone cannot identify the requested owned profile; do not use a global label fallback. The screenshot and hierarchy are consistent with the requested card being offscreen, not proof of stale cache.",
+    "snapshot17": "After the UP gesture, the requested owner/header and its same-card control are fully visible, alongside a separate Default Go to tab. Subsequent exact owner lookup succeeds at 295276 ms.",
+    "postUpLookup": [
+      {
+        "language": "en",
+        "elapsedRealtimeMs": 295272,
+        "label": "Go to tab",
+        "ownerCount": 1,
+        "actionCount": null
+      },
+      {
+        "language": "en",
+        "elapsedRealtimeMs": 295273,
+        "label": "Go to tab",
+        "ownerCount": 1,
+        "actionCount": 0
+      },
+      {
+        "language": "en",
+        "elapsedRealtimeMs": 295276,
+        "label": "Go to tab",
+        "ownerCount": 1,
+        "actionCount": 1
+      }
+    ]
+  },
+  "sourceCorrection": {
+    "commit": "3bbd577010829da467b57835592da68b6be4f31a",
+    "parent": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+    "tree": "fef9d061cd4925215833057a6f38c175aaafe849",
+    "changedPaths": [
+      "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt"
+    ],
+    "baselineFileSha256": "b40ec508066618957b22e3f1d1fc722c65cd4cf8b995cb5da09797d539241879",
+    "correctedFileSha256": "d1ad29c9a71f858419ad6841ac131c0b365a51d348982dba7765fb89475c38eb",
+    "addedLines": 2,
+    "removedLines": 0,
+    "exactOriginalReconstructedByRemovingTwoAddedLines": true,
+    "diffCheckPassed": true,
+    "worktreeCleanAtReview": true,
+    "mechanism": "Run the existing find closure once after the newer viewport read, immediately before calculating and injecting any original swipe. Return only an object accepted by the unchanged predicate. Existing click helpers still reacquire ownership before physical input.",
+    "preserved": [
+      "Product source and protocol bytes",
+      "Exact owner/package/card/action predicate and ambiguity assertions",
+      "Both languages, retained profile and storage assertions",
+      "Real native physical tap/swipe helpers and gesture endpoints",
+      "Original limits, deadlines, settling and StaleObjectException behavior",
+      "Original destructive-action cancellation and metadata restoration checks",
+      "No diagnostic logging, cache reset or new sleep",
+      "CI/release gates and source fingerprint policy"
+    ]
+  },
+  "scopeLimits": [
+    "The four-case diagnostic passed and does not reproduce the original 42-case sheet disappearance.",
+    "Separate hierarchy and selector reads are non-atomic. The evidence establishes a later actionable target before input, not whether layout publication or stale cache caused the earlier null.",
+    "Diagnostic XML and PNG capture adds observation time; no claim that all original timing is equivalent.",
+    "Material3 nested drag dismissal remains a source-supported explanation for excess UP gestures, not an observed causal trace of the original disappearance.",
+    "No local native rerun performed; the exact source correction still requires current-source full required short CI, including the original API35 42-case suite.",
+    "This review does not promote Android or change final endurance requirements."
+  ]
+}

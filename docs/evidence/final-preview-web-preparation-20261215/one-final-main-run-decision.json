@@ -1,0 +1,54 @@
+{
+  "reviewer": "web_streaming",
+  "scope": "Read-only final-run scheduling decision support. Root owns final title, merge, source publication and release. No mutation or test launched by this review.",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "priorControlFlowReceipt": {
+    "file": "release-reuse-boundary.json",
+    "sha256": "44d46fe1c9b75a00567ce30e71e281adced16a7385ea26e75360084f703395d0"
+  },
+  "sourceHashes": {
+    "docs/RELEASE_PIPELINE.md": "c970b77bc15f56a802a34592a61cd1ef84d16137c3f3c7b9fcb671040ff4db56",
+    "docs/CI_REUSE.md": "e011331d9fe70511adf3ae3209d0a9c5f5d7e4373c2eb9960b92688b67260434",
+    "scripts/check-release-source.sh": "1c32e85a57e0ce73ec3db30c25ff27f9510fdd94b418e983b203ad5eab9520ed",
+    ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+    "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+    "AGENTS.md": "c5ee439347012b8e7a128b13becfa8921f1bc5279b66bdf333ec8a97b61f36c3"
+  },
+  "liveObservation": {
+    "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "base": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "merge": "a1db52f94668656eac8ab89f61745c38ac028282",
+    "prTitle": "[qualify-preview-v0.2.1] Smart Streaming, Android Host recovery and verified Web updates",
+    "mergeable": true,
+    "mergeableState": "clean",
+    "mainProtected": false,
+    "main": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "status": "Only title changed; head remains the already completed short candidate. No new long workflow was requested by this reviewer."
+  },
+  "apiEvidence": {
+    "branch-protection-unavailable.json": "68a070d128fc161e472d4300115a51e90ad21dabd89d865c559fc8ce40cb3b79",
+    "branch-rules-unavailable.json": "32f9807a1c18edaabdae37a922a9c94684927f67e0a209d2443f7b2030a895f2",
+    "main-branch-observation.json": "865ef5fc462f2e7c7ed511f4dd7b1e17e2ddaf2d2d7285725d0c02ee5c848b91",
+    "pr31-merge-observation.json": "d2870aeaa2864856b6977be442a953de1f29cbd96978c63bfe0ecd02a6f3b498"
+  },
+  "hardGateConclusion": "Accessible main branch metadata reports protected=false and PR31 is mergeable/clean. Detailed protection/rules are unavailable, so no hidden-policy exemption is claimed. AGENTS.md requires checking in-flight releases, recovery jobs and overlapping PRs before merge and prohibits advancing main during publication that requires its exact SHA. Root must complete that live preflight and honor any platform rejection before merging.",
+  "existingDocumentation": "docs/RELEASE_PIPELINE.md line14 describes changing the final PR to preview before the final checkpoint. This route can run long work twice when that final PR is incremental. If Root adopts the final-main route, update the ordinary scheduling note/handoff with this rationale; do not edit release gates or reinterpret preview evidence.",
+  "proposedSequence": [
+    "Retain successful exact8e4 short baseline and every original failure/retry.",
+    "Restore the short [qualify-shards] title before the intended final docs-only push; verify that actual current-head short PR workflows and original proofs succeed.",
+    "Perform the AGENTS.md live pre-merge check for active releases, recovery jobs and overlapping PRs; do not advance main while an exact-SHA publication is active.",
+    "After exact-head short checks and normal merge eligibility succeed, merge the final source with the owner-authorized [publish-preview-v0.2.1] marker. This marker is a real requested publication path, never an exploratory workflow trigger.",
+    "The existing main planner deliberately runs fresh full qualification when incremental or smoke PR evidence cannot authorize release reuse. Require canonical/API35/all eight shadows, Cloud suite/smokes, actual30/60 and applicable Web/Runtime/Desktop/Host checks under unchanged source/environment rules.",
+    "Keep Stable assets and production Web pin intact. Only successful exact-source main qualification can unlock existing protected release validation, signing, signed upgrade, fresh main packages, archive/digest checks and public post-verification.",
+    "If any required main or release gate fails, preserve its original evidence and do not publish the preview until the existing gates pass."
+  ],
+  "oneFinalRunRationale": "This schedules the long30/60 workloads once against the actual final main source instead of first creating an incremental preview PR whose receipt the release path rejects. It does not reuse smoke as endurance, mix different-source native proof, skip main tests, change branch protection or reduce release criteria.",
+  "decisionState": "Independent QA source review confirmed. Root retains final scheduling and live pre-merge preflight ownership; this reviewer performed no title/ref/run action.",
+  "independentReview": {
+    "reviewer": "qa_security",
+    "result": "Confirmed the unchanged single-final-main route and explicit all-eight-native-lane selection; no code edits needed.",
+    "pathFilter": "The final docs-head PR still retains original unmerged app/cloud/etc changes in its three-dot diff. Actual new-head workflows must be observed and pass before merge.",
+    "priorSchedulingGuidance": "Existing PR-first duration guidance remains historical; Root must record the owner-directed final-before-release scheduling change clearly while retaining every acceptance predicate."
+  }
+}

@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: a 720p Host exposes effective capture choices and retains a saved 1080p target
+not ok 1 - a 720p Host exposes effective capture choices and retains a saved 1080p target
+  ---
+  duration_ms: 612.02264
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-negative/cloud/test/receiver-capabilities.test.mjs:205:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        '144',
+        '240',
+        '360',
+        '480',
+        '720',
+    +   '1080'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: '144'
+    1: '240'
+    2: '360'
+    3: '480'
+    4: '720'
+  actual:
+    0: '144'
+    1: '240'
+    2: '360'
+    3: '480'
+    4: '720'
+    5: '1080'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-negative/cloud/test/receiver-capabilities.test.mjs:208:12)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# chromium 151.0.7922.34
+# Subtest: Auto Fit retains one manual Refresh and admits a fresh image under byte debt
+not ok 2 - Auto Fit retains one manual Refresh and admits a fresh image under byte debt
+  ---
+  duration_ms: 5816.163143
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-negative/cloud/test/receiver-capabilities.test.mjs:397:35'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 5000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-negative/cloud/test/receiver-capabilities.test.mjs:408:18)
+  ...
+# chromium 151.0.7922.34
+# Subtest: Auto Fit retains one Sharp once and admits a fresh image under byte debt
+not ok 3 - Auto Fit retains one Sharp once and admits a fresh image under byte debt
+  ---
+  duration_ms: 5669.815892
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-negative/cloud/test/receiver-capabilities.test.mjs:397:35'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 5000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-negative/cloud/test/receiver-capabilities.test.mjs:408:18)
+  ...
+# chromium 151.0.7922.34
+# Subtest: an Auto Fit wake survives stale admission and a separately held native budget lock
+not ok 4 - an Auto Fit wake survives stale admission and a separately held native budget lock
+  ---
+  duration_ms: 5775.409004
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-negative/cloud/test/receiver-capabilities.test.mjs:489:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 5000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-negative/cloud/test/receiver-capabilities.test.mjs:525:18)
+  ...
+# chromium 151.0.7922.34
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18556.376377

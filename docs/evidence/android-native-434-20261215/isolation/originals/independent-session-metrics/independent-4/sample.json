@@ -1,0 +1,46 @@
+{
+  "label": "independent-4",
+  "startedElapsedMs": 267449,
+  "timestampEpochMs": 1797290983697,
+  "rendererAttribution": "verified-service-bindings",
+  "renderers": [
+    {
+      "pid": 6142,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9",
+      "memoryIdentityVerified": true,
+      "pssKb": 33219,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    },
+    {
+      "pid": 6172,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10",
+      "memoryIdentityVerified": true,
+      "pssKb": 33202,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    },
+    {
+      "pid": 6345,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11",
+      "memoryIdentityVerified": true,
+      "pssKb": 32825,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    },
+    {
+      "pid": 6375,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12",
+      "memoryIdentityVerified": true,
+      "pssKb": 32752,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    }
+  ],
+  "scope": "App\/instrumentation process and only renderer PIDs verified by live service binding, process list, and meminfo identity; not per-tab or game-only memory",
+  "rawEvidenceDirectory": "files\/independent-session-metrics\/independent-4",
+  "main": {
+    "pid": 3043,
+    "processName": "dev.wut.browser",
+    "memoryIdentityVerified": true,
+    "pssKb": 278355
+  },
+  "finishedElapsedMs": 268923,
+  "verifiedMainAndRendererPssKb": 410353
+}

@@ -4,13 +4,32 @@ import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { WebSocketServer, WebSocket } from 'ws'
 
-export function relayServer() {
+export function relayServer({origins=[],allowedHosts=[]}={}) {
+  const access = new Set(allowedHosts)
+  const sites = new Set(origins)
+  if ([...sites].some(v=>!v.startsWith('https://') || new URL(v).origin!==v) ||
+      [...access].some(v=>!/^[a-f0-9]{64}$/.test(v)) || sites.size && !access.size) {
+    throw Error('Browser relay requires exact HTTPS origins and approved host IDs')
+  }
   const hosts = new Map()
   const ws = new WebSocketServer({ noServer: true, maxPayload: 4194320, perMessageDeflate: false })
   const server = createServer({ requestTimeout: 10000, headersTimeout: 5000 }, async (req, res) => {
     const fail = code => { res.writeHead(code, { 'Cache-Control': 'no-store' }); res.end() }
-    if (req.method !== 'POST' || req.headers.origin) return fail(403)
     const id = /^\/route\/([0-9a-f]{64})$/.exec(req.url)?.[1]
+    if (!id || access.size && !access.has(id)) return fail(403)
+    const origin = req.headers.origin
+    if (origin !== undefined) {
+      if (!sites.has(origin)) return fail(403)
+      res.setHeader('Access-Control-Allow-Origin',origin)
+      res.setHeader('Vary','Origin')
+      if (req.method==='OPTIONS' && req.headers['access-control-request-method']==='POST') {
+        res.writeHead(204,{'Access-Control-Allow-Methods':'POST','Access-Control-Allow-Headers':'Content-Type',
+          'Access-Control-Max-Age':'300','Cache-Control':'no-store'})
+        return res.end()
+      }
+      if (req.headers['content-type']!=='application/octet-stream') return fail(415)
+    }
+    if (req.method!=='POST') return fail(403)
     const host = hosts.get(id)
     if (!host || host.readyState !== WebSocket.OPEN) return fail(503)
     if (host.pending.size >= 32 || host.bufferedAmount > 4194304) return fail(429)
@@ -43,7 +62,7 @@ export function relayServer() {
     const id = /^\/host\/([a-f0-9]{64})$/.exec(req.url)?.[1]
     const secret = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization)?.[1] ??
       /^wut2\.([a-f0-9]{64})$/.exec(req.headers['sec-websocket-protocol'])?.[1]
-    if (req.headers.origin || !secret || createHash('sha256').update(secret).digest('hex') !== id ||
+    if (access.size && !access.has(id) || req.headers.origin || !secret || createHash('sha256').update(secret).digest('hex') !== id ||
         hosts.has(id)) return socket.destroy()
     ws.handleUpgrade(req, socket, head, host => {
       hosts.set(id, host)
@@ -72,5 +91,6 @@ export function relayServer() {
   return server
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  relayServer().listen(49638, '127.0.0.1')
+  const list = name => (process.env[name]||'').split(',').map(x=>x.trim()).filter(Boolean)
+  relayServer({origins:list('WUT_RELAY_ORIGINS'),allowedHosts:list('WUT_RELAY_HOSTS')}).listen(49638, '127.0.0.1')
 }

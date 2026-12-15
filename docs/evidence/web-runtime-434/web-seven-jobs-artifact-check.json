@@ -1,0 +1,61 @@
+{
+  "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "status": "partial-not-qualified",
+  "staticWeb": "still running when checked; complete Web gate not executed",
+  "artifacts": [
+    {
+      "id": 16824625491,
+      "name": "wut-web-cloud-webkit-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "digestVerified": true,
+      "files": 286
+    },
+    {
+      "id": 16823900215,
+      "name": "wut-webkit-pwa-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "digestVerified": true,
+      "files": 31
+    },
+    {
+      "id": 16823135381,
+      "name": "wut-runtime-webkit-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "digestVerified": true,
+      "files": 587,
+      "updateCenter": "passed",
+      "updateCenterSteps": 8
+    },
+    {
+      "id": 16823130039,
+      "name": "wut-web-cloud-firefox-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "digestVerified": true,
+      "files": 286
+    },
+    {
+      "id": 16822395730,
+      "name": "wut-web-cloud-chromium-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "digestVerified": true,
+      "files": 366
+    },
+    {
+      "id": 16821727587,
+      "name": "wut-runtime-chromium-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "digestVerified": true,
+      "files": 587,
+      "updateCenter": "passed",
+      "updateCenterSteps": 8
+    },
+    {
+      "id": 16821217685,
+      "name": "source-1",
+      "digestVerified": true,
+      "files": 1
+    },
+    {
+      "id": 16821073542,
+      "name": "wut-runtime-firefox-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "digestVerified": true,
+      "files": 586,
+      "updateCenter": "passed",
+      "updateCenterSteps": 8
+    }
+  ]
+}

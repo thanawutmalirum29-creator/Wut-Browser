@@ -156,7 +156,7 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
       await client.fill('#address', website)
       await client.click('#address-form button[type=submit]')
       await client.waitForFunction(n => [...document.querySelectorAll('.pane[data-kind=cloud] iframe')].filter(
-        f => f.contentWindow.wutTab?.info().status === 'Online' && f.contentDocument.querySelector('img').naturalHeight === 360
+        f => f.contentWindow.wutTab?.info().status === 'Online' && f.contentDocument.querySelector('#snapshot').height === 360
       ).length === n, count)
       assert.equal(pages.size, count)
       return client.frames().filter(f => f.url().includes('/network/unified.html'))[count - 1]
@@ -172,7 +172,7 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
     assert.ok(+measured.rtt >= halfRTT * 2 && +measured.inbound >= frames()[0].bytes && +measured.outbound > 0)
     const [game] = pages.values()
     const original = await game.evaluate(() => window.instance)
-    await first.click('#keys')
+    await client.locator('.pane[data-kind=cloud]:visible [data-keys]').first().click()
     assert.equal(await first.evaluate(() => WutKeyboard.target.send({ op: 'insert', text: 'ไทย ABC 123!' })), true)
     await first.evaluate(() => WutKeyboard.hide())
     assert.equal(stats.controls.length, 2)
@@ -186,12 +186,14 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
     // completes. Verify that downshift, then explicitly hold its 360p target
     // for the simultaneous 360p check. The new pane still starts in Auto.
     assert.equal(await first.inputValue('#mode'), 'auto')
-    await first.waitForFunction(() => document.querySelector('img').naturalHeight === 240)
-    assert.deepEqual(game.viewportSize(), { width: 640, height: 360 })
-    await first.click('#signal')
+    await first.waitForFunction(() => document.querySelector('#snapshot').height === 240)
+    assert.deepEqual(game.viewportSize(), await first.locator('main').evaluate(stage => ({
+      width: stage.clientWidth, height: stage.clientHeight
+    })))
+    await client.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
     await first.selectOption('#mode', 'balanced')
-    await first.click('#signal')
-    await first.waitForFunction(() => document.querySelector('img').naturalHeight === 360)
+    await client.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
+    await first.waitForFunction(() => document.querySelector('#snapshot').height === 360)
     // Opening the address view also hides the first game. Deliberately
     // observe this earlier suspension so it cannot satisfy the later one.
     const suspendedAfter = start => frames().find(f => f.at >= start && f.hidden && f.metadata && !f.compressed)
@@ -223,11 +225,11 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
       'no in-flight or completed requests after the new suspension')
     await buttons.nth(1).click()
     await wait(() => frames().length > before && !frames().at(-1).metadata, 'visible snapshot resumed')
-    await first.click('#signal')
+    await client.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
     await first.selectOption('#mode', 'auto')
-    await first.click('#signal')
-    await first.waitForFunction(() => document.querySelector('img').naturalHeight < 360 &&
-      document.querySelector('img').naturalHeight > 0)
+    await client.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
+    await first.waitForFunction(() => document.querySelector('#snapshot').height < 360 &&
+      document.querySelector('#snapshot').height > 0)
     // Observe the affected session before cutting its transfers. Record even
     // short-lived state changes when a background frame has no animation ticks.
     await first.evaluate(() => {

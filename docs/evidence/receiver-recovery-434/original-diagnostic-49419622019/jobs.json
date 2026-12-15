@@ -1,0 +1,113 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 152116290604,
+      "run_id": 49419622019,
+      "workflow_name": "Receiver authenticated recovery diagnostic",
+      "head_branch": "work/receiver-recovery-diagnostic-434",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49419622019",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjatZkLA",
+      "head_sha": "d5782a74433142615f31d882cd064bf98f3662c2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152116290604",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49419622019/job/152116290604",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-14T23:28:10Z",
+      "started_at": "2026-12-14T23:28:14Z",
+      "completed_at": "2026-12-14T23:28:53Z",
+      "name": "observe",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:28:14Z",
+          "completed_at": "2026-12-14T23:28:17Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:28:17Z",
+          "completed_at": "2026-12-14T23:28:24Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:28:24Z",
+          "completed_at": "2026-12-14T23:28:28Z"
+        },
+        {
+          "name": "Install the unchanged locked receiver test dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:28:28Z",
+          "completed_at": "2026-12-14T23:28:29Z"
+        },
+        {
+          "name": "Retain exact diagnostic source and browser identity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:28:29Z",
+          "completed_at": "2026-12-14T23:28:35Z"
+        },
+        {
+          "name": "Observe the unchanged assertion once in real Chromium",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-14T23:28:35Z",
+          "completed_at": "2026-12-14T23:28:50Z"
+        },
+        {
+          "name": "Retain diagnostic originals even when the assertion fails",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:28:50Z",
+          "completed_at": "2026-12-14T23:28:51Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-12-14T23:28:51Z",
+          "completed_at": "2026-12-14T23:28:51Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-14T23:28:51Z",
+          "completed_at": "2026-12-14T23:28:51Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-14T23:28:51Z",
+          "completed_at": "2026-12-14T23:28:51Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152116290604",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002443,
+      "runner_name": "GitHub Actions 1000002443",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

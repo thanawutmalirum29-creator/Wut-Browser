@@ -194,6 +194,8 @@ class ProfileUpgradeDeviceTest {
             evidence.put("fullscreenMode", saved.settings.fullscreenMode.name)
             assertPreservedOriginalMetadata(saved, state)
             assertEquals(retirement.token, saved.profileOperations.single { it.profileId == retiredProfile }.token)
+            assertTrue("Deletion authority is durable with the original intent", retiredProfile in saved.retiredProfileIds)
+            assertFalse("An unknown native profile is never retirement authority", unknownId in saved.retiredProfileIds)
             assertEquals(7, saved.tabs.count { it.profileId in ids })
             objects(rows).forEach { assertSavedProfile(saved, it) }
             scenario.moveToState(Lifecycle.State.DESTROYED)
@@ -238,6 +240,8 @@ class ProfileUpgradeDeviceTest {
         assertFalse(expectedIds.contains(DEFAULT_PROFILE))
         val before = store.load()
         assertTrue("Saved profile mapping remains readable", store.snapshotReadable)
+        assertTrue("Exact retirement survives process stop independently of pending UI operations",
+            state.getJSONObject("retirement").getString("profileId") in before.retiredProfileIds)
         assertEquals("Remembered full-screen choice survives process restart and APK update",
             state.getString("expectedFullscreenMode"), before.settings.fullscreenMode.name)
         evidence.put("fullscreenMode", before.settings.fullscreenMode.name)
@@ -312,6 +316,10 @@ class ProfileUpgradeDeviceTest {
             assertEquals(7, after.tabs.count { it.profileId in expectedIds })
             objects(rows).forEach { assertSavedProfile(after, it) }
             assertTrue("Retirement completion was durably checkpointed", after.profileOperations.none { it.profileId == retired })
+            assertTrue("Completed retirement remains durable across later process loss", retired in after.retiredProfileIds)
+            assertFalse("Unknown native profiles never enter the retirement record", unknownId in after.retiredProfileIds)
+            assertTrue("Retained profiles never enter the retirement record", expectedIds.none { it in after.retiredProfileIds })
+            evidence.getJSONObject("retirement").put("permanentExactIdRetained", true)
             scenario.moveToState(Lifecycle.State.DESTROYED)
             evidence.put("activityDestroyedAtElapsedMs", SystemClock.elapsedRealtime())
         }

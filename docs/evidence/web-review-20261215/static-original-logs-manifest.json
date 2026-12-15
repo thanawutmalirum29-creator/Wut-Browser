@@ -1,0 +1,146 @@
+{
+  "sourceRun": 49418134377,
+  "sourceHead": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "archive": "original-eight-job-logs.zip",
+  "archiveBytes": 228229,
+  "archiveSHA256": "f6d0a328baf2ef6d18539a58b108fb68e9b570f2be2e17fec6b7dbaa5724dbb1",
+  "logs": [
+    {
+      "job": 152111214951,
+      "name": "Cloud Play from Wut Web on chromium",
+      "conclusion": "success",
+      "file": "original-cloud-chromium-152111214951.log",
+      "bytes": 75556,
+      "sha256": "a1534391cd94dfec2d813e16278c836752cf48f3a9e604fc71032423a6555099",
+      "runnerImage": "20261129.15.1",
+      "npmCacheHit": true,
+      "engineInstallSeconds": 38.0,
+      "aptMirrors": [
+        "http://us-west-2.ec2.archive.ubuntu.com/ubuntu"
+      ],
+      "aptArchiveSummary": "2026-12-14T23:20:19.5455393Z Fetched 36.3 MB in 1s (35.7 MB/s)",
+      "packageRequest": "2026-12-14T23:20:17.6015793Z Need to get 36.3 MB of archives.",
+      "packageFetchErrors": []
+    },
+    {
+      "job": 152111214966,
+      "name": "Cloud Play from Wut Web on firefox",
+      "conclusion": "success",
+      "file": "original-cloud-firefox-152111214966.log",
+      "bytes": 82825,
+      "sha256": "e5214030b99ce0d242fc77ed3a07f7d8258385133111d721f4379a1e9a031a1b",
+      "runnerImage": "20261129.15.1",
+      "npmCacheHit": true,
+      "engineInstallSeconds": 22.0,
+      "aptMirrors": [
+        "http://azure.archive.ubuntu.com/ubuntu"
+      ],
+      "aptArchiveSummary": "2026-12-14T23:20:11.6992799Z Fetched 55.8 MB in 6s (9424 kB/s)",
+      "packageRequest": "2026-12-14T23:20:05.3644982Z Need to get 55.8 MB of archives.",
+      "packageFetchErrors": []
+    },
+    {
+      "job": 152111214788,
+      "name": "Cloud Play from Wut Web on webkit",
+      "conclusion": "success",
+      "file": "original-cloud-webkit-152111214788.log",
+      "bytes": 188412,
+      "sha256": "b7fba0c34acbbaefe5532add1b58999fb3bbbf69be88214c09296851b9396ba7",
+      "runnerImage": "20261129.15.1",
+      "npmCacheHit": true,
+      "engineInstallSeconds": 594.0,
+      "aptMirrors": [
+        "http://azure.archive.ubuntu.com/ubuntu"
+      ],
+      "aptArchiveSummary": "2026-12-14T23:29:21.2625898Z Fetched 190 MB in 9min 14s (344 kB/s)",
+      "packageRequest": "2026-12-14T23:20:06.9714989Z Need to get 190 MB of archives.",
+      "packageFetchErrors": []
+    },
+    {
+      "job": 152111214866,
+      "name": "Owned runtime on chromium",
+      "conclusion": "success",
+      "file": "original-owned-chromium-152111214866.log",
+      "bytes": 146567,
+      "sha256": "31aa001ae709b47d96458f6b7d6de4a011f148bdc71e068cb92f62963641e997",
+      "runnerImage": "20261129.15.1",
+      "npmCacheHit": true,
+      "engineInstallSeconds": 18.0,
+      "aptMirrors": [
+        "http://azure.archive.ubuntu.com/ubuntu"
+      ],
+      "aptArchiveSummary": "2026-12-14T23:20:03.1774590Z Fetched 36.3 MB in 0s (97.9 MB/s)",
+      "packageRequest": "2026-12-14T23:20:02.5687021Z Need to get 36.3 MB of archives.",
+      "packageFetchErrors": []
+    },
+    {
+      "job": 152111215021,
+      "name": "Owned runtime on firefox",
+      "conclusion": "success",
+      "file": "original-owned-firefox-152111215021.log",
+      "bytes": 155830,
+      "sha256": "27c70e2a0e9914ad3bfd3f8b053569d03d6c22f266087672aef9af2241f1e1bd",
+      "runnerImage": "20261129.15.1",
+      "npmCacheHit": true,
+      "engineInstallSeconds": 33.0,
+      "aptMirrors": [
+        "http://us-west-2.ec2.archive.ubuntu.com/ubuntu"
+      ],
+      "aptArchiveSummary": "2026-12-14T23:20:17.9981001Z Fetched 55.8 MB in 1s (82.1 MB/s)",
+      "packageRequest": "2026-12-14T23:20:16.5445086Z Need to get 55.8 MB of archives.",
+      "packageFetchErrors": []
+    },
+    {
+      "job": 152111214955,
+      "name": "Owned runtime on webkit",
+      "conclusion": "success",
+      "file": "original-owned-webkit-152111214955.log",
+      "bytes": 255669,
+      "sha256": "86618cf17fe542999ef697ab439da6d07adaa319516e398a7e3f46f6baa37a7e",
+      "runnerImage": "20261129.15.1",
+      "npmCacheHit": true,
+      "engineInstallSeconds": 46.0,
+      "aptMirrors": [
+        "http://us-west-2.ec2.archive.ubuntu.com/ubuntu"
+      ],
+      "aptArchiveSummary": "2026-12-14T23:20:24.1296122Z Fetched 190 MB in 6s (33.1 MB/s)",
+      "packageRequest": "2026-12-14T23:20:17.2941110Z Need to get 190 MB of archives.",
+      "packageFetchErrors": []
+    },
+    {
+      "job": 152111216873,
+      "name": "PWA and local files on Linux WebKit",
+      "conclusion": "success",
+      "file": "original-pwa-webkit-152111216873.log",
+      "bytes": 183516,
+      "sha256": "40495f7ec81bcdb5d84d5ec5f630eb43690f458898ba11da04c9bf69071bb407",
+      "runnerImage": "20261129.15.1",
+      "npmCacheHit": true,
+      "engineInstallSeconds": 445.0,
+      "aptMirrors": [
+        "http://azure.archive.ubuntu.com/ubuntu"
+      ],
+      "aptArchiveSummary": "2026-12-14T23:27:04.6411444Z Fetched 190 MB in 7min 1s (452 kB/s)",
+      "packageRequest": "2026-12-14T23:20:03.4996386Z Need to get 190 MB of archives.",
+      "packageFetchErrors": []
+    },
+    {
+      "job": 152111214792,
+      "name": "static-web",
+      "conclusion": "cancelled",
+      "file": "original-static-web-152111214792.log",
+      "bytes": 103953,
+      "sha256": "ed079232b5589f71620dcb43c706f6743a844afd0396740d9482e00ef3285318",
+      "runnerImage": "20261129.15.1",
+      "npmCacheHit": true,
+      "engineInstallSeconds": 1055.0,
+      "aptMirrors": [
+        "http://azure.archive.ubuntu.com/ubuntu"
+      ],
+      "aptArchiveSummary": "2026-12-14T23:37:12.1438005Z Fetched 68.4 MB in 17min 7s (66.7 kB/s)",
+      "packageRequest": "2026-12-14T23:20:05.2705389Z Need to get 68.9 MB of archives.",
+      "packageFetchErrors": []
+    }
+  ]
+}

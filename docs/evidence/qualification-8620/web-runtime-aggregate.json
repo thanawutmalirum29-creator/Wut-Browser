@@ -1,0 +1,108 @@
+{
+  "status": "passed-unchanged-pr-web-and-runtime-verifier",
+  "repositoryVerifierModified": false,
+  "transport": "unchanged connector REST JSON plus original SHA-checked GitHub artifact ZIPs",
+  "verifierSha256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+  "output": "/workspace/scratch/7b31a3e72acd/evidence/ci-8620e2b/unchanged-merge-verifier-8frnh8ir",
+  "results": [
+    {
+      "workflow": "web",
+      "run": 49366700881,
+      "attempt": 1,
+      "status": "passed",
+      "head": "8620e2b2ab386df03d783b14994a0452175f39b3",
+      "tested": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+      "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+      "artifactGroups": 8,
+      "downloaded": {
+        "source-1": {
+          "id": 16798042575,
+          "digest": "sha256:7a79b4951c060d6bd30f98fa2141c56d637c3b1ef328dcef60ce1a43382a6dd1"
+        },
+        "wut-web-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16795914848,
+          "digest": "sha256:7af73fd65c5f7dd4d7e8bb4e0ff384ad60924734d2021b08b1d91031c848688b"
+        },
+        "wut-webkit-pwa-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16796337629,
+          "digest": "sha256:fde2064fc613dd5b1aa5a2d5891190ace40e9934bc34f2e98038ff36aae58a73"
+        },
+        "wut-runtime-chromium-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16798248149,
+          "digest": "sha256:83b9afd4ac21df371e99cd84af942aed110385dce2efcd30c9d350f97ac23fd9"
+        },
+        "wut-runtime-firefox-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16797627139,
+          "digest": "sha256:fe9215ad26cbbdcce564f6fd2a6e50591b06d82ac34cc7c775705dea97eb67e2"
+        },
+        "wut-runtime-webkit-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16797062676,
+          "digest": "sha256:98de7c80c637cd0ee3ddcc2d4c27010c3e3fd0f0a618ab0282ed613e31dac48f"
+        },
+        "wut-web-cloud-chromium-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16796222464,
+          "digest": "sha256:d83c8dcf4ca18018b1b7aed462b7ae1bcaee93fb52f05e7c0b31a269000fdea3"
+        },
+        "wut-web-cloud-firefox-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16796302664,
+          "digest": "sha256:7ab14ee7463574f509d49c7b40524f0b866e4cf16a6f176f511ab7238edae132"
+        },
+        "wut-web-cloud-webkit-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16796782334,
+          "digest": "sha256:b4ed6386cf974de9078aeec0e23d4726ca91bfa7f889eff5298c837bbfb94f69"
+        }
+      },
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88"
+      }
+    },
+    {
+      "workflow": "web-experiments",
+      "run": 49366700783,
+      "attempt": 1,
+      "status": "passed",
+      "head": "8620e2b2ab386df03d783b14994a0452175f39b3",
+      "tested": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+      "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+      "artifactGroups": 4,
+      "downloaded": {
+        "source-1": {
+          "id": 16797892786,
+          "digest": "sha256:f92ebdc5915d9a2ece2552ea3dc7392ae20a0c1005b161d9579eaefb6f7af687"
+        },
+        "wut-runtime-prototype-host-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16797992710,
+          "digest": "sha256:56a220ca377d38dc12445c5dedcbb2eba2711e39cda3771bbd3dabdf66daa24f"
+        },
+        "wut-runtime-prototype-chromium-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16798812153,
+          "digest": "sha256:b690f5745d2db2df87cd5fccd58963987084475f5524a9e405641f0055816a2a"
+        },
+        "wut-runtime-prototype-firefox-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16796247554,
+          "digest": "sha256:2a2ff235ae5f1890c0822de12a7b1fba40cb5078de3a33d1fce8a0067806ca09"
+        },
+        "wut-runtime-prototype-webkit-cd47e3cb5d0c227f368e7b36bba1d9f356266f31-1": {
+          "id": 16797771751,
+          "digest": "sha256:064e69dce32983cce4c1d7b8864d1169250abb27bcc2cb0dc84c02c8f1a79e99"
+        }
+      },
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88"
+      }
+    }
+  ],
+  "notRun": [
+    "verify_pr against future merged main and its runner environment",
+    "related push-on-main and release archive equality",
+    "Android/Cloud/Host/Desktop release-evidence validation"
+  ]
+}

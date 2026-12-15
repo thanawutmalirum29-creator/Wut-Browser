@@ -1,0 +1,22 @@
+{
+  "status": "failed",
+  "lane": "api35-regression",
+  "fullControlledSuite": false,
+  "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "androidApi": 35,
+  "abi": "x86_64",
+  "systemImagePackage": "system-images;android-35;google_apis;x86_64",
+  "systemImageRevision": "9",
+  "systemImageMetadataSha256": "59248096a60c13aca907c4945f2aceec3264973ef3578b9e7b5a5d002d6f8b78",
+  "profileOperationPolicy": "Actual support runs the native tests; unsupported capability remains an explicit skip",
+  "externalGameNavigation": false,
+  "instrumentationTimeoutSeconds": 1200,
+  "startedEpochMs": 1797290759319,
+  "appVersion": "0.2.1",
+  "versionCode": 12,
+  "appApkSha256": "b93b7ea79e5b0362d9c7e6487a7a07679da82126d1bef08dddefb6a57fab408d",
+  "testApkSha256": "7c663bc3a825274c5aef43cb0eec483fef8ec063174fd2256dd9e558ebb7634b",
+  "finishedStage": "focused-instrumentation",
+  "exitCode": 1,
+  "finishedEpochMs": 1797291207432
+}

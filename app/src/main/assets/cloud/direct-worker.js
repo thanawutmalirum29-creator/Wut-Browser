@@ -34,15 +34,91 @@
     const data = JSON.parse(event.data)
     pending.get(data.request)?.(data)
   }
+  // Web clients cannot open a TCP socket. The owner enters a distinct HTTPS
+  // relay origin; neither addresses nor URLs supplied by the QR are used.
+  const unhex = s => Uint8Array.from(s.match(/../g), byte=>parseInt(byte,16))
+  async function webPeer(row,body) {
+    check(!native && hex(row.id) && hex(row.token) && publicOrigin(row.origin) && row.peer===true)
+    const mac = await crypto.subtle.importKey('raw',unhex(row.token),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+    const key = async direction => crypto.subtle.importKey('raw',
+      await crypto.subtle.sign('HMAC',mac,encode('WUT2|'+row.id+'|'+direction)),'AES-GCM',false,
+      [direction==='request'?'encrypt':'decrypt'])
+    const iv = crypto.getRandomValues(new Uint8Array(12))
+    const payload = encode(JSON.stringify({at:Date.now(),body}))
+    check(payload.length+60<=131072)
+    const cipher = await crypto.subtle.encrypt({name:'AES-GCM',iv},await key('request'),payload)
+    const packet = new Uint8Array(44+cipher.byteLength)
+    packet.set(unhex(await sha(row.token)))
+    packet.set(iv,32)
+    packet.set(new Uint8Array(cipher),44)
+    const response = await fetch(row.origin+'/route/'+row.id,{...options,method:'POST',
+      headers:{'Content-Type':'application/octet-stream'},body:packet,signal:AbortSignal.timeout(22000)})
+    if (!response.ok) throw Object.assign(Error('Relay unavailable'),{status:response.status,reason:'peer'})
+    const size=Number(response.headers.get('content-length'))
+    if (!Number.isSafeInteger(size) || size<28 || size>4194304 || !response.body) problem('response')
+    const answer = new Uint8Array(size)
+    let pos=0
+    const stream=response.body.getReader()
+    try {
+      while (true) {
+        const {value,done}=await stream.read()
+        if (done) break
+        if (pos+value.length>size) problem('response')
+        answer.set(value,pos)
+        pos+=value.length
+      }
+    } finally { await stream.cancel().catch(()=>{}) }
+    if (pos!==size) problem('response')
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:answer.subarray(0,12),
+      additionalData:await crypto.subtle.digest('SHA-256',packet)},await key('response'),answer.subarray(12))
+    const result=JSON.parse(new TextDecoder().decode(plain))
+    if (result.ok!==true || !result.value) throw Object.assign(Error('Host declined'),{
+      status:({busy:429,gone:410,recovering:503})[result.error] || 403,reason:'peer',
+      ...(result.ok===false && result.error==='recovering' ? {error:'recovering'} : {})})
+    return result.value
+  }
+  async function webPair(value,saved,trace) {
+    const ticket = await measure(trace,'code',()=>{
+      try {
+        check(!native && publicOrigin(value.relay) && /^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(value.peerCode))
+        const data=JSON.parse(atob(value.peerCode.slice(5).replace(/-/g,'+').replace(/_/g,'/')))
+        check(data.protocol==='wut-peer-v2' && data.scope==='tabs' && hex(data.id) && hex(data.token))
+        check(Number.isSafeInteger(data.expires))
+        return data
+      } catch { problem('invalid') }
+    })
+    if (ticket.relay!==true || ticket.seededGrant!==true) problem('native')
+    if (ticket.expires<=Date.now() || ticket.expires>Date.now()+330000) problem('expired')
+    const row={id:ticket.id,token:ticket.token,origin:value.relay,peer:true}
+    const seed=toHex(crypto.getRandomValues(new Uint8Array(32)))
+    const grant={...row,token:await sha(['wut-peer-v2','grant',row.id,row.token,seed].join('|')),
+      alias:saved.find(h=>h.id===row.id)?.alias}
+    await measure(trace,'storage',async()=>{
+      try {
+        await save(grant,true)
+        check((await rows(true)).some(h=>h.pending && h.id===grant.id && h.peer && h.token===grant.token))
+      } catch { problem('storage') }
+    })
+    retry={id:row.id}
+    await measure(trace,'pair',async()=>{
+      const ack=await webPeer(row,{op:'pair',name:'Wut Web',seed})
+      if (ack.id!==row.id || ack.grant!==grant.token) problem('response')
+    })
+    // Use the same compare-and-promote transaction as a reload after a
+    // dropped reply. A concurrent Forget must not be undone.
+    return handle({op:'inspect',value:row.id},trace)
+  }
   function peer(row, body) {
+    if (!native) return webPeer(row,body)
     return new Promise((resolve, reject) => {
       const request = crypto.randomUUID()
       const timer = setTimeout(() => finish({ status: 503 }), 24000)
-      function finish({ status, value }) {
+      function finish({ status, value, error }) {
         pending.delete(request)
         clearTimeout(timer)
         if (value) resolve(value)
-        else reject(Object.assign(Error('Peer unavailable'), { status }))
+        else reject(Object.assign(Error('Peer unavailable'), { status,
+          ...(error==='recovering' ? {error:'recovering'} : {}) }))
       }
       pending.set(request, finish)
       window.WutPeer.postMessage(JSON.stringify({ request, host: row.id, body }))
@@ -54,7 +130,27 @@
     return row
   }
   const options = { credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer' }
-  async function request(row, path, body, auth = true) {
+  // Only enumerated measurements cross the diagnostic channel. Never send
+  // URLs, raw exceptions, request bodies, names or identifiers to the report.
+  let blockedAt = -Infinity
+  if (!native) self.addEventListener('securitypolicyviolation', event => {
+    if (event.effectiveDirective === 'connect-src') blockedAt = performance.now()
+  })
+  async function measure(trace, stage, action) {
+    const start = performance.now()
+    const end = (state, extra) => trace?.({ stage, state, ms: Math.round(performance.now() - start), ...extra })
+    try {
+      const value = await action()
+      end('PASS', ['https', 'pair', 'discovery'].includes(stage) ? { status: 200 } : {})
+      return value
+    } catch (error) {
+      if (blockedAt >= start) error.reason = 'csp'
+      error.reason ||= error.name === 'TimeoutError' ? 'timeout' : error.status ? 'http' : 'network'
+      end('FAIL', { status: error.status, reason: error.reason })
+      throw error
+    }
+  }
+  async function request(row, path, body, auth = true, responseReceived) {
     const headers = auth ? { Authorization: 'Bearer ' + row.token } : {}
     if (body) headers['Content-Type'] = 'application/json'
     const response = await fetch(row.origin + path, {
@@ -62,12 +158,13 @@
       keepalive: body?.op === 'close',
       signal: AbortSignal.timeout(body?.op === 'open' ? 45000 : path === '/v1/session' ? 20000 : 6000)
     })
-    if (!response.ok) throw Object.assign(Error('Unavailable'), { status: response.status })
+    responseReceived?.(response.status)
+    if (response.status !== 200) throw Object.assign(Error('Unavailable'), { status: response.status })
     const text = await response.text()
     check(text.length <= (path === '/v1/session' ? 4194304 : 16384))
-    return JSON.parse(text)
+    try { return JSON.parse(text) } catch { problem('response') }
   }
-  function socket(row, body) {
+  function socket(row, body, opened) {
     const url = row.origin.replace('https:', 'wss:') + '/v1/direct/probe'
     return new Promise((resolve, reject) => {
       const ws = new WebSocket(url)
@@ -80,24 +177,69 @@
       }
       const timer = setTimeout(() => finish(), 6000)
       ws.onerror = ws.onclose = () => finish()
-      ws.onopen = () => ws.url === url ? ws.send(JSON.stringify(body)) : finish()
+      ws.onopen = () => {
+        if (ws.url !== url) return finish()
+        opened?.()
+        ws.send(JSON.stringify(body))
+      }
       ws.onmessage = event => {
         try { finish(typeof event.data === 'string' && event.data.length < 1024 && JSON.parse(event.data)) }
         catch { finish() }
       }
     })
   }
-  async function prove(row) {
+  async function prove(row, trace) {
     validate(row)
     const secret = await sha(row.token)
     const key = await crypto.subtle.importKey('raw', encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
     const nonce = toHex(crypto.getRandomValues(new Uint8Array(32)))
-    const body = { id: row.id, nonce, handle: await sha(secret) }
-    for (const channel of ['https', 'wss']) {
-      const reply = channel === 'https' ? await request(row, '/v1/direct/probe', body, false) : await socket(row, body)
+    const body = { id: row.id, nonce, handle: await sha(secret), features: true }
+    const verify = async (channel, reply) => {
       const text = [protocol, channel, row.origin, row.id, nonce].join('|')
-      check(reply.id === row.id && reply.proof === toHex(await crypto.subtle.sign('HMAC', key, encode(text))))
+      if (reply?.id !== row.id || reply.proof !== toHex(await crypto.subtle.sign('HMAC', key, encode(text)))) problem('proof')
     }
+    const start = performance.now()
+    const pass = (stage, status) => trace?.({ stage, state: 'PASS', ms: Math.round(performance.now() - start), status })
+    let seen = false
+    const reply = await measure(trace, 'https', async () => {
+      try {
+        return await request(row, '/v1/direct/probe', body, false, status => {
+          seen = true
+          pass('endpoint')
+          pass('tls')
+          pass('cors', status)
+        })
+      } catch (error) {
+        // The browser hides DNS/TLS and preflight errors behind TypeError.
+        // Only a separate, credential-free opaque response can establish TLS.
+        if (trace && !seen && error.name === 'TypeError') {
+          try {
+            await fetch(row.origin + '/v1/hosts', { ...options, mode: 'no-cors', signal: AbortSignal.timeout(4500) })
+            pass('endpoint')
+            pass('tls')
+            error.reason = 'preflight'
+            trace({ stage: 'cors', state: 'FAIL', reason: 'preflight', ms: Math.round(performance.now() - start) })
+          } catch { /* TLS and reachability remain unknown. */ }
+        }
+        throw error
+      }
+    })
+    await measure(trace, 'httpsProof', () => verify('https', reply))
+    const at = performance.now()
+    await measure(trace, 'wssProof', async () => {
+      let opened = false
+      try {
+        const result = await socket(row, body, () => {
+          opened = true
+          trace?.({ stage: 'wss', state: 'PASS', ms: Math.round(performance.now() - at) })
+        })
+        await verify('wss', result)
+      } catch (error) {
+        if (!opened) trace?.({ stage: 'wss', state: 'FAIL', reason: 'wss', ms: Math.round(performance.now() - at) })
+        throw error
+      }
+    })
+    return reply
   }
   // The shell stores the encrypted grant, a non-exportable key and host metadata.
   // An invitation never enters storage. Android supplies a Keystore-backed list.
@@ -109,7 +251,9 @@
       open.onsuccess = () => {
         const db = open.result
         const tx = db.transaction('hosts', 'readwrite')
-        const operation = action(tx.objectStore('hosts'))
+        let operation
+        try { operation = action(tx.objectStore('hosts')) }
+        catch { tx.abort(); db.close(); reject(Error('Storage unavailable')); return }
         tx.oncomplete = () => { db.close(); resolve(operation.result) }
         tx.onabort = tx.onerror = () => { db.close(); reject(Error('Storage unavailable')) }
       }
@@ -130,32 +274,49 @@
     check(existing)
     return true
   }
-  async function save(row) {
+  async function save(row, pending = false) {
     const { id, origin, token, alias } = row
+    const peer = row.peer===true
     const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
     const iv = crypto.getRandomValues(new Uint8Array(12))
-    const bytes = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: encode(id + origin) }, key, encode(token))
-    await storage(db => db.put({ id, origin, bytes, key, iv, alias }))
+    const bytes = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: encode((peer?'WUT2|':'') + id + origin) }, key, encode(token))
+    const record = { id, origin, bytes, key, iv, alias, peer, fingerprint: pending ? await sha(await sha(token)) : undefined }
+    await storage(db => {
+      if (!pending) db.delete('pending:' + id)
+      return db.put({ ...record, id: pending ? 'pending:' + id : id })
+    })
   }
-  async function rows() {
+  async function rows(includePending = false) {
     if (native) return (await (await fetch('direct-config.json', options)).json()).map(validate)
-    const saved = await storage(db => db.getAll())
+    const saved = (await storage(db => db.getAll())).filter(r => includePending || hex(r.id))
     // A damaged entry must not disable other machines or prevent a new pairing.
-    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv, alias }) => {
-      const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: encode(id + origin) }, key, bytes)
-      return validate({ id, origin, token: new TextDecoder().decode(raw), alias })
+    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv, alias, peer }) => {
+      const pending = String(id).startsWith('pending:')
+      if (pending) id = id.slice(8)
+      const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: encode((peer?'WUT2|':'') + id + origin) }, key, bytes)
+      return validate({ id, origin, token: new TextDecoder().decode(raw), alias, pending, peer:peer===true })
     }))
     return entries.filter(entry => entry.status === 'fulfilled').map(entry => entry.value)
   }
-  async function directory(row) {
+  async function directory(row, trace) {
     const start = performance.now()
     if (row.peer) {
-      const info = await peer(row, { op: 'info' })
+      const info = await measure(trace,'discovery',()=>peer(row, { op: 'info' }))
       check(info.id === row.id && info.status === 'Online')
-      return { ...info, direct: true, ping: Math.round(performance.now() - start) }
+      const summary = { id:row.id, status:'Online', direct:true, peer:true, rtc:false,
+        name:row.alias || String(info.name||'Wut').slice(0,48),ping:Math.round(performance.now()-start),
+        unbounded:info.unbounded===true,device:(await sha(await sha(row.token))).slice(0,16) }
+      for (const key of ['sessions','capacity','freeMiB','totalMiB','cores','cpuPercent','swapMiB']) {
+        if (Number.isFinite(info[key]) && info[key]>=0) summary[key]=info[key]
+      }
+      return summary
     }
-    await prove(row)
-    const response = await request(row, '/v1/hosts')
+    await prove(row, trace)
+    const response = await measure(trace, 'discovery', async () => {
+      const result = await request(row, '/v1/hosts')
+      if (result?.hosts?.length !== 1 || result.hosts[0]?.id !== row.id || result.hosts[0].status !== 'Online') problem('response')
+      return result
+    })
     const h = response.hosts?.[0]
     check(response.hosts.length === 1 && h?.id === row.id && h.status === 'Online' &&
       typeof h.name === 'string' && (h.unbounded === true || (Number.isSafeInteger(h.capacity) && h.capacity >= 0)) &&
@@ -163,69 +324,172 @@
     return { ...h, name: row.alias || h.name, device: (await sha(await sha(row.token))).slice(0, 16), direct: true, ping: Math.round(performance.now() - start) }
   }
   let active, verifiedAt = 0
-  async function handle({ op, value }) {
+  let retry, retryTimer, proofInFlight
+  function clearRetry() {
+    clearTimeout(retryTimer)
+    retry = undefined
+  }
+  function renew() {
+    if (performance.now() - verifiedAt < 20000) return
+    if (!proofInFlight) {
+      const row = active
+      proofInFlight = prove(row).then(() => {
+        if (active === row) verifiedAt = performance.now()
+      }).finally(() => { proofInFlight = undefined })
+    }
+    return proofInFlight
+  }
+  async function handle({ op, value }, trace) {
+    if (op === 'metrics') {
+      check(active && value === active.id)
+      if (active.peer) return directory(active)
+      await renew()
+      const result = await request(active, '/v1/hosts')
+      check(result.hosts?.length === 1 && result.hosts[0]?.id === active.id)
+      return { ...result.hosts[0], name: active.alias || result.hosts[0].name }
+    }
     if (op === 'session') {
       check(active && value.host === active.id)
       if (active.peer) return peer(active, value)
       try {
-        if (value.op !== 'close' && performance.now() - verifiedAt >= 20000) {
-          await prove(active)
-          verifiedAt = performance.now()
-        }
-        return await request(active, '/v1/session', value)
+        if (value.op !== 'close') await renew()
+        return await measure(trace, value.op, () => request(active, '/v1/session', value))
       } catch (error) { verifiedAt = -Infinity; throw error }
     }
     if (op === 'rename' && !native) return rename(value)
-    const saved = await rows()
+    if (op === 'retry' && !native && retry?.code) {
+      return handle({ op: 'pair', value: retry.code }, trace)
+    }
+    const saved = await measure(trace, 'storage', async () => {
+      try { return await rows(['saved', 'list', 'inspect', 'retry', 'select'].includes(op)) }
+      catch { problem('storage') }
+    })
     if (op === 'saved' && !native) {
-      return Promise.all(saved.map(async row => ({
+      return Promise.all(saved.filter(r => !r.pending || !saved.some(h => !h.pending && h.id === r.id)).map(async row => ({
         id: row.id, name: row.alias || (row.peer ? "Wut" : new URL(row.origin).host), status: 'Unreachable',
         device: (await sha(await sha(row.token))).slice(0, 16)
       })))
     }
     if (op === 'pair' && !native) {
-      let row
-      try {
-        check(typeof value === 'string' && /^WUT1\.[A-Za-z0-9_-]{1,1200}$/.test(value))
-        row = validate(JSON.parse(atob(value.slice(5).replace(/-/g, '+').replace(/_/g, '/'))))
-        check(row.protocol === protocol && row.scope === 'tabs' && Number.isSafeInteger(row.expires))
-      } catch { problem('invalid') }
-      if (row.expires <= Date.now() || row.expires > Date.now() + 660000) problem('expired')
+      clearRetry()
+      if (value?.peerCode) return webPair(value,saved,trace)
+      const row = await measure(trace, 'code', () => {
+        try {
+          check(typeof value === 'string' && /^WUT1\.[A-Za-z0-9_-]{1,1200}$/.test(value))
+          const decoded = validate(JSON.parse(atob(value.slice(5).replace(/-/g, '+').replace(/_/g, '/'))))
+          check(decoded.protocol === protocol && decoded.scope === 'tabs' && Number.isSafeInteger(decoded.expires))
+          return decoded
+        } catch { problem('invalid') }
+      })
+      await measure(trace, 'clock', () => {
+        if (row.expires <= Date.now() || row.expires > Date.now() + 660000) problem('expired')
+      })
       const previous = saved.find(h => h.id === row.id)
-      await prove(row)
-      const paired = await request(row, '/v1/direct/pair', { id: row.id })
-      check(paired.id === row.id && paired.scope === 'tabs' && hex(paired.grant))
-      const grant = { origin: row.origin, id: row.id, token: paired.grant, alias: previous?.alias }
-      const result = await directory(grant)
-      try { await save(grant) } catch { problem('storage') }
-      return result
+      retry = { code: value }
+      retryTimer = setTimeout(clearRetry, row.expires - Date.now())
+      const proof = await prove(row, trace)
+      const seed = toHex(crypto.getRandomValues(new Uint8Array(32)))
+      const grant = { origin: row.origin, id: row.id, alias: previous?.alias,
+        token: await sha([protocol, 'grant', row.origin, row.id, row.token, seed].join('|')) }
+      // Test real CryptoKey persistence BEFORE spending the invitation. A new
+      // host accepts this seed, so a lost response can be recovered on reload.
+      await measure(trace, 'storage', async () => {
+        try {
+          await save(grant, true)
+          check((await rows(true)).some(h => h.pending && h.id === grant.id && h.token === grant.token))
+        } catch { problem('storage') }
+      })
+      clearRetry()
+      retry = { id: row.id }
+      await measure(trace, 'pair', async () => {
+        const paired = await request(row, '/v1/direct/pair', { id: row.id, ...(proof.seededGrant ? { seed } : {}) })
+        if (paired?.id !== row.id || paired.scope !== 'tabs' || !hex(paired.grant) ||
+            (proof.seededGrant && paired.grant !== grant.token)) problem('response')
+        grant.token = paired.grant
+      })
+      await measure(trace, 'grant', async () => {
+        try { await save(grant) } catch { retry = { grant }; problem('storage') }
+      })
+      return directory(grant, trace)
+    }
+    if (op === 'retry' && !native && retry?.grant) {
+      const grant = retry.grant
+      await measure(trace, 'grant', async () => {
+        try { await save(grant) } catch { problem('storage') }
+      })
+      retry = { id: grant.id }
+      return directory(grant, trace)
     }
     if (op === 'forget' && !native) {
       check(hex(value))
-      await storage(db => db.delete(value))
+      clearRetry()
+      if (active?.id === value) active = undefined
+      await storage(db => { db.delete('pending:' + value); return db.delete(value) })
       return true
     }
-    check(op === 'list' || op === 'select')
+    const inspect = op === 'inspect' || op === 'retry'
+    if (op === 'retry') {
+      value = retry?.id
+      if (!value) problem('invalid')
+    }
+    check(op === 'list' || op === 'select' || (inspect && !native && hex(value)))
     const candidates = op === 'list' || value === 'auto' ? saved : saved.filter(r => r.id === value)
-    const results = await Promise.all(candidates.map(async row => {
-      try { return await directory(row) } catch (e) {
-        return { id: row.id, name: row.alias || (row.peer ? "Wut" : new URL(row.origin).host), status: 'Unreachable',
-          reason: e.status === 403 ? 'denied' : e.status === 429 ? 'rate' : e.reason,
-          device: (await sha(await sha(row.token))).slice(0, 16) }
+    const ids = [...new Set(candidates.map(r => r.id))]
+    const selected = new Map()
+    const results = await Promise.all(ids.map(async id => {
+      // A pending grant never replaces an existing working grant on failure.
+      const group = candidates.filter(r => r.id === id).sort((a, b) => Number(b.pending) - Number(a.pending))
+      let error
+      for (const row of group) {
+        try {
+          const host = await directory(row, inspect ? trace : undefined)
+          if (row.pending) {
+            // Promote only the row we actually proved, in one transaction.
+            // A concurrent Forget or another pairing must win.
+            const fingerprint = await sha(await sha(row.token))
+            const candidate = await storage(db => {
+              const read = db.get('pending:' + id)
+              read.onsuccess = () => {
+                if (read.result?.fingerprint === fingerprint) {
+                  db.put({ ...read.result, id })
+                  db.delete('pending:' + id)
+                }
+              }
+              return read
+            })
+            if (candidate?.fingerprint !== fingerprint) {
+              const current=await storage(db=>db.get(id))
+              if (current?.fingerprint!==fingerprint) problem('storage')
+            }
+          }
+          selected.set(id, row)
+          return host
+        } catch (e) { error = e }
       }
+      if (inspect) throw error
+      const row = group.at(-1)
+      return { id, name: row.alias || (row.peer ? 'Wut' : new URL(row.origin).host), status: 'Unreachable',
+        reason: error.status === 403 ? 'denied' : error.status === 429 ? 'rate' : error.reason,
+        device: (await sha(await sha(row.token))).slice(0, 16) }
     }))
     if (op === 'list') return results
+    if (inspect) {
+      if (!results.length) problem('invalid')
+      return results[0]
+    }
     if (!candidates.length) return null
     const best = results.filter(r => r.status === 'Online' && (value !== 'auto' || r.unbounded || r.sessions < r.capacity))
       .sort((a, b) => (a.sessions / (a.capacity || 1) - b.sessions / (b.capacity || 1)) || a.ping - b.ping)[0]
-    check(best)
-    active = candidates.find(r => r.id === best.id)
+    if (!best) problem(results[0]?.reason || 'busy')
+    active = selected.get(best.id)
     verifiedAt = performance.now()
     return best
   }
   if (native) window.WutDirect = (op, value) => handle({ op, value })
   else self.onmessage = async ({ data }) => {
-    try { self.postMessage({ id: data.id, result: await handle(data) }) }
-    catch (e) { self.postMessage({ id: data.id, failed: true, status: e.status, reason: e.reason }) }
+    const trace = data.trace ? step => self.postMessage({ id: data.id, step }) : undefined
+    try { self.postMessage({ id: data.id, result: await handle(data, trace) }) }
+    catch (e) { self.postMessage({ id: data.id, failed: true, status: e.status, reason: e.reason,
+      ...(e.error==='recovering' ? {error:'recovering'} : {}) }) }
   }
 })()

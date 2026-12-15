@@ -33,6 +33,7 @@ export function telemetry(value, old = {}) {
     cores: count(value.cores ?? old.cores, 4096),
     totalMiB: count(value.totalMiB ?? old.totalMiB, 2 ** 32),
     freeMiB: metric(value.freeMiB, 2 ** 32),
+    swapMiB: metric(value.swapMiB, 2 ** 32),
     cpuPercent: metric(value.cpuPercent, 100),
     gpu: label(value.gpu ?? old.gpu, 80) || null
   }
@@ -86,6 +87,14 @@ function input(c) {
     if (['down', 'move', 'up', 'tap'].includes(type) && metric(x, 1) != null && metric(y, 1) != null) {
       return { op, type, x, y }
     }
+    if (['touchStart','touchMove','touchEnd','touchCancel'].includes(type) && metric(x, 1) != null && metric(y, 1) != null) {
+      return { op, type, x, y }
+    }
+    if (type === 'keep' || type === 'release') return { op, type }
+    if (type === 'wheel' && metric(x, 1) != null && metric(y, 1) != null &&
+        [c.dx, c.dy].every(v => Number.isFinite(v) && Math.abs(v) <= 4096)) {
+      return { op, type, x, y, dx: c.dx, dy: c.dy }
+    }
     if (type === 'key' && typeof down === 'boolean' && typeof key === 'string' &&
         /^(?:Arrow(?:Left|Up|Down|Right)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(key)) {
       return { op, type, key, down }
@@ -104,6 +113,12 @@ export function command(body) {
     if (!cmd.url) return
   }
   if (body.op === 'open' || body.op === 'quality') {
+    if (body.view != null) {
+      const { width, height } = body.view
+      if (![width, height].every(n => Number.isInteger(n) && n >= 64 && n <= 2048) ||
+          width * height > 2400000 || width > height * 8 || height > width * 8) return
+      cmd.view = { width, height }
+    }
     cmd.height = body.height ?? 360
     cmd.fps = body.fps ?? 1
     if (!qualities.includes(cmd.height) || !rates.includes(cmd.fps)) return
@@ -111,8 +126,16 @@ export function command(body) {
   if (body.op === 'frame') {
     if (body.capture != null) {
       const { height, jpeg } = body.capture
-      if (body.metadataOnly || !qualities.includes(height) || !Number.isInteger(jpeg) || jpeg < 30 || jpeg > 90) return
+      if (body.metadataOnly || !Number.isInteger(height) || height < 64 || height > 1080 || !Number.isInteger(jpeg) || jpeg < 30 || jpeg > 90) return
       cmd.capture = { height, jpeg }
+      if (body.capture.fps !== undefined) {
+        if (![1, 2, 5, 10].includes(body.capture.fps)) return
+        cmd.capture.fps = body.capture.fps
+      }
+    }
+    if (body.probe !== undefined) {
+      if (body.probe !== true || !cmd.capture || cmd.capture.height !== 64) return
+      cmd.probe = true
     }
     if (body.known != null) {
       if (typeof body.known !== 'string' || !/^[a-zA-Z0-9_-]{0,128}$/.test(body.known)) return
@@ -145,6 +168,12 @@ export function result(cmd, value) {
   if (cmd.op === 'close') return {}
   if (!value || typeof value !== 'object') return
   const data = {}
+  if (value.autoFit === true) data.autoFit = true
+  if (value.touchScroll === true) data.touchScroll = true
+  if (value.snapshotV2 === true && [720,1080].includes(value.maxSnapshot)) {
+    data.snapshotV2 = true
+    data.maxSnapshot = value.maxSnapshot
+  }
   if (value.url) {
     data.url = publicURL(value.url)
     if (!data.url && value.url !== 'about:blank') return
@@ -155,7 +184,10 @@ export function result(cmd, value) {
     if (value.data != null && (typeof value.data !== 'string' ||
         !value.data.startsWith('/9j/') || !/^[a-zA-Z0-9+/]+=*$/.test(value.data))) return
     if (value.hash != null && (typeof value.hash !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(value.hash))) return
-    data.data = value.hash && value.hash === cmd.known ? null : value.data ?? null
+    data.data = cmd.probe || value.hash && value.hash === cmd.known ? null : value.data ?? null
+    for (const field of ['captureMs','encodeMs','queueMs']) {
+      if (Number.isInteger(value[field]) && value[field] >= 0 && value[field] <= 120000) data[field] = value[field]
+    }
     data.hash = value.hash ?? ''
   }
   if (cmd.op === 'control') {

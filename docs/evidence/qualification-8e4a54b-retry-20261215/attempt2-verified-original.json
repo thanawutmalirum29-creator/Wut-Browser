@@ -1,0 +1,557 @@
+{
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "runId": 49426996803,
+  "attempt": 2,
+  "reused": {},
+  "proofs": {
+    "android": "c5cabbb5fb589ca4de6de049f1b168490e83a56bc0307449666bd4ba10ec9859",
+    "cloud": "f33882e3d6c33569151053908735f8f3292ad9fa18881a27dd89805df4de233d",
+    "host": "e1165e5b82827ede27a3b0879e3d5e47eb46ec5c244ffdeb4b85379007f408cf"
+  },
+  "channel": "smoke",
+  "fullSuite": {
+    "tests": 68,
+    "passed": 60,
+    "failed": 0,
+    "skipped": 8,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "api35Regression": {
+    "tests": 42,
+    "passed": 40,
+    "failed": 0,
+    "skipped": 2,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "shadowComparison": {
+    "cases": 68,
+    "passed": 60,
+    "devices": {
+      "browser-cloud": {
+        "status": "passed",
+        "lane": "browser-cloud",
+        "serial": "emulator-5554",
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "browser-cloud-code12"
+        ],
+        "startedEpochMs": 1797294027638,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797294206490
+      },
+      "isolation": {
+        "status": "passed",
+        "lane": "isolation",
+        "serial": "emulator-5554",
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "isolation-code12"
+        ],
+        "startedEpochMs": 1797294051082,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797294248854
+      },
+      "localization": {
+        "status": "passed",
+        "lane": "localization",
+        "serial": "emulator-5554",
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "localization-code12"
+        ],
+        "startedEpochMs": 1797294039714,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797294180500
+      },
+      "network-profiles": {
+        "status": "passed",
+        "lane": "network-profiles",
+        "serial": "emulator-5554",
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "network-profiles-code12"
+        ],
+        "startedEpochMs": 1797294045444,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797294238012
+      },
+      "controls": {
+        "status": "passed",
+        "lane": "controls",
+        "serial": "emulator-5554",
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "controls-code12"
+        ],
+        "startedEpochMs": 1797294030466,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797294226685
+      },
+      "profile-upgrade": {
+        "status": "passed",
+        "lane": "profile-upgrade",
+        "serial": "emulator-5554",
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "profile-upgrade-12-to-13"
+        ],
+        "startedEpochMs": 1797294358284,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797294494565
+      },
+      "published-source-migration": {
+        "status": "passed",
+        "lane": "published-source-migration",
+        "serial": "emulator-5554",
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "published-source-11-to-12"
+        ],
+        "startedEpochMs": 1797294372293,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797294478186
+      },
+      "same-source-upgrade": {
+        "status": "passed",
+        "lane": "same-source-upgrade",
+        "serial": "emulator-5554",
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "same-source-12-to-13"
+        ],
+        "startedEpochMs": 1797294405126,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797294529018
+      }
+    },
+    "canonicalDevice": {
+      "status": "passed",
+      "lane": "canonical",
+      "serial": "emulator-5554",
+      "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "full-suite-code12",
+        "profile-upgrade-12-to-13",
+        "published-source-11-to-12",
+        "same-source-12-to-13"
+      ],
+      "startedEpochMs": 1797294037108,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797295141641
+    },
+    "equivalentInventory": true,
+    "releaseEvidence": false
+  },
+  "deviceSeconds": {
+    "browser-cloud": 178.852,
+    "isolation": 197.772,
+    "localization": 140.786,
+    "network-profiles": 192.568,
+    "controls": 196.219,
+    "profile-upgrade": 136.281,
+    "published-source-migration": 105.893,
+    "same-source-upgrade": 123.892,
+    "canonical": 1104.533,
+    "api35-regression": 684.346
+  },
+  "cloudPlay": [
+    {
+      "streams": 1,
+      "minutes": 0,
+      "durationMs": 5253,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "3e98ef78-0ff1-435a-9641-d0979b5eb63a",
+          "seconds": 5.29186181640625,
+          "frames": 155,
+          "bytes": 468506,
+          "decodedFps": 29.29025839629007,
+          "kbps": 708.2664154948272
+        }
+      ],
+      "reportSha256": "8dfd2622177e6576d3584bcf90b1377fa151f9eea31a20f584e4f80d4a368304"
+    },
+    {
+      "streams": 2,
+      "minutes": 0,
+      "durationMs": 5253,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "eebabd87-5442-4f4a-b390-aee41e196221",
+          "seconds": 5.257657958984375,
+          "frames": 79,
+          "bytes": 98155,
+          "decodedFps": 15.025701674830989,
+          "kbps": 149.3516706727125
+        },
+        {
+          "sessionId": "675d0d2f-d939-45ac-a8f5-5550ef0da8a0",
+          "seconds": 5.25764013671875,
+          "frames": 156,
+          "bytes": 472617,
+          "decodedFps": 29.671106417214457,
+          "kbps": 719.1317590556228
+        }
+      ],
+      "reportSha256": "98a2147e22c3780e4c7ca806f24235001e2c3debab1e31a0661304f21bab7511"
+    },
+    {
+      "streams": 4,
+      "minutes": 0,
+      "durationMs": 5268,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "608a4fbb-5968-4570-8336-36248c772ee8",
+          "seconds": 5.27005908203125,
+          "frames": 79,
+          "bytes": 97281,
+          "decodedFps": 14.990344277041931,
+          "kbps": 147.6734867458143
+        },
+        {
+          "sessionId": "fce5ff59-fab3-450a-b64f-1b64a9d778ec",
+          "seconds": 5.27006005859375,
+          "frames": 78,
+          "bytes": 97399,
+          "decodedFps": 14.800590341054543,
+          "kbps": 147.85258447470474
+        },
+        {
+          "sessionId": "3660e714-61ff-4565-8c8a-7a4c634fc9c6",
+          "seconds": 5.27006103515625,
+          "frames": 80,
+          "bytes": 99559,
+          "decodedFps": 15.180089844562515,
+          "kbps": 151.13145648347995
+        },
+        {
+          "sessionId": "3eb01f3c-9b01-43cf-9203-403844eb37a0",
+          "seconds": 5.27006005859375,
+          "frames": 150,
+          "bytes": 422011,
+          "decodedFps": 28.4626737327972,
+          "kbps": 640.6166082480788
+        }
+      ],
+      "reportSha256": "53d860f6f4428760e4ae91cafa77caf1d045a8c7f7560d1f4f6b38f9f733f2b4"
+    },
+    {
+      "streams": 6,
+      "minutes": 0,
+      "durationMs": 5265,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "b36e0de1-a9e2-47fa-810f-6df045b10c84",
+          "seconds": 5.27401611328125,
+          "frames": 79,
+          "bytes": 98094,
+          "decodedFps": 14.979097200908974,
+          "kbps": 148.7959048937686
+        },
+        {
+          "sessionId": "96190fa2-1d84-40da-82a4-d6e2c7b5a9ce",
+          "seconds": 5.27402197265625,
+          "frames": 78,
+          "bytes": 98982,
+          "decodedFps": 14.789471944637247,
+          "kbps": 150.14271918195735
+        },
+        {
+          "sessionId": "c8b8bcbf-96f4-4a93-bade-5a68a8f48536",
+          "seconds": 5.27402294921875,
+          "frames": 80,
+          "bytes": 97702,
+          "decodedFps": 15.168686365282223,
+          "kbps": 148.20109952608038
+        },
+        {
+          "sessionId": "ce7c6b27-4ee1-4f62-989e-6d56c0124fac",
+          "seconds": 5.27402490234375,
+          "frames": 76,
+          "bytes": 94987,
+          "decodedFps": 14.410246710482157,
+          "kbps": 144.08274781984932
+        },
+        {
+          "sessionId": "1b0b713d-4b70-439b-b851-063441d8252f",
+          "seconds": 5.274025146484375,
+          "frames": 80,
+          "bytes": 99345,
+          "decodedFps": 15.168680045700464,
+          "kbps": 150.69325191401126
+        },
+        {
+          "sessionId": "08d48b1d-002f-4cb9-a084-4d12077317ee",
+          "seconds": 5.27402490234375,
+          "frames": 147,
+          "bytes": 395507,
+          "decodedFps": 27.872450874222068,
+          "kbps": 599.9319416550176
+        }
+      ],
+      "reportSha256": "5c3d1a864c550e92038175d258586b056b048470a60765d26629e2203ac9cd12"
+    },
+    {
+      "streams": 8,
+      "minutes": 0,
+      "durationMs": 5264,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "8bdef32e-4b0c-464d-b701-3f8fc17fdca9",
+          "seconds": 5.2492890625,
+          "frames": 53,
+          "bytes": 45536,
+          "decodedFps": 10.096605343878412,
+          "kbps": 69.39758806624111
+        },
+        {
+          "sessionId": "86969600-5e80-4da1-ab62-bb775928a805",
+          "seconds": 5.269358154296875,
+          "frames": 52,
+          "bytes": 46484,
+          "decodedFps": 9.868374568086026,
+          "kbps": 70.5725420650632
+        },
+        {
+          "sessionId": "aa473c81-e729-4b6e-9686-0b233c0226de",
+          "seconds": 5.269373046875,
+          "frames": 52,
+          "bytes": 45002,
+          "decodedFps": 9.868346677568898,
+          "kbps": 68.32235956676239
+        },
+        {
+          "sessionId": "8bf0072b-f162-4016-b44d-c05116756d00",
+          "seconds": 5.269373046875,
+          "frames": 53,
+          "bytes": 45638,
+          "decodedFps": 10.058122575214453,
+          "kbps": 69.28793933398298
+        },
+        {
+          "sessionId": "55adb581-d2d9-487c-a0c1-2402c4dfcde8",
+          "seconds": 5.2693740234375,
+          "frames": 52,
+          "bytes": 47546,
+          "decodedFps": 9.868344848688036,
+          "kbps": 72.18466525780327
+        },
+        {
+          "sessionId": "9021c33e-305b-4cf0-b755-3b77debc37e4",
+          "seconds": 5.269384033203125,
+          "frames": 53,
+          "bytes": 45745,
+          "decodedFps": 10.058101604673258,
+          "kbps": 69.45024270275897
+        },
+        {
+          "sessionId": "109474f0-9cf3-4e0b-8a1b-fed0078d60a5",
+          "seconds": 5.269384033203125,
+          "frames": 52,
+          "bytes": 44006,
+          "decodedFps": 9.86832610269829,
+          "kbps": 66.81008591928322
+        },
+        {
+          "sessionId": "cfce4e3a-0bc3-465f-8f02-31871ec13702",
+          "seconds": 5.2693818359375,
+          "frames": 130,
+          "bytes": 335525,
+          "decodedFps": 24.670825544163876,
+          "kbps": 509.3956148126513
+        }
+      ],
+      "reportSha256": "ab7e98e0db493ef7aab6306e64011d4598ca3b7368f42ede35fd31632737b0af"
+    }
+  ],
+  "cloudHost": {
+    "tests": 28,
+    "image": "sha256:c6db988414affe9bcdf499bbe4a6f7645e2c736fbe646d882921364175131e37",
+    "loopbackFrames": 10,
+    "directLoopback": "passed",
+    "caddyLoopback": "passed"
+  },
+  "negativeControls": [
+    "unmarked-stable",
+    "pr-as-stable",
+    "branch-as-main",
+    "stale-device-source",
+    "canonical-as-shadow",
+    "missing-artifact",
+    "incomplete-canonical-sequence",
+    "shadow-as-canonical",
+    "wrong-migration-baseline",
+    "duplicate-case",
+    "required-failure",
+    "required-skipped",
+    "missing-case",
+    "wrong-hash",
+    "stalled-frames",
+    "duplicate-tap",
+    "reversed-input",
+    "missing-duration"
+  ],
+  "artifacts": {
+    "android-inputs-1": {
+      "id": 16827602018,
+      "digest": "sha256:53a17ff2f639368450da8d0fa38fce70b17dff671a7d449aa22c1e1976121fe1"
+    },
+    "build-reports-and-debug-apk-1": {
+      "id": 16828020109,
+      "digest": "sha256:8e1df6c3ba65b22b79bc59216009248451fe7bb7ca4df875b9ab8b8c6ec11708"
+    },
+    "android-device-test-evidence-1": {
+      "id": 16828876486,
+      "digest": "sha256:3296b16a5d4b043f882b6fd36d12e678fc5bdf7ca0ba233df6a3c4dd5130c374"
+    },
+    "android-api35-regression-evidence-1": {
+      "id": 16828156378,
+      "digest": "sha256:98281bbd0fe9acf9a37eb091f525fda8f73a3d6640952084f3e57909dd3a6cc1"
+    },
+    "shadow-browser-cloud-1": {
+      "id": 16827911569,
+      "digest": "sha256:140f4440e0b26a84f3d1abb476614a504d20e92a55a9651f52d6ee5c9bf4204c"
+    },
+    "shadow-isolation-1": {
+      "id": 16825724731,
+      "digest": "sha256:f298779680cf5108b7c74eb4616593f835a342f0adc204cc254f0911aa060275"
+    },
+    "shadow-localization-1": {
+      "id": 16827976507,
+      "digest": "sha256:7c798e6195005c3c1d86a7aee8707db8d189c119464f6f92fa4ec14b1aaf9741"
+    },
+    "shadow-network-profiles-1": {
+      "id": 16827104140,
+      "digest": "sha256:4d258ce9cdd21acea5cab37c5f8b636bee526e201b12d88814ca4ac51d8e6003"
+    },
+    "shadow-controls-1": {
+      "id": 16826848787,
+      "digest": "sha256:f167c7ff57e423726c4a48d31af4d01b8a5848c102f6811abe5d38626cbe7016"
+    },
+    "shadow-profile-upgrade-1": {
+      "id": 16827728235,
+      "digest": "sha256:8e5339882343b38c0f7b63e05e74203109b3d28f41c12eb7cedbca6bfa37843e"
+    },
+    "shadow-published-source-migration-1": {
+      "id": 16828315640,
+      "digest": "sha256:fb805f409cc8e8b5b7237cb55fb04484efbead18b99242caff571e83b681fce4"
+    },
+    "shadow-same-source-upgrade-1": {
+      "id": 16828455461,
+      "digest": "sha256:6f7c6d3ce8e48c61972bc98cca191440ed0a71e95e395ae60c510df027f060e9"
+    },
+    "cloud-streams-1-0-1": {
+      "id": 16827062644,
+      "digest": "sha256:450290b9d8f7bb06855f19d9c04b4bf1a95e03df3e6c34aebef3cfb34ccb549b"
+    },
+    "cloud-streams-2-0-1": {
+      "id": 16826818290,
+      "digest": "sha256:e3f80e36766da018d7781fc2d41a431da39411814798a1a19afb79845e0c59e5"
+    },
+    "cloud-streams-4-0-1": {
+      "id": 16826469703,
+      "digest": "sha256:56d73ccd084d1bdf5467476f349743b8dd5689d912ca2a6b94342c4004c395a6"
+    },
+    "cloud-streams-6-0-1": {
+      "id": 16826713208,
+      "digest": "sha256:9ca3e54615dbbdbde99e95753a852d3c643b3d9ef8b63488989067227319e3ec"
+    },
+    "cloud-streams-8-0-1": {
+      "id": 16825893089,
+      "digest": "sha256:bd4071a3287c36eae0d17b2e2b45829eab9aa0d81561cc7d9fd1dd2591f8ff9e"
+    },
+    "cloud-host-1": {
+      "id": 16826833569,
+      "digest": "sha256:259b76112493a9ea93ba5a6547d669b18f517d42342451d938415cff49aca4fc"
+    }
+  }
+}

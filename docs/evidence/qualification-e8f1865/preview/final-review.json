@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "status": "passed-new-deployment-static-verification",
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "tested": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "build": "73c64f71aba5e421fce75e13",
+  "method": "New ordinary HTTPS responses compared with original new-run GitHub artifact bytes; no user-agent, header, query, TLS, platform-security or source changes.",
+  "newCiStaticArtifact": {
+    "id": 16800274227,
+    "name": "wut-web-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+    "digest": "sha256:b03d81a58c51d83efea8b321cd91bd2b3d21c8bbf9bb8f6ed15f3fd5293d877b",
+    "size_in_bytes": 6936930
+  },
+  "newStaticProvenance": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/ci-e8f1865/static-provenance-review.json",
+    "sha256": "f501f71a85887866072b7e56b2154fd72a31250f5daa249e7a406d9620e6de80"
+  },
+  "sourceHeaderPolicySha256": "7169bba1f5556493402b109db86405412261c4b33f9906bd7ec1bf4d14907a27",
+  "origins": [
+    {
+      "origin": "https://feature-smart-streaming-host.wut-browser-web.pages.dev",
+      "status": "passed",
+      "files": 73,
+      "bytes": 1915675,
+      "finishedUTC": "2026-12-14T19:44:07.704903+00:00",
+      "manifestUnchanged": true,
+      "rootCachePolicy": {
+        "url": "/",
+        "configuredRules": [
+          "/*"
+        ],
+        "observed": "public, max-age=0, must-revalidate",
+        "indexHtmlNoCacheClaimed": false
+      },
+      "receipt": {
+        "path": "branch-alias/receipt.json",
+        "sha256": "04cddfc886cefcad072cc9a4532b535f9829f9094dad6e78ee8a27ca7ac9b2ac"
+      },
+      "rawResponseDirectory": "branch-alias",
+      "newCiDistributionMatched": true,
+      "normalTlsVerified": true,
+      "redirects": 0
+    },
+    {
+      "origin": "https://c0149f1d.wut-browser-web.pages.dev",
+      "status": "passed",
+      "files": 73,
+      "bytes": 1915675,
+      "finishedUTC": "2026-12-14T19:45:10.981923+00:00",
+      "manifestUnchanged": true,
+      "rootCachePolicy": {
+        "url": "/",
+        "configuredRules": [
+          "/*"
+        ],
+        "observed": "public, max-age=0, must-revalidate",
+        "indexHtmlNoCacheClaimed": false
+      },
+      "receipt": {
+        "path": "immutable-c0149f1d/receipt.json",
+        "sha256": "dd7971eaf6bc522068a649b9e181c018612e9d8544f45925f51c261c2c7baa29"
+      },
+      "rawResponseDirectory": "immutable-c0149f1d",
+      "newCiDistributionMatched": true,
+      "normalTlsVerified": true,
+      "redirects": 0
+    }
+  ],
+  "totalPublicResponses": 146,
+  "historicalMismatch": {
+    "path": "../live-preview-8620e2b/receipt.json",
+    "sha256": "c574f5d57e0812f5cba910fd92a098ce1f967f0a79e7c06ad8aacede4c5d48ad"
+  },
+  "limitations": [
+    "Static HTTP payloads and effective headers only; no new browser UI, offline runtime, media or physical-device result is claimed.",
+    "The previous actual channel-switch UI observation retains its original deployment/source scope; unchanged bytes are recorded separately."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "sourceCommit": "f3f96403be0c5d1ab5c1bed5164801b5fa80cd2a",
+  "scope": "JVM regression and instrumentation compilation only; no Android device execution",
+  "jvm": {
+    "core": {
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app": {
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "instrumentationMethods": 68,
+  "tasksExecuted": 41,
+  "elapsedBuild": "1m 23s",
+  "jdk": "OpenJDK 21.0.2",
+  "gradle": "8.13",
+  "sdkPlatform": "android-36 revision 2",
+  "earlierSetupFailure": "shared Gradle journal cache lock timeout; zero tests executed",
+  "files": {
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "231d13a854bf126705e7fc4063be3e33776ad633f93be5d5f5ca72846fc73e28",
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "33d7135a0bb9de9b2bb0818e576f019242e334b9637c0d39deed5ceeabe6a73a",
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": "6dba146c620ce0eedaa4eefc1253544450cc6294f2e39da754d8adb5921faec1"
+  }
+}

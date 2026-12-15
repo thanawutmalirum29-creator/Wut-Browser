@@ -1,0 +1,38 @@
+{
+  "reviewer": "host_android",
+  "reviewType": "read-only current-source control-dispatch boundary audit",
+  "publishedHead": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "files": {
+    "desktop/host/peer.mjs": "21f2bab00dc533ad23d9719b7d7180bfee45f79e5ed04a2cb6ab9af44107871a",
+    "desktop/host/sessions.mjs": "944bd5fc7cfda8326adc2582e230c8b164b3a9fbb4e40e52801308dd1c861133",
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "cloud/control.mjs": "e664b543b449a0da361f82f9c45e8e528f532f5ade52c6f62b1e3808e4aaacc7",
+    "app/src/main/java/dev/wut/browser/host/PrivateHost.kt": "a289b5c49e16d1d0e0ebb4e16206fee0d9b95debe4fc9a84d9894f622acc5411",
+    "app/src/main/java/dev/wut/browser/host/PeerWire.kt": "751814602d055ddac47b39b4ecf8de920d5d53af80b3bb36e7250c8547e4b816",
+    "app/src/main/java/dev/wut/browser/host/HostSessions.kt": "cea97a63b005068449953624c979585e895a674d497a15c921078c689fd2a87f",
+    "app/src/main/java/dev/wut/browser/host/HostedWebView.kt": "cc7ebc14227178242fadf5a39ce47dcf7447c90ccfe072e7cdc929cd334a84a6",
+    "app/src/main/java/dev/wut/browser/host/HostGateway.kt": "86a02a9bd103b7f2892700865300fc0f0c6125bfaa4f28c5ec4f2edb20de63a6",
+    "app/src/main/java/dev/wut/browser/host/CloudHostService.kt": "22393e384002343d512731e847f91004dba7eac3b1f1cff02793e09180c2bab1"
+  },
+  "findings": {
+    "androidDirectControl": "PeerGrants.protect rejects recovering before checkpoint/execute. Dormant non-open/frame rejects recovering before native input. HostSessions.control reserves/persists seq first, then converts per-command Exception including HostRejection into negative results; CancellationException propagates, but PrivateHost maps non-HostRejection timeout/cancellation to denied. Metadata url/title getters do not call current().",
+    "desktopDirectControl": "Tab.start/retry/no browser can reject recovering before browser.execute. orderedControl catches native apply errors into per-command results. The18s wrapper timeout is unresponsive, mapped by peer authority to denied. Post-result authorization failure also maps denied.",
+    "gatewayControl": "Android HostGateway maps TimeoutCancellationException from the15s sessions.execute wrapper to recovering, potentially after partial native input. This cannot establish a no-side-effect guarantee.",
+    "operationScope": "Frame/capture recovering can follow work. The authenticated wire result has no executed:false attestation. Findings are confined to current audited control implementations, not every operation, past/future version or arbitrary trusted remote Host.",
+    "inputLeaseImplication": "Do not replay mutation or erase an earlier acknowledged key/pointer lease solely because current request receives recovering; earlier held native input is independent from the failed request."
+  },
+  "execution": "No native test or mutation executed for this audit; no new product failure or release qualification claim.",
+  "publishedSourceHashesVerified": {
+    "desktop/host/peer.mjs": true,
+    "desktop/host/sessions.mjs": true,
+    "desktop/host/browser.mjs": true,
+    "cloud/control.mjs": true,
+    "app/src/main/java/dev/wut/browser/host/PrivateHost.kt": true,
+    "app/src/main/java/dev/wut/browser/host/PeerWire.kt": true,
+    "app/src/main/java/dev/wut/browser/host/HostSessions.kt": true,
+    "app/src/main/java/dev/wut/browser/host/HostedWebView.kt": true,
+    "app/src/main/java/dev/wut/browser/host/HostGateway.kt": true,
+    "app/src/main/java/dev/wut/browser/host/CloudHostService.kt": true
+  }
+}

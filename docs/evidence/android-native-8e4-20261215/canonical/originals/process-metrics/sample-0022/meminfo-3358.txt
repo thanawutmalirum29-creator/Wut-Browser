@@ -1,0 +1,64 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 288788 Realtime: 288788
+
+** MEMINFO in pid 3358 [dev.wut.browser] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    29397    29352        0        0    33112    45360    35471     6014
+  Dalvik Heap     7561     7444        0        0    15424    10135     7602     2533
+ Dalvik Other    17848     7088        0        0    29132                           
+        Stack     2836     2836        0        0     2848                           
+    Other dev       41        0       40        0      376                           
+     .so mmap     5001      464     2220        0    52356                           
+    .jar mmap     3216        0      256        0    54776                           
+    .apk mmap    47190      612    25488        0    73676                           
+    .ttf mmap      349        0       64        0     1152                           
+    .dex mmap   133414   133352        0        0   134468                           
+    .oat mmap       30        0        0        0     2064                           
+    .art mmap     8327     8084        0        0    24324                           
+   Other mmap     9000      804     1076        0    18056                           
+        Memfd     1122      876        0        0     2012                           
+      Unknown    14765    14756        0        0    16128                           
+        TOTAL   280097   205668    29144        0   459904    55495    43073     8547
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    15528                          39748
+         Native Heap:    29352                          33112
+                Code:   162556                         340108
+               Stack:     2836                           2848
+            Graphics:        0                              0
+       Private Other:    24540
+              System:    45285
+             Unknown:                                   44088
+ 
+           TOTAL PSS:   280097            TOTAL RSS:   459904      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:       18         ViewRootImpl:        1
+         AppContexts:        8           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:      118        Proxy Binders:       83
+       Parcel memory:       24         Parcel count:       90
+    Death Recipients:        3             WebViews:        8
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+   Bitmap (malloced):       18                             26
+    Other (malloced):      885                             83
+ Other (nonmalloced):      226                            143
+ 
+ Mapped Bitmaps
+                         Count                       Size(KB)
+                        ------                         ------
+              Mapped:        0                              0
+              Unique:        0                              0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+ 

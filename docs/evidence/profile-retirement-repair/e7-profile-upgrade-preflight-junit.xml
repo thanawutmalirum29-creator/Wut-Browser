@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="AndroidJUnitRunner" tests="1" failures="1" skipped="0" errors="0"><testcase classname="dev.wut.browser.ProfileUpgradeDeviceTest" name="verifyIndependentProfilesBeforeUpgrade"><failure message="java.lang.AssertionError: Retired native profile is absent">java.lang.AssertionError: Retired native profile is absent
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at dev.wut.browser.ProfileUpgradeDeviceTest.verifyPersistentProfiles(ProfileUpgradeDeviceTest.kt:259)
+	at dev.wut.browser.ProfileUpgradeDeviceTest.verifyIndependentProfilesBeforeUpgrade$lambda$0(ProfileUpgradeDeviceTest.kt:215)
+	at dev.wut.browser.ProfileUpgradeDeviceTest.$r8$lambda$IW8Z7aBwIwZHclwUWeerkrPtmNo(ProfileUpgradeDeviceTest.kt:0)
+	at dev.wut.browser.ProfileUpgradeDeviceTest$$ExternalSyntheticLambda23.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.ProfileUpgradeDeviceTest.runPhase(ProfileUpgradeDeviceTest.kt:340)
+	at dev.wut.browser.ProfileUpgradeDeviceTest.verifyIndependentProfilesBeforeUpgrade(ProfileUpgradeDeviceTest.kt:215)
+</failure></testcase></testsuite>

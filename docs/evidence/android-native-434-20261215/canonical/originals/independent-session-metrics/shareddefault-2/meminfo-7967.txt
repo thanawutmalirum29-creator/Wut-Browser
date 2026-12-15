@@ -1,0 +1,2 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 511635 Realtime: 511635

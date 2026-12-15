@@ -1,0 +1,33 @@
+{
+  "reviewer": "Agent 3 / qa_security",
+  "status": "supported by unchanged code with explicit scheduling-note correction",
+  "testedShortHead": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "mainBeforeMerge": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+  "sourceHashes": {
+    "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+    ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+    ".github/workflows/release.yml": "1c3b9264b776e00adf153555c49e27c3eeaa6862d20d3cba08b9c5b8f6f771c3",
+    "AGENTS.md": "c5ee439347012b8e7a128b13becfa8921f1bc5279b66bdf333ec8a97b61f36c3"
+  },
+  "releaseReuseBoundary": {
+    "verify_pr": "Requires successful latest PR and source receipt mode=test, matching exact tree/parents/environment. An incremental receipt is rejected.",
+    "mainFallback": "Existing plan exception path resets mode=test and minutes=remaining(preview), i.e.30/60. No partial incremental receipt is treated as release proof.",
+    "releaseValidation": "Requires actual-main full test or accepted exact-tree full PR reuse; validate_run resolves actual build/canonical/API35/Cloud/Host producers directly and keeps source/artifact binding."
+  },
+  "safeSequence": [
+    "Keep the documentation PR under qualify-shards and require all actual exact-head short checks, including native/full canonical/API35/shadows/upgrades, Desktop, Web and Runtime, accepted by existing policies.",
+    "Recheck live main/PR, active releases/recovery/overlap, tags and permissions; perform only a normal exact-head merge with the genuine publish-preview-v0.2.1 marker.",
+    "Freeze actual main. Existing marker selects preview30/60 and all eight native lanes; existing incremental-receipt rejection forces full actual-main qualification.",
+    "Release remains blocked on all exact-main evidence, related Web checks, protected signing, certificate continuity, production-signed11-to12 install-over, assembly verification and public asset checks. Preserve prerelease/notLatest and production Web pin."
+  ],
+  "hardRepositoryConstraints": "AGENTS forbids advancing main during an active publication requiring its exact SHA and requires overlap/recovery review; preserves data/app ID/profiles/Local and Cloud. No extra PR-duration enforcement is declared there.",
+  "documentationConflict": "RELEASE_PIPELINE.md, current handoff and legacy ROADMAP contain PR-first duration scheduling. The owner later explicitly deferred30/60 to final frozen-source qualification before release. Record the one-final-main schedule as the correction; retain all duration/assertion/source/signing/release acceptance.",
+  "branchMetadataLimit": "Fresh main metadata protected=false and PR mergeable/clean; detailed protection403 and unavailable rules prevent claiming exhaustive policy visibility. Normal GitHub merge must honor any effective rules; no bypass.",
+  "pathFilterNote": "PR workflows use the complete three-dot PR diff, which still contains the original unmerged app/cloud/etc changes; confirm real exact-head checks rather than assuming a docs-only last commit supplies proof.",
+  "policyEdits": false,
+  "titleOrRefMutations": false,
+  "testsExecuted": false,
+  "longRunsStarted": false,
+  "qualificationClaim": "Scheduling readiness only; final duration/release gates are still pending."
+}

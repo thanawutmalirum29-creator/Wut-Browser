@@ -1,0 +1,18 @@
+{
+  "pre_upgrade_process_persistence": {
+    "status": "passed",
+    "beforeVersionCode": 12,
+    "afterVersionCode": 12,
+    "isolatedProfile": true,
+    "storageChecked": "cookies, localStorage, IndexedDB, CacheStorage, encrypted tabs\/settings\/favorites",
+    "timestampEpochMs": 1797291322142
+  },
+  "in_place_upgrade": {
+    "status": "passed",
+    "beforeVersionCode": 12,
+    "afterVersionCode": 13,
+    "isolatedProfile": true,
+    "storageChecked": "cookies, localStorage, IndexedDB, CacheStorage, encrypted tabs\/settings\/favorites",
+    "timestampEpochMs": 1797291331750
+  }
+}

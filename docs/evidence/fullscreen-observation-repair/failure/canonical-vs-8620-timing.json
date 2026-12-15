@@ -1,0 +1,455 @@
+{
+  "currentRun": 49374819338,
+  "oldRun": 49366700829,
+  "oldArtifact": 16801226295,
+  "oldOriginalZipSha256": "b471c5bd4175ef626e39f9434103e476759bb50b2d38daaecf04dc9ce9091479",
+  "oldActualSource": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+  "appAndCoreSourceFilesCompared": 118,
+  "sourceMismatches": [],
+  "matchedCompletedMethods": 30,
+  "matchedCurrentElapsedMs": 1181601,
+  "matchedOldElapsedMs": 918430,
+  "methods": [
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls",
+      "currentElapsedMs": 70958,
+      "old8620ElapsedMs": 111315,
+      "ratio": 0.637,
+      "currentStartedAt": "2026-12-14T19:46:23.905Z",
+      "currentFinishedAt": "2026-12-14T19:47:34.863Z",
+      "oldStartedAt": "2026-12-14T19:06:40.487Z",
+      "oldFinishedAt": "2026-12-14T19:08:31.802Z",
+      "currentAssertionFailed": true
+    },
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions",
+      "currentElapsedMs": 17993,
+      "old8620ElapsedMs": 11634,
+      "ratio": 1.547,
+      "currentStartedAt": "2026-12-14T19:47:34.898Z",
+      "currentFinishedAt": "2026-12-14T19:47:52.891Z",
+      "oldStartedAt": "2026-12-14T19:08:31.968Z",
+      "oldFinishedAt": "2026-12-14T19:08:43.602Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation",
+      "currentElapsedMs": 18323,
+      "old8620ElapsedMs": 10438,
+      "ratio": 1.755,
+      "currentStartedAt": "2026-12-14T19:47:52.892Z",
+      "currentFinishedAt": "2026-12-14T19:48:11.215Z",
+      "oldStartedAt": "2026-12-14T19:08:43.625Z",
+      "oldFinishedAt": "2026-12-14T19:08:54.063Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument",
+      "currentElapsedMs": 53028,
+      "old8620ElapsedMs": 28638,
+      "ratio": 1.852,
+      "currentStartedAt": "2026-12-14T19:48:11.244Z",
+      "currentFinishedAt": "2026-12-14T19:49:04.272Z",
+      "oldStartedAt": "2026-12-14T19:08:54.073Z",
+      "oldFinishedAt": "2026-12-14T19:09:22.711Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "normalRecoveryDoesNotOverrideManualSuspension",
+      "currentElapsedMs": 11410,
+      "old8620ElapsedMs": 7804,
+      "ratio": 1.462,
+      "currentStartedAt": "2026-12-14T19:49:04.277Z",
+      "currentFinishedAt": "2026-12-14T19:49:15.687Z",
+      "oldStartedAt": "2026-12-14T19:09:22.839Z",
+      "oldFinishedAt": "2026-12-14T19:09:30.643Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.AndroidHostDeviceTest",
+      "method": "signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession",
+      "currentElapsedMs": 6664,
+      "old8620ElapsedMs": 3970,
+      "ratio": 1.679,
+      "currentStartedAt": "2026-12-14T19:49:15.878Z",
+      "currentFinishedAt": "2026-12-14T19:49:22.542Z",
+      "oldStartedAt": "2026-12-14T19:09:30.646Z",
+      "oldFinishedAt": "2026-12-14T19:09:34.616Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs",
+      "currentElapsedMs": 18362,
+      "old8620ElapsedMs": 10480,
+      "ratio": 1.752,
+      "currentStartedAt": "2026-12-14T19:49:22.550Z",
+      "currentFinishedAt": "2026-12-14T19:49:40.912Z",
+      "oldStartedAt": "2026-12-14T19:09:34.619Z",
+      "oldFinishedAt": "2026-12-14T19:09:45.099Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename",
+      "currentElapsedMs": 18719,
+      "old8620ElapsedMs": 11714,
+      "ratio": 1.598,
+      "currentStartedAt": "2026-12-14T19:49:40.920Z",
+      "currentFinishedAt": "2026-12-14T19:49:59.639Z",
+      "oldStartedAt": "2026-12-14T19:09:45.151Z",
+      "oldFinishedAt": "2026-12-14T19:09:56.865Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+      "currentElapsedMs": 14534,
+      "old8620ElapsedMs": 12976,
+      "ratio": 1.12,
+      "currentStartedAt": "2026-12-14T19:49:59.661Z",
+      "currentFinishedAt": "2026-12-14T19:50:14.195Z",
+      "oldStartedAt": "2026-12-14T19:09:56.875Z",
+      "oldFinishedAt": "2026-12-14T19:10:09.851Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments",
+      "currentElapsedMs": 85417,
+      "old8620ElapsedMs": 63618,
+      "ratio": 1.343,
+      "currentStartedAt": "2026-12-14T19:50:14.206Z",
+      "currentFinishedAt": "2026-12-14T19:51:39.623Z",
+      "oldStartedAt": "2026-12-14T19:10:09.973Z",
+      "oldFinishedAt": "2026-12-14T19:11:13.591Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings",
+      "currentElapsedMs": 9513,
+      "old8620ElapsedMs": 8655,
+      "ratio": 1.099,
+      "currentStartedAt": "2026-12-14T19:51:39.625Z",
+      "currentFinishedAt": "2026-12-14T19:51:49.138Z",
+      "oldStartedAt": "2026-12-14T19:11:13.592Z",
+      "oldFinishedAt": "2026-12-14T19:11:22.247Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "splitVisibilityAndOrientationKeepTheSameDocuments",
+      "currentElapsedMs": 47923,
+      "old8620ElapsedMs": 41375,
+      "ratio": 1.158,
+      "currentStartedAt": "2026-12-14T19:51:49.140Z",
+      "currentFinishedAt": "2026-12-14T19:52:37.063Z",
+      "oldStartedAt": "2026-12-14T19:11:22.250Z",
+      "oldFinishedAt": "2026-12-14T19:12:03.625Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab",
+      "currentElapsedMs": 17244,
+      "old8620ElapsedMs": 10757,
+      "ratio": 1.603,
+      "currentStartedAt": "2026-12-14T19:52:37.118Z",
+      "currentFinishedAt": "2026-12-14T19:52:54.362Z",
+      "oldStartedAt": "2026-12-14T19:12:03.627Z",
+      "oldFinishedAt": "2026-12-14T19:12:14.384Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage",
+      "currentElapsedMs": 15297,
+      "old8620ElapsedMs": 11457,
+      "ratio": 1.335,
+      "currentStartedAt": "2026-12-14T19:52:54.507Z",
+      "currentFinishedAt": "2026-12-14T19:53:09.804Z",
+      "oldStartedAt": "2026-12-14T19:12:14.385Z",
+      "oldFinishedAt": "2026-12-14T19:12:25.842Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "clearingOneProfilePreservesAnotherProfilesStorageAndDocument",
+      "currentElapsedMs": 19360,
+      "old8620ElapsedMs": 14853,
+      "ratio": 1.303,
+      "currentStartedAt": "2026-12-14T19:53:10.049Z",
+      "currentFinishedAt": "2026-12-14T19:53:29.409Z",
+      "oldStartedAt": "2026-12-14T19:12:25.852Z",
+      "oldFinishedAt": "2026-12-14T19:12:40.705Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "rendererTerminationIsReportedAndRecoveryRequiresExplicitAction",
+      "currentElapsedMs": 10322,
+      "old8620ElapsedMs": 6813,
+      "ratio": 1.515,
+      "currentStartedAt": "2026-12-14T19:53:29.413Z",
+      "currentFinishedAt": "2026-12-14T19:53:39.735Z",
+      "oldStartedAt": "2026-12-14T19:12:40.708Z",
+      "oldFinishedAt": "2026-12-14T19:12:47.521Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.CloudPlayerDeviceTest",
+      "method": "packagedReceiverKeepsDocumentAcrossResize",
+      "currentElapsedMs": 17977,
+      "old8620ElapsedMs": 12825,
+      "ratio": 1.402,
+      "currentStartedAt": "2026-12-14T19:53:39.753Z",
+      "currentFinishedAt": "2026-12-14T19:53:57.730Z",
+      "oldStartedAt": "2026-12-14T19:12:47.530Z",
+      "oldFinishedAt": "2026-12-14T19:13:00.355Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.GamingControlsDeviceTest",
+      "method": "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation",
+      "currentElapsedMs": 103349,
+      "old8620ElapsedMs": 65040,
+      "ratio": 1.589,
+      "currentStartedAt": "2026-12-14T19:53:57.781Z",
+      "currentFinishedAt": "2026-12-14T19:55:41.130Z",
+      "oldStartedAt": "2026-12-14T19:13:00.386Z",
+      "oldFinishedAt": "2026-12-14T19:14:05.426Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.GamingControlsDeviceTest",
+      "method": "popupReturnControlAndExternalSignInExplanationPreserveTheOpener",
+      "currentElapsedMs": 21793,
+      "old8620ElapsedMs": 16812,
+      "ratio": 1.296,
+      "currentStartedAt": "2026-12-14T19:55:41.144Z",
+      "currentFinishedAt": "2026-12-14T19:56:02.937Z",
+      "oldStartedAt": "2026-12-14T19:14:05.428Z",
+      "oldFinishedAt": "2026-12-14T19:14:22.240Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.GamingControlsDeviceTest",
+      "method": "resourceWarningCancellationAndAcceptanceUseTheVisibleControls",
+      "currentElapsedMs": 49692,
+      "old8620ElapsedMs": 35194,
+      "ratio": 1.412,
+      "currentStartedAt": "2026-12-14T19:56:03.043Z",
+      "currentFinishedAt": "2026-12-14T19:56:52.735Z",
+      "oldStartedAt": "2026-12-14T19:14:22.307Z",
+      "oldFinishedAt": "2026-12-14T19:14:57.501Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.IndependentSessionDeviceTest",
+      "method": "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation",
+      "currentElapsedMs": 27897,
+      "old8620ElapsedMs": 21468,
+      "ratio": 1.299,
+      "currentStartedAt": "2026-12-14T19:56:52.739Z",
+      "currentFinishedAt": "2026-12-14T19:57:20.636Z",
+      "oldStartedAt": "2026-12-14T19:14:57.503Z",
+      "oldFinishedAt": "2026-12-14T19:15:18.971Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.IndependentSessionDeviceTest",
+      "method": "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile",
+      "currentElapsedMs": 17045,
+      "old8620ElapsedMs": 16302,
+      "ratio": 1.046,
+      "currentStartedAt": "2026-12-14T19:57:20.639Z",
+      "currentFinishedAt": "2026-12-14T19:57:37.684Z",
+      "oldStartedAt": "2026-12-14T19:15:18.988Z",
+      "oldFinishedAt": "2026-12-14T19:15:35.290Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.IndependentSessionDeviceTest",
+      "method": "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions",
+      "currentElapsedMs": 20170,
+      "old8620ElapsedMs": 17269,
+      "ratio": 1.168,
+      "currentStartedAt": "2026-12-14T19:57:37.708Z",
+      "currentFinishedAt": "2026-12-14T19:57:57.878Z",
+      "oldStartedAt": "2026-12-14T19:15:35.292Z",
+      "oldFinishedAt": "2026-12-14T19:15:52.561Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.IndependentSessionDeviceTest",
+      "method": "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments",
+      "currentElapsedMs": 141753,
+      "old8620ElapsedMs": 105963,
+      "ratio": 1.338,
+      "currentStartedAt": "2026-12-14T19:57:57.881Z",
+      "currentFinishedAt": "2026-12-14T20:00:19.634Z",
+      "oldStartedAt": "2026-12-14T19:15:52.563Z",
+      "oldFinishedAt": "2026-12-14T19:17:38.526Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.IndependentSessionDeviceTest",
+      "method": "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile",
+      "currentElapsedMs": 21792,
+      "old8620ElapsedMs": 14592,
+      "ratio": 1.493,
+      "currentStartedAt": "2026-12-14T20:00:19.639Z",
+      "currentFinishedAt": "2026-12-14T20:00:41.431Z",
+      "oldStartedAt": "2026-12-14T19:17:38.528Z",
+      "oldFinishedAt": "2026-12-14T19:17:53.120Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.LocalizationDeviceTest",
+      "method": "persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+      "currentElapsedMs": 270009,
+      "old8620ElapsedMs": 208565,
+      "ratio": 1.295,
+      "currentStartedAt": "2026-12-14T20:00:41.517Z",
+      "currentFinishedAt": "2026-12-14T20:05:11.526Z",
+      "oldStartedAt": "2026-12-14T19:17:53.133Z",
+      "oldFinishedAt": "2026-12-14T19:21:21.698Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.NetworkDeviceTest",
+      "method": "nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent",
+      "currentElapsedMs": 12155,
+      "old8620ElapsedMs": 7375,
+      "ratio": 1.648,
+      "currentStartedAt": "2026-12-14T20:05:11.529Z",
+      "currentFinishedAt": "2026-12-14T20:05:23.684Z",
+      "oldStartedAt": "2026-12-14T19:21:21.705Z",
+      "oldFinishedAt": "2026-12-14T19:21:29.080Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.NetworkDeviceTest",
+      "method": "closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests",
+      "currentElapsedMs": 10153,
+      "old8620ElapsedMs": 7163,
+      "ratio": 1.417,
+      "currentStartedAt": "2026-12-14T20:05:23.696Z",
+      "currentFinishedAt": "2026-12-14T20:05:33.849Z",
+      "oldStartedAt": "2026-12-14T19:21:29.137Z",
+      "oldFinishedAt": "2026-12-14T19:21:36.300Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.NetworkDeviceTest",
+      "method": "nativeDiagnosticRejectsUntrustedTls",
+      "currentElapsedMs": 12080,
+      "old8620ElapsedMs": 8329,
+      "ratio": 1.45,
+      "currentStartedAt": "2026-12-14T20:05:33.856Z",
+      "currentFinishedAt": "2026-12-14T20:05:45.936Z",
+      "oldStartedAt": "2026-12-14T19:21:36.311Z",
+      "oldFinishedAt": "2026-12-14T19:21:44.640Z",
+      "currentAssertionFailed": false
+    },
+    {
+      "className": "dev.wut.browser.NetworkDeviceTest",
+      "method": "unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection",
+      "currentElapsedMs": 20669,
+      "old8620ElapsedMs": 15036,
+      "ratio": 1.375,
+      "currentStartedAt": "2026-12-14T20:05:45.955Z",
+      "currentFinishedAt": "2026-12-14T20:06:06.624Z",
+      "oldStartedAt": "2026-12-14T19:21:44.680Z",
+      "oldFinishedAt": "2026-12-14T19:21:59.716Z",
+      "currentAssertionFailed": false
+    }
+  ],
+  "scope": "Original logcat whole-method boundaries include setup and teardown. Diagnostic comparison only; current post-timeout logcat completions do not become instrumentation passes. No timing gate, retries or timeout changes.",
+  "onlyOriginalCompletedPasses": {
+    "matchedMethods": 27,
+    "currentElapsedMs": 1077894,
+    "old8620ElapsedMs": 783750,
+    "scope": "Only methods completed as passed in original instrumentation XML; the early failed Adaptive test and later post-timeout logcat-only completions are excluded.",
+    "durationRatio": 1.3753
+  },
+  "relevantFrozenHarnessAndBuildSources": [
+    {
+      "path": "scripts/device-tests.sh",
+      "oldSha256": "b50516c7c5fd60a99931f8a07108df1f3f5b70134fa11af110edd7cf971cc83e",
+      "currentSha256": "b50516c7c5fd60a99931f8a07108df1f3f5b70134fa11af110edd7cf971cc83e",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/collect-process-metrics.py",
+      "oldSha256": "8289c56dec99bcebee8f3774654b8fc589e64e008d27e1efb0d70228acc66a51",
+      "currentSha256": "8289c56dec99bcebee8f3774654b8fc589e64e008d27e1efb0d70228acc66a51",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/parse-instrumentation.py",
+      "oldSha256": "7eb3336275da6c32a25cd6c629b4bbff4553920d8b2c958deebf9fe71502ea58",
+      "currentSha256": "7eb3336275da6c32a25cd6c629b4bbff4553920d8b2c958deebf9fe71502ea58",
+      "unchanged": true
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "oldSha256": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+      "currentSha256": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+      "unchanged": true
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "oldSha256": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+      "currentSha256": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+      "unchanged": true
+    },
+    {
+      "path": "core/build.gradle.kts",
+      "oldSha256": "6cca1d6d70398ef8ef661eef1acbc3a242baa6375bba15dfdf46126db275c4b6",
+      "currentSha256": "6cca1d6d70398ef8ef661eef1acbc3a242baa6375bba15dfdf46126db275c4b6",
+      "unchanged": true
+    },
+    {
+      "path": "build.gradle.kts",
+      "oldSha256": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb",
+      "currentSha256": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb",
+      "unchanged": true
+    },
+    {
+      "path": "settings.gradle.kts",
+      "oldSha256": "cc6ad6916bc116e48508af9aad6c6c2ebd0dffcff307a0b1b65d3ef2f85bf53b",
+      "currentSha256": "cc6ad6916bc116e48508af9aad6c6c2ebd0dffcff307a0b1b65d3ef2f85bf53b",
+      "unchanged": true
+    },
+    {
+      "path": "gradle.properties",
+      "oldSha256": "8f47a1f1381f12165b291953c3a0b400290ef570163410d57ddfb02b93ac8990",
+      "currentSha256": "8f47a1f1381f12165b291953c3a0b400290ef570163410d57ddfb02b93ac8990",
+      "unchanged": true
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/fixtures/SystemFullscreenNotice.kt",
+      "oldSha256": "38a1b84512e999cbb766596cd81bcac8139ea96c461db636377256bf123d0538",
+      "currentSha256": "38a1b84512e999cbb766596cd81bcac8139ea96c461db636377256bf123d0538",
+      "unchanged": true
+    }
+  ],
+  "sameEmulatorImage": {
+    "androidApi": 37,
+    "sdkFull": "37.0",
+    "abi": "x86_64",
+    "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+    "systemImageRevision": "8",
+    "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1"
+  },
+  "sameWebViewProviderFile": true,
+  "sameDeviceFingerprint": true,
+  "interpretation": "The unchanged Android source and broad slowdown across matched methods support an environment/timing difference as an inference. They do not identify a specific infrastructure cause or repair the original1200s timeout. The separate helper freshness defect has its own isolated patch and requires fresh device proof."
+}

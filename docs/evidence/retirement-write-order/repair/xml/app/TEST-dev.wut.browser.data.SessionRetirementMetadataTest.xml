@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.data.SessionRetirementMetadataTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-14T21:45:11.100Z" hostname="f357160adf38" time="0.08">
+  <properties/>
+  <testcase name="encodingRejectsRetiredProfileReuseAndPreservesUnrelatedClearCompletion" classname="dev.wut.browser.data.SessionRetirementMetadataTest" time="0.074"/>
+  <testcase name="schemaTwoDeletionIsPromotedBeforeNativeRecoveryAndSurvivesUiCompletion" classname="dev.wut.browser.data.SessionRetirementMetadataTest" time="0.003"/>
+  <testcase name="schemaOneWithoutAuthorizationCannotInventNativeRetirements" classname="dev.wut.browser.data.SessionRetirementMetadataTest" time="0.001"/>
+  <testcase name="schemaThreeRequiresStrictCompleteRetirementMetadata" classname="dev.wut.browser.data.SessionRetirementMetadataTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

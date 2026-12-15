@@ -1,0 +1,31 @@
+{
+  "commit": "ad9795901286f2fe6de3c637bb19100ffae11aaa",
+  "decision": "source approved; targeted independent regression tests pass; browser/runtime qualification remains pending",
+  "worktree": "Wut-Browser-desktop-startup",
+  "tap": "desktop-startup-retention-independent.tap",
+  "duration_ms": 2245.8681,
+  "findings": [
+    "Transient peer EADDRINUSE retains authorized encrypted session metadata and guest profile files under the original consent revision.",
+    "Revoked or superseded consent forgets guest state and preserves owner identity/settings. Explicit stop remains destructive for guest sessions as intended.",
+    "Consent-transition hook is synchronous before listener startup; assertions verify exact restored record and preserve ordering.",
+    "Independent execution uses actual AES state, filesystem, native TCP listener, consent store and pool lifecycle; only browser launch module is mocked."
+  ],
+  "limits": [
+    "No real browser process is launched by this fixture; native browser integration remains a separate gate.",
+    "The separate startup-abort cleanup investigation is outside this one-path fix."
+  ],
+  "reviewer": "qa_security",
+  "verified_at_utc": "2026-12-14T23:07:44.144857+00:00",
+  "source_sha256": {
+    "desktop/host/index.mjs": "73e81a8d4e4e01d4127c2a66d55e4a11bd9a8084031dee3deb1909ed8d315fcb",
+    "desktop/host/test/startup-retention.test.mjs": "064ac8adbc8f70b6e3e0736f49f9959bdfcbf246be75b7c78b1ddd67ab79074b",
+    "desktop/host/test/startup-retention-fixture.mjs": "7c74e2c8ada727d21dc9d204479cd9581ca8fba39fed35ed59e9551c1916cd20"
+  },
+  "tap_sha256": "2272f7875ca3f27e9bc4296e5074bc8e5c377ac76bc485098e0b166f78368364",
+  "result": {
+    "pass": 3,
+    "fail": 0,
+    "skip": 0,
+    "exit_code": 0
+  }
+}

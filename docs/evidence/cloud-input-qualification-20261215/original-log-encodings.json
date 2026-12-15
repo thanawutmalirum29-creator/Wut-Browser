@@ -1,0 +1,23 @@
+[
+  {
+    "file": "lease-native-repaired.tap.gz",
+    "rawName": "lease-native-repaired.tap",
+    "rawBytes": 10972,
+    "rawSha256": "ab169a37bb7c56f1c36660795d1cb46599306c19c38164e18f47215105d613ba",
+    "compressedSha256": "c8719147d73299ce265638775e7681d0dd80aa988d09636d774f2ed3a9f7e1a2"
+  },
+  {
+    "file": "lease-phase-original.tap.gz",
+    "rawName": "lease-phase-original.tap",
+    "rawBytes": 1141,
+    "rawSha256": "ec5ce8f22551961b15b098613620fda8a124e326210a1d39a14c6f8eaecccda0",
+    "compressedSha256": "7eb4b1311afcae8064f8adac2a0aed44fd384b3495332acef1caba480bc0d166"
+  },
+  {
+    "file": "lease-phase-repaired.tap.gz",
+    "rawName": "lease-phase-repaired.tap",
+    "rawBytes": 1266,
+    "rawSha256": "8d2f03362a2a2510705dfe50257eb3131e425ae5cd2588714674afab73de86a2",
+    "compressedSha256": "d1dc144bc945c5fc02ab126e4c011ccdf6b5a74170749cb74190a6542f36276e"
+  }
+]

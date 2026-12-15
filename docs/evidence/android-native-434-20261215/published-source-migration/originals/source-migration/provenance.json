@@ -1,0 +1,22 @@
+{
+  "baselineSource": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+  "networkSource": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "baselineApkSha256": "d8ddeaee47135d12b3445dece581f1e39a6cbfddb3379eb75df79aa5dca4ee9d",
+  "networkApkSha256": "b93b7ea79e5b0362d9c7e6487a7a07679da82126d1bef08dddefb6a57fab408d",
+  "matchingDebugSignerSha256": [
+    "7d9332028b0fa4ca1380bb97d1c2a23d3b9180750352345e0998c94e497fd4f9"
+  ],
+  "beforeVersionCode": 11,
+  "afterVersionCode": 12,
+  "timestampEpochMs": 1797291167632,
+  "scope": "Published v0.2.0 source to v0.2.1 install-r on a disposable emulator",
+  "currentAppTestTrust": "Explicit loopback-only debug fixture configuration; released APK uses platform trust",
+  "baselineProductionAndTestSourcesUnmodified": true,
+  "seedDurabilityProbe": {
+    "liveFixtureSettleMs": 10000,
+    "runnerDelayArgumentMs": 30000,
+    "runnerInitialDelayMs": 30000,
+    "postTestTeardownGraceMs": 30000,
+    "reason": "Chromium 124 index writes can be delayed20.05s and Activity-stop flushing is asynchronous; this is a test condition, not a cache durability guarantee"
+  }
+}

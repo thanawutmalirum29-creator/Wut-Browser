@@ -1,0 +1,8 @@
+{
+  "operation": "adb shell am force-stop dev.wut.browser",
+  "beforePid": 15858,
+  "afterPid": null,
+  "fixtureRenderingConfirmed": true,
+  "timestampEpochMs": 1797295112845,
+  "scope": "Explicit host-controlled process stop; not an actual OS low-memory kill"
+}

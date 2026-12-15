@@ -1,0 +1,10 @@
+{
+  "original": "web-negative-uncommitted.patch",
+  "originalBytes": 8168,
+  "originalSha256": "37cfd76e54d31673b5e6263ed9bf98665b0318e1be078a5cbfde71e9d349e825",
+  "archive": "web-negative-uncommitted.patch.gz",
+  "archiveBytes": 2234,
+  "archiveSha256": "53b2ef1b2bf54d67e1921a490c85cd411bf8034ebb30959b90ff26ba26284d1d",
+  "roundTripByteIdentical": true,
+  "reason": "Preserve exact original diff bytes without treating patch context whitespace as a new documentation defect."
+}

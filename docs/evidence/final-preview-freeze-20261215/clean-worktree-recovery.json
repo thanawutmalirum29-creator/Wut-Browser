@@ -1,0 +1,45 @@
+{
+  "scope": "Only inactive clean copies; branches, Git objects, source and all original archives retained",
+  "records": [
+    {
+      "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-peer-correction",
+      "branchRetained": "refs/heads/fix/peer-recovery-cleanup-assertions",
+      "headRetained": "a54b0f884ab614de4e2e4c4a08bfe2d4e1fdc12d",
+      "trackedAndUntrackedClean": true,
+      "ignoredEntries": 0,
+      "originalEvidenceOutsideWorktreeConfirmedByOwner": true,
+      "action": "removed clean reconstructible working copy without force",
+      "exitCode": 0
+    },
+    {
+      "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-web-recovery",
+      "branchRetained": "refs/heads/work/receiver-recovery-diagnostic-434",
+      "headRetained": "078c32f115705ace6a25d89d7738ca5cf2521459",
+      "trackedAndUntrackedClean": true,
+      "ignoredEntries": 0,
+      "originalEvidenceOutsideWorktreeConfirmedByOwner": true,
+      "action": "removed clean reconstructible working copy without force",
+      "exitCode": 0
+    },
+    {
+      "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-web-evidence",
+      "branchRetained": "refs/heads/work/web-runtime-evidence-434",
+      "headRetained": "0ddc56da0714361bc1155186c54a81ca185841d1",
+      "trackedAndUntrackedClean": true,
+      "ignoredEntries": 0,
+      "originalEvidenceOutsideWorktreeConfirmedByOwner": true,
+      "action": "removed clean reconstructible working copy without force",
+      "exitCode": 0
+    },
+    {
+      "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-android-profile-fix",
+      "branchRetained": "refs/heads/fix/android-profile-target-recheck",
+      "headRetained": "3bbd577010829da467b57835592da68b6be4f31a",
+      "trackedAndUntrackedClean": true,
+      "ignoredEntries": 0,
+      "originalEvidenceOutsideWorktreeConfirmedByOwner": true,
+      "action": "removed clean reconstructible working copy without force",
+      "exitCode": 0
+    }
+  ]
+}

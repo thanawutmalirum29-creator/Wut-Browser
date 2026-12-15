@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "lane": "localization",
+  "serial": "emulator-5554",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "androidApi": 37,
+  "sdkFull": "37.0",
+  "abi": "x86_64",
+  "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+  "systemImageRevision": "8",
+  "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+  "requiredProfileOperations": true,
+  "profileCapabilitiesMustActuallyPass": true,
+  "sequence": [
+    "localization-code12"
+  ],
+  "startedEpochMs": 1797294039714,
+  "finishedStage": "complete",
+  "exitCode": 0,
+  "finishedEpochMs": 1797294180500
+}

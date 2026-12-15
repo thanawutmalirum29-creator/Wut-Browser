@@ -1,0 +1,39 @@
+{
+  "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "release": {
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "endpoint": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/releases/latest",
+    "tag": "v0.2.0",
+    "publishedAt": "2026-12-14T06:13:35Z",
+    "prerelease": false,
+    "draft": false,
+    "htmlUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0",
+    "assets": [
+      {
+        "id": 878142061,
+        "name": "wut-browser-0.2.0.apk",
+        "bytes": 14152442,
+        "digest": "sha256:d87b736c618b6b1652d6395db251668ebe73468d29fdc29a8b4c0a6ac3094517",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.0/wut-browser-0.2.0.apk"
+      }
+    ]
+  },
+  "reviewScope": "Read-only continuation of signed-upgrade-readiness.md from candidate434. No signing or publication was attempted.",
+  "unchangedSince434": {
+    ".github/workflows/release.yml": "1c3b9264b776e00adf153555c49e27c3eeaa6862d20d3cba08b9c5b8f6f771c3",
+    "scripts/signed-upgrade-smoke.py": "2102c61c8205d70840c0db0d2bd42fbc7caeaaa2b1480c6154edb49aef31bb67",
+    "scripts/android_versions.py": "eaa5ecb3d66ef3260997c3571140079e9d54e1033d302bec5458c771b62b93db",
+    "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257"
+  },
+  "productSourcesUnchangedSince434": true,
+  "documentationOnlyChange": "docs/RELEASE_PIPELINE.md records owner-authorized endurance scheduling; no acceptance or signing requirements changed.",
+  "freshDebugUpgradeEvidence": "eight-shadows-review.json",
+  "productionCertificateInstallOver": "pending final production-signed release gate",
+  "qualificationLimits": [
+    "All10 native jobs and actual119/119 JVM tests passed; complete cross-platform short qualification and final-source endurance remain separate requirements.",
+    "30/60-minute endurance deliberately deferred until final source qualification",
+    "Debug/source upgrades do not replace production certificate code11-to-code12 install-over",
+    "Original physical-device and external-service acceptance remains unproven"
+  ]
+}

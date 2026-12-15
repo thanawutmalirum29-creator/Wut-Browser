@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.core.ProfileRetirementsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-14T20:54:31.878Z" hostname="f357160adf38" time="0.092">
+  <properties/>
+  <testcase name="staleAndCoalescedSnapshotsKeepAcceptedAndDurableRetirements" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.053"/>
+  <testcase name="legacyDeleteCannotBorrowAnotherProfilesHistoryOrClearAuthorization" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.018"/>
+  <testcase name="completedDeleteRetriesButCompletedClearDoesNotReplay" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.007"/>
+  <testcase name="corruptRetirementMetadataFailsBeforeAnyNativeAction" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.003"/>
+  <testcase name="anOldWriterCannotRestoreAProfileWithAnAcceptedRetiredId" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.001"/>
+  <testcase name="migrationOwnsItsRetirementSet" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.0"/>
+  <testcase name="completedDeletionReconcilesAfterProviderRollsBackAcrossProcessLoss" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.002"/>
+  <testcase name="legacyAuthorizationMovesOnlyItsExactReferencesIntoTheAtomicSnapshot" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.0"/>
+  <testcase name="aSuccessfulNativeReturnStillRequiresExactLiveAbsence" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.001"/>
+  <testcase name="unknownNativeNamesNeverBecomeAuthorization" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

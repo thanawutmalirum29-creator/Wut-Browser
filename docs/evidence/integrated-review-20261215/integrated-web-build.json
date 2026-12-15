@@ -1,0 +1,8 @@
+{
+  "scope": "Integrated typecheck and static build only; no native browser execution",
+  "shell": "2ec516dafac1c93b106680a6",
+  "webTree": "b77f2585ecc7a1cb238170281d09b5f683be5814",
+  "sharedCloudAssetsTree": "8032c537680b5a2b8263370046092b773471d65c",
+  "logSha256": "dec3fc0a3d198455923cff0c38a363574888b108bc4d8a44260d030f133de13c",
+  "stableArchiveSha256": "9d3f6dc01d92bcfe86620f34831abe3e35b39586a9b827276dac1de1246dbcd4"
+}

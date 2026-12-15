@@ -1,6 +1,6 @@
 {
   "name": "wut-browser-web",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,6 +14,7 @@
     "test:pwa": "node tests/pwa-lifecycle.mjs",
     "test:hosting": "node tests/hosting.mjs",
     "test:tabs": "node tests/unified-tabs.mjs",
+    "test:direct-ui": "node tests/direct-ui.mjs",
     "test:keyboard": "node tests/keyboard.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:pwa-compat": "node tests/pwa-compat.mjs",

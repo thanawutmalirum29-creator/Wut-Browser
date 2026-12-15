@@ -1,0 +1,1177 @@
+{
+  "operation": "Immutable GitHub blob objects only",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "payload": "/workspace/scratch/a3dade00c754/native8e4-canonical-checkpoint-payload.json",
+  "localCommit": "25844b784db7594bca1dc3f9fd7a9e75919f0160",
+  "expectedTree": "ee27688c31500ab4e2b7ecb13fd00e1230874431",
+  "sourceEntries": 165,
+  "uniqueBlobs": 164,
+  "status": "complete",
+  "allInputBase64LengthsBytesAndGitBlobHashesVerified": true,
+  "allBlobPathsMatchExactLocalCommit": true,
+  "everyReturnedGitHubShaMatched": true,
+  "verified": 164,
+  "uniqueBytesUploaded": 21333797,
+  "readMethod": "Independent128KiB reads in groups of8; all read results checked; GitHub writes sequential",
+  "setupNote": "A one-shot read of gaming-controls.tar.gz was incomplete before any upload of that entry. Bounded chunk reads resolved the local tool-output limitation; every uploaded blob matches its expected Git SHA.",
+  "skippedKnown": [],
+  "blobs": [
+    {
+      "sha": "54372ee12d9d5dc57ce58cda0c138bd5e6e26515",
+      "bytes": 181964,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/adaptive-fullscreen/floating.png"
+      ]
+    },
+    {
+      "sha": "f0a4bb5bdf7be9c95ffb62cd39777f232e356cd4",
+      "bytes": 183188,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/adaptive-fullscreen/plain.png"
+      ]
+    },
+    {
+      "sha": "ca6a2a0fe9f06d85b3760fd8b93e7bec72bf5a24",
+      "bytes": 180678,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/adaptive-fullscreen/with-tabs.png"
+      ]
+    },
+    {
+      "sha": "67a457f52d137a721e17998e84a60bb48c4be8ce",
+      "bytes": 238196,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/controlled-test-screen.png"
+      ]
+    },
+    {
+      "sha": "aa356f1ffe4bf284b680c38ab941f387d6259448",
+      "bytes": 169157,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/file-picker/cancel-final.png"
+      ]
+    },
+    {
+      "sha": "4fd9d5ae9b0a58574d6ca464a1953f725c9c5e1d",
+      "bytes": 169144,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/file-picker/cancel-open.png"
+      ]
+    },
+    {
+      "sha": "effbcd056cfab80be95e65b4da72089e8d6183bf",
+      "bytes": 168905,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/file-picker/select-final.png"
+      ]
+    },
+    {
+      "sha": "0a34d69a60f55952cda851e5fc4654def23fd2cd",
+      "bytes": 81569,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/file-picker/select-open.png"
+      ]
+    },
+    {
+      "sha": "c04af2092663fcded5784d56fbf359ccbe3aa475",
+      "bytes": 1718729,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls.tar.gz"
+      ]
+    },
+    {
+      "sha": "3f360d5251bf75586ba2ae59a7690bd3e2d5be20",
+      "bytes": 133300,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/fullscreen_choice-picker-cancel.png"
+      ]
+    },
+    {
+      "sha": "33bd7c7785db90b51028a33ead29ddccb3c1ebf8",
+      "bytes": 132948,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/fullscreen_choice-picker-remember.png"
+      ]
+    },
+    {
+      "sha": "00110afdf00b98802ca6238335d4caeca89ccc1f",
+      "bytes": 183956,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/fullscreen_choice-remembered-after-recreate.png"
+      ]
+    },
+    {
+      "sha": "87e0dc284385487405f0ee80954dd9f620aa9bbc",
+      "bytes": 178208,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/fullscreen_choice-unremembered-tabs.png"
+      ]
+    },
+    {
+      "sha": "9245f51795c4e95fe70baabe16e6fae36a240d6d",
+      "bytes": 181041,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/popup_return-external-explanation.png"
+      ]
+    },
+    {
+      "sha": "3f58c7f27510ed5259d8d77aab9ecf21d1e05d05",
+      "bytes": 145483,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/popup_return-popup-before-gesture.png",
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/popup_return-popup-returned.png"
+      ]
+    },
+    {
+      "sha": "9eb9fc151b2bfa3eb796680e40da27683e15fdb3",
+      "bytes": 171883,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/popup_return-popup-return-banner.png"
+      ]
+    },
+    {
+      "sha": "ed070229a7c38bd10c6fdaccc66d0ca60fbd01e2",
+      "bytes": 166536,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/resource_warning-warning-accept.png"
+      ]
+    },
+    {
+      "sha": "a899859749bd03f281298e2551a1d4e10d273ede",
+      "bytes": 211617,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/resource_warning-warning-accepted.png"
+      ]
+    },
+    {
+      "sha": "443e713df36a49f2827f65359b0e7cbf0817709d",
+      "bytes": 166934,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/gaming-controls/resource_warning-warning-cancel.png"
+      ]
+    },
+    {
+      "sha": "b50492fd3b496429f9f460fdd40ee82a4d2deea0",
+      "bytes": 316170,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-popup/back.png"
+      ]
+    },
+    {
+      "sha": "5940d60f4e870efa34849673e7569f2d66eac63a",
+      "bytes": 316433,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-popup/before.png"
+      ]
+    },
+    {
+      "sha": "8b5d3323013c2833e675e6405b1c8780656a6c15",
+      "bytes": 316332,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-popup/google-return.png"
+      ]
+    },
+    {
+      "sha": "f14bc9fc176d61e4681e5b26ca9bf94e99834759",
+      "bytes": 173509,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-popup/open.png"
+      ]
+    },
+    {
+      "sha": "173634dfa41940d86f762a97aa5f847ae7bc7800",
+      "bytes": 219458,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-popup/warning.png"
+      ]
+    },
+    {
+      "sha": "97302707b91b1dc32f706fc9d0f1d405a8648870",
+      "bytes": 206274,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-session-metrics.tar.gz"
+      ]
+    },
+    {
+      "sha": "4b37f6140490f50e9f072406d3a98c8c2c0e0325",
+      "bytes": 20175,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-session-metrics/game-protection-after/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "d3256b62a5c87240afed4f7c69a70d13151f8a1b",
+      "bytes": 20199,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-session-metrics/game-protection-before/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "7096206fa5163662e0a436ca78b8c674fc9bb9c6",
+      "bytes": 20261,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-session-metrics/independent-2/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "d3abe2047a8f2b2788bad8fafd22533f5c307baa",
+      "bytes": 20305,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-session-metrics/independent-4/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "6f845643ad8d3d3a38cf58d1f2ab8994341cdab1",
+      "bytes": 20896,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-session-metrics/independent-8/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "cf1d1e3a1800b04ee01038eeda1683b20d9bc139",
+      "bytes": 20591,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-session-metrics/shareddefault-2/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "c1872b3e61bb3f3d66d5d0ddc63040ca8259f02c",
+      "bytes": 19880,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-session-metrics/shareddefault-4/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "3e20d7e68290c439419ce9d1bae4acb8ab3f3b27",
+      "bytes": 20251,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/independent-session-metrics/shareddefault-8/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "4d812f16b92cd4cd118ac97ce76e351de318cb74",
+      "bytes": 146610,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/localization/en-menu.png"
+      ]
+    },
+    {
+      "sha": "bb824f494e1a77870e24aae64231392059f564b9",
+      "bytes": 125521,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/localization/en.png"
+      ]
+    },
+    {
+      "sha": "aa618dd166d63ea39e03293a8362e1e927af4fde",
+      "bytes": 165782,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/localization/th-menu.png"
+      ]
+    },
+    {
+      "sha": "4202a0bc6257383e14faf4f0ddef8792690a64a8",
+      "bytes": 172972,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/localization/th.png"
+      ]
+    },
+    {
+      "sha": "05172a27900fbf29e1709fd64e7c78ae240a33a7",
+      "bytes": 2585535,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/logcat.txt.gz"
+      ]
+    },
+    {
+      "sha": "8e4e4005d3de3c21748455265ad820df5322a850",
+      "bytes": 2223762,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/main-suite-logcat.txt.gz"
+      ]
+    },
+    {
+      "sha": "f6988870a9a1f112425bb542855872dafdee1576",
+      "bytes": 101362,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/network-tls-error/main-error.png"
+      ]
+    },
+    {
+      "sha": "13c37c0b778b7eba657074fdc2432ec45286f225",
+      "bytes": 28535,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0001/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "e96c0b742a265c5851f23ceecdb831cc8c40b69a",
+      "bytes": 27929,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0002/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "a06e84368ec4b90cad5c48a7573a2603898667e8",
+      "bytes": 29257,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0003/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "ca02bf55eb869db685ad6218702eb48ba3b9e8a3",
+      "bytes": 27516,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0004/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "a8741acea4ddfb2892c064946ab8cfee3095476a",
+      "bytes": 26837,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0005/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "b70482bca182dbe2b6b507f4fd3f7ba368666238",
+      "bytes": 25605,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0006/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "b5ff20c36dd9e82b0d9eea769c861c78b83125e6",
+      "bytes": 25695,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0007/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "bdac3a426c9c382f96c033650cefd767e193b0fc",
+      "bytes": 24511,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0008/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "a618a6eabee12fcd17285a46de9adf4a74634883",
+      "bytes": 22563,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0009/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "0be29d2135baa207538f6d042cad995091c77106",
+      "bytes": 21367,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0010/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "9406032f30dcddbad90244269b5932856d09b821",
+      "bytes": 20334,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0011/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "6368c37a97b6f236c0bf1585102462779ee1b131",
+      "bytes": 19958,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0012/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "b80f07a575d4060339a8995c1fcb75096ec0a138",
+      "bytes": 20804,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0013/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "5000c96f8bf19ba46d9bb051d651b59ca2137e6e",
+      "bytes": 19773,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0014/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "cec1b50dd778b5af43d2ff449c18d9a252379e2d",
+      "bytes": 19503,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0015/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "1a9f8a87945a08f389e1c48332b337a85dbf2bcf",
+      "bytes": 19407,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0016/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "75d08ba7ccbd8fc30d95db07e0f46b5fb498efe4",
+      "bytes": 19808,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0017/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "a105234f76834b56a8dbe3a60ea0b5bf87a46177",
+      "bytes": 20459,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0018/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "08233a1d52611ffaf0884fe7d350b061e227857e",
+      "bytes": 19311,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0019/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "5eca66be0a4f7a380bffc693ec5fbb0607befed2",
+      "bytes": 19203,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0020/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "8986dc2fc92b517d431692b277129a9c67cb4f2f",
+      "bytes": 19196,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0021/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "bf7c17bddb8f5872127ba3584aab078b0220f7cc",
+      "bytes": 19203,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0022/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "f146fc0c16d8e87b2f4846d4fbb21f802ce2c1a1",
+      "bytes": 18893,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0023/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "a53aca9d8f2f943d2852d6f65267eb89c8077428",
+      "bytes": 19603,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0024/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "c2ccd6f4d7da6091b8dfc0dc02f297e4977cbe67",
+      "bytes": 19705,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0025/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "5631b21350fdfe86b15b773d37027c438b40258a",
+      "bytes": 19261,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0026/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "9744463f01277927f5eea045cff0226280bfdbd8",
+      "bytes": 19114,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0027/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "ae77344e6c159b3ae46ecd7c646e66dd9fb7b67f",
+      "bytes": 19130,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0028/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "95148a7ff01b20277951f047ba4156fb92f64028",
+      "bytes": 19604,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0029/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "5b04ac7400911c008af27a91e2d3c5579731b1af",
+      "bytes": 19551,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0030/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "11c27b8930727936b5a1d487cd022339396f1b37",
+      "bytes": 19745,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0031/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "36aa2c98ce94a9b8c900e6883207680f1985ad78",
+      "bytes": 19540,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0032/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "a9e17e541b98f69c8fad65f70229fb50f53d07b6",
+      "bytes": 19683,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0033/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "7ea93dc4de97022b993af7f6c9019c6a14a7c685",
+      "bytes": 19697,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0034/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "713040bcdd8a4d1cdfb6056e80112148b70aca4f",
+      "bytes": 19641,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0035/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "449cbd61e169c3ff99774be819eeedcafcb9c9a3",
+      "bytes": 19132,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0036/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "f43c9fee5a3db4574d13b2757a639862f034ad73",
+      "bytes": 19608,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0037/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "131607dbcf69228826ebef6ac0d3b346a650b06a",
+      "bytes": 19619,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0038/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "827846aa01aef8a62082cf9434cee6988fcb3c75",
+      "bytes": 19770,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0039/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "3884c6b8995cd055e05ebec20fdd6143e7d7c4ab",
+      "bytes": 19501,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0040/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "bbed247dfd23cb04e40d30d28722e756a869092d",
+      "bytes": 20275,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0041/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "15c744dd658a3a1175488586e8ace017917eef88",
+      "bytes": 20931,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0042/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "0b0d0329ac43e50b1cf0e94e2dbfaef12ba6247e",
+      "bytes": 20688,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0043/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "ed1c6a3ecf0f738fb1ebfc69af32b8fcadca597b",
+      "bytes": 19895,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0044/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "2f8f6051cf8cf8fd184822e3d5ab7f74be0b5343",
+      "bytes": 19892,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0045/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "9ab66404cb87c62889f196379b18776343b886c2",
+      "bytes": 19478,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0046/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "3ba7059ad2d22127a599b346cbcc7545f3bcc050",
+      "bytes": 20271,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0047/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "d2584e59f53225901d259bcf233d5621070bd498",
+      "bytes": 20453,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0048/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "84741aa91d5750f45e9ec380b8c1f27f2cb2d70d",
+      "bytes": 20281,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0049/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "242df035bece7189ec767e4f74526d8d78799228",
+      "bytes": 21081,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0050/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "983df08b8fd11e23043e38307f6f5469f8355084",
+      "bytes": 20910,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0051/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "64a04f0bedef81de96689888864776638af7f366",
+      "bytes": 21336,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0052/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "0be3732e4d57afc19bbb56851df3dc562c7a973d",
+      "bytes": 21353,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0053/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "fbbc7b8a39989d27614c6e44a0abb33f5e969a6e",
+      "bytes": 19658,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0054/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "0499e3a49d82d1d96c38da4091033c45d20e7228",
+      "bytes": 19193,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0055/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "c1cc6122a33e3e7fee1a21b01d0e866ed34820a8",
+      "bytes": 19242,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0056/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "0ce2020dfdb0ca73bae0ea54677474ff8632a09d",
+      "bytes": 19161,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0057/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "548805385b360a720a55086f25f4a8bc6873a715",
+      "bytes": 19245,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0058/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "3223fdb2877400338cc77f09cc391c3278b4c4d3",
+      "bytes": 19802,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0059/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "bcb1307ecc56b6e32291bc820f46d6835bcc16b6",
+      "bytes": 19150,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0060/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "153b98d0ebaf002c482739ca9c4c9a5d8f906d0d",
+      "bytes": 19219,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0061/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "d257c178f80048b06ed2af8353539f42050c992f",
+      "bytes": 19206,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0062/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "30839c137b07ba9fd80b68233920343ad8346908",
+      "bytes": 19245,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0063/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "94166f1d848b35a79ce32a3bb4a5eaa4b2688a95",
+      "bytes": 18828,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0064/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "acf89ea9669f3a7817eb4b19ab317895fcc9f2d8",
+      "bytes": 19312,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0065/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "38acced1d87246d315b51dcd41b774cbd7d07acd",
+      "bytes": 19138,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0066/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "290d630c51d4d2f09298177488c3dbd61d8ce7ad",
+      "bytes": 18734,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0067/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "303211b1dca79cec4cf0dd4b56976511cb5a5575",
+      "bytes": 19435,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0068/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "aa7d73a9730f2b855ee566ce66deb0b9b3fc2188",
+      "bytes": 19453,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0069/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "d2e0da3fe438f259f6397dbdece03f149c20e3f0",
+      "bytes": 19236,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0070/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "046c7c7ad1b465b5d3d3f61ffca47a30022fa5fd",
+      "bytes": 19423,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0071/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "d64f6b379780adb0a5400cf8edf4a3ad1a8f3960",
+      "bytes": 19242,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0072/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "622e764bd869d341f43cde62490b594aa3066519",
+      "bytes": 19434,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0073/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "b0384089fd8dac44491db27271e285ed07cb2119",
+      "bytes": 19573,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0074/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "9f233ec88c67f32500c0ac1b8de5e76d4e38c998",
+      "bytes": 19637,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0075/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "5bdc060dbb0c023ecadf0c527728bf9e999426db",
+      "bytes": 20537,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0076/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "20c47adc981503fd25fdc32b70fd69777cba02ab",
+      "bytes": 20604,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0077/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "ffe23729add31f8159b3b9988591cffad124a9b3",
+      "bytes": 19902,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0078/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "3ceb1e13cf5a20227dbb557e90bceaadde5df48b",
+      "bytes": 20242,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0079/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "2898b650518297319ff43bb1101236eb9034bff2",
+      "bytes": 22026,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0080/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "89c379c7d940a3720d2fad3083671dc07186c899",
+      "bytes": 21770,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0081/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "36daeabeb61dd2a8bbadd47119516dd224d5dc34",
+      "bytes": 21398,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0082/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "de7d55d4b56fbd8cc694ad8bc788c393664129c6",
+      "bytes": 20809,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0083/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "27c36b3a08cd873e3d7b5c33ad752028f0ef278b",
+      "bytes": 21511,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0085/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "b1b51168ab67cc2c3f6aed9a7e386ec580845fb5",
+      "bytes": 20673,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0086/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "2d1f249a0109db54faf5c9143dd3f915e20fde9c",
+      "bytes": 22685,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0087/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "0af3ef97ef24413b38b0827a54e25580d576ad4a",
+      "bytes": 21000,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0088/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "9ab1c542bde3a5dcae431fb14ca2a4bb6fbf198b",
+      "bytes": 20054,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0089/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "f5a1b69452cd604391b6c08b03168d8ef8ce6f71",
+      "bytes": 19588,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0090/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "dc64dae9b8b3136347fc380b791f825cbb72398f",
+      "bytes": 20254,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0091/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "01c12f80c690fdfb250eb7abea19762617ae8984",
+      "bytes": 20255,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0092/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "59dba6b66c3f5bbcd681eb070179723e228cd916",
+      "bytes": 19296,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0093/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "3e8afd170d1154e856e55b3b8adbdbed2ad0ccda",
+      "bytes": 19326,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0094/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "b9856d69cc6949434895375064186f0ca32a6ae8",
+      "bytes": 19153,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0095/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "a0be2c8e0a7767bbde727593750381ef1cb620f9",
+      "bytes": 20097,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0096/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "36a544405db0b4bab5ed69139efc194f02a0be5e",
+      "bytes": 20763,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0097/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "b5058c9b965f5388201a8f47f722b0538d762958",
+      "bytes": 19813,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0098/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "8e39e377d11486376a511ebec00d344713de04d9",
+      "bytes": 19605,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0099/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "9069dd97f0e162b25af5510d0846f7510cf5dc48",
+      "bytes": 19297,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0100/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "733150b43baaadf648df2852900f324f6938685e",
+      "bytes": 20240,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0101/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "1737b5e9c67da259017ed42792b55dd5bda62f83",
+      "bytes": 19303,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0102/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "64fc4411bcf2545f6f967b14ff96daf99bc234cc",
+      "bytes": 19300,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0103/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "2e14ea3d8b7f5e18de197fac4a38a73825ceaf17",
+      "bytes": 19148,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0104/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "f88c7d3ec007a09a227533b35d9a8af53ff2bd24",
+      "bytes": 20105,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0105/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "b07955a8288f090e40f9b0f606f111759cb6681d",
+      "bytes": 20142,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0106/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "de5d83d16e10ae0ec0f61ebb0da07859d78c90bb",
+      "bytes": 21984,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0107/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "fa9131ca56f05de46482936c241a416290d8c550",
+      "bytes": 20949,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-metrics/sample-0108/service-bindings.txt.gz"
+      ]
+    },
+    {
+      "sha": "b1337ebecff34099487e65055e8e042d4456b8ae",
+      "bytes": 238664,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/process-restart-before.png"
+      ]
+    },
+    {
+      "sha": "6e45020914062049a7ed0dd63f83f5bf01c92b44",
+      "bytes": 48784,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/processes-before-stop.txt.gz"
+      ]
+    },
+    {
+      "sha": "170aa3464857a604e999d4a3c15a813722e37964",
+      "bytes": 141705,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-localization/en-clear.png"
+      ]
+    },
+    {
+      "sha": "ef25ef4823e576155274d9fbdf68408157b0048b",
+      "bytes": 139500,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-localization/en-delete.png"
+      ]
+    },
+    {
+      "sha": "11aecb52bd269db929683b1011b6f61f4b8c7bba",
+      "bytes": 137014,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-localization/en-new-tab.png"
+      ]
+    },
+    {
+      "sha": "faba992e422e782223c06bbcfdbfd32ff3a9d64d",
+      "bytes": 121858,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-localization/en-profiles.png"
+      ]
+    },
+    {
+      "sha": "671f9d7b3d832a84b80d6f819ff6deef1e692f9c",
+      "bytes": 166735,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-localization/th-clear.png"
+      ]
+    },
+    {
+      "sha": "f4ab6ab21e11a66f1ade7a7a7d538d0b5ba19fed",
+      "bytes": 162046,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-localization/th-delete.png"
+      ]
+    },
+    {
+      "sha": "6ec0d127cf785f907a030a2f1990e18c992ee5b8",
+      "bytes": 147638,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-localization/th-new-tab.png"
+      ]
+    },
+    {
+      "sha": "f8a1d5ed095adec61c46ca05494b4942fec70c6c",
+      "bytes": 135135,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-localization/th-profiles.png"
+      ]
+    },
+    {
+      "sha": "d4319b6b46e1f3584515623c95ee8f689c773e8f",
+      "bytes": 48672,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-upgrade/before-install-processes-before.txt.gz"
+      ]
+    },
+    {
+      "sha": "b0e71ae455c40a70cc0aaecc2fb84d41c76bbf6d",
+      "bytes": 48578,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-upgrade/before-preflight-processes-before.txt.gz"
+      ]
+    },
+    {
+      "sha": "3a8a706bc8e7ba5a5824c94877d85e1fa83c0433",
+      "bytes": 2426531,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/profile-upgrade/logcat.txt.gz"
+      ]
+    },
+    {
+      "sha": "946a438643725bff2985a5bf7b06ce92f9d69d5e",
+      "bytes": 2571877,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/source-migration/logcat.txt.gz"
+      ]
+    },
+    {
+      "sha": "6671a1467572d71fd1a284cb86c1242ee40f22a4",
+      "bytes": 297733,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/system-fullscreen-notices.tar.gz"
+      ]
+    },
+    {
+      "sha": "f2e8cbb8b7d3ba68e8a6ee2dcd304342f966e4d0",
+      "bytes": 182941,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/system-fullscreen-notices/adaptive-with-tabs-after.png"
+      ]
+    },
+    {
+      "sha": "efa89a1e0c3283a6af49e1e1c7add954ae0c72bb",
+      "bytes": 131862,
+      "paths": [
+        "docs/evidence/android-native-8e4-20261215/canonical/originals/system-fullscreen-notices/adaptive-with-tabs-before.png"
+      ]
+    }
+  ],
+  "treesCreated": 0,
+  "commitsCreated": 0,
+  "refsUpdated": 0,
+  "primaryVerified": 127,
+  "delegatedVerified": 37,
+  "delegatedReceipt": "/workspace/scratch/a3dade00c754/evidence/web/native8e4-canonical-tail-blob-upload.json",
+  "delegatedReceiptSha256": "459ce25a312d6404223cd8ca95606049da22d6e13a4b917cd0d1d30800848274",
+  "all165SourcePathsCovered": true
+}

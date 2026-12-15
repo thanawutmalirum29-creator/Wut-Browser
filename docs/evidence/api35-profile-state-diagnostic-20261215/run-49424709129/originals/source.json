@@ -1,0 +1,60 @@
+{
+  "diagnosticOnly": true,
+  "qualification": false,
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "originalFailedRun": 49418134247,
+  "originalFailedArtifact": 16824596069,
+  "source": "179de6bf4990681929c065c2fc6a37a06c85723f",
+  "tree": "9fd6efd6a03a008aad73505407d38ec576242513",
+  "run": "49424709129",
+  "attempt": "1",
+  "imageVersion": "20261129.15.1",
+  "systemImageMetadataSha256": "59248096a60c13aca907c4945f2aceec3264973ef3578b9e7b5a5d002d6f8b78",
+  "webViewProvider": [
+    "com.google.android.webview",
+    "124.0.6367.219"
+  ],
+  "selection": [
+    "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+    "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+    "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+    "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+  ],
+  "originalSuitePositions": [
+    2,
+    29,
+    30,
+    31
+  ],
+  "gradleProperties": {
+    "wutNetworkFixtures": true
+  },
+  "requireProfileOperations": false,
+  "instrumentationTimeoutSeconds": 1200,
+  "stateSetup": "Four unchanged original methods in one instrumentation process, fresh emulator and absent app/test packages before install; no fabricated profile or journal state",
+  "scopeLimits": [
+    "Minimal original-method prelude replays the two explicit profile deletions, the retained route profiles and preceding localization UI; omitted methods, startup retries, native cache population and rendering load are not equivalent to the full42 run",
+    "Initial profile, retirement and operation metadata is recorded from the real store; profile counts alone do not establish equivalence",
+    "Additional read-only PNG/XML retention and in-memory selector counts can affect timing",
+    "No cache clear, extra gesture, selector fallback, longer deadline, assertion or validator change"
+  ],
+  "files": {
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt": "a7c1b784eb9e154db0987d8b91c7012159c0e2c508d2e2e1a27dc5dfb2d1f2bc",
+    "app/src/androidTest/java/dev/wut/browser/BrowserDeviceTest.kt": "fe55f7d1277a7e17e646819b1976c90d8c964fc16b3db8b7329a0a96f3a9888d",
+    "app/src/androidTest/java/dev/wut/browser/NetworkDeviceTest.kt": "1e0d8dade91e5982005fe11938308dc45fe68657e89b981ea73bf66633d52d4c",
+    "app/src/androidTest/java/dev/wut/browser/LocalizationDeviceTest.kt": "862472b7ff04f4743664384b4d18534d75b98b36e12e0ba84d2d306d7eda08ac",
+    "app/src/androidTest/java/dev/wut/browser/fixtures/PanelSwipe.kt": "23ffc98230b219dee7f63a294ac87fc054543183958b02ef6d5bc3ffd06302b9",
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "231d13a854bf126705e7fc4063be3e33776ad633f93be5d5f5ca72846fc73e28",
+    "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+    "build.gradle.kts": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb",
+    "gradle/wrapper/gradle-wrapper.properties": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+    "app/build/outputs/apk/debug/app-debug.apk": "3a79cd57e0fd7b22f462a7936542387edc15ae1a82dbe027401db8ef36e3cd66",
+    "app/build/outputs/apk/debug/output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "d90712954745ceea609cf49bdcc619850ab716c4abc6ae37b2763edde14ced92",
+    ".github/workflows/diagnostic-api35-profile-panel.yml": "67ba3e2d7a1fc1b615d686f450d9db893c67d316a38c246f3f1e06e6a65027f3",
+    "scripts/diagnose-api35-profile-panel.sh": "896ef1f9be6db9c60512dee335f74cfcdff8409bca038b3d7d729f5005a14d47",
+    "app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java": "f5b5153d2d53ccb2cd809a57d9ba693cdf42ef10d34caa26106fa87a8d580e37"
+  }
+}

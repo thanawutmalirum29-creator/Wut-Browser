@@ -1,0 +1,627 @@
+{
+  "scope": "actual receiver functions and repository orderedControl, synthetic native apply; no browser/device proof",
+  "receiverSha256": "2f4d2684e1bf46e09206370ba770ad3ebb57095824b17eb455ad78222fdc6603",
+  "orderedControlSha256": "e664b543b449a0da361f82f9c45e8e528f532f5ade52c6f62b1e3808e4aaacc7",
+  "reports": [
+    {
+      "modern": true,
+      "scenario": "lost-down-ack-after-old-frame",
+      "pass": true,
+      "hostSeq": 2,
+      "events": [
+        "down",
+        "up"
+      ],
+      "receiver": {
+        "state": "Online",
+        "seq": 2,
+        "keys": [],
+        "pointer": false
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ],
+          "status": 503,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ],
+          "status": 409
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modern": true,
+      "scenario": "lost-cleanup-ack",
+      "pass": true,
+      "hostSeq": 2,
+      "events": [
+        "down",
+        "up"
+      ],
+      "receiver": {
+        "state": "Online",
+        "seq": 2,
+        "keys": [],
+        "pointer": false
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ],
+          "status": 503,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modern": true,
+      "scenario": "negative-cleanup-ack",
+      "pass": true,
+      "hostSeq": 3,
+      "events": [
+        "down",
+        "up"
+      ],
+      "receiver": {
+        "state": "Online",
+        "seq": 3,
+        "keys": [],
+        "pointer": false
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": false
+            }
+          ]
+        },
+        {
+          "seq": 3,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modern": true,
+      "scenario": "pre-intake-cleanup-rejection",
+      "pass": true,
+      "hostSeq": 2,
+      "events": [
+        "down",
+        "up"
+      ],
+      "receiver": {
+        "state": "Online",
+        "seq": 2,
+        "keys": [],
+        "pointer": false
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ],
+          "status": 409
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modern": true,
+      "scenario": "healthy-frame",
+      "pass": true,
+      "hostSeq": 2,
+      "events": [
+        "down",
+        "up"
+      ],
+      "receiver": {
+        "state": "Online",
+        "seq": 2,
+        "keys": [],
+        "pointer": false
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modern": false,
+      "scenario": "lost-down-ack-after-old-frame",
+      "pass": true,
+      "hostSeq": 2,
+      "events": [
+        "down",
+        "up"
+      ],
+      "receiver": {
+        "state": "Online",
+        "seq": 2,
+        "keys": [],
+        "pointer": false
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ],
+          "status": 503,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ],
+          "status": 409
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modern": false,
+      "scenario": "lost-cleanup-ack",
+      "pass": true,
+      "hostSeq": 2,
+      "events": [
+        "down",
+        "up"
+      ],
+      "receiver": {
+        "state": "Online",
+        "seq": 2,
+        "keys": [],
+        "pointer": false
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ],
+          "status": 503,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modern": false,
+      "scenario": "negative-cleanup-ack",
+      "pass": true,
+      "hostSeq": 3,
+      "events": [
+        "down",
+        "up"
+      ],
+      "receiver": {
+        "state": "Online",
+        "seq": 3,
+        "keys": [],
+        "pointer": false
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": false
+            }
+          ]
+        },
+        {
+          "seq": 3,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modern": false,
+      "scenario": "pre-intake-cleanup-rejection",
+      "pass": true,
+      "hostSeq": 2,
+      "events": [
+        "down",
+        "up"
+      ],
+      "receiver": {
+        "state": "Online",
+        "seq": 2,
+        "keys": [],
+        "pointer": false
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ],
+          "status": 409
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "modern": false,
+      "scenario": "healthy-frame",
+      "pass": true,
+      "hostSeq": 2,
+      "events": [
+        "down",
+        "up"
+      ],
+      "receiver": {
+        "state": "Online",
+        "seq": 2,
+        "keys": [],
+        "pointer": false
+      },
+      "requests": [
+        {
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        },
+        {
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ],
+          "status": 200,
+          "results": [
+            {
+              "ok": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

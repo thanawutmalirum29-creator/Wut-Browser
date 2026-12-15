@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
 
-const image = process.argv[2] || 'wut-cloud-host:0.2.0'
+const image = process.argv[2] || 'wut-cloud-host:0.2.1'
 const root = fileURLToPath(new URL('../public/', import.meta.url))
 const profile = fileURLToPath(new URL('./container-seccomp.json', import.meta.url))
 const name = 'wut-smoke-' + randomUUID()
@@ -97,6 +97,10 @@ try {
   cli('enable')
   await expectHost(id)
   await expectHealth(true)
+  if (docker('info', '--format', '{{.CgroupDriver}}') !== 'none') {
+    execFileSync('bash', [fileURLToPath(new URL('./direct-low-memory.sh', import.meta.url)), image],
+      { stdio: 'inherit', timeout: 120000 })
+  } else console.error('1 GiB test skipped. Docker cannot enforce cgroups on this machine.')
   console.log('Wut container smoke passed', docker('image', 'inspect', '--format', '{{.Id}}', image))
 } catch (error) {
   if (created) {

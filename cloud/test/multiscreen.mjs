@@ -188,10 +188,15 @@ async function inputs(page) {
     assert.ok(await page.evaluate(() => !window.invalidControl && probes.every(p => !p.invalid)))
     const received = await page.evaluate(() => probes.map(p => p.inputs))
     const commands = received.map(events => events.map(e => e.type))
+    // Preserve only allowlisted event kinds if a trace assertion fails.
+    // Never store key codes, coordinates, request bodies or text.
+    const kinds = new Set(['tap', 'key', 'down', 'move', 'up', 'keep', 'release'])
+    report.pendingTrace = commands.map(row => row.slice(0, 64).map(kind => kinds.has(kind) ? kind : 'other'))
     assert.match(commands[index].join(','), /^tap,key,key,down,(move,)+up$/)
     assert.deepEqual(received[index].filter(e => e.type === 'key').map(e => e.down), [true, false])
     report.inputs.push(commands[index])
     assert.deepEqual(commands, [...report.inputs, ...Array.from({ length: streams - index - 1 }, () => [])])
+    delete report.pendingTrace
   }
 }
 

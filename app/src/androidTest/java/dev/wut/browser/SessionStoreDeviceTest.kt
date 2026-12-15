@@ -10,6 +10,8 @@ import dev.wut.browser.data.SessionStore
 import java.io.File
 import java.security.KeyStore
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
@@ -99,6 +101,233 @@ class SessionStoreDeviceTest {
         assertArrayEquals(corrupt, sessionFile().readBytes())
     }
 
+    @Test fun aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad() {
+        val retired = "previously-retired-profile"
+        val seed = SessionStore(context)
+        seed.save(BrowserSnapshot(retiredProfileIds = setOf(retired)))
+        assertTrue("The owned fixture has an authenticated retirement", seed.awaitIdle())
+        val original = sessionFile().readBytes()
+
+        fun freshStore(name: String): Pair<SessionStore, File> {
+            val root = File(directory, name).apply { mkdirs() }
+            val file = File(root, "browser-session/session.bin")
+            file.parentFile!!.mkdirs()
+            file.writeBytes(original)
+            val coldContext = object : ContextWrapper(context) {
+                override fun getNoBackupFilesDir(): File = root
+            }
+            // This unique path has never been passed to SessionStore; no private worker reset.
+            return SessionStore(coldContext) to file
+        }
+
+        val (cold, _) = freshStore("first-save")
+        cold.save(BrowserSnapshot(settings = BrowserSettings(language = "th")))
+        assertTrue("A first save merges existing authenticated authority", cold.awaitIdle())
+        assertEquals(setOf(retired), cold.load().retiredProfileIds)
+        assertEquals("th", cold.load().settings.language)
+
+        val encoderEntered = CountDownLatch(1)
+        val encoderRelease = CountDownLatch(1)
+        val qualities = mapOf("https://example.com" to LocalQuality())
+        val heldQuality = object : Map<String, LocalQuality> by qualities {
+            override val entries: Set<Map.Entry<String, LocalQuality>> get() {
+                encoderEntered.countDown()
+                check(encoderRelease.await(5, TimeUnit.SECONDS)) { "The test did not release its owned encoder" }
+                return qualities.entries
+            }
+        }
+        try {
+            cold.save(BrowserSnapshot(profiles = listOf(BrowserProfile(),
+                BrowserProfile("pending-profile", siteQuality = heldQuality))))
+            assertTrue("The earlier real encoder is in flight", encoderEntered.await(5, TimeUnit.SECONDS))
+            cold.save(BrowserSnapshot(profileOperations = listOf(ProfileOperation(
+                "must-not-be-authorized", "Malformed", ProfileOperationKind.DELETE, token = "invalid token"))))
+        } finally { encoderRelease.countDown() }
+        assertFalse("An earlier queued success cannot erase a later rejected write", cold.awaitIdle())
+        cold.save(BrowserSnapshot(settings = BrowserSettings(language = "th")))
+        assertTrue("A later valid write can recover in queue order", cold.awaitIdle())
+        assertEquals("Rejected metadata cannot authorize a later deletion", setOf(retired), cold.load().retiredProfileIds)
+
+        val (conflict, conflictFile) = freshStore("first-conflict")
+        conflict.save(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(retired))))
+        assertFalse("A first save cannot restore a retired profile", conflict.awaitIdle())
+        assertArrayEquals("Rejected reuse preserves the exact previous ciphertext", original, conflictFile.readBytes())
+
+        val (coldConflict, coldConflictFile) = freshStore("rejected-cold-authority")
+        val newProfile = "new-unrelated-profile"
+        coldConflict.save(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(retired)),
+            retiredProfileIds = setOf(newProfile)))
+        assertFalse("A cold proposal must validate against authenticated disk before reserving IDs", coldConflict.awaitIdle())
+        assertArrayEquals(original, coldConflictFile.readBytes())
+        assertNotNull("The actual rejected write remains signaled", coldConflict.storageError)
+        coldConflict.save(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(newProfile))))
+        assertTrue("A rejected cold proposal cannot retire an unrelated legitimate profile", coldConflict.awaitIdle())
+        assertEquals(setOf(retired), coldConflict.load().retiredProfileIds)
+        assertTrue(coldConflict.load().profiles.any { it.id == newProfile })
+        assertNotNull("A later success does not suppress the recorded genuine failure", coldConflict.storageError)
+
+        val (corrupt, corruptFile) = freshStore("first-corrupt")
+        val invalid = original.copyOf().apply { this[lastIndex] = (this[lastIndex].toInt() xor 1).toByte() }
+        corruptFile.writeBytes(invalid)
+        corrupt.save(BrowserSnapshot())
+        assertFalse("A first save must authenticate the previous snapshot", corrupt.awaitIdle())
+        assertFalse(corrupt.snapshotReadable)
+        assertArrayEquals("Unreadable retirement authority is never overwritten", invalid, corruptFile.readBytes())
+    }
+
+    @Test fun consecutiveDeletesKeepBothOrderedDurableCheckpointsWithoutAStorageError() {
+        val store = SessionStore(context)
+        val first = "ordered-first"
+        val second = "ordered-second"
+        val kept = "ordered-kept"
+        val profiles = listOf(BrowserProfile(), BrowserProfile(first), BrowserProfile(second),
+            BrowserProfile(kept, lastTitle = "Unrelated metadata remains"))
+        val initial = BrowserSnapshot(profiles = profiles,
+            tabs = listOf(BrowserTab(id = "first-tab", profileId = first), BrowserTab(id = "second-tab", profileId = second)))
+        store.save(initial)
+        assertTrue(store.awaitIdle())
+        val encoderEntered = CountDownLatch(1)
+        val encoderRelease = CountDownLatch(1)
+        val qualities = mapOf("https://example.com" to LocalQuality())
+        val heldQuality = object : Map<String, LocalQuality> by qualities {
+            override val entries: Set<Map.Entry<String, LocalQuality>> get() {
+                encoderEntered.countDown()
+                check(encoderRelease.await(5, TimeUnit.SECONDS)) { "The test did not release its owned encoder" }
+                return qualities.entries
+            }
+        }
+        val firstCheckpoint = java.util.concurrent.atomic.AtomicReference<Boolean>()
+        val firstFlushed = CountDownLatch(1)
+        val firstRead = java.util.concurrent.atomic.AtomicReference<BrowserSnapshot>()
+        val firstReadDone = CountDownLatch(1)
+        val deletionA = ProfileOperation(first, "First", ProfileOperationKind.DELETE, affectedTabIds = listOf("first-tab"))
+        val deletionB = ProfileOperation(second, "Second", ProfileOperationKind.DELETE, affectedTabIds = listOf("second-tab"))
+        try {
+            store.save(initial.copy(profiles = profiles.map { if (it.id == kept) it.copy(siteQuality = heldQuality) else it }))
+            assertTrue("The preceding real encoder holds the worker", encoderEntered.await(5, TimeUnit.SECONDS))
+            store.save(initial.copy(profiles = profiles.filter { it.id != first },
+                tabs = initial.tabs.filter { it.profileId != first }, profileOperations = listOf(deletionA)))
+            store.flushAsync { firstCheckpoint.set(it); firstFlushed.countDown() }
+            store.loadAsync { firstRead.set(it); firstReadDone.countDown() }
+            store.save(initial.copy(profiles = profiles.filter { it.id !in setOf(first, second) },
+                tabs = emptyList(), profileOperations = listOf(deletionA, deletionB)))
+        } finally { encoderRelease.countDown() }
+        assertTrue("Both writes and the ordered barriers finish", store.awaitIdle())
+        assertTrue(firstFlushed.await(5, TimeUnit.SECONDS))
+        assertTrue(firstReadDone.await(5, TimeUnit.SECONDS))
+        assertEquals("The first deletion checkpoint is genuinely durable", true, firstCheckpoint.get())
+        assertEquals(setOf(first), firstRead.get().retiredProfileIds)
+        assertEquals(second, firstRead.get().tabs.single().profileId)
+        val final = store.load()
+        assertEquals(setOf(first, second), final.retiredProfileIds)
+        assertEquals(setOf(DEFAULT_PROFILE, kept), final.profiles.map { it.id }.toSet())
+        assertEquals("Unrelated metadata remains", final.profiles.single { it.id == kept }.lastTitle)
+        assertNull("A later accepted deletion cannot turn an earlier owned write into a storage error", store.storageError)
+    }
+
+    @Test fun rejectedSavesCannotReplaceAnAcceptedRetirementCheckpoint() {
+        // Exercise both admission paths while a real encrypted write holds the queue.
+        // No read/flush barrier may be inserted between the accepted and rejected saves.
+        listOf("malformed", "stale").forEach { rejection ->
+            fun isolatedContext(name: String) = object : ContextWrapper(context) {
+                override fun getNoBackupFilesDir(): File = File(directory, name).apply { mkdirs() }
+            }
+            val ownedContext = isolatedContext("queued-$rejection")
+            val store = SessionStore(ownedContext)
+            val victim = "queued-retirement-$rejection"
+            val unrelated = "unrelated-$rejection"
+            val kept = "kept-$rejection"
+            val profiles = listOf(BrowserProfile(), BrowserProfile(victim),
+                BrowserProfile(kept, lastTitle = "Unrelated metadata remains"))
+            val initial = BrowserSnapshot(profiles = profiles,
+                tabs = listOf(BrowserTab(id = "victim-tab", profileId = victim)))
+            store.save(initial)
+            assertTrue(store.awaitIdle())
+            val encoderEntered = CountDownLatch(1)
+            val encoderRelease = CountDownLatch(1)
+            val qualities = mapOf("https://example.com" to LocalQuality())
+            val heldQuality = object : Map<String, LocalQuality> by qualities {
+                override val entries: Set<Map.Entry<String, LocalQuality>> get() {
+                    encoderEntered.countDown()
+                    check(encoderRelease.await(5, TimeUnit.SECONDS)) { "The test did not release its owned encoder" }
+                    return qualities.entries
+                }
+            }
+            val deletion = ProfileOperation(victim, "Deleted", ProfileOperationKind.DELETE,
+                affectedTabIds = listOf("victim-tab"))
+            val accepted = initial.copy(profiles = profiles.filter { it.id != victim },
+                tabs = emptyList(), selectedTabId = null, profileOperations = listOf(deletion))
+            try {
+                store.save(initial.copy(profiles = profiles.map { if (it.id == kept) it.copy(siteQuality = heldQuality) else it }))
+                assertTrue("The preceding real encoder holds the worker", encoderEntered.await(5, TimeUnit.SECONDS))
+                store.save(accepted)
+                if (rejection == "malformed") {
+                    store.save(BrowserSnapshot(profileOperations = listOf(ProfileOperation(
+                        unrelated, "Rejected", ProfileOperationKind.DELETE, token = "invalid token"))))
+                } else {
+                    store.save(initial.copy(retiredProfileIds = setOf(unrelated)))
+                }
+            } finally { encoderRelease.countDown() }
+            assertFalse("The rejected save must still report its ordered failure", store.awaitIdle())
+            assertNotNull(store.storageError)
+
+            // A new directory/worker authenticates the bytes on disk, independent of accepted IDs in memory.
+            val restoredContext = isolatedContext("restored-$rejection")
+            val restoredFile = File(restoredContext.noBackupFilesDir, "browser-session/session.bin")
+            restoredFile.parentFile!!.mkdirs()
+            File(ownedContext.noBackupFilesDir, "browser-session/session.bin").copyTo(restoredFile)
+            val restored = SessionStore(restoredContext).load()
+            assertEquals("A rejected caller cannot discard the accepted deletion", setOf(victim), restored.retiredProfileIds)
+            assertEquals(listOf(deletion), restored.profileOperations)
+            assertTrue(restored.tabs.isEmpty())
+            assertEquals(setOf(DEFAULT_PROFILE, kept), restored.profiles.map { it.id }.toSet())
+            assertEquals("Unrelated metadata remains", restored.profiles.single { it.id == kept }.lastTitle)
+            assertFalse("Rejected metadata grants no unrelated deletion authority", unrelated in restored.retiredProfileIds)
+
+            store.save(accepted)
+            assertTrue("A later valid write can recover in queue order", store.awaitIdle())
+            assertNotNull("The genuine earlier failure stays visible", store.storageError)
+        }
+    }
+
+    @Test fun malformedRetirementReferencesCannotHideBehindDiscardedTabUrls() {
+        initializedWireStore()
+        val template = readAuthenticatedSnapshot().toString()
+        val retired = "retired-exact-profile"
+        val sibling = "untouched-sibling-profile"
+        val cases = listOf("retired-reference", "borrowed-history", "invalid-profile-array", "invalid-tab-array")
+        cases.forEach { name ->
+            val wire = JSONObject(template).put("retiredProfileIds", JSONArray().put(retired))
+                .put("profiles", JSONArray().put(JSONObject().put("id", DEFAULT_PROFILE).put("name", "Default"))
+                    .put(JSONObject().put("id", sibling).put("name", "Sibling")))
+                .put("tabs", JSONArray().put(JSONObject().put("id", "owned-history")
+                    .put("profileId", if (name == "retired-reference") retired else sibling)
+                    .put("url", "javascript:discard_this_url")))
+            if (name == "borrowed-history") wire.put("profileOperations", JSONArray().put(JSONObject()
+                .put("profileId", retired).put("profileName", "Retired").put("token", "exact-delete-token")
+                .put("kind", "DELETE").put("status", "PENDING_RESTART").put("nativeComplete", false)
+                .put("affectedTabIds", JSONArray().put("owned-history"))))
+            if (name == "invalid-profile-array") wire.put("profiles", "invalid")
+            if (name == "invalid-tab-array") wire.put("tabs", "invalid")
+            writeAuthenticatedSchemaFixture(wire)
+            val original = sessionFile().readBytes()
+            val root = File(directory, name).apply { mkdirs() }
+            val file = File(root, "browser-session/session.bin")
+            file.parentFile!!.mkdirs()
+            file.writeBytes(original)
+            val isolated = object : ContextWrapper(context) {
+                override fun getNoBackupFilesDir(): File = root
+            }
+            val store = SessionStore(isolated)
+            assertTrue("$name cannot expose a normalized replacement snapshot", store.load().tabs.isEmpty())
+            assertFalse("$name blocks native recovery before an engine can use it", store.snapshotReadable)
+            assertArrayEquals("$name preserves the exact authenticated source", original, file.readBytes())
+            store.save(BrowserSnapshot())
+            assertFalse("$name cannot be silently overwritten", store.awaitIdle())
+            assertArrayEquals(original, file.readBytes())
+        }
+    }
+
     @Test fun corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten() {
         val original = SessionStore(context)
         original.save(BrowserSnapshot(tabs = listOf(BrowserTab(id = "old-tab", url = TEST_URL))))
@@ -116,7 +345,7 @@ class SessionStoreDeviceTest {
         assertArrayEquals("Corrupted ciphertext must be retained for diagnosis; do not silently erase the previous session", corrupt, file.readBytes())
     }
 
-    @Test fun schemaTwoLabelsRetainedLocationAndExactOperationRoundTrip() {
+    @Test fun schemaThreeLabelsRetainedLocationAndExactOperationRoundTrip() {
         val store = SessionStore(context)
         val tab = BrowserTab(id = "labelled-tab", url = "$TEST_URL?current=one", title = "Website title",
             profileId = "labelled-profile", userTitle = "My independent tab", lastSelectedAt = 1234L)
@@ -128,10 +357,11 @@ class SessionStoreDeviceTest {
         val expected = BrowserSnapshot(tabs = listOf(tab), profiles = listOf(BrowserProfile(), profile),
             selectedTabId = tab.id, profileOperations = listOf(operation))
         store.save(expected)
-        assertTrue("Schema two metadata reached an encrypted durable checkpoint", store.awaitIdle())
+        assertTrue("Schema three metadata reached an encrypted durable checkpoint", store.awaitIdle())
 
         val wire = readAuthenticatedSnapshot()
-        assertEquals(2, wire.getInt("schema"))
+        assertEquals(3, wire.getInt("schema"))
+        assertEquals("A completed clear never creates deletion authority", 0, wire.getJSONArray("retiredProfileIds").length())
         assertEquals(tab.userTitle, wire.getJSONArray("tabs").getJSONObject(0).getString("userTitle"))
         val retained = wire.getJSONArray("profiles").getJSONObject(1)
         assertEquals(profile.lastUrl, retained.getString("lastUrl"))
@@ -145,7 +375,7 @@ class SessionStoreDeviceTest {
         assertEquals("FINALIZING", pending.getString("status"))
         assertTrue(pending.getBoolean("nativeComplete"))
         assertEquals(listOf(tab.id), stringValues(pending.getJSONArray("affectedTabIds")))
-        assertEquals("Production decoding preserves the complete schema two snapshot", expected, SessionStore(context).load())
+        assertEquals("Production decoding preserves the complete schema three snapshot", expected, SessionStore(context).load())
         assertFalse("The user label is not plaintext on disk",
             sessionFile().readBytes().toString(Charsets.UTF_8).contains(requireNotNull(tab.userTitle)))
     }
@@ -360,7 +590,8 @@ class SessionStoreDeviceTest {
         .put("settings", JSONObject().put("language", "th"))
 
     private fun assertRetirementWire(wire: JSONObject, token: String, affectedTabIds: Set<String>) {
-        assertEquals(2, wire.getInt("schema"))
+        assertEquals(3, wire.getInt("schema"))
+        assertEquals(setOf("legacy-retired-profile"), stringValues(wire.getJSONArray("retiredProfileIds")).toSet())
         assertEquals("legacy-kept-tab", wire.getString("selected"))
         val tabs = wire.getJSONArray("tabs")
         assertEquals(1, tabs.length())

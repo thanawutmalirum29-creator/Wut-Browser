@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: real Snapshot holds survive negotiated keep and expire during a control-only outage with live frames
+ok 1 - real Snapshot holds survive negotiated keep and expire during a control-only outage with live frames
+  ---
+  duration_ms: 33652.320437
+  type: 'test'
+  ...
+# {"scope":"real legacy Snapshot on owned loopback, native keys/pointer, Chromium sandbox enabled","browser":"151.0.7922.34","legitimateHoldMs":16208.664794921875,"acceptedKeeps":3,"deniedSameSequenceRetries":7,"liveWebPFramesDuringOutage":13,"leaseReleaseMsAfterLastKeep":[14999.11181640625,15000.011962890625],"nativeEvents":["keydown","mousedown","mouseup","keyup"]}
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34379.462169

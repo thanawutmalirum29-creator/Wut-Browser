@@ -1,0 +1,518 @@
+{
+  "schema": 1,
+  "status": "original-failure-reviewed",
+  "reviewedAt": "2026-12-14T21:45:49.014350+00:00",
+  "candidate": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "testedSource": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+  "run": 49393004573,
+  "job": 152026052978,
+  "artifact": {
+    "id": 16810814777,
+    "bytes": 12260143,
+    "sha256": "ca18bbae870b827c8a8bb10930d7aad15fea47818b2f70bf1c724449679bbce2",
+    "selectedMembersMatched": 6
+  },
+  "sourceHashes": {
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "8ff0cb313cb25e66dca7909d07de89353e6cef35083edddc6c765c836e1954a4",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": "472fababb4f928a27a1ab1d9c0a21ffdef53bd50210b1bdbb3ca9ce7afa1e66b",
+    "app/src/androidTest/java/dev/wut/browser/BrowserDeviceTest.kt": "fe55f7d1277a7e17e646819b1976c90d8c964fc16b3db8b7329a0a96f3a9888d",
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "241fa4ab3401eee214eabc1d88355d7625d4809295e353474415d481955c0ac1"
+  },
+  "boundCaptures": {
+    "gaming-controls/fullscreen_choice-failure.png": {
+      "member": "gaming-controls/fullscreen_choice-failure.png",
+      "sha256": "c2363b70a5220b855ce9e56b84c90a62ed5d46942534a35d8f03be37ee9f33eb",
+      "bytes": 207684
+    },
+    "gaming-controls/fullscreen_choice-failure.xml": {
+      "member": "gaming-controls/fullscreen_choice-failure.xml",
+      "sha256": "45317965fa924c7f5de03673118341ce0b4b8d4a211c20be9ced695ad9fb5103",
+      "bytes": 37188
+    },
+    "gaming-controls/popup_return-failure.png": {
+      "member": "gaming-controls/popup_return-failure.png",
+      "sha256": "729d4545880662aa4f1905dc17a5bb96f6ad6bf9a558f7f37d4407f5a3c6926d",
+      "bytes": 148522
+    },
+    "gaming-controls/popup_return-failure.xml": {
+      "member": "gaming-controls/popup_return-failure.xml",
+      "sha256": "213b0d64801615693d03380d2c94cca8b7938324d54b3260f8b0bb7c21cda840",
+      "bytes": 30237
+    },
+    "gaming-controls/popup_return-popup-before-gesture.xml": {
+      "member": "gaming-controls/popup_return-popup-before-gesture.xml",
+      "sha256": "38c0dfcab4106c84ef044e39935c9d7831da95f0b2c058d034b1921c138213e9",
+      "bytes": 31147
+    },
+    "gaming-controls/resource_warning-warning-accepted.xml": {
+      "member": "gaming-controls/resource_warning-warning-accepted.xml",
+      "sha256": "936ea3a4b72031f77b710ff9d9543a5ac61994f4977300c2e16e70fbf5fc6a0f",
+      "bytes": 40189
+    }
+  },
+  "xmlObservations": {
+    "gaming-controls/fullscreen_choice-failure.xml": {
+      "contentDescriptions": [
+        "9:27\u202fPM",
+        "Android System notification: ",
+        "Wifi signal full.",
+        "Phone three bars.",
+        "Battery charging, 100 percent.",
+        "Protected game session",
+        "New tab",
+        "HTTPS"
+      ],
+      "bottomClickableNodes": [
+        {
+          "bounds": "[55,1857][181,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[65,1751][170,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[225,1857][351,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[235,1751][340,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[394,1857][520,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[404,1751][509,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[563,1857][689,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[573,1751][678,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[732,1857][858,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[742,1751][847,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[902,1857][1028,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[912,1751][1017,1856]",
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "secureSaveMessages": []
+    },
+    "gaming-controls/popup_return-failure.xml": {
+      "contentDescriptions": [
+        "Protected game session",
+        "New tab",
+        "HTTPS",
+        "9:28\u202fPM",
+        "Android System notification: ",
+        "Wifi signal full.",
+        "Phone signal full.",
+        "Battery charging, 100 percent."
+      ],
+      "bottomClickableNodes": [
+        {
+          "bounds": "[55,1857][181,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[65,1751][170,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[225,1857][351,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[235,1751][340,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[394,1857][520,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[404,1751][509,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[563,1857][689,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[573,1751][678,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[732,1857][858,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[742,1751][847,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[902,1857][1028,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1857]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[912,1751][1017,1856]",
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "secureSaveMessages": []
+    },
+    "gaming-controls/popup_return-popup-before-gesture.xml": {
+      "contentDescriptions": [
+        "Protected game session",
+        "New tab",
+        "9:27\u202fPM",
+        "Android System notification: ",
+        "Wifi signal full.",
+        "Phone three bars.",
+        "Battery charging, 100 percent."
+      ],
+      "bottomClickableNodes": [
+        {
+          "bounds": "[55,1857][181,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[65,1751][170,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[225,1857][351,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[235,1751][340,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[394,1857][520,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[404,1751][509,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[563,1857][689,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[573,1751][678,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[732,1857][858,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[742,1751][847,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[902,1857][1028,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[912,1751][1017,1856]",
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "secureSaveMessages": [
+        {
+          "text": "Session could not be saved securely. Previous saved data has been preserved.",
+          "bounds": "[74,1686][1006,1792]",
+          "ancestors": [
+            {
+              "class": "android.view.View",
+              "bounds": "[32,1646][1048,1825]"
+            },
+            {
+              "class": "android.view.View",
+              "bounds": "[0,1614][1080,1857]"
+            },
+            {
+              "class": "android.view.View",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": "android.view.View",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": "androidx.compose.ui.platform.ComposeView",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": "android.widget.FrameLayout",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": "android.widget.FrameLayout",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": "android.widget.FrameLayout",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": null,
+              "bounds": null
+            }
+          ]
+        }
+      ]
+    },
+    "gaming-controls/resource_warning-warning-accepted.xml": {
+      "contentDescriptions": [
+        "9:28\u202fPM",
+        "Android System notification: ",
+        "Wifi signal full.",
+        "Phone signal full.",
+        "Battery charging, 100 percent.",
+        "Protected game session",
+        "Protected game session",
+        "New tab"
+      ],
+      "bottomClickableNodes": [
+        {
+          "bounds": "[55,1857][181,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[65,1751][170,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[225,1857][351,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[235,1751][340,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[394,1857][520,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[404,1751][509,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[563,1857][689,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[573,1751][678,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[732,1857][858,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[742,1751][847,1856]",
+              "description": ""
+            }
+          ]
+        },
+        {
+          "bounds": "[902,1857][1028,1867]",
+          "description": "",
+          "parentBounds": "[0,1600][1080,1614]",
+          "children": [
+            {
+              "class": "android.widget.Button",
+              "bounds": "[912,1751][1017,1856]",
+              "description": ""
+            }
+          ]
+        }
+      ],
+      "secureSaveMessages": [
+        {
+          "text": "Session could not be saved securely. Previous saved data has been preserved.",
+          "bounds": "[74,1686][1006,1792]",
+          "ancestors": [
+            {
+              "class": "android.view.View",
+              "bounds": "[32,1646][1048,1825]"
+            },
+            {
+              "class": "android.view.View",
+              "bounds": "[0,1614][1080,1857]"
+            },
+            {
+              "class": "android.view.View",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": "android.view.View",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": "androidx.compose.ui.platform.ComposeView",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": "android.widget.FrameLayout",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": "android.widget.FrameLayout",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": "android.widget.FrameLayout",
+              "bounds": "[0,0][1080,1920]"
+            },
+            {
+              "class": null,
+              "bounds": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "visualObservations": {
+    "gaming-controls/fullscreen_choice-failure.png": "Actually viewed original PNG: owned local test page, one Controls A tab, URL and all six bottom icons visibly rendered. Fullscreen and Menu icons are unobscured at capture time; no secure-save Snackbar is visible in this PNG.",
+    "gaming-controls/popup_return-failure.png": "Actually viewed original PNG: owned independent-session fixture and Owned opener tab remain visible; bottom toolbar including Menu is rendered and unobscured. No secure-save Snackbar is visible at this capture time."
+  },
+  "findings": [
+    "Both failure XMLs omit bottom toolbar content descriptions despite the visible corresponding PNG icons. Their six clickable ancestor rectangles start at y=1857 and end at y=1867, while child Button rectangles occupy y=1751..1856.",
+    "Earlier retained XMLs explicitly contain the generic secure-save error message. This establishes an observed prior storage-error signal, but not its exception class or exact origin.",
+    "SessionStore reports the generic write failure without retaining its exception class. Its shared worker keeps storageError after a later successful write; BrowserEngine can republish that signal at later persistence boundaries.",
+    "The normal BrowserDeviceTest path requests deletion A and then B. Store read/flush barriers can retain the older queued checkpoint rather than coalescing it away. The original ledger accepts B globally before the worker recaptures older A, making A invalid if it still contains active B."
+  ],
+  "exactSourceReproduction": {
+    "receipt": "/workspace/scratch/7b31a3e72acd/evidence/api35-ledger-interleaving/execution.json",
+    "sha256": "634e5ffb5b081fa92b68bb4e71fec8a4b73fdece60fab1a401859207ece198ca",
+    "result": {
+      "status": "reproduced",
+      "sequentialCheckpointsAccepted": true,
+      "olderAcceptedCheckpointRejectedAfterNewerCapture": true,
+      "exceptionClass": "java.lang.IllegalArgumentException",
+      "exceptionMessage": "Retired profile still has active references",
+      "newerCheckpointStillAccepted": true,
+      "actualSessionStoreOrKeystoreExecuted": false
+    },
+    "scope": "Compile all ten exact original pure core files, then execute actual ledger order. This is a permitted scheduling reproduction, not an original CI exception trace, Android keystore, UI or complete storage-worker reproduction."
+  },
+  "limits": [
+    "The reproduced pure Kotlin ledger ordering defect is a concrete source bug; it does not prove which exception generated the original swallowed CI save error.",
+    "The PNG/XML mismatch and earlier Snackbar are correlated observations. This review does not claim that the Snackbar alone caused the accessibility tree state or that fixing storage alone will pass the next UI run.",
+    "No device suite, setting, timeout, selector, production source or original artifact was changed or rerun by this review."
+  ]
+}

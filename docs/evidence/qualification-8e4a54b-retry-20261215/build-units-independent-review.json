@@ -1,0 +1,290 @@
+{
+  "reviewer": "Agent 3 / qa_security",
+  "run": 49426996803,
+  "attempt": 1,
+  "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "artifact": {
+    "id": 16828020109,
+    "node_id": "MDg6QXJ0aWZhY3QxNjgyODAyMDEwOQ==",
+    "name": "build-reports-and-debug-apk-1",
+    "size_in_bytes": 21554044,
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828020109",
+    "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828020109/zip",
+    "expired": false,
+    "digest": "sha256:8e1df6c3ba65b22b79bc59216009248451fe7bb7ca4df875b9ab8b8c6ec11708",
+    "created_at": "2026-12-15T00:16:57Z",
+    "updated_at": "2026-12-15T00:16:57Z",
+    "expires_at": "2026-12-29T00:16:55Z",
+    "workflow_run": {
+      "id": 49426996803,
+      "repository_id": 1493799673,
+      "head_repository_id": 1493799673,
+      "head_branch": "feature/smart-streaming-host",
+      "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+    }
+  },
+  "job": {
+    "id": 152142134663,
+    "run_id": 49426996803,
+    "workflow_name": "Android build and device tests",
+    "head_branch": "feature/smart-streaming-host",
+    "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOWQmS-c8AAAAjbGC9hw",
+    "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142134663",
+    "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142134663",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-15T00:13:47Z",
+    "started_at": "2026-12-15T00:13:49Z",
+    "completed_at": "2026-12-15T00:18:02Z",
+    "name": "build",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-15T00:13:50Z",
+        "completed_at": "2026-12-15T00:13:53Z"
+      },
+      {
+        "name": "Compare runner with evidence job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-15T00:13:53Z",
+        "completed_at": "2026-12-15T00:13:53Z"
+      },
+      {
+        "name": "Matching runner image",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-15T00:13:53Z",
+        "completed_at": "2026-12-15T00:13:53Z"
+      },
+      {
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-15T00:13:53Z",
+        "completed_at": "2026-12-15T00:13:59Z"
+      },
+      {
+        "name": "Restore executable permissions after browser upload",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-15T00:13:59Z",
+        "completed_at": "2026-12-15T00:13:59Z"
+      },
+      {
+        "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-15T00:13:59Z",
+        "completed_at": "2026-12-15T00:13:59Z"
+      },
+      {
+        "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-15T00:13:59Z",
+        "completed_at": "2026-12-15T00:14:11Z"
+      },
+      {
+        "name": "Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-15T00:14:11Z",
+        "completed_at": "2026-12-15T00:14:15Z"
+      },
+      {
+        "name": "Install pinned Android platform",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-15T00:14:15Z",
+        "completed_at": "2026-12-15T00:14:16Z"
+      },
+      {
+        "name": "Build and verify",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-15T00:14:16Z",
+        "completed_at": "2026-12-15T00:16:55Z"
+      },
+      {
+        "name": "Upload build reports and test-installable APK",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-15T00:16:55Z",
+        "completed_at": "2026-12-15T00:16:57Z"
+      },
+      {
+        "name": "Prepare immutable device inputs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-15T00:16:57Z",
+        "completed_at": "2026-12-15T00:17:58Z"
+      },
+      {
+        "name": "Upload device inputs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-12-15T00:17:58Z",
+        "completed_at": "2026-12-15T00:18:00Z"
+      },
+      {
+        "name": "Post Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24,
+        "started_at": "2026-12-15T00:18:00Z",
+        "completed_at": "2026-12-15T00:18:00Z"
+      },
+      {
+        "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25,
+        "started_at": "2026-12-15T00:18:00Z",
+        "completed_at": "2026-12-15T00:18:00Z"
+      },
+      {
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 26,
+        "started_at": "2026-12-15T00:18:00Z",
+        "completed_at": "2026-12-15T00:18:00Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 27,
+        "started_at": "2026-12-15T00:18:00Z",
+        "completed_at": "2026-12-15T00:18:01Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142134663",
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "runner_id": 1000002467,
+    "runner_name": "GitHub Actions 1000002467",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "unchangedValidateUnitsPassed": true,
+  "validatorSha256": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+  "counts": {
+    "app": 53,
+    "core": 66
+  },
+  "tests": 119,
+  "failed": 0,
+  "skipped": 0,
+  "reports": [
+    {
+      "file": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.data.SessionRetirementMetadataTest.xml",
+      "sha256": "dd7482c4504882acb2205b8139d0aa1c30311c2a788476f29c3cc4519e746a5b"
+    },
+    {
+      "file": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.engine.DirectHostsTest.xml",
+      "sha256": "559b8b72f9fdb220c149f8fc1d0c36bad254d71946d4f491aeeff65e920a2f5c"
+    },
+    {
+      "file": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.engine.DirectRecoveryTest.xml",
+      "sha256": "9f39300abca3513420982bac114d0755b1fd4e79da9ff3c414998213c39089c5"
+    },
+    {
+      "file": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.CaptureResourceTest.xml",
+      "sha256": "58369db70a88dab9ff36dffe54f79037b27a150f061ca2959b5578bb04ef180b"
+    },
+    {
+      "file": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.HostSessionsTest.xml",
+      "sha256": "7902ae732e3944f7c29c9f534a3b5c5a3088f6a76064aeb76ea3dbd972857b86"
+    },
+    {
+      "file": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.PeerExchangeTest.xml",
+      "sha256": "58b1bd51976934b643ac924957086c937fcfdb5484e704da7ae622e7dae2481c"
+    },
+    {
+      "file": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.PeerRecoveryTest.xml",
+      "sha256": "324cd09becfb4c1033002ce311e0d7810438642b9a3ce1cdabf05571d2c03770"
+    },
+    {
+      "file": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.PeerWireTest.xml",
+      "sha256": "83da07e619245a97b1437edc0e0b8a19582e0c7abafb8e1a8edc7a361f4d127f"
+    },
+    {
+      "file": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.ui.WebsiteKeyboardTest.xml",
+      "sha256": "6502abd4a93ec7b1c69c2d0b8174e9b982aaf9f21892e3657f312a7da3b17594"
+    },
+    {
+      "file": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.update.ReleaseUpdaterTest.xml",
+      "sha256": "421a86600ca864917a8a7a52daa6e0776e2a4619b981b392b28dc7d95d2dfb9d"
+    },
+    {
+      "file": "core/build/test-results/test/TEST-dev.wut.browser.core.AdaptivePolicyTest.xml",
+      "sha256": "f7a42d48cece47b1e415d4bf8a9d5e248940d6d03c14f1863fb752497c69f021"
+    },
+    {
+      "file": "core/build/test-results/test/TEST-dev.wut.browser.core.BrowserPolicyTest.xml",
+      "sha256": "a95c0dec33ce08c05e97e4715af41246804804d457a0d62ce197cad305105290"
+    },
+    {
+      "file": "core/build/test-results/test/TEST-dev.wut.browser.core.CloudTargetTest.xml",
+      "sha256": "e8e4260f291a1dc6f2c6b28bc7b7fb64f9b56a3205360e7aa9cfb119d592fdab"
+    },
+    {
+      "file": "core/build/test-results/test/TEST-dev.wut.browser.core.LocalQualityTest.xml",
+      "sha256": "1099d2926482279d9377e1fd075e05754551dc6d38821d4250423ae7c423a626"
+    },
+    {
+      "file": "core/build/test-results/test/TEST-dev.wut.browser.core.NetworkPolicyTest.xml",
+      "sha256": "3e838ebbe6f03aeb0fa89de70cc4ecc16be6a9100b631b5276ab1d6f2ff7dae5"
+    },
+    {
+      "file": "core/build/test-results/test/TEST-dev.wut.browser.core.PressureTrackerTest.xml",
+      "sha256": "3a49fd493a93eaa7b46e73e621cf931ac9f2011e98b2b3624a9d87b14d88f1c4"
+    },
+    {
+      "file": "core/build/test-results/test/TEST-dev.wut.browser.core.ProfileRetirementsTest.xml",
+      "sha256": "f7f708a5477a67181ce810814b0e8c1de150dfaa02acdd92d653984b971614eb"
+    }
+  ],
+  "debugApks": [
+    {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 878315,
+      "sha256": "c0f381b13ad3e0341b8d0bdb53c4cf8cee779a77f73733a7c2bd07c973e6da3a",
+      "matchingManifestVariants": [
+        "plain"
+      ]
+    },
+    {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 21248606,
+      "sha256": "50cb8a6b051f80d54456b80778826fbb12e29a5a4d33ce441a0d00ee1495b4a9",
+      "matchingManifestVariants": [
+        "plain"
+      ]
+    }
+  ],
+  "scope": "Independent parsing of actual CI JUnit and retained build archive; no local test rerun."
+}

@@ -1,0 +1,16 @@
+test_prebuilt_host_import_closure (test_direct_install.Installer.test_prebuilt_host_import_closure) ... FAIL
+test_shell_and_immutable_runtime (test_direct_install.Installer.test_shell_and_immutable_runtime) ... ok
+test_swap_guard (test_direct_install.Installer.test_swap_guard) ... ok
+
+======================================================================
+FAIL: test_prebuilt_host_import_closure (test_direct_install.Installer.test_prebuilt_host_import_closure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/7b31a3e72acd/Wut-Browser-prebuilt-capture-closure/scripts/test_direct_install.py", line 65, in test_prebuilt_host_import_closure
+    self.assertIn(target, available, f"{dest} imports an unmounted Host module: {ref}")
+AssertionError: '/opt/wut/desktop/host/capture-lifetime.mjs' not found in {'/opt/wut/desktop/host/index.mjs', '/opt/wut/desktop/host/vendor/protocol.mjs', '/opt/wut/desktop/public/protocol.mjs', '/opt/wut/desktop/host/state.mjs', '/opt/wut/desktop/host/egress.mjs', '/opt/wut/desktop/public/direct.mjs', '/opt/wut/desktop/host/sender.mjs', '/opt/wut/desktop/host/vendor/control.mjs', '/opt/wut/desktop/deploy/container.cjs', '/opt/wut/desktop/host/browser.mjs', '/opt/wut/desktop/host/peer.mjs', '/opt/wut/desktop/public/direct-cli.mjs', '/opt/wut/desktop/public/server.mjs', '/opt/wut/desktop/host/sessions.mjs', '/opt/wut/desktop/host/vendor/runtime.mjs', '/opt/wut/desktop/public/package.json'} : /opt/wut/desktop/host/browser.mjs imports an unmounted Host module: ./capture-lifetime.mjs
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.024s
+
+FAILED (failures=1)

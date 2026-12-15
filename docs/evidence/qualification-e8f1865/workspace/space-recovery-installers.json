@@ -1,0 +1,57 @@
+{
+  "recordType": "reversible reclamation of verified duplicate extracted CI package binaries",
+  "timeUTC": "2026-12-14T19:49:34.849368+00:00",
+  "reason": "Shared scratch ENOSPC while new Android evidence was extracting",
+  "originalArchivesSourceHistoryAndUserDataUntouched": true,
+  "rows": [
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/evidence/ci-49354021413/desktop-windows/wut-browser-0.2.1-portable.exe",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/evidence/ci-49354021413/desktop-windows/artifact.zip",
+      "member": "wut-browser-0.2.1-portable.exe",
+      "bytes": 112721546,
+      "sha256": "1d5c86f2653ac8a98cf3ba5ebabed0c132ecd5b37b5349998623ea6deb3168c7",
+      "exactBytesMatchedRetainedOriginal": true
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/evidence/ci-49354021413/desktop-windows/wut-browser-0.2.1-setup.exe",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/evidence/ci-49354021413/desktop-windows/artifact.zip",
+      "member": "wut-browser-0.2.1-setup.exe",
+      "bytes": 124451678,
+      "sha256": "141011a0bc0633d86eb75b0fb90c71c5e3e1346c9735998e56c4d382ddce956c",
+      "exactBytesMatchedRetainedOriginal": true
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/evidence/ci-49354021413/desktop-linux/wut-browser-0.2.1.AppImage",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/evidence/ci-49354021413/desktop-linux/artifact.zip",
+      "member": "wut-browser-0.2.1.AppImage",
+      "bytes": 129306946,
+      "sha256": "425ce437aae2f7fa7d72ee9c17c387f642cd4f22e84c78041d3e16cfeaac9ecb",
+      "exactBytesMatchedRetainedOriginal": true
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/evidence/ci-49354021413/desktop-linux/wut-browser-0.2.1.deb",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/evidence/ci-49354021413/desktop-linux/artifact.zip",
+      "member": "wut-browser-0.2.1.deb",
+      "bytes": 127250558,
+      "sha256": "259791a569a418e2f1ab0620b2d58b2cacddd82b68bb2e0ae0e99f8887ecd093",
+      "exactBytesMatchedRetainedOriginal": true
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/evidence/ci-49366700829/desktop-linux/wut-browser-0.2.1.AppImage",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/evidence/ci-49366700829/desktop-linux/artifact.zip",
+      "member": "wut-browser-0.2.1.AppImage",
+      "bytes": 129306920,
+      "sha256": "fb5cc4d9a557a11c351e8c0a92b712fe7570f12707e1bb3dd8f0095a06429986",
+      "exactBytesMatchedRetainedOriginal": true
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/evidence/ci-49366700829/desktop-linux/wut-browser-0.2.1.deb",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/evidence/ci-49366700829/desktop-linux/artifact.zip",
+      "member": "wut-browser-0.2.1.deb",
+      "bytes": 127252040,
+      "sha256": "7c3fa1bacb3a79db20ab1c0ecd308f3b01dcc7d20c7266ee7f54519ef985d1d3",
+      "exactBytesMatchedRetainedOriginal": true
+    }
+  ],
+  "bytesFreed": 750289688
+}

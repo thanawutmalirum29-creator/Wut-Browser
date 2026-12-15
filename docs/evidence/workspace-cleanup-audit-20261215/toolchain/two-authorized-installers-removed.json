@@ -1,0 +1,99 @@
+{
+  "authorizedBy": "Root explicit allowlist: platform36.zip and jdk.tar.gz only",
+  "completedAtUTC": "2026-12-15T00:34:25.692175+00:00",
+  "verifiedReceiptSha256": "9d3397e501bcdc77868413d2df74c57de22f7e7384a2e8c61c104cd3de9bfd1c",
+  "removed": [
+    {
+      "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/platform36.zip",
+      "bytes": 65878410,
+      "allocatedBytes": 65880064,
+      "sha256": "37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e",
+      "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36",
+      "critical": [
+        {
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/android.jar",
+          "sha256Before": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+          "bytes": 27768026,
+          "sha256After": "d9eb9da824d9e247a352f570f01e1169e725b2954bca9e283a71786c59b59f9a",
+          "unchanged": true
+        },
+        {
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/core-for-system-modules.jar",
+          "sha256Before": "4afd3df39082ca1ca32a1effeaff7971d878e75bd01a68a4205c105deec4c559",
+          "bytes": 1464749,
+          "sha256After": "4afd3df39082ca1ca32a1effeaff7971d878e75bd01a68a4205c105deec4c559",
+          "unchanged": true
+        },
+        {
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/framework.aidl",
+          "sha256Before": "d45522596d198f64877be16fef2c8c3384b095e83eafec46976f5c5836619b20",
+          "bytes": 121424,
+          "sha256After": "d45522596d198f64877be16fef2c8c3384b095e83eafec46976f5c5836619b20",
+          "unchanged": true
+        },
+        {
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/sdk/platforms/android-36/source.properties",
+          "sha256Before": "72291ff6611dbfc46fdfb6de2821c4a62c87befa5200713847eda426e3a501c2",
+          "bytes": 257,
+          "sha256After": "72291ff6611dbfc46fdfb6de2821c4a62c87befa5200713847eda426e3a501c2",
+          "unchanged": true
+        }
+      ],
+      "removed": true
+    },
+    {
+      "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/jdk.tar.gz",
+      "bytes": 203616881,
+      "allocatedBytes": 203624448,
+      "sha256": "a2def047a73941e01a73739f92755f86b895811afb1f91243db214cff5bdac3f",
+      "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2",
+      "critical": [
+        {
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/bin/java",
+          "sha256Before": "5dda16a9b19944151e5bfc0684f438a6a1a3d2a2e28d19cb5bc0422daeaf185d",
+          "bytes": 12328,
+          "sha256After": "5dda16a9b19944151e5bfc0684f438a6a1a3d2a2e28d19cb5bc0422daeaf185d",
+          "unchanged": true
+        },
+        {
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/bin/javac",
+          "sha256Before": "11b7944c5ca2a06b03c24452bb2841f0cec2abc891cd0379ddf57bc1edad89d5",
+          "bytes": 12416,
+          "sha256After": "11b7944c5ca2a06b03c24452bb2841f0cec2abc891cd0379ddf57bc1edad89d5",
+          "unchanged": true
+        },
+        {
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/lib/modules",
+          "sha256Before": "9d7505f88da56f28139935bdbd4dc4205dcc21145d8a6ff393ad509dd42c5b6d",
+          "bytes": 139257677,
+          "sha256After": "9d7505f88da56f28139935bdbd4dc4205dcc21145d8a6ff393ad509dd42c5b6d",
+          "unchanged": true
+        },
+        {
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/lib/server/libjvm.so",
+          "sha256Before": "469622a2ac334812bed71790e7e8ba9c66e7d04ecee5dc628b4c4df77315bf9f",
+          "bytes": 25397168,
+          "sha256After": "469622a2ac334812bed71790e7e8ba9c66e7d04ecee5dc628b4c4df77315bf9f",
+          "unchanged": true
+        },
+        {
+          "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/release",
+          "sha256Before": "f99c9bbe8dc946d63909e319ba2d9dcd8cf7a3078721d1f7ab177bb275a740bb",
+          "bytes": 1223,
+          "sha256After": "f99c9bbe8dc946d63909e319ba2d9dcd8cf7a3078721d1f7ab177bb275a740bb",
+          "unchanged": true
+        }
+      ],
+      "removed": true
+    }
+  ],
+  "totalLogicalBytesRemoved": 269495291,
+  "totalAllocatedBytesRecordedBeforeRemoval": 269504512,
+  "freeBytesBefore": 1299714048,
+  "freeBytesAfter": 1569218560,
+  "freeSpaceNote": "Concurrent workspace activity can affect observed filesystem free-space difference. Exact removed file sizes are recorded separately.",
+  "otherThreeInstallerArchivesRetained": true,
+  "installedCriticalFilesUnchanged": true,
+  "sourceTestOriginalsOrCachesRemoved": false,
+  "permissionChanges": false
+}

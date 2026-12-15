@@ -23,7 +23,7 @@ class DirectEndpoint(unittest.TestCase):
         metadata = {"/api/token": "temporary", "public-hostname": "node.example.org", "public-ipv4": "8.8.8.8"}
         self.assertEqual(detect(responses=metadata, records=["8.8.8.8"]),
                          [("dns", "node.example.org", "-", "-"), ("ip", "8.8.8.8", "-", "-")])
-        for records in (["1.1.1.1"], ["8.8.8.8", "127.0.0.1"]):
+        for records in (["1.1.1.1"], ["8.8.8.8", "1.1.1.1"], ["8.8.8.8", "127.0.0.1"]):
             self.assertEqual(detect(responses=metadata, records=records), [("ip", "8.8.8.8", "-", "-")])
 
     def test_public_address_without_custom_dns(self):

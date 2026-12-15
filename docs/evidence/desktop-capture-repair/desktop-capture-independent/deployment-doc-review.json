@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "status": "approved-read-only",
+  "document": "web/docs/DEPLOYMENT.md",
+  "documentSha256": "0a72ec03b779576d12542d4d061656e18bbf0279da14a60b05db0b5a536455ae",
+  "sourceFiles": {
+    "web/scripts/network.mjs": "b6e1893a60fe5492c652201c744e59da86d6266bbe5ee7727557cb0c20ee97cc",
+    "web/scripts/build-shell.mjs": "6a80c6aff97cfd86183e30ac7b863e21c01a3ff424c31b4b9ec6c1f4b94681e3",
+    "web/scripts/local-runtime-files.mjs": "984f2024f892930792f1c530b32ddc1d019926f931dad0ae309e0d0fdeed8703",
+    "web/scripts/build.mjs": "b480b57bf2ac677b6fa6acb5a9940c0396fdca6e1f44ab31f06d35c5a2d6598a"
+  },
+  "observations": {
+    "cloudflare-observation.json": "3e10d252a6c966b661867d5beb0d140a1450c75b84de5d5943574c86a8f403ef",
+    "browser-roundtrip.json": "dc7c4c10d33ba36e774d7df1a1bb07d0fbda1ce557e0eedace7b227b79f7152c",
+    "final-review.json": "8c4b85bfe0d886c4ace08b35508e52c51befd0936111210a9530fc107e00bdd9",
+    "root-review.json": "6c2ad4c5de43f423d2a55a3f0516a6084475854720651615941f418986863de3"
+  },
+  "primaryReference": "https://developers.cloudflare.com/pages/configuration/build-watch-paths/",
+  "checks": [
+    "Both include paths cover actual build inputs; shared receiver files are copied from the Android assets directory.",
+    "Official Pages wildcard syntax includes path separators and nested files.",
+    "Deployment ID/head/duration/local completion time and saved watch/branch settings agree with root-authored observed UI receipts.",
+    "Browser roundtrip wording matches the separate observation and does not claim physical-device, gameplay, or actual offline transport acceptance.",
+    "Production archive pin and main-only production build branch are unchanged."
+  ],
+  "limits": [
+    "This independently checks saved UI observations and exact code/doc bytes; no second dashboard session was opened.",
+    "Historical unchanged sections were not requalified as current hosting-plan or product claims."
+  ]
+}

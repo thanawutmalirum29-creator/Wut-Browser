@@ -1,0 +1,92 @@
+{
+  "run": 49366700829,
+  "attempt": 1,
+  "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+  "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+  "uniqueMethods": 64,
+  "passed": 56,
+  "skipped": 8,
+  "failed": 0,
+  "inventories": {
+    "browser-cloud": {
+      "tests": 34,
+      "passed": 26,
+      "failed": 0,
+      "skipped": 8,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "isolation": {
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "localization": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "network-profiles": {
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "controls": {
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    }
+  },
+  "inventoryMatchesSource": true,
+  "rawRecordsMatchXml": true,
+  "allEightDeviceAndProviderBindingsMatch": true,
+  "provider": [
+    "com.google.android.webview",
+    "145.0.7632.218"
+  ],
+  "systemImageRevision": "8",
+  "canonicalComparison": "pending canonical completion",
+  "upgradeContracts": {
+    "profile-upgrade": {
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "beforeVersionCode": 12,
+      "afterVersionCode": 13
+    },
+    "same-source-upgrade": {
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "beforeVersionCode": 12,
+      "afterVersionCode": 13
+    },
+    "published-source-migration": {
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "beforeVersionCode": 11,
+      "afterVersionCode": 12
+    }
+  },
+  "api35": "setup failure before boot; no device methods executed; retry waits for run completion",
+  "scope": "Five isolated primary lanes and three independent upgrade lanes verified against original artifacts. Canonical run comparison and API35 qualification remain required."
+}

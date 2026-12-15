@@ -12,3 +12,30 @@ test('Snapshot limits are optional and cannot widen the Host command', () => {
   assert.deepEqual(command({...base,capture:{...capture, token:'secret'}}), { op:'frame', capture })
   assert.equal(command({...base,capture,metadataOnly:true}), undefined)
 })
+
+test('Auto Fit accepts bounded CSS pane sizes without changing legacy requests', () => {
+  const base = { op:'quality', host:'f'.repeat(64), id:crypto.randomUUID(), token:'a'.repeat(64) }
+  const view = { width: 820, height: 1130 }
+  const old = { op:'quality', height:360, fps:1 }
+  assert.deepEqual(command(base), old)
+  assert.deepEqual(command({...base,view:{...view,host:'evil'}}), {...old,view})
+  for (const size of [{width:0,height:720}, {width:2048,height:2048}, {width:100.2,height:900},
+    {width:2049,height:700}, {width:70,height:1200}, {}, '820']) {
+    assert.equal(command({...base,view:size}), undefined)
+  }
+})
+
+test('touch and scroll commands are bounded and carry only approved fields', () => {
+  const base = { op:'control', host:'f'.repeat(64), id:crypto.randomUUID(), token:'a'.repeat(64), seq:1 }
+  const read = data => command({ ...base, commands:[{ op:'game', ...data, extra:'discard' }] })
+  const point = { x:0, y:1 }
+  const wheel = { ...point, type:'wheel', dx:-2.5, dy:4096 }
+  for (const data of [{ type:'keep' }, { type:'release' }, wheel,
+    ...['touchStart','touchMove','touchEnd','touchCancel'].map(type => ({ ...point, type }))]) {
+    assert.deepEqual(read(data), { op:'control', seq:1, commands:[{ op:'game', ...data }] })
+  }
+  for (const data of [{ ...point, type:'touchMove', x:-1 }, { ...point, type:'touchStart', y:1.1 },
+    { ...point, type:'touch' }, { ...wheel, dx:Infinity }, { ...wheel, dy:4097 }, { ...wheel, dx:'1' }]) {
+    assert.equal(read(data), undefined)
+  }
+})

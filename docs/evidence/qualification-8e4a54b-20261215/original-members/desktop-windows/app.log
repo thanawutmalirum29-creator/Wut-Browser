@@ -1,0 +1,11 @@
+
+> wut-browser@0.2.1 test:app
+> npm run sync && node test/desktop-smoke.cjs && node test/lazy-restore.cjs
+
+
+> wut-browser@0.2.1 sync
+> node scripts/sync.cjs
+
+Loopback image body bytes with and without Save-Data [ 67, 4163 ]
+{"status":"passed","platform":"win32","scope":"isolation-navigation-recovery-and-reopen","versions":{"electron":"45.7.0","chrome":"156.0.8078.129"}}
+Owned restore fixture loaded visible + Keep running, then selected tab only

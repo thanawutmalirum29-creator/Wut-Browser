@@ -1,0 +1,75 @@
+{
+  "status": "root-verified-original-linux-and-host-artifacts",
+  "run": 49366700829,
+  "attempt": 1,
+  "head": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "tested": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+  "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+  "officialArtifactZipDigestAndSize": true,
+  "originalZipCRC": true,
+  "desktopTests": 60,
+  "sourceReceiptAndInputsEqual": true,
+  "desktopFingerprintRecomputed": true,
+  "nativeApp": [
+    {
+      "status": "passed",
+      "platform": "linux",
+      "scope": "isolation-navigation-recovery-and-reopen",
+      "versions": {
+        "electron": "45.7.0",
+        "chrome": "156.0.8078.129"
+      }
+    }
+  ],
+  "nativeNetwork": [
+    {
+      "status": "passed",
+      "platform": "linux",
+      "scope": "cloud-profiles-input-navigation-failover-and-host",
+      "recovery": "os-vault-reopen",
+      "versions": {
+        "electron": "45.7.0",
+        "chrome": "156.0.8078.129"
+      }
+    }
+  ],
+  "packagedLaunches": [
+    {
+      "status": "passed",
+      "executable": "wut-browser",
+      "platform": "linux",
+      "scope": "installer-launch-and-isolation",
+      "versions": {
+        "electron": "45.7.0",
+        "chrome": "156.0.8078.129"
+      }
+    },
+    {
+      "status": "passed",
+      "executable": "wut-browser",
+      "platform": "linux",
+      "scope": "installer-launch-and-isolation",
+      "versions": {
+        "electron": "45.7.0",
+        "chrome": "156.0.8078.129"
+      }
+    }
+  ],
+  "packageSha256": {
+    "wut-browser-0.2.1.AppImage": "fb5cc4d9a557a11c351e8c0a92b712fe7570f12707e1bb3dd8f0095a06429986",
+    "wut-browser-0.2.1.deb": "7c3fa1bacb3a79db20ab1c0ecd308f3b01dcc7d20c7266ee7f54519ef985d1d3",
+    "wut-web-0.3.6-static.zip": "6f048ab80c446e21becf41dfa86680bea2fcff865c9124cbdc4d0a4b8cdbb049"
+  },
+  "webDistributionExactFiles": 74,
+  "host": {
+    "tests": 28,
+    "image": "sha256:e9c7cfdf1fdf7713a66e4e3bea55f2d260482571d31c11bfec406d938f23a9b6",
+    "loopbackFrames": 10,
+    "directLoopback": "passed",
+    "caddyLoopback": "passed"
+  },
+  "limits": [
+    "Original8620 Linux/Host evidence, not repaired Windows proof.",
+    "Not a release or complete aggregate qualification."
+  ]
+}

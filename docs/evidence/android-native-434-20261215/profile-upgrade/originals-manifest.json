@@ -1,0 +1,212 @@
+{
+  "run": 49418134247,
+  "artifact": 16825235863,
+  "artifactSha256": "bcd0de74bce53d2b8b4bf7366bfa25de746f395e1eb425ea4cc621b2ee407d74",
+  "retainedOriginals": {
+    "device-fingerprint.txt": {
+      "sha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "bytes": 85
+    },
+    "device-memory-before.txt": {
+      "sha256": "734b4ff69077e341b888dc9a902e5e8c113077501dd04341d50acd83782c0f1e",
+      "bytes": 22566
+    },
+    "build-inputs.json": {
+      "sha256": "0d2a5f441031b049aaeb6e0a5c004e42f91bb2e9234656d40baf08eff73937bd",
+      "bytes": 3224
+    },
+    "emulator-version.txt": {
+      "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "bytes": 185
+    },
+    "webview-provider.txt": {
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "bytes": 855
+    },
+    "cpu-after.txt": {
+      "sha256": "665a9451f5982dfa7c25374566e114f196134fa66e9d1110a3bb439483a61b99",
+      "bytes": 7946
+    },
+    "device-run.json": {
+      "sha256": "c3a0350cd61184440715fad2fefcef549853caff54e9890d6853114c638fad46",
+      "bytes": 656
+    },
+    "emulator-image-package.xml": {
+      "sha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "bytes": 19307
+    },
+    "profile-upgrade/package-code12.txt": {
+      "sha256": "038ec34937785a8880a0ed923ed0ae6dd092f10c71a751413f76248e8469ffc0",
+      "bytes": 9979
+    },
+    "profile-upgrade/before-install-process-stop.json": {
+      "sha256": "48a2efb8fd69e54e802b53ace9e2888bb9f7918096526beb002b7afa82b8c9c5",
+      "bytes": 227
+    },
+    "profile-upgrade/install-test.txt": {
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "bytes": 36
+    },
+    "profile-upgrade/preflight-junit.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114
+    },
+    "profile-upgrade/preflight-junit.xml": {
+      "sha256": "91c0557a79f2e2320b351809f7d70b2805ea9f54413559027142818f9b0b10b3",
+      "bytes": 245
+    },
+    "profile-upgrade/source-before-seed.json": {
+      "sha256": "d04b79f6d2057580c671e942e8b17e534ea523c47939e6690bbe427b4afee393",
+      "bytes": 21808
+    },
+    "profile-upgrade/checkpoint.json": {
+      "sha256": "55002e80bdfed974d0c44535812854f55b53c5592661f185489bc36986069716",
+      "bytes": 26083
+    },
+    "profile-upgrade/baseline-packaging.json": {
+      "sha256": "ee7fa4b0ff8af245b9f2a995e34a44549ece8946b7e2bba5599b3c1af45472c5",
+      "bytes": 249
+    },
+    "profile-upgrade/before-preflight-processes-before.txt": {
+      "sha256": "671aba93d1168d3bccaabc59f67044c17786036dee31e5dc50ba3ccca79f8cfe",
+      "bytes": 424753
+    },
+    "profile-upgrade/verify.json": {
+      "sha256": "232d1b47b2bbb074cd7bb53106ad1493b9dd15071b0afa6b8e30510b7d26e5d3",
+      "bytes": 14966
+    },
+    "profile-upgrade/baseline-output-metadata.json": {
+      "sha256": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5",
+      "bytes": 400
+    },
+    "profile-upgrade/install-code12.txt": {
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "bytes": 36
+    },
+    "profile-upgrade/package-code13.txt": {
+      "sha256": "1fb0263c05e813d1163107c613a4a90f295ddd4ca7ca789652527137d787e46c",
+      "bytes": 9983
+    },
+    "profile-upgrade/verify-junit.xml": {
+      "sha256": "1d444efb347e41152882705327ac32bfaaaf81a256a6e544b9a5c8129a7c035d",
+      "bytes": 244
+    },
+    "profile-upgrade/source-before-update.json": {
+      "sha256": "d04b79f6d2057580c671e942e8b17e534ea523c47939e6690bbe427b4afee393",
+      "bytes": 21808
+    },
+    "profile-upgrade/preflight-raw.txt": {
+      "sha256": "4589ec33fd940b40a1a19292b1023b2e6c778f20f31933894622a3e8bf368c7c",
+      "bytes": 762
+    },
+    "profile-upgrade/seed.json": {
+      "sha256": "b5044715a964d706a46e6ca2ef5c2ee467f2b02feac40d7cc8355a376bd5bc7d",
+      "bytes": 27216
+    },
+    "profile-upgrade/install-r-code13.txt": {
+      "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+      "bytes": 36
+    },
+    "profile-upgrade/verify-junit.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114
+    },
+    "profile-upgrade/webview-provider.txt": {
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "bytes": 855
+    },
+    "profile-upgrade/candidate-packaging.json": {
+      "sha256": "de297642e4b1ce18e076eb739c73cfc32be17657f0d3ee5b29e9e8a7154874cc",
+      "bytes": 209
+    },
+    "profile-upgrade/conditions.json": {
+      "sha256": "e614f82a3fd3ff8010d6b54e679c399d9b8f8c976deee503534e301122db9bc5",
+      "bytes": 821
+    },
+    "profile-upgrade/seed-junit.xml": {
+      "sha256": "4382e5195197e056318fcff8fb6c8e4bda0f13e1ffad43b2eceb9597ce98fa1a",
+      "bytes": 230
+    },
+    "profile-upgrade/before-install-launch.txt": {
+      "sha256": "b602befe17ecfac128fd8c9acfa6140eb9b735ff95fcb3aa719c491a41451ab4",
+      "bytes": 164
+    },
+    "profile-upgrade/before-preflight-process-stop.json": {
+      "sha256": "203766b7b34b85e5a34dfef83c2698cf4f1f8dc2dbdfa856adff37adf5e0e0cd",
+      "bytes": 227
+    },
+    "profile-upgrade/verify-raw.txt": {
+      "sha256": "a1bc8797409b382e2a162e4f6d0cc28db40a7f71d31a6c8dfe8b8161b7f193a3",
+      "bytes": 760
+    },
+    "profile-upgrade/before-preflight-launch.txt": {
+      "sha256": "073e702535a7c780ce8c3b665cad95b8ec10b6c48ebec0c5dc81345aee21ab61",
+      "bytes": 164
+    },
+    "profile-upgrade/result.json": {
+      "sha256": "3e1094547c3fad3f0d73e608dc1c7c0f7b9e9b29813af814e38687c5f4308ae9",
+      "bytes": 1267
+    },
+    "profile-upgrade/candidate-output-metadata.json": {
+      "sha256": "ef28047a38db8363b373dfc70dfab19a9fe9b5d771bb5c4c0f97ac689868f1a8",
+      "bytes": 400
+    },
+    "profile-upgrade/seed-junit.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114
+    },
+    "profile-upgrade/seed-raw.txt": {
+      "sha256": "7e56661888fdc89543a453ec2c0f3acad85592e6782766bbeda878447d2a342c",
+      "bytes": 733
+    },
+    "profile-upgrade/before-install-processes-before.txt": {
+      "sha256": "a35547c8f1fadf2775a54ac321f90ef0af5ce7008598c7cedbe382dc9c7a93f5",
+      "bytes": 423472
+    },
+    "profile-upgrade/preflight.json": {
+      "sha256": "a249c719273fe6e2090b8c2b5a844ec3d90bbc840539e3671feccdb6c7d3aa64",
+      "bytes": 14969
+    },
+    "resource-provenance/system-memory-after.txt": {
+      "sha256": "57f3de77e7460d8e4368a15ae7457b322f9ddf12f31b4c71fde6c08c178d3ed0",
+      "bytes": 31422
+    },
+    "resource-provenance/thermal-after.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/kernel-memory-before.txt": {
+      "sha256": "dd02da0f36068d8a5a81c5642da425e3a56ce447a88f6723128e3540aa531a62",
+      "bytes": 1291
+    },
+    "resource-provenance/runner-after.json": {
+      "sha256": "4cc18a7ece6c2317887ac232207362bfa2f64483f2b38d07a299763e37dd5773",
+      "bytes": 3245
+    },
+    "resource-provenance/system-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118
+    },
+    "resource-provenance/runner-before-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "resource-provenance/kernel-memory-after.txt": {
+      "sha256": "328a35bd8f0df02ef4250b1941ec4dab9b2b767a9692ff11a3fd64df5a8e3bb0",
+      "bytes": 1292
+    },
+    "resource-provenance/thermal-before.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/runner-before.json": {
+      "sha256": "8dd23aaf21f24f59213b18d91957fcb30ee31a4e342871287a72ab1a21d1856e",
+      "bytes": 3246
+    },
+    "resource-provenance/runner-after-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "scope": "Unmodified native originals; complete archive digest verified. Large logcat/process series and duplicate TARs remain in original GitHub artifact."
+}

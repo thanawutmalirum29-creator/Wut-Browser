@@ -1,0 +1,150 @@
+{
+  "profile-upgrade": {
+    "status": "passed",
+    "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "artifactId": 16796459760,
+    "artifactDigest": "sha256:9054e8c9fdf8d381e788420b4b80e7a4bbd60f83071b8cd94ba6561cf118f7d8",
+    "beforeVersionCode": 12,
+    "afterVersionCode": 13,
+    "phases": {
+      "seed-junit": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "preflight-junit": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "verify-junit": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      }
+    },
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "rawPhaseRecordsMatchXml": true,
+    "actualInputsMatchSharedBundle": true,
+    "sharedDisposableSigner": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+    "provider": [
+      "com.google.android.webview",
+      "145.0.7632.218"
+    ],
+    "scope": "Debug-signed original source-bound install-over runtime evidence; production install-over is separate.",
+    "eightExactProfiles": true,
+    "storageAndWorkerChallengesVerified": true,
+    "threeObservedProcesses": true,
+    "pendingRetirementCompleted": true,
+    "unknownNativeProfilePreserved": true
+  },
+  "same-source-upgrade": {
+    "status": "passed",
+    "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "artifactId": 16796599841,
+    "artifactDigest": "sha256:d18a5f99aedeb6a866a78a4b9bb322284899d26d5dcf1f1e0d8e99ed7a91cc67",
+    "beforeVersionCode": 12,
+    "afterVersionCode": 13,
+    "phases": {
+      "upgrade-seed": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "upgrade-preflight": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "upgrade-verify": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      }
+    },
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "rawPhaseRecordsMatchXml": true,
+    "actualInputsMatchSharedBundle": true,
+    "sharedDisposableSigner": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+    "provider": [
+      "com.google.android.webview",
+      "145.0.7632.218"
+    ],
+    "scope": "Debug-signed original source-bound install-over runtime evidence; production install-over is separate.",
+    "allFourMarkersMatch": true
+  },
+  "published-source-migration": {
+    "status": "passed",
+    "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "artifactId": 16799016253,
+    "artifactDigest": "sha256:c001754e39d204b3ab3de6297ffdd34d1d6b1fe1a45eecf809af6fa5f0ce1560",
+    "beforeVersionCode": 11,
+    "afterVersionCode": 12,
+    "phases": {
+      "baseline-seed": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "baseline-preflight": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "network-verify": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      }
+    },
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "rawPhaseRecordsMatchXml": true,
+    "actualInputsMatchSharedBundle": true,
+    "sharedDisposableSigner": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+    "provider": [
+      "com.google.android.webview",
+      "145.0.7632.218"
+    ],
+    "scope": "Debug-signed original source-bound install-over runtime evidence; production install-over is separate.",
+    "baselineSource": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+    "baselineProductionAndTestSourcesUnmodified": true,
+    "allFourMarkersMatchCheckpoint": true,
+    "restoredTabs": 8
+  }
+}

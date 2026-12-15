@@ -1,0 +1,32 @@
+{
+  "base": "34632d163cc667b603d08205411579e9e3a92f0e",
+  "change": "Only extracts unchanged outbound send/receive and SO_TIMEOUT into exchange for a real loopback regression",
+  "files": {
+    "app/src/main/java/dev/wut/browser/host/PeerWire.kt": "1c657ca14dee9bae800f75729de759d8f8b1ce1c71a4e1d3840ed0b013e482b3",
+    "app/src/test/java/dev/wut/browser/host/PeerExchangeTest.kt": "4c158d704ea27747b5512c64a7cf0509adc5d795397ce9d63cf566db9bb82f4d",
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.PeerExchangeTest.xml": "860b8efe9569ef7985c3db204e6fb6f55afc21098b4fdbf275ed4b0033a9e0a3"
+  },
+  "tests": {
+    "name": "dev.wut.browser.host.PeerExchangeTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "1",
+    "errors": "0",
+    "timestamp": "2026-12-14T18:13:04.765Z",
+    "hostname": "f357160adf38",
+    "time": "5.749"
+  },
+  "failures": [
+    {
+      "case": {
+        "name": "drippingHeaderAndBodyCannotRenewTheResponseDeadline",
+        "classname": "dev.wut.browser.host.PeerExchangeTest",
+        "time": "5.749"
+      },
+      "failure": {
+        "message": "java.util.concurrent.TimeoutException",
+        "type": "java.util.concurrent.TimeoutException"
+      }
+    }
+  ]
+}

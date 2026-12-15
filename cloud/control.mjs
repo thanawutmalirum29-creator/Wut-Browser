@@ -9,7 +9,10 @@ function valid(c) {
   if (c.op === 'key') return typeof c.key === 'string' && button.test(c.key) &&
     ['ctrl','alt','shift'].every(key => c[key] == null || typeof c[key] === 'boolean')
   if (c.op !== 'game') return false
-  if (['down','move','up','tap'].includes(c.type)) return point(c.x) && point(c.y)
+  if (c.type === 'keep' || c.type === 'release') return true
+  if (c.type === 'wheel') return point(c.x) && point(c.y) &&
+    [c.dx, c.dy].every(v => Number.isFinite(v) && Math.abs(v) <= 4096)
+  if (['down','move','up','tap','touchStart','touchMove','touchEnd','touchCancel'].includes(c.type)) return point(c.x) && point(c.y)
   return c.type === 'key' && typeof c.key === 'string' && /^(?:Arrow(?:Left|Up|Down|Right)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(c.key) && typeof c.down === 'boolean'
 }
 
@@ -79,7 +82,7 @@ export function browserControls(page, input) {
   return async c => {
     if (c.op === 'game') {
       if (!await input.dispatch({ ...c, id: ++id })) return { ok: false }
-      if (c.type === 'tap' || c.type === 'up') return confirm(true)
+      if (c.type === 'tap' || c.type === 'up' || c.type === 'touchEnd') return confirm(true)
       return { ok: true }
     } else if (c.op === 'copy' || c.op === 'cut') {
       const { text } = await page.evaluate(inspect, true)

@@ -1,0 +1,170 @@
+[
+  {
+    "class": "dev.wut.browser.BrowserDeviceTest",
+    "method": "backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs"
+  },
+  {
+    "class": "dev.wut.browser.BrowserDeviceTest",
+    "method": "metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings"
+  },
+  {
+    "class": "dev.wut.browser.BrowserDeviceTest",
+    "method": "rendererTerminationIsReportedAndRecoveryRequiresExplicitAction"
+  },
+  {
+    "class": "dev.wut.browser.BrowserDeviceTest",
+    "method": "sameProfileSharesStorageAndDifferentProfilesIsolateStorage"
+  },
+  {
+    "class": "dev.wut.browser.BrowserDeviceTest",
+    "method": "splitVisibilityAndOrientationKeepTheSameDocuments"
+  },
+  {
+    "class": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation"
+  },
+  {
+    "class": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions"
+  },
+  {
+    "class": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
+  },
+  {
+    "class": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "normalRecoveryDoesNotOverrideManualSuspension"
+  },
+  {
+    "class": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument"
+  },
+  {
+    "class": "dev.wut.browser.AdaptiveDeviceTest",
+    "method": "unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "consecutiveDeletesKeepBothOrderedDurableCheckpointsWithoutAStorageError"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "encryptedMetadataAndNavigationStateRoundTrip"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "malformedRetirementReferencesCannotHideBehindDiscardedTabUrls"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "rejectedSavesCannotReplaceAnAcceptedRetirementCheckpoint"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "schemaThreeLabelsRetainedLocationAndExactOperationRoundTrip"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup"
+  },
+  {
+    "class": "dev.wut.browser.SessionStoreDeviceTest",
+    "method": "tabStateIdentifiersCannotEscapeTheirPrivateDirectory"
+  },
+  {
+    "class": "dev.wut.browser.NetworkDeviceTest",
+    "method": "isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"
+  },
+  {
+    "class": "dev.wut.browser.LocalizationDeviceTest",
+    "method": "persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations"
+  },
+  {
+    "class": "dev.wut.browser.ProfileLocalizationDeviceTest",
+    "method": "englishAndThaiExplainProfilesAndCancelDestructiveActions"
+  },
+  {
+    "class": "dev.wut.browser.IndependentSessionDeviceTest",
+    "method": "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile"
+  },
+  {
+    "class": "dev.wut.browser.IndependentSessionDeviceTest",
+    "method": "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile"
+  },
+  {
+    "class": "dev.wut.browser.IndependentSessionDeviceTest",
+    "method": "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions"
+  },
+  {
+    "class": "dev.wut.browser.IndependentSessionDeviceTest",
+    "method": "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation"
+  },
+  {
+    "class": "dev.wut.browser.ProfileOperationDeviceTest",
+    "method": "deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles"
+  },
+  {
+    "class": "dev.wut.browser.ProfileOperationDeviceTest",
+    "method": "scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation"
+  },
+  {
+    "class": "dev.wut.browser.GamingControlsDeviceTest",
+    "method": "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation"
+  },
+  {
+    "class": "dev.wut.browser.GamingControlsDeviceTest",
+    "method": "popupReturnControlAndExternalSignInExplanationPreserveTheOpener"
+  },
+  {
+    "class": "dev.wut.browser.GamingControlsDeviceTest",
+    "method": "resourceWarningCancellationAndAcceptanceUseTheVisibleControls"
+  },
+  {
+    "class": "dev.wut.browser.CloudPlayerDeviceTest",
+    "method": "packagedReceiverKeepsDocumentAcrossResize"
+  },
+  {
+    "class": "dev.wut.browser.UnifiedCloudDeviceTest",
+    "method": "sameMachineReceiversUseSeparateNativeProfilesAndRetainTheirOwnStorage"
+  }
+]

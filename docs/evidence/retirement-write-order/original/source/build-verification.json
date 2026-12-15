@@ -1,0 +1,93 @@
+{
+  "run": 49393004573,
+  "attempt": 1,
+  "candidateHead": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "testedSource": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+  "tree": "cabb257a0b6f954508b7eedae4782f38c24413ca",
+  "artifactId": 16810260987,
+  "artifactSha256": "a637aa71cc4ecb90146c71778ea362257636de6af97a849246ae3b8e1754bf8d",
+  "unitInventoryMatchesSource": true,
+  "unitTests": {
+    "app": {
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 10
+    },
+    "core": {
+      "tests": 63,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 7
+    }
+  },
+  "lint": {
+    "Warning": 87,
+    "Hint": 2
+  },
+  "apks": [
+    {
+      "path": "app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 21245910,
+      "sha256": "bd1dbc34cf39a4a8681983df92550c64e02a72896ed49ca764d4fd0712c77c18",
+      "zipCrc": true,
+      "duplicateEntries": false,
+      "package": "dev.wut.browser",
+      "versionCode": "12",
+      "versionName": "0.2.1",
+      "debugSignerSha256": "46af9d288556f5d98b0e5ae6ec053e645157ee7af28e3417a57e13c44deeefc7"
+    },
+    {
+      "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 867555,
+      "sha256": "20e71dd9eb8e55c852c5c8741abea8a4de055b69115222fd415b0a801eeefd33",
+      "zipCrc": true,
+      "duplicateEntries": false,
+      "package": "dev.wut.browser.test",
+      "versionCode": "",
+      "versionName": "",
+      "debugSignerSha256": "46af9d288556f5d98b0e5ae6ec053e645157ee7af28e3417a57e13c44deeefc7"
+    }
+  ],
+  "packagedSourceAssets": {
+    "assets/qr-license.txt": "dabf87ffa20a31130133a79a9d5c766eea997f8ff14069c1d215a193c704c013",
+    "assets/test/test.css": "f9bdd9e88c12db28bc445ea95cfbd36dc4260d1d8e794693f78c176bdd16b637",
+    "assets/test/fixture.js": "f6605131aca638748202d7b8e87febaaf3cd0aa487cb6880a634c4a497290b02",
+    "assets/test/index.html": "109c6e3b3bd4992883325bda2a217f5ec0ea54d3647c253daab603f9f062d8a1",
+    "assets/test/sw.js": "d9115801c7ccbf2c3fa22aa2cf1a34f954c494aa1b6c2dc33560e3436f03b9e1",
+    "assets/test/popup.js": "a49b6e759a9e8c76fbdf71f389c96618f86a2142bc742314fe2527d04d8b32c8",
+    "assets/test/popup.html": "d6dedb99054458591b5a92172adef4f4c9fdfa167c7c9767760c2ba3e68e0d30",
+    "assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "assets/cloud/devices.js": "a2f96e2694e67857d2c357a5c1a5a7750c3e769bf4cd95eb7042e030bab45641",
+    "assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "assets/cloud/index.html": "80a39ca5ea1a5e524a457765e2f5cb1e144328dbcf60661099906a93ca2ed296",
+    "assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+    "assets/cloud/manager.js": "60f89b115590d36eca1469a4cbaf0787f0aac1f0ac6fe0b9f764305e52bbcd81",
+    "assets/cloud/pool.js": "f0cd8660a2bdc1a9d9825d50e875281e431cda73a60746ea8d018fa4a59d3845",
+    "assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+    "assets/cloud/accounts.js": "6ee5b96dd45f5762defaad16e205763bf554dc167812a7dad08b2629cd3dee8c",
+    "assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+    "assets/cloud/layout.js": "73e1e8aa9dee30301d6ed87ba4a2901697e8dad1e14e39b2d5d6b43d8c33750a",
+    "assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+    "assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+    "assets/cloud/remote.js": "3fdf02d464d5d7925db30b8294a6b5237de6754cd62b135771a2bbf86bc54c12",
+    "assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "assets/cloud/player.js": "0513048fa47cc5bfaf3ef6fe1bf3f01493f591b5e16b02de32c0e08cf7948be1",
+    "assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+    "assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+    "assets/cloud/rtc.js": "799e78e0051359241037b087044971d9d1e3c627167190362cebd5669d3bb596",
+    "assets/cloud/player.css": "3a7ae381d3dd2749d35df9ef08091c5a411f7f96e3a06b093f13e753716005a5",
+    "assets/test/profiles/probe.json": "c010ab22eabbc57ddfb49a692c69843bf8e05c4115db1c83a2a6e91d18edd88d",
+    "assets/test/profiles/fixture.js": "f108b126bc68f9201721909e718e7e632f48fe763e18adf1acd0bed1d8bd113d",
+    "assets/test/profiles/index.html": "fb7c856e26cc229e8082ed88b9c632386fc2847418ba5967952bfe437b16bba8",
+    "assets/test/profiles/sw.js": "475260070d65768c33c813953588e98ac56c84501f5a02e4dfdd14c597a77434"
+  },
+  "packagedSourceAssetCount": 32,
+  "buildJobConclusion": "success",
+  "buildJobId": 152022436981,
+  "scope": "Original CI JVM/build artifact and debug signing. Device/runtime and production qualification are separate.",
+  "plainInputsMatchOriginalBuildApks": true
+}

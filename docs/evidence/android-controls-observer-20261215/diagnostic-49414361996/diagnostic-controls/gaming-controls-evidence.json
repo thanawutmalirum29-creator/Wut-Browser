@@ -1,0 +1,652 @@
+{
+  "outputVersion": 1,
+  "status": "failed",
+  "cases": {
+    "fullscreen_choice": {
+      "status": "passed",
+      "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+      "externalBrowserLaunched": false,
+      "sdk": 37,
+      "device": "sdk_gphone64_x86_64",
+      "captures": {
+        "picker-cancel": {
+          "hierarchy": "files\/gaming-controls\/fullscreen_choice-picker-cancel.xml",
+          "screenshot": "files\/gaming-controls\/fullscreen_choice-picker-cancel.png"
+        },
+        "unremembered-tabs": {
+          "hierarchy": "files\/gaming-controls\/fullscreen_choice-unremembered-tabs.xml",
+          "screenshot": "files\/gaming-controls\/fullscreen_choice-unremembered-tabs.png"
+        },
+        "picker-remember": {
+          "hierarchy": "files\/gaming-controls\/fullscreen_choice-picker-remember.xml",
+          "screenshot": "files\/gaming-controls\/fullscreen_choice-picker-remember.png"
+        },
+        "remembered-after-recreate": {
+          "hierarchy": "files\/gaming-controls\/fullscreen_choice-remembered-after-recreate.xml",
+          "screenshot": "files\/gaming-controls\/fullscreen_choice-remembered-after-recreate.png"
+        }
+      },
+      "actions": [
+        {
+          "label": "Gaming mode",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            732,
+            1741,
+            858,
+            1867
+          ],
+          "action": "tap",
+          "purpose": "enter fullscreen for first choice",
+          "replayed": false
+        },
+        {
+          "label": "Cancel",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            720,
+            1256,
+            897,
+            1382
+          ],
+          "action": "tap",
+          "purpose": "cancel fullscreen choice",
+          "replayed": false
+        },
+        {
+          "label": "Gaming mode",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            732,
+            1741,
+            858,
+            1867
+          ],
+          "action": "tap",
+          "purpose": "enter fullscreen for unremembered choice",
+          "replayed": false
+        },
+        {
+          "label": "Full screen with tabs",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            183,
+            785,
+            897,
+            907
+          ],
+          "action": "tap",
+          "purpose": "choose fullscreen with tabs without remembering",
+          "replayed": false
+        },
+        {
+          "label": "Exit full screen",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            959,
+            0,
+            1080,
+            126
+          ],
+          "action": "tap",
+          "purpose": "exit unremembered fullscreen",
+          "replayed": false
+        },
+        {
+          "label": "Gaming mode",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            732,
+            1741,
+            858,
+            1867
+          ],
+          "action": "tap",
+          "purpose": "enter fullscreen and ask again",
+          "replayed": false
+        },
+        {
+          "label": "remember this fullscreen choice",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            760,
+            1050,
+            897,
+            1176
+          ],
+          "action": "tap",
+          "purpose": "remember this fullscreen choice",
+          "replayed": false
+        },
+        {
+          "label": "Full screen",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            183,
+            663,
+            897,
+            785
+          ],
+          "action": "tap",
+          "purpose": "choose and remember plain fullscreen",
+          "replayed": false
+        },
+        {
+          "label": "W",
+          "className": "android.widget.Button",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            34,
+            67,
+            160,
+            193
+          ],
+          "action": "tap",
+          "purpose": "exit remembered plain fullscreen",
+          "replayed": false
+        },
+        {
+          "label": "Gaming mode",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            732,
+            1741,
+            858,
+            1867
+          ],
+          "action": "tap",
+          "purpose": "enter using remembered choice",
+          "replayed": false
+        },
+        {
+          "label": "W",
+          "className": "android.widget.Button",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            34,
+            67,
+            160,
+            193
+          ],
+          "action": "tap",
+          "purpose": "leave fullscreen before Activity recreation",
+          "replayed": false
+        },
+        {
+          "label": "Gaming mode",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            732,
+            1741,
+            858,
+            1867
+          ],
+          "action": "tap",
+          "purpose": "enter remembered mode after Activity recreation",
+          "replayed": false
+        },
+        {
+          "action": "pressBack",
+          "purpose": "leave wrapper fullscreen",
+          "replayed": false
+        }
+      ],
+      "observerRetries": [],
+      "systemFullscreenNotices": [
+        {
+          "status": "passed",
+          "phase": "gaming-unremembered-tabs",
+          "outcome": "acknowledged",
+          "settingReadCommand": "settings --user current get secure immersive_mode_confirmations",
+          "settingBefore": "",
+          "settingAfter": "confirmed",
+          "settingReadCount": 3,
+          "settingWritePerformed": false,
+          "settingReadbacks": [
+            {
+              "read": 1,
+              "rawOutput": "\n",
+              "normalizedValue": "",
+              "confirmed": false,
+              "elapsedMs": 42
+            },
+            {
+              "read": 2,
+              "rawOutput": "\n",
+              "normalizedValue": "",
+              "confirmed": false,
+              "elapsedMs": 3783
+            },
+            {
+              "read": 3,
+              "rawOutput": "confirmed\n",
+              "normalizedValue": "confirmed",
+              "confirmed": true,
+              "elapsedMs": 12893
+            }
+          ],
+          "confirmationSemantics": "only_exact_confirmed_is_confirmed",
+          "noticeAbsentAfter": true,
+          "settingConfirmedBeforeAppAssertions": true,
+          "actions": [
+            {
+              "packageName": "com.android.systemui",
+              "titleResourceId": "com.android.systemui:id\/immersive_cling_title",
+              "title": "Viewing full screen",
+              "descriptionResourceId": "com.android.systemui:id\/immersive_cling_description",
+              "description": "To exit, swipe down from the top of your screen",
+              "buttonResourceId": "com.android.systemui:id\/ok",
+              "label": "Got it",
+              "className": "android.widget.Button",
+              "enabled": true,
+              "clickable": true,
+              "bounds": [
+                835,
+                436,
+                1017,
+                562
+              ],
+              "action": "tap",
+              "purpose": "acknowledge observed Android fullscreen education",
+              "replayed": false,
+              "startedElapsedMs": 5950,
+              "delivered": true,
+              "finishedElapsedMs": 6951
+            }
+          ],
+          "actionsReplayed": false,
+          "captures": {
+            "before": {
+              "hierarchy": "files\/system-fullscreen-notices\/gaming-unremembered-tabs-before.xml",
+              "screenshot": "files\/system-fullscreen-notices\/gaming-unremembered-tabs-before.png"
+            },
+            "after": {
+              "hierarchy": "files\/system-fullscreen-notices\/gaming-unremembered-tabs-after.xml",
+              "screenshot": "files\/system-fullscreen-notices\/gaming-unremembered-tabs-after.png"
+            }
+          },
+          "observerRetries": [],
+          "uiAutomatorIdleTimeoutMs": 1000,
+          "waitTimeoutMs": 15000,
+          "pollIntervalMs": 100,
+          "waitScope": "starting_new_observation_attempts",
+          "elapsedMs": 14127
+        },
+        {
+          "status": "passed",
+          "phase": "gaming-remembered-plain",
+          "outcome": "already_confirmed",
+          "settingReadCommand": "settings --user current get secure immersive_mode_confirmations",
+          "settingBefore": "confirmed",
+          "settingAfter": "confirmed",
+          "settingReadCount": 2,
+          "settingWritePerformed": false,
+          "settingReadbacks": [
+            {
+              "read": 1,
+              "rawOutput": "confirmed\n",
+              "normalizedValue": "confirmed",
+              "confirmed": true,
+              "elapsedMs": 50
+            },
+            {
+              "read": 2,
+              "rawOutput": "confirmed\n",
+              "normalizedValue": "confirmed",
+              "confirmed": true,
+              "elapsedMs": 1288
+            }
+          ],
+          "confirmationSemantics": "only_exact_confirmed_is_confirmed",
+          "noticeAbsentAfter": true,
+          "settingConfirmedBeforeAppAssertions": true,
+          "actions": [],
+          "actionsReplayed": false,
+          "captures": {},
+          "observerRetries": [],
+          "uiAutomatorIdleTimeoutMs": 1000,
+          "waitTimeoutMs": 15000,
+          "pollIntervalMs": 100,
+          "waitScope": "starting_new_observation_attempts",
+          "elapsedMs": 1289
+        },
+        {
+          "status": "passed",
+          "phase": "gaming-remembered-entry",
+          "outcome": "already_confirmed",
+          "settingReadCommand": "settings --user current get secure immersive_mode_confirmations",
+          "settingBefore": "confirmed",
+          "settingAfter": "confirmed",
+          "settingReadCount": 2,
+          "settingWritePerformed": false,
+          "settingReadbacks": [
+            {
+              "read": 1,
+              "rawOutput": "confirmed\n",
+              "normalizedValue": "confirmed",
+              "confirmed": true,
+              "elapsedMs": 48
+            },
+            {
+              "read": 2,
+              "rawOutput": "confirmed\n",
+              "normalizedValue": "confirmed",
+              "confirmed": true,
+              "elapsedMs": 5164
+            }
+          ],
+          "confirmationSemantics": "only_exact_confirmed_is_confirmed",
+          "noticeAbsentAfter": true,
+          "settingConfirmedBeforeAppAssertions": true,
+          "actions": [],
+          "actionsReplayed": false,
+          "captures": {},
+          "observerRetries": [],
+          "uiAutomatorIdleTimeoutMs": 1000,
+          "waitTimeoutMs": 15000,
+          "pollIntervalMs": 100,
+          "waitScope": "starting_new_observation_attempts",
+          "elapsedMs": 5164
+        },
+        {
+          "status": "passed",
+          "phase": "gaming-restored-entry",
+          "outcome": "already_confirmed",
+          "settingReadCommand": "settings --user current get secure immersive_mode_confirmations",
+          "settingBefore": "confirmed",
+          "settingAfter": "confirmed",
+          "settingReadCount": 2,
+          "settingWritePerformed": false,
+          "settingReadbacks": [
+            {
+              "read": 1,
+              "rawOutput": "confirmed\n",
+              "normalizedValue": "confirmed",
+              "confirmed": true,
+              "elapsedMs": 57
+            },
+            {
+              "read": 2,
+              "rawOutput": "confirmed\n",
+              "normalizedValue": "confirmed",
+              "confirmed": true,
+              "elapsedMs": 2847
+            }
+          ],
+          "confirmationSemantics": "only_exact_confirmed_is_confirmed",
+          "noticeAbsentAfter": true,
+          "settingConfirmedBeforeAppAssertions": true,
+          "actions": [],
+          "actionsReplayed": false,
+          "captures": {},
+          "observerRetries": [],
+          "uiAutomatorIdleTimeoutMs": 1000,
+          "waitTimeoutMs": 15000,
+          "pollIntervalMs": 100,
+          "waitScope": "starting_new_observation_attempts",
+          "elapsedMs": 2847
+        }
+      ],
+      "observerRetryPolicy": {
+        "maxStaleObservations": 5,
+        "retryWindowMs": 5000,
+        "retryWindowStartsAt": "first_stale_observation",
+        "retryWindowAppliesTo": "starting_new_attempts",
+        "retriedActions": false
+      },
+      "uiAutomatorIdleTimeoutMs": 1000,
+      "webViewVersion": "com.google.android.webview 145.0.7632.218",
+      "multiProfileSupported": true,
+      "before": {
+        "tabId": "gaming-controls-ca556adc-7767-4c08-9a02-688aac05c8e7",
+        "profileId": "Default",
+        "nativeProfileName": "Default",
+        "nativeProfileObserved": true,
+        "viewIdentity": 77712280,
+        "url": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+        "openerTabId": null,
+        "documentId": "718784b7-d25c-46d6-95c0-f80e34a824fe"
+      },
+      "beforeRecreation": {
+        "tabId": "gaming-controls-ca556adc-7767-4c08-9a02-688aac05c8e7",
+        "profileId": "Default",
+        "nativeProfileName": "Default",
+        "nativeProfileObserved": true,
+        "viewIdentity": 77712280,
+        "url": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+        "openerTabId": null,
+        "documentId": "718784b7-d25c-46d6-95c0-f80e34a824fe"
+      },
+      "afterRecreation": {
+        "tabId": "gaming-controls-ca556adc-7767-4c08-9a02-688aac05c8e7",
+        "profileId": "Default",
+        "nativeProfileName": "Default",
+        "nativeProfileObserved": true,
+        "viewIdentity": 177091877,
+        "url": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+        "openerTabId": null,
+        "documentId": "fafa5137-520e-433f-ae01-f58e5cc5f233"
+      },
+      "pickerEntriesObserved": 3,
+      "cancelledEntryPreservedDocument": true,
+      "unrememberedMode": "WITH_TABS",
+      "unrememberedPreference": "ASK",
+      "rememberedMode": "PLAIN",
+      "persistedMode": "PLAIN",
+      "restoredMode": "PLAIN",
+      "rememberedEntryBypassedPicker": true,
+      "restoredEntryBypassedPicker": true,
+      "sameViewAndDocumentBeforeRecreation": true,
+      "backExitedFullscreen": true,
+      "recreationScope": "The setting and tab metadata are restored; live JavaScript state is only compared within each Activity lifetime",
+      "originalSessionRestored": true,
+      "finalDurableJournalPreserved": true,
+      "timestampEpochMs": 1797289527549
+    },
+    "popup_return": {
+      "status": "failed",
+      "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+      "externalBrowserLaunched": false,
+      "sdk": 37,
+      "device": "sdk_gphone64_x86_64",
+      "captures": {
+        "failure": {
+          "hierarchy": "files\/gaming-controls\/popup_return-failure.xml",
+          "screenshot": "files\/gaming-controls\/popup_return-failure.png"
+        }
+      },
+      "actions": [],
+      "observerRetries": [],
+      "systemFullscreenNotices": [],
+      "observerRetryPolicy": {
+        "maxStaleObservations": 5,
+        "retryWindowMs": 5000,
+        "retryWindowStartsAt": "first_stale_observation",
+        "retryWindowAppliesTo": "starting_new_attempts",
+        "retriedActions": false
+      },
+      "uiAutomatorIdleTimeoutMs": 1000,
+      "webViewVersion": "com.google.android.webview 145.0.7632.218",
+      "multiProfileSupported": true,
+      "failure": "AssertionError: Owned HTTPS fixture trust must be enabled in this test APK",
+      "originalSessionRestored": true,
+      "finalDurableJournalPreserved": true,
+      "timestampEpochMs": 1797289537465
+    },
+    "resource_warning": {
+      "status": "failed",
+      "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+      "externalBrowserLaunched": false,
+      "sdk": 37,
+      "device": "sdk_gphone64_x86_64",
+      "captures": {
+        "failure": {
+          "hierarchy": "files\/gaming-controls\/resource_warning-failure.xml",
+          "screenshot": "files\/gaming-controls\/resource_warning-failure.png"
+        }
+      },
+      "actions": [],
+      "observerRetries": [],
+      "systemFullscreenNotices": [],
+      "observerRetryPolicy": {
+        "maxStaleObservations": 5,
+        "retryWindowMs": 5000,
+        "retryWindowStartsAt": "first_stale_observation",
+        "retryWindowAppliesTo": "starting_new_attempts",
+        "retriedActions": false
+      },
+      "uiAutomatorIdleTimeoutMs": 1000,
+      "webViewVersion": "com.google.android.webview 145.0.7632.218",
+      "multiProfileSupported": true,
+      "suspensionNotice": {
+        "label": "Visible tabs cannot be suspended. \/ พักแท็บที่กำลังแสดงไม่ได้",
+        "className": "android.widget.TextView",
+        "enabled": true,
+        "clickable": false,
+        "checked": false,
+        "bounds": [
+          74,
+          1300,
+          1006,
+          1406
+        ]
+      },
+      "noticePage": "0 63 1080 1474",
+      "gamingControl": {
+        "label": "Gaming mode",
+        "className": "android.view.View",
+        "enabled": true,
+        "clickable": true,
+        "checked": false,
+        "bounds": [
+          732,
+          1741,
+          858,
+          1867
+        ]
+      },
+      "menuControl": {
+        "label": "Menu",
+        "className": "android.view.View",
+        "enabled": true,
+        "clickable": true,
+        "checked": false,
+        "bounds": [
+          902,
+          1741,
+          1028,
+          1867
+        ]
+      },
+      "failure": "AssertionError: Rendered control: request the deferred tab through the tab strip",
+      "observerDiagnostic": {
+        "diagnosticOnly": true,
+        "originalFailurePreserved": true,
+        "startedAtElapsedMs": 304965,
+        "sdk": 37,
+        "beforeMetadata": {
+          "selectedTabId": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+          "residentViews": 1,
+          "pendingTabIds": [],
+          "tabs": [
+            {
+              "id": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+              "title": "Controls A",
+              "resident": true
+            },
+            {
+              "id": "d3670757-7449-4ac7-a9b3-a8a9ebbc0d97",
+              "title": "Controls B",
+              "resident": false
+            }
+          ]
+        },
+        "beforeControl": null,
+        "beforeCapture": {
+          "hierarchy": "files\/gaming-controls\/resource_warning-cache-before.xml",
+          "screenshot": "files\/gaming-controls\/resource_warning-cache-before.png"
+        },
+        "cacheClearSucceeded": true,
+        "afterControl": {
+          "label": "Controls B",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            322,
+            1474,
+            610,
+            1600
+          ]
+        },
+        "afterCapture": {
+          "hierarchy": "files\/gaming-controls\/resource_warning-cache-after.xml",
+          "screenshot": "files\/gaming-controls\/resource_warning-cache-after.png"
+        },
+        "afterMetadata": {
+          "selectedTabId": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+          "residentViews": 1,
+          "pendingTabIds": [],
+          "tabs": [
+            {
+              "id": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+              "title": "Controls A",
+              "resident": true
+            },
+            {
+              "id": "d3670757-7449-4ac7-a9b3-a8a9ebbc0d97",
+              "title": "Controls B",
+              "resident": false
+            }
+          ]
+        },
+        "metadataUnchanged": true,
+        "completedAtElapsedMs": 305899,
+        "status": "recorded"
+      },
+      "originalSessionRestored": true,
+      "finalDurableJournalPreserved": true,
+      "timestampEpochMs": 1797289594363
+    }
+  },
+  "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+  "externalBrowserLaunched": false,
+  "originalSessionRestored": true,
+  "visualReviewRequired": true,
+  "timestampEpochMs": 1797289594364
+}

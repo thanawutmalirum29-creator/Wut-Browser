@@ -1,0 +1,12 @@
+{
+  "worktree": "/workspace/scratch/a3dade00c754/Wut-Browser-web-negative",
+  "base": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "path": "cloud/test/receiver-capabilities.test.mjs",
+  "baseFileSha256": "71d68c245673a7b209cad389344cbe9748cfd439fca2196be63e5198fdb6e91b",
+  "currentFileSha256": "341d5acafe4c042574d5c771a7d8749065bf580514694a1519d7fa4c720ac39b",
+  "patchPath": "/workspace/scratch/a3dade00c754/evidence/web/worktree-cleanup-audit/web-negative-uncommitted.patch",
+  "patchBytes": 8168,
+  "patchSha256": "37cfd76e54d31673b5e6263ed9bf98665b0318e1be078a5cbfde71e9d349e825",
+  "diffStat": "cloud/test/receiver-capabilities.test.mjs | 116 +++++++++++++++++++++++++++++-\n 1 file changed, 113 insertions(+), 3 deletions(-)",
+  "sourceWorktreeModified": false
+}

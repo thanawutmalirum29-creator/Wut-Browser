@@ -69,6 +69,7 @@ import dev.wut.browser.core.PressureLevel
 import dev.wut.browser.core.ProfileOperation
 import dev.wut.browser.core.ProfileOperationKind
 import dev.wut.browser.core.ProfileOperationStatus
+import dev.wut.browser.core.ProfileRetirements
 import dev.wut.browser.core.RendererEvent
 import dev.wut.browser.core.ResourcePolicy
 import dev.wut.browser.core.LocalPreset
@@ -179,6 +180,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                                     val openerUrl: String? = openerView.url)
     private val pendingPopups = mutableMapOf<String, PendingPopup>()
     private val operationJournal = linkedMapOf<String, ProfileOperation>()
+    private val retiredProfileIds = linkedSetOf<String>()
     private val operationSubscriptions = mutableMapOf<String, () -> Unit>()
     private val operationCallbacks = mutableMapOf<String, (Boolean) -> Unit>()
     private val operationTimeouts = mutableMapOf<String, Runnable>()
@@ -259,6 +261,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                         return@loadAsync
                     }
                     settings = snapshot.settings
+                    retiredProfileIds.addAll(snapshot.retiredProfileIds)
                     profiles.addAll(snapshot.profiles.ifEmpty { listOf(BrowserProfile()) })
                     if (profiles.none { it.id == DEFAULT_PROFILE }) profiles.add(0, BrowserProfile())
                     snapshot.profileOperations.forEach(::putProfileOperation)
@@ -270,6 +273,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     })
                     tabs.forEach { tab -> tab.openerTabId?.let { popupOpeners[tab.id] = it } }
                     sessionReady = true
+                    reconcileRetiredProfiles()
                     val bootstrap = ensureTabRecord()
                     selectedId = snapshot.selectedTabId?.takeIf { id -> tabs.any { it.id == id } } ?: tabs.first().id
                     visibleIds = setOfNotNull(selectedId)
@@ -403,7 +407,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                                cloud: CloudTarget? = null, gameId: String? = null): BrowserProfile {
         var id: String
         do { id = "wut_" + UUID.randomUUID().toString().replace("-", "") }
-        while (profiles.any { it.id == id } || id in profileOperationStates)
+        while (profiles.any { it.id == id } || id in profileOperationStates || id in retiredProfileIds)
         return BrowserProfile(id, name.trim().take(160).ifEmpty { nextSessionName() }, colorArgb,
             gameId = gameId, instanceId = gameId?.let { UUID.randomUUID().toString() },
             lastUrl = lastUrl, lastTitle = Uri.parse(lastUrl).host ?: "New tab", cloud = cloud).also(profiles::add)
@@ -1028,7 +1032,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             message("The clearing result is uncertain. Restart the app process before retrying. / ผลการล้างยังไม่แน่นอน กรุณาเริ่มโปรเซสแอปใหม่ก่อนลองอีกครั้ง")
             return false
         }
-        if (operation.nativeComplete) finalizeProfileOperation(operation)
+        if (!ProfileRetirements.needsNativeAction(operation)) finalizeProfileOperation(operation)
         else {
             val retry = operation.copy(status = ProfileOperationStatus.SAVING, error = null)
             putProfileOperation(retry)
@@ -1038,12 +1042,32 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun putProfileOperation(operation: ProfileOperation) {
+        if (operation.kind == ProfileOperationKind.DELETE) {
+            require(ProfileRetirements.validId(operation.profileId))
+            retiredProfileIds.add(operation.profileId)
+        }
         operationJournal[operation.profileId] = operation
         profileOperationStates = profileOperationStates + (operation.profileId to operation)
     }
 
     private fun currentOperation(operation: ProfileOperation): ProfileOperation? =
         profileOperationStates[operation.profileId]?.takeIf { it.token == operation.token }
+
+    /** Loaded from an atomic app checkpoint; provider name removal alone is not durable. */
+    private fun reconcileRetiredProfiles() {
+        retiredProfileIds.toList().forEach { id ->
+            runCatching {
+                check(multiProfileSupported) { "Native profile operations are unavailable" }
+                val native = ProfileStore.getInstance()
+                ProfileRetirements.removeExact(id, { native.allProfileNames.toSet() }, native::deleteProfile)
+            }.onFailure {
+                val operation = operationJournal[id] ?: ProfileOperation(id, id, ProfileOperationKind.DELETE)
+                putProfileOperation(operation.copy(status = ProfileOperationStatus.PENDING_RESTART,
+                    nativeComplete = false,
+                    error = "WebView has not finished retiring this profile. Its exact ID remains queued for recovery. / WebView ยังลบโปรไฟล์นี้ไม่เสร็จ คงรหัสเดิมไว้เพื่อกู้คืนการลบ"))
+            }
+        }
+    }
 
     private fun checkpointProfileOperation(operation: ProfileOperation) {
         if (!operationCheckpoints.add(operation.token)) return
@@ -1064,7 +1088,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     /** Called only for a durable intent, including intents recovered before startup loads views. */
     private fun resumeProfileOperation(operation: ProfileOperation) {
         if (!usable() || currentOperation(operation) == null) return
-        if (operation.nativeComplete) { finalizeProfileOperation(operation); return }
+        if (!ProfileRetirements.needsNativeAction(operation)) { finalizeProfileOperation(operation); return }
         if (!multiProfileSupported && operation.profileId != DEFAULT_PROFILE ||
             operation.kind == ProfileOperationKind.CLEAR && !clearDataSupported) {
             putProfileOperation(operation.copy(status = ProfileOperationStatus.UNSUPPORTED,
@@ -1081,10 +1105,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             }
             runCatching {
                 val nativeProfiles = ProfileStore.getInstance()
-                val deleted = nativeProfiles.deleteProfile(operation.profileId)
-                // false is documented as absent. Confirm that exact ID with the names-only API;
-                // never load/create a profile to test absence, and never prune unrecorded names.
-                check(deleted || operation.profileId !in nativeProfiles.allProfileNames) { "Provider still lists the retired profile" }
+                ProfileRetirements.removeExact(operation.profileId,
+                    { nativeProfiles.allProfileNames.toSet() }, nativeProfiles::deleteProfile)
             }
                 .onSuccess { finalizeProfileOperation(operation.copy(nativeComplete = true)) }
                 .onFailure {
@@ -1152,8 +1174,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (!usable() || currentOperation(operation) == null || !operationCheckpoints.add(operation.token)) return
         val completed = operation.copy(status = ProfileOperationStatus.FINALIZING, nativeComplete = true, error = null)
         putProfileOperation(completed)
-        // Persist native completion first. If journal removal fails or the Activity disappears,
-        // recovery finalizes this record without clearing newly written data a second time.
+        // CLEAR completion is never replayed. DELETE completion removes the pending UI operation,
+        // while the permanent exact-ID retirement stays in every checkpoint for future processes.
         persistNow()
         store.flushAsync(5_000) first@{ saved ->
             if (!usable() || currentOperation(operation) == null) return@first
@@ -1306,12 +1328,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (!usable()) return
         handler.removeCallbacks(saveRunnable)
         store.save(BrowserSnapshot(tabs.toList(), profiles.toList(), favorites.toList(), settings, selectedId,
-            profileOperations = operationJournal.values.toList()))
+            profileOperations = operationJournal.values.toList(), retiredProfileIds = retiredProfileIds.toSet()))
         store.storageError?.let { if (notice != it) message(it) }
     }
 
     private fun createView(record: BrowserTab, load: Boolean = true): WebView? {
-        if (!networkReady || record.id in pendingTabIds || record.profileId in profileOperationStates ||
+        if (!networkReady || record.id in pendingTabIds || record.profileId in profileOperationStates || record.profileId in retiredProfileIds ||
             ProfileClearCoordinator.isRunning(store.coordinationKey, record.profileId)) return null
         if (record.profileId != DEFAULT_PROFILE && (!multiProfileSupported || profiles.none { it.id == record.profileId })) {
             update(record.id) { it.copy(state = TabLifecycle.Disconnected, error = "Isolated profile unavailable; default profile was not substituted. / โปรไฟล์แยกไม่พร้อมใช้งาน") }
@@ -2017,7 +2039,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         "Update Android System WebView before creating isolated tabs. / อัปเดต Android System WebView ก่อนสร้างแท็บแยกโปรไฟล์")
 
     private fun canUseProfile(id: String): Boolean {
-        if (id in profileOperationStates || ProfileClearCoordinator.isRunning(store.coordinationKey, id)) {
+        if (id in profileOperationStates || id in retiredProfileIds || ProfileClearCoordinator.isRunning(store.coordinationKey, id)) {
             message(profileBlockedMessage(id)); return false
         }
         if (profiles.none { it.id == id }) {

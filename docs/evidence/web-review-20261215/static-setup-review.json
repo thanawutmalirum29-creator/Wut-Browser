@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "status": "read-only-complete; no CI code change justified",
+  "reviewer": "Agent2",
+  "reviewedAtUTC": "2026-12-15T00:09:24.824862+00:00",
+  "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "workflowSHA256": "1eb303a370805a880425b3bfd6510e15df83f6b9debfa294f1a8fd81ff9d4309",
+  "lockSHA256": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+  "playwrightVersion": "1.62.1",
+  "originalRun": 49418134377,
+  "finding": "The lost static-web budget is OS package download throughput. It is not an npm-cache miss, slow Playwright browser download, assertion failure or demonstrated repeatable workflow/configuration defect.",
+  "facts": [
+    "All8 jobs restored their configured npm dependency cache on runner image20261129.15.1. Static npm ci completed in917ms after a28MB cache restore.",
+    "Static uses the existing selected-engine command: npx playwright install --with-deps chromium firefox. It spent1055seconds installing dependencies/engines; APT fetched68.4MB in1027seconds (66.7kB/s), while actual Playwright browser downloads took about14seconds.",
+    "The same Azure Ubuntu mirror and runner image were fast in other jobs: Chromium36.3MB in under1second (97.9MB/s), Firefox55.8MB in6seconds (9424kB/s). Azure WebKit jobs fetched190MB in421seconds and554seconds. An AWS Ubuntu mirror fetched the same190MB in6seconds.",
+    "All7 sibling jobs passed without altered install commands. Engine-install durations were18,38,33,22,46,445 and594seconds versus1055seconds for static. The variability does not establish a consistently defective selected engine or consistently unusable mirror.",
+    "The inspected setup sections contain no failed-fetch, hash-mismatch, missing-key or DNS errors; package fetching completed before the test step. The overall static job later exhausted its unchanged20-minute budget during product tests."
+  ],
+  "existingControls": [
+    "Keep the existing lockfile-keyed actions/setup-node npm cache and npm ci; they already worked in every job.",
+    "Keep installing only each job's requested engines and their signed OS dependencies. The static job already requests only Chromium and Firefox; other jobs request exactly their matrix engine.",
+    "Use existing exact-input PR component reuse where eligible and batch the two independently proven corrections into one next source push. The necessary fresh Web group cannot reuse cancelled434 or unchanged partial subjobs under the current aggregate fingerprint.",
+    "Retain the unchanged20-minute limit, all product tests, browser versions, signed APT verification, sandbox policy and source/evidence checks. Observe the next already-required fresh source run; do not launch an old-source rerun solely to probe mirror speed."
+  ],
+  "consideredChangesNotRecommended": [
+    {
+      "option": "Cache Playwright browser binaries",
+      "reason": "The observed browser downloads took about14seconds; this does not address17minutes of APT fetching. Official Playwright CI guidance also distinguishes browser caching from Linux OS dependency installation."
+    },
+    {
+      "option": "Skip --with-deps or rely on the runner image alone",
+      "reason": "The original command installed missing packages and upgraded dependencies. Removing it without independent environment proof would change the required setup and can invalidate browser execution."
+    },
+    {
+      "option": "Hard-code another mirror, add a custom APT cache, or change to a prebuilt container",
+      "reason": "No repeated across-run configuration defect is established. Azure was fast in two contemporaneous jobs, so a mirror-wide fix is not supported. These options introduce new environment/cache provenance that needs separate justification and validation."
+    },
+    {
+      "option": "Change deadlines, test inventories, retries or authentication/signature policy",
+      "reason": "Not required by the observed setup evidence and outside this task's accepted constraints."
+    }
+  ],
+  "primaryGuidance": {
+    "url": "https://playwright.dev/docs/ci#caching-browsers",
+    "retrievedDateUTC": "2026-12-15",
+    "summary": "Playwright generally discourages browser-binary caching because restore and download times can be comparable; Linux system dependencies still need installation. If browser binaries are cached, the cache should be keyed to the Playwright version. This is general current guidance, not a claim that the project uses the documentation's current version."
+  },
+  "evidence": {
+    "manifest": "original-logs-manifest.json",
+    "manifestSHA256": "d690a03c70743ae35a58ed0e0210200254252a04ab22b33286a28ea3f181cd11",
+    "archive": "original-eight-job-logs.zip",
+    "archiveSHA256": "f6d0a328baf2ef6d18539a58b108fb68e9b570f2be2e17fec6b7dbaa5724dbb1"
+  },
+  "changedFiles": [],
+  "rerunsOrDispatchedJobs": 0,
+  "nextDecision": "If the next required source run again loses most of its budget to OS package fetching, compare its actual mirror, resolved package versions, runner image and throughput with these originals before selecting a minimal setup-only change. No speculative change is prepared now."
+}

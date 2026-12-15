@@ -1,0 +1,489 @@
+{
+  "status": "passed",
+  "languages": [
+    {
+      "language": "en",
+      "status": "passed",
+      "multiProfileSupported": true,
+      "clearDataSupported": false,
+      "persistedLanguage": "en",
+      "restoredLanguage": "en",
+      "scrollGestures": [],
+      "renderedNewTabLabels": [
+        "New independent profile",
+        "Each tab starts with separate website data and its own session.",
+        "Local · This device",
+        "Auto Cloud"
+      ],
+      "renderedProfileLabels": [
+        "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+        "Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.",
+        "Open profile",
+        "Go to tab",
+        "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled."
+      ],
+      "captures": {
+        "newTab": {
+          "hierarchy": "files\/profile-localization-en-new-tab.xml",
+          "screenshot": "files\/profile-localization-en-new-tab.png"
+        },
+        "profiles": {
+          "hierarchy": "files\/profile-localization-en-profiles.xml",
+          "screenshot": "files\/profile-localization-en-profiles.png"
+        },
+        "clear": {
+          "hierarchy": "files\/profile-localization-en-clear.xml",
+          "screenshot": "files\/profile-localization-en-clear.png"
+        },
+        "delete": {
+          "hierarchy": "files\/profile-localization-en-delete.xml",
+          "screenshot": "files\/profile-localization-en-delete.png"
+        }
+      },
+      "newTabCancelledWithoutChanges": true,
+      "newTabCapabilityExplanation": "independent_supported",
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-2a59eae5-6909-4903-83e1-983e81752728",
+        "actualNativeProfileId": "profile-ui-2a59eae5-6909-4903-83e1-983e81752728",
+        "closedTabId": "b8d4f798-263d-4491-aea6-113e18177ddc",
+        "reopenedTabId": "dd7f1c0a-2a6a-4d1d-9bea-41ee2a832f16",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "unsupported",
+        "buttonEnabled": false,
+        "controlClass": "android.view.View",
+        "controlClickable": true,
+        "controlBounds": "[319,923][550,1049]",
+        "labelEnabled": true,
+        "storedMarkerUnchanged": true,
+        "disabledTapHadNoEffect": true,
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "reason": "DELETE_BROWSING_DATA unavailable",
+        "renderedCapabilityExplanation": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled."
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "Permanently delete Owned profile 2a59eae5, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "profileId": "profile-ui-2a59eae5-6909-4903-83e1-983e81752728",
+      "ownedFixtureOnly": true,
+      "noDestructiveOperationRequested": true
+    },
+    {
+      "language": "th",
+      "status": "passed",
+      "multiProfileSupported": true,
+      "clearDataSupported": false,
+      "persistedLanguage": "th",
+      "restoredLanguage": "th",
+      "scrollGestures": [],
+      "renderedNewTabLabels": [
+        "โปรไฟล์อิสระใหม่",
+        "ทุกแท็บมีข้อมูลเว็บไซต์และเซสชันของตัวเอง",
+        "Local · เครื่องนี้",
+        "Auto Cloud"
+      ],
+      "renderedProfileLabels": [
+        "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม",
+        "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่",
+        "เปิดโปรไฟล์",
+        "ไปยังแท็บ",
+        "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้"
+      ],
+      "captures": {
+        "newTab": {
+          "hierarchy": "files\/profile-localization-th-new-tab.xml",
+          "screenshot": "files\/profile-localization-th-new-tab.png"
+        },
+        "profiles": {
+          "hierarchy": "files\/profile-localization-th-profiles.xml",
+          "screenshot": "files\/profile-localization-th-profiles.png"
+        },
+        "clear": {
+          "hierarchy": "files\/profile-localization-th-clear.xml",
+          "screenshot": "files\/profile-localization-th-clear.png"
+        },
+        "delete": {
+          "hierarchy": "files\/profile-localization-th-delete.xml",
+          "screenshot": "files\/profile-localization-th-delete.png"
+        }
+      },
+      "newTabCancelledWithoutChanges": true,
+      "newTabCapabilityExplanation": "independent_supported",
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-2a59eae5-6909-4903-83e1-983e81752728",
+        "actualNativeProfileId": "profile-ui-2a59eae5-6909-4903-83e1-983e81752728",
+        "closedTabId": "dd7f1c0a-2a6a-4d1d-9bea-41ee2a832f16",
+        "reopenedTabId": "1bbd5946-8b74-44a6-a94d-0a8e940b1c5a",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "unsupported",
+        "buttonEnabled": false,
+        "controlClass": "android.view.View",
+        "controlClickable": true,
+        "controlBounds": "[323,923][537,1049]",
+        "labelEnabled": true,
+        "storedMarkerUnchanged": true,
+        "disabledTapHadNoEffect": true,
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "reason": "DELETE_BROWSING_DATA unavailable",
+        "renderedCapabilityExplanation": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้"
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "ลบ Owned profile 2a59eae5 ข้อมูลเว็บไซต์ และแท็บทั้งหมดของโปรไฟล์นี้อย่างถาวรหรือไม่? หาก WebView ยังเก็บโปรไฟล์ไว้ การลบขั้นสุดท้ายจะรอเมื่อเริ่มโปรเซสแอปใหม่",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "profileId": "profile-ui-2a59eae5-6909-4903-83e1-983e81752728",
+      "ownedFixtureOnly": true,
+      "noDestructiveOperationRequested": true
+    }
+  ],
+  "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+  "sdk": 35,
+  "device": "sdk_gphone64_x86_64",
+  "requiredByRun": false,
+  "externalNavigation": false,
+  "destructiveActionsConfirmed": false,
+  "visualReviewRequired": true,
+  "ownedProfileId": "profile-ui-2a59eae5-6909-4903-83e1-983e81752728",
+  "observerRetries": [],
+  "panelDiagnostics": [],
+  "profileFindDiagnostics": [
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 86200,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 86207,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 86250,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 86298,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 86307,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 86324,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 90642,
+      "label": "Go to tab",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 90648,
+      "label": "Go to tab",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 90655,
+      "label": "Go to tab",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 91127,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 91130,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 91135,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 91169,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 91173,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 91178,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 97094,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 97097,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 97105,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 97169,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 97179,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 97185,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 115619,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 115621,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 115628,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 115654,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 115659,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 115663,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 119456,
+      "label": "ไปยังแท็บ",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 119517,
+      "label": "ไปยังแท็บ",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 119531,
+      "label": "ไปยังแท็บ",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 119885,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 119888,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 119892,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 119919,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 119923,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 119929,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 125215,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 125219,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 125223,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 125274,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 125278,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 125283,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 1
+    }
+  ],
+  "diagnosticOnly": true,
+  "qualification": false,
+  "diagnosticCaptureLimit": 64,
+  "diagnosticFindLimit": 512,
+  "diagnosticTimingScope": "Additional read-only screenshots and file writes can affect timing; original assertions, gestures and deadlines remain unchanged",
+  "observerRetryPolicy": {
+    "maxAttempts": 5,
+    "retryWindowMs": 5000,
+    "retryWindowStartsAt": "first_stale_observation",
+    "retryWindowAppliesTo": "starting_new_attempts",
+    "retriedActions": false
+  },
+  "scope": "Actual English\/Thai controls, retained-profile reopening and confirmation cancellation; no native clear\/delete is requested",
+  "uiAutomatorIdleTimeoutMs": 1000,
+  "multiProfileSupported": true,
+  "clearDataSupported": false,
+  "webViewVersion": "com.google.android.webview 124.0.6367.219",
+  "originalSessionRestored": true,
+  "finalDurableJournalPreserved": true,
+  "restoredOriginalTabCount": 0,
+  "restoredOriginalProfileCount": 1,
+  "timestampEpochMs": 1797292260962
+}

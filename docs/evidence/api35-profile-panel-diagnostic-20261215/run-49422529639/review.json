@@ -1,0 +1,70 @@
+{
+  "run": 49422529639,
+  "job": 152126373960,
+  "source": "b17a57103137cd2e9e30a2c31c48b67d9c00306f",
+  "tree": "242961bc481cc53a0f5b11321ead64da12b3c9cb",
+  "artifact": 16825690041,
+  "artifactSha256": "4220f597925cf2e4951ec05ee1e9993028299ff0e5ae1691cf0fc33bc859bd19",
+  "artifactSize": 23385793,
+  "summary": {
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "actualRemoteTrackedHashesVerified": [
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt",
+    "app/src/androidTest/java/dev/wut/browser/fixtures/PanelSwipe.kt",
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt",
+    "app/build.gradle.kts",
+    "build.gradle.kts",
+    "gradle/wrapper/gradle-wrapper.properties",
+    ".github/workflows/diagnostic-api35-profile-panel.yml",
+    "scripts/diagnose-api35-profile-panel.sh"
+  ],
+  "actualArchivedGeneratedHashesVerified": [
+    "app/build/outputs/apk/debug/app-debug.apk",
+    "app/build/outputs/apk/debug/output-metadata.json",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+    "app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java"
+  ],
+  "actualArchiveHashesVerified": [
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt",
+    "app/src/androidTest/java/dev/wut/browser/fixtures/PanelSwipe.kt",
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt",
+    "app/build.gradle.kts",
+    "build.gradle.kts",
+    "gradle/wrapper/gradle-wrapper.properties",
+    "app/build/outputs/apk/debug/app-debug.apk",
+    "app/build/outputs/apk/debug/output-metadata.json",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+    "scripts/diagnose-api35-profile-panel.sh",
+    "app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java"
+  ],
+  "remoteOnlySourceHashVerification": [
+    ".github/workflows/diagnostic-api35-profile-panel.yml"
+  ],
+  "remoteOnlyReason": "upload-artifact excludes hidden .github path by default; workflow hash was checked against fetched actual remote Git object, not an archived workflow copy",
+  "allRecordedFileHashesVerified": 14,
+  "matchingOriginalImageAndProvider": true,
+  "productDiffEmptyAgainst434": true,
+  "rawReparsedAndMatched": true,
+  "swipeCounts": {
+    "en": 0,
+    "th": 0
+  },
+  "panelSnapshotCount": 0,
+  "nativeFindRecordCount": 42,
+  "restoredOriginalProfileCount": 1,
+  "restoredOriginalTabCount": 0,
+  "captureTarStatus": "No diagnostic directory was created because no swipe occurred. Optional copy produced a1103-byte non-TAR stream; preserved as original and not treated as image evidence.",
+  "conclusion": "Original full-suite failure not reproduced; no panel snapshots exist and this isolated pass cannot establish the earlier lookup or dismissal cause. No source repair or qualification follows from this result.",
+  "diagnosticOnly": true,
+  "qualification": false
+}

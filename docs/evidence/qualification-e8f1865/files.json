@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "recordedAtUTC": "2026-12-14T19:57:45.616783+00:00",
+  "candidateHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "testedMerge": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "sourceBranchFrozen": true,
+  "checkpointBranch": "work/qualification-handoff-e8f1865",
+  "scope": "Exact original verification receipts; not a replacement for original GitHub artifacts or final release validation.",
+  "files": [
+    {
+      "path": "desktop/root-windows-verification.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/root-windows-verification.json",
+      "bytes": 3611,
+      "sha256": "812b1509a20060905606d693b8a7dce4ac1665dd83b8660c6cac948e482bc169"
+    },
+    {
+      "path": "desktop/windows-verification.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/desktop-windows/verification.json",
+      "bytes": 4240,
+      "sha256": "ae7caf8310871f4ebe37024d88a2bf50a0aac36414107bb8ac6415b784f5fcc9"
+    },
+    {
+      "path": "desktop/root-linux-host-verification.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/root-linux-host-verification.json",
+      "bytes": 3141,
+      "sha256": "1a3d85b79eb6ffce47d2a7d5186b94f47b9c040057fc5bfb9842241109fa2b43"
+    },
+    {
+      "path": "desktop/linux-verification.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/desktop-linux/verification.json",
+      "bytes": 2318,
+      "sha256": "2a1787506475b40fd024455bd077c4090d58a4d9250a3f9419ab2c783d5abe7b"
+    },
+    {
+      "path": "cloud/group-completeness.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/group-completeness.json",
+      "bytes": 2357,
+      "sha256": "294b246d1a03b9ecb0bb9390065cb9ec24a60a939297c23bdf06a4b257518f58"
+    },
+    {
+      "path": "web/aggregate-merge-evidence.json",
+      "originalWorkspacePath": "evidence/ci-e8f1865/aggregate-merge-evidence.json",
+      "bytes": 4659,
+      "sha256": "74711924919f5d93ccda1c6ea712329026f306a9d744ea9302a0f9e8a5c4bb7e"
+    },
+    {
+      "path": "web/root-aggregate-merge-evidence.json",
+      "originalWorkspacePath": "evidence/ci-e8f1865/root-aggregate-merge-evidence.json",
+      "bytes": 4664,
+      "sha256": "c3a2a0a84a6ff3d74d592c59b56ed999932742d11fbefa1fe45cf54d04ba21ad"
+    },
+    {
+      "path": "web/original-scenario-review.json",
+      "originalWorkspacePath": "evidence/ci-e8f1865/original-scenario-review.json",
+      "bytes": 44456,
+      "sha256": "e45af930f1c64a79feb826e24eb35fbd292028df58f39151a00d4ef5c3ea90f8"
+    },
+    {
+      "path": "web/artifact-catalog-final.json",
+      "originalWorkspacePath": "evidence/ci-e8f1865/artifact-catalog-final.json",
+      "bytes": 14124,
+      "sha256": "3c1ea51c382aa3a69cdb9bea9d497efea8c0f55f48234f39757422daef8c85e7"
+    },
+    {
+      "path": "web/source-receipt-review.json",
+      "originalWorkspacePath": "evidence/ci-e8f1865/source-receipt-review.json",
+      "bytes": 2225,
+      "sha256": "b676c88082f2ce14db4800a8f012ac2c448e87fa9018a52d3c56a0a1112d97d6"
+    },
+    {
+      "path": "web/static-provenance-review.json",
+      "originalWorkspacePath": "evidence/ci-e8f1865/static-provenance-review.json",
+      "bytes": 9395,
+      "sha256": "f501f71a85887866072b7e56b2154fd72a31250f5daa249e7a406d9620e6de80"
+    },
+    {
+      "path": "web/runtime-harness-review.json",
+      "originalWorkspacePath": "evidence/ci-e8f1865/runtime-harness-review.json",
+      "bytes": 4349,
+      "sha256": "e415b8a5dc0170cdb4a81f0cb534b8470cd599068e0cb99e87e0691d4449852d"
+    },
+    {
+      "path": "web/copied-job-provenance-review.json",
+      "originalWorkspacePath": "evidence/ci-e8f1865/copied-job-provenance-review.json",
+      "bytes": 3661,
+      "sha256": "efa216b31eee7a4f799afde14b97979d8c92775113f179d8d9f989cd0a009ed3"
+    },
+    {
+      "path": "web/webkit-attempt1-diagnostic.json",
+      "originalWorkspacePath": "evidence/ci-e8f1865/webkit-attempt1-diagnostic.json",
+      "bytes": 2016,
+      "sha256": "0c316e59ace14e92afec5943ea0a96536a833b2cfc757cbd2c8eaa1a5ca1f40a"
+    },
+    {
+      "path": "web/webkit-selective-retry-response.json",
+      "originalWorkspacePath": "evidence/ci-e8f1865/webkit-selective-retry-response.json",
+      "bytes": 675,
+      "sha256": "61104ebe18fad8d719e7b0d87db22944fba64d77b87ac384b61845cd23a7b341"
+    },
+    {
+      "path": "android/build-verification.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/build-verification.json",
+      "bytes": 5067,
+      "sha256": "16f9e663eeac640c072e649e61ab1c968a4cc5304bed2160bc579370d8a5fd04"
+    },
+    {
+      "path": "android/android-input-actual-apk-verification.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/android-input-actual-apk-verification.json",
+      "bytes": 3500,
+      "sha256": "c8c0a90b504626e1fa087d0a32e35e0b67737bfd5b0ae6864542f2a1bf96e679"
+    },
+    {
+      "path": "android/primary-shards-verification.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/primary-shards-verification.json",
+      "bytes": 11049,
+      "sha256": "88380614dc854e1df17d2b7403bc4be5456fa1f4f8f9e1e3ed8040eb49fd0fff"
+    },
+    {
+      "path": "android/upgrade-lanes-verification.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/upgrade-lanes-verification.json",
+      "bytes": 2280,
+      "sha256": "61ed8ca7558e134279ede63c2378f19c8b3d697d6bda6eb1d9ba90e7be0a7c69"
+    },
+    {
+      "path": "android/root-primary-upgrades-verification.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/root-primary-upgrades-verification.json",
+      "bytes": 4985,
+      "sha256": "a5e259a127341adcb48fd2cb4db444271b9099b4f02bd87dbf7c827b306d226b"
+    },
+    {
+      "path": "android/profile-upgrade-verification.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/profile-upgrade-verification.json",
+      "bytes": 5389,
+      "sha256": "552d9eff499377c3aaf36a27e47f02c1ba41a7588ac630d27085e8f613d2da99"
+    },
+    {
+      "path": "android/published-source-migration-verification.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/published-source-migration-verification.json",
+      "bytes": 3582,
+      "sha256": "fe0b2441f208550a09d1a47540e71c81e231dd399e746dbd8c4a578c98cf21fb"
+    },
+    {
+      "path": "android/same-source-upgrade-verification.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/same-source-upgrade-verification.json",
+      "bytes": 3474,
+      "sha256": "988a784a4a8579774af466feb633df9c173aeb56704164103ad29c58efd7b666"
+    },
+    {
+      "path": "android/local-storage-interruption.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/local-storage-interruption.json",
+      "bytes": 5396,
+      "sha256": "1361fe8478678779170b5db30a8d267a53f74ec00f512eb96c91075a7cd56052"
+    },
+    {
+      "path": "preview/cloudflare-observation.json",
+      "originalWorkspacePath": "evidence/live-preview-e8f1865/cloudflare-observation.json",
+      "bytes": 1677,
+      "sha256": "a61afacc6aec7cfe4f7158dc215b48823e352344fb58141a053b8139de08c360"
+    },
+    {
+      "path": "preview/deployment-review.json",
+      "originalWorkspacePath": "evidence/live-preview-e8f1865/deployment-review.json",
+      "bytes": 986,
+      "sha256": "b542abaee5d0f4b885c49cf7ff32fce9b99fb8f04fd15ffd2e2c972ac6852d2d"
+    },
+    {
+      "path": "preview/final-review.json",
+      "originalWorkspacePath": "evidence/live-preview-e8f1865/final-review.json",
+      "bytes": 3028,
+      "sha256": "5d5985af8b0233e1d1c48f5ee7389ec9952ac2d0b9e63d90622ab906572864c2"
+    },
+    {
+      "path": "preview/root-review.json",
+      "originalWorkspacePath": "evidence/live-preview-e8f1865/root-review.json",
+      "bytes": 48467,
+      "sha256": "d6d67239c424a720940ec7dbf52e0fcd16e826f5f544fcd1f76b209aee47cfcc"
+    },
+    {
+      "path": "workspace/space-recovery-installers.json",
+      "originalWorkspacePath": "evidence/space-recovery-20261214-1949.json",
+      "bytes": 3123,
+      "sha256": "0b53e1f80392ab7433fbc86612f6687933447594b991cc8f71c43e90b6d6a885"
+    },
+    {
+      "path": "workspace/space-recovery-apks.json",
+      "originalWorkspacePath": "android-evidence/space-recovery-20261214-1952.json",
+      "bytes": 9205,
+      "sha256": "7a1de22707148230721f804ab7f4beca0cc82ecb9d58bcdf64918ef6acdc12e4"
+    }
+  ]
+}

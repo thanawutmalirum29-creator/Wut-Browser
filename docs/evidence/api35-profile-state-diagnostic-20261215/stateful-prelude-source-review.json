@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "status": "approved-for-scoped-diagnostic-publication",
+  "reviewer": "Agent 2 independent source/order review",
+  "reviewedAtUTC": "2026-12-14T23:58:31.519852+00:00",
+  "source": "e1f478be37e769b83a0ef84127810968111d3a8a",
+  "tree": "9fd6efd6a03a008aad73505407d38ec576242513",
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "files": {
+    ".github/workflows/diagnostic-api35-profile-panel.yml": "67ba3e2d7a1fc1b615d686f450d9db893c67d316a38c246f3f1e06e6a65027f3",
+    "scripts/diagnose-api35-profile-panel.sh": "896ef1f9be6db9c60512dee335f74cfcdff8409bca038b3d7d729f5005a14d47",
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt": "a7c1b784eb9e154db0987d8b91c7012159c0e2c508d2e2e1a27dc5dfb2d1f2bc"
+  },
+  "originalUnchangedFiles": {
+    "app/src/androidTest/java/dev/wut/browser/BrowserDeviceTest.kt": "fe55f7d1277a7e17e646819b1976c90d8c964fc16b3db8b7329a0a96f3a9888d",
+    "app/src/androidTest/java/dev/wut/browser/NetworkDeviceTest.kt": "1e0d8dade91e5982005fe11938308dc45fe68657e89b981ea73bf66633d52d4c",
+    "app/src/androidTest/java/dev/wut/browser/LocalizationDeviceTest.kt": "862472b7ff04f4743664384b4d18534d75b98b36e12e0ba84d2d306d7eda08ac",
+    "app/src/androidTest/java/dev/wut/browser/fixtures/PanelSwipe.kt": "23ffc98230b219dee7f63a294ac87fc054543183958b02ef6d5bc3ffd06302b9"
+  },
+  "productDiffEmpty": true,
+  "designReview": {
+    "file": "stateful-prelude-design-review.json",
+    "sha256": "84250d4415bd8e8afe0e5ed7b10adbb79441eabb55c20ba21e5b3d8bb4c3a2cf"
+  },
+  "verifiedChanges": [
+    "Twelve Kotlin metadata-only lines read the already-loaded original snapshot, recording actual profile/tab ownership, retired IDs and operation fields before the original setup. They add no store/native read, event injection or state mutation.",
+    "The original Browser, Network and Localization method source files and PanelSwipe source bytes equal434. The diagnostic ProfileLocalization modifications are additive observations; existing selectors, gestures, assertions, capture bounds and deadlines remain intact.",
+    "The exact four original methods run in one am instrument invocation. The diagnostic checks actual raw status1 start order and parsed JUnit completion order against the expected sequence.",
+    "The revised checker now requires all three prelude methods to pass and the target not to skip. Original target failure still yields parser exit1 and is retained rather than converted into a diagnostic success.",
+    "Fresh-emulator/absent-package checks, official image metadata SHA, real WebView124 provider, owned HTTPS fixture build flag, pinned actions and existing1200-second instrumentation/35-minute workflow limits are unchanged.",
+    "include-hidden-files applies only to diagnostic output and APK paths; it preserves the archived .github source needed by the declared hash inventory.",
+    "Source manifest, qualification:false, diagnosticOnly:true and omitted native population/startup/load limitations remain explicit."
+  ],
+  "checks": {
+    "bashSyntax": "passed",
+    "actionlint": "passed on d75 workflow; workflow unchanged in e1f",
+    "authoredDiffWhitespace": "passed",
+    "ownedCheckerFixtures": {
+      "before": "prelude-order-d75c5ce.json",
+      "beforePassed": 3,
+      "after": "prelude-order-e1f478b.json",
+      "afterPassed": 6,
+      "total": 6,
+      "scope": "Exact diagnostic checker and unchanged parser only; no product or native emulator tests executed"
+    }
+  },
+  "reviewEvidence": {
+    "prelude-order-validation-probe.py": "545ddc4efd520e7bc76a228243ecfa094205f53929b746da72b609990ea8fa32",
+    "prelude-order-d75c5ce.json": "8b56d80f841d236b8bb98e7a1db668d23ccfe8d2ff23f30aa44b8fef49f4b03c",
+    "prelude-order-e1f478b.json": "66714ff251485f904e892fffcfe2c8cd814fe95b9564663983f19ef28f764713"
+  },
+  "limits": [
+    "Source review does not establish successful compilation or reproduction. Host owns the actual compile/native originals.",
+    "A four-case pass does not replace original42 qualification or prove the original failure repaired. Initial-state metadata and actual gestures must establish diagnostic relevance.",
+    "Full process population, earlier startup retries, observer timing and original42 rendering load are not claimed equivalent."
+  ],
+  "disposition": "Approve the bounded four-method experiment. Preserve all original failures; no product/source repair until matching failure or concrete causal evidence is observed."
+}

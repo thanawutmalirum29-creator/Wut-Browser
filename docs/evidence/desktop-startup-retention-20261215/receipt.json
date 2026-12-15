@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-15",
+  "baseline": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "scope": "Real AES persistence, filesystem, owner consent, session pool and native TCP listener; only Chromium execution is stubbed in the isolated test subprocess. No native browser or release qualification claim.",
+  "node": "v24.24.0",
+  "files": {
+    "desktop/host/index.mjs": "73e81a8d4e4e01d4127c2a66d55e4a11bd9a8084031dee3deb1909ed8d315fcb",
+    "desktop/host/sessions.mjs": "944bd5fc7cfda8326adc2582e230c8b164b3a9fbb4e40e52801308dd1c861133",
+    "desktop/host/state.mjs": "e8d83bc6fe119a76c2b792b6d298cea5b7ccd787af9ee1b96ac047cc87e42b80",
+    "desktop/host/peer.mjs": "21f2bab00dc533ad23d9719b7d7180bfee45f79e5ed04a2cb6ab9af44107871a",
+    "desktop/supervisor/state.cjs": "b0aa0138e735fec91a4c5e4b13335c6a1bc0ebaccbcf9589d4a29dc712cd7c4c",
+    "desktop/supervisor/runtime.cjs": "b59364d897312ad7bd00f9f16d1f02ac10fe5e0ac120040ebd927f3da953744e",
+    "desktop/supervisor/watch.cjs": "540b1d3cfe0681791d1e13a441c33162b6b16f8dc3f305e8d93382ce202dd613",
+    "desktop/host/test/startup-retention.test.mjs": "064ac8adbc8f70b6e3e0736f49f9959bdfcbf246be75b7c78b1ddd67ab79074b",
+    "desktop/host/test/startup-retention-fixture.mjs": "7c74e2c8ada727d21dc9d204479cd9581ca8fba39fed35ed59e9551c1916cd20"
+  },
+  "tests": [
+    {
+      "command": "node --test desktop/host/test/startup-retention.test.mjs",
+      "phase": "baseline, same test source before the product catch changed",
+      "passed": 2,
+      "failed": 1,
+      "skipped": 0,
+      "failure": "same consent retains decryptable durable metadata (actual [])",
+      "log": "regression-original.log"
+    },
+    {
+      "command": "node --test desktop/host/test/startup-retention.test.mjs",
+      "phase": "fixed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "log": "regression-fixed.log"
+    },
+    {
+      "command": "node --test desktop/supervisor/test/*.test.cjs",
+      "phase": "fixed",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "log": "supervisor.log"
+    }
+  ],
+  "artifacts": {
+    "original-probe.mjs": "33e071d61913c98a2ab525164c62e4b2bccbc0f8765050fd3d76f09cb9da5d0f",
+    "regression-fixed.log": "1faa2f9827261800d28b4b00f5d1609113a8f5f08d32983ab2468c11be19285d",
+    "original-probe.log": "a07fad80a2923e6a253dad5120f2452adb2b16a6b6440e551be86a7cca619d22",
+    "supervisor.log": "37b66424b0e813c8ba0dd9cc3b9a1d8316f63da60da9494fbc84fe516817fc13",
+    "regression-original.log": "2ae0310269573c9e6db365e10c5a7025bb1b16bb0b2c8b7a89b1da0293c862fa"
+  },
+  "independentReview": {
+    "candidateCommit": "ad9795901286f2fe6de3c637bb19100ffae11aaa",
+    "reviewer": "QA/Security agent",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 2245.9,
+    "files": {
+      "desktop-startup-retention-independent.tap": "2272f7875ca3f27e9bc4296e5074bc8e5c377ac76bc485098e0b166f78368364",
+      "desktop-startup-independent-review.json": "6a985da4eabe34d5c1ece1d9a69bb439f7d2339983463c105117be92ebb263c3"
+    }
+  }
+}

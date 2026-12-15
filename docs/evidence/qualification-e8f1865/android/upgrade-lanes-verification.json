@@ -1,0 +1,73 @@
+{
+  "run": 49374819338,
+  "attempt": 1,
+  "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "allThreeLanesPassed": true,
+  "originalPhaseExecutions": 9,
+  "phaseFailures": 0,
+  "phaseSkips": 0,
+  "sharedBundleAndSignerVerified": true,
+  "allEightDeviceAndProviderBindingsMatch": true,
+  "profileContract": {
+    "status": "passed",
+    "populations": [
+      2,
+      4,
+      8
+    ],
+    "sharedDefaultControls": true,
+    "persistentStores": [
+      "cookie",
+      "local",
+      "indexed",
+      "cache",
+      "serviceWorker"
+    ],
+    "actualIndependentSplit": true,
+    "operations": {
+      "status": "passed",
+      "providerVersion": "145.0.7632.218",
+      "scopedClears": 2,
+      "durableCompletionBeforeSuccess": true,
+      "loadedDeletion": "pending_restart"
+    },
+    "websitePopup": {
+      "status": "passed",
+      "openerProfileSharedIntentionally": true,
+      "realGesture": true,
+      "retainedLocationPreserved": true,
+      "riskDecisionAndDurableMapping": true,
+      "actualPostMessageAndBack": true,
+      "savedTabsBeforePopup": 32,
+      "ownedGoogleRedirect": true,
+      "realGoogleLoginTested": false,
+      "cookieTransferClaimed": false,
+      "visualReviewRequired": true
+    },
+    "profileUi": {
+      "status": "passed",
+      "languages": [
+        "en",
+        "th"
+      ],
+      "multiProfileSupported": true,
+      "clearDataSupported": true,
+      "cancelPreservesSession": true,
+      "visualReviewRequired": true
+    },
+    "profileUpgrade": "passed_code_12_to_13_eight_profiles",
+    "closedProfileRetained": true,
+    "unknownNativeProfilesPreserved": true,
+    "rememberedFullscreenModePreserved": true,
+    "scope": "Owned fixtures; synthetic login is live-server evidence, persistent cookies are separately checked across process/update. No real-game session continuity claim."
+  },
+  "lanes": {
+    "profile-upgrade": "profile-upgrade-verification.json",
+    "published-source-migration": "published-source-migration-verification.json",
+    "same-source-upgrade": "same-source-upgrade-verification.json"
+  },
+  "canonicalComparison": "pending canonical completion",
+  "androidQualificationPassed": false,
+  "verifiedAtUTC": "2026-12-14T19:55:25.411649+00:00"
+}

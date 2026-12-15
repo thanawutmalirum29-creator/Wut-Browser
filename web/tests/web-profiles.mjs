@@ -38,7 +38,7 @@ try {
       });
       const fits = await page.evaluate(() => {
         const main = document.getElementById('main');
-        const controls = ['#new-profile', '#address', '#open-owned-runtime', '#cloud-play summary', '[data-launch]'];
+        const controls = ['#new-profile', '#address', '#open-owned-runtime', '#cloud-play > summary', '[data-launch]'];
         return document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight
           && main.scrollHeight <= main.clientHeight + 1 && controls.every(selector => {
             const el = document.querySelector(selector), r = el.getBoundingClientRect();
@@ -48,7 +48,7 @@ try {
       });
       if (!fits) {
         await page.screenshot({ path: resolve(output, 'layout-failure.png') });
-        console.log(await page.evaluate(() => ['html', '#main', '#new-profile', '#address', '#open-owned-runtime', '#cloud-play summary', '[data-launch]'].map(sel => {
+        console.log(await page.evaluate(() => ['html', '#main', '#new-profile', '#address', '#open-owned-runtime', '#cloud-play > summary', '[data-launch]'].map(sel => {
           const el = document.querySelector(sel), r = el.getBoundingClientRect();
           return [sel, r.x, r.y, r.width, r.height, el.scrollHeight - el.clientHeight,
             document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.tagName];
@@ -58,10 +58,10 @@ try {
       report.layouts.push([language, width, height]);
     }
   }
-  await page.locator('#cloud-play summary').tap();
+  await page.locator('#cloud-play > summary').tap();
   await page.locator('#show-legacy').tap();
   await page.fill('#cloud-host', 'https://one.example.org');
-  await page.locator('#cloud-play summary').tap();
+  await page.locator('#cloud-play > summary').tap();
   await page.locator('#new-profile').tap();
   await page.fill('#profile-name', 'Second');
   await submit.tap();
@@ -90,18 +90,24 @@ try {
   for (let n = 1; n < 4; n++) await page.locator('#open-playground').tap();
   assert.equal(await frames.count(), 4);
   assert.equal(await frames.first().isVisible(), false);
-  await second.tap();
+  const switchFromGame = async profile => {
+    await page.locator('#open-menu').tap();
+    await page.locator('[data-menu=profiles]').tap();
+    await profile.tap();
+    await nav('workspace');
+  };
+  await switchFromGame(second);
   assert.equal(await page.locator('#panes iframe:visible').count(), 0);
   await page.locator('#open-playground').tap();
   assert.equal(await frames.count(), 5);
-  await first.tap();
+  await switchFromGame(first);
   await page.locator('#pane-tabs button').nth(1).tap();
   assert.equal(await page.locator('#panes iframe:visible').count(), 1);
   await original.waitForSelector('#document');
   assert.equal(await original.evaluate(doc => doc === document, token), true);
   await page.locator('#pane-tabs button').first().tap();
   assert.equal(await page.locator('#panes iframe:visible').count(), 4);
-  await second.tap();
+  await switchFromGame(second);
   await nav('home');
   await page.reload();
   await page.waitForSelector('.card:nth-child(2)');

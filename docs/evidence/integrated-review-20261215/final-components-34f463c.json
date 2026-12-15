@@ -1,0 +1,86 @@
+{
+  "reviewer": "qa_security",
+  "verified_at_utc": "2026-12-14T23:14:28.286811+00:00",
+  "head": "34f463c5a40e9a39b7d94ab26ec5dceeecd03ec2",
+  "tree": "9866d9d214ba571a11e1b2b9285f30db3a1bc05a",
+  "source_sha256": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "93ff15967811060eec25e87096ea72a8991cf97503b045afb9187c79ee81cf0a",
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "33d7135a0bb9de9b2bb0818e576f019242e334b9637c0d39deed5ceeabe6a73a",
+    "app/src/main/assets/cloud/player.js": "758d3228bb93f4f995271bd09010e1ec34460c19ea34dac7d0500ba308c54bb1",
+    "app/src/main/assets/cloud/unified.js": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "231d13a854bf126705e7fc4063be3e33776ad633f93be5d5f5ca72846fc73e28",
+    "cloud/test/input-lease-phase.test.mjs": "c5ea72156b56fb521966c0a68ae78106a5e95d04c363427164c87ac9bf9338e5",
+    "cloud/test/multiscreen.mjs": "567fc1852f95c728c3c0858276e6bcf0a0c5cda8974502950f77d9bb857b660b",
+    "cloud/test/receiver-capabilities.test.mjs": "f42afb63bade9b0418362c5f413c54c70ba2aff83e0b0684e480a5fd5081b3a8",
+    "cloud/test/receiver-lifecycle.test.mjs": "7010e847f734505ab45c0808fd194fb8202132ad8633ef069ac4526a93972fb7",
+    "desktop/host/index.mjs": "73e81a8d4e4e01d4127c2a66d55e4a11bd9a8084031dee3deb1909ed8d315fcb",
+    "desktop/host/test/startup-retention-fixture.mjs": "7c74e2c8ada727d21dc9d204479cd9581ca8fba39fed35ed59e9551c1916cd20",
+    "desktop/host/test/startup-retention.test.mjs": "0bb9039a536bc033f72a9169c373cf8f6b1e54a787e918591aca008cbb70eb6a"
+  },
+  "decision": "Final integrated components approved for fresh qualification; not merge/release qualification.",
+  "inventory_fix": {
+    "file": "desktop/host/test/startup-retention.test.mjs",
+    "scope": "Expose the same three tests through literal declarations and a shared verifyScenario function.",
+    "scenario_body_identical_after_indentation_normalization": true,
+    "original_test_names_and_timeouts_identical": true,
+    "fixture_and_product_identical": true,
+    "validator": "scripts/desktop_evidence.py:validate_node",
+    "validator_sha256": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2",
+    "validator_unchanged_from_original_candidate": true,
+    "validator_command": "validate_node(Path(\"desktop-startup-inventory-34f463c-retry.xml\"), [\"desktop/host/test/startup-retention.test.mjs\"])",
+    "validator_accepted_actual_cases": 3
+  },
+  "first_execution": {
+    "status": "failed during module initialization",
+    "tests_failed": 3,
+    "fixture_scenarios_executed": 0,
+    "reason": "Root worktree had no desktop/node_modules; ipaddr.js import failed.",
+    "retained": true
+  },
+  "setup_correction": {
+    "action": "Linked existing cached Desktop dependencies from the prior installation after verifying identical complete package-lock bytes.",
+    "package_lock_sha256": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+    "ipaddr_version": "2.5.0",
+    "source_changed": false
+  },
+  "second_execution": {
+    "command": "node --test --test-reporter=junit desktop/host/test/startup-retention.test.mjs",
+    "pass": 3,
+    "fail": 0,
+    "skip": 0,
+    "exit_code": 0,
+    "scope": "Real filesystem, AES state, consent, pool and native TCP; browser launch module mocked."
+  },
+  "original_encodings": {
+    "desktop-startup-inventory-34f463c.xml": {
+      "path": "desktop-startup-inventory-34f463c.xml.gz",
+      "encoding": "gzip",
+      "sha256": "e1618579e9feafd94eca449537b8646ffb0f4e8f466475e1b810e6831219d60c",
+      "compressed_sha256": "d9b827417470dccbf11c55b6214d06cbc915fdccbaca43d103156bbd36961a1e"
+    },
+    "desktop-startup-inventory-34f463c.log": {
+      "path": "desktop-startup-inventory-34f463c.log.gz",
+      "encoding": "gzip",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compressed_sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    },
+    "desktop-startup-inventory-34f463c-retry.xml": {
+      "path": "desktop-startup-inventory-34f463c-retry.xml.gz",
+      "encoding": "gzip",
+      "sha256": "f5cf63d25fe9bfeb725ad3f613959a4c78500855e477656893cddb750ce5e9af",
+      "compressed_sha256": "33be4805ab0c5a7f9cb8ef389647fda3fb7c969abb12cf29cd0d5803a23a88e1"
+    },
+    "desktop-startup-inventory-34f463c-retry.log": {
+      "path": "desktop-startup-inventory-34f463c-retry.log.gz",
+      "encoding": "gzip",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compressed_sha256": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec"
+    }
+  },
+  "limits": [
+    "Original source618537f receiver/lease22 result remains input-equivalent; those source blobs did not change.",
+    "Observer93ff1596 source reviewed separately; no device result inferred.",
+    "No full JVM/Python/browser suite rerun.",
+    "All native qualification gates remain required for the new candidate source."
+  ]
+}

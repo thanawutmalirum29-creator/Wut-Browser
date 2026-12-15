@@ -3,17 +3,7 @@ name: Web runtime prototype CI
 on:
   push:
     branches: ['main']
-    paths:
-      - 'web/experiments/**'
-      - 'web/package.json'
-      - 'web/package-lock.json'
-      - '.github/workflows/web-experiments.yml'
   pull_request:
-    paths:
-      - 'web/experiments/**'
-      - 'web/package.json'
-      - 'web/package-lock.json'
-      - '.github/workflows/web-experiments.yml'
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,97 @@
+{
+  "recordType": "root recomputation using unchanged project validators and newly retrieved official artifact catalog",
+  "checkedAtUTC": "2026-12-14T19:44:41.261634+00:00",
+  "run": 49374819338,
+  "attempt": 1,
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "tested": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "officialOriginalArtifacts": {
+    "source-linux-1": {
+      "id": 16801551692,
+      "bytes": 3055,
+      "digest": "sha256:452f2d294bc2b18b45ca47eeb4c7482a49ce5ce2d744f91af525355abf3051b6",
+      "allOriginalMembersMatchExtracted": true
+    },
+    "desktop-linux-1": {
+      "id": 16801632088,
+      "bytes": 257318246,
+      "digest": "sha256:8ae9fc457f41a125fb6abf67f6a81b84fba07d2081441773d5a1380c18dee8c1",
+      "allOriginalMembersMatchExtracted": true
+    },
+    "cloud-host-1": {
+      "id": 16799628927,
+      "bytes": 3170,
+      "digest": "sha256:05e471461dfa5db76acb822bcda7fa2ec4595d8982e655a942d2c29fa08a4b47",
+      "allOriginalMembersMatchExtracted": true
+    }
+  },
+  "allExtractedBytesMatchedOriginalZip": true,
+  "sourceReceiptInputsEnvironmentAndAllFingerprints": true,
+  "desktop": {
+    "installers": [
+      {
+        "status": "passed",
+        "executable": "wut-browser",
+        "platform": "linux",
+        "scope": "installer-launch-and-isolation",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      },
+      {
+        "status": "passed",
+        "executable": "wut-browser",
+        "platform": "linux",
+        "scope": "installer-launch-and-isolation",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      }
+    ],
+    "sha256": {
+      "wut-browser-0.2.1.AppImage": "ac6531dc0ddcd96f387d15e03fcd9f99239d762859ef6640ea5891b1c38e6d30",
+      "wut-browser-0.2.1.deb": "e1e5420f38c15055ba22894b121fc17292af7cb58e4f2bf1a992aad7f33f9423",
+      "wut-web-0.3.6-static.zip": "b7234ef058cf66083ee9684e8d1536f64d3ce040fda0a5fb9cf10f0135678f3d"
+    },
+    "tests": 69,
+    "app": [
+      {
+        "status": "passed",
+        "platform": "linux",
+        "scope": "isolation-navigation-recovery-and-reopen",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      }
+    ],
+    "network": [
+      {
+        "status": "passed",
+        "platform": "linux",
+        "scope": "cloud-profiles-input-navigation-failover-and-host",
+        "recovery": "os-vault-reopen",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      }
+    ]
+  },
+  "allWebFilesMatchFrozenDistribution": 74,
+  "host": {
+    "tests": 28,
+    "image": "sha256:7188eb2706e7d53c83a87a0a2601791ffcb1d0f14995aba78ba01b11078f681a",
+    "loopbackFrames": 10,
+    "directLoopback": "passed",
+    "caddyLoopback": "passed"
+  },
+  "limitations": [
+    "PR qualification artifacts only; not production-signed binaries.",
+    "Windows, Android API35/full device and30/60-minute gates remain separate.",
+    "No claim of physical hardware or external WAN/gameplay."
+  ]
+}
