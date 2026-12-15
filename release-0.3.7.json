@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "observed": "2026-12-15 06:02:27 UTC",
+  "observed": "2026-12-15 06:07:36 UTC",
   "release": "v0.3.7",
   "androidCode": 13,
   "channel": "stable",
@@ -20,7 +20,7 @@
   "head": "294f9f1798a0c7f89ffecb46d328de11e38ba92d",
   "tree": "d65d69e3037015139291061a46618cdb834383b7",
   "main": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
-  "phase": "Native input and recovery passed",
+  "phase": "Desktop installers and Web passed",
   "source": null,
   "next": "Read the current PR head and all three run links below. The checked merge ref at this checkpoint was 87f39053464b60a13dd46c15cf79dc7d02f3efe5. Resolve failures on the PR branch. Once the checks pass, recheck main, concurrent PRs and publication jobs, then mark ready and merge the exact approved head with title beginning `[publish-stable-v0.3.7] `. Keep main fixed until post-verification and the automated Web pin update. Confirm Latest, all 19 public assets and the live Web version. Record each milestone here.",
   "runs": [
@@ -36,7 +36,7 @@
         {
           "name": "desktop-windows",
           "id": 152302854089,
-          "state": "in_progress"
+          "state": "success"
         },
         {
           "name": "desktop-linux",
@@ -67,22 +67,22 @@
         {
           "name": "Owned runtime on webkit",
           "id": 152305040294,
-          "state": "queued"
+          "state": "success"
         },
         {
           "name": "Owned runtime on firefox",
           "id": 152305040296,
-          "state": "queued"
+          "state": "success"
         },
         {
           "name": "Owned runtime on chromium",
           "id": 152305040318,
-          "state": "queued"
+          "state": "success"
         },
         {
           "name": "static-web",
           "id": 152305040331,
-          "state": "in_progress"
+          "state": "success"
         },
         {
           "name": "Cloud Play from Wut Web on chromium",
@@ -92,7 +92,7 @@
         {
           "name": "Cloud Play from Wut Web on firefox",
           "id": 152305040392,
-          "state": "queued"
+          "state": "success"
         },
         {
           "name": "retire / guard",
@@ -127,5 +127,22 @@
         }
       ]
     }
-  ]
+  ],
+  "result": {
+    "windows": {
+      "job": 152302854089,
+      "artifact": 16848559878,
+      "digest": "sha256:9cee3412fafb287058897bc80f237abbdbf1d244d887ad68b0a22c4db7807a87",
+      "cycles": 20,
+      "compositeCaptures": 40,
+      "keyboardCaptures": 4,
+      "video": false
+    },
+    "linux": {
+      "job": 152302854166,
+      "artifact": 16849960013
+    },
+    "web": 49474555093,
+    "prototypeSource": 49474194701
+  }
 }

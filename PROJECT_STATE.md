@@ -1,8 +1,8 @@
-# Wut Browser 0.3.7 Stable · Native input and recovery passed
+# Wut Browser 0.3.7 Stable · Desktop installers and Web passed
 
-2026-12-15 06:02:27 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:07:36 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-On 294f9f1 the Windows native step passed the baseline comparison, twenty repaired fullscreen cycles, Local and Cloud input, and host recovery. Packaging has started. Linux job 152302854166 passed 88/88 and launched both installers. Runtime evidence reused the validated unchanged group from run 49474194701. The Web matrix and Android aggregate are pending. Keep the PR in draft until all required short checks pass.
+PR head 294f9f1 passed Windows and Linux 88/88 apiece, both Windows installer launches and both Linux package launches. Windows artifact 16848559878 matched its GitHub digest. The rerun confirmed the original Escape failure, twenty successful repaired cycles, 44 verified screenshots, Local and Cloud keyboard checks and both offline routes returning to the same profiles and documents. Web CI passed 10 jobs. Prototype CI accepted unchanged results from 49474194701. The Android aggregate is pending. No release has started.
 
 [Current status, exact references and next action](AI_HANDOFF.md)
 
