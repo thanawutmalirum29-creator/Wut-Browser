@@ -20,7 +20,15 @@ let expanded = false
 let preset = 'auto'
 let pendingSession
 let disposed = false
-let active
+let active, pinned
+let mediaBudget = 0
+const mediaKey = 'wut.cloud.media.kbps'
+try {
+  const saved = Number(localStorage.getItem(mediaKey))
+  if (Number.isSafeInteger(saved) && saved>=0 && saved<=1000000) mediaBudget = saved
+} catch {}
+const primaryScreen = () => pinned || active
+const mediaLimit = s => mediaShare(s,sessions,primaryScreen(),mediaBudget)
 let account
 let sequence = 0
 let connecting = false
@@ -226,7 +234,7 @@ $('change').onclick = () => {
 function quality(s) {
   if (s.snapshot) return s.frames?.visibility()
   if (s.reconnecting || s.channel?.readyState !== 'open' || !s.sessionId) return
-  const target = targetQuality(s, active === s, document.hidden || !active || s.tile.hidden)
+  const target = targetQuality(s, primaryScreen()===s, document.hidden || !active || s.tile.hidden,mediaLimit(s))
   const encoded = JSON.stringify(target)
   if (encoded === s.requested || s.channel.bufferedAmount > 8192) return
   s.channel.send(encoded)
@@ -248,7 +256,18 @@ function refresh(s) {
   if (active !== s) return
   $('stats').textContent = text + ' · ' + s.title
   const info = s.applied
-  $('applied').textContent = !s.sessionId || info?.unsupported ? t('The host cannot change quality.', 'โฮสต์ปรับคุณภาพไม่ได้') :
+  const usage = [...sessions].reduce((sum,game)=>sum+(game.mediaBytes||0),0)
+  const measured = [t('Image data','ข้อมูลภาพ')+' '+((s.mediaBytes||0)/1e6).toFixed(3)+' MB',
+    t('All open games','เกมที่เปิดทั้งหมด')+' '+(usage/1e6).toFixed(3)+' MB']
+  if (s.captureMs!=null) measured.push('Capture '+s.captureMs+' ms')
+  if (s.decodeMs!=null) measured.push(t('Decode + draw ','ถอดรหัสและวาด ')+s.decodeMs+' ms')
+  if (s.unchanged!=null) measured.push(t('Unchanged ','ภาพเดิม ')+s.unchanged)
+  if (mediaBudget && [...sessions].some(item=>!item.snapshot && !item.videoV2)) {
+    measured.push(t('Legacy video cannot enforce this budget.','วิดีโอจากเครื่องรุ่นเดิมจำกัดงบไม่ได้'))
+  }
+  $('measured').textContent = measured.join(' · ')
+  $('applied').textContent = s.snapshot ? '' : info?.paused ?
+    t('Stream paused','หยุดส่งภาพ') : !s.sessionId || info?.unsupported ? t('The host cannot change quality.', 'โฮสต์ปรับคุณภาพไม่ได้') :
     info ? t('Encoder limit ', 'เพดานการเข้ารหัส ') + info.height + 'p · ' + info.fps + ' FPS · ' + Math.round(info.bitrate / 1000) + ' kbps' : ''
 }
 
@@ -271,7 +290,8 @@ async function sample(s) {
   } finally { s.sampling = false }
 }
 function warn() {
-  const overloaded = order.some(s => s.pressure >= 2 || s.stalled >= 3)
+  const overloaded = order.some(s => !s.tile.hidden && !s.preferences.freeze &&
+    (s.pressure >= 2 || s.stalled >= 3 || s.cpu >= 90))
   const small = order.some(s => !s.tile.hidden && (s.tile.clientWidth < 128 || s.tile.clientHeight < 72))
   $('notice').textContent = active?.controlBlocked ?
     t('Input paused. Reopen this game to regain control.', 'พักการควบคุม เปิดเกมใหม่เพื่อควบคุมอีกครั้ง') :
@@ -314,9 +334,13 @@ function select(s) {
     const field = $(id)
     field.replaceChildren(new Option(t('By mode', 'ตามโหมด'), '0'),
       ...items.filter(n => n <= max).map(n => new Option(n + unit, String(n))))
+    if (s.videoV2 && s.preferences[id] && !items.includes(s.preferences[id])) {
+      field.add(new Option(s.preferences[id]+unit,String(s.preferences[id])))
+    }
     field.value = String(s.preferences[id])
   }
   for (const id of ['mode', 'height', 'fps']) $(id).disabled = s.snapshot || !s.sessionId
+  showStreamSettings(s)
   for (const game of sessions) {
     game.tab.setAttribute('aria-current', String(game === s))
     game.tile.classList.toggle('current', game === s)
@@ -411,7 +435,63 @@ for (const id of ['mode', 'height', 'fps']) $(id).onchange = () => {
     active.preferences.height = active.preferences.fps = 0
     $('height').value = $('fps').value = '0'
   } else active.preferences[id] = Number($(id).value)
+  showStreamSettings(active)
   quality(active)
+}
+function showStreamSettings(s) {
+  const prefs = s.preferences
+  $('customVideo').hidden = !s.videoV2
+  $('snapshotCadence').hidden = !s.snapshot
+  $('liveCapture').hidden = !s.snapshotV2
+  $('holdImage').parentElement.hidden = $('thisBudget').hidden = !s.snapshot && !s.videoV2
+  $('holdImage').checked = !!prefs.freeze
+  $('pinImage').checked = pinned===s
+  $('mediaBudget').value = mediaBudget
+  $('gameBudget').value = prefs.limit || 0
+  if (s.snapshot) {
+    $('delivery').value = prefs.delivery
+    $('cadence').min = s.snapshotV2 ? .1 : 1
+    $('captureFps').max = s.snapshotV2 ? 10 : 1
+    $('cadence').value = prefs.seconds
+    $('captureFps').value = 1/prefs.seconds
+    $('onInput').checked = prefs.interaction
+    $('captureHeight').max = s.maxHeight
+    $('captureHeight').value = prefs.height
+    $('captureQuality').value = prefs.quality
+  } else if (s.videoV2) {
+    $('liveHeight').max = s.maxHeight
+    $('liveHeight').value = prefs.height || ''
+    $('liveFps').max = s.maxFps
+    $('liveFps').value = prefs.fps || ''
+  }
+}
+$('latestFrame').onclick = () => active?.frames?.dirty(true)
+for (const name of ['liveHeight','liveFps','pinImage','holdImage','gameBudget','mediaBudget',
+    'delivery','cadence','onInput','captureFps','captureHeight','captureQuality']) {
+  $(name).onchange = event => {
+    if (!active) return
+    const field = event.target, prefs = active.preferences
+    if (field.type==='number' && (!field.checkValidity() || !Number.isFinite(field.valueAsNumber))) {
+      field.reportValidity()
+      return showStreamSettings(active)
+    }
+    if (name==='pinImage') pinned = field.checked ? active : undefined
+    else if (name==='holdImage') prefs.freeze = field.checked
+    else if (name==='onInput') prefs.interaction = field.checked
+    else if (name==='gameBudget') prefs.limit = field.valueAsNumber
+    else if (name==='mediaBudget') {
+      mediaBudget = field.valueAsNumber
+      try { localStorage.setItem(mediaKey,String(mediaBudget)) } catch {}
+    } else if (name==='delivery') prefs.delivery = field.value
+    else if (name==='cadence' || name==='captureFps') {
+      prefs.seconds = Math.min(86400,name==='cadence' ? field.valueAsNumber : 1/field.valueAsNumber)
+      prefs.delivery = 'interval'
+    } else if (name==='captureQuality') prefs.quality = field.valueAsNumber
+    else if (name==='liveFps') prefs.fps = field.valueAsNumber
+    else prefs.height = field.valueAsNumber
+    if (active.snapshot) active.frames.configure()
+    select(active)
+  }
 }
 $('details').onchange = () => sessions.forEach(refresh)
 function stop(s, message = '') {
@@ -429,6 +509,7 @@ function stop(s, message = '') {
   s.video.remove()
   s.tile.remove()
   if (s.stopKey) post(s.origin, 'stop', s.stopKey, {}, true).catch(() => {})
+  if (s===pinned) pinned = undefined
   if (sessions.delete(s)) {
     order.splice(order.indexOf(s), 1)
     if (active === s && expanded) zoom(false)
@@ -464,6 +545,8 @@ async function start(game, chosen = account, lease, request) {
     const snapshot = !!config.protocol?.snapshot && (game.agent || mode === 'snapshot' || mode === 'economy' ||
       (mode === 'auto' && (!window.RTCPeerConnection || /wolvesville/i.test(game.id))))
     s.runtime = game.runtime ?? config.protocol?.runtime
+    s.snapshotV2 = !!snapshot && !game.agent && config.protocol?.snapshotV2===true
+    s.videoV2 = !snapshot && config.protocol?.videoV2===true
     if (snapshot) {
       const height = mode === 'economy' ? 360 : Math.min(s.maxHeight, Number($('resolution').value))
       await startSnapshot(s, key, { height, format: $('format').value,

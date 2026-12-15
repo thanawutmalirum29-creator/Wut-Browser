@@ -30,7 +30,18 @@ function tileLayout(weights, preset, columns, landscape) {
 
 const heights = [144, 240, 360, 480, 720, 1080]
 const rates = [10, 15, 20, 30, 60]
-function targetQuality(s, focused, hidden) {
+// Allocate media targets only. No control request ever waits on an image
+// permit. RTP limits are encoder requests, not claims about on-wire traffic.
+function mediaShare(s, screens, primary, kbps) {
+  const limit = s.preferences.limit || Infinity
+  if (!kbps) return limit
+  let weights = 0
+  for (const game of screens) {
+    if (!game.ended && !game.tile.hidden && !game.preferences.freeze) weights += game===primary ? 2 : 1
+  }
+  return Math.min(limit,kbps*.8*(s===primary ? 2 : 1)/Math.max(1,weights))
+}
+function targetQuality(s, focused, hidden, limit = Infinity) {
   const { mode, height, fps } = s.preferences
   const presets = { battery: [144, 10], balanced: [480, 20], performance: [1080, 60], auto: [720, 30] }
   let [h, f] = presets[mode]
@@ -40,12 +51,20 @@ function targetQuality(s, focused, hidden) {
     f = edge <= 240 ? 10 : 15
   }
   const level = mode === 'auto' ? s.pressure : 0
-  const down = (values, value) => values[Math.max(0, values.indexOf(value) - level)]
+  const down = (values, value) => values[Math.max(0, values.findIndex(v=>v>=value) - level)]
   h = hidden ? 144 : down(heights, Math.min(s.maxHeight, height || h))
   f = hidden ? 10 : down(rates, Math.min(s.maxFps, fps || f))
   const budget = [180000, 320000, 650000, 1300000, 3000000, 6000000][heights.indexOf(h)]
-  return { type: 'quality', height: h, fps: f,
-    bitrate: Math.round(budget * Math.sqrt(f / 30) * (focused ? 1 : 0.8) * s.bandwidth) }
+  const target = { type:'quality', height:h, fps:f,
+    bitrate:Math.round(budget*Math.sqrt(f/30)*(focused?1:.8)*s.bandwidth) }
+  if (!s.videoV2) return target
+  const customHeight = height || h, customFps = fps || f
+  target.height = Math.min(s.maxHeight,customHeight)
+  target.fps = Math.min(s.maxFps,customFps)
+  target.bitrate = Math.max(1000,Math.min(12000000,Math.floor(limit*1000),
+    Math.round(target.bitrate*(target.height/h)**2*Math.sqrt(target.fps/f))))
+  target.paused = hidden || !!s.preferences.freeze || limit<1
+  return target
 }
 
 // Loss and decoder drops are counters. Compare deltas over the last interval,
@@ -53,6 +72,9 @@ function targetQuality(s, focused, hidden) {
 function observeStream(s, report) {
   const prev = s.last
   s.last = report
+  if (Number.isFinite(report.bytesReceived)) {
+    s.mediaBytes = (s.mediaBytes||0) + Math.max(0,report.bytesReceived-(prev?.bytesReceived||0))
+  }
   s.size = report.frameWidth ? report.frameWidth + '×' + report.frameHeight : '—'
   s.dropped = report.framesDropped ?? '—'
   s.fps = report.framesPerSecond ?? '—'

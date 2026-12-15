@@ -54,7 +54,11 @@ test('in-flight, replay and gap handling are isolated by session', async () => {
 })
 
 test('real Snapshot Orbit Catch sends WebP and JPEG, one reservation per reconnect', { timeout: 65000 }, async t => {
-  const { api } = await fixture(t, settings())
+  const options = settings()
+  const { api } = await fixture(t, options)
+  const decoder = await chromium.launch({ executablePath: options.executablePath, chromiumSandbox: options.sandbox })
+  t.after(() => decoder.close())
+  const viewer = await decoder.newPage()
   for (const format of ['webp','jpeg']) {
     const request = { game: 'orbit-catch', requestId: randomUUID(), format }
     const start = await api('snapshot', key, request)
@@ -77,8 +81,13 @@ test('real Snapshot Orbit Catch sends WebP and JPEG, one reservation per reconne
     assert.equal(scaled.status, 200)
     assert.match(scaled.headers.get('x-wut-capture-ms'), /^\d+$/)
     const bytes = Buffer.from(await scaled.arrayBuffer())
-    const jpg = bytes.indexOf(Buffer.from([0xff,0xc0]))
-    assert.equal(format === 'jpeg' ? bytes.readUInt16BE(jpg+5) : (bytes.readUInt16LE(28) & 16383), 180)
+    const size = await viewer.evaluate(async url => {
+      const image = new Image()
+      image.src = url
+      await image.decode()
+      return [image.naturalWidth, image.naturalHeight]
+    }, 'data:image/' + format + ';base64,' + bytes.toString('base64'))
+    assert.deepEqual(size, [320, 180])
     const ctl = { sessionId, seq: 1, commands: [{ op: 'game', type: 'tap', x: 0.4, y: 0.7 }] }
     assert.ok((await (await api('control', stopKey, ctl)).json()).results[0].ok)
     assert.equal((await api('stop', stopKey, {})).status, 204)

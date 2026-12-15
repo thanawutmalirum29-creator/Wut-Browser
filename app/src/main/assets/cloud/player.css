@@ -135,3 +135,8 @@ body.expanded .tile { padding: 0; border-radius: 0; box-shadow: none }
 }
 
 #keyboard { font-size: 22px; color: var(--mint) }
+
+#settings input[type=number] { width:42%; min-width:0 }
+#settings .option { margin-top:14px; gap:8px }
+#settings input[type=checkbox] { flex-shrink:0 }
+#measured { font-variant-numeric:tabular-nums }

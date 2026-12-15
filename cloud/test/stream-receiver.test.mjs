@@ -145,7 +145,7 @@ test('negotiated PNG patches require a matching canvas, invalid bases recover wi
     assert.deepEqual(pixels[4],[0,0,255,255])
     recovery.resolve()
     await page.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)>=3)
-    assert.equal(frames[0].region,undefined)
+    assert.equal(frames[0].region,true)
     assert.equal(frames[0].capture.fps,7)
     assert.equal(frames[1].region,true)
     assert.equal(frames[1].known,'one')
@@ -165,3 +165,64 @@ test('negotiated PNG patches require a matching canvas, invalid bases recover wi
     assert.equal(frames.at(-1).region,undefined)
     assert.deepEqual(errors,[])
   })
+
+test('the live Cloud Play receiver adjusts snapshot cadence, capture and freeze without restarting the game',
+  {timeout:45000},async t=>{
+    const { fixture } = await import('./fixture.mjs')
+    const host = await fixture()
+    t.after(()=>host.close())
+    const page = await host.receive()
+    const frames = [], issues = []
+    page.on('request',r=>{ if (r.url().endsWith('/api/frame')) frames.push(r.postDataJSON()) })
+    page.on('pageerror',e=>issues.push(e.message))
+    await page.selectOption('#transport','snapshot')
+    await host.start(page)
+    const canvas = page.locator('.tile canvas')
+    assert.equal(await canvas.evaluate(el=>el.height),360)
+    await page.click('#options')
+    await page.fill('#cadence','60')
+    await page.locator('#cadence').blur()
+    assert.equal(await page.inputValue('#delivery'),'interval')
+    await page.fill('#captureHeight','178')
+    await page.locator('#captureHeight').blur()
+    await page.waitForFunction(()=>document.querySelector('.tile canvas').height===178)
+    await page.fill('#captureFps','7')
+    await page.locator('#captureFps').blur()
+    await page.waitForRequest(r=>r.url().endsWith('/api/frame') && r.postDataJSON().capture?.fps===7)
+    await page.check('#holdImage')
+    const before = frames.length
+    await page.waitForTimeout(500)
+    assert.equal(frames.length,before)
+    await page.click('#latestFrame')
+    await page.waitForFunction(()=>active.frames && active.mediaBytes>0)
+    await page.waitForTimeout(450)
+    assert.equal(frames.length,before+1,'exactly one manual frame while frozen')
+    assert.equal(frames.at(-1).known,undefined)
+    await page.uncheck('#holdImage')
+    await page.fill('#mediaBudget','64')
+    await page.locator('#mediaBudget').blur()
+    await page.fill('#gameBudget','16')
+    await page.locator('#gameBudget').blur()
+    assert.equal(await page.evaluate(()=>mediaLimit(active)),16)
+    assert.equal(new Set(frames.map(frame=>frame.sessionId)).size,1)
+    assert.deepEqual(issues,[])
+  })
+
+test('the WebRTC encoder target accounts for custom FPS, visibility, locks, and per-screen budgets',async()=>{
+  const vm = await import('node:vm')
+  const source = await readFile(new URL('../../app/src/main/assets/cloud/layout.js',import.meta.url),'utf8')
+  const {mediaShare,targetQuality} = vm.runInNewContext(source+';({mediaShare,targetQuality})')
+  const active = {tile:{hidden:false},preferences:{mode:'auto',height:397,fps:17,limit:25},
+    videoV2:true, maxHeight:720,maxFps:30,pressure:0,bandwidth:1}
+  const peer = {tile:{hidden:false},preferences:{}}
+  const streams = [active,peer]
+  assert.equal(mediaShare(active,streams,peer,60),16)
+  assert.equal(mediaShare(active,streams,active,60),25)
+  assert.equal(mediaShare(peer,streams,active,60),16)
+  const limits = targetQuality(active,true,false,16)
+  assert.deepEqual([limits.height,limits.fps,limits.bitrate,limits.paused],[397,17,16000,false])
+  assert.equal(targetQuality(active,true,true,16).paused,true)
+  active.preferences.freeze = true
+  assert.equal(targetQuality(active,true,false,16).paused,true)
+  assert.equal(mediaShare(peer,streams,active,60),48)
+})

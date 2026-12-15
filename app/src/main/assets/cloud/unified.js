@@ -396,7 +396,7 @@
   }
   async function drawFrame(result,region,version,at,now) {
     const {patch,data,hash} = result
-    if (patch!=null && (!region || patch.base!==known || !hash || hash===known ||
+    if (patch!=null && (!region || !known || patch.base!==known || !hash || hash===known ||
         ![patch.x,patch.y,patch.width,patch.height].every(Number.isSafeInteger) ||
         patch.x<0 || patch.y<0 || patch.width<=0 || patch.height<=0 ||
         patch.fullWidth!==image.width || patch.fullHeight!==image.height ||
@@ -462,7 +462,7 @@
       metadataOnly = !!permit.metadata
       if (!metadataOnly) lastSnapshot = at
       const fps = kbps ? 1 : smart.captureFps(period)
-      const region = !!known && smart.regions() && !hidden
+      const region = smart.regions() && !hidden
       const result = await rpc('frame', metadataOnly ? { metadataOnly, suspend: hidden } :
         permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps}, ...(region?{region:true}:{}) }, true, observation)
       const bytesIn = metadataOnly ? 0 : observation.bytes
@@ -483,7 +483,7 @@
             // Never treat a region as a full frame. A lost, corrupted or
             // out-of-order patch leaves the old canvas intact. Rebuild from a
             // full frame, including one-shot requests, under the same budget.
-            if (version===epoch && currentSnapshot() && region && result.patch!=null) {
+            if (version===epoch && currentSnapshot() && known && region && result.patch!=null) {
               known = undefined
               smart.retry(permit)
               lastSnapshot = -Infinity

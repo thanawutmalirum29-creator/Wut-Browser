@@ -4,8 +4,8 @@ Working branch `feature/universal-host-next` from main `eefcbb0`. Scope follows 
 
 <!-- summary -->
 
-* **Feature Development Progress** 73.4% (69/94)
-* **Testing & QA Progress** 20.0% (4/20)
+* **Feature Development Progress** 74.5% (70/94)
+* **Testing & QA Progress** 30.0% (6/20)
 * **Release Progress** 0.0% (0/10)
 <!-- end -->
 
@@ -15,44 +15,6 @@ Count one point per implemented behavior in the table. Partial, in progress and 
 
 | ID | Behavior and code reference or missing scope | Status |
 |---|---|---|
-
-## QA milestones
-
-- [x] Isolated real Chrome WebRTC video, input, customized quality, pause and reconnect
-- [x] Android Host targeted JVM policy checks
-- [x] Desktop recovery and grant tests
-- [x] Receiver patch, bad base, fallback and cadence checks
-- [ ] WUT1 input loss, snapshots and keyboard recovery
-- [ ] Desktop region savings and fallback on real captures
-- [ ] Smart Streaming interaction, focus and budget integration
-- [ ] Channel selection, tamper rejection and compatibility
-- [ ] Native setup, startup and packaging
-- [ ] Android build, JVM, lint and emulator suite
-- [ ] Signed data-preserving upgrades
-- [ ] Real Android boot, screen-off, Force Stop, revocation, network switch and crash
-- [ ] Real iPhone/iPad, Safari, PWA, multitasking and storage
-- [ ] Windows Desktop and Server matrix
-- [ ] Native Linux, Docker, low-memory VPS and external routes
-- [ ] Cross-device pairing, revocation and multi-host input isolation
-- [ ] Shaped 4–1024 kbps and 1/2/4/6/8 screen measurements
-- [ ] Final short CI, Web, runtime, Host, security and review gates
-- [ ] Final Preview 30 and 60 minutes
-- [ ] Stable 120 minutes and physical gameplay acceptance
-
-## Release milestones
-
-- [ ] Reviewed final candidate and version assignment
-- [ ] Required CI and source-bound evidence accepted
-- [ ] Signed packages, hash manifests and install-over accepted
-- [ ] Preview artifacts published and downloads verified
-- [ ] Web Preview verified separately
-- [ ] Stable eligibility accepted
-- [ ] Stable packages published and verified
-- [ ] Production Web verified
-- [ ] WutOS signed integration verified
-- [ ] Archive, branch and deployment review complete
-
-No credit from tests or publication of an earlier source. See [handoff](AI_HANDOFF.md) for limitations.
 | B01 | Local & cloud tabs on Android, Desktop, Web · BrowserEngine, tabs.cjs, browser-tabs.ts | พัฒนาครบแล้ว |
 | B02 | Saved sites, folders, stable file IDs and clone management · model, library | พัฒนาครบแล้ว |
 | B03 | Isolated Android profiles, Desktop partitions, Firefox containers | พัฒนาครบแล้ว |
@@ -85,7 +47,7 @@ No credit from tests or publication of an earlier source. See [handoff](AI_HANDO
 | S07 | Pause, freeze and manual refresh · stream-controls | พัฒนาครบแล้ว |
 | S08 | Update after input and automatic hybrid mode · unified.js | พัฒนาครบแล้ว |
 | S09 | Change probes and suppression of identical snapshots · stream-controls, browser.mjs | พัฒนาครบแล้ว |
-| S10 | Changed-region transport with full recovery · receiver ready, sender pending | กำลังพัฒนา |
+| S10 | Changed-region transport with full recovery · desktop/host/region.mjs and unified.js | พัฒนาครบแล้ว |
 | S11 | Multi-tile delta for separated changes | พัฒนาบางส่วน |
 | S12 | Simultaneous global and per-screen snapshot budgets · stream-budget | พัฒนาครบแล้ว |
 | S13 | Custom, automatic, unlimited and experimental 4–32 kbps options | พัฒนาครบแล้ว |
@@ -147,3 +109,41 @@ No credit from tests or publication of an earlier source. See [handoff](AI_HANDO
 | R09 | Desktop guest program runtime and filesystem isolation · 0.8 | ยังไม่เริ่ม |
 | R10 | Unified catalog, diagnostics, recovery and multilingual UI across runtimes · 0.9 | พัฒนาบางส่วน |
 | R11 | Stable platform compatibility and security scope · 1.0 | พัฒนาบางส่วน |
+
+## QA milestones
+
+- [x] Isolated real Chrome WebRTC video, input, customized quality, pause and reconnect
+- [x] Android Host targeted JVM policy checks
+- [x] Desktop recovery and grant tests
+- [x] Receiver patch, bad base, fallback and cadence checks
+- [x] WUT1 input loss, snapshots and keyboard recovery
+- [x] Desktop region savings and fallback on real captures
+- [ ] Smart Streaming interaction, focus and budget integration
+- [ ] Channel selection, tamper rejection and compatibility
+- [ ] Native setup, startup and packaging
+- [ ] Android build, JVM, lint and emulator suite
+- [ ] Signed data-preserving upgrades
+- [ ] Real Android boot, screen-off, Force Stop, revocation, network switch and crash
+- [ ] Real iPhone/iPad, Safari, PWA, multitasking and storage
+- [ ] Windows Desktop and Server matrix
+- [ ] Native Linux, Docker, low-memory VPS and external routes
+- [ ] Cross-device pairing, revocation and multi-host input isolation
+- [ ] Shaped 4–1024 kbps and 1/2/4/6/8 screen measurements
+- [ ] Final short CI, Web, runtime, Host, security and review gates
+- [ ] Final Preview 30 and 60 minutes
+- [ ] Stable 120 minutes and physical gameplay acceptance
+
+## Release milestones
+
+- [ ] Reviewed final candidate and version assignment
+- [ ] Required CI and source-bound evidence accepted
+- [ ] Signed packages, hash manifests and install-over accepted
+- [ ] Preview artifacts published and downloads verified
+- [ ] Web Preview verified separately
+- [ ] Stable eligibility accepted
+- [ ] Stable packages published and verified
+- [ ] Production Web verified
+- [ ] WutOS signed integration verified
+- [ ] Archive, branch and deployment review complete
+
+No credit from tests or publication of an earlier source. See [handoff](AI_HANDOFF.md) for limitations.

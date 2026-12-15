@@ -5,6 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
 import { browserOptions, tunnel, website } from './egress.mjs'
 import { startSender } from './sender.mjs'
+import { regionEncoder } from './region.mjs'
 import { captureLifetime } from './capture-lifetime.mjs'
 
 const controls = new URL('./vendor/control.mjs', import.meta.url)
@@ -84,7 +85,16 @@ export async function checkBrowser(directory, executablePath, windowed = false) 
       ...browserOptions(executablePath, home, proxy, windowed), viewport: viewport(144), timeout: 30000
     })
     const [page] = browser.pages()
-    await page.screenshot({ type: 'jpeg', timeout: 12000 })
+    // A new native window can precede its first compositor surface.
+    // Check a real paint, and retry only that transient surface error.
+    if (windowed) await page.setContent('<title>Wut Host</title><p>Wut Host</p>', { timeout: 5000 })
+    const probe = () => page.screenshot({ type: 'jpeg', timeout: 12000 })
+    try { await probe() }
+    catch (error) {
+      if (!/Unable to capture screenshot/i.test(error.message)) throw error
+      await delay(350)
+      await probe()
+    }
   } finally {
     proxy?.close()
     await browser?.close()
@@ -230,7 +240,7 @@ export async function launchTab({ state, profile, executablePath, windowed = fal
       const clip = scale === 1 ? undefined : { ...view, scale }
       const version = generation
       const fps = capture?.fps ?? 1
-      if (![1, 2, 5, 10].includes(fps)) throw new Error('invalid')
+      if (!Number.isInteger(fps) || fps < 1 || fps > 10) throw new Error('invalid')
       if (lastFrame && performance.now() - frameAt < 1000 / fps &&
           lastFrame.height === height && lastFrame.quality === quality) return lastFrame
       const at = performance.now()
@@ -249,8 +259,9 @@ export async function launchTab({ state, profile, executablePath, windowed = fal
       if (generation === version) { lastFrame = frame; frameAt = at }
       return frame
     }
+    const encode = regionEncoder(cdp)
     const info = async () => ({
-      autoFit: true, touchScroll: true, snapshotV2: true, maxSnapshot:1080, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
+      autoFit: true, touchScroll: true, snapshotV2: true, maxSnapshot:1080, maxSnapshotFps:10, region:true, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
     })
     async function execute(task) {
       switch (task.op) {
@@ -269,7 +280,7 @@ export async function launchTab({ state, profile, executablePath, windowed = fal
             return snapshot(task.capture)
           })
           return { ...await info(), hash: frame.hash, captureMs:frame.captureMs,
-            queueMs:Math.round(started-queued), data: task.probe || frame.hash === task.known ? null : frame.data }
+            queueMs:Math.round(started-queued), ...await encode(task,frame) }
         }
         case 'control': {
           if (!Number.isSafeInteger(task.seq) || task.seq <= first) throw new Error('invalid')
@@ -316,7 +327,7 @@ export async function launchTab({ state, profile, executablePath, windowed = fal
         }
         case 'rtc': {
           if (!turn || state.fps === 1 || task.offer?.type !== 'offer' || typeof task.offer.sdp !== 'string' ||
-              task.offer.sdp.length > 65536) throw new Error('invalid')
+              /^m=audio\b/im.test(task.offer.sdp) || task.offer.sdp.length > 65536) throw new Error('invalid')
           if (sender) await sender.close()
           sender = await startSender({ state, cdp, executablePath, profile, turn, offer: task.offer })
           if (stopped) { await sender.close(); throw new Error('gone') }

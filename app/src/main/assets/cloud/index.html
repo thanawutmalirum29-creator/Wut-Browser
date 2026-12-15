@@ -58,7 +58,7 @@
         <label><span data-th="การส่งภาพ">Transport</span>
           <select id="transport">
             <option value="auto">Auto</option>
-            <option value="snapshot">Snapshot · 1 FPS</option>
+            <option value="snapshot">Snapshot</option>
             <option value="economy">Economy</option>
             <option value="rtc">WebRTC</option>
             <option value="performance">Performance</option>
@@ -204,7 +204,35 @@
       </label>
       <label><span data-th="ความละเอียดเป้าหมาย">Target resolution</span><select id="height"></select></label>
       <label><span data-th="เฟรมต่อวินาทีเป้าหมาย">Target FPS</span><select id="fps"></select></label>
+      <div id="customVideo" hidden>
+        <label><span data-th="ความสูงกำหนดเอง (px)">Custom height (px)</span><input id="liveHeight" type="number" min="64" max="1080" step="1"></label>
+        <label><span data-th="FPS กำหนดเอง">Custom FPS</span><input id="liveFps" type="number" min="1" max="60" step="1"></label>
+      </div>
+      <div id="snapshotCadence" hidden>
+        <label><span data-th="รับภาพ">Receive</span>
+          <select id="delivery">
+            <option value="hybrid" data-th="ผสมอัตโนมัติ">Automatic hybrid</option>
+            <option value="interval" data-th="ตามเวลา">Interval</option>
+            <option value="input" data-th="เมื่อควบคุม">On input</option>
+            <option value="manual" data-th="เมื่อร้องขอ">Manual</option>
+          </select>
+        </label>
+        <label><span data-th="ทุก (วินาที)">Every (seconds)</span><input id="cadence" type="number" min="0.1" max="86400" step="any"></label>
+        <label><span data-th="FPS กำหนดเอง">Custom FPS</span><input id="captureFps" type="number" min="0.000011574" max="10" step="any"></label>
+        <div id="liveCapture">
+          <label><span data-th="ความสูงภาพ (px)">Capture height (px)</span><input id="captureHeight" type="number" min="64" max="1080" step="1"></label>
+          <label><span data-th="คุณภาพภาพ">Image quality</span><input id="captureQuality" type="number" min="20" max="95" step="1"></label>
+        </div>
+        <label class="option"><input type="checkbox" id="onInput"><span data-th="รับภาพหลังควบคุม">Refresh after input</span></label>
+        <button id="latestFrame" data-th="ภาพล่าสุด">Refresh now</button>
+      </div>
+      <label class="option"><input type="checkbox" id="holdImage"><span data-th="หยุดส่งภาพ เกมยังทำงาน">Freeze stream, keep game running</span></label>
+      <label class="option"><input type="checkbox" id="pinImage"><span data-th="ล็อกจอหลักรับภาพที่เกมนี้">Lock primary stream to this game</span></label>
+      <label id="thisBudget"><span data-th="จอนี้ kbps">Screen kbps</span><input id="gameBudget" type="number" min="0" max="1000000" step="1"></label>
+      <label><span data-th="งบทุกจอ kbps">All screens kbps</span><input id="mediaBudget" type="number" min="0" max="1000000" step="1"></label>
+      <p data-th="0 คือไม่จำกัด แบ่งงบภาพตามจอที่เห็น กันไว้ 20% ให้ระบบและคำสั่งควบคุม ภาพแรกและข้อมูลเครือข่ายอาจเกินงบ">0 means unlimited. Visible streams share the target with 20% reserved for input and system traffic. First frames and network overhead can exceed it.</p>
       <p id="applied"></p>
+      <p id="measured"></p>
       <label class="option"><input type="checkbox" id="details"><span data-th="แสดงสถิติทุกจอ">Show stats on all tiles</span></label>
       <p id="hint" data-th="แตะดาวเพื่อเก็บคะแนน หรือใช้ปุ่มลูกศรและ Space">Tap the star, or aim with the arrow keys and press Space.</p>
     </aside>

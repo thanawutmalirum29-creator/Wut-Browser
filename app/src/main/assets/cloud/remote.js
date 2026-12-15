@@ -195,81 +195,131 @@ async function startSnapshot(s, key, options) {
     video: document.createElement('canvas'), fps: '—', size: '—' })
   const canvas = s.video
   const ctx = canvas.getContext('2d', { alpha: false })
-  let timer, hash, drawing = false, dirty = false, next = 0, failed = 0
+  const prefs = s.preferences
+  Object.assign(prefs,{height:options.height,quality:options.quality,seconds:1,delivery:'hybrid',interaction:true})
+  let timer, hash, drawing = false, dirty = true, next = 0, failed = 0
   const startedAt = performance.now()
-  let pictures = 0, received = 0, still = 0, revision = 0
+  let pictures = 0, still = 0, revision = 0, last = -Infinity, checked = -Infinity
+  let activeUntil = -Infinity, explicit = false
+  s.mediaBytes = s.unchanged = 0
   const hidden = () => document.hidden || (sessions.has(s) && (!active || s.tile.hidden))
-  let paused = hidden()
+  let paused = hidden(), primary = primaryScreen()===s
+  function interval() {
+    if (prefs.delivery==='interval') return prefs.seconds*1000
+    if (primaryScreen()!==s) return 4000
+    if (performance.now()<activeUntil && s.snapshotV2) return 200
+    return still>=3 ? 3000 : 1000
+  }
+  // One request and at most one pending intent per session. A keep-alive
+  // never asks the Host for an image, even if the byte debt spans minutes.
+  function due() {
+    if (hidden() || !explicit && (prefs.freeze || !dirty && ['manual','input'].includes(prefs.delivery))) return Infinity
+    return Math.max(next,dirty ? last+(s.snapshotV2 ? 100 : 195) : last+interval())
+  }
   function schedule() {
     if (drawing || s.ended) return
     clearTimeout(timer)
-    const wait = hidden() ? 20000 : dirty ? Math.max(0, next - performance.now())
-      : active !== s ? 4000 : still >= 3 ? 3000 : 1000
-    timer = setTimeout(draw, wait)
+    const time = failed ? performance.now()+Math.min(4000,failed*500) : Math.min(due(),checked+20000)
+    timer = setTimeout(draw,Math.max(0,Math.ceil(time-performance.now())))
   }
   async function draw() {
     if (drawing || s.ended) return
     drawing = true
-    dirty = false
+    const at = performance.now(), version = revision
+    const metadataOnly = due()>at
+    const forced = explicit
     try {
-      const version = revision
-      const metadataOnly = hidden()
-      const response = await post(origin, 'frame', s.stopKey, { sessionId: s.sessionId,
-        ...(metadataOnly ? { metadataOnly: true, known: hash } : { known: hash }) })
-      if (metadataOnly || version !== revision || hidden()) return
-      if (s.ended) return
-      if (response) {
+      const limit = mediaLimit(s)
+      const body = {sessionId:s.sessionId}
+      if (metadataOnly) body.metadataOnly = true
+      else {
+        last = at
+        if (!explicit) body.known = hash
+        if (s.snapshotV2) body.capture = {height:prefs.height,quality:prefs.quality,
+          fps:dirty ? 10 : Math.max(1,Math.min(10,Math.ceil(1000/interval())))}
+        dirty = explicit = false
+      }
+      checked = at
+      const response = await post(origin,'frame',s.stopKey,body)
+      if (!metadataOnly && response) {
         const blob = await response.blob()
-        if (blob.size > 12 * 1024 * 1024 || !/^image\/(jpeg|webp)$/.test(blob.type)) throw new Error('frame')
+        // Pay for every completed media body, even a stale frame superseded
+        // by input, visibility or a change of quality during transmission.
+        s.mediaBytes += blob.size
+        if (Number.isFinite(limit)) next = Math.max(next,at)+Math.ceil(blob.size*8/limit)
+        if (s.ended || version!==revision || hidden()) return
+        if (blob.size>12*1024*1024 || !/^image\/(jpeg|webp)$/.test(blob.type)) throw new Error('frame')
+        const capture = response.headers.get('X-Wut-Capture-Ms')
+        s.captureMs = capture!=null && /^\d{1,6}$/.test(capture) ? Number(capture) : undefined
+        const decode = performance.now()
         const bitmap = await createImageBitmap(blob)
         try {
-          if (s.ended || version !== revision || hidden()) return
-          if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+          if (s.ended || version!==revision || hidden()) return
+          if (canvas.width!==bitmap.width || canvas.height!==bitmap.height) {
             canvas.width = bitmap.width
             canvas.height = bitmap.height
           }
-          ctx.drawImage(bitmap, 0, 0)
+          ctx.drawImage(bitmap,0,0)
           hash = response.headers.get('X-Wut-Frame')
-          received += blob.size
+          s.decodeMs = Math.round(performance.now()-decode)
           pictures++
           still = 0
-          s.size = bitmap.width + '×' + bitmap.height
+          s.size = bitmap.width+'×'+bitmap.height
         } finally { bitmap.close() }
-      } else still++
-      const elapsed = performance.now() - startedAt
-      if (elapsed >= 1000) {
-        s.fps = (pictures * 1000 / elapsed).toFixed(2)
-        s.kbps = Math.round(received * 8 / elapsed)
+      } else if (!metadataOnly && version===revision) {
+        still++
+        s.unchanged++
+      }
+      const elapsed = performance.now()-startedAt
+      if (elapsed>=1000) {
+        s.fps = (pictures*1000/elapsed).toFixed(2)
+        s.kbps = Math.round(s.mediaBytes*8/elapsed)
       }
       failed = 0
       s.reconnecting = false
     } catch (error) {
-      if (['401','403','409','410'].includes(error.message)) return stop(s, explain(error))
+      if (['401','403','409','410'].includes(error.message)) return stop(s,explain(error))
+      if (!metadataOnly && version===revision) { dirty = true; explicit = forced }
       if (!failed) s.control?.interrupt()
       failed++
       s.reconnecting = true
     } finally {
       drawing = false
       if (!s.ended) {
-        next = performance.now() + 195
-        if (failed) timer = setTimeout(draw, Math.min(4000, failed * 500))
-        else schedule()
+        schedule()
         if (sessions.has(s)) refresh(s)
       }
     }
   }
   s.frames = {
     visibility() {
-      if (paused === hidden()) return
-      paused = hidden()
-      revision++
-      next = still = 0
-      dirty = !paused
+      const now = hidden(), focused = primaryScreen()===s
+      if (paused===now && primary===focused) return
+      primary = focused
+      if (paused!==now) {
+        paused = now
+        revision++
+        still = 0
+        explicit = false
+        dirty = !paused && !prefs.freeze && prefs.delivery!=='manual'
+      }
       schedule()
     },
-    dirty() {
-      if (dirty || s.ended) return
+    configure() {
+      revision++
+      still = 0
+      explicit = false
+      dirty = !prefs.freeze && !['manual','input'].includes(prefs.delivery)
+      schedule()
+    },
+    dirty(manual=false) {
+      if (s.ended || hidden()) return
+      if (!manual && (prefs.freeze || prefs.delivery==='manual' ||
+          prefs.delivery!=='input' && !prefs.interaction)) return
+      revision++
       dirty = true
+      explicit ||= manual
+      activeUntil = performance.now()+2000
       schedule()
     },
     close() { clearTimeout(timer) }

@@ -129,9 +129,13 @@ export function command(body) {
       if (body.metadataOnly || !Number.isInteger(height) || height < 64 || height > 1080 || !Number.isInteger(jpeg) || jpeg < 30 || jpeg > 90) return
       cmd.capture = { height, jpeg }
       if (body.capture.fps !== undefined) {
-        if (![1, 2, 5, 10].includes(body.capture.fps)) return
+        if (!Number.isInteger(body.capture.fps) || body.capture.fps < 1 || body.capture.fps > 10) return
         cmd.capture.fps = body.capture.fps
       }
+    }
+    if (body.region !== undefined) {
+      if (body.region !== true || body.probe || body.metadataOnly) return
+      cmd.region = true
     }
     if (body.probe !== undefined) {
       if (body.probe !== true || !cmd.capture || cmd.capture.height !== 64) return
@@ -156,7 +160,7 @@ export function command(body) {
   }
   if (body.op === 'rtc') {
     if (body.offer?.type !== 'offer' || typeof body.offer.sdp !== 'string' ||
-        !body.offer.sdp.startsWith('v=0\r\n') || body.offer.sdp.length > 65536) return
+        !body.offer.sdp.startsWith('v=0\r\n') || /^m=audio\b/im.test(body.offer.sdp) || body.offer.sdp.length > 65536) return
     cmd.offer = { type: 'offer', sdp: body.offer.sdp }
   }
   return cmd
@@ -173,6 +177,8 @@ export function result(cmd, value) {
   if (value.snapshotV2 === true && [720,1080].includes(value.maxSnapshot)) {
     data.snapshotV2 = true
     data.maxSnapshot = value.maxSnapshot
+    if (value.maxSnapshotFps === 10) data.maxSnapshotFps = 10
+    if (value.region === true) data.region = true
   }
   if (value.url) {
     data.url = publicURL(value.url)
@@ -181,8 +187,20 @@ export function result(cmd, value) {
   if (value.title != null) data.title = label(value.title, 160)
   if (count(value.seq, Number.MAX_SAFE_INTEGER) != null) data.seq = value.seq
   if (cmd.op === 'frame' && !cmd.metadataOnly) {
+    if (value.patch != null) {
+      if (!cmd.region || !cmd.known || cmd.probe || !value.hash || value.hash === cmd.known ||
+          typeof value.data !== 'string' || !value.data.startsWith('iVBORw0KGgo')) return
+      const { base, x, y, width, height, fullWidth, fullHeight } = value.patch
+      if (base !== cmd.known || ![x,y,width,height,fullWidth,fullHeight].every(Number.isSafeInteger) ||
+          x < 0 || y < 0 || width <= 0 || height <= 0 || fullWidth > 2048 || fullHeight > 1080 ||
+          x + width > fullWidth || y + height > fullHeight) return
+      const header = Buffer.from(value.data.slice(0, 32), 'base64')
+      if (header.length !== 24 || header.toString('ascii',12,16) !== 'IHDR' ||
+          header.readUInt32BE(16) !== width || header.readUInt32BE(20) !== height) return
+      data.patch = { base, x, y, width, height, fullWidth, fullHeight }
+    }
     if (value.data != null && (typeof value.data !== 'string' ||
-        !value.data.startsWith('/9j/') || !/^[a-zA-Z0-9+/]+=*$/.test(value.data))) return
+        !data.patch && !value.data.startsWith('/9j/') || !/^[a-zA-Z0-9+/]+=*$/.test(value.data))) return
     if (value.hash != null && (typeof value.hash !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(value.hash))) return
     data.data = cmd.probe || value.hash && value.hash === cmd.known ? null : value.data ?? null
     for (const field of ['captureMs','encodeMs','queueMs']) {
@@ -208,7 +226,7 @@ export function result(cmd, value) {
   }
   if (cmd.op === 'rtc') {
     if (value.answer?.type !== 'answer' || typeof value.answer.sdp !== 'string' ||
-        !value.answer.sdp.startsWith('v=0\r\n') || value.answer.sdp.length > 65536) return
+        !value.answer.sdp.startsWith('v=0\r\n') || /^m=audio\b/im.test(value.answer.sdp) || value.answer.sdp.length > 65536) return
     data.answer = { type: 'answer', sdp: value.answer.sdp }
   }
   return data
