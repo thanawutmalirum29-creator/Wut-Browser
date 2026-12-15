@@ -1,0 +1,101 @@
+{
+  "reviewer": "Agent1",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "reviewMethod": "Read exact immutable source files from GitHub owner connector while executor offline; no source modification, secret read or workflow action.",
+  "sourceFiles": [
+    {
+      "path": ".github/workflows/release.yml",
+      "gitBlobSha": "1e9c3d1c7539dcbb02b44dac0e2e5c5dc413450c",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/.github/workflows/release.yml"
+    },
+    {
+      "path": "scripts/release_pipeline.py",
+      "gitBlobSha": "9c4727b5d610ba3869f5873478c9863bbb256e66",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/scripts/release_pipeline.py"
+    },
+    {
+      "path": "scripts/verify-release-evidence.py",
+      "gitBlobSha": "be7f1648c0c515d0fd3a536ce7b8cb33ab130877",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/scripts/verify-release-evidence.py"
+    },
+    {
+      "path": "scripts/check-release-source.sh",
+      "gitBlobSha": "deafe34617c974edf15482f5f1458aa5ca0981c5",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/scripts/check-release-source.sh"
+    }
+  ],
+  "jobs": [
+    {
+      "name": "source",
+      "hostedRunner": "ubuntu-latest",
+      "protectedEnvironment": null
+    },
+    {
+      "name": "validate",
+      "hostedRunner": "ubuntu-latest",
+      "protectedEnvironment": null
+    },
+    {
+      "name": "build",
+      "hostedRunner": "ubuntu-latest",
+      "protectedEnvironment": null
+    },
+    {
+      "name": "package",
+      "hostedRunner": "ubuntu-latest",
+      "protectedEnvironment": null
+    },
+    {
+      "name": "sign",
+      "hostedRunner": "ubuntu-latest",
+      "protectedEnvironment": "release"
+    },
+    {
+      "name": "upgrade",
+      "hostedRunner": "ubuntu-latest",
+      "protectedEnvironment": null
+    },
+    {
+      "name": "assemble",
+      "hostedRunner": "ubuntu-latest",
+      "protectedEnvironment": null
+    },
+    {
+      "name": "verify",
+      "hostedRunner": "ubuntu-latest",
+      "protectedEnvironment": null
+    },
+    {
+      "name": "publish",
+      "hostedRunner": "ubuntu-latest",
+      "protectedEnvironment": "release"
+    },
+    {
+      "name": "post",
+      "hostedRunner": "ubuntu-latest",
+      "protectedEnvironment": null
+    }
+  ],
+  "localExecutorRequiredByPipeline": false,
+  "remoteRequirements": {
+    "source": "Checks exact main, no existing target tag, source/tree/channel/run and same-run dependency receipts on the hosted runner.",
+    "validate": "Downloads original artifacts using GITHUB_TOKEN; independently verifies current per-job producers, Android bundle/JVM/canonical/API35/full shadow comparison, Cloud/endurance/Host/Desktop/image and related Web/Runtime. Requires actual aggregate receipt and matches original artifact identities; exports controlled-device-evidence.zip.",
+    "sign": "Requires validate/build/package; environment release. Signing material exists only in runner.temp, with cleanup, exact-main alignment, production fixture exclusion and certificate/version continuity gates.",
+    "upgrade": "Fresh hosted API35 KVM emulator using two signed APKs restored from sign receipt. Published code11 baseline, fresh readback, install-r to12, four local/cookie/indexed/cache values and source/token-bound PNG/XML; no uninstall/data-clear. No physical-device claim.",
+    "assembleVerify": "Restores exact same-run stages and verifies shipped assets, signed upgrade, package inventory and hashes.",
+    "publishPost": "Protected publish validates only matching draft; hosted post downloads every public asset with HTTPS and checks size/hash. Preview promotion step is skipped; independently read back Stable Latest and production Web pin."
+  },
+  "additionalLocalChecksBlocked": [
+    "Agent1 download and independent unchanged full canonical archive replay for artifact16833595005",
+    "Unpublished scratch-only compact evidence commits/receipts until environment recovery or Root remote reconstruction"
+  ],
+  "requiredOutstandingEvidence": "The missing localization native lane must run successfully, final60 and aggregate must finish, then every protected release stage must actually pass. Offline status does not authorize marking pending evidence passed.",
+  "protectedGateLimits": "Source proves sign/publish use the release environment; it does not prove current secret availability or whether environment reviewers are configured. Observe actual GitHub state and respect any protection; no bypass.",
+  "actionsPerformed": {
+    "sourceEdits": false,
+    "workflowRetry": false,
+    "releaseAction": false,
+    "secretInspection": false
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "runId": 49436365369,
+  "attempt": 1,
+  "classification": "permitted_remote_validation_fallback",
+  "decision": "approve one unchanged specific localization-job retry after complete attempt-1 terminal inventory, contingent on required unchanged remote aggregate and release verification; does not itself qualify current results",
+  "retryJob": 152177352703,
+  "localExecutor": "offline; no canonical/endurance byte-validation claim",
+  "requiredBeforeRetry": [
+    "actual main remains exact source/tree",
+    "all attempt-1 jobs terminal; only localization setup failure",
+    "original artifact inventory complete/unexpired with exact GitHub digest/source/run identities; no overwrite",
+    "original localization setup failure preserved; native cases=0",
+    "no source/test/deadline/sandbox/concurrency changes"
+  ],
+  "requiredAfterRetry": [
+    "existing aggregate verify-ci.py passes actual-producer resolution and original ZIP SHA256 checks",
+    "raw canonical full-suite and API35 reparsing, input bundle and eight shadow comparison pass",
+    "all five smokes plus30/60 raw Cloud inputs/source/order/recovery/frame/duration predicates pass",
+    "aggregate negative controls and artifacts/proof identities recorded",
+    "existing release validate stage independently re-downloads and revalidates exact source/run/attempt/artifacts, stage packages and related Web/Runtime",
+    "protected sign remains downstream of validate/build/package; install-over/assemble/verify/publish unchanged"
+  ],
+  "sourceReferences": {
+    "scripts/merge_evidence.py": "138-222: actual-producer resolution, carried-job identity, artifact collision, ZIP SHA256 and safe extraction",
+    "scripts/verify-ci.py": "26-73,162-213: full components, source/channel decision, negative controls and artifact receipt",
+    "scripts/verify-release-evidence.py": "384-444,449-532: exact checkout/source/run/attempt, fresh raw evidence, canonical/API35/shadows/all workloads and aggregate equality",
+    ".github/workflows/ci.yml": "695-746: dependency requirements, preview channel, QUALIFY_SHARDS, unchanged aggregate command",
+    ".github/workflows/release.yml": "42-53,92-114,174-175: exact successful main trigger, independent validate stage, protected sign dependency"
+  },
+  "limitations": [
+    "remote original validation is pending until the real aggregate/release jobs execute; API success alone is insufficient",
+    "local canonical and endurance archive review cannot be claimed while executor is offline",
+    "no additional endurance execution authorized; reused carried jobs retain original producer attempt1"
+  ],
+  "sourceChanged": false,
+  "predicatesChanged": false,
+  "reviewedBy": "qa_security",
+  "reviewedAt": "2026-12-15 01:51:24 UTC",
+  "sourceFiles": {
+    ".github/workflows/ci.yml": {
+      "bytes": 31651,
+      "sha256": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+      "gitBlob": "343df80abd5d9a1f43c0595f2adb76c3059d8648"
+    },
+    ".github/workflows/release.yml": {
+      "bytes": 13505,
+      "sha256": "1c3b9264b776e00adf153555c49e27c3eeaa6862d20d3cba08b9c5b8f6f771c3",
+      "gitBlob": "1e9c3d1c7539dcbb02b44dac0e2e5c5dc413450c"
+    },
+    "scripts/merge_evidence.py": {
+      "bytes": 31632,
+      "sha256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "gitBlob": "89d7a5069219290cb0f5645209b0aeb9d34221af"
+    },
+    "scripts/verify-ci.py": {
+      "bytes": 11735,
+      "sha256": "2b6ae087673778cdc0325b56838ad4c3b865fc590391b4ededc24910e629d7c8",
+      "gitBlob": "bc6266fb3d371d4c4e7d52c1c9deecdfda5bfd4b"
+    },
+    "scripts/verify-release-evidence.py": {
+      "bytes": 35221,
+      "sha256": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+      "gitBlob": "be7f1648c0c515d0fd3a536ce7b8cb33ab130877"
+    },
+    "scripts/cloud_evidence.py": {
+      "bytes": 9272,
+      "sha256": "397f0af0cfeb8fd77b2a2517ed10b7f8d156166e58ef27b860404d13d64d11c6",
+      "gitBlob": "df0653a6bdbbaafb9514f0d4b9d8dee7802569d2"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "run": 49436365369,
+  "producerAttempt": 1,
+  "job": 152177352703,
+  "jobConclusion": "failure",
+  "failedStep": {
+    "name": "Verify signed device inputs from the build job",
+    "status": "completed",
+    "conclusion": "failure",
+    "number": 9,
+    "started_at": "2026-12-15T01:20:26Z",
+    "completed_at": "2026-12-15T01:25:29Z"
+  },
+  "nativeStep": {
+    "name": "Run controlled local WebView tests",
+    "status": "completed",
+    "conclusion": "skipped",
+    "number": 10,
+    "started_at": "2026-12-15T01:25:29Z",
+    "completed_at": "2026-12-15T01:25:29Z"
+  },
+  "nativeCases": 0,
+  "classification": "Unchanged gh input-artifact download timed out before emulator/native execution",
+  "originalDeadlineSeconds": 300,
+  "exception": "subprocess.TimeoutExpired",
+  "inputArtifact": {
+    "id": 16831758434,
+    "name": "android-inputs-1",
+    "digest": "sha256:e3a2f7517451fa9c1b7ad4117ee9b89b1c0f4191b54e2f21f6300b671ae1e3fe",
+    "size_in_bytes": 108721953
+  },
+  "localizationArtifactPresentInRetainedListing": false,
+  "uploadLog": "No files were found ... No artifacts will be uploaded.",
+  "originalLogGitBlob": "a2d657a3f6b4eb9489cf3c22ddb9731e39fc2319",
+  "readback": "Exact UTF8 string including BOM/newline equals already-retained original connector log; no duplicate original fetch",
+  "sourceChanged": false,
+  "timeoutChanged": false,
+  "retryPerformedByAgent1": false,
+  "scope": "No native case ran. The missing localization lane still requires the original native test under unchanged source and gates. No product, selector, provider or native regression failure is inferred from the preflight transport timeout."
+}

@@ -1,0 +1,329 @@
+{
+  "schema": 1,
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "frozenMain": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "scope": "Offline Agent 2 evidence handoff for Root's documentation-only continuation checkpoint. No main/source/test/tree/ref changes.",
+  "uploadedBinaryMappings": {
+    "sourceCommit": "3fd643c67e6ad7e7e7cd07e1ce378123157d2b06",
+    "originalUploadReceiptSHA256": "cdb8ec027902fa6307f98366cd3ac4d81f88cf92a1c4d1ff28ae0cf70fd66c5a",
+    "count": 12,
+    "totalBytes": 37656102,
+    "entries": [
+      {
+        "path": "docs/evidence/web-preview-archive-eefcbb04-20261215/wut-web-0.3.6-static.zip",
+        "gitBlobSHA": "d2b8bc1b3d9050d5c91da25c7d1b546acad546c5",
+        "bytes": 721887,
+        "sha256": "c442dda99526786084ba34c7ef1a9c52d55a2ed6adaeb339c073fbfca2918a6c"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/main-web-runtime-metadata.zip",
+        "gitBlobSHA": "d1584b5e348fdce30c6f68967fce4a1b0adc3873",
+        "bytes": 90751,
+        "sha256": "a7fced83f225ccfc6d2aa75bf45c838f27837cbe81314642281bd5214a476798"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/originals/original-16830778533.zip",
+        "gitBlobSHA": "b309f129f2e04a43cb591971edf8b35befc13f11",
+        "bytes": 6817947,
+        "sha256": "b94e2e43804fcfff5e79f2dbc50b03990335c9b03162e2b01c103425d308d008"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/originals/original-16831082347.zip",
+        "gitBlobSHA": "1e2926e08f14234185778f99da66b12b2ddb685c",
+        "bytes": 6951056,
+        "sha256": "cdb79f1e2beef5ce25116f612a2a2b02caca4bd488cbdf1a01ebaace696e8b36"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/originals/original-16831386492.zip",
+        "gitBlobSHA": "859504c83e41b325146ec01051bcd08e0f755917",
+        "bytes": 3131,
+        "sha256": "b374edc122f72f3280722aac753d0703df43eca7939ea752b09df055f232ca1c"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/originals/original-16831548248.zip",
+        "gitBlobSHA": "d3ffd8fade93d8bd826f81e1a55b8ac0c97a1390",
+        "bytes": 6362154,
+        "sha256": "b51402039c3759e19654794a93f9cca7f9e84f2d1d4b715a6e9f40599f1d959b"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/originals/original-16831592759.zip",
+        "gitBlobSHA": "c2f974e4a8453e6727ea83204f50b7e1c4b29e99",
+        "bytes": 1187987,
+        "sha256": "3649639fc1add6661c1e41616bc4e6602eecd3dc2a7676342c53152599238ffa"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/originals/original-16831747890.zip",
+        "gitBlobSHA": "a78baf7faaf3aacfd451861246f6d8038c17cb0c",
+        "bytes": 6627069,
+        "sha256": "4abc534ab42eebb0b3fae0989aec4d27f36296db3c5d426da240da1e6bc46ac9"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/originals/original-16831817312.zip",
+        "gitBlobSHA": "ca584d555808055172e52c96edf8ba36d5af93ea",
+        "bytes": 3303,
+        "sha256": "4841e05c6e03323d8b56cdd19146fbeb5d535a48ebc895264617d4af5224bcb4"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/originals/original-16832225490.zip",
+        "gitBlobSHA": "9a2c8c032a56f675f31890743a51ad09c5870e73",
+        "bytes": 3508561,
+        "sha256": "9852518d8e259084ea71aab509f15f67440afffe6bf07906cec28b5adc443c9a"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/originals/original-16832325475.zip",
+        "gitBlobSHA": "6709e5ee7a4522ac35f5f1d2341a8ab8d8476c10",
+        "bytes": 2696098,
+        "sha256": "c74ae86cb2388827e3e9d3312fc927346ba2d721aae71dbccbc80ad80546e2e7"
+      },
+      {
+        "path": "docs/evidence/web-runtime-main-eefcbb04-20261215/originals/original-16832395300.zip",
+        "gitBlobSHA": "286f152e45572b8b0c4e8518112076dc91287f8a",
+        "bytes": 2686158,
+        "sha256": "504fc680ddcb76c9bfc85fca060de87548cbdc9803fb85721ec3d99df16e98a8"
+      }
+    ]
+  },
+  "canonicalIndependentReview": {
+    "reviewer": "Agent 2 / web_streaming",
+    "status": "independent-original-log-observation-verified",
+    "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "run": 49436365369,
+    "producerAttempt": 1,
+    "job": {
+      "id": 152177352780,
+      "name": "device-tests",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-15T01:20:00Z",
+      "completedAt": "2026-12-15T01:39:49Z",
+      "requiredStepConclusions": [
+        {
+          "name": "Matching runner image",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify signed device inputs from the build job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run controlled local WebView tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload device evidence",
+          "conclusion": "success"
+        }
+      ]
+    },
+    "originalLog": {
+      "gitBlob": "ef0d5bf611bfc7e79076d78c759ef5f245c31438",
+      "utf8Bytes": 300261,
+      "unicodeCharacters": 300145,
+      "readbackEqualsSeparatelyFetchedOriginalJobLog": true,
+      "bomAndFinalNewlinePreserved": true,
+      "gitBlobSHARecomputedFromUTF8Bytes": true
+    },
+    "hostObservation": {
+      "gitBlob": "143e7d3860de969a14d17fae3c1b2be7b3689a7f",
+      "utf8Bytes": 3341,
+      "gitBlobSHARecomputed": true,
+      "sourceRunJobArtifactAgrees": true
+    },
+    "canonicalSummary": {
+      "tests": 68,
+      "passed": 60,
+      "failed": 0,
+      "skipped": 8,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "singleCaseSummaries": [
+      {
+        "timestamp": "2026-12-15T01:35:41.5942352Z",
+        "value": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      {
+        "timestamp": "2026-12-15T01:35:57.4959807Z",
+        "value": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      {
+        "timestamp": "2026-12-15T01:36:13.4073197Z",
+        "value": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      {
+        "timestamp": "2026-12-15T01:37:32.9480874Z",
+        "value": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      {
+        "timestamp": "2026-12-15T01:37:38.3716774Z",
+        "value": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      {
+        "timestamp": "2026-12-15T01:37:46.3960067Z",
+        "value": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      {
+        "timestamp": "2026-12-15T01:39:03.6128794Z",
+        "value": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      {
+        "timestamp": "2026-12-15T01:39:21.3169410Z",
+        "value": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      {
+        "timestamp": "2026-12-15T01:39:27.4621676Z",
+        "value": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      }
+    ],
+    "completedUpgradePhases": [
+      {
+        "class": "dev.wut.browser.ProfileUpgradeDeviceTest",
+        "method": "seedIndependentProfiles",
+        "result": "passed"
+      },
+      {
+        "class": "dev.wut.browser.ProfileUpgradeDeviceTest",
+        "method": "verifyIndependentProfilesBeforeUpgrade",
+        "result": "passed"
+      },
+      {
+        "class": "dev.wut.browser.ProfileUpgradeDeviceTest",
+        "method": "verifyIndependentProfilesAfterUpgrade",
+        "result": "passed"
+      },
+      {
+        "class": "dev.wut.browser.UpgradeDeviceTest",
+        "method": "seedUpgradeData",
+        "result": "passed"
+      },
+      {
+        "class": "dev.wut.browser.UpgradeDeviceTest",
+        "method": "verifySeedBeforeUpgrade",
+        "result": "passed"
+      },
+      {
+        "class": "dev.wut.browser.UpgradeDeviceTest",
+        "method": "verifyBaselineSourceMigration",
+        "result": "passed"
+      },
+      {
+        "class": "dev.wut.browser.UpgradeDeviceTest",
+        "method": "seedUpgradeData",
+        "result": "passed"
+      },
+      {
+        "class": "dev.wut.browser.UpgradeDeviceTest",
+        "method": "verifySeedBeforeUpgrade",
+        "result": "passed"
+      },
+      {
+        "class": "dev.wut.browser.UpgradeDeviceTest",
+        "method": "verifyUpgradeData",
+        "result": "passed"
+      }
+    ],
+    "artifact": {
+      "id": 16833595005,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzMzU5NTAwNQ==",
+      "name": "android-device-test-evidence-1",
+      "size_in_bytes": 22405502,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16833595005",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16833595005/zip",
+      "expired": false,
+      "digest": "sha256:f119c5148374738d5cd1daab68e238a504e30e2b110c8256206b27a7920bdc62",
+      "created_at": "2026-12-15T01:39:46Z",
+      "updated_at": "2026-12-15T01:39:46Z",
+      "expires_at": "2027-01-14T01:39:42Z",
+      "workflow_run": {
+        "id": 49436365369,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    "apiInventory": {
+      "jobs": 24,
+      "artifacts": 24,
+      "completePages": true
+    },
+    "currentRunStatus": "in_progress",
+    "currentRunConclusion": null,
+    "sourceCommitTreeReadIndependently": true,
+    "archiveDownloaded": false,
+    "archiveBytesSHA256Verified": false,
+    "unchangedCanonicalValidatorReplayed": false,
+    "localizationNativeLaneAccepted": false,
+    "scope": "Independent owner-connector GitHub job, exact original decoded-log bytes and immutable Git blob readback only. Eight canonical skips are recorded, not relabeled as passes. Nine single-case upgrade phases have completed original summaries. Full ZIP/member/input/profile checks and unchanged native validator remain pending because executor is offline. Canonical does not substitute for the missing localization native lane.",
+    "sourceChanged": false,
+    "nativeTestRerun": false,
+    "remoteTreeCommitRefWrites": 0
+  },
+  "progressRubricMarkdown": "# Original progress rubric: bounded post-Preview interpretation\n\nCurrent score remains **10/21 = 47.6%, rounded 48%**. This is an evidence-stage score, not elapsed effort or a new percentage estimate.\n\n## Authority and provenance\n\nThe earliest preserved scoring definition is `40fba4e0d552fad8ba0ce88678445fbc1070c0cf:AI_HANDOFF.md`, authored 14 December 2026 at23:41:27 +07. Its parent `f402b08` has no AI_HANDOFF.md. The original percentage section is byte-identical in `AI_HANDOFF_ARCHIVE_20261215.md` on frozen main eefcbb04 (section-body SHA256 `8eb9df9ac16139a8b53001b3142960cb30a04c336c00fd5816797376c3699a9c`).\n\nIt defines seven equally weighted categories, each with three stages: (1) reviewable implementation/deliverable exists, (2) preliminary category tests pass, (3) all category acceptance criteria pass. Baseline vector: **[2,2,2,2,2,0,0]**. No fractional stages are specified.\n\nThe owner-derived master plan preserves the same delivery categories in `docs/MASTER_PLAN.md`; detailed requirements remain in `docs/plan/01-browser-release.md`, `02-streaming-host.md`, and `03-android-recovery.md`. Owner issue3 (created12 December2026, latest body update13 December2026) supplies broader development/CI/physical-proof constraints but contains no 21-point or seven-by-three scoring formula. Do not describe the numeric rubric as an owner-authored issue checklist.\n\n## Bounded changes after fully verified signed/public Preview\n\n| Original category | Current | After fully verified Preview | Remaining condition |\n| --- | --- | --- | --- |\n| Hotfix and existing connections | 2/3 | 3/3 only after explicit exact-source closure | Original missing condition is complete tests and SHA-bound evidence: ZXing/QR, Windows network recovery/AutoFit, API35/37 and all applicable checks. Preserve failures and distinguish carried producer attempts. Publication alone is not the closure record. |\n| Smart Streaming | 2/3 | Keep2/3 | Complete required speed/screen/multi-Host and capability/measurement acceptance is not implied by Cloud smoke/endurance. Owner matrix includes4–512kbps and1Mbps,1/2/4/6/8 screens; the full14 criteria remain. |\n| Update Center | 2/3 | Keep2/3 | Actual deployment switching, cross-version installed PWA/iPad and insufficient-storage cases remain separate from three desktop engines and a downloadable verified ZIP. |\n| Universal Host including Android Always-On | 2/3 | Keep2/3 | Windows/Linux installer proof may close those subitems. Physical Android↔Web, screen-off/background/battery/network/real-phone restart conditions remain unproven by emulators. |\n| Preview | 2/3 | 3/3 when its whole published delivery is verified | Actual frozen-source qualification, signed APK and complete Preview set, real production-signed install-over and public asset checks. A green subset, draft, signing alone or published tag alone is insufficient. |\n| Real devices and networks | 0/3 | Keep0/3 | No actual authorized phone/iPad/new-VPS/external-network/gameplay evidence is created by a controlled signed release. The original row already scored plans/simulation0. |\n| New Stable and final branch organization | 0/3 | Keep0/3 | Stable-channel acceptance/publication, WutOS and deployment checks plus final branch-by-branch organization remain. Main merge or safe duplicate-worktree cleanup is not this category's completion. |\n\n**After all Preview conditions pass, the clearly attributable increase is Preview +1:11/21 =52.4% (52% rounded). If the independent Hotfix closure is also explicitly documented,12/21 =57.1% (57% rounded) is justified.** Do not award more from the release event itself. Do not change today's48%.\n\nAmbiguity: the original stages are qualitative, not a machine-readable per-category checklist. The original missing-condition column is the narrowest preserved basis for Hotfix closure. No authoritative rule permits advancing every preliminary-tested category on one release. Preserve this bounded interpretation and the individual evidence rather than silently redefining the rubric.\n\nReferences: original handoff commit40fba4e0; frozen-main archived rubric; docs/MASTER_PLAN.md delivery table; plan01 sections2,7,9–11; plan02 FINAL ACCEPTANCE CRITERIA1–14; plan03 physical lifecycle evidence; https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3 . This review adds no tests or source changes and does not claim future release success.\n",
+  "localFilesystemStatus": "offline; pending rubric file write failed; no successful local persistence claimed"
+}

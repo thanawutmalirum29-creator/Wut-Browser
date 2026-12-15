@@ -1,0 +1,236 @@
+﻿2026-12-15T01:14:29.3059288Z Current runner version: '2.338.2'
+2026-12-15T01:14:29.3085135Z ##[group]Runner Image Provisioner
+2026-12-15T01:14:29.3086229Z Hosted Compute Agent
+2026-12-15T01:14:29.3086857Z Version: 20261111.635
+2026-12-15T01:14:29.3087555Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-15T01:14:29.3088348Z Build Date: 2026-11-11T01:49:01Z
+2026-12-15T01:14:29.3089494Z Worker ID: {b46e3b6c-48b7-4fed-84ad-a6409ff5161a}
+2026-12-15T01:14:29.3090368Z Region: centralus
+2026-12-15T01:14:29.3090943Z Cloud: Azure
+2026-12-15T01:14:29.3091470Z ##[endgroup]
+2026-12-15T01:14:29.3093101Z ##[group]Operating System
+2026-12-15T01:14:29.3093819Z Ubuntu
+2026-12-15T01:14:29.3094464Z 26.04.1
+2026-12-15T01:14:29.3094986Z LTS
+2026-12-15T01:14:29.3095488Z ##[endgroup]
+2026-12-15T01:14:29.3096115Z ##[group]Runner Image
+2026-12-15T01:14:29.3096741Z Image: ubuntu-26.04
+2026-12-15T01:14:29.3097380Z Version: 20261129.15.1
+2026-12-15T01:14:29.3098909Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-15T01:14:29.3100636Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-15T01:14:29.3101629Z ##[endgroup]
+2026-12-15T01:14:29.3103048Z ##[group]GITHUB_TOKEN Permissions
+2026-12-15T01:14:29.3105237Z Actions: read
+2026-12-15T01:14:29.3105931Z Contents: read
+2026-12-15T01:14:29.3106545Z Metadata: read
+2026-12-15T01:14:29.3107177Z PullRequests: read
+2026-12-15T01:14:29.3107836Z ##[endgroup]
+2026-12-15T01:14:29.3110344Z Secret source: Actions
+2026-12-15T01:14:29.3111415Z Cache mode: write
+2026-12-15T01:14:29.3112385Z Prepare workflow directory
+2026-12-15T01:14:29.3460123Z Prepare all required actions
+2026-12-15T01:14:29.3511623Z Getting action download info
+2026-12-15T01:14:29.6667717Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-15T01:14:29.9688223Z Complete job name: cloud-endurance-30
+2026-12-15T01:14:30.0581518Z ##[group]Run if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
+2026-12-15T01:14:30.0582978Z [36;1mif [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then[0m
+2026-12-15T01:14:30.0583975Z [36;1m  echo 'matched=true' >> "$GITHUB_OUTPUT"[0m
+2026-12-15T01:14:30.0584852Z [36;1mfi[0m
+2026-12-15T01:14:30.0624008Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T01:14:30.0625052Z env:
+2026-12-15T01:14:30.0625551Z   EXPECTED_IMAGE: 20261129.15.1
+2026-12-15T01:14:30.0626120Z ##[endgroup]
+2026-12-15T01:14:30.0997047Z ##[group]Run echo "Runner image $ImageVersion"
+2026-12-15T01:14:30.0997867Z [36;1mecho "Runner image $ImageVersion"[0m
+2026-12-15T01:14:30.1033660Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T01:14:30.1034429Z ##[endgroup]
+2026-12-15T01:14:30.1110446Z Runner image 20261129.15.1
+2026-12-15T01:14:30.1286456Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-15T01:14:30.1287309Z with:
+2026-12-15T01:14:30.1287822Z   persist-credentials: false
+2026-12-15T01:14:30.1288460Z   repository: thanawutmalirum29-creator/Wut-Browser
+2026-12-15T01:14:30.1292990Z   token: ***
+2026-12-15T01:14:30.1293471Z   ssh-strict: true
+2026-12-15T01:14:30.1293943Z   ssh-user: git
+2026-12-15T01:14:30.1294404Z   clean: true
+2026-12-15T01:14:30.1294897Z   sparse-checkout-cone-mode: true
+2026-12-15T01:14:30.1295462Z   fetch-depth: 1
+2026-12-15T01:14:30.1295942Z   fetch-tags: false
+2026-12-15T01:14:30.1296422Z   show-progress: true
+2026-12-15T01:14:30.1297315Z   lfs: false
+2026-12-15T01:14:30.1297877Z   submodules: false
+2026-12-15T01:14:30.1298395Z   set-safe-directory: true
+2026-12-15T01:14:30.1299257Z   allow-unsafe-pr-checkout: false
+2026-12-15T01:14:30.1299829Z ##[endgroup]
+2026-12-15T01:14:30.7444952Z Syncing repository: thanawutmalirum29-creator/Wut-Browser
+2026-12-15T01:14:30.7449371Z ##[group]Getting Git version info
+2026-12-15T01:14:30.7451242Z Working directory is '/home/runner/work/Wut-Browser/Wut-Browser'
+2026-12-15T01:14:30.7454478Z [command]/usr/bin/git version
+2026-12-15T01:14:30.7465266Z git version 2.56.1
+2026-12-15T01:14:30.7490952Z ##[endgroup]
+2026-12-15T01:14:30.7509868Z Temporarily overriding HOME='/home/runner/work/_temp/06ededf5-e82b-4656-bb20-036e6383c5c9' before making global git config changes
+2026-12-15T01:14:30.7514772Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T01:14:30.7518858Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-15T01:14:30.7587826Z Deleting the contents of '/home/runner/work/Wut-Browser/Wut-Browser'
+2026-12-15T01:14:30.7593277Z ##[group]Initializing the repository
+2026-12-15T01:14:30.7599870Z [command]/usr/bin/git init /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-15T01:14:30.7866007Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-15T01:14:30.7869181Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-15T01:14:30.7871912Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-15T01:14:30.7874038Z hint: call:
+2026-12-15T01:14:30.7874879Z hint:
+2026-12-15T01:14:30.7875994Z hint: 	git config --global init.defaultBranch <name>
+2026-12-15T01:14:30.7877598Z hint:
+2026-12-15T01:14:30.7879235Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-15T01:14:30.7882115Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-15T01:14:30.7884238Z hint:
+2026-12-15T01:14:30.7885114Z hint: 	git branch -m <name>
+2026-12-15T01:14:30.7886238Z hint:
+2026-12-15T01:14:30.7887911Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-15T01:14:30.7891909Z Initialized empty Git repository in /home/runner/work/Wut-Browser/Wut-Browser/.git/
+2026-12-15T01:14:30.7897928Z [command]/usr/bin/git remote add origin https://github.com/thanawutmalirum29-creator/Wut-Browser
+2026-12-15T01:14:30.8030704Z ##[endgroup]
+2026-12-15T01:14:30.8032870Z ##[group]Disabling automatic garbage collection
+2026-12-15T01:14:30.8034813Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-15T01:14:30.8271264Z ##[endgroup]
+2026-12-15T01:14:30.8273039Z ##[group]Setting up auth
+2026-12-15T01:14:30.8280114Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T01:14:30.8334402Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T01:14:30.8971718Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T01:14:30.9010645Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T01:14:30.9297180Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T01:14:30.9336274Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T01:14:30.9622179Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-15T01:14:30.9683111Z ##[endgroup]
+2026-12-15T01:14:30.9685762Z ##[group]Fetching the repository
+2026-12-15T01:14:30.9695315Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +eefcbb041b2a285bc1145794867d6aa33c948ba8:refs/remotes/origin/main
+2026-12-15T01:14:38.3964478Z From https://github.com/thanawutmalirum29-creator/Wut-Browser
+2026-12-15T01:14:38.3966636Z  * [new ref]         eefcbb041b2a285bc1145794867d6aa33c948ba8 -> origin/main
+2026-12-15T01:14:38.3970332Z ##[endgroup]
+2026-12-15T01:14:38.3971646Z ##[group]Determining the checkout info
+2026-12-15T01:14:38.3973986Z ##[endgroup]
+2026-12-15T01:14:38.3980520Z [command]/usr/bin/git sparse-checkout disable
+2026-12-15T01:14:38.4034930Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-15T01:14:38.4066322Z ##[group]Checking out the ref
+2026-12-15T01:14:38.4071789Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-15T01:14:39.1884558Z Switched to a new branch 'main'
+2026-12-15T01:14:39.1888001Z branch 'main' set up to track 'origin/main'.
+2026-12-15T01:14:39.1992230Z ##[endgroup]
+2026-12-15T01:14:39.2044003Z [command]/usr/bin/git log -1 --format=%H
+2026-12-15T01:14:39.2069891Z eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T01:14:39.2079830Z ##[group]Removing auth
+2026-12-15T01:14:39.2083248Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T01:14:39.2117597Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T01:14:39.2409834Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T01:14:39.2434183Z http.https://github.com/.extraheader
+2026-12-15T01:14:39.2470779Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-15T01:14:39.2484707Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T01:14:39.2782528Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T01:14:39.2894802Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T01:14:39.3103404Z ##[endgroup]
+2026-12-15T01:14:39.3361643Z Prepare all required actions
+2026-12-15T01:14:39.3362245Z Getting action download info
+2026-12-15T01:14:39.5385828Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-15T01:14:39.6021021Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-15T01:14:39.7014249Z ##[group]Run ./.github/actions/cloud-sample
+2026-12-15T01:14:39.7014597Z with:
+2026-12-15T01:14:39.7014826Z   streams: 8
+2026-12-15T01:14:39.7015025Z   minutes: 30
+2026-12-15T01:14:39.7015233Z   channel: preview
+2026-12-15T01:14:39.7015448Z ##[endgroup]
+2026-12-15T01:14:39.7073153Z ##[start-action display=Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020;id=__self.__actions_setup-node]
+2026-12-15T01:14:39.7154055Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-15T01:14:39.7154452Z with:
+2026-12-15T01:14:39.7154710Z   node-version: 24.24.0
+2026-12-15T01:14:39.7154951Z   cache: npm
+2026-12-15T01:14:39.7155200Z   cache-dependency-path: cloud/package-lock.json
+2026-12-15T01:14:39.7155545Z   always-auth: false
+2026-12-15T01:14:39.7155769Z   check-latest: false
+2026-12-15T01:14:39.7158479Z   token: ***
+2026-12-15T01:14:39.7158830Z ##[endgroup]
+2026-12-15T01:14:39.8603480Z Attempting to download 24.24.0...
+2026-12-15T01:14:39.8756227Z (node:2471) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T01:14:39.8757678Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T01:14:40.6245243Z Acquiring 24.24.0 - x64 from https://github.com/actions/node-versions/releases/download/24.24.0-48338632632/node-24.24.0-linux-x64.tar.gz
+2026-12-15T01:14:41.1287041Z Extracting ...
+2026-12-15T01:14:41.1412253Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/e284d67b-66d2-4b52-87ee-5143c5525136 -f /home/runner/work/_temp/81167ae5-9e49-4556-878a-7288c20bca3b
+2026-12-15T01:14:41.9274727Z Adding to the cache ...
+2026-12-15T01:14:43.6172892Z ##[group]Environment details
+2026-12-15T01:14:43.8572014Z node: v24.24.0
+2026-12-15T01:14:43.8572348Z npm: 11.21.3
+2026-12-15T01:14:43.8572780Z yarn: 1.22.22
+2026-12-15T01:14:43.8573491Z ##[endgroup]
+2026-12-15T01:14:43.8591325Z [command]/opt/hostedtoolcache/node/24.24.0/x64/bin/npm config get cache
+2026-12-15T01:14:43.9585823Z /home/runner/.npm
+2026-12-15T01:14:44.0985952Z npm cache is not found
+2026-12-15T01:14:44.1167686Z ##[end-action id=__self.__actions_setup-node;outcome=success;conclusion=success;duration_ms=4409]
+2026-12-15T01:14:44.1170697Z ##[start-action display=Run npm --prefix cloud ci --ignore-scripts;id=__self.__run]
+2026-12-15T01:14:44.1191901Z ##[group]Run npm --prefix cloud ci --ignore-scripts
+2026-12-15T01:14:44.1192297Z [36;1mnpm --prefix cloud ci --ignore-scripts[0m
+2026-12-15T01:14:44.1226942Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T01:14:44.1227341Z ##[endgroup]
+2026-12-15T01:14:46.4837436Z 
+2026-12-15T01:14:46.4847838Z added 28 packages, and audited 29 packages in 2s
+2026-12-15T01:14:46.4850360Z 
+2026-12-15T01:14:46.4851028Z found 0 vulnerabilities
+2026-12-15T01:14:46.5315151Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=2414]
+2026-12-15T01:14:46.5321048Z ##[start-action display=Run node cloud/test/multiscreen.mjs --streams "$STREAMS" --minutes "$MINUTES" > "streams-$STREAMS-$MINUTES.json";id=__self.__run_2]
+2026-12-15T01:14:46.5343244Z ##[group]Run node cloud/test/multiscreen.mjs --streams "$STREAMS" --minutes "$MINUTES" > "streams-$STREAMS-$MINUTES.json"
+2026-12-15T01:14:46.5344109Z [36;1mnode cloud/test/multiscreen.mjs --streams "$STREAMS" --minutes "$MINUTES" > "streams-$STREAMS-$MINUTES.json"[0m
+2026-12-15T01:14:46.5378542Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T01:14:46.5379108Z env:
+2026-12-15T01:14:46.5379563Z   WUT_CHROMIUM: /usr/bin/google-chrome
+2026-12-15T01:14:46.5379865Z   WUT_TEST_NO_SANDBOX: 1
+2026-12-15T01:14:46.5380096Z   STREAMS: 8
+2026-12-15T01:14:46.5380303Z   WUT_CHANNEL: preview
+2026-12-15T01:14:46.5380533Z   MINUTES: 30
+2026-12-15T01:14:46.5380726Z ##[endgroup]
+2026-12-15T01:45:11.6117318Z ##[end-action id=__self.__run_2;outcome=success;conclusion=success;duration_ms=1825079]
+2026-12-15T01:45:11.6121350Z ##[start-action display=Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02;id=__self.__actions_upload-artifact]
+2026-12-15T01:45:11.6195083Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-15T01:45:11.6195489Z with:
+2026-12-15T01:45:11.6195699Z   name: cloud-streams-8-30-1
+2026-12-15T01:45:11.6195957Z   path: streams-8-30.json
+2026-12-15T01:45:11.6196204Z   if-no-files-found: error
+2026-12-15T01:45:11.6196446Z   retention-days: 30
+2026-12-15T01:45:11.6196679Z   compression-level: 6
+2026-12-15T01:45:11.6196898Z   overwrite: false
+2026-12-15T01:45:11.6197133Z   include-hidden-files: false
+2026-12-15T01:45:11.6197383Z ##[endgroup]
+2026-12-15T01:45:11.7934554Z (node:4535) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T01:45:11.7935444Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T01:45:11.7983727Z With the provided path, there will be 1 file uploaded
+2026-12-15T01:45:11.7995910Z Artifact name is valid!
+2026-12-15T01:45:11.7996517Z Root directory input is valid!
+2026-12-15T01:45:12.0902248Z Beginning upload of artifact content to blob storage
+2026-12-15T01:45:12.1149576Z (node:4535) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-15T01:45:12.2549820Z Uploaded bytes 18311
+2026-12-15T01:45:12.2924783Z Finished uploading artifact content to blob storage!
+2026-12-15T01:45:12.2926268Z SHA256 digest of uploaded artifact zip is 4bba503c41887c93fa55d02cf5c9476cd0b86e89a2d7dcc8064b798b83c30b59
+2026-12-15T01:45:12.2927243Z Finalizing artifact upload
+2026-12-15T01:45:12.6176971Z Artifact cloud-streams-8-30-1.zip successfully finalized. Artifact ID 16832894002
+2026-12-15T01:45:12.6178585Z Artifact cloud-streams-8-30-1 has been successfully uploaded! Final size is 18311 bytes. Artifact ID is 16832894002
+2026-12-15T01:45:12.6185235Z Artifact download URL: https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49436365369/artifacts/16832894002
+2026-12-15T01:45:12.6313506Z ##[end-action id=__self.__actions_upload-artifact;outcome=success;conclusion=success;duration_ms=1019]
+2026-12-15T01:45:12.6431862Z Post job cleanup.
+2026-12-15T01:45:12.6435696Z ##[start-action display=Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020;id=__363f73ad-9f31-49bf-8194-2b3ba8c3a85c.__actions_setup-node]
+2026-12-15T01:45:12.6478518Z Post job cleanup.
+2026-12-15T01:45:12.7796329Z (node:4547) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T01:45:12.7797360Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T01:45:12.8054989Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/Wut-Browser/Wut-Browser --files-from manifest.txt --use-compress-program zstdmt
+2026-12-15T01:45:12.9877060Z Failed to save: Unable to reserve cache with key node-cache-Linux-x64-npm-67c495d5699a0d3606e4946695899f0c134d3bfbbf63cc4ba256848b5ce7ffe7, another job may be creating this cache.
+2026-12-15T01:45:12.9969471Z ##[end-action id=__363f73ad-9f31-49bf-8194-2b3ba8c3a85c.__actions_setup-node;outcome=success;conclusion=success;duration_ms=353]
+2026-12-15T01:45:13.0041014Z Post job cleanup.
+2026-12-15T01:45:13.0961163Z [command]/usr/bin/git version
+2026-12-15T01:45:13.1014692Z git version 2.56.1
+2026-12-15T01:45:13.1064010Z Temporarily overriding HOME='/home/runner/work/_temp/a0d6000d-16b7-4037-94df-db5f95f45f24' before making global git config changes
+2026-12-15T01:45:13.1065848Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T01:45:13.1071127Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-15T01:45:13.1120508Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T01:45:13.1164187Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T01:45:13.1538519Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T01:45:13.1592055Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T01:45:13.2001539Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T01:45:13.2047716Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T01:45:13.2513564Z Cleaning up orphan processes
+2026-12-15T01:45:13.2991916Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
