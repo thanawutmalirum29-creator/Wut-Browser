@@ -3,7 +3,7 @@
 Source-only local commits `d75c5ce5` and `e1f478be37e769b83a0ef84127810968111d3a8a`
 produce tree `9fd6efd6a03a008aad73505407d38ec576242513`. Root published that exact
 tree as `179de6bf4990681929c065c2fc6a37a06c85723f` on
-`diagnostic/api35-profile-state-20261215`; native run `49424709129` is pending.
+`diagnostic/api35-profile-state-20261215`; native run `49424709129` completed.
 The previous isolated diagnostic and its non-reproduction remain unchanged on
 their original branch. No diagnostic source is part of the candidate.
 
@@ -56,6 +56,51 @@ cache clearing, selector fallback or assertion relaxation was introduced.
 
 `compile.json` and `compile.log` retain the successful required Kotlin compilation:
 54 seconds, 34 executed tasks. QA and Web independently approved the exact final
-source, with hash-bound receipts in this folder. Native runtime results will be
-added after retrieval of the actual completed artifact. This diagnostic does
-not qualify a release or replace the original API35 failure.
+source, with hash-bound receipts in this folder. This diagnostic does not qualify
+a release or replace the original API35 failure.
+
+## Actual native observations
+
+All four methods passed without skips, in the exact original start and completion
+order. Artifact `16827525712` has verified SHA-256
+`718d7a693d7e418096eb1e469fc1e9af78483c4460be29476b747feb4fb64dd7`.
+All 17 recorded source/generated/APK hashes were checked against original archived
+bytes; 13 tracked sources also match the fetched actual Git object. The original
+API35 image digest and WebView124 remained unchanged.
+
+The target started with Default, Owned route A and Owned route B, three tabs,
+and two genuinely retired IDs whose real operations were DELETE/PENDING_RESTART
+with nativeComplete=false. This reaches the intended retained-profile/journal
+shape through the original methods. The original full suite did not retain an
+equivalent complete initial snapshot, so profile counts and source provenance
+are not presented as proof of complete runtime or timing equivalence.
+
+English performed 12 swipes and Thai three, with 30 before/after XML/PNG pairs and
+53 native lookup-count records. Those captures added 127–251ms each, median138ms,
+4492ms total; this can affect timing and may hide the final original dismissal.
+
+The first English `Go to tab` lookup observed the owned name but no matching
+action at elapsedRealtime258993ms. The **existing viewport dump** at259073ms,
+80ms later and before the extra screenshot/file capture, includes the exact
+owned card and its visible action. The action's enabled clickable ancestor is
+`[85,923][298,1049]`, wholly inside panel `[53,333][1027,1857]`. The actual
+`00-en-before.png` independently shows both the owned header and its `Go to tab`
+button. Default has a separate button with the same text, so ownership cannot be
+replaced with a global text selector. The helper made no new lookup after this
+newer viewport observation and proceeded through six DOWN and three UP search
+swipes. It eventually found the original owned target again.
+
+This establishes an observation-to-gesture gap: the target can become available
+after the prior lookup and before the helper moves the panel. It does not
+distinguish ordinary recomposition from persistent accessibility-cache staleness,
+and does not reproduce the original full-suite fourth-UP dismissal. The narrow
+candidate correction therefore rechecks the **same original find predicate**
+immediately after `before = panelViewport(...)`, before a swipe, preserving all
+ownership, visibility, coordinate, assertion and deadline requirements. That
+correction is separate source commit `3bbd5770` based directly on candidate434;
+diagnostic logging is not carried into the candidate. Fresh full short CI remains
+required for the corrected combined source.
+
+`run-49424709129/` retains the original raw outcomes, exact order, metadata,
+all 30 capture pairs, source/hash review and independent QA review. The original
+434 API35 failure remains retained in the separate native evidence checkpoint.

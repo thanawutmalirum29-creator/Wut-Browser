@@ -1,0 +1,249 @@
+{
+  "status": "passed",
+  "languages": [
+    {
+      "language": "en",
+      "status": "passed",
+      "persistedLanguage": "en",
+      "restoredLanguage": "en",
+      "proxyOverrideSupported": true,
+      "renderedMenuLabels": [
+        "Games & favorites",
+        "Cloud Play",
+        "Browser profiles",
+        "Performance monitor",
+        "Network & connection checks",
+        "Settings & updates"
+      ],
+      "renderedNetworkLabels": [
+        "Network",
+        "Connection",
+        "Android network",
+        "Android VPN",
+        "Connection mode",
+        "Follow Android · default",
+        "Connect directly when no system proxy is configured; use Android's assigned VPN\/proxy when present.",
+        "Administrator-approved HTTP proxy",
+        "Proxy host or IP",
+        "Port",
+        "HTTPS and secure WebSockets use an HTTP CONNECT tunnel. This version has no proxy password, SOCKS or PAC editor, and no direct fallback if the selected proxy fails.",
+        "The chosen proxy applies to every Wut tab and profile, and to Wut's update downloads. External apps keep their own Android network settings. Existing game pages are not reloaded; route changes can still affect their next requests or reconnects.",
+        "Check the selected website",
+        "One bounded DNS\/TCP\/TLS check when you tap the button. No game page, cookies or credentials are sent. Times are this probe's elapsed time, not game ping, FPS or a bandwidth test."
+      ],
+      "scrollGestures": [
+        {
+          "target": "Port",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Connection",
+            "lastVisibleText": "Proxy host or IP"
+          },
+          "fromY": 1476,
+          "toY": 714,
+          "status": "observed",
+          "method": "swipe",
+          "x": 540,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 7600,
+          "movementObserved": true,
+          "settlement": "movement_settled",
+          "observationElapsedMs": 1477,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Wut uses the network Android assigns to this app. Internet validation does not prove that a particular game is reachable.",
+            "lastVisibleText": "The chosen proxy applies to every Wut tab and profile, and to Wut's update downloads. External apps keep their own Android network settings. Existing game pages"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Check the selected website",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Wut uses the network Android assigns to this app. Internet validation does not prove that a particular game is reachable.",
+            "lastVisibleText": "The chosen proxy applies to every Wut tab and profile, and to Wut's update downloads. External apps keep their own Android network settings. Existing game pages"
+          },
+          "fromY": 1476,
+          "toY": 714,
+          "status": "observed",
+          "method": "swipe",
+          "x": 540,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 7861,
+          "movementObserved": true,
+          "settlement": "movement_settled",
+          "observationElapsedMs": 2229,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Proxy host or IP",
+            "lastVisibleText": "Select an HTTPS website first."
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "One bounded DNS\/TCP\/TLS check when you tap the button. No game page, cookies or credentials are sent. Times are this probe's elapsed time, not game ping, FPS or a bandwidth test.",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Proxy host or IP",
+            "lastVisibleText": "Select an HTTPS website first."
+          },
+          "fromY": 1476,
+          "toY": 714,
+          "status": "observed",
+          "method": "swipe",
+          "x": 540,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 8938,
+          "movementObserved": true,
+          "settlement": "movement_settled",
+          "observationElapsedMs": 2127,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Enter a hostname or IP address only, without https:\/\/, a username, password, or path.",
+            "lastVisibleText": "Server or proxy DNS lookup failed. \/ ค้นหา DNS ของเซิร์ฟเวอร์หรือพร็อกซีไม่สำเร็จ"
+          },
+          "contentMoved": true
+        }
+      ],
+      "menuCapture": {
+        "hierarchy": "files\/localization-en-menu.xml",
+        "screenshot": "files\/localization-en-menu.png"
+      },
+      "capabilityExplanation": "supported_manual_proxy_draft",
+      "networkCapture": {
+        "hierarchy": "files\/localization-en.xml",
+        "screenshot": "files\/localization-en.png"
+      },
+      "sameDocumentAndWebView": true,
+      "appliedMode": "SYSTEM",
+      "probeStatus": "IDLE",
+      "cloudReceiverReturnedToDocument": true
+    },
+    {
+      "language": "th",
+      "status": "passed",
+      "persistedLanguage": "th",
+      "restoredLanguage": "th",
+      "proxyOverrideSupported": true,
+      "renderedMenuLabels": [
+        "เกมและรายการโปรด",
+        "เล่นบนคลาวด์",
+        "โปรไฟล์เบราว์เซอร์",
+        "ตรวจประสิทธิภาพ",
+        "เครือข่ายและตรวจการเชื่อมต่อ",
+        "ตั้งค่าและอัปเดต"
+      ],
+      "renderedNetworkLabels": [
+        "เครือข่าย",
+        "สถานะการเชื่อมต่อ",
+        "เครือข่าย Android",
+        "VPN ของ Android",
+        "โหมดการเชื่อมต่อ",
+        "ตามการตั้งค่า Android · ค่าเริ่มต้น",
+        "เชื่อมต่อโดยตรงเมื่อระบบไม่ได้ตั้ง Proxy และใช้ VPN\/Proxy ตามที่ Android กำหนดเมื่อมีการตั้งค่า",
+        "HTTP Proxy ที่ผู้ดูแลอนุญาต",
+        "ชื่อโฮสต์หรือ IP ของ Proxy",
+        "พอร์ต",
+        "HTTPS และ WebSocket แบบปลอดภัยใช้ HTTP CONNECT รุ่นนี้ยังไม่รองรับรหัสผ่าน Proxy, SOCKS หรือการกรอก PAC และไม่สลับไปต่อโดยตรงเมื่อ Proxy ที่เลือกใช้ไม่ได้",
+        "Proxy ที่เลือกใช้กับทุกแท็บ ทุกโปรไฟล์ และการดาวน์โหลดอัปเดตของ Wut ส่วนแอปภายนอกใช้การตั้งค่าของตนเอง แอปจะไม่รีโหลดหน้าเกม แต่การเปลี่ยนเส้นทางยังอาจมีผลกับคำขอครั้งถัดไปหรือการเชื่อมต่อใหม่",
+        "ตรวจการเชื่อมต่อเว็บไซต์ที่เลือก",
+        "ตรวจ DNS\/TCP\/TLS แบบจำกัดเวลาเมื่อกดปุ่ม ไม่ส่งหน้าเกม คุกกี้ หรือรหัสผ่าน ตัวเลขเป็นเวลาที่ใช้ตรวจครั้งนี้ ไม่ใช่ค่า ping, FPS หรือการทดสอบความเร็วอินเทอร์เน็ตของเกม"
+      ],
+      "scrollGestures": [
+        {
+          "target": "HTTPS และ WebSocket แบบปลอดภัยใช้ HTTP CONNECT รุ่นนี้ยังไม่รองรับรหัสผ่าน Proxy, SOCKS หรือการกรอก PAC และไม่สลับไปต่อโดยตรงเมื่อ Proxy ที่เลือกใช้ไม่ได้",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "สถานะการเชื่อมต่อ",
+            "lastVisibleText": "พอร์ต"
+          },
+          "fromY": 1476,
+          "toY": 714,
+          "status": "observed",
+          "method": "swipe",
+          "x": 540,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 6556,
+          "movementObserved": true,
+          "settlement": "movement_settled",
+          "observationElapsedMs": 1204,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "โหมดการเชื่อมต่อ",
+            "lastVisibleText": "Proxy ที่เลือกใช้กับทุกแท็บ ทุกโปรไฟล์ และการดาวน์โหลดอัปเดตของ Wut ส่วนแอปภายนอกใช้การตั้งค่าของตนเอง แอปจะไม่รีโหลดหน้าเกม แต่การเปลี่ยนเส้นทางยังอาจมีผลกับคำ"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "ตรวจการเชื่อมต่อเว็บไซต์ที่เลือก",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "โหมดการเชื่อมต่อ",
+            "lastVisibleText": "Proxy ที่เลือกใช้กับทุกแท็บ ทุกโปรไฟล์ และการดาวน์โหลดอัปเดตของ Wut ส่วนแอปภายนอกใช้การตั้งค่าของตนเอง แอปจะไม่รีโหลดหน้าเกม แต่การเปลี่ยนเส้นทางยังอาจมีผลกับคำ"
+          },
+          "fromY": 1476,
+          "toY": 714,
+          "status": "observed",
+          "method": "swipe",
+          "x": 540,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 6459,
+          "movementObserved": true,
+          "settlement": "movement_settled",
+          "observationElapsedMs": 1294,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "ชื่อโฮสต์หรือ IP ของ Proxy",
+            "lastVisibleText": "ตรวจ DNS\/TCP\/TLS แบบจำกัดเวลาเมื่อกดปุ่ม ไม่ส่งหน้าเกม คุกกี้ หรือรหัสผ่าน ตัวเลขเป็นเวลาที่ใช้ตรวจครั้งนี้ ไม่ใช่ค่า ping, FPS หรือการทดสอบความเร็วอินเทอร์เน็ต"
+          },
+          "contentMoved": true
+        }
+      ],
+      "menuCapture": {
+        "hierarchy": "files\/localization-th-menu.xml",
+        "screenshot": "files\/localization-th-menu.png"
+      },
+      "capabilityExplanation": "supported_manual_proxy_draft",
+      "networkCapture": {
+        "hierarchy": "files\/localization-th.xml",
+        "screenshot": "files\/localization-th.png"
+      },
+      "sameDocumentAndWebView": true,
+      "appliedMode": "SYSTEM",
+      "probeStatus": "IDLE",
+      "cloudReceiverReturnedToDocument": true
+    }
+  ],
+  "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+  "sdk": 35,
+  "device": "sdk_gphone64_x86_64",
+  "scope": "Rendered menu and Network panel after encrypted language save and Activity recreation",
+  "externalNavigation": false,
+  "networkProbeStarted": false,
+  "proxyApplied": false,
+  "visualReviewRequired": true,
+  "uiAutomatorIdleTimeoutMs": 1000,
+  "webViewVersion": "124.0.6367.219",
+  "originalSessionRestored": true,
+  "timestampEpochMs": 1797293185734
+}

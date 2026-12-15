@@ -1,0 +1,434 @@
+{
+  "run": 49424709129,
+  "job": 152133941130,
+  "source": "179de6bf4990681929c065c2fc6a37a06c85723f",
+  "tree": "9fd6efd6a03a008aad73505407d38ec576242513",
+  "artifact": 16827525712,
+  "artifactSha256": "718d7a693d7e418096eb1e469fc1e9af78483c4460be29476b747feb4fb64dd7",
+  "artifactSize": 27250831,
+  "summary": {
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "actualRemoteSourceHashesVerified": [
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt",
+    "app/src/androidTest/java/dev/wut/browser/BrowserDeviceTest.kt",
+    "app/src/androidTest/java/dev/wut/browser/NetworkDeviceTest.kt",
+    "app/src/androidTest/java/dev/wut/browser/LocalizationDeviceTest.kt",
+    "app/src/androidTest/java/dev/wut/browser/fixtures/PanelSwipe.kt",
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt",
+    "app/build.gradle.kts",
+    "build.gradle.kts",
+    "gradle/wrapper/gradle-wrapper.properties",
+    ".github/workflows/diagnostic-api35-profile-panel.yml",
+    "scripts/diagnose-api35-profile-panel.sh"
+  ],
+  "archivedGeneratedHashesVerified": [
+    "app/build/outputs/apk/debug/app-debug.apk",
+    "app/build/outputs/apk/debug/output-metadata.json",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+    "app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java"
+  ],
+  "all17RecordedHashesArchivedAndVerified": true,
+  "actualOrderVerified": {
+    "expected": [
+      "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+      "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+      "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+      "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+    ],
+    "started": [
+      "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+      "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+      "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+      "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+    ],
+    "completed": [
+      "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+      "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+      "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+      "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+    ],
+    "matches": true,
+    "outcomes": [
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    "preludeActuallyPassed": true,
+    "targetNotSkipped": true
+  },
+  "rawReparsedAndMatched": true,
+  "matchingOriginalApi35ImageAndProvider": true,
+  "initialState": {
+    "phase": "before_original_profile_test_setup",
+    "profiles": [
+      {
+        "id": "Default",
+        "name": "Default"
+      },
+      {
+        "id": "wut_2f20d52315b14a729ea221317eaf889a",
+        "name": "Owned route A"
+      },
+      {
+        "id": "wut_584c5ddbffb844649513446268d0a1bb",
+        "name": "Owned route B"
+      }
+    ],
+    "tabs": [
+      {
+        "id": "network-safe-seed",
+        "profileId": "Default"
+      },
+      {
+        "id": "dd5ebbe6-077e-479d-a85e-3312b1e2c7c7",
+        "profileId": "wut_2f20d52315b14a729ea221317eaf889a"
+      },
+      {
+        "id": "491aa2a1-5163-4084-9661-342a0314430a",
+        "profileId": "wut_584c5ddbffb844649513446268d0a1bb"
+      }
+    ],
+    "retiredProfileIds": [
+      "wut_cf70290943124ec18cf54f5af10c6346",
+      "wut_efe8e775d97742f4966011df40e0cf19"
+    ],
+    "profileOperations": [
+      {
+        "profileId": "wut_cf70290943124ec18cf54f5af10c6346",
+        "profileName": "wut_cf70290943124ec18cf54f5af10c6346",
+        "kind": "DELETE",
+        "status": "PENDING_RESTART",
+        "nativeComplete": false,
+        "affectedTabIds": []
+      },
+      {
+        "profileId": "wut_efe8e775d97742f4966011df40e0cf19",
+        "profileName": "wut_efe8e775d97742f4966011df40e0cf19",
+        "kind": "DELETE",
+        "status": "PENDING_RESTART",
+        "nativeComplete": false,
+        "affectedTabIds": []
+      }
+    ]
+  },
+  "swipeCounts": {
+    "en": 12,
+    "th": 3
+  },
+  "snapshots": 30,
+  "lookupRecords": 53,
+  "captureOverheadMs": {
+    "minimum": 127,
+    "maximum": 251,
+    "median": 138.0,
+    "total": 4492
+  },
+  "firstMissToVisibleViewportGapMs": 80,
+  "firstMiss": {
+    "language": "en",
+    "elapsedRealtimeMs": 258993,
+    "label": "Go to tab",
+    "ownerCount": 1,
+    "actionCount": 0
+  },
+  "firstBefore": {
+    "index": 0,
+    "language": "en",
+    "target": "Owned profile bede901b / Go to tab",
+    "direction": "DOWN",
+    "phase": "before",
+    "elapsedRealtimeMs": 259096,
+    "hierarchyObservedElapsedRealtimeMs": 259073,
+    "profileFindCount": 9,
+    "viewport": {
+      "bounds": "[53,333][1027,1857]",
+      "firstVisibleText": "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+      "lastVisibleText": "Owned route A"
+    },
+    "hierarchy": "files/profile-panel-diagnostic/00-en-before.xml",
+    "screenshot": "files/profile-panel-diagnostic/00-en-before.png",
+    "screenshotCaptured": true,
+    "ownerAndActionXmlNodes": [
+      {
+        "text": "Owned profile bede901b",
+        "package": "dev.wut.browser",
+        "class": "android.widget.TextView",
+        "bounds": "[143,702][869,765]",
+        "enabled": "true",
+        "clickable": "false"
+      },
+      {
+        "text": "Go to tab",
+        "package": "dev.wut.browser",
+        "class": "android.widget.TextView",
+        "bounds": "[117,959][266,1012]",
+        "enabled": "true",
+        "clickable": "false"
+      },
+      {
+        "text": "Go to tab",
+        "package": "dev.wut.browser",
+        "class": "android.widget.TextView",
+        "bounds": "[117,1559][266,1612]",
+        "enabled": "true",
+        "clickable": "false"
+      }
+    ],
+    "status": "observed",
+    "finishedElapsedRealtimeMs": 259346
+  },
+  "captureHashes": {
+    "files/profile-panel-diagnostic/00-en-before.xml": {
+      "sha256": "1908bd7aa647530b2c54df97a2732b82341cac159eea50070a7687f49909f6a1",
+      "bytes": 36274
+    },
+    "files/profile-panel-diagnostic/00-en-before.png": {
+      "sha256": "62a5528e895a902fabb7ec56d19cc768d531158f5a014b86a1cbaf663e5a1dd2",
+      "bytes": 144261
+    },
+    "files/profile-panel-diagnostic/01-en-after.xml": {
+      "sha256": "65490ea3c09125044e9517699ec58b7dc15932807795f072a8ae18ee099d1e0e",
+      "bytes": 39389
+    },
+    "files/profile-panel-diagnostic/01-en-after.png": {
+      "sha256": "75f24473e66e7bcb1b1f916c6c5a8ede64fa7e1f54bf2b0ecfff9296c878feef",
+      "bytes": 109869
+    },
+    "files/profile-panel-diagnostic/02-en-before.xml": {
+      "sha256": "65490ea3c09125044e9517699ec58b7dc15932807795f072a8ae18ee099d1e0e",
+      "bytes": 39389
+    },
+    "files/profile-panel-diagnostic/02-en-before.png": {
+      "sha256": "75f24473e66e7bcb1b1f916c6c5a8ede64fa7e1f54bf2b0ecfff9296c878feef",
+      "bytes": 109869
+    },
+    "files/profile-panel-diagnostic/03-en-after.xml": {
+      "sha256": "04d5fb5371353a87b06101488e3c346ba78444c7bd31a68eb032559ab90a9faa",
+      "bytes": 35812
+    },
+    "files/profile-panel-diagnostic/03-en-after.png": {
+      "sha256": "5f0d4c0c5899e8631294eeacb1fe3a90f206237909d8a42f1658c82ce1f8065b",
+      "bytes": 145005
+    },
+    "files/profile-panel-diagnostic/04-en-before.xml": {
+      "sha256": "04d5fb5371353a87b06101488e3c346ba78444c7bd31a68eb032559ab90a9faa",
+      "bytes": 35812
+    },
+    "files/profile-panel-diagnostic/04-en-before.png": {
+      "sha256": "5f0d4c0c5899e8631294eeacb1fe3a90f206237909d8a42f1658c82ce1f8065b",
+      "bytes": 145005
+    },
+    "files/profile-panel-diagnostic/05-en-after.xml": {
+      "sha256": "47a59fed6f022ef0965fb7ac5414b2b4d078417956ea524f2244673a1d413985",
+      "bytes": 30210
+    },
+    "files/profile-panel-diagnostic/05-en-after.png": {
+      "sha256": "5bb0b32208c8c3de3d09a33874529ee2ffe87df41c101dd8f1abf1108006a2b9",
+      "bytes": 144223
+    },
+    "files/profile-panel-diagnostic/06-en-before.xml": {
+      "sha256": "80a28ecb1453ead57d4c86b8cc9945a3f84b917e2ce2d478f68e497414529d2f",
+      "bytes": 30199
+    },
+    "files/profile-panel-diagnostic/06-en-before.png": {
+      "sha256": "5bb0b32208c8c3de3d09a33874529ee2ffe87df41c101dd8f1abf1108006a2b9",
+      "bytes": 144223
+    },
+    "files/profile-panel-diagnostic/07-en-after.xml": {
+      "sha256": "397e081ef21443933eae1d607e64ba2800aae5f6d1665e386718f32d51d93de7",
+      "bytes": 28854
+    },
+    "files/profile-panel-diagnostic/07-en-after.png": {
+      "sha256": "a12ed4d13746a2e4d451239332fadd992babb815ce17c1284e7011e979bedbc1",
+      "bytes": 142741
+    },
+    "files/profile-panel-diagnostic/08-en-before.xml": {
+      "sha256": "397e081ef21443933eae1d607e64ba2800aae5f6d1665e386718f32d51d93de7",
+      "bytes": 28854
+    },
+    "files/profile-panel-diagnostic/08-en-before.png": {
+      "sha256": "a12ed4d13746a2e4d451239332fadd992babb815ce17c1284e7011e979bedbc1",
+      "bytes": 142741
+    },
+    "files/profile-panel-diagnostic/09-en-after.xml": {
+      "sha256": "f57a20e06d734e1530b55c3c7801eb2b6eebf0caf5428dd902279d61d34b1024",
+      "bytes": 28854
+    },
+    "files/profile-panel-diagnostic/09-en-after.png": {
+      "sha256": "aa12429bb627560b6ea61d78b0521f7d3b59898de6aa034026bc497e47d68e40",
+      "bytes": 142505
+    },
+    "files/profile-panel-diagnostic/10-en-before.xml": {
+      "sha256": "f57a20e06d734e1530b55c3c7801eb2b6eebf0caf5428dd902279d61d34b1024",
+      "bytes": 28854
+    },
+    "files/profile-panel-diagnostic/10-en-before.png": {
+      "sha256": "aa12429bb627560b6ea61d78b0521f7d3b59898de6aa034026bc497e47d68e40",
+      "bytes": 142505
+    },
+    "files/profile-panel-diagnostic/11-en-after.xml": {
+      "sha256": "f57a20e06d734e1530b55c3c7801eb2b6eebf0caf5428dd902279d61d34b1024",
+      "bytes": 28854
+    },
+    "files/profile-panel-diagnostic/11-en-after.png": {
+      "sha256": "aa12429bb627560b6ea61d78b0521f7d3b59898de6aa034026bc497e47d68e40",
+      "bytes": 142505
+    },
+    "files/profile-panel-diagnostic/12-en-before.xml": {
+      "sha256": "f57a20e06d734e1530b55c3c7801eb2b6eebf0caf5428dd902279d61d34b1024",
+      "bytes": 28854
+    },
+    "files/profile-panel-diagnostic/12-en-before.png": {
+      "sha256": "aa12429bb627560b6ea61d78b0521f7d3b59898de6aa034026bc497e47d68e40",
+      "bytes": 142505
+    },
+    "files/profile-panel-diagnostic/13-en-after.xml": {
+      "sha256": "b3685c115a598ca2bcdb891e29cf338e1312de441bad0c38fb05c1763c14d54a",
+      "bytes": 33046
+    },
+    "files/profile-panel-diagnostic/13-en-after.png": {
+      "sha256": "a677f15addfe3349c19ed581446e1a40613064c393799b58cd5dc1886bccfc5d",
+      "bytes": 138839
+    },
+    "files/profile-panel-diagnostic/14-en-before.xml": {
+      "sha256": "b3685c115a598ca2bcdb891e29cf338e1312de441bad0c38fb05c1763c14d54a",
+      "bytes": 33046
+    },
+    "files/profile-panel-diagnostic/14-en-before.png": {
+      "sha256": "a677f15addfe3349c19ed581446e1a40613064c393799b58cd5dc1886bccfc5d",
+      "bytes": 138839
+    },
+    "files/profile-panel-diagnostic/15-en-after.xml": {
+      "sha256": "b3685c115a598ca2bcdb891e29cf338e1312de441bad0c38fb05c1763c14d54a",
+      "bytes": 33046
+    },
+    "files/profile-panel-diagnostic/15-en-after.png": {
+      "sha256": "23c15f001c9b38bda48a07e67ce54a9aa6276c17ebc7e82cde3189b5ae8dba10",
+      "bytes": 95172
+    },
+    "files/profile-panel-diagnostic/16-en-before.xml": {
+      "sha256": "d1e033d0defd9128dda926072d7cec74055afd43c26e60c4a3e38cb7ba601c46",
+      "bytes": 35802
+    },
+    "files/profile-panel-diagnostic/16-en-before.png": {
+      "sha256": "23c15f001c9b38bda48a07e67ce54a9aa6276c17ebc7e82cde3189b5ae8dba10",
+      "bytes": 95172
+    },
+    "files/profile-panel-diagnostic/17-en-after.xml": {
+      "sha256": "d4b8b33e7de27836894419269a9c180ec669b7b32fd9d0b5c438350654f30af6",
+      "bytes": 38163
+    },
+    "files/profile-panel-diagnostic/17-en-after.png": {
+      "sha256": "9e6062a2480ec71117ac9631df2eb7d217634a3bfe30b0a698170b4d23f32af4",
+      "bytes": 119448
+    },
+    "files/profile-panel-diagnostic/18-en-before.xml": {
+      "sha256": "d4b8b33e7de27836894419269a9c180ec669b7b32fd9d0b5c438350654f30af6",
+      "bytes": 38163
+    },
+    "files/profile-panel-diagnostic/18-en-before.png": {
+      "sha256": "9e6062a2480ec71117ac9631df2eb7d217634a3bfe30b0a698170b4d23f32af4",
+      "bytes": 119448
+    },
+    "files/profile-panel-diagnostic/19-en-after.xml": {
+      "sha256": "939207d65d14fb52f4c112b26072fc7815e0b1f9ab89efb68d9259b77c17a0d8",
+      "bytes": 39471
+    },
+    "files/profile-panel-diagnostic/19-en-after.png": {
+      "sha256": "23c15f001c9b38bda48a07e67ce54a9aa6276c17ebc7e82cde3189b5ae8dba10",
+      "bytes": 95172
+    },
+    "files/profile-panel-diagnostic/20-en-before.xml": {
+      "sha256": "939207d65d14fb52f4c112b26072fc7815e0b1f9ab89efb68d9259b77c17a0d8",
+      "bytes": 39471
+    },
+    "files/profile-panel-diagnostic/20-en-before.png": {
+      "sha256": "23c15f001c9b38bda48a07e67ce54a9aa6276c17ebc7e82cde3189b5ae8dba10",
+      "bytes": 95172
+    },
+    "files/profile-panel-diagnostic/21-en-after.xml": {
+      "sha256": "b3685c115a598ca2bcdb891e29cf338e1312de441bad0c38fb05c1763c14d54a",
+      "bytes": 33046
+    },
+    "files/profile-panel-diagnostic/21-en-after.png": {
+      "sha256": "a677f15addfe3349c19ed581446e1a40613064c393799b58cd5dc1886bccfc5d",
+      "bytes": 138839
+    },
+    "files/profile-panel-diagnostic/22-en-before.xml": {
+      "sha256": "b3685c115a598ca2bcdb891e29cf338e1312de441bad0c38fb05c1763c14d54a",
+      "bytes": 33046
+    },
+    "files/profile-panel-diagnostic/22-en-before.png": {
+      "sha256": "a677f15addfe3349c19ed581446e1a40613064c393799b58cd5dc1886bccfc5d",
+      "bytes": 138839
+    },
+    "files/profile-panel-diagnostic/23-en-after.xml": {
+      "sha256": "f57a20e06d734e1530b55c3c7801eb2b6eebf0caf5428dd902279d61d34b1024",
+      "bytes": 28854
+    },
+    "files/profile-panel-diagnostic/23-en-after.png": {
+      "sha256": "aa12429bb627560b6ea61d78b0521f7d3b59898de6aa034026bc497e47d68e40",
+      "bytes": 142505
+    },
+    "files/profile-panel-diagnostic/24-th-before.xml": {
+      "sha256": "d85eb370fde8c8ec09a1c617d33cce3bfe6a1f3f9c191e09d8c9c781c58c1e76",
+      "bytes": 36864
+    },
+    "files/profile-panel-diagnostic/24-th-before.png": {
+      "sha256": "f21e986953be80597a0ebc631b9e080ea056729050ec14603f6426b16902dd17",
+      "bytes": 157380
+    },
+    "files/profile-panel-diagnostic/25-th-after.xml": {
+      "sha256": "d85eb370fde8c8ec09a1c617d33cce3bfe6a1f3f9c191e09d8c9c781c58c1e76",
+      "bytes": 36864
+    },
+    "files/profile-panel-diagnostic/25-th-after.png": {
+      "sha256": "7ea1f8b46f011b34d1d9e1bed7576264f4768520673e1ecbd159fdfe50df5ade",
+      "bytes": 114482
+    },
+    "files/profile-panel-diagnostic/26-th-before.xml": {
+      "sha256": "a82c510b19cb011c4116102a64b952bcb4807d94e0d6f252922f28b834c3e56d",
+      "bytes": 39676
+    },
+    "files/profile-panel-diagnostic/26-th-before.png": {
+      "sha256": "7ea1f8b46f011b34d1d9e1bed7576264f4768520673e1ecbd159fdfe50df5ade",
+      "bytes": 114482
+    },
+    "files/profile-panel-diagnostic/27-th-after.xml": {
+      "sha256": "221e5a4773283abcc7fddbcb8871c06ab5778e121356034451e9dc184d5acdf5",
+      "bytes": 36235
+    },
+    "files/profile-panel-diagnostic/27-th-after.png": {
+      "sha256": "d31641e2dda91dd628a44b9499719b5b36ab13cd82ccbd3674544afa8d1fcfee",
+      "bytes": 147075
+    },
+    "files/profile-panel-diagnostic/28-th-before.xml": {
+      "sha256": "f0769cbd8912e1de110c68dba7f67d86f74798e15f2a6f1904a20a41f646a477",
+      "bytes": 36235
+    },
+    "files/profile-panel-diagnostic/28-th-before.png": {
+      "sha256": "a63e8a6c87504e2100cb95483bf6438d8b42d8817cf3e9d1f72f450c33067e63",
+      "bytes": 147310
+    },
+    "files/profile-panel-diagnostic/29-th-after.xml": {
+      "sha256": "0e10f0ff4bddf1b385655abea84ea30a57b180a649f18fbce88470b5ea76efed",
+      "bytes": 30798
+    },
+    "files/profile-panel-diagnostic/29-th-after.png": {
+      "sha256": "98933c0ba2e23aea33622d4c8d208e25d65189bef7c9e9cf7bfe07fe2794c38f",
+      "bytes": 148563
+    }
+  },
+  "conclusion": "A newly observed exact owned target was visibly available before the unchanged helper nonetheless scrolled. This proves an observation-to-gesture gap; cache staleness versus ordinary composition is not distinguished. The final original42-case dismissal was not reproduced. Additional observation I/O can affect timing.",
+  "diagnosticOnly": true,
+  "qualification": false
+}

@@ -1,6 +1,6 @@
 # Wut Browser — สถานะล่าสุด
 
-อัปเดต: 2026-12-15 07:13 Asia/Bangkok
+อัปเดต: 2026-12-15 07:20 Asia/Bangkok
 
 **ความคืบหน้า48% (10/21 ขั้นตามเกณฑ์เดิม) · Root +3 Agents จริง · ยังไม่ Merge/Release รุ่นใหม่**
 
@@ -12,9 +12,15 @@
 | --- | --- |
 | รุ่นเผยแพร่ | [Stable v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0), Android code11; Production Web0.3.5 |
 | รุ่นพัฒนา | Android/Desktop/Cloud0.2.1, code12; Web0.3.6 |
-| PR หลัก | [#31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31), ซอร์สนี้รวมแพตช์ test สองจุดจาก3bbd577และa54b0f8 บนruntime434f871; ตรวจhead/runใหม่จากGitHubหลังส่ง |
+| PR หลัก | [#31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31), head8e4a54b; treeตรงกับmergeทดสอบa1db52f รวมแพตช์สองจุดแล้วและตรึงซอร์สระหว่างCI |
 | Main | f38df59 คงเดิม |
 | Checkpoint เผยแพร่แล้ว | work/continuous-20261215 ที่8beb1ed8; ตรวจ tree ตรงกับซอร์สและเก็บต้นฉบับแล้ว แยกจาก PR เพื่อไม่เริ่ม CI ซ้ำ |
+
+## รอบตรวจรับใหม่
+
+รอบใหม่บนhead8e4a54b: Runtime49426996765ผ่านตรวจต้นฉบับครบ4jobs; Web49426996777ผ่าน7jobsและstaticกำลังรัน; Android/Desktop/Cloud49426996803ยังทำงาน ตัวplannerเดิมเลือกรันใหม่ทั้งหมดเพราะมีการแก้ROADMAPตามคำสั่งเรื่องenduranceด้วย ไม่มีการบังคับใช้ผลเก่าหรือเปลี่ยนเกณฑ์ ผลด้านล่างเป็นหลักฐานรอบก่อนและการตรวจเฉพาะจุด ยังไม่ใช่ผลผ่านของรอบใหม่
+
+**Cloudรอบใหม่149/150:** Chromeเริ่มต้นไม่ทัน12วินาทีก่อนเริ่มnative lease scenario ส่วนAgent leaseและแพตช์peerผ่าน เก็บlogเดิมแล้ว กำลังตรวจวิธีรันเฉพาะjobเดิมซ้ำโดยไม่เปลี่ยนsource/เวลา/เกณฑ์ และไม่หยุดAndroid
 
 ## ผลจริงและจุดติด
 
@@ -31,7 +37,7 @@
 
 ## งานถัดไป
 
-1. ส่งแพตช์รวมและตรวจผลชุดเต็มใหม่ โดยเฉพาะAPI35ทั้ง42กรณี คงข้อทดสอบและเกณฑ์เดิมทั้งหมด
+1. ตรึงแพตช์รวม8e4a54bและตรวจผลชุดเต็มใหม่ โดยเฉพาะAPI35ทั้ง42กรณี คงข้อทดสอบและเกณฑ์เดิมทั้งหมด
 2. ตรวจชุดสั้นและAndroid/Web/Runtime/Desktop/Hostให้ครบ ใช้ผลเดิมเฉพาะเมื่อplannerตรวจsourceและหลักฐานแล้วอนุญาต
 3. เมื่อซอร์สสุดท้ายพร้อมจึงรัน30/60นาที แล้วทำmerge/exact-main/signing/install-over ก่อนเผยแพร่Preview
 4. อุปกรณ์จริง, iPad/PWA, เครือข่ายภายนอกและ120นาทีตามเกณฑ์Stableยังรอตรวจรับ
