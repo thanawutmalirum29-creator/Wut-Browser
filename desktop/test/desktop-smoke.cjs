@@ -55,6 +55,8 @@ async function launch(executable, directory) {
     page.setDefaultTimeout(20000)
     await page.waitForSelector('#compute-source')
     assert.equal(await page.evaluate(() => location.href), 'wut://app/')
+    const version = await app.evaluate(({app}) => app.getVersion())
+    assert.equal(await page.locator('.top-actions .version').textContent(), version + ' · Desktop')
     assert.equal(await page.evaluate(async () => (await wutDesktop.hostStatus()).enabled), false)
     return {app, page, close}
   } catch (error) {
@@ -239,6 +241,21 @@ async function smoke(executable, {quick = false, launcher = launch} = {}) {
         const win = BrowserWindow.getAllWindows()[0]
         return {fullscreen:win.isFullScreen(), bounds:win.getBounds()}
       }), {fullscreen:false, bounds:normalBounds})
+      assert.equal(await exec(app, 0, 'documentId'), documentId)
+      // Losing keyUp while switching out of fullscreen must not suppress
+      // the next physical press. Keep held repeats consumed in both states.
+      for (const entering of [true, false]) {
+        await app.evaluate(({BrowserWindow}) => {
+          const wc = BrowserWindow.getAllWindows()[0].contentView.children[0].children[0].webContents
+          wc.focus()
+          for (const isAutoRepeat of [false, true]) {
+            let handled = false
+            wc.emit('before-input-event', {preventDefault() { handled = true }}, {type:'keyDown', key:'F11', isAutoRepeat})
+            if (!handled) throw Error('F11 leaked to the focused game')
+          }
+        })
+        await page.waitForFunction(async expected => (await wutDesktop.fullscreen('get')).window === expected, entering)
+      }
       assert.equal(await exec(app, 0, 'documentId'), documentId)
       await page.fill('#address', url + 'next')
       await page.press('#address','Enter')

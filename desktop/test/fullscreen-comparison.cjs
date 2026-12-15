@@ -72,7 +72,9 @@ async function run() {
     assert.equal(process.platform,'win32','The comparison must run on Windows')
     try {await git(['cat-file','-e',baseline+'^{commit}'])}
     catch {await git(['fetch','--no-tags','--depth=1','origin',baseline])}
-    temporary=await fs.mkdtemp(path.join(os.tmpdir(),'wut-fullscreen-baseline-'))
+    // Windows' per-user TEMP can use an 8.3 alias (RUNNER~1). The frozen
+    // Vite config reads URL pathnames, so build on the runner workspace drive.
+    temporary=await fs.mkdtemp(path.join(process.env.RUNNER_TEMP || os.tmpdir(),'wut-fullscreen-baseline-'))
     original=path.join(temporary,'source')
     await git(['worktree','add','--detach','--no-checkout',original,baseline])
     await git(['sparse-checkout','set','--cone','desktop','web','cloud','scripts','app/src/main/assets/cloud'],original)

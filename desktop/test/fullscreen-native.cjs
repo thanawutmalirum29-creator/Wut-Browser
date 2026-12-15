@@ -168,7 +168,7 @@ async function run() {
         shell:await w.webContents.executeJavaScript(`(()=>{const shown=e=>!!e?.getClientRects().length;return{document:!!document.fullscreenElement,floating:document.body.classList.contains('floating-tabs'),keyboard:!!document.querySelector('wut-keyboard:not([hidden])'),layout:{paneClasses:document.querySelector('#panes')?.className,visiblePanes:[...document.querySelectorAll('.pane')].filter(shown).map(e=>e.dataset.tabId),topbar:shown(document.querySelector('.topbar')),toolbar:shown(document.querySelector('.tab-tools')),tabs:shown(document.querySelector('#pane-tabs'))}}})()`)}
     })
     const read = (index,code) => app.evaluate((_,[index,code])=>globalThis.__wutFullscreenQA.game(index).wc.executeJavaScript(code),[index,code])
-    const focus = index => app.evaluate((_,index)=>{const q=globalThis.__wutFullscreenQA,g=q.game(index);if(!g.visible)throw Error('Requested game is hidden');q.win.focus();g.wc.focus();return{window:q.win.isFocused(),view:g.wc.isFocused(),id:g.wc.id}},index)
+    const focus = index => app.evaluate((_,index)=>{const q=globalThis.__wutFullscreenQA,g=q.game(index);if(!g.visible)return null;q.win.focus();g.wc.focus();return{window:q.win.isFocused(),view:g.wc.isFocused(),id:g.wc.id}},index)
     const capture = async (name,index) => {
       const file=path.join(output,name+'.png'), result=await native('capture',['-OutputFile',file])
       assert.ok(result.fixtureColorSamples[index]>64,'Composite capture must contain the actual native game surface')
@@ -199,9 +199,17 @@ async function run() {
       await until(async()=>{const s=await state();return !s.window&&!s.website&&!s.shell.document&&!s.shell.floating},'Previous fullscreen state did not clear')
       const normal=await state(), entry={cycle,tab:index,mode:floating?'floating':'normal',splitStart,exit,normal,startedAt:Date.now()}
       proof.cycles.push(entry);await save()
-      await page.click(floating?'#floating-screen':'#fullscreen')
+      // The workspace only shows the floating control. Use the visible
+      // launcher action for normal fullscreen on both the baseline and fix.
+      if (floating) await page.click('#floating-screen')
+      else {
+        await page.click('[data-nav=home]')
+        await page.click('#fullscreen')
+        await until(async()=>{const s=await state();return s.window||s.website},'Launcher fullscreen did not enter')
+        await page.click('[data-nav=workspace]')
+      }
       entry.entered=await until(async()=>{const s=await state();return (s.window||s.website)&&(!floating||s.shell.floating)?s:null},'Native fullscreen did not enter')
-      await until(async()=>{const f=await focus(index);return f.window&&f.view?f:null},'Active native game never gained focus')
+      await until(async()=>{const f=await focus(index);return f?.window&&f.view?f:null},'Active native game never gained focus')
       await capture(String(cycle).padStart(2,'0')+'-entered',index)
       const clicks=await read(index,'clicks'), keyCount=await read(index,'keys.length')
       if(exit==='overlay') {

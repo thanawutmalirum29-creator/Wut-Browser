@@ -128,10 +128,18 @@ function createFullscreen(window) {
       if (swallowed.delete(name)) event.preventDefault()
       return
     }
-    if (key.type !== 'keyDown' || key.control || key.alt || key.meta || key.shift) return
+    if (key.type !== 'keyDown') return
+    // A native fullscreen transition can drop keyUp. A fresh press starts
+    // a new pair even if the previous renderer never received the release.
+    if (!key.isAutoRepeat) swallowed.delete(name)
+    else if (swallowed.has(name)) {
+      event.preventDefault()
+      return
+    }
+    if (key.control || key.alt || key.meta || key.shift) return
     if (name !== 'F11' && (name !== 'Escape' || !active())) return
     event.preventDefault()
-    if (key.isAutoRepeat || swallowed.has(name)) return
+    if (key.isAutoRepeat) return
     swallowed.add(name)
     void (name === 'Escape' || active() ? exit() : enter()).catch(report)
   }
