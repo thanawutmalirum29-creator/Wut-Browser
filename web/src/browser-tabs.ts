@@ -14,7 +14,8 @@ type HostState = {
   code?: string; qr?: string; enabled: boolean; status: string; reason?: string; service?: string;
   installed?: string[]; options?: HostOptions; version?: string; canShowWindows?: boolean; canAutostart?: boolean;
 };
-type Update = { available: boolean; verified: boolean; version: string; url?: string; reason?: string };
+type Channel = 'stable' | 'preview' | 'previous';
+type Update = { tag?: string; notes?: string; available: boolean; verified: boolean; version: string; url?: string; reason?: string };
 interface Desktop {
   quality: QualityBridge;
   load(): Promise<LocalTab[]>;
@@ -35,8 +36,8 @@ interface Desktop {
   setHost(enabled: boolean, options?: HostOptions): Promise<HostState>;
   inviteHost(): Promise<void>;
   hostStatus(): Promise<HostState>;
-  checkUpdates(): Promise<Update>;
-  downloadUpdate(): Promise<void>;
+  checkUpdates(channel: Channel): Promise<Update>;
+  downloadUpdate(tag: string): Promise<void>;
 }
 type RemoteState = { url: string; title: string; host: string; status: string };
 interface Receiver {
@@ -743,24 +744,57 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
   };
   const button = document.querySelector<HTMLButtonElement>('#desktop-update')!;
   const result = document.querySelector<HTMLElement>('#desktop-result')!;
+  const channel = document.createElement('select');
+  const tr = (en: string, th: string) => document.documentElement.lang === 'th' ? th : en;
+  channel.setAttribute('aria-label', tr('Desktop update channel', 'ช่องทางอัปเดต Desktop'));
+  for (const [value, label] of [['stable', 'Stable'], ['preview', 'Preview'],
+    ['previous', tr('Earlier Stable', 'Stable รุ่นก่อนหน้า')]]) {
+    channel.add(new Option(label, value));
+  }
+  button.before(channel);
+  channel.onchange = () => { result.replaceChildren(); };
   button.onclick = async () => {
-    button.disabled = true;
+    button.disabled = channel.disabled = true;
     result.textContent = hooks.text('checkingUpdate');
     try {
-      const update = await bridge.checkUpdates();
-      result.textContent = update.reason || hooks.text(!update.available ? 'noUpdate' : update.verified ? 'updateReady' : 'updateFailed');
-      if (update.available && update.verified) {
+      const selected = channel.value as Channel;
+      const update = await bridge.checkUpdates(selected);
+      const tag = update.tag;
+      if (!update.available) {
+        result.textContent = selected === 'previous' ? tr('No earlier Stable found.', 'ไม่พบ Stable รุ่นก่อนหน้า') : hooks.text('noUpdate');
+      } else if (!update.verified || !tag) {
+        result.textContent = hooks.text('updateFailed');
+      } else {
+        result.textContent = tag;
+        if (update.notes) {
+          const notes = document.createElement('details');
+          const summary = document.createElement('summary');
+          summary.textContent = tr('Release notes', 'รายละเอียดการเปลี่ยนแปลง');
+          notes.append(summary, update.notes);
+          result.append(notes);
+        }
         const download = document.createElement('button');
-        download.textContent = hooks.text('verifiedDownload') + ' · ' + update.version;
-        download.onclick = async () => {
+        if (selected === 'previous') {
+          const label = document.createElement('label');
+          const acknowledge = document.createElement('input');
+          acknowledge.type = 'checkbox';
+          label.append(acknowledge, tr('Download only. Back up profiles before installing. An older version may not read current sessions or paired devices.',
+            'ดาวน์โหลดเท่านั้น สำรองโปรไฟล์ก่อนติดตั้ง รุ่นเก่าอาจอ่านเซสชันหรือเครื่องที่จับคู่ไว้ไม่ได้'));
+          result.append(label);
           download.disabled = true;
-          try { await bridge.downloadUpdate(); result.textContent = hooks.text('installerReady'); }
+          acknowledge.onchange = () => { download.disabled = !acknowledge.checked; };
+        }
+        download.textContent = hooks.text('verifiedDownload') + ' · ' + tag;
+        download.onclick = async () => {
+          button.disabled = channel.disabled = true;
+          result.textContent = hooks.text('checkingUpdate');
+          try { await bridge.downloadUpdate(tag); result.textContent = hooks.text('installerReady'); }
           catch { result.textContent = hooks.text('updateFailed'); }
-          finally { download.disabled = false; }
+          finally { button.disabled = channel.disabled = false; }
         };
         result.append(' ', download);
       }
     } catch { result.textContent = hooks.text('updateFailed'); }
-    finally { button.disabled = false; }
+    finally { button.disabled = channel.disabled = false; }
   };
 }

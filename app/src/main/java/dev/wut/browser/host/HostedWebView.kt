@@ -104,6 +104,8 @@ internal class HostedWebView(
     private var retryAt = 0L
     private var healthySince = 0L
     private var cache: JSONObject? = null
+    private var regionBase: FrameTiles? = null
+    private var lastMode = FrameMode.FULL
     private var capturedAt = 0L
     private var generation = 0L
     private var lastQuality = 0
@@ -227,9 +229,10 @@ internal class HostedWebView(
 
     private fun current() = view ?: throw HostRejection("recovering")
 
-    private fun invalidateCapture() {
+    private fun invalidateCapture(keepBase: Boolean = false) {
         generation++
         cache = null
+        if (!keepBase) regionBase = null
     }
 
     override fun navigate(url: String) {
@@ -265,7 +268,7 @@ internal class HostedWebView(
 
     override suspend fun input(command: JSONObject) =
         controls?.input(command)?.also {
-            invalidateCapture()
+            invalidateCapture(keepBase = true)
         } ?: throw HostRejection("recovering")
 
     private suspend fun capture(page: WebView, size: HostViewport): CapturedResource<Bitmap> {
@@ -278,7 +281,45 @@ internal class HostedWebView(
         }
     }
 
-    override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject {
+    private data class Encoded(val full: JSONObject, val tiles: FrameTiles?, val patch: JSONObject?)
+
+    // Called off the UI thread while the captured bitmap is owned exclusively
+    // by this operation. A failed optional analysis leaves the JPEG usable.
+    private fun encode(image: Bitmap, jpeg: Int, mode: FrameMode, previous: FrameTiles?, known: String): Encoded {
+        val out = ByteArrayOutputStream()
+        check(image.compress(Bitmap.CompressFormat.JPEG, jpeg, out))
+        val bytes = out.toByteArray()
+        val data = Base64.encodeToString(bytes, Base64.NO_WRAP)
+        val full = JSONObject().put("data", data)
+        if (mode == FrameMode.REGION) {
+            try {
+                val tiles = FrameTiles.scan(image.width, image.height, jpeg) { strip, y, rows ->
+                    image.getPixels(strip, 0, image.width, 0, y, image.width, rows)
+                }
+                if (tiles != null) {
+                    val patch = tiles.smallerPatch(previous, known, data) { x, y, width, height ->
+                        val crop = Bitmap.createBitmap(image, x, y, width, height)
+                        try {
+                            out.reset()
+                            if (crop.compress(Bitmap.CompressFormat.PNG, 100, out))
+                                Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+                            else null
+                        } finally { if (crop !== image) crop.recycle() }
+                    }
+                    return Encoded(full.put("hash", tiles.hash), tiles, patch)
+                }
+            } catch (_: Exception) {
+                // The next opted-in full frame will establish a fresh baseline.
+            } catch (_: OutOfMemoryError) {
+                // The additional crop and its encoder are optional on low RAM.
+            }
+        }
+        val hash = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(bytes),
+            Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
+        return Encoded(full.put("hash", hash), null, null)
+    }
+
+    override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int, mode: FrameMode): JSONObject {
         val page = current()
         // Wait for the new layout to be drawn before cropping. A profile and its
         // live document stay attached through rotation and split-screen changes.
@@ -292,33 +333,38 @@ internal class HostedWebView(
         val now = SystemClock.elapsedRealtime()
         val version = generation
         val size = viewport.image(limit ?: height)
-        val frame = cache?.takeIf { now - capturedAt < 1000 / fps && lastHeight == size.height && lastQuality == jpeg } ?: run {
+        var patch: JSONObject? = null
+        val frame = cache?.takeIf { lastMode == mode && now - capturedAt < 1000 / fps &&
+            lastHeight == size.height && lastQuality == jpeg } ?: run {
             capture(page, size).use { resource ->
                 if (closed) throw HostRejection("recovering")
-                withContext(Dispatchers.Default) {
+                val previous = regionBase
+                val encoded = withContext(Dispatchers.Default) {
                     val captured = SystemClock.elapsedRealtime()
-                    val out = ByteArrayOutputStream()
-                    check(resource.value.compress(Bitmap.CompressFormat.JPEG, jpeg, out))
-                    val bytes = out.toByteArray()
-                    val hash = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(bytes),
-                        Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
-                    JSONObject().put("hash", hash).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
-                        .put("captureMs", captured - now).put("encodeMs", SystemClock.elapsedRealtime() - captured)
-                }.also {
-                    if (!closed && generation == version) {
-                        cache = it
-                        capturedAt = now
-                        lastHeight = size.height
-                        lastQuality = jpeg
+                    encode(resource.value, jpeg, mode, previous, known).also {
+                        it.full.put("captureMs", captured - now).put("encodeMs", SystemClock.elapsedRealtime() - captured)
                     }
                 }
+                if (!closed && generation == version) {
+                    // Cache only an independently decodable image. A dropped
+                    // patch, stale hash or probe must never strand the client.
+                    cache = encoded.full
+                    if (mode != FrameMode.PROBE) regionBase = encoded.tiles
+                    patch = encoded.patch
+                    capturedAt = now
+                    lastHeight = size.height
+                    lastQuality = jpeg
+                    lastMode = mode
+                }
+                encoded.full
             }
         }
         // An input, navigation, resize or renderer restart can supersede a
         // capture while the encoder runs off the main thread.
         if (closed || generation != version) throw HostRejection("busy")
         val hash = frame.getString("hash")
-        return JSONObject().put("hash", hash).put("data", if (hash == known) JSONObject.NULL else frame.get("data"))
+        val reply = patch ?: JSONObject().put("data", if (hash == known) JSONObject.NULL else frame.get("data"))
+        return reply.put("hash", hash)
             .put("captureMs", frame.getLong("captureMs")).put("encodeMs", frame.getLong("encodeMs"))
     }
 

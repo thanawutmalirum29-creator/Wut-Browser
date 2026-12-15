@@ -356,6 +356,17 @@
         return await measure(trace, value.op, () => request(active, '/v1/session', value))
       } catch (error) { verifiedAt = -Infinity; throw error }
     }
+    if (op === 'protocols' && !native) {
+      // The Update Center needs compatibility counts only. Do not decrypt,
+      // send a probe to a saved address, or return identifiers to the UI.
+      const hosts = await storage(db=>db.getAll())
+      const counts = {direct:0,peer:0,pending:0}
+      for (const row of hosts) {
+        if (String(row.id).startsWith('pending:')) counts.pending++
+        else if (hex(row.id)) counts[row.peer===true?'peer':'direct']++
+      }
+      return counts
+    }
     if (op === 'rename' && !native) return rename(value)
     if (op === 'retry' && !native && retry?.code) {
       return handle({ op: 'pair', value: retry.code }, trace)

@@ -29,7 +29,7 @@ class PeerRecoveryTest {
         override fun history(op: String) {}
         override fun resize(height: Int, viewport: HostViewport?) {}
         override suspend fun input(command: JSONObject) = JSONObject().put("ok", true).also { edits++ }
-        override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int) = JSONObject().also { captures++ }
+        override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int, mode: FrameMode) = JSONObject().also { captures++ }
         override fun close() { closed = true }
     }
 

@@ -20,6 +20,7 @@ services:
       - ./control.mjs:/opt/wut/desktop/host/vendor/control.mjs:ro
       - ./runtime.mjs:/opt/wut/desktop/host/vendor/runtime.mjs:ro
       - ./public/protocol.mjs:/opt/wut/desktop/host/vendor/protocol.mjs:ro
+      - ../desktop/host/region.mjs:/opt/wut/desktop/host/region.mjs:ro
       - ../desktop/host/browser.mjs:/opt/wut/desktop/host/browser.mjs:ro
       - ../desktop/host/capture-lifetime.mjs:/opt/wut/desktop/host/capture-lifetime.mjs:ro
       - ../desktop/host/index.mjs:/opt/wut/desktop/host/index.mjs:ro

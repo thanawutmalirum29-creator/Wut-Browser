@@ -63,7 +63,10 @@ def pack(root):
     folder.mkdir(exist_ok=True)
     name = sha(body) + ".json"
     (folder / name).write_bytes(body)
-    return dict(version=version[1], schema=1, build=manifest["build"], path="/channels/"+name, sha256=sha(body),
+    # Describe only reviewed release capabilities. A future pin with unknown
+    # pairings remains installable but cannot claim compatible Host protocols.
+    protocols = ["WUT1"] if pin["digest"] == "sha256:9d3f6dc01d92bcfe86620f34831abe3e35b39586a9b827276dac1de1246dbcd4" else []
+    return dict(version=version[1], schema=1, protocols=protocols, build=manifest["build"], path="/channels/"+name, sha256=sha(body),
                 assets=[dict(path=k,integrity=sri(v)) for k,v in sorted(files.items())])
 
 

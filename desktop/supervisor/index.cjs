@@ -11,7 +11,7 @@ function detached(executable, directory, launcher) {
     const env = { ...process.env }
     if (launcher) delete env.ELECTRON_RUN_AS_NODE
     else env.ELECTRON_RUN_AS_NODE = '1'
-    const child = spawn(launcher || executable, launcher ? ['--wut-supervisor'] : [script, directory], {
+    const child = spawn(launcher || executable, launcher ? ['--wut-supervisor', '--wut-session'] : [script, directory, '--session'], {
       env,
       detached: true, windowsHide: true, stdio: 'ignore'
     })
@@ -50,8 +50,8 @@ function createSupervisor({ userData, executable, packaged, version }) {
   async function sync() {
     const revision = store.intent()
     const automatic = managed() || preferences().autostart === true
-    service = packaged && (!revision || automatic)
-      ? await startup(!!revision, store, executable, script).catch(() => null) : null
+    service = packaged
+      ? await startup(!!revision && automatic, store, executable, script).catch(() => null) : null
     if (!revision || revision !== store.intent()) return
     if (!service || service === 'Windows sign-in') {
       await detached(executable, store.directory, packaged && portableLauncher())
@@ -89,8 +89,9 @@ function createSupervisor({ userData, executable, packaged, version }) {
 function runMountedService() {
   const { app } = require('electron')
   const store = state(path.join(app.getPath('userData'), 'supervisor'))
-  if (!store.intent()) return app.exit(0)
-  const worker = spawn(process.execPath, [script, store.directory], {
+  const session = process.argv.includes('--wut-session')
+  if (!store.intent() || (!session && store.read('host-options')?.autostart === false)) return app.exit(0)
+  const worker = spawn(process.execPath, [script, store.directory, ...(session ? ['--session'] : [])], {
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, windowsHide: true, stdio: 'ignore'
   })
   worker.once('error', () => app.exit(1))

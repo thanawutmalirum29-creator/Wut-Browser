@@ -26,6 +26,7 @@ class HostSessionsTest {
         var edits = 0
         var snapshots = 0
         var previews = 0
+        var frameMode: FrameMode? = null
         var viewport = HostViewport.display
         var rate = 0
         var closed = false
@@ -48,7 +49,8 @@ class HostSessionsTest {
             edits++
             return JSONObject().put("ok", true)
         }
-        override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject {
+        override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int, mode: FrameMode): JSONObject {
+            frameMode = mode
             rate = fps
             snapshots++
             allowCapture.await()
@@ -351,5 +353,23 @@ class HostSessionsTest {
         assertNull(rates.update(10_500L, 9, 12, 5))
         assertEquals(HostRates.Sample(2.5, 8.0, 2.0), rates.update(12_000L, 13, 2000, 500))
         assertEquals(HostRates.Sample(0.0, 0.0, 0.0), rates.update(13_000L, 13, 2000, 500))
+    }
+
+    @Test fun onlyOptedInPrivatePeersMayRequestRegionsAndProbesStayIndependent() = runBlocking {
+        val owner = "a".repeat(64)
+        assertTrue(sessions.execute(task("open"), owner).getBoolean("region"))
+        assertFalse(sessions.execute(task("open",second)).getBoolean("region"))
+        pages.forEach { it.allowCapture.complete(Unit) }
+        val request = task("frame")
+        sessions.execute(request, owner)
+        assertEquals(FrameMode.FULL, pages.first().frameMode)
+        sessions.execute(request.put("region", "true"), owner)
+        assertEquals(FrameMode.FULL, pages.first().frameMode)
+        sessions.execute(request.put("region", true), owner)
+        assertEquals(FrameMode.REGION, pages.first().frameMode)
+        sessions.execute(request.put("probe", true), owner)
+        assertEquals(FrameMode.PROBE, pages.first().frameMode)
+        sessions.execute(task("frame",second).put("region",true))
+        assertEquals(FrameMode.FULL, pages.last().frameMode)
     }
 }

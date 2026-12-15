@@ -37,14 +37,16 @@ object ResourcePolicy {
             PerformanceMode.ECO -> 1
             PerformanceMode.BALANCED -> minOf(base, 4)
             PerformanceMode.PERFORMANCE -> (base + 2).coerceIn(2, 10)
-            PerformanceMode.CUSTOM -> settings.customResidentCap.coerceIn(1, 16)
+            PerformanceMode.CUSTOM -> settings.customResidentCap.coerceAtLeast(1)
         }
         val cap = when (state.pressure) {
             PressureLevel.NORMAL -> requested
             PressureLevel.ELEVATED -> minOf(requested, 4)
             PressureLevel.CONSTRAINED -> minOf(requested, 2)
             PressureLevel.CRITICAL -> 1
-        }.coerceIn(1, 16)
+        }.coerceAtLeast(1)
+        // The split picker can show any number of tabs. This value determines
+        // only when to ask for consent to exceed the device recommendation.
         val paneBudget = if (cap >= 4) 4 else if (cap >= 2) 2 else 1
         return ResourceGuidance(
             residentCap = cap,

@@ -4,8 +4,8 @@ Working branch `feature/universal-host-next` from main `eefcbb0`. Scope follows 
 
 <!-- summary -->
 
-* **Feature Development Progress** 74.5% (70/94)
-* **Testing & QA Progress** 30.0% (6/20)
+* **Feature Development Progress** 75.5% (71/94)
+* **Testing & QA Progress** 35.0% (7/20)
 * **Release Progress** 0.0% (0/10)
 <!-- end -->
 
@@ -95,7 +95,7 @@ Count one point per implemented behavior in the table. Partial, in progress and 
 | U02 | Same-origin activation and manual return to compatible cached versions · sw-source.js | พัฒนาครบแล้ว |
 | U03 | Android Stable and prerelease checks, verified install-over · ReleaseUpdater | พัฒนาครบแล้ว |
 | U04 | Signed Desktop installer verification and downloads · updates.cjs | พัฒนาครบแล้ว |
-| U05 | Desktop Preview and user-selected verified version retrieval | กำลังพัฒนา |
+| U05 | Desktop Preview and explicit earlier Stable retrieval · updates.cjs | พัฒนาครบแล้ว |
 | U06 | Unified compatibility reporting across Android, Desktop, Host and Web | พัฒนาบางส่วน |
 | U07 | Data-preserving rollback on all native platforms subject to OS and schema limits | พัฒนาบางส่วน |
 | R01 | Owned WASM execution, library and local saves · web/src/runtime | พัฒนาครบแล้ว |
@@ -119,7 +119,7 @@ Count one point per implemented behavior in the table. Partial, in progress and 
 - [x] WUT1 input loss, snapshots and keyboard recovery
 - [x] Desktop region savings and fallback on real captures
 - [ ] Smart Streaming interaction, focus and budget integration
-- [ ] Channel selection, tamper rejection and compatibility
+- [x] Channel selection, tamper rejection and compatibility
 - [ ] Native setup, startup and packaging
 - [ ] Android build, JVM, lint and emulator suite
 - [ ] Signed data-preserving upgrades

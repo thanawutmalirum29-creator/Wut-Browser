@@ -1174,8 +1174,10 @@ private fun resourceReason(reason: String, th: Boolean): String {
     DisposableEffect(updater) { onDispose { updater.close() } }
     var status by remember{mutableStateOf("")}
     var busy by remember{mutableStateOf(false)}
-    var release by remember{mutableStateOf<ReleaseInfo?>(null)}
-    var apk by remember{mutableStateOf<VerifiedApk?>(null)}
+    val updatePrefs = remember(activity) { activity.getSharedPreferences("updates", 0) }
+    var preview by remember { mutableStateOf(updatePrefs.getBoolean("preview", false)) }
+    var release by remember(updater) { mutableStateOf<ReleaseInfo?>(null) }
+    var apk by remember(updater) { mutableStateOf<VerifiedApk?>(null) }
     Column(Modifier.verticalScroll(rememberScrollState())){
         Text("Wut Browser ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)
         TextButton(onClick = activity::requestDefaultBrowser) {
@@ -1191,9 +1193,28 @@ private fun resourceReason(reason: String, th: Boolean): String {
         }
         if (s.smartResources) PerformanceMode.entries.forEach{mode->Row(Modifier.fillMaxWidth().clickable{engine.updateSettings(s.copy(performanceMode=mode))},verticalAlignment=Alignment.CenterVertically){RadioButton(s.performanceMode==mode,{engine.updateSettings(s.copy(performanceMode=mode))});Text(when(mode){PerformanceMode.AUTO->t("Automatic · recommended","อัตโนมัติ · แนะนำ");PerformanceMode.ECO->t("Save resources","ประหยัดทรัพยากร");PerformanceMode.BALANCED->t("Balanced","สมดุล");PerformanceMode.PERFORMANCE->t("High performance","ประสิทธิภาพสูง");PerformanceMode.CUSTOM->t("Custom","กำหนดเอง")})}}
         if (s.smartResources) Text(t("Every mode responds to critical heat or low memory. Visible tabs and protected game tabs stay active; pinned or Keep running ordinary tabs can be reclaimed in a crisis.","ทุกโหมดมีการรับมือความร้อนและ RAM วิกฤต แท็บที่แสดงกับแท็บเกมได้รับการป้องกัน ส่วนแท็บทั่วไปที่ปักหมุดหรือคงการทำงานอาจถูกคืนหน่วยความจำในภาวะวิกฤต"),fontSize=11.sp)
-        if (s.performanceMode == PerformanceMode.CUSTOM) {
-            Metric(t("Resident WebView budget","งบจำนวน WebView"), s.customResidentCap.toString())
-            Slider(value = s.customResidentCap.toFloat(), onValueChange = { engine.updateSettings(s.copy(customResidentCap = it.roundToInt().coerceIn(1, 16))) }, valueRange = 1f..16f, steps = 14)
+        if (s.smartResources && s.performanceMode == PerformanceMode.CUSTOM) {
+            // Apply the complete number once. An intermediate digit must never
+            // shrink the live budget while the owner is editing a larger value.
+            var draft by remember(s.customResidentCap) { mutableStateOf(s.customResidentCap.toString()) }
+            val requested = draft.toIntOrNull()?.takeIf { it > 0 }
+            val suggested = engine.adaptiveState.recommendedResidentCap
+            WutTextField(th, draft, { if (it.all(Char::isDigit)) draft = it },
+                label = { Text(t("Live WebView budget", "จำนวน WebView ที่ต้องการให้ทำงาน")) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                isError = requested == null)
+            if (requested == null) Text(t("Enter a positive whole number.", "ใส่จำนวนเต็มที่มากกว่าศูนย์"),
+                color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+            else if (requested > suggested) Text(t(
+                "This device currently recommends $suggested. Extra tabs may increase heat and memory use.",
+                "ขณะนี้เครื่องแนะนำ $suggested แท็บ การเปิดเพิ่มอาจทำให้เครื่องร้อนและใช้หน่วยความจำสูง"),
+                color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+            Text(t("You can open more tabs after a warning. Under pressure Android may reclaim memory.",
+                "คุณเลือกเปิดเพิ่มได้หลังแจ้งเตือน เมื่อทรัพยากรตึงตัว Android อาจคืนหน่วยความจำ"), fontSize = 12.sp)
+            TextButton(onClick = { requested?.let { engine.updateSettings(s.copy(customResidentCap = it)) } },
+                enabled = requested != null && requested != s.customResidentCap) {
+                Text(t("Apply budget", "ใช้ค่าที่กำหนด"))
+            }
         }
         Text(t("Save resources recommends one live tab, requests 60 Hz and pauses idle ordinary tabs after 15 seconds. Automatic uses these settings on low-RAM phones.",
             "โหมดประหยัดแนะนำให้โหลดทีละแท็บ ขอใช้จอ 60 Hz และพักแท็บทั่วไปที่ไม่ได้ใช้งานหลัง 15 วินาที โหมดอัตโนมัติใช้การตั้งค่านี้บนเครื่อง RAM น้อย"), fontSize = 11.sp)
@@ -1212,7 +1233,40 @@ private fun resourceReason(reason: String, th: Boolean): String {
         Text(t("Updates from GitHub Releases","อัปเดตจาก GitHub Releases"),fontWeight=FontWeight.SemiBold)
         Text(t("Checks and downloads happen only when requested. Installation requires a matching package, checksum, signing certificate and newer version code.","ตรวจและดาวน์โหลดเมื่อคุณสั่งเท่านั้น การติดตั้งต้องผ่านการตรวจแพ็กเกจ checksum ใบรับรองลายเซ็น และหมายเลขรุ่นที่ใหม่กว่า"),fontSize=11.sp)
         Text(if(s.network.mode==NetworkMode.MANUAL_PROXY)t("Update downloads use the selected proxy with normal HTTPS verification.","ดาวน์โหลดอัปเดตผ่าน Proxy ที่เลือก พร้อมตรวจ HTTPS ตามปกติ")else t("Updates follow Android's network and proxy settings.","อัปเดตผ่านเครือข่ายและ Proxy ตามการตั้งค่าของ Android"),fontSize=11.sp)
-        Button(onClick={busy=true;status=t("Checking…","กำลังตรวจ…");scope.launch{try{val check=updater.checkForUpdate();release=check.latest.takeIf{check.updateAvailable};status=if(check.updateAvailable)t("Available: ${check.latest?.tag}","มีรุ่นใหม่: ${check.latest?.tag}")else t("No newer release is available.","ยังไม่มีรุ่นที่ใหม่กว่า")}catch(e:Exception){status=e.message?:"Update check failed"}finally{busy=false}}},enabled=!busy&&engine.networkReady,modifier=Modifier.padding(top=8.dp)){Text(t("Check for updates","ตรวจสอบอัปเดต"))}
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(false, true).forEach { option ->
+                FilterChip(selected = preview == option, enabled = !busy, onClick = {
+                    if (preview != option) {
+                        preview = option
+                        updatePrefs.edit().putBoolean("preview", option).apply()
+                        status = ""
+                        release = null
+                        apk = null
+                    }
+                }, label = { Text(if (option) "Preview" else "Stable") })
+            }
+        }
+        Text(t("Preview is experimental. Returning to Stable keeps your data and checks for a newer signed build. Android blocks lower version codes.",
+            "Preview เป็นรุ่นทดลอง เมื่อกลับมาเลือก Stable ระบบจะเก็บข้อมูลและตรวจหารุ่นที่ใหม่กว่า Android ไม่อนุญาตให้ติดตั้งทับด้วยเลขรุ่นที่ต่ำกว่า"), fontSize = 11.sp)
+        Button(onClick = {
+            busy = true
+            release = null
+            apk = null
+            status = t("Checking…","กำลังตรวจ…")
+            scope.launch {
+                try {
+                    val check = updater.checkForUpdate(preview)
+                    release = check.latest.takeIf { check.updateAvailable }
+                    status = if (check.updateAvailable) t("Available: ${check.latest?.tag}", "มีรุ่นใหม่: ${check.latest?.tag}")
+                        else t("No newer release in this channel.", "ยังไม่มีรุ่นใหม่กว่าในช่องนี้")
+                } catch (e: Exception) {
+                    status = e.message ?: t("Update check failed","ตรวจสอบอัปเดตไม่ได้")
+                } finally { busy = false }
+            }
+        }, enabled = !busy && engine.networkReady, modifier = Modifier.padding(top = 8.dp)) {
+            Text(t("Check for updates","ตรวจสอบอัปเดต"))
+        }
+        release?.notes?.takeIf { it.isNotBlank() }?.let { Text(it, fontSize = 12.sp) }
         if(status.isNotBlank())Text(status,fontSize=12.sp,modifier=Modifier.padding(vertical=8.dp))
         release?.let{r->OutlinedButton(onClick={busy=true;status=t("Downloading and verifying…","กำลังดาวน์โหลดและตรวจสอบ…");scope.launch{try{apk=updater.downloadAndVerify(r);status=t("Verified. Ready to install.","ตรวจสอบผ่าน พร้อมติดตั้ง")}catch(e:Exception){status=e.message?:"Verification failed"}finally{busy=false}}},enabled=!busy&&engine.networkReady){Text(t("Download ${r.tag}","ดาวน์โหลด ${r.tag}"))}}
         apk?.let { verified ->

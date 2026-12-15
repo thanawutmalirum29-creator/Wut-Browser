@@ -144,7 +144,18 @@ class AdaptivePolicyTest {
         assertTrue(ResourcePolicy.guidance(custom, critical).reduceBrowserEffects)
         assertTrue(ResourcePolicy.guidance(custom.copy(reduceBrowserEffects = true), normal).reduceBrowserEffects)
         assertEquals(1, ResourcePolicy.residentCap(custom.copy(customResidentCap = -20), normal))
-        assertEquals(16, ResourcePolicy.residentCap(custom.copy(customResidentCap = 100), normal))
+        assertEquals(100, ResourcePolicy.residentCap(custom.copy(customResidentCap = 100), normal))
+    }
+
+    @Test fun `a large custom budget remains intact across pressure and recovery`() {
+        val settings = custom.copy(customResidentCap = 137)
+        val tabs = List(40) { ordinary("resident-$it") }
+        val pressure = normal.copy(pressure = PressureLevel.CONSTRAINED)
+        assertTrue(ResourcePolicy.planAdaptive(tabs, emptySet(), settings, normal, 100_000).isEmpty())
+        assertEquals(2, ResourcePolicy.residentCap(settings, pressure))
+        assertEquals(TabLifecycle.Unloaded, ResourcePolicy.planAdaptive(tabs, emptySet(), settings, pressure, 100_000).single().target)
+        assertTrue(ResourcePolicy.planAdaptive(tabs, tabs.map { it.id }.toSet(), settings, pressure, 100_000).isEmpty())
+        assertEquals(137, ResourcePolicy.residentCap(settings, normal))
     }
 
     @Test fun `critical reclamation exhausts idle residents before pinned and keep running`() {

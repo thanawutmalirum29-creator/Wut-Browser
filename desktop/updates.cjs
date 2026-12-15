@@ -42,18 +42,38 @@ async function readJson(url) {
   }
   return JSON.parse(Buffer.concat(chunks))
 }
-async function checkUpdates({ version, platform, arch }) {
-  const latest = await readJson('https://api.github.com/repos/' + repo + '/releases/latest')
-  const next = latest.tag_name?.slice(1)
-  if (latest.draft || latest.prerelease || latest.tag_name !== 'v' + next || !newer(next, version)) {
-    return { available: false, version, verified: false }
+// A downgrade is a separate, user-selected download, never an automatic
+// response to "check for updates". The signed installer version has no suffix.
+function selectRelease(rows, version, channel) {
+  if (!['stable','preview','previous'].includes(channel) || !semver.test(version) ||
+      !Array.isArray(rows)) throw Error('Invalid update selection')
+  let best
+  for (const release of rows) {
+    if (release?.draft !== false || typeof release.tag_name !== 'string' ||
+        release.prerelease !== (channel === 'preview')) continue
+    const tag = release.tag_name
+    const next = tag.slice(1).replace(/-preview$/, '')
+    if (!semver.test(next) || tag !== 'v' + next + (release.prerelease ? '-preview' : '')) continue
+    if (channel === 'previous' ? !newer(version,next) : !newer(next,version)) continue
+    if (!best || newer(next,best.version)) best = { release, version:next }
   }
-  const result = { available: true, version: next, verified: false }
+  return best
+}
+async function checkUpdates({ version, platform, arch, channel = 'stable' }) {
+  if (!['stable','preview','previous'].includes(channel)) throw Error('Invalid update channel')
+  const endpoint = 'https://api.github.com/repos/' + repo + '/releases'
+  const rows = channel === 'stable' ? [await readJson(endpoint + '/latest')] :
+    await readJson(endpoint + '?per_page=20')
+  const choice = selectRelease(rows, version, channel)
+  if (!choice) return { available:false, version, verified:false, channel }
+  const { release:latest, version:next } = choice
+  const result = { available:true, version:next, tag:latest.tag_name, channel, verified:false,
+    notes:typeof latest.body === 'string' ? latest.body.slice(0, 1200) : '' }
   if (arch !== 'x64' || !['win32', 'linux'].includes(platform)) return { ...result, reason: 'Unsupported platform' }
   const suffix = platform === 'win32' ? (process.env.PORTABLE_EXECUTABLE_FILE ? '-portable.exe' : '-setup.exe')
     : process.env.APPIMAGE ? '.AppImage' : '.deb'
   const file = 'wut-browser-' + next + suffix
-  const base = 'https://github.com/' + repo + '/releases/download/v' + next + '/'
+  const base = 'https://github.com/' + repo + '/releases/download/' + latest.tag_name + '/'
   try {
     const envelope = await readJson(base + 'desktop-update.json')
     const digest = authenticate(envelope, next, file)
@@ -90,9 +110,9 @@ async function saveVerified(body, path, digest, size) {
   } finally { await rm(partial, { force:true }) }
 }
 async function downloadUpdate(options) {
-  const update = await checkUpdates(options)
+  const update = await checkUpdates({ ...options, channel:options.expected?.channel })
   if (!update.available || !update.verified || update.digest !== options.expected?.digest ||
-      update.file !== options.expected.file) throw new Error('No matching verified update')
+      update.file !== options.expected.file || update.tag !== options.expected.tag || update.size !== options.expected.size) throw new Error('No matching verified update')
   const directory = options.folder || await mkdtemp(join(tmpdir(), 'wut-update-'))
   const path = join(directory, update.file)
   try {
@@ -104,4 +124,4 @@ async function downloadUpdate(options) {
     throw error
   }
 }
-module.exports = { checkUpdates, downloadUpdate, newer, authenticate, saveVerified }
+module.exports = { selectRelease, checkUpdates, downloadUpdate, newer, authenticate, saveVerified }

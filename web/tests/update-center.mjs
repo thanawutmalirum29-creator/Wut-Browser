@@ -57,6 +57,10 @@ try {
       };
       const apply = async () => {
         await page.click('#channel-switch');
+        await page.waitForSelector('#channel-confirm[open]');
+        if ((await page.textContent('#channel-versions')).includes('Preview '+previewVersion+' (current)')) {
+          assert.match(await page.textContent('#channel-warning'),/Return to Preview/);
+        }
         await page.click('#channel-apply');
       };
       const reject = async reason => {
@@ -120,6 +124,14 @@ try {
         });
         await page.click('#channel-check');
         await page.waitForFunction(()=>!document.querySelector('#channel-check').disabled);
+        await page.click('#channel-review');
+        await page.waitForFunction(()=>!document.querySelector('#channel-review').disabled);
+        const report = await page.innerText('#channel-compatibility');
+        assert.match(report,/Saved data compatible/);
+        assert.match(report,/WUT2 1/);
+        assert.match(report,/Download and verification required/);
+        assert.ok(!report.includes('Owned test Host') && !report.includes('fixture.example.test'));
+        assert.equal(await page.locator('#channel-confirm').isVisible(),false);
       });
       await step('reject-sibling-window',async()=>{
         await reject('close other');
@@ -132,6 +144,11 @@ try {
       });
       await step('switch-to-released-stable',async()=>{
         await switchTo(stableVersion);
+        await page.click('#channel-review');
+        await page.waitForFunction(()=>!document.querySelector('#channel-review').disabled);
+        const report = await page.innerText('#channel-compatibility');
+        assert.match(report,/Files verified for offline switching/);
+        assert.match(report,/Android and Desktop/);
       });
       await step('offline-stable-preview-roundtrip',async()=>{
         await server.stop();
@@ -146,12 +163,22 @@ try {
         await server.start();
       });
       await step('reject-newer-storage-schema',async()=>{
+        await page.click('#channel-switch');
+        await page.waitForSelector('#channel-confirm[open]');
         await page.evaluate(()=>new Promise((done,fail)=>{
           const request=indexedDB.open('wut-web-launcher:profile:future',2);
           request.onsuccess=()=>{request.result.close();done();};
           request.onerror=()=>fail(request.error);
         }));
-        await reject('compatibility');
+        // A migration can happen after the read-only review and before
+        // confirmation. The worker must check again before committing.
+        await page.click('#channel-apply');
+        await page.waitForFunction(()=>document.querySelector('#channel-status').textContent.includes('compatibility'));
+        assert.ok((await page.textContent('#channel-versions')).includes('Preview '+previewVersion+' (current)'));
+        await page.click('#channel-switch');
+        await page.waitForFunction(()=>!document.querySelector('#channel-switch').disabled);
+        assert.equal(await page.locator('#channel-confirm').isVisible(),false);
+        assert.match(await page.innerText('#channel-status'),/compatibility/);
       });
       await step('reject-active-game',async()=>{
         await page.click('[data-nav=workspace]');

@@ -21,7 +21,7 @@ const packageStable = base === '/' && (process.env.WUT_STABLE_ARCHIVE ||
   process.env.CF_PAGES === '1' || process.env.GITHUB_ACTIONS === 'true');
 const stable = packageStable ? JSON.parse(execFileSync(process.platform === 'win32' ? 'python' : 'python3',
   [join(root, 'scripts/pack-stable.py')],{encoding:'utf8'})) : null;
-const channels = base === '/' ? { version: JSON.parse(await readFile(join(root,'package.json'))).version, schema:1, stable } : null;
+const channels = base === '/' ? { version: JSON.parse(await readFile(join(root,'package.json'))).version, schema:1, protocols:['WUT1','WUT2'], stable } : null;
 const entry = join(dist,'index.html');
 const html = await readFile(entry,'utf8');
 if (channels) await writeFile(entry,html.replace('</head>', '<script defer src="/update-center.js"></script></head>'));

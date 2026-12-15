@@ -52,7 +52,7 @@ class SessionStoreDeviceTest {
             profiles = listOf(BrowserProfile(), BrowserProfile("profile-A", "Test profile", 0xFF55AA88)),
             favorites = listOf(Favorite("test-favorite", "Lab", TEST_URL)),
             settings = BrowserSettings(language = "th", theme = "light", performanceMode = PerformanceMode.CUSTOM,
-                customResidentCap = 3, reduceBrowserEffects = true, prefer60HzDisplay = true,
+                customResidentCap = 137, reduceBrowserEffects = true, prefer60HzDisplay = true,
                 network = NetworkSettings(NetworkMode.MANUAL_PROXY, "proxy.example", 8443)),
             selectedTabId = "test-tab",
         )

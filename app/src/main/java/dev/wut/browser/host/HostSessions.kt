@@ -29,6 +29,8 @@ internal data class HostViewport(val width: Int, val height: Int) {
     }
 }
 
+internal enum class FrameMode { FULL, REGION, PROBE }
+
 internal interface HostPage : AutoCloseable {
     val title: String
     val url: String
@@ -39,7 +41,7 @@ internal interface HostPage : AutoCloseable {
     fun history(op: String)
     fun resize(height: Int, viewport: HostViewport?)
     suspend fun input(command: JSONObject): JSONObject
-    suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject
+    suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int, mode: FrameMode): JSONObject
 }
 
 internal class HostRejection(val code: String) : Exception()
@@ -150,8 +152,9 @@ internal class HostSessions(
     }
 
     private fun hiddenMetadata(task: JSONObject) = task.optBoolean("metadataOnly") && task.optBoolean("suspend")
-    private fun metadata(reply: JSONObject, url: String, seq: Long) = reply
+    private fun metadata(reply: JSONObject, url: String, seq: Long, owner: String) = reply
         .put("snapshotV2", true).put("maxSnapshot", 720).put("maxSnapshotFps", MAX_SNAPSHOT_FPS)
+        .put("region", owner.isNotEmpty())
         .put("autoFit", true).put("touchScroll", true)
         .put("url", url).put("seq", seq)
 
@@ -198,7 +201,7 @@ internal class HostSessions(
                     // Hidden panes keep their saved binding alive without
                     // allocating a display, loading a site or writing storage.
                     // A dormant page has no live title or captured image.
-                    return metadata(JSONObject(), saved.getString("url"), saved.getLong("seq"))
+                    return metadata(JSONObject(), saved.getString("url"), saved.getLong("seq"), owner)
                 }
                 if (op == "close") {
                     remove(session)
@@ -249,9 +252,16 @@ internal class HostSessions(
                         val fps = if (capture?.has("fps") == true) capture.getInt("fps") else 1
                         require((limit == null || limit in 64..1080) &&
                             jpeg in 30..90 && fps in 1..MAX_SNAPSHOT_FPS)
-                        page.snapshot(task.optString("known"), limit, jpeg, fps).also {
-                            if (task.optBoolean("probe") || tab.muted) it.put("data", JSONObject.NULL)
-                            else if (!it.isNull("data")) frames++
+                        val mode = when {
+                            task.optBoolean("probe") -> FrameMode.PROBE
+                            owner.isNotEmpty() && task.opt("region") == true -> FrameMode.REGION
+                            else -> FrameMode.FULL
+                        }
+                        page.snapshot(task.optString("known"), limit, jpeg, fps, mode).also {
+                            if (mode == FrameMode.PROBE || tab.muted) {
+                                it.remove("patch")
+                                it.put("data", JSONObject.NULL)
+                            } else if (!it.isNull("data")) frames++
                         }
                     } finally { tab.capture.unlock() }
                 }
@@ -276,7 +286,7 @@ internal class HostSessions(
                 persist()
                 if (tabs[session] !== tab) throw HostRejection("gone")
             }
-            return metadata(reply, page.url, tab.seq).put("title", page.title.take(160))
+            return metadata(reply, page.url, tab.seq, owner).put("title", page.title.take(160))
         } finally { tab.pending-- }
     }
 

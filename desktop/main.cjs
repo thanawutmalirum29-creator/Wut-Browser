@@ -73,7 +73,7 @@ async function start() {
   })
 
   const release = {version:app.getVersion(), platform:process.platform, arch:process.arch}
-  let pendingDownload, offered
+  let pendingDownload, offered, checkEpoch = 0
   async function download() {
     const expected = offered
     if (!expected?.verified) throw Error('Check for an update first')
@@ -92,12 +92,18 @@ async function start() {
     ...supervisor,
     peer: require('./vault.cjs').peers(userData, require('electron').safeStorage),
     ...require('./vault.cjs').createVault(userData, require('electron').safeStorage),
-    checkUpdates: async () => {
+    checkUpdates: async (channel = 'stable') => {
+      const epoch = ++checkEpoch
       offered = null
-      offered = await require('./updates.cjs').checkUpdates(release)
-      return offered
+      const candidate = await require('./updates.cjs').checkUpdates({ ...release, channel })
+      if (epoch !== checkEpoch) throw Error('Stale update request')
+      offered = candidate
+      return candidate
     },
-    downloadUpdate: () => pendingDownload ??= download().finally(() => { pendingDownload = null })
+    downloadUpdate: tag => {
+      if (!tag || offered?.tag !== tag || pendingDownload) throw Error('Check the selected release first')
+      return pendingDownload = download().finally(() => { pendingDownload = null })
+    }
   }
   for (const [name, action] of Object.entries(actions)) {
     ipcMain.handle('wut:' + name, (event, ...args) => {

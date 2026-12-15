@@ -173,6 +173,14 @@ async function choose(client,data) {
   };
   if (changing || data.build !== SHELL.build || !stable ||
       !['stable','preview'].includes(data.channel) || (data.channel === 'stable') === current) return {error:'changed'};
+  if (data.type === 'WUT_REVIEW_CHANNEL') {
+    // A review is read-only. It must not install an archive, claim pages,
+    // change the selected channel or prevent a later integrity check.
+    const cached = current ? await intact(CACHE,SHELL.assets) : await intact(stableCache,stable.assets);
+    const supported = current ? SHELL.channels.protocols : stable.protocols;
+    return {build:SHELL.build,channel:data.channel,cached,compatible:await compatible(),
+      protocols:supported || [],schema:SHELL.channels.schema};
+  }
   changing = true;
   try {
     const alone = async () => {
@@ -222,7 +230,7 @@ self.addEventListener('message', event => {
   if (!client || client.type !== 'window') return;
   const url = new URL(client.url);
   if (url.origin !== self.location.origin || ![SHELL.base, SHELL.base + 'index.html'].includes(url.pathname)) return;
-  if (SHELL.channels && ['WUT_CHANNELS','WUT_CHOOSE_CHANNEL'].includes(event.data?.type) && event.ports[0]) {
+  if (SHELL.channels && ['WUT_CHANNELS','WUT_REVIEW_CHANNEL','WUT_CHOOSE_CHANNEL'].includes(event.data?.type) && event.ports[0]) {
     event.waitUntil(choose(client,event.data).catch(()=>({error:'integrity'})).then(reply=>event.ports[0].postMessage(reply)));
   } else if (event.data?.type === 'WUT_SHELL_STATUS') {
     event.waitUntil(ready().then(value => event.ports[0]?.postMessage({ type: 'WUT_SHELL_STATUS', ready: value, build: SHELL.build })));

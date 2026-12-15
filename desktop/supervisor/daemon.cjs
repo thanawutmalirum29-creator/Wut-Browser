@@ -29,6 +29,12 @@ function startDaemon(directory, { managed = false, container = false, initialize
 }
 
 if (require.main === module) {
-  startDaemon(path.resolve(process.argv[2]), { managed: process.argv[3] === '--service' })
+  const directory = path.resolve(process.argv[2])
+  const managed = process.argv[3] === '--service'
+  // A stale login registration must not override a session-only choice,
+  // even if a system policy denied removal of the old service entry.
+  if (managed || process.argv[3] === '--session' || state(directory).read('host-options')?.autostart !== false) {
+    startDaemon(directory, { managed })
+  }
 }
 module.exports = { lockPath, startDaemon }

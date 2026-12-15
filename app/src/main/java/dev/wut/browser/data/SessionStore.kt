@@ -380,7 +380,7 @@ class SessionStore(context: Context) {
             put("keepScreenOn", snapshot.settings.keepScreenOn); put("orientation", snapshot.settings.orientation)
             put("smartResources", snapshot.settings.smartResources)
             put("protectTabs", snapshot.settings.protectTabs); put("thirdPartyCookies", snapshot.settings.thirdPartyCookies)
-            put("customResidentCap", snapshot.settings.customResidentCap.coerceIn(1, 16))
+            put("customResidentCap", snapshot.settings.customResidentCap.coerceAtLeast(1))
             put("reduceBrowserEffects", snapshot.settings.reduceBrowserEffects)
             put("prefer60HzDisplay", snapshot.settings.prefer60HzDisplay)
             put("fullscreenMode", snapshot.settings.fullscreenMode.name)
@@ -514,7 +514,7 @@ class SessionStore(context: Context) {
                 orientation = settings.optString("orientation", "auto").takeIf { it in setOf("auto", "portrait", "landscape") } ?: "auto",
                 smartResources = settings.optBoolean("smartResources", true),
                 protectTabs = settings.optBoolean("protectTabs", true), thirdPartyCookies = settings.optBoolean("thirdPartyCookies"),
-                customResidentCap = settings.optInt("customResidentCap", 4).coerceIn(1, 16),
+                customResidentCap = settings.optInt("customResidentCap", 4).coerceAtLeast(1),
                 reduceBrowserEffects = settings.optBoolean("reduceBrowserEffects"),
                 prefer60HzDisplay = settings.optBoolean("prefer60HzDisplay"),
                 fullscreenMode = FullscreenMode.entries.firstOrNull { it.name == settings.optString("fullscreenMode") }
