@@ -50,7 +50,10 @@
     const id = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
     const panel = document.querySelector('#smart-stream')
     const rate = document.querySelector('#rate')
-    let view = pane(), max = 0, negotiated = false, canFit = false, rtc = false, joined = false, ended = false
+    const automatic = new Option(tr('Snapshot · Auto (1–10 FPS)', 'Snapshot · อัตโนมัติ (1–10 FPS)'), 'auto')
+    automatic.hidden = automatic.disabled = true
+    rate.add(automatic, 0)
+    let view = pane(), max = 0, adaptiveFps = false, negotiated = false, canFit = false, rtc = false, joined = false, ended = false
     let latest = true, sharp = false, demand = false, probe, lastCheck = 0, previous, lastResult, details, storageError = false
     let changedAt = 0, decoded = 0, repeated = 0, total = 0, paints = 0, began = 0, targetPeriod = 0
     const store = (name,v) => { if (!write(name,v)) storageError = true }
@@ -73,7 +76,9 @@
         option.hidden = option.disabled = snapshot && !!max && Number(option.value)>max
       }
       height.value = String(snapshot ? captureHeight(current.height) : current.height)
-      rate.value = current.fps>1 ? String(current.fps) : max && current.snapshotRate>1 ? 's'+current.snapshotRate : '1'
+      automatic.disabled = automatic.hidden = !adaptiveFps
+      rate.value = current.fps>1 ? String(current.fps) : max && current.snapshotRate>1 ? 's'+current.snapshotRate :
+        adaptiveFps && current.mode==='auto' && !current.fixedRate ? 'auto' : '1'
       const notice = document.querySelector('#capability')
       notice.hidden = !negotiated
       if (!negotiated) return
@@ -166,7 +171,9 @@
       const limit = result.snapshotV2===true && [720,1080].includes(result.maxSnapshot) ? result.maxSnapshot : 0
       const enabled = result.autoFit===true
       const video = hasVideo===true
-      if (negotiated && max===limit && rtc===video && enabled===canFit) return
+      const adaptive = !!limit && result.adaptiveFps === 10
+      if (negotiated && max===limit && rtc===video && enabled===canFit && adaptiveFps===adaptive) return
+      adaptiveFps = adaptive
       negotiated = true
       max = limit
       rtc = video
@@ -197,11 +204,15 @@
       latest = demand = true
       sharp = hd
     }
-    function adjust(plan) {
+    function adjust(plan, autoPeriod) {
       if (!joined) return plan
       const c = shared.budget.config
       const main = shared.budget.focus === id
       const target = {...plan}
+      if (adaptiveFps && autoPeriod && delivery()==='adaptive' && !view.limit && !shared.budget.rate) {
+        target.period = autoPeriod
+        target.jpeg = Math.min(target.jpeg, 62)
+      }
       if (view.seconds && view.delivery === 'interval') target.period = interval(view.seconds)*1000
       if (view.height) target.height = view.height
       if (view.jpeg) target.jpeg = view.jpeg
@@ -312,7 +323,7 @@
       const age = changedAt ? ((now-changedAt)/1000).toFixed(1)+' s' : '—'
       const lines = [
         (id===group.focus ? tr('Streaming focus','จอหลักรับภาพ') : tr('Secondary','จอรอง'))+' · '+group.views.size+tr(' screens',' จอ'),
-        tr('Frames received','ภาพใหม่')+' '+paints+' · '+(paints*1000/Math.max(1,now-began)).toFixed(2)+' FPS',
+        tr('Frames received · visit average','ภาพใหม่ · เฉลี่ยทั้งรอบ')+' '+paints+' · '+(paints*1000/Math.max(1,now-began)).toFixed(2)+' FPS',
         tr('Last change','ภาพเปลี่ยนล่าสุด')+' '+age+' · '+tr('Unchanged','ภาพเดิม')+' '+repeated,
         tr('This screen','จอนี้')+' '+money(row?.bytes||0)+' · '+tr('Mean JPEG','JPEG เฉลี่ย')+' '+(paints ? Math.round(total/paints/1000)+' KB' : '—'),
         tr('All snapshot replies','ข้อมูลตอบกลับภาพรวม')+' '+money(usage.bytes),

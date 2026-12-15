@@ -123,9 +123,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     var cloudPlay by remember { mutableStateOf(false) }
     var tabMenu by remember { mutableStateOf<String?>(null) }
     var newTab by activity::newTabRequested
-    var newTabUrl by remember { mutableStateOf(WOLVESVILLE_URL) }
+    var newTabUrl by remember { mutableStateOf("") }
     var libraryGame by remember { mutableStateOf<Favorite?>(null) }
-    var newTabGame by remember { mutableStateOf(true) }
+    var newTabGame by remember { mutableStateOf(false) }
     var renamingTab by remember { mutableStateOf<String?>(null) }
     var tabName by remember { mutableStateOf("") }
     var chooserSlot by remember { mutableStateOf<Int?>(null) }
@@ -184,7 +184,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 Column(Modifier.fillMaxSize()) {
                     @Composable fun tabs() = TabStrip(engine, th, reducedEffects,
                         onLongPress = { tabMenu = it },
-                        onAdd = { newTabUrl = WOLVESVILLE_URL; newTabGame = true; newTab = true },
+                        onAdd = { newTabUrl = ""; newTabGame = false; newTab = true },
                         onExit = if (showTabs) activity::leaveFullscreen else null)
                     @Composable fun tools() = AddressBar(engine, th, onLibrary = { panel = "games" }, onMenu = { panel = "menu" },
                         onGaming = activity::requestFullscreen, onSplit = { splitPicker = true })
@@ -362,8 +362,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         if (newTab) NewTabDialog(engine, th, newTabUrl, newTabGame, libraryGame, onDismiss = {
             libraryGame = null
             newTab = false
-            newTabUrl = WOLVESVILLE_URL
-            newTabGame = true
+            newTabUrl = ""
+            newTabGame = false
         })
         renamingTab?.let { id ->
             AlertDialog(onDismissRequest = { renamingTab = null }, title = { Text(t("Rename tab", "ตั้งชื่อแท็บ")) },
@@ -443,7 +443,7 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
 @Composable
 private fun AddressBar(engine: BrowserEngine, th: Boolean, onLibrary: () -> Unit, onMenu: () -> Unit, onGaming: () -> Unit, onSplit: () -> Unit) {
     val tab = engine.tab(engine.selectedId)
-    var address by remember(tab?.id, tab?.url) { mutableStateOf(tab?.url ?: "") }
+    var address by remember(tab?.id, tab?.url) { mutableStateOf(tab?.url?.takeUnless { it == BLANK_PAGE }.orEmpty()) }
     val focus = LocalFocusManager.current
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -452,7 +452,10 @@ private fun AddressBar(engine: BrowserEngine, th: Boolean, onLibrary: () -> Unit
             key(tab?.id) {
                 WutTextField(th, address, { address = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-                    onGo = { tab?.id?.let { engine.navigate(it, address) }; focus.clearFocus() })
+                    onGo = {
+                        if (tab == null) engine.addTab(address) else engine.navigate(tab.id, address)
+                        focus.clearFocus()
+                    })
             }
             if (tab?.cloud != null) IconButton(onClick = { engine.cloudKeyboard(tab.id) }, Modifier.size(36.dp)) {
                 Icon(Icons.Default.Keyboard, if (th) "แป้นพิมพ์ Wut" else "Wut keyboard", Modifier.size(20.dp))
@@ -558,6 +561,8 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
                     Text(operation.profileName, fontWeight = FontWeight.SemiBold)
                     ProfileOperationNotice(engine, operation, th)
                 }
+            } else if (tab.url == BLANK_PAGE && tab.openerTabId == null && tab.error == null && !failedSave) {
+                // Blank local tabs need neither a renderer nor a restore prompt.
             } else if (pending || (tab.state == TabLifecycle.Unloaded && tab.error == null)) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.Memory, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
@@ -747,13 +752,14 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
     }
     var game by remember { mutableStateOf(initialGame) }
     var background by remember { mutableStateOf(false) }
-    val validUrl = UrlPolicy.normalize(url) != null
+    val blank = machine == null && libraryGame == null && url.isBlank()
+    val validUrl = blank || UrlPolicy.normalize(url) != null
     val selected = machine
     val profileAvailable = engine.multiProfileSupported && (selected == null ||
         (available && machines?.any { it.available && (selected == CloudTarget.Auto || selected.id == it.target.id) } == true))
     AlertDialog(onDismissRequest = onDismiss, title = { Text(t("New tab", "แท็บใหม่")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
         WutTextField(th, url, { url = it }, enabled = libraryGame == null, label = { Text("HTTPS URL") }, singleLine = true,
-            isError = !validUrl, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
+            isError = url.isNotBlank() && !validUrl, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
         if (libraryGame == null) Toggle(t("Game tab · protect from automatic suspension", "แท็บเกม · ป้องกันการพักอัตโนมัติ"), game) { game = it }
         Toggle(t("Add to tab list without loading", "เพิ่มรายการไว้ก่อน ยังไม่โหลด"), background) { background = it }
         Spacer(Modifier.height(10.dp))
@@ -845,7 +851,7 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
         if (libraryGame == null) engine.favorites.forEach { favorite -> TextButton(onClick = { url = favorite.url; game = true }) { Text(favorite.name) } }
     } }, confirmButton = {
         TextButton(onClick = {
-            if (validUrl && profileAvailable && engine.addTab(url, isGame = game, select = !background, cloud = selected, gameId = libraryGame?.id).isNotBlank()) onDismiss()
+            if (validUrl && profileAvailable && engine.addTab(if (blank) BLANK_PAGE else url, isGame = game || isKnownGameUrl(url), select = !background, cloud = selected, gameId = libraryGame?.id).isNotBlank()) onDismiss()
         }, enabled = validUrl && profileAvailable) { Text(t("Open", "เปิด")) }
     }, dismissButton = { TextButton(onClick = onDismiss) { Text(t("Cancel", "ยกเลิก")) } })
 }

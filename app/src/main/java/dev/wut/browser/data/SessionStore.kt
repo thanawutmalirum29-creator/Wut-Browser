@@ -425,8 +425,8 @@ class SessionStore(context: Context) {
                 gameId = optionalString(it, "gameId")?.also { game -> require(validIdentifier(game)) },
                 instanceId = optionalString(it, "instanceId")?.also { instance -> require(validIdentifier(instance)) },
                 siteQuality = if (it.has("cloud")) emptyMap() else decodeSites(it.optJSONObject("siteQuality")),
-                lastUrl = optionalString(it, "lastUrl")?.let(UrlPolicy::normalize) ?: WOLVESVILLE_URL,
-                lastTitle = optionalString(it, "lastTitle")?.take(160) ?: "Wolvesville",
+                lastUrl = optionalString(it, "lastUrl")?.let(UrlPolicy::normalize) ?: BLANK_PAGE,
+                lastTitle = optionalString(it, "lastTitle")?.take(160) ?: "New tab",
                 lastUserTitle = optionalString(it, "lastUserTitle")?.trim()?.take(160)?.takeIf(String::isNotEmpty))
         } }.also { require(it.distinctBy { profile -> profile.id }.size == it.size) { "Duplicate profile identifiers" } }.toMutableList().apply {
             if (none { it.id == DEFAULT_PROFILE }) add(0, BrowserProfile())
@@ -456,7 +456,7 @@ class SessionStore(context: Context) {
             }
             // Preserve an explicit missing profile reference for a truthful blocked tab. Dropping
             // the last such tab would silently turn restoration into a fresh-session bootstrap.
-            if (!UrlPolicy.isAllowedNavigation(url) && !(url == "about:blank" && opener != null)) null
+            if (!UrlPolicy.isAllowedNavigation(url) && !(url == BLANK_PAGE && target == null)) null
             else BrowserTab(id = id, url = url, title = it.optString("title", "Tab"), profileId = profile, cloud = target,
                 localOverride = if (target == null) decodeQuality(it.optJSONObject("localQuality")) else null,
                 pinned = it.optBoolean("pinned"), keepAlive = it.optBoolean("keepAlive"), muted = it.optBoolean("muted"),

@@ -169,10 +169,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     val displays=details.optInt("displays")
     val dormant=details.optInt("dormant")
     val battery=details.optInt("battery",-1)
-    val elapsed=details.optLong("upMs")
     Text(t("$displays displays · $dormant waiting to reconnect","$displays จอเสมือน · $dormant รอเชื่อมต่อ"))
-    val fps=if (elapsed>1000) "%.2f".format(details.optLong("frames")*1000.0/elapsed) else "—"
-    Text(t("All tabs $fps FPS · battery ","รวม $fps FPS · แบตเตอรี่ ")+if(battery>=0) "$battery%" else "—")
+    val fps = if (details.has("fps")) "%.2f".format(details.getDouble("fps")) else "—"
+    Text(t("Sent · all tabs $fps FPS · battery ","ส่งภาพรวม $fps FPS · แบตเตอรี่ ")+if(battery>=0) "$battery%" else "—")
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     var name by remember(details.optString("name")) { mutableStateOf(details.optString("name")) }
     WutTextField(th, name, { name = it.take(48) }, label = { Text(t("Device name", "ชื่อเครื่อง")) })

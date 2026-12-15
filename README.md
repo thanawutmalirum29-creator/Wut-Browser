@@ -1,8 +1,10 @@
 # Wut Browser
 
-## 0.3.7 · เต็มจอ แป้นพิมพ์ และการเชื่อมต่อ Cloud
+## 0.3.8 · หน้าเปล่าและการส่งภาพจาก Android Host
 
-Android 8 ขึ้นไป (versionCode 13), Windows x64, Linux x64, Web และ Cloud ใช้เลขรุ่น 0.3.7 ร่วมกัน
+Android 8 ขึ้นไป (versionCode 14), Windows x64, Linux x64, Web และ Cloud ใช้เลขรุ่น 0.3.8 ร่วมกัน
+
+เมื่อเปิดแอป Android ใหม่ แท็บเดิมจะอยู่ในรายการ แตะเพื่อโหลด หรือพิมพ์ที่อยู่เพื่อเปิดเว็บ เลือกเกมจากคลังได้ตามเดิม อัปเดตทั้งเครื่องส่งและเครื่องรับเพื่อใช้ Snapshot อัตโนมัติ 1–10 FPS ค่าจริงขึ้นกับภาพที่เปลี่ยน เครื่อง และเครือข่าย
 
 กด Esc หรือ F11 เพื่อออกจากเต็มจอบน Desktop ได้แม้โฟกัสอยู่ในเกม มีปุ่มออกเหนือหน้าต่างเกม ใช้แป้นพิมพ์จริงเป็นค่าเริ่มต้นและเปิด Wut Keyboard ได้ตามต้องการ ดู [สิ่งที่เปลี่ยนและขอบเขตการตรวจสอบ](docs/RELEASE_NOTES.md)
 
@@ -61,7 +63,7 @@ Web Edition มี Launcher, คลังไฟล์ในเครื่อง
 
 Wut Browser uses Kotlin, Jetpack Compose, Android System WebView and AndroidX WebKit. Pages run on the player's device and connect to websites through Android's assigned network or an explicitly selected administrator-approved proxy. Cloud Play runs only on explicit request and uses a separately managed host. The receiver sends game input over WebRTC, with no access to the local tab through a JavaScript bridge.
 
-The first target game is **Wolvesville**. The starting address is [`https://www.wolvesville.com/?play`](https://www.wolvesville.com/?play), reached through the official site's Play in browser control. Wut Browser is an independent project and is not affiliated with or endorsed by Wolvesville.
+The first target game is **Wolvesville**. The game library links to [`https://www.wolvesville.com/?play`](https://www.wolvesville.com/?play), reached through the official site's Play in browser control. Wut Browser is an independent project and is not affiliated with or endorsed by Wolvesville.
 
 **Android v0.1.8** / versionCode `9` · **Application ID** `dev.wut.browser` · **Minimum Android** 8.0 / API 26
 
@@ -92,7 +94,7 @@ Check the matching SHA256SUMS file in the [release](https://github.com/thanawutm
 ## เริ่มใช้งานภาษาไทย
 
 1. เปิดหน้า **Releases** ดาวน์โหลด APK และอ่านชนิดการเซ็นไฟล์กับข้อจำกัดของรุ่นนั้นก่อนติดตั้ง อนุญาตการติดตั้งจากแหล่งนี้เมื่อ Android ถาม
-2. เปิด Wut Browser เพื่อเข้าหน้าเล่น Wolvesville ใช้ช่องทางเข้าสู่ระบบที่เว็บไซต์รองรับ การเข้าสู่ระบบผ่านเบราว์เซอร์ภายนอกจะไม่ย้ายคุกกี้กลับเข้าโปรไฟล์ Wut โดยอัตโนมัติ
+2. เปิด Wut Browser แล้วเลือก Wolvesville จากคลังเกม ใช้ช่องทางเข้าสู่ระบบที่เว็บไซต์รองรับ การเข้าสู่ระบบผ่านเบราว์เซอร์ภายนอกจะไม่ย้ายคุกกี้กลับเข้าโปรไฟล์ Wut โดยอัตโนมัติ
 3. กด **+** เพื่อเปิดแท็บใหม่ กดค้างบนแท็บเพื่อทำสำเนา ปักหมุด ย้าย เปลี่ยนโปรไฟล์ หรือจัดการทรัพยากร
 4. แท็บใหม่ใช้โปรไฟล์อิสระเป็นค่าเริ่มต้นเมื่อ WebView รองรับ เปิด **เมนู → โปรไฟล์เบราว์เซอร์** เพื่อตั้งชื่อ เปิดโปรไฟล์ที่ปิดเก็บไว้ หรือล้าง/ลบเฉพาะโปรไฟล์ การปิดแท็บเก็บข้อมูลโปรไฟล์ไว้; หน้าต่างย่อยของเว็บไซต์ใช้โปรไฟล์ของแท็บต้นทาง หากไม่รองรับ แอปแสดงข้อจำกัดและให้เลือก Default ร่วมกันโดยตรง
 5. ใช้ **แบ่งหน้าจอ** เพื่อเลือกสองแท็บ หรือสี่แท็บบนจอใหญ่ ลากตัวแบ่งเพื่อปรับขนาด แตะหน้าต่างเพื่อเลือกควบคุม

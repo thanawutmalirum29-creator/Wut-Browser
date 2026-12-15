@@ -1,3 +1,11 @@
+# Wut Browser 0.3.8 Stable
+
+Android code 14 upgrades the signed [0.3.7 release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.3.7) in place. Cold launch keeps saved tabs unloaded. The signed upgrade harness must select the existing offline tab before checking the four stores. Android Host distinguishes a missing draw from a dormant session. See `host-frames.json` in the full Android suite for foreground, stopped Activity and resumed JPEG capture measurements. The separate loopback receiver test counts canvas paints. Neither measures a physical phone pair or locked-screen play.
+
+Use [the release controls](docs/RELEASE_PIPELINE.md) and check [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) for actual publication status. Owner requested only short checks for this release. Record 30/60/120-minute endurance as `not_run`.
+
+## Previous release
+
 # Wut Browser 0.3.7 Stable
 
 The owner requested a single version for Android (code 13), Windows, Linux, Web and Cloud. [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) must pass short CI before merge. [Release controls](docs/RELEASE_PIPELINE.md) require all five Cloud smoke measurements and record continuous testing as `not_run` for this version. No 30, 60 or 120 minute workload is scheduled for this release.

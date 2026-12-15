@@ -52,7 +52,7 @@ copy_private() {
 }
 
 collect_suite() {
-  for name in network-test-evidence device-test-evidence independent-session-evidence profile-operation-evidence gaming-controls-evidence; do
+  for name in host-frames network-test-evidence device-test-evidence independent-session-evidence profile-operation-evidence gaming-controls-evidence; do
     copy_private "files/$name.json" "$out/$name.json" || true
   done
   if [[ -f "$out/device-test-evidence.json" ]]; then
@@ -236,7 +236,7 @@ fi
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 # These are test evidence only. Browser data, profiles and saved sessions remain intact.
-adb shell run-as dev.wut.browser rm -f files/network-test-evidence.json files/device-test-evidence.json \
+adb shell run-as dev.wut.browser rm -f files/host-frames.json files/network-test-evidence.json files/device-test-evidence.json \
   files/localization-evidence.json files/profile-localization-evidence.json \
   files/independent-session-evidence.json files/profile-operation-evidence.json files/gaming-controls-evidence.json
 adb shell run-as dev.wut.browser rm -rf files/independent-session-metrics files/gaming-controls files/system-fullscreen-notices
@@ -376,6 +376,7 @@ PY
 
 stage=rendered-fixture-summary
 adb shell am start -W -n dev.wut.browser/.MainActivity > "$out/launch-result.txt"
+python3 scripts/select-upgrade-tab.py
 render_ready=0
 render_deadline=$((SECONDS + 45))
 render_adb() {

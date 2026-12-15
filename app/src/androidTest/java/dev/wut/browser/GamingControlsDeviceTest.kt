@@ -325,6 +325,12 @@ class GamingControlsDeviceTest {
             assertTrue("Controlled metadata preserves the existing operation journal", store.awaitIdle())
             scenario = ActivityScenario.launch(MainActivity::class.java)
             scenario.onActivity { engine = it.engine }
+            waitFor("Cold launch restored the list") { main { engine.sessionReady && engine.networkReady } }
+            main {
+                assertNull(engine.selectedId)
+                assertEquals(0, engine.webViewCount)
+                engine.selectTab(seed)
+            }
             ready(seed)
             current.put("webViewVersion", main { engine.webViewVersion }).put("multiProfileSupported", main { engine.multiProfileSupported })
             body()

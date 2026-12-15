@@ -112,3 +112,18 @@ test('64/128/512 kbps presets budget real response bytes and keep pacing through
     assert.equal(new WutNetwork().wait(200, mode), 0)
   }
 })
+
+test('Android auto snapshots ramp up only with sustained motion and back off for static or slow links', () => {
+  const n = new WutNetwork()
+  assert.equal(n.snapshotPeriod(0,{}),200)
+  for (let i = 1; i <= 4; i++) n.sample({now:i*200,elapsed:65,bytes:10000})
+  assert.equal(n.snapshotPeriod(800,{sessions:1}),100)
+  assert.equal(n.snapshotPeriod(800,{sessions:2}),200)
+  assert.equal(n.snapshotPeriod(800,{cpuPercent:89}),1000)
+  for (let i = 1; i <= 3; i++) n.sample({now:800+i*100,elapsed:30,bytes:0})
+  assert.equal(n.snapshotPeriod(1100,{}),1000)
+  n.interact(1200)
+  assert.equal(n.snapshotPeriod(1200,{}),200)
+  n.sample({now:1500,elapsed:950,bytes:12000})
+  assert.equal(n.snapshotPeriod(1500,{}),1000)
+})

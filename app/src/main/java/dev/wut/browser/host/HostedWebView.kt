@@ -4,9 +4,12 @@ import android.annotation.SuppressLint
 import android.app.Presentation
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
+import android.media.Image
 import android.media.ImageReader
 import android.os.Handler
 import android.os.Looper
@@ -29,6 +32,7 @@ import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -75,8 +79,19 @@ internal class HostedWebView(
     // Completion must still run after preserve() cancels renderer/image-reader
     // callbacks. Native PixelCopy owns its destination until that completion.
     private val captureHandler = Handler(Looper.getMainLooper())
-    private val sink = ImageReader.newInstance(WIDTH, HEIGHT, PixelFormat.RGBA_8888, 2).apply {
-        setOnImageAvailableListener({ it.acquireLatestImage()?.close() }, handler)
+    // Retain one recent composition of this private display only. Two free
+    // slots let acquireLatestImage discard older frames without blocking HWUI.
+    private var latest: Image? = null
+    private var draws = 0L
+    private var cachedDraw = -1L
+    private val sink = ImageReader.newInstance(WIDTH, HEIGHT, PixelFormat.RGBA_8888, 3).apply {
+        setOnImageAvailableListener({ reader ->
+            if (!closed) reader.acquireLatestImage()?.let { next ->
+                latest?.close()
+                latest = next
+                draws++
+            }
+        }, handler)
     }
     private val display = try {
         checkNotNull(context.getSystemService(DisplayManager::class.java).createVirtualDisplay(
@@ -104,7 +119,8 @@ internal class HostedWebView(
         try {
             require(profile.matches(Regex("host-[0-9a-f-]{36}")) && HostEgress.allowed(location))
             val window = requireNotNull(presentation.window)
-            window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+            window.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
             presentation.setCancelable(false)
             attach()
@@ -229,10 +245,13 @@ internal class HostedWebView(
     }
 
     override fun resize(height: Int, viewport: HostViewport?) {
+        if (height == this.height && (viewport == null || viewport == this.viewport)) return
         if (viewport != null && viewport != this.viewport) {
             val page = current()
             controls?.cancelTouch()
             this.viewport = viewport
+            latest?.close()
+            latest = null
             page.layoutParams = page.layoutParams.apply {
                 width = viewport.width
                 this.height = viewport.height
@@ -249,13 +268,34 @@ internal class HostedWebView(
             cache = null
         } ?: throw HostRejection("recovering")
 
+    // Some providers cannot PixelCopy a Presentation window reliably. The
+    // display sink has the same page (including WebGL), with padded RGBA rows.
+    // This path runs only after PixelCopy fails. Never read the owner's screen.
+    private fun copyComposition(target: Bitmap, crop: Rect): Boolean {
+        val image = latest ?: return false
+        val plane = image.planes.singleOrNull() ?: return false
+        if (plane.pixelStride != 4 || plane.rowStride % 4 != 0 ||
+            !Rect(0, 0, image.width, image.height).contains(crop)) return false
+        val source = createBitmap(plane.rowStride / 4, image.height, Bitmap.Config.ARGB_8888)
+        return try {
+            val pixels = plane.buffer.duplicate()
+            if (pixels.remaining() < source.byteCount) return false
+            source.copyPixelsFromBuffer(pixels)
+            Canvas(target).drawBitmap(source, crop, Rect(0, 0, target.width, target.height),
+                Paint(Paint.FILTER_BITMAP_FLAG))
+            true
+        } finally { source.recycle() }
+    }
+
     override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject {
         val page = current()
         // Wait for the new layout to be drawn before cropping. A profile and its
         // live document stay attached through rotation and split-screen changes.
         if (page.isLayoutRequested || page.width != viewport.width || page.height != viewport.height) {
-            suspendCancellableCoroutine<Unit> { ready ->
-                page.postOnAnimation { page.postOnAnimation { if (ready.isActive) ready.resume(Unit) } }
+            withTimeoutOrNull(160) {
+                suspendCancellableCoroutine { ready ->
+                    page.postOnAnimation { page.postOnAnimation { if (ready.isActive) ready.resume(Unit) } }
+                }
             }
             if (page !== view || page.width != viewport.width || page.height != viewport.height)
                 throw HostRejection("recovering")
@@ -263,19 +303,36 @@ internal class HostedWebView(
         val now = SystemClock.elapsedRealtime()
         val version = generation
         val size = viewport.image(limit ?: height)
-        val frame = cache?.takeIf { now - capturedAt < 1000 / fps && lastHeight == size.height && lastQuality == jpeg } ?: run {
+        val draw = draws
+        // Allow a little request jitter at the target cadence. An unchanged
+        // display needs no extra copy/encode. Periodically recheck even if the
+        // device stopped reporting image callbacks.
+        val frame = cache?.takeIf {
+            val age = now - capturedAt
+            (age < 900 / fps || (draw == cachedDraw && age < 1000)) &&
+                lastHeight == size.height && lastQuality == jpeg
+        } ?: run {
             val position = IntArray(2).also(page::getLocationInWindow)
             val crop = Rect(position[0], position[1], position[0] + page.width, position[1] + page.height)
             val captured = awaitCapture(createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888), Bitmap::recycle) { image, complete ->
-                PixelCopy.request(requireNotNull(presentation.window), crop, image, { status ->
-                    complete(if (status == PixelCopy.SUCCESS) null else HostRejection("recovering"))
-                }, captureHandler)
+                fun finish(status: Int) {
+                    val valid = !closed && page === view && version == generation
+                    val ok = valid && (status == PixelCopy.SUCCESS ||
+                        runCatching { copyComposition(image, crop) }.getOrDefault(false))
+                    if (!ok && valid) page.postInvalidateOnAnimation()
+                    complete(if (ok) null else HostRejection("recovering"))
+                }
+                try {
+                    PixelCopy.request(requireNotNull(presentation.window), Rect(crop), image, ::finish, captureHandler)
+                } catch (_: IllegalArgumentException) {
+                    finish(PixelCopy.ERROR_SOURCE_NO_DATA)
+                }
             }
             captured.use { resource ->
                 if (closed) throw HostRejection("recovering")
                 withContext(Dispatchers.Default) {
                     val captured = SystemClock.elapsedRealtime()
-                    val out = ByteArrayOutputStream()
+                    val out = ByteArrayOutputStream(size.width * size.height / 4)
                     check(resource.value.compress(Bitmap.CompressFormat.JPEG, jpeg, out))
                     val bytes = out.toByteArray()
                     val hash = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(bytes),
@@ -285,6 +342,7 @@ internal class HostedWebView(
                 }.also {
                     if (!closed && generation == version) {
                         cache = it
+                        cachedDraw = draw
                         capturedAt = now
                         lastHeight = size.height
                         lastQuality = jpeg
@@ -320,6 +378,8 @@ internal class HostedWebView(
     private fun detach() {
         val previous = view ?: return
         view = null
+        latest?.close()
+        latest = null
         controls = null
         generation++
         cache = null
@@ -333,6 +393,8 @@ internal class HostedWebView(
         handler.removeCallbacksAndMessages(null)
         runCatching { detach() }
         runCatching { presentation.dismiss() }
+        latest?.close()
+        latest = null
         display.release()
         sink.close()
     }

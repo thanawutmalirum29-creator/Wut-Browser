@@ -61,13 +61,39 @@ class BrowserDeviceTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { engine = it.engine }
         waitFor("Encrypted session startup completed") { main { engine.sessionReady && engine.networkReady } }
-        main { engine.selectTab(seed); engine.webView(seed) }
+        main {
+            assertNull("Cold startup must not select a saved website", engine.selectedId)
+            assertEquals(0, engine.webViewCount)
+            assertNull(engine.webView(seed))
+            engine.selectTab(seed)
+            engine.webView(seed)
+        }
         ready(seed)
     }
 
     @After fun finish() {
         if (::scenario.isInitialized) scenario.close()
         assertTrue("Final encrypted session checkpoint completed", SessionStore(context).awaitIdle())
+    }
+
+    @Test fun lastTabAndNewLocalTabsStayBlankUntilNavigation() {
+        assumeTrue(main { engine.multiProfileSupported })
+        val first = main {
+            assertTrue(engine.closeTab(seed, confirmed = true))
+            engine.tabs.single().id
+        }
+        val second = main { engine.addTab() }
+        waitFor("Blank tab mappings saved") { main { engine.pendingTabIds.isEmpty() } }
+        val store = SessionStore(context)
+        assertTrue(store.awaitIdle())
+        assertEquals(setOf(first, second), store.load().tabs.map { it.id }.toSet())
+        main {
+            assertEquals(0, engine.webViewCount)
+            assertTrue(engine.tabs.all { it.url == "about:blank" && !it.isGame && it.cloud == null })
+            assertTrue(engine.navigate(second, TEST_URL))
+        }
+        ready(second)
+        assertEquals(1, main { engine.webViewCount })
     }
 
     @Test fun oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments() {

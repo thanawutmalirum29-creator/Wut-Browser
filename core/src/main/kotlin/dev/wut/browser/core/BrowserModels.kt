@@ -3,6 +3,7 @@ package dev.wut.browser.core
 import java.util.UUID
 import java.net.URI
 
+const val BLANK_PAGE = "about:blank"
 const val DEFAULT_PROFILE = "Default"
 const val WOLVESVILLE_URL = "https://www.wolvesville.com/?play"
 const val TEST_URL = "https://appassets.androidplatform.net/test/index.html"
@@ -22,8 +23,8 @@ fun isKnownGameUrl(url: String): Boolean = runCatching {
 
 data class BrowserTab(
     val id: String = UUID.randomUUID().toString(),
-    val url: String = WOLVESVILLE_URL,
-    val title: String = "Wolvesville",
+    val url: String = BLANK_PAGE,
+    val title: String = "New tab",
     val profileId: String = DEFAULT_PROFILE,
     val pinned: Boolean = false,
     val keepAlive: Boolean = false,
@@ -47,8 +48,8 @@ data class BrowserProfile(
     val id: String = DEFAULT_PROFILE,
     val name: String = "Default",
     val colorArgb: Long = 0xFF8576FF,
-    val lastUrl: String = WOLVESVILLE_URL,
-    val lastTitle: String = "Wolvesville",
+    val lastUrl: String = BLANK_PAGE,
+    val lastTitle: String = "New tab",
     val lastUserTitle: String? = null,
     val cloud: CloudTarget? = null,
     val siteQuality: Map<String, LocalQuality> = emptyMap(),

@@ -900,3 +900,24 @@ test('an interrupted legacy pointer pauses input while retaining the same visibl
     assert.equal(await document.evaluate(doc=>doc===window.document),true)
     await r.identity()
   })
+
+test('Android Auto paints motion, stops requesting images when hidden and resumes the same tab',
+  {timeout:25000},async t => {
+    const r = await receiver(t,{...v2(720),adaptiveFps:10},
+      {height:360,snapshotRate:1,mode:'auto',stream:{delivery:'adaptive'}})
+    assert.equal(await r.selected('#rate'),'auto')
+    const count = () => r.page.evaluate(()=>Number(document.querySelector('#snapshot').dataset.frame))
+    const start = await count(), began = performance.now()
+    await r.page.waitForFunction(start=>Number(document.querySelector('#snapshot').dataset.frame)>=start+10,start,
+      {timeout:7000})
+    const frames = await count()-start, elapsed = performance.now()-began
+    t.diagnostic(JSON.stringify({androidAutoLoopback:true,frames,elapsed,paintedFps:frames*1000/elapsed}))
+    assert.ok(r.calls.some(b=>b.capture?.fps >= 5))
+    await r.operation(b=>b.metadataOnly && b.suspend,()=>r.page.evaluate(()=>window.wutTab.visible(false)))
+    await r.quiet(600)
+    await r.operation(r.full,()=>r.page.evaluate(()=>window.wutTab.visible(true)))
+    await r.page.locator('#rate').selectOption('1')
+    assert.equal(await r.selected('#rate'),'1')
+    assert.equal(r.calls.filter(b=>b.op==='open').length,1)
+    await r.retained()
+  })
