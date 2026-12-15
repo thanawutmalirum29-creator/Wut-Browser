@@ -135,8 +135,8 @@ def rate(value):
     time.sleep(2)
 
 def launch(serial):
-    apk=Path('trial/Wut-Browser-0.3.9-test.4.apk')
-    assert hashlib.sha256(apk.read_bytes()).hexdigest()=='227a629b924eca17a5c023d50889969b0d6a763352a7b239042d2adb002c7ae5'
+    apk=Path('trial/Wut-Browser-0.3.9-test.5.apk')
+    assert hashlib.sha256(apk.read_bytes()).hexdigest()=='bb7e651df2eb9b5874445b74ea15c848efed0873c50224b437b9f5b18a22aea4'
     adb(serial,'install',str(apk))
     component=TRIAL+'/'+PACKAGE+'.MainActivity'
     assert b'Status: ok' in adb(serial,'shell','am','start','-W','-n',component)

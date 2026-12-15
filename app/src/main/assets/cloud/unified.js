@@ -55,6 +55,7 @@
   async function fit() {
     const view = paneSize()
     if (!view || closed || retired || !connected || !autoFit || fitting || sameSize(fitted, view)) return
+    if (direct?.peer && !navigator.onLine) return
     if (applying) return resize()
     if (direct?.peer && session.fps > 1) return quality()
     releasePointer()
@@ -110,7 +111,10 @@
     const w = video.hidden ? image.width : video.videoWidth
     const h = video.hidden ? image.height : video.videoHeight
     const mismatch = view && w && h && Math.abs(w * view.height - h * view.width) > 2 * Math.max(view.height, view.width)
-    if (autoFit && mismatch && !fitting && sameSize(fitted, view) && !sameSize(retriedSize, view)) {
+    // While video starts the visible canvas is the previous JPEG. Its
+    // aspect ratio cannot tell us whether the new video size was applied.
+    const waitingForVideo = direct?.peer && video.hidden && (applying || streaming || session?.fps > 1)
+    if (!waitingForVideo && autoFit && mismatch && !fitting && sameSize(fitted, view) && !sameSize(retriedSize, view)) {
       // An idempotent open can refer to a previous viewport. Retry once
       // per size rather than inferring success from the request alone.
       retriedSize = view
@@ -938,7 +942,7 @@
       window.WutKeyboard?.hide()
       if (docked) void toggleDetails(false)
     }
-    else if (connected && session.fps > 1 && !streaming && !applying) void quality()
+    else if (connected && navigator.onLine && session.fps > 1 && !streaming && !applying) void quality()
     // One outstanding request, with priority on return to a visible pane.
     network.resetMotion()
     if (active && network.response < 350 && !network.slow) lastSnapshot = -Infinity

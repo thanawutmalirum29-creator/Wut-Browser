@@ -74,6 +74,13 @@ function installPeerFixture({ host, savedUrl, direct, video }) {
       if (body.op==='frame' && body.videoId) extra.videoActive = body.videoId===fixture.ticket
       if (body.op==='rtc') {
         if (body.videoId!==fixture.ticket || fixture.reject) throw Error('owned rejection')
+        if (fixture.inspectAnswer) {
+          // Render the metrics panel while the old 300x150 JPEG is still
+          // visible behind a pending 16:9 stream. This must not start a refit.
+          fixture.inspectAnswer = false
+          await window.wutTab.connection()
+          await window.wutTab.connection()
+        }
         // Browser-to-browser RTP exercises the receiver. Mirror the Android
         // answerer's passive ICE policy, without claiming MediaCodec coverage.
         const pc = new RTCPeerConnection({iceServers:[]})
@@ -329,6 +336,7 @@ test('paired receiver negotiates 15 and 30, suspends, reconnects and falls back 
     const playing = () => page.waitForFunction(()=>!document.querySelector('video').hidden &&
       document.querySelector('video').videoWidth===640)
     for (const rate of [15,30]) {
+      if (rate===30) await page.evaluate(()=>{window.receiverFixture.inspectAnswer=true})
       await page.locator('#rate').selectOption(String(rate))
       await playing()
       const number = () => page.evaluate(()=>document.querySelector('video').getVideoPlaybackQuality().totalVideoFrames)
@@ -346,6 +354,10 @@ test('paired receiver negotiates 15 and 30, suspends, reconnects and falls back 
     await playing()
     await page.context().setOffline(true)
     await page.waitForFunction(()=>window.wutTab.info().status==='Offline' && !document.querySelector('video').srcObject)
+    await page.setViewportSize({width:960,height:540})
+    await page.waitForTimeout(400)
+    assert.deepEqual((await r.calls()).filter(c=>c.prepareVideo).map(c=>c.prepareVideo),[15,30,30],
+      'the stale JPEG and an offline pane resize cannot trigger another offer')
     await page.context().setOffline(false)
     await playing()
     await page.evaluate(()=>{window.receiverFixture.reject=true})
