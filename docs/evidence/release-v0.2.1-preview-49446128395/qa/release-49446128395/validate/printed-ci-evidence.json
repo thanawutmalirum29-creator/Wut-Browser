@@ -1,0 +1,1570 @@
+{
+  "fullSuite": {
+    "tests": 68,
+    "passed": 60,
+    "failed": 0,
+    "skipped": 8,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "requiredNetworkScenarios": [
+    "diagnostic_cancellation",
+    "https_wss_route_changes",
+    "manual_proxy_no_fallback",
+    "native_tls_diagnostic",
+    "native_untrusted_tls",
+    "profile_storage_route_changes",
+    "saved_unavailable_route",
+    "subresource_failure",
+    "tls_subresource_failure",
+    "untrusted_tls",
+    "updater_cancellation",
+    "updater_proxy_route"
+  ],
+  "canonicalDevice": {
+    "androidApi": 37,
+    "abi": "x86_64",
+    "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+    "systemImageRevision": "8",
+    "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1"
+  },
+  "independentProfiles": {
+    "status": "passed",
+    "populations": [
+      2,
+      4,
+      8
+    ],
+    "sharedDefaultControls": true,
+    "persistentStores": [
+      "cookie",
+      "local",
+      "indexed",
+      "cache",
+      "serviceWorker"
+    ],
+    "actualIndependentSplit": true,
+    "operations": {
+      "status": "passed",
+      "providerVersion": "145.0.7632.218",
+      "scopedClears": 2,
+      "durableCompletionBeforeSuccess": true,
+      "loadedDeletion": "pending_restart"
+    },
+    "websitePopup": {
+      "status": "passed",
+      "openerProfileSharedIntentionally": true,
+      "realGesture": true,
+      "retainedLocationPreserved": true,
+      "riskDecisionAndDurableMapping": true,
+      "actualPostMessageAndBack": true,
+      "savedTabsBeforePopup": 32,
+      "ownedGoogleRedirect": true,
+      "realGoogleLoginTested": false,
+      "cookieTransferClaimed": false,
+      "visualReviewRequired": true
+    },
+    "profileUi": {
+      "status": "passed",
+      "languages": [
+        "en",
+        "th"
+      ],
+      "multiProfileSupported": true,
+      "clearDataSupported": true,
+      "cancelPreservesSession": true,
+      "visualReviewRequired": true
+    },
+    "profileUpgrade": "passed_code_12_to_13_eight_profiles",
+    "closedProfileRetained": true,
+    "unknownNativeProfilesPreserved": true,
+    "rememberedFullscreenModePreserved": true,
+    "scope": "Owned fixtures; synthetic login is live-server evidence, persistent cookies are separately checked across process/update. No real-game session continuity claim."
+  },
+  "gamingControls": {
+    "status": "passed",
+    "outputVersion": 1,
+    "sdk": 37,
+    "device": "sdk_gphone64_x86_64",
+    "webViewVersion": "145.0.7632.218",
+    "webViewProvider": {
+      "raw": "com.google.android.webview 145.0.7632.218",
+      "package": "com.google.android.webview",
+      "version": "145.0.7632.218"
+    },
+    "hostProviderCheck": {
+      "status": "matched",
+      "path": "webview-provider.txt",
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+    },
+    "cases": {
+      "fullscreen_choice": {
+        "status": "passed",
+        "tabId": "gaming-controls-db2c2edf-d750-4dd5-b0f4-c27b1ef220d9",
+        "documentPreservedWithinActivity": true,
+        "pickerEntries": 3,
+        "persistedMode": "PLAIN",
+        "restoredMode": "PLAIN",
+        "liveStateAcrossRecreationClaimed": false
+      },
+      "popup_return": {
+        "status": "passed",
+        "openerTabId": "gaming-controls-902c2972-3305-4b25-b150-b80bf7d9acda",
+        "popupTabId": "a813957d-695f-4747-a1f5-6a8861a9ff24",
+        "sameNativeProfile": "Default",
+        "retainedUrl": "https://127.0.0.1:42251/test/profiles/index.html",
+        "externalBrowserLaunched": false,
+        "googleNavigationTested": false,
+        "accountTransferClaimed": false,
+        "ownedButtonObserver": "owned_document_layout_and_hit_test",
+        "trustedPhysicalPopupClicks": 1
+      },
+      "resource_warning": {
+        "status": "passed",
+        "originalTabId": "gaming-controls-739b64ab-992a-437d-8e1c-d8fa1d870f2d",
+        "acceptedTabId": "39eecd65-08b4-4c7e-889f-3748a8a3b813",
+        "recommendedResidents": 1,
+        "acceptedResidents": 2,
+        "cancelPreservesDocument": true
+      }
+    },
+    "actualRequiredTests": 3,
+    "physicalActions": 22,
+    "actionReplayObserved": false,
+    "physicalActionScope": "Wut controls and one owned HTML popup button",
+    "systemFullscreenNotices": {
+      "status": "passed",
+      "phases": [
+        "gaming-unremembered-tabs",
+        "gaming-remembered-plain",
+        "gaming-remembered-entry",
+        "gaming-restored-entry"
+      ],
+      "systemPhysicalActions": 0,
+      "settingWritePerformed": false,
+      "capturePairs": 0,
+      "captureSha256": {},
+      "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+    },
+    "capturePairs": 11,
+    "captureSha256": {
+      "gaming-controls/fullscreen_choice-picker-cancel.xml": "29d52828a1f9a442bdd2f172a63daa88cd097865bc3c22cfed7ff77ac22ebcf3",
+      "gaming-controls/fullscreen_choice-picker-cancel.png": "a94b691006e73ba4ad507fdc2b549e58770bb168f701873fb6757a942cef50bb",
+      "gaming-controls/fullscreen_choice-unremembered-tabs.xml": "57f437bda72c7ef0637c10717c465a5b71ed562700710b05fea4ad272e777bdb",
+      "gaming-controls/fullscreen_choice-unremembered-tabs.png": "810294a18dd50ab047c6848710670b46c7f4f306c2f95a8501a873ae3f75b96a",
+      "gaming-controls/fullscreen_choice-picker-remember.xml": "f46e0f693d3b5b4c7168d18eab23a01210829db28456cba4b766eef78eb75acf",
+      "gaming-controls/fullscreen_choice-picker-remember.png": "baedb0876dccf5de6a3c0f002ccd5aadfffb4b1c1321b6a122a1c01e81e9c73c",
+      "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": "d0f1daaf4a197173ba128def256ca69ff557ba9dfdcc4041b3ddf770fb713f86",
+      "gaming-controls/fullscreen_choice-remembered-after-recreate.png": "f02b8ea5502f13ba9f7ef2fc05526ded2b079e40e4d6b23299c566115cb14982",
+      "gaming-controls/popup_return-popup-before-gesture.xml": "e34585a58ccb9e9cf628ac000ad453eb65c56870ebcdb90f36e60cfa331a10fc",
+      "gaming-controls/popup_return-popup-before-gesture.png": "52659912c441d4921dadc62ab57d6632dd6aeaf72a54bd9175ae08f0ea1c5459",
+      "gaming-controls/popup_return-popup-return-banner.xml": "a957ad588261891b708373c9ff120fbc850bce353429ee76fe54441477e14dfa",
+      "gaming-controls/popup_return-popup-return-banner.png": "842988c8bee86cf16442ae0c3cb7ccdd02515d432ecf8d1357ee4b221f6f53a9",
+      "gaming-controls/popup_return-popup-returned.xml": "10e4e23aa139f5cba7d9b2aad053b15a650d4d8f14dcc856a27f5699a694d808",
+      "gaming-controls/popup_return-popup-returned.png": "52659912c441d4921dadc62ab57d6632dd6aeaf72a54bd9175ae08f0ea1c5459",
+      "gaming-controls/popup_return-external-explanation.xml": "254b447554a7cc1d3a6c13ecbb489cf5c47bd29d3828eac7dd9a5a7e33480283",
+      "gaming-controls/popup_return-external-explanation.png": "ac89480c7546a23cf6148d2b8be6b69b35a2b82f180c82b6d4bdf28c42142b4a",
+      "gaming-controls/resource_warning-warning-cancel.xml": "c325d3ed5c592cd5dd17ad5b635ef86b290681d77322943c54baae01f6ef5073",
+      "gaming-controls/resource_warning-warning-cancel.png": "39eb8bc64da37591124a6e2ea2f46acf5a85d8482c19711137121ed85efea550",
+      "gaming-controls/resource_warning-warning-accept.xml": "c325d3ed5c592cd5dd17ad5b635ef86b290681d77322943c54baae01f6ef5073",
+      "gaming-controls/resource_warning-warning-accept.png": "39eb8bc64da37591124a6e2ea2f46acf5a85d8482c19711137121ed85efea550",
+      "gaming-controls/resource_warning-warning-accepted.xml": "e2f640b45fcd2b5f2ffd186320c941672b29c6aee14305d0b285b8a03e968d65",
+      "gaming-controls/resource_warning-warning-accepted.png": "f1afd853e41d5ffff79714439bbd9c36723a8fb0d5900b66d86e400edf1b6e4b"
+    },
+    "originalSessionRestored": true,
+    "finalDurableJournalPreserved": true,
+    "externalBrowserLaunched": false,
+    "visualReviewRequired": true,
+    "evidenceSha256": "8706e7bd1ed91e67cc0c0b7caaf12fad918f511b16f0ffb9574f435aefeb903e"
+  },
+  "adaptiveControls": {
+    "status": "passed",
+    "sdk": 37,
+    "device": "sdk_gphone64_x86_64",
+    "webViewVersion": "145.0.7632.218",
+    "actualRequiredTests": 3,
+    "fullscreen": {
+      "status": "passed",
+      "modes": [
+        "WITH_TABS",
+        "PLAIN",
+        "FLOATING"
+      ],
+      "liveDocumentsPreserved": 2,
+      "selectedFromStrip": "adaptive-fixture",
+      "systemFullscreenNotices": {
+        "status": "passed",
+        "phases": [
+          "adaptive-with-tabs",
+          "adaptive-plain"
+        ],
+        "systemPhysicalActions": 1,
+        "settingWritePerformed": false,
+        "capturePairs": 2,
+        "captureSha256": {
+          "system-fullscreen-notices/adaptive-with-tabs-before.xml": "4e5489b4e35762c15ff790b2d8b18a4f8311c4c31e879d32c7d76ba91c68c0b8",
+          "system-fullscreen-notices/adaptive-with-tabs-before.png": "4d33edf425f99b6abb2a038519f14ba83aec2f2568b798d0315e02a8e6318efc",
+          "system-fullscreen-notices/adaptive-with-tabs-after.xml": "7dd76bfcb5e2917b38bb43a77bb9f3ef66c886d05b7b6a883213c5d8450f0eea",
+          "system-fullscreen-notices/adaptive-with-tabs-after.png": "9358be2f0ffdf6644596371b36cf06dca0602762ea2715238b176a7331bcf01f"
+        },
+        "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+      }
+    },
+    "lazyAdmission": {
+      "status": "passed",
+      "independentMetadataProfiles": [
+        "wut_54244a4036cb4782af6a1e5ec3b21298",
+        "wut_91cb842780e84b3ca126b09164d16056",
+        "wut_1559f2d9ba3c4435a48f73312101b0ce",
+        "wut_57c3438a23ff444fafa2b9133722cf0a",
+        "wut_9f04bd850fb84fc78789a4a42063baee",
+        "wut_7bb6b7f15f9744d98d099b8fd0f41b27",
+        "wut_e4389bc9ce8d4f5db27e57829b2d396e"
+      ],
+      "residentBefore": 1,
+      "residentAfterConsent": 2,
+      "nextRequestRequiresNewConsent": true,
+      "documentPreservationProof": "Mandatory JUnit assertions; compact lazy-admission JSON records their outcome"
+    },
+    "settingsPersistence": {
+      "status": "passed",
+      "allocatedProfileId": "wut_15dfc9b733fd4c1295ad7c34ed3e7552",
+      "storedMode": "WITH_TABS",
+      "restoredMode": "WITH_TABS",
+      "processRestartTestedHere": false
+    },
+    "capturePairs": 2,
+    "captureSha256": {
+      "adaptive-fullscreen/with-tabs.xml": "9fe0fb6a6c79f59943f0b48cfd7c876000c62af7606d4e1e072440812ab1e990",
+      "adaptive-fullscreen/with-tabs.png": "9a443b829c84d135e4d75051cb49c025bfe4e49d78532aea57c3241a1f447757",
+      "adaptive-fullscreen/plain.xml": "7f8d6e9d07cea83cd24a104db68a238d391a7a1c0e5d4768e562a72efb618362",
+      "adaptive-fullscreen/plain.png": "c2e15556ad903ce7f4d33a00b1c860e6e849cee75fbc9b715c2587bc5fc456a1",
+      "adaptive-fullscreen/floating.xml": "68c04d36f7e3fa009fd9cf45f7323118a9df9952dbf6e2bca4d44aab200c395d",
+      "adaptive-fullscreen/floating.png": "7f89f22b625786d2b44680b40c4445f8bb5a544150811476fe0759721ba0bd31"
+    },
+    "visualReviewRequired": true,
+    "evidenceSha256": "ef44253461a93b561c073d221fc4c9849f490fa7ee09fddd4dc8c66f914dbada"
+  },
+  "localization": {
+    "status": "passed",
+    "languages": [
+      "en",
+      "th"
+    ],
+    "originalSessionRestored": true,
+    "sdk": 37,
+    "webViewVersion": "145.0.7632.218",
+    "visualReviewRequired": true
+  },
+  "sameSourceUpgrade": "passed_code_12_to_13",
+  "actualSourceMigration": "passed_code_11_to_12",
+  "baselineSource": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+  "scope": "Exact-source debug instrumentation; production signer/install-r has a separate release gate",
+  "api35Regression": {
+    "status": "passed",
+    "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "androidApi": 35,
+    "summary": {
+      "tests": 42,
+      "passed": 40,
+      "failed": 0,
+      "skipped": 2,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "profileOperations": {
+      "status": "unsupported",
+      "providerVersion": "124.0.6367.219"
+    },
+    "websitePopup": {
+      "status": "passed",
+      "openerProfileSharedIntentionally": true,
+      "realGesture": true,
+      "retainedLocationPreserved": true,
+      "riskDecisionAndDurableMapping": true,
+      "actualPostMessageAndBack": true,
+      "savedTabsBeforePopup": 32,
+      "ownedGoogleRedirect": true,
+      "realGoogleLoginTested": false,
+      "cookieTransferClaimed": false,
+      "visualReviewRequired": true
+    },
+    "gamingControls": {
+      "status": "passed",
+      "outputVersion": 1,
+      "sdk": 35,
+      "device": "sdk_gphone64_x86_64",
+      "webViewVersion": "124.0.6367.219",
+      "webViewProvider": {
+        "raw": "com.google.android.webview 124.0.6367.219",
+        "package": "com.google.android.webview",
+        "version": "124.0.6367.219"
+      },
+      "hostProviderCheck": {
+        "status": "matched",
+        "path": "webview-provider.txt",
+        "sha256": "9e33c80ae6aacf2ac72052013cf84b65ac066c0d9d0a25704b3cb9e3ca01329d"
+      },
+      "cases": {
+        "fullscreen_choice": {
+          "status": "passed",
+          "tabId": "gaming-controls-33ad84f5-c132-492b-98e9-e25b04a75787",
+          "documentPreservedWithinActivity": true,
+          "pickerEntries": 3,
+          "persistedMode": "PLAIN",
+          "restoredMode": "PLAIN",
+          "liveStateAcrossRecreationClaimed": false
+        },
+        "popup_return": {
+          "status": "passed",
+          "openerTabId": "gaming-controls-6bd9e127-b44f-4d16-bff7-ed92b5a026a7",
+          "popupTabId": "639f6749-5d6b-4e13-840a-08129499d21c",
+          "sameNativeProfile": "Default",
+          "retainedUrl": "https://127.0.0.1:40957/test/profiles/index.html",
+          "externalBrowserLaunched": false,
+          "googleNavigationTested": false,
+          "accountTransferClaimed": false,
+          "ownedButtonObserver": "owned_document_layout_and_hit_test",
+          "trustedPhysicalPopupClicks": 1
+        },
+        "resource_warning": {
+          "status": "passed",
+          "originalTabId": "gaming-controls-bd944616-c630-4efa-92df-3f587fb7481a",
+          "acceptedTabId": "3063a0df-a853-4fbd-a7be-99eff608d051",
+          "recommendedResidents": 1,
+          "acceptedResidents": 2,
+          "cancelPreservesDocument": true
+        }
+      },
+      "actualRequiredTests": 3,
+      "physicalActions": 22,
+      "actionReplayObserved": false,
+      "physicalActionScope": "Wut controls and one owned HTML popup button",
+      "systemFullscreenNotices": {
+        "status": "passed",
+        "phases": [
+          "gaming-unremembered-tabs",
+          "gaming-remembered-plain",
+          "gaming-remembered-entry",
+          "gaming-restored-entry"
+        ],
+        "systemPhysicalActions": 0,
+        "settingWritePerformed": false,
+        "capturePairs": 0,
+        "captureSha256": {},
+        "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+      },
+      "capturePairs": 11,
+      "captureSha256": {
+        "gaming-controls/fullscreen_choice-picker-cancel.xml": "70ce95b68c3a4f93a941a3705f192b53c9ee35777cadb0d909cad43a0e60218b",
+        "gaming-controls/fullscreen_choice-picker-cancel.png": "2e8d7621decfe219ca3daefc6f789d003f99f63adfbf95201d5a91c5b2f2668d",
+        "gaming-controls/fullscreen_choice-unremembered-tabs.xml": "72aba38945ef66cce56dee53d289be1a48605faed32f7e3ac59691bab1a811fc",
+        "gaming-controls/fullscreen_choice-unremembered-tabs.png": "d1d758c3ff6de69ef6921047e3ab2e56ebe43c6b387408b1de290edff13ad1f1",
+        "gaming-controls/fullscreen_choice-picker-remember.xml": "da511ba673250f4c4195e2fb7a658a06d6bfffb6508e66e7face7fd8e9e4f979",
+        "gaming-controls/fullscreen_choice-picker-remember.png": "2a87f3ff2118175ad6bcc90fff02825e7cb8c61ae3239af69b478f363631d262",
+        "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": "b30c421b73da8afa43bec863f39478469cd5b666da2b14b7e16fa14ae6094f90",
+        "gaming-controls/fullscreen_choice-remembered-after-recreate.png": "f94e6c7125ddbf8ba181f4d7d011be9f6c543f06af71ea116288d6046bc8eec3",
+        "gaming-controls/popup_return-popup-before-gesture.xml": "5528734f9ad92fb29d9b0408aa346b698ff20a6a273543e7330b11716bdbe188",
+        "gaming-controls/popup_return-popup-before-gesture.png": "5b8dd9e0c8a8d9312ae9db75122cb6fe5fe57cbbf7aca72e582f64eafb082215",
+        "gaming-controls/popup_return-popup-return-banner.xml": "f7e049c1b9410afc7e9ab4ca4b43fdd6c2b578f6afad7626361e093dd41a342d",
+        "gaming-controls/popup_return-popup-return-banner.png": "cb023727aee4c967b0abe184d6fa569b6efcd942f292ab13cc4cba8f34923242",
+        "gaming-controls/popup_return-popup-returned.xml": "ea6a5cd4bd2bba34986ec0e7f61a472de0f4d7af8f0d9ea0a41accb27375dad0",
+        "gaming-controls/popup_return-popup-returned.png": "5b8dd9e0c8a8d9312ae9db75122cb6fe5fe57cbbf7aca72e582f64eafb082215",
+        "gaming-controls/popup_return-external-explanation.xml": "2d05b2e906087f22888ba33272a6c99e7f3c65345cbb0ffbadef7089629acb87",
+        "gaming-controls/popup_return-external-explanation.png": "564c9138edaec44edad045a29eb4159d4f94cc4eb81c179a8f43c32b0090dd67",
+        "gaming-controls/resource_warning-warning-cancel.xml": "a3bb685e4b0f31ea19295ee9f277721941f7a0e43d6d09ebbbfbfabf7d56f4ff",
+        "gaming-controls/resource_warning-warning-cancel.png": "845958417bb2f64e105ef55c368bf34f355779e116365e9b9b9683abd2429171",
+        "gaming-controls/resource_warning-warning-accept.xml": "a3bb685e4b0f31ea19295ee9f277721941f7a0e43d6d09ebbbfbfabf7d56f4ff",
+        "gaming-controls/resource_warning-warning-accept.png": "845958417bb2f64e105ef55c368bf34f355779e116365e9b9b9683abd2429171",
+        "gaming-controls/resource_warning-warning-accepted.xml": "df2efef51b9614d15cdbdafa2b5a2abc3ab4756452401084a89141accf39ed20",
+        "gaming-controls/resource_warning-warning-accepted.png": "29d6f035ccdc888a5830ea7a1b4e30fe7e925a2bcac8dbc525ffaa13113a773a"
+      },
+      "originalSessionRestored": true,
+      "finalDurableJournalPreserved": true,
+      "externalBrowserLaunched": false,
+      "visualReviewRequired": true,
+      "evidenceSha256": "dd56b470300123904f346cb791be877998f10c2e927fd6b09d23f8e534f76c7e"
+    },
+    "adaptiveControls": {
+      "status": "passed",
+      "sdk": 35,
+      "device": "sdk_gphone64_x86_64",
+      "webViewVersion": "124.0.6367.219",
+      "actualRequiredTests": 3,
+      "fullscreen": {
+        "status": "passed",
+        "modes": [
+          "WITH_TABS",
+          "PLAIN",
+          "FLOATING"
+        ],
+        "liveDocumentsPreserved": 2,
+        "selectedFromStrip": "adaptive-fixture",
+        "systemFullscreenNotices": {
+          "status": "passed",
+          "phases": [
+            "adaptive-with-tabs",
+            "adaptive-plain"
+          ],
+          "systemPhysicalActions": 1,
+          "settingWritePerformed": false,
+          "capturePairs": 2,
+          "captureSha256": {
+            "system-fullscreen-notices/adaptive-with-tabs-before.xml": "80c19ed779d40ab6db78a0e76398b72667c3cd6fcdae7c2835509cee15a09f14",
+            "system-fullscreen-notices/adaptive-with-tabs-before.png": "0da76b04c248709acd6df81145040ec4716873adac33dc1f61977d9701d29b7e",
+            "system-fullscreen-notices/adaptive-with-tabs-after.xml": "69512a60cd81e8a8737d8ce62812cbd7918979a39447176af8e9360dea642034",
+            "system-fullscreen-notices/adaptive-with-tabs-after.png": "769b5a7265a3b4f6825fe7805b940006a10fb8188b94c2f45305d233d2a6ddc7"
+          },
+          "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+        }
+      },
+      "lazyAdmission": {
+        "status": "passed",
+        "independentMetadataProfiles": [
+          "wut_916fdb52dce44a88b36799df375eb5db",
+          "wut_d7678f547c0c4ae99725c550b9552c40",
+          "wut_174002e354ee497bb82b2f872effffb8",
+          "wut_3d63f80c99c44060ad2c934f46cd476b",
+          "wut_5d64c39340f74adcaca37d03e8e81a42",
+          "wut_79ef7b5777184b29bd6c6d61300b1a71",
+          "wut_12a72fd7f8574a9582fec59cc24982b8"
+        ],
+        "residentBefore": 1,
+        "residentAfterConsent": 2,
+        "nextRequestRequiresNewConsent": true,
+        "documentPreservationProof": "Mandatory JUnit assertions; compact lazy-admission JSON records their outcome"
+      },
+      "settingsPersistence": {
+        "status": "passed",
+        "allocatedProfileId": "wut_128df724a4bb4f3ca49d811f0bb3bf7d",
+        "storedMode": "WITH_TABS",
+        "restoredMode": "WITH_TABS",
+        "processRestartTestedHere": false
+      },
+      "capturePairs": 2,
+      "captureSha256": {
+        "adaptive-fullscreen/with-tabs.xml": "99e9add710d1b4dfa04112637700511787a351fbb3b9ff65bd0b40bef16cb75f",
+        "adaptive-fullscreen/with-tabs.png": "37824f2196c8fd4d73c2e4970b04f3b680891de31123a3eaef30d5c79fc3ff30",
+        "adaptive-fullscreen/plain.xml": "3b474e75edac967d53316342a77f55c581b38677e8d551549c570d0329e9dc81",
+        "adaptive-fullscreen/plain.png": "2a5cbdf8fc97b627c4fe75cf09580eeeaa1e0125f60a2805fa1608f78e1458dc",
+        "adaptive-fullscreen/floating.xml": "134bdc8edad9fffa1e2a86f6a70c89bce534db5cba0b31bff26caed2371d9068",
+        "adaptive-fullscreen/floating.png": "b63e15d5e10cc3447873f5c4fbddd7ec7c77edb976bbe43a9877380bac4504af"
+      },
+      "visualReviewRequired": true,
+      "evidenceSha256": "d71ad1792388701e45c39a524d6306d4a9bcfef9ddc8214520368e932ec482f4"
+    },
+    "localization": {
+      "status": "passed",
+      "languages": [
+        "en",
+        "th"
+      ],
+      "originalSessionRestored": true,
+      "sdk": 35,
+      "webViewVersion": "124.0.6367.219",
+      "visualReviewRequired": true
+    },
+    "profileUi": {
+      "status": "passed",
+      "languages": [
+        "en",
+        "th"
+      ],
+      "multiProfileSupported": true,
+      "clearDataSupported": false,
+      "cancelPreservesSession": true,
+      "visualReviewRequired": true
+    },
+    "scope": "Focused older-provider regression; unsupported native operations remain explicitly skipped",
+    "artifactId": 16831903037,
+    "artifactDigest": "sha256:30fed8a134811d88b343d711af7f1060f3eae870099a79c680a5fdbc819dfb11"
+  },
+  "cloudPlay": [
+    {
+      "streams": 1,
+      "minutes": 0,
+      "durationMs": 5254,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "fb7f153a-493e-4acc-98a3-cf67aac6e725",
+          "seconds": 5.263067138671875,
+          "frames": 157,
+          "bytes": 470652,
+          "decodedFps": 29.830514387019324,
+          "kbps": 715.4033761671042
+        }
+      ],
+      "reportSha256": "69b877bbff1416ee539daa2937da41f9ef42f84410c54fa7ca8b28f8da512041"
+    },
+    {
+      "streams": 2,
+      "minutes": 0,
+      "durationMs": 5254,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "fb2e9c1d-dc64-4f2b-994f-5f273a1cbda4",
+          "seconds": 5.256360107421875,
+          "frames": 78,
+          "bytes": 98711,
+          "decodedFps": 14.839165963889263,
+          "kbps": 150.2347601498947
+        },
+        {
+          "sessionId": "6fe38833-d5e8-4348-b3e0-c0d3eb35cbfb",
+          "seconds": 5.256364990234375,
+          "frames": 157,
+          "bytes": 454655,
+          "decodedFps": 29.868549899347755,
+          "kbps": 691.9686906745453
+        }
+      ],
+      "reportSha256": "95a016ae7b1559df52b67f5c8d925c67a9c14af9b630641be58a1f970810836e"
+    },
+    {
+      "streams": 4,
+      "minutes": 0,
+      "durationMs": 5257,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "e29de720-4623-4d33-aacd-e6534dbea842",
+          "seconds": 5.258208984375,
+          "frames": 80,
+          "bytes": 100003,
+          "decodedFps": 15.214305904866759,
+          "kbps": 152.14762334043905
+        },
+        {
+          "sessionId": "65c9a49f-8f43-4a00-a868-f828077ec419",
+          "seconds": 5.2582099609375,
+          "frames": 79,
+          "bytes": 101364,
+          "decodedFps": 15.024124290752908,
+          "kbps": 154.21826173244332
+        },
+        {
+          "sessionId": "bafc4843-89a9-40fc-bf8a-fcd96feb8ae1",
+          "seconds": 5.2582099609375,
+          "frames": 80,
+          "bytes": 103306,
+          "decodedFps": 15.214303079243452,
+          "kbps": 157.1728793904324
+        },
+        {
+          "sessionId": "dd9b2a6f-137d-413a-adc2-2ec10c9a86fe",
+          "seconds": 5.2582099609375,
+          "frames": 157,
+          "bytes": 450246,
+          "decodedFps": 29.858069793015275,
+          "kbps": 685.0179104217048
+        }
+      ],
+      "reportSha256": "0993f7a162cc89c4dce39bbc3e2c002e6af5d0a1fde7990b02ee9411c09a3f13"
+    },
+    {
+      "streams": 6,
+      "minutes": 0,
+      "durationMs": 5272,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "1c467c09-d341-4c49-92ba-8da584234898",
+          "seconds": 5.290531005859375,
+          "frames": 80,
+          "bytes": 96397,
+          "decodedFps": 15.121355476680566,
+          "kbps": 145.76533038855766
+        },
+        {
+          "sessionId": "ea2ed34b-c899-4959-96ee-37876b4dcb53",
+          "seconds": 5.290531005859375,
+          "frames": 80,
+          "bytes": 97325,
+          "decodedFps": 15.121355476680566,
+          "kbps": 147.1685921767936
+        },
+        {
+          "sessionId": "89a21a79-6337-4407-8d03-4156fd9dae26",
+          "seconds": 5.290531005859375,
+          "frames": 79,
+          "bytes": 98762,
+          "decodedFps": 14.932338533222058,
+          "kbps": 149.3415309587926
+        },
+        {
+          "sessionId": "46a4abd2-2cc1-42e9-ad64-620a299d41ff",
+          "seconds": 5.290531982421875,
+          "frames": 78,
+          "bytes": 93756,
+          "decodedFps": 14.743318868340632,
+          "kbps": 141.77175423796353
+        },
+        {
+          "sessionId": "14ac53ae-1027-4505-81a2-94dd8f5ca49d",
+          "seconds": 5.290531005859375,
+          "frames": 78,
+          "bytes": 96969,
+          "decodedFps": 14.743321589763552,
+          "kbps": 146.63027192182378
+        },
+        {
+          "sessionId": "eca62dc6-32a4-4f71-b457-6c7fdc1fb18c",
+          "seconds": 5.290531005859375,
+          "frames": 150,
+          "bytes": 438036,
+          "decodedFps": 28.35254151877606,
+          "kbps": 662.3698067583249
+        }
+      ],
+      "reportSha256": "2412eec5894b4b1104bba3a5b17b87b3174d560c770ea86d72c72b6063849d74"
+    },
+    {
+      "streams": 8,
+      "minutes": 0,
+      "durationMs": 5263,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "dc1ac6ef-f45b-483d-99a6-219f73b413db",
+          "seconds": 5.26660693359375,
+          "frames": 52,
+          "bytes": 44272,
+          "decodedFps": 9.87352970435502,
+          "kbps": 67.249370318647
+        },
+        {
+          "sessionId": "a2159d94-892e-407b-a875-bb09d312615d",
+          "seconds": 5.2667568359375,
+          "frames": 53,
+          "bytes": 45608,
+          "decodedFps": 10.06311885112232,
+          "kbps": 69.27678861313008
+        },
+        {
+          "sessionId": "b2bbb600-4e8e-4b38-9955-3dba209dde11",
+          "seconds": 5.266824951171875,
+          "frames": 53,
+          "bytes": 45752,
+          "decodedFps": 10.062988705976915,
+          "kbps": 69.49462026805371
+        },
+        {
+          "sessionId": "4083a627-8177-432c-ae2d-0db98c7973f0",
+          "seconds": 5.266908935546875,
+          "frames": 53,
+          "bytes": 44456,
+          "decodedFps": 10.062828244911907,
+          "kbps": 67.52499508766849
+        },
+        {
+          "sessionId": "17cf14f1-1b4f-4f0f-a160-a8b764b6c64a",
+          "seconds": 5.2669130859375,
+          "frames": 53,
+          "bytes": 45025,
+          "decodedFps": 10.062820315282666,
+          "kbps": 68.389205237072
+        },
+        {
+          "sessionId": "5bd85d5c-f738-4a51-9e00-bbc3c05374df",
+          "seconds": 5.266912841796875,
+          "frames": 54,
+          "bytes": 43870,
+          "decodedFps": 10.252685324782629,
+          "kbps": 66.63486002936504
+        },
+        {
+          "sessionId": "8cb3e22e-0450-4628-9030-047e93f8278a",
+          "seconds": 5.2669150390625,
+          "frames": 53,
+          "bytes": 44138,
+          "decodedFps": 10.062816583696762,
+          "kbps": 67.04190164093701
+        },
+        {
+          "sessionId": "4047fafd-47e7-45af-9dd3-a103be6c72dd",
+          "seconds": 5.266916015625,
+          "frames": 152,
+          "bytes": 381620,
+          "decodedFps": 28.85939315323654,
+          "kbps": 579.6485060599015
+        }
+      ],
+      "reportSha256": "475e966717f3162f5d3e3ff1ddd034eae7577b070f2f77546aa3971364a477e8"
+    },
+    {
+      "streams": 8,
+      "minutes": 30,
+      "durationMs": 1800277,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "2e965f2d-5d85-4c2b-a445-99024cc4db53",
+          "seconds": 1800.2835639648438,
+          "frames": 19299,
+          "bytes": 21177514,
+          "decodedFps": 10.719977889203722,
+          "kbps": 94.10745917541935
+        },
+        {
+          "sessionId": "0c67c835-6876-4042-bf69-2962b106e0ff",
+          "seconds": 1800.2664760742186,
+          "frames": 19458,
+          "bytes": 22538221,
+          "decodedFps": 10.808399900014477,
+          "kbps": 100.15504393171105
+        },
+        {
+          "sessionId": "3ed0e2b2-c550-4ecb-9c3f-ab8dd53e3e31",
+          "seconds": 1800.2833720703125,
+          "frames": 19809,
+          "bytes": 23190448,
+          "decodedFps": 11.003267767351424,
+          "kbps": 103.0524343435163
+        },
+        {
+          "sessionId": "a0f23aae-67b8-4d7b-befc-0d4eb7dfa408",
+          "seconds": 1800.283385986328,
+          "frames": 19664,
+          "bytes": 22821311,
+          "decodedFps": 10.922724807142854,
+          "kbps": 101.41208290936619
+        },
+        {
+          "sessionId": "91b384b3-062a-4e48-9369-75e5c59d689f",
+          "seconds": 1800.2833840332032,
+          "frames": 19326,
+          "bytes": 21405387,
+          "decodedFps": 10.734976599463835,
+          "kbps": 95.12007804924656
+        },
+        {
+          "sessionId": "dddd2de3-2ef9-4935-a87f-9966657f6774",
+          "seconds": 1800.2962189941406,
+          "frames": 19253,
+          "bytes": 21141723,
+          "decodedFps": 10.694351183360821,
+          "kbps": 93.94775271732684
+        },
+        {
+          "sessionId": "5b3c14b6-782c-4a30-a5f9-1237ec868409",
+          "seconds": 1800.2833649902343,
+          "frames": 19013,
+          "bytes": 20598037,
+          "decodedFps": 10.561115194275617,
+          "kbps": 91.53242162013416
+        },
+        {
+          "sessionId": "ec252ee1-d836-4580-8a97-fde1196aa24e",
+          "seconds": 1800.2833330078124,
+          "frames": 19529,
+          "bytes": 22365245,
+          "decodedFps": 10.847736932259458,
+          "kbps": 99.38544490164625
+        }
+      ],
+      "reportSha256": "0e890fd0d67fe06360af4ace177657ea71957bea973a6d6c2a956f7497aff4d3"
+    },
+    {
+      "streams": 8,
+      "minutes": 60,
+      "durationMs": 3600263,
+      "browser": "158.0.8127.88",
+      "totals": [
+        {
+          "sessionId": "d580f14f-52c4-45da-8738-36d88ae07ddc",
+          "seconds": 3600.268365966797,
+          "frames": 44765,
+          "bytes": 55652639,
+          "decodedFps": 12.433795331248604,
+          "kbps": 123.66331249321819
+        },
+        {
+          "sessionId": "30365f89-f587-45a9-b83a-00d8d7037a95",
+          "seconds": 3600.2683850097656,
+          "frames": 44738,
+          "bytes": 56139210,
+          "decodedFps": 12.426295824576048,
+          "kbps": 124.74450012392113
+        },
+        {
+          "sessionId": "745aaff3-603b-485a-8c95-e0c01b803136",
+          "seconds": 3600.268400878906,
+          "frames": 44724,
+          "bytes": 56051734,
+          "decodedFps": 12.42240717083256,
+          "kbps": 124.55012295486975
+        },
+        {
+          "sessionId": "280087b6-9574-4c95-8cdc-efbc8c4e3efb",
+          "seconds": 3600.268416015625,
+          "frames": 44737,
+          "bytes": 56113331,
+          "decodedFps": 12.426017960491377,
+          "kbps": 124.68699444826387
+        },
+        {
+          "sessionId": "a680b204-fcb4-4a11-a110-4875485bf978",
+          "seconds": 3600.2684299316406,
+          "frames": 44731,
+          "bytes": 55948361,
+          "decodedFps": 12.424351370058627,
+          "kbps": 124.32042129939141
+        },
+        {
+          "sessionId": "1306184e-c6ed-47a7-8734-2e96b1023fc2",
+          "seconds": 3600.268444824219,
+          "frames": 44754,
+          "bytes": 56040210,
+          "decodedFps": 12.430739731182765,
+          "kbps": 124.52451445516837
+        },
+        {
+          "sessionId": "d7816e47-91af-4b1a-9d08-a4bedea6cebf",
+          "seconds": 3600.2684599609374,
+          "frames": 44709,
+          "bytes": 55732627,
+          "decodedFps": 12.418240611002961,
+          "kbps": 123.84104712147982
+        },
+        {
+          "sessionId": "7a6d31dc-b581-4c4e-ab87-ef12cccd47f9",
+          "seconds": 3600.2684760742186,
+          "frames": 44741,
+          "bytes": 55379075,
+          "decodedFps": 12.427128781458595,
+          "kbps": 123.05543404448791
+        }
+      ],
+      "reportSha256": "a6473e8aa8b7c19d150bbc31021ed7835ecd1e5d5a2f66aa4ed49e4031c46345"
+    }
+  ],
+  "cloudHost": {
+    "tests": 28,
+    "image": "sha256:22f02afade58bb1bc0057853b58a9bcfbff31d2c6805e67cb3e13658e2baeeb8",
+    "loopbackFrames": 10,
+    "directLoopback": "passed",
+    "caddyLoopback": "passed"
+  },
+  "releaseChannel": "preview",
+  "baseChannel": "preview",
+  "cloudEndurance": "verified",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "artifacts": {
+    "source-1": {
+      "id": 16831921062,
+      "digest": "sha256:b97e12eea9592c0374e384973a460da005caa9e32821d21ecfe205ac14ba59d7"
+    },
+    "ci-verification-2": {
+      "id": 16836600651,
+      "digest": "sha256:80ede100a0064ca212ea0fedb65446a374c51a63b7a98a7c2a83ebce969320e8"
+    },
+    "android-inputs-1": {
+      "id": 16831758434,
+      "digest": "sha256:e3a2f7517451fa9c1b7ad4117ee9b89b1c0f4191b54e2f21f6300b671ae1e3fe"
+    },
+    "build-reports-and-debug-apk-1": {
+      "id": 16832220833,
+      "digest": "sha256:391f58dd2483e9c94e27181c936d34ae839ae71dc2df7e539506b7dcadd264e3"
+    },
+    "android-device-test-evidence-1": {
+      "id": 16833595005,
+      "digest": "sha256:f119c5148374738d5cd1daab68e238a504e30e2b110c8256206b27a7920bdc62"
+    },
+    "android-api35-regression-evidence-1": {
+      "id": 16831903037,
+      "digest": "sha256:30fed8a134811d88b343d711af7f1060f3eae870099a79c680a5fdbc819dfb11"
+    },
+    "shadow-browser-cloud-1": {
+      "id": 16830744684,
+      "digest": "sha256:ed6265952cc87133b0725440f11d9d6b0349d6ace3fa345c76a9f44cddb5d180"
+    },
+    "shadow-isolation-1": {
+      "id": 16831649994,
+      "digest": "sha256:2f6180a612589dec41600688f6e6c36dd0aa2d9955fd6e2b0aae688c1c1045f6"
+    },
+    "shadow-localization-2": {
+      "id": 16836395048,
+      "digest": "sha256:240830a1ffd577a2db183d8b43794199b6f31776f7dc0c9c8c4dc8f74dca6760"
+    },
+    "shadow-network-profiles-1": {
+      "id": 16832231975,
+      "digest": "sha256:61941d235cf6c113fdb8a11675222033fce913698667c2c6e550db3639ad8b43"
+    },
+    "shadow-controls-1": {
+      "id": 16833125184,
+      "digest": "sha256:f2110f55c08c37a14515458a073fe0b123f1829fbc663ddc5f87d8eb8c56c720"
+    },
+    "shadow-profile-upgrade-1": {
+      "id": 16832147672,
+      "digest": "sha256:f4ebeb759f405e059e94f63f55ef35aa6b0e473cf90b4f3153a4242a7191691d"
+    },
+    "shadow-published-source-migration-1": {
+      "id": 16832087869,
+      "digest": "sha256:6b80c5c1e3b561c10ae178f51a35388c43eb66ef605587d0abc25d8ee34a3313"
+    },
+    "shadow-same-source-upgrade-1": {
+      "id": 16833190620,
+      "digest": "sha256:4af44d819df97c7b19a0214b8753726035929d665857c4216588e031b5dafec8"
+    },
+    "cloud-streams-1-0-1": {
+      "id": 16832006052,
+      "digest": "sha256:637ca0dd0b9eefc2b523e8582a68c47011f2b4f4a513d3864be111131e9e36b6"
+    },
+    "cloud-streams-2-0-1": {
+      "id": 16831686378,
+      "digest": "sha256:d878c76e5d9fde60d914ae80c06016d5ae5565f9a20d9590482719eee52e3a3b"
+    },
+    "cloud-streams-4-0-1": {
+      "id": 16831897443,
+      "digest": "sha256:a03bad4df24f22d4aa07550d2293606f9df321f73f380af882746caeae5c77de"
+    },
+    "cloud-streams-6-0-1": {
+      "id": 16831311668,
+      "digest": "sha256:42c912f4d621b6357d4572e07351568da83f1ff22bccfc5aa18df345852d9433"
+    },
+    "cloud-streams-8-0-1": {
+      "id": 16831406602,
+      "digest": "sha256:1f870534f506aa54570a42f16844f82924f4fecac783d22dfea4d85d87853a3a"
+    },
+    "cloud-streams-8-30-1": {
+      "id": 16832894002,
+      "digest": "sha256:4bba503c41887c93fa55d02cf5c9476cd0b86e89a2d7dcc8064b798b83c30b59"
+    },
+    "cloud-streams-8-60-1": {
+      "id": 16835525448,
+      "digest": "sha256:958fe4aa4338d6108caba67f96385948f96d254b65adf03f1c3b290d0cf05f31"
+    },
+    "cloud-host-1": {
+      "id": 16830399643,
+      "digest": "sha256:a4e15d4093e7d0f0c46856229ebe284740792cdabe4b734fa02f97fd7784dd3d"
+    }
+  },
+  "jobs": [
+    {
+      "name": "desktop-linux",
+      "id": 152204962654,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:01Z",
+      "completed_at": "2026-12-15T01:18:29Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "device-api37-localization",
+      "id": 152204962748,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T02:16:29Z",
+      "completed_at": "2026-12-15T02:21:24Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "build",
+      "id": 152204962776,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:27Z",
+      "completed_at": "2026-12-15T01:19:57Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "evidence",
+      "id": 152204963344,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:01Z",
+      "completed_at": "2026-12-15T01:14:25Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-endurance-30",
+      "id": 152204963380,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:28Z",
+      "completed_at": "2026-12-15T01:45:15Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "device-api37-controls",
+      "id": 152204963702,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:20:00Z",
+      "completed_at": "2026-12-15T01:27:27Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "device-api37-isolation",
+      "id": 152204963805,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:20:00Z",
+      "completed_at": "2026-12-15T01:26:50Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "device-api37-network-profiles",
+      "id": 152204963821,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:20:00Z",
+      "completed_at": "2026-12-15T01:26:00Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "retire",
+      "id": 152204963864,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T02:16:26Z",
+      "completed_at": "2026-12-15T02:16:25Z",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "device-tests",
+      "id": 152204963946,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:20:00Z",
+      "completed_at": "2026-12-15T01:39:49Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "device-tests-api35-regression",
+      "id": 152204964215,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:20:00Z",
+      "completed_at": "2026-12-15T01:29:40Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-play",
+      "id": 152204964296,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:28Z",
+      "completed_at": "2026-12-15T01:16:27Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "device-api37-browser-cloud",
+      "id": 152204964372,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:20:00Z",
+      "completed_at": "2026-12-15T01:24:49Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "device-api37-profile-upgrade",
+      "id": 152204964811,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:24:52Z",
+      "completed_at": "2026-12-15T01:29:57Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "device-api37-published-source-migration",
+      "id": 152204964919,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:25:36Z",
+      "completed_at": "2026-12-15T01:30:34Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "device-api37-same-source-upgrade",
+      "id": 152204964987,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:26:02Z",
+      "completed_at": "2026-12-15T01:31:47Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-smoke-4",
+      "id": 152205004429,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:28Z",
+      "completed_at": "2026-12-15T01:15:28Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "desktop-windows",
+      "id": 152205004959,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:00Z",
+      "completed_at": "2026-12-15T01:20:58Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-smoke-1",
+      "id": 152205013779,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:15:24Z",
+      "completed_at": "2026-12-15T01:15:49Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-smoke-8",
+      "id": 152205016627,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:27Z",
+      "completed_at": "2026-12-15T01:15:22Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-smoke-2",
+      "id": 152205032740,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:15:11Z",
+      "completed_at": "2026-12-15T01:15:38Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-smoke-6",
+      "id": 152205037599,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:27Z",
+      "completed_at": "2026-12-15T01:15:09Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-endurance-60",
+      "id": 152205040915,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:27Z",
+      "completed_at": "2026-12-15T02:15:08Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-host",
+      "id": 152205041064,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T01:14:28Z",
+      "completed_at": "2026-12-15T01:18:06Z",
+      "conclusion": "success"
+    },
+    {
+      "name": "verify-complete-evidence",
+      "id": 152207356709,
+      "run_attempt": 2,
+      "started_at": "2026-12-15T02:21:27Z",
+      "completed_at": "2026-12-15T02:21:59Z",
+      "conclusion": "success"
+    }
+  ],
+  "status": "verified",
+  "testedSource": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "runId": 49436365369,
+  "runUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49436365369",
+  "runAttempt": 2,
+  "artifactId": 16833595005,
+  "artifactDigest": "sha256:f119c5148374738d5cd1daab68e238a504e30e2b110c8256206b27a7920bdc62",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "mainRunId": 49436365369,
+  "mainRunAttempt": 2,
+  "decision": {
+    "workflow": "ci",
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "platform": null,
+    "inputs": {
+      ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+      "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+      "gradle/wrapper/gradle-wrapper.properties": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+      "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+      "core/build.gradle.kts": "6cca1d6d70398ef8ef661eef1acbc3a242baa6375bba15dfdf46126db275c4b6",
+      "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a",
+      "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+      "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+      "cloud/Dockerfile": "880bf19542a07303bcc9c969e169257e7347ccbdff74f20dd2ea022e051b0c95",
+      "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257"
+    },
+    "run": 49436365369,
+    "attempt": 1,
+    "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "before": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "pr": null,
+    "mode": "test",
+    "environment": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_OS": "Linux",
+      "chrome": "Google Chrome 158.0.8127.88",
+      "docker": "29.4.2",
+      "emulator": "37.3.10",
+      "platform-tools": "37.0.3",
+      "build-tools;36.0.0": "36.0.0",
+      "platforms;android-36": "2",
+      "system-images;android-35;google_apis;x86_64": "9",
+      "system-images;android-37.0;google_apis;x86_64": "8"
+    },
+    "reason": "Full checks required (ValueError): PR, workflow, tree or environment differs",
+    "schema": 2,
+    "fingerprints": {
+      "android": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+      "cloud": "0612bccb8e5f42f612642d4f0646d6980c25afda48760a4fb3edbe5b67a584de",
+      "host": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897"
+    },
+    "components": {
+      "native": "9fe3379d897621774fe76b6286c67b4845803a15f844f86223c5fbf1f379271e",
+      "core": "48d6a7948458768e110e9db7a41230ca70e1e9d89b605327f8d3364a585e2fab",
+      "android-ui": "181d9f2deff82b8632c2cdf9e5f163e0f2b4215eb3b85ed47ca653ccbdd686c1",
+      "android-network": "d745198815591c1a4c4768be90e461a51839b64113808fc04355516587834df0",
+      "android-perf": "912c421faa689a8bc4050054334ceb8e6eeffce72f096b948fe2a80ad4cde945",
+      "android-keyboard": "e5d6b81a5839e811871c0ff70c5dd72782bc8d508e43bb2e436eb7de2f49e60e",
+      "android-host": "d912d7184b4f2b09243f1c733f4789a5bca614f29eb2810516efadb701435b71",
+      "receiver": "ac1db6859f80e217bb7a4b27f50d7f587b1a9856d71df1f5d68ab017e25c689b",
+      "network": "8d5ae32acd503f4baebea29fe332f43bc5607897ba11372ca868223f51e35ac2",
+      "keyboard": "39061abddf072991ccc74365a2838737dede9ba7e427ec20810413c7db39f272",
+      "direct-client": "2f3215c9f691a084714ca664ae1809b5f117c4865219624160d0b2c4d9b95f66",
+      "protocol": "74746433de61640f7f95a7bde6254a4c97f2552397d8c0e8e55e1d94e43b4f72",
+      "web": "527bd9b9935c82413ecc1daa9534711ba2be92fb91a8fce54687440d948441e3",
+      "web-app": "03520cc7a7c31ec2bb5ad0c224029bab0847aac13cad0e05934df2d14116e4a9",
+      "web-runtime": "6ff0f6c1b0f2de525239324a094ce609c09d6cf9268ecc2dcfa4458dc577b569",
+      "web-deps": "5a4920a1da94e71c067d4004e0b69a06f7bbbb9659387620d2a56154865a7131",
+      "web-ui": "adbe2353fe2121ef0f33aead0ee9692a58ae71ad5cddc8e3acb142b8053618da",
+      "web-perf": "41b35f6304e673f5e1263eea914351fb97e95eb33f6018b727944c0f9046d484",
+      "web-experiments": "889593b86a8d62d0409eadc938f2211a23f080821376a40417b8cc621e4f23dd",
+      "experiments-source": "e6ef84d6b3a57e6b5d8d940f12ec8bf77c47f1f886e4f5286a888df69bd6803a",
+      "windows": "ac0ac2d4083416d427e87a10e1511770341bdbbc4ccf73eb0ce5ff63e7edc504",
+      "linux": "01260a8b935e13595f5259f8a65121b9a5a03b3f65c3741cdee43f159ed9a4cb",
+      "desktop": "282c331b9971e306c8f1d1c0addbcc2bc80fb8aa9058eb92ca48ad3e6af01248",
+      "desktop-packaging": "94266ca6a5a0be7c09102bef75a99a437be230a5e643e110be489cb267e93664",
+      "gateway": "c9c50df9b973f4fdffa52b65936688c3fb1f4fafc1a06b1c03e8e952e00ad0e2",
+      "direct-host": "1ccfafb0878e38deb38b216bfce2aa2828658bdc492088fbfd2d591a8f162ff8",
+      "cloud-runtime": "77c55749804e068ee6f70c939448479c8f6fa4d64320b25d04f58f8fed05f82f",
+      "supervisor": "d442bc88cf3d1668d56a096f8648ebd3285ebabff991a6acd6029eb14d41e0d4",
+      "provider": "99f50ffd40253ae6d28e72c79ca7d00b99c6bf7dc31be51987a5d06c34a8992f",
+      "docker": "389ffc01493f2dbb4def9ff990ee0ed510a100559234dc5eceda56ca445224c9",
+      "android": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+      "android-tests": "ec24e8ea5486619770a0cc973b74c35bc8b957e022fedd794d511561e0cfaf4e",
+      "ci": "584a896c2b694a8764c3b3171d61675574d524df4a4dade539826cb1e09e5a7a",
+      "web-ci": "fe74080a039915d7e1b6c91e7b59a14335409944f9b3334afd40570dd8e68b08",
+      "prototype-ci": "8dc1a22981e6ceb06dd3f3e0d82c659d1041aa59a74835986354232ef70db460",
+      "host": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897",
+      "host-tests": "6b78bc9309298d0c9ac4e582c322f1cc5667f7a54f2dab433a468929c87eff6e",
+      "cloud": "0612bccb8e5f42f612642d4f0646d6980c25afda48760a4fb3edbe5b67a584de",
+      "cloud-tests": "545eec1542d3489493c9f579d0b34d6101ed79813a07a1f4c50219f35f58b4fd",
+      "packaging": "9e5b133a0e7f31342100addff7be8a5799bc1a291526da5a5e7b083d75e6e698",
+      "scheduling": "ab97be8d01eb5e5239dbd3bc712e069eb52deb250e9d2bb0a659596f8a3d4de5",
+      "release": "c8636998d398c183f408d67269a698d4f94b0c061880c5130d7d91b21b2e3e52"
+    },
+    "suites": {
+      "android": {
+        "build": "b712382454f21ed36fa330aabbbc73dd3980b043b7aee9ffac7f4f27b69de758",
+        "device-tests": "b4348bf82b3b06a5cc1b935d99e20928e39ec41887599896be93c2155face907",
+        "device-tests-api35-regression": "f404f478d97f9639f2f32a70f3ec49b80007e38adf833de2ea6484e24416edf2"
+      },
+      "cloud": {
+        "cloud-play": "a5b22ec623fb3c3257024c61ae5c264d1c9fc11aec15d25c252f5a81fd33bf27",
+        "cloud-smoke-1": "5d23a6fb81194cc01384af34d5f132aadacc98b28ae2490a05624cd2cfede60f",
+        "cloud-smoke-2": "c8a18cec3302b3f902e589d54dcc2fac4702f92fc485586e3351cd04e679d26c",
+        "cloud-smoke-4": "1c5dde2a70bb96be0a665cf93a263f40c213a31d681022c01f4140373c2207fd",
+        "cloud-smoke-6": "60892b110643a34418b65ed42d2791e574e719bb257059cdc7fdedafa15c128c",
+        "cloud-smoke-8": "67fb4d366901e7f9c7d1ff7782a6728a42d21c108a54b8c9fbaf72d54d456d53"
+      },
+      "host": {
+        "cloud-host": "5d0d359d4447c0f5384ce04eb90cb351e282777b0f1d9504ac77a320f16c3920"
+      }
+    }
+  },
+  "desktop": {
+    "linux": {
+      "source": {
+        "workflow": "ci",
+        "repository": "thanawutmalirum29-creator/Wut-Browser",
+        "platform": "linux",
+        "inputs": {
+          ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+          "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+          "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+          "desktop/electron-builder.yml": "bcf92b35eb857959bc990bf4a602c26f3c1a3811b443a9bfd9e360e2ebd63ae1",
+          "desktop/package.json": "d8dbfc48c3da7b74bc2dc7944c3b2685bdcce3e9bf4e3881a2a5137d8659a6dc",
+          "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+          "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+          "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+          "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+          "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2"
+        },
+        "run": 49436365369,
+        "attempt": 1,
+        "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+        "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+        "before": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+        "pr": null,
+        "mode": "test",
+        "environment": {
+          "ImageOS": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "RUNNER_ARCH": "X64",
+          "RUNNER_OS": "Linux",
+          "node": "v24.24.0",
+          "npm": "11.21.3",
+          "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+          "chrome": "Google Chrome 158.0.8127.88",
+          "browser": "/usr/bin/google-chrome"
+        },
+        "reason": "Full checks required (ValueError): PR, workflow, tree or environment differs",
+        "schema": 2,
+        "fingerprints": {
+          "linux": "fb0f839cf322460495faefb6c7b3cdf1d52a75811916cc0a680ce4582c21aea3"
+        },
+        "components": {
+          "native": "eb660283af631d254de93ce523ae5d0d452b3633e763016f76e667cc82dd373b",
+          "core": "6e22d97522ed5e57ca07178f332be0ff72d503b089476eca3e8f934b784bc6e0",
+          "android-ui": "d16b0c58943ba1ca937e2375ec7918722c2a5969f7cfe88ee2f857f94c5d2a19",
+          "android-network": "64241d45bc65f07771a29de1bd137b7378b8df49f2a97e283288586871bcb350",
+          "android-perf": "4411a65a645864735dc51a48ad87ef30774056173892210afd659e2c15ed733c",
+          "android-keyboard": "90142db0557f8e2553f4600644c6e966b999ef62c256e4e625f2c9d01c08fb98",
+          "android-host": "235473fafe55c8a3fc23b28e90972be36cd6c2b74e8153691ddefff9760e5d32",
+          "receiver": "13ab2e500b743515d7c23e5f9bce7e09abd2d08e71900b5f1de3d15fe877e2af",
+          "network": "2939b56ffc8f80b5e571b05134194fe1c47e82b0692695b1b8c27f524993609e",
+          "keyboard": "7c59bec7f6015024691ac517c52c01130c6dc9802ef3b6358b91076a8ccf5e80",
+          "direct-client": "974641d9bf1b09a8569ad3ccdca688ec9f1968774fff595f7f19c0f34ea62491",
+          "protocol": "594e131df83da7f4245f50965d493aff33292e2b3743f1decc27a85f146553bc",
+          "web": "dfdda001ba4b228cf6348569ebc04be0417eaa9b4a951358d7d291d83f225642",
+          "web-app": "06ef313b6db13afa0a3d221ec988688136ff168750ef039611f355040db05ccd",
+          "web-runtime": "7ca36c83cd6381b8d2352604f451be485234ce945ad19813f4211147ca68dfae",
+          "web-deps": "a278bb7ffc3825fdd9877ab4e61ff240970ccf27199c89e78b2a23642f809773",
+          "web-ui": "8d5b39bef4f6631024e9617a286ec6d812516c4ea8f387a14374fd1198e45ab5",
+          "web-perf": "117788ed4cde7c0addf0fe94d943e2815f62629d2751469c0aa5c91e55580cf7",
+          "web-experiments": "b3fa0a0a9d31f43105f717d8c12b98fa4da3e9be446d2702f95a0b26aae57abb",
+          "experiments-source": "9547a71cf8a342e682fbc3ac14cce3f2646a986ef18415e14ed26ebcd80e0cc2",
+          "windows": "acca6bf8f7a983584e28b30d46c4340817fa5850554b2d199737f6311c6b83f9",
+          "linux": "fb0f839cf322460495faefb6c7b3cdf1d52a75811916cc0a680ce4582c21aea3",
+          "desktop": "bfa9db7f36a0f0e203f166fb2f1c29aa9068e42d26c31f313a77119ec688219c",
+          "desktop-packaging": "950856fc49781bf13100cd0ac50108a12ff9778614389b496e15d39a3ea5cd3a",
+          "gateway": "3dd85303def21b5093b5b25ef4d9eb615c6ec61c50d249ce807be0046752aefc",
+          "direct-host": "7ae9985170565a3067c7096416df051eeb9457cbf2203ffa9ba41e6e9bf28d98",
+          "cloud-runtime": "20316ba9a9c23e141425cca6705fc270f50ec721aad695b1cfaf60775feadd5c",
+          "supervisor": "56cdfe09a9b72202771168808afe15b6b572b8d89424fb7d73610499130df033",
+          "provider": "c5dcb9ca3b05a4ced9ab768f5b23c7638ba3eb4d5800fa964fb41038a341b2ab",
+          "docker": "f5c022516f512fd5ad79e8aa16d339c20be80c1281b67ef0c9da34f396937dd3",
+          "android": "4d41892e672e11c3d68d52f79b4e42bdbaab608129303f43b7550f7b13168119",
+          "android-tests": "571762846c2ce1877578a8be0647c673ac5aadfdbee9d399e1500dd73b494cef",
+          "ci": "c610819fbde64a4dfc7c8d8000b7a164770f17d2395045f6f651313cce03f67d",
+          "web-ci": "6082d8aa1a93d408e09f1034289093c67ecbfde1a8a414e2d2d0dce41f0350bb",
+          "prototype-ci": "01a606f123d0360c71109ac1de593a029ffa6f4f01ba60b863b266328354b2bf",
+          "host": "e3348c10315c84ea5a0bc32b4ec28c41e10e5fafaf0d23d1cdd7ae5c5ea587bf",
+          "host-tests": "df72cfabc45703bc00970fc0f3571103e3f3f0ff3ebbf27122e5122057f12854",
+          "cloud": "23c3fb5beae701bc88d18012899e52b9145968197348ad294b56156a3646dda7",
+          "cloud-tests": "5f830c012c6c6708ef7c2715ce83d2e098995c1247f8b52b3d134e63698fb243",
+          "packaging": "e5807abb41fb8c580dba8f229482dbd4e2f6787a562066c7874b1d14736570a0",
+          "scheduling": "c001e7189def493c35960df7aa878dfef18cde362ccd42e5e30e7576a43aa7f0",
+          "release": "7ad0024e599a70e5e380de6ae3acf0e50be3e9e7d7920311b1fbe1239baf22cf"
+        },
+        "suites": {
+          "linux": {
+            "desktop-linux": "89f80c9a63a7fbc2baf4d1d6e36d15dae5a3acc504c8c9ba8a18007393b45750"
+          }
+        }
+      },
+      "checks": {
+        "installers": [
+          {
+            "status": "passed",
+            "executable": "wut-browser",
+            "platform": "linux",
+            "scope": "installer-launch-and-isolation",
+            "versions": {
+              "electron": "45.7.0",
+              "chrome": "156.0.8078.129"
+            }
+          },
+          {
+            "status": "passed",
+            "executable": "wut-browser",
+            "platform": "linux",
+            "scope": "installer-launch-and-isolation",
+            "versions": {
+              "electron": "45.7.0",
+              "chrome": "156.0.8078.129"
+            }
+          }
+        ],
+        "sha256": {
+          "wut-browser-0.2.1.AppImage": "9869f5aff9bc0307210ff22ac214040b191f6277012e79706035008328715a00",
+          "wut-browser-0.2.1.deb": "1b68ced5b533ae5af8941e7e3ded7f73bbe418b66b36c32789c9d8d58a80f8f8",
+          "wut-web-0.3.6-static.zip": "c442dda99526786084ba34c7ef1a9c52d55a2ed6adaeb339c073fbfca2918a6c"
+        },
+        "tests": 72,
+        "app": [
+          {
+            "status": "passed",
+            "platform": "linux",
+            "scope": "isolation-navigation-recovery-and-reopen",
+            "versions": {
+              "electron": "45.7.0",
+              "chrome": "156.0.8078.129"
+            }
+          }
+        ],
+        "network": [
+          {
+            "status": "passed",
+            "platform": "linux",
+            "scope": "cloud-profiles-input-navigation-failover-and-host",
+            "recovery": "os-vault-reopen",
+            "versions": {
+              "electron": "45.7.0",
+              "chrome": "156.0.8078.129"
+            }
+          }
+        ]
+      },
+      "artifact": {
+        "id": 16831571779,
+        "digest": "sha256:165332e2679ba5cc6ddb560336164823e77a8e221ca87b7db5e4072424e94a03"
+      }
+    },
+    "windows": {
+      "source": {
+        "workflow": "ci",
+        "repository": "thanawutmalirum29-creator/Wut-Browser",
+        "platform": "windows",
+        "inputs": {
+          ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+          "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+          "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+          "desktop/electron-builder.yml": "bcf92b35eb857959bc990bf4a602c26f3c1a3811b443a9bfd9e360e2ebd63ae1",
+          "desktop/package.json": "d8dbfc48c3da7b74bc2dc7944c3b2685bdcce3e9bf4e3881a2a5137d8659a6dc",
+          "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+          "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+          "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+          "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+          "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2"
+        },
+        "run": 49436365369,
+        "attempt": 1,
+        "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+        "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+        "before": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+        "pr": null,
+        "mode": "test",
+        "environment": {
+          "ImageOS": "win25-vs2026",
+          "ImageVersion": "20261207.335.1",
+          "RUNNER_ARCH": "X64",
+          "RUNNER_OS": "Windows",
+          "node": "v24.24.0",
+          "npm": "11.21.3",
+          "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+          "chrome": "158.0.8127.108",
+          "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "reason": "Full checks required (ValueError): PR, workflow, tree or environment differs",
+        "schema": 2,
+        "fingerprints": {
+          "windows": "a2149f248fb377777477a06b68e9f31c64eb61084a3192ba1a44d2b884d18caf"
+        },
+        "components": {
+          "native": "affd3ddd047c7268103430d0203483c97a66c9994dfe850b9f9d0c6c71ea7126",
+          "core": "8ce2c012b805b3fb41bd4ead16b825ab4707a6f63fe7c932299c44302d0df2b5",
+          "android-ui": "1abcd6e7e895d156ff7dccb3b9159a8633d05cb0e22fec58f237cb4d125ea1ff",
+          "android-network": "499cd1efcf648847c29ffe326af8f2de9e5b172610462939aac66989c1e50a0d",
+          "android-perf": "40719fb3d758767b2960e654dd54bb9b43811c941ac819e9da7d6fe8233b041e",
+          "android-keyboard": "3d24cd9f3fc8339d22411b00486a6531d95600deba07e199d6531d3bb6936d4c",
+          "android-host": "5916c276796154dfb0cf8ced868565073befe29155bc93e9982d0f41d547ade4",
+          "receiver": "23a92a5f8a383c366ec12fa8a3a12398c67aa9a0f4e8ba685fd8326ed251a43a",
+          "network": "4706d8eee62032e277110158023edf379b8565fc5f22a1de3b231081f4b92010",
+          "keyboard": "d9cdd6924bf0fd0be6f4d286d6a57a5933a0435092d3c442f3eeb4599bf7990e",
+          "direct-client": "d7e2edbb9057058dd33b1e187973caff7aa0306f65bf271d559d3447dfd2d68a",
+          "protocol": "0c4a8c64cd4208c4b0e34cbb4063bf6bd581b9732ae306b7002a815e87ea54e7",
+          "web": "510f1ec5ab00f7bbd6279706dc571aba5406ab950bedc6fa6374fe8a19a149e4",
+          "web-app": "b267f09118fbc1f8ad94a90c2b7c09b3ba81b2cdb7b971bc5bb64aba3b4c80d5",
+          "web-runtime": "604f5c1ac0b6dd55549f46ec4bae28d00bf01778174f38313005c7e14274b4d6",
+          "web-deps": "5f8651fb5a8bd2f90a5123463413ab5edd1304ac70847d18c2ca0b2e4e83985f",
+          "web-ui": "9a557288597677a523148bede128c286e54a60684cb7b8f08c911d70bbf9c225",
+          "web-perf": "00b303028ae8c8549be0cee91be011b3fe6206330b910fba3dfae0306aeb7642",
+          "web-experiments": "9b88deb5483d4d439c2a04bba59a6afef65b8b29f473be3cca0ff62a39f86b79",
+          "experiments-source": "591552a31a771894908ff6af7281c963d6c8d774a68a5e91e279b34c6940c43a",
+          "windows": "a2149f248fb377777477a06b68e9f31c64eb61084a3192ba1a44d2b884d18caf",
+          "linux": "4455c041901a55a4024debc4afc648013c0d797299031f14784391e46ecc0d72",
+          "desktop": "9a43431b0d8f69704ebb70a6db24ba05f3e633e99be05a1478c60efe6f9f5dab",
+          "desktop-packaging": "c392a85e21a3ae7a21c5aa98f7848e1e0f6bce91d13b1a04aaab771484d75cad",
+          "gateway": "abe13bc9fc43ebfa7170962a0ac55eb2449e22b7d3fe02e669373e23041fd9c3",
+          "direct-host": "f2785320f92964d1bba1e84e57c81b7ad63df70dea29754c9c1db654a13546f7",
+          "cloud-runtime": "0584156f1f7db13a65db9604583b5144ef0f2032cf60a2241d2393e76328a903",
+          "supervisor": "0bd61bf1bc70bb9ca77934bb8ce500e913c0767d50e043b4cbcaccf3800f204b",
+          "provider": "43965d6f61d4ca6603cf9516949c9496ba9a56516e22461ad2dfa5b49cd16f0d",
+          "docker": "8e5e2e32a3a5abc75f03e22d208c71de7c50750f3b2d9cb96e80ab1c60887f4c",
+          "android": "1f4ac70c1f510469666064dcff4dc5439429626c20562f8cbfed157dd29cdb79",
+          "android-tests": "14a2d8d807085064feed46acd92fc6b3fe8f69a485cfb4f31078600ed483108c",
+          "ci": "9a8e3cfa2ecf6df6b0b29ae483e0fc08a53e2b04dd3d76d9d62899728909fb5f",
+          "web-ci": "f8e47ad1fa374bb21b5f62b7a189650ee8b29b06b18e75adb9ecf76fd476084e",
+          "prototype-ci": "74351cc3ae1b84b8808b6c6ca198911bbfe70eb78d7c49840bcae18cf58f5763",
+          "host": "0599b101bb974b8a714d7820a46d6d76f66853004df83f27145db391e30cf7d8",
+          "host-tests": "0c4b923121c25e7af463a1cdd8e051e7b74d449b26f7e3d37b638f998afa54e1",
+          "cloud": "a4d55e31b175b2455e6694d4a350b38f318e466eb3b250b725fa43ac95f802e5",
+          "cloud-tests": "64c1429bd70e1b692bbab6c647287e50436447648d710ff581ecad587e4ea669",
+          "packaging": "5a80b1befc7a0e9502d3abc3dc36e2d13133539dadccebe1037039c4a054524b",
+          "scheduling": "658a345057dc3b865a65d654a58949f59ca4b4956bd0603f8ca4232f00e7672e",
+          "release": "34aa9c98a36b64f44bf59d38e83fa99cc3ccaffbb0d25fc00f28f040393396d3"
+        },
+        "suites": {
+          "windows": {
+            "desktop-windows": "18e90de1a54529e223f336236075930624cc35eb556888e5206399a1692766e9"
+          }
+        }
+      },
+      "checks": {
+        "installers": [
+          {
+            "status": "passed",
+            "executable": "Wut Browser.exe",
+            "platform": "win32",
+            "scope": "installer-launch-and-isolation",
+            "versions": {
+              "electron": "45.7.0",
+              "chrome": "156.0.8078.129"
+            }
+          },
+          {
+            "status": "passed",
+            "executable": "wut-browser-0.2.1-portable.exe",
+            "platform": "win32",
+            "scope": "installer-launch-and-isolation",
+            "versions": {
+              "electron": "45.7.0",
+              "chrome": "156.0.8078.129"
+            }
+          }
+        ],
+        "sha256": {
+          "wut-browser-0.2.1-setup.exe": "3c13f66fa6c3327055c1eb3ae547d0cb777b25fbc2bb930ea8362d228d8e65d8",
+          "wut-browser-0.2.1-portable.exe": "9329a33ef9e34f44ee8864087a504855b15af98d837b25d219db90259c67a601"
+        },
+        "tests": 72,
+        "app": [
+          {
+            "status": "passed",
+            "platform": "win32",
+            "scope": "isolation-navigation-recovery-and-reopen",
+            "versions": {
+              "electron": "45.7.0",
+              "chrome": "156.0.8078.129"
+            }
+          }
+        ],
+        "network": [
+          {
+            "status": "passed",
+            "platform": "win32",
+            "scope": "cloud-profiles-input-navigation-failover-and-host",
+            "recovery": "os-vault-reopen",
+            "versions": {
+              "electron": "45.7.0",
+              "chrome": "156.0.8078.129"
+            }
+          }
+        ]
+      },
+      "artifact": {
+        "id": 16831519055,
+        "digest": "sha256:5574670356b8d883ee9b58d78c34923c75dcdd198fb164c40478e0ece09c3d87"
+      }
+    }
+  },
+  "container": {
+    "image": "sha256:22f02afade58bb1bc0057853b58a9bcfbff31d2c6805e67cb3e13658e2baeeb8",
+    "file": "wut-cloud-host-0.2.1.docker.tar.gz",
+    "sha256": "0f1dad3a14f48fb81405d8ee470a8d40b45c697374d32f1403dc9a01ac286781",
+    "artifact": {
+      "id": 16830474729,
+      "digest": "sha256:cd426f8e9bd0dbf95649c8adafc6a9df16d7d3197b9df771ed75aa1ccc252415"
+    }
+  }
+}

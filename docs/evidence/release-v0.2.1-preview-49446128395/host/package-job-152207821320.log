@@ -1,0 +1,320 @@
+﻿2026-12-15T02:22:26.8754352Z Current runner version: '2.338.2'
+2026-12-15T02:22:26.8771830Z ##[group]Runner Image Provisioner
+2026-12-15T02:22:26.8772489Z Hosted Compute Agent
+2026-12-15T02:22:26.8772903Z Version: 20261111.635
+2026-12-15T02:22:26.8773340Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-15T02:22:26.8773879Z Build Date: 2026-11-11T01:49:01Z
+2026-12-15T02:22:26.8774337Z Worker ID: {3b76267f-20bf-4149-a7d2-bfe21e514ba0}
+2026-12-15T02:22:26.8774851Z Region: centralus
+2026-12-15T02:22:26.8775234Z Cloud: Azure
+2026-12-15T02:22:26.8775601Z ##[endgroup]
+2026-12-15T02:22:26.8776578Z ##[group]Operating System
+2026-12-15T02:22:26.8776994Z Ubuntu
+2026-12-15T02:22:26.8777331Z 26.04.1
+2026-12-15T02:22:26.8777696Z LTS
+2026-12-15T02:22:26.8778041Z ##[endgroup]
+2026-12-15T02:22:26.8778454Z ##[group]Runner Image
+2026-12-15T02:22:26.8778890Z Image: ubuntu-26.04
+2026-12-15T02:22:26.8779269Z Version: 20261129.15.1
+2026-12-15T02:22:26.8780131Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-15T02:22:26.8781376Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-15T02:22:26.8782060Z ##[endgroup]
+2026-12-15T02:22:26.8782955Z ##[group]GITHUB_TOKEN Permissions
+2026-12-15T02:22:26.8784786Z Actions: read
+2026-12-15T02:22:26.8785175Z Contents: read
+2026-12-15T02:22:26.8785599Z Metadata: read
+2026-12-15T02:22:26.8785980Z PullRequests: read
+2026-12-15T02:22:26.8786367Z ##[endgroup]
+2026-12-15T02:22:26.8787789Z Secret source: Actions
+2026-12-15T02:22:26.8788507Z Cache mode: write
+2026-12-15T02:22:26.8789268Z Prepare workflow directory
+2026-12-15T02:22:26.9161824Z Prepare all required actions
+2026-12-15T02:22:26.9198004Z Getting action download info
+2026-12-15T02:22:27.2245227Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-15T02:22:27.2879194Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-15T02:22:27.4423446Z Complete job name: package
+2026-12-15T02:22:27.4945906Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-15T02:22:27.4946583Z with:
+2026-12-15T02:22:27.4947062Z   ref: eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T02:22:27.4947539Z   persist-credentials: false
+2026-12-15T02:22:27.4947947Z   fetch-depth: 0
+2026-12-15T02:22:27.4948364Z   repository: thanawutmalirum29-creator/Wut-Browser
+2026-12-15T02:22:27.4951455Z   token: ***
+2026-12-15T02:22:27.4951918Z   ssh-strict: true
+2026-12-15T02:22:27.4952280Z   ssh-user: git
+2026-12-15T02:22:27.4952622Z   clean: true
+2026-12-15T02:22:27.4952993Z   sparse-checkout-cone-mode: true
+2026-12-15T02:22:27.4953406Z   fetch-tags: false
+2026-12-15T02:22:27.4953792Z   show-progress: true
+2026-12-15T02:22:27.4954149Z   lfs: false
+2026-12-15T02:22:27.4954514Z   submodules: false
+2026-12-15T02:22:27.4954893Z   set-safe-directory: true
+2026-12-15T02:22:27.4955324Z   allow-unsafe-pr-checkout: false
+2026-12-15T02:22:27.4955892Z env:
+2026-12-15T02:22:27.4956317Z   RELEASE_TAG: v0.2.1-preview
+2026-12-15T02:22:27.4956729Z   RELEASE_CHANNEL: preview
+2026-12-15T02:22:27.4957122Z   EVIDENCE_RUN_ID: 49436365369
+2026-12-15T02:22:27.4957521Z ##[endgroup]
+2026-12-15T02:22:27.7384937Z Syncing repository: thanawutmalirum29-creator/Wut-Browser
+2026-12-15T02:22:27.7387313Z ##[group]Getting Git version info
+2026-12-15T02:22:27.7388221Z Working directory is '/home/runner/work/Wut-Browser/Wut-Browser'
+2026-12-15T02:22:27.7389582Z [command]/usr/bin/git version
+2026-12-15T02:22:27.7390230Z git version 2.56.1
+2026-12-15T02:22:27.7393762Z ##[endgroup]
+2026-12-15T02:22:27.7399015Z Temporarily overriding HOME='/home/runner/work/_temp/eb38483c-780e-46a5-8bc6-15800ec2d601' before making global git config changes
+2026-12-15T02:22:27.7400926Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T02:22:27.7402636Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-15T02:22:27.7460612Z Deleting the contents of '/home/runner/work/Wut-Browser/Wut-Browser'
+2026-12-15T02:22:27.7462421Z ##[group]Initializing the repository
+2026-12-15T02:22:27.7463383Z [command]/usr/bin/git init /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-15T02:22:27.7533344Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-15T02:22:27.7534677Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-15T02:22:27.7535908Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-15T02:22:27.7536848Z hint: call:
+2026-12-15T02:22:27.7537580Z hint:
+2026-12-15T02:22:27.7538422Z hint: 	git config --global init.defaultBranch <name>
+2026-12-15T02:22:27.7539245Z hint:
+2026-12-15T02:22:27.7540125Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-15T02:22:27.7541341Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-15T02:22:27.7542441Z hint:
+2026-12-15T02:22:27.7543220Z hint: 	git branch -m <name>
+2026-12-15T02:22:27.7543969Z hint:
+2026-12-15T02:22:27.7544920Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-15T02:22:27.7547539Z Initialized empty Git repository in /home/runner/work/Wut-Browser/Wut-Browser/.git/
+2026-12-15T02:22:27.7553243Z [command]/usr/bin/git remote add origin https://github.com/thanawutmalirum29-creator/Wut-Browser
+2026-12-15T02:22:27.7595265Z ##[endgroup]
+2026-12-15T02:22:27.7595978Z ##[group]Disabling automatic garbage collection
+2026-12-15T02:22:27.7597786Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-15T02:22:27.7626278Z ##[endgroup]
+2026-12-15T02:22:27.7627569Z ##[group]Setting up auth
+2026-12-15T02:22:27.7632750Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:22:27.7661053Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:22:27.8006839Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:22:27.8030884Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:22:27.8219189Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:22:27.8240674Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:22:27.8401889Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-15T02:22:27.8430300Z ##[endgroup]
+2026-12-15T02:22:27.8431380Z ##[group]Fetching the repository
+2026-12-15T02:22:27.8437371Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-15T02:22:39.6530905Z From https://github.com/thanawutmalirum29-creator/Wut-Browser
+2026-12-15T02:22:39.6543637Z  * [new branch]      archive/ci-source-36ee0920-20261215 -> origin/archive/ci-source-36ee0920-20261215
+2026-12-15T02:22:39.6544681Z  * [new branch]      archive/ci-source-a1db52f9-20261215 -> origin/archive/ci-source-a1db52f9-20261215
+2026-12-15T02:22:39.6545382Z  * [new branch]      build/wut-0.1.7-2599c18 -> origin/build/wut-0.1.7-2599c18
+2026-12-15T02:22:39.6546099Z  * [new branch]      checkpoint/preview-021-integration-20261215 -> origin/checkpoint/preview-021-integration-20261215
+2026-12-15T02:22:39.6546951Z  * [new branch]      ci/verified-merge-evidence -> origin/ci/verified-merge-evidence
+2026-12-15T02:22:39.6547593Z  * [new branch]      ci/wut-0.1.8-packaging-retries -> origin/ci/wut-0.1.8-packaging-retries
+2026-12-15T02:22:39.6548614Z  * [new branch]      diagnostic/android-controls-cache-20261215 -> origin/diagnostic/android-controls-cache-20261215
+2026-12-15T02:22:39.6550193Z  * [new branch]      diagnostic/api35-profile-panel-20261215 -> origin/diagnostic/api35-profile-panel-20261215
+2026-12-15T02:22:39.6551049Z  * [new branch]      diagnostic/api35-profile-state-20261215 -> origin/diagnostic/api35-profile-state-20261215
+2026-12-15T02:22:39.6552048Z  * [new branch]      docs/keyboard-browser-ci-evidence -> origin/docs/keyboard-browser-ci-evidence
+2026-12-15T02:22:39.6552737Z  * [new branch]      feat/cloud-play-0.1.4   -> origin/feat/cloud-play-0.1.4
+2026-12-15T02:22:39.6553415Z  * [new branch]      feat/wut-keyboard-standard -> origin/feat/wut-keyboard-standard
+2026-12-15T02:22:39.6554084Z  * [new branch]      feature/game-library-hosts-020 -> origin/feature/game-library-hosts-020
+2026-12-15T02:22:39.6554822Z  * [new branch]      feature/independent-sessions-v0.1.3 -> origin/feature/independent-sessions-v0.1.3
+2026-12-15T02:22:39.6555966Z  * [new branch]      feature/multiscreen-cloud-v0.1.5 -> origin/feature/multiscreen-cloud-v0.1.5
+2026-12-15T02:22:39.6556592Z  * [new branch]      feature/network-mode-v0.1.2 -> origin/feature/network-mode-v0.1.2
+2026-12-15T02:22:39.6557084Z  * [new branch]      feature/smart-stability-019 -> origin/feature/smart-stability-019
+2026-12-15T02:22:39.6557616Z  * [new branch]      feature/smart-streaming-host -> origin/feature/smart-streaming-host
+2026-12-15T02:22:39.6558097Z  * [new branch]      feature/unified-browser-0.1.7 -> origin/feature/unified-browser-0.1.7
+2026-12-15T02:22:39.6558613Z  * [new branch]      feature/universal-host-next -> origin/feature/universal-host-next
+2026-12-15T02:22:39.6559148Z  * [new branch]      feature/universal-multicloud-0.1.5 -> origin/feature/universal-multicloud-0.1.5
+2026-12-15T02:22:39.6559730Z  * [new branch]      feature/universal-runtime-keyboard-0.1.6 -> origin/feature/universal-runtime-keyboard-0.1.6
+2026-12-15T02:22:39.6560293Z  * [new branch]      feature/web-crash-recovery-ci -> origin/feature/web-crash-recovery-ci
+2026-12-15T02:22:39.6561341Z  * [new branch]      feature/web-download-manager-prototype -> origin/feature/web-download-manager-prototype
+2026-12-15T02:22:39.6562129Z  * [new branch]      feature/web-edition     -> origin/feature/web-edition
+2026-12-15T02:22:39.6562838Z  * [new branch]      feature/web-ios-pwa-v0.1.1 -> origin/feature/web-ios-pwa-v0.1.1
+2026-12-15T02:22:39.6563557Z  * [new branch]      feature/web-iphone-cloud-play -> origin/feature/web-iphone-cloud-play
+2026-12-15T02:22:39.6564225Z  * [new branch]      feature/web-lab-long-run-ci -> origin/feature/web-lab-long-run-ci
+2026-12-15T02:22:39.6565107Z  * [new branch]      feature/web-library-backup-prototype -> origin/feature/web-library-backup-prototype
+2026-12-15T02:22:39.6566004Z  * [new branch]      feature/web-local-download-lab -> origin/feature/web-local-download-lab
+2026-12-15T02:22:39.6566713Z  * [new branch]      feature/web-local-runtime-lab -> origin/feature/web-local-runtime-lab
+2026-12-15T02:22:39.6567545Z  * [new branch]      feature/web-local-runtime-v0.2.0 -> origin/feature/web-local-runtime-v0.2.0
+2026-12-15T02:22:39.6568265Z  * [new branch]      feature/web-local-storage-v0.1.2 -> origin/feature/web-local-storage-v0.1.2
+2026-12-15T02:22:39.6568934Z  * [new branch]      feature/web-long-run-60m-ci -> origin/feature/web-long-run-60m-ci
+2026-12-15T02:22:39.6569586Z  * [new branch]      feature/web-long-run-ci -> origin/feature/web-long-run-ci
+2026-12-15T02:22:39.6570432Z  * [new branch]      feature/web-runtime-capabilities-prototype -> origin/feature/web-runtime-capabilities-prototype
+2026-12-15T02:22:39.6571707Z  * [new branch]      feature/web-runtime-coordinator-prototype -> origin/feature/web-runtime-coordinator-prototype
+2026-12-15T02:22:39.6572616Z  * [new branch]      feature/web-runtime-library-prototype -> origin/feature/web-runtime-library-prototype
+2026-12-15T02:22:39.6573319Z  * [new branch]      feature/web-wasi-package-prototype -> origin/feature/web-wasi-package-prototype
+2026-12-15T02:22:39.6574309Z  * [new branch]      feature/web-wasi-preview-prototype -> origin/feature/web-wasi-preview-prototype
+2026-12-15T02:22:39.6574954Z  * [new branch]      feature/web-x86-guest-prototype -> origin/feature/web-x86-guest-prototype
+2026-12-15T02:22:39.6575614Z  * [new branch]      feature/wut-0.1.8-direct-parallel -> origin/feature/wut-0.1.8-direct-parallel
+2026-12-15T02:22:39.6576300Z  * [new branch]      fix/cloud-webkit-video  -> origin/fix/cloud-webkit-video
+2026-12-15T02:22:39.6576986Z  * [new branch]      fix/publish-checkpoint-reuse -> origin/fix/publish-checkpoint-reuse
+2026-12-15T02:22:39.6577697Z  * [new branch]      fix/recover-v019-publication -> origin/fix/recover-v019-publication
+2026-12-15T02:22:39.6578305Z  * [new branch]      fix/signed-upgrade-0.1.7 -> origin/fix/signed-upgrade-0.1.7
+2026-12-15T02:22:39.6578984Z  * [new branch]      fix/v0.1.8-signed-upgrade-evidence -> origin/fix/v0.1.8-signed-upgrade-evidence
+2026-12-15T02:22:39.6579813Z  * [new branch]      fix/verified-020-publication -> origin/fix/verified-020-publication
+2026-12-15T02:22:39.6580641Z  * [new branch]      fix/web-direct-recovery -> origin/fix/web-direct-recovery
+2026-12-15T02:22:39.6581534Z  * [new branch]      gateway/termux-bootstrap -> origin/gateway/termux-bootstrap
+2026-12-15T02:22:39.6582176Z  * [new branch]      main                    -> origin/main
+2026-12-15T02:22:39.6582726Z  * [new branch]      release/complete-v0.1.7 -> origin/release/complete-v0.1.7
+2026-12-15T02:22:39.6583366Z  * [new branch]      release/connections-021 -> origin/release/connections-021
+2026-12-15T02:22:39.6583929Z  * [new branch]      release/recover-v0.1.8  -> origin/release/recover-v0.1.8
+2026-12-15T02:22:39.6584605Z  * [new branch]      setup/vps-one-command   -> origin/setup/vps-one-command
+2026-12-15T02:22:39.6585244Z  * [new branch]      test/android-v0.1.3-endurance -> origin/test/android-v0.1.3-endurance
+2026-12-15T02:22:39.6585730Z  * [new branch]      web/0.3.0-game-ui       -> origin/web/0.3.0-game-ui
+2026-12-15T02:22:39.6586265Z  * [new branch]      work/bench-evidence-021 -> origin/work/bench-evidence-021
+2026-12-15T02:22:39.6587025Z  * [new branch]      work/capture-integration-20261215 -> origin/work/capture-integration-20261215
+2026-12-15T02:22:39.6587556Z  * [new branch]      work/continuous-20261215 -> origin/work/continuous-20261215
+2026-12-15T02:22:39.6588183Z  * [new branch]      work/fullscreen-observation-integration-20261215 -> origin/work/fullscreen-observation-integration-20261215
+2026-12-15T02:22:39.6588753Z  * [new branch]      work/handoff-20261215   -> origin/work/handoff-20261215
+2026-12-15T02:22:39.6589286Z  * [new branch]      work/host-dashboard-wording-20261215 -> origin/work/host-dashboard-wording-20261215
+2026-12-15T02:22:39.6590038Z  * [new branch]      work/legacy-input-lease-20261215 -> origin/work/legacy-input-lease-20261215
+2026-12-15T02:22:39.6590877Z  * [new branch]      work/profile-retirement-integration-20261215 -> origin/work/profile-retirement-integration-20261215
+2026-12-15T02:22:39.6591933Z  * [new branch]      work/qa-followup-021    -> origin/work/qa-followup-021
+2026-12-15T02:22:39.6592435Z  * [new branch]      work/qualification-48af8cd -> origin/work/qualification-48af8cd
+2026-12-15T02:22:39.6592965Z  * [new branch]      work/qualification-handoff-8620 -> origin/work/qualification-handoff-8620
+2026-12-15T02:22:39.6593560Z  * [new branch]      work/qualification-handoff-e8f1865 -> origin/work/qualification-handoff-e8f1865
+2026-12-15T02:22:39.6594151Z  * [new branch]      work/receiver-recovery-diagnostic-434 -> origin/work/receiver-recovery-diagnostic-434
+2026-12-15T02:22:39.6594743Z  * [new branch]      work/retirement-write-order-20261215 -> origin/work/retirement-write-order-20261215
+2026-12-15T02:22:39.6595255Z  * [new branch]      work/root-followup-021  -> origin/work/root-followup-021
+2026-12-15T02:22:39.6595814Z  * [new branch]      work/runner-resource-observation-20261215 -> origin/work/runner-resource-observation-20261215
+2026-12-15T02:22:39.6596376Z  * [new branch]      work/stream-followup-021 -> origin/work/stream-followup-021
+2026-12-15T02:22:39.6597019Z  * [new branch]      work/transport-benchmark-current-20261215 -> origin/work/transport-benchmark-current-20261215
+2026-12-15T02:22:39.6597696Z  * [new branch]      work/transport-byte-benchmark-20261215 -> origin/work/transport-byte-benchmark-20261215
+2026-12-15T02:22:39.6598283Z  * [new branch]      work/transport-capability-followup -> origin/work/transport-capability-followup
+2026-12-15T02:22:39.6598891Z  * [new branch]      work/transport-matrix-evidence-20261215 -> origin/work/transport-matrix-evidence-20261215
+2026-12-15T02:22:39.6599547Z  * [new branch]      work/transport-warmup-diagnostics-20261215 -> origin/work/transport-warmup-diagnostics-20261215
+2026-12-15T02:22:39.6600035Z  * [new tag]         v0.1.0                  -> v0.1.0
+2026-12-15T02:22:39.6600406Z  * [new tag]         v0.1.1                  -> v0.1.1
+2026-12-15T02:22:39.6600781Z  * [new tag]         v0.1.2                  -> v0.1.2
+2026-12-15T02:22:39.6601257Z  * [new tag]         v0.1.3                  -> v0.1.3
+2026-12-15T02:22:39.6601639Z  * [new tag]         v0.1.4                  -> v0.1.4
+2026-12-15T02:22:39.6601969Z  * [new tag]         v0.1.5                  -> v0.1.5
+2026-12-15T02:22:39.6602326Z  * [new tag]         v0.1.6                  -> v0.1.6
+2026-12-15T02:22:39.6602657Z  * [new tag]         v0.1.7                  -> v0.1.7
+2026-12-15T02:22:39.6602996Z  * [new tag]         v0.1.8                  -> v0.1.8
+2026-12-15T02:22:39.6603358Z  * [new tag]         v0.1.9                  -> v0.1.9
+2026-12-15T02:22:39.6603706Z  * [new tag]         v0.2.0                  -> v0.2.0
+2026-12-15T02:22:39.6604086Z  * [new tag]         web-v0.2.0              -> web-v0.2.0
+2026-12-15T02:22:39.6605346Z [command]/usr/bin/git rev-parse --verify --quiet eefcbb041b2a285bc1145794867d6aa33c948ba8^{object}
+2026-12-15T02:22:39.6605865Z eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T02:22:39.6606707Z ##[endgroup]
+2026-12-15T02:22:39.6607178Z ##[group]Determining the checkout info
+2026-12-15T02:22:39.6607623Z ##[endgroup]
+2026-12-15T02:22:39.6607990Z [command]/usr/bin/git sparse-checkout disable
+2026-12-15T02:22:39.6628865Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-15T02:22:39.6652864Z ##[group]Checking out the ref
+2026-12-15T02:22:39.6655411Z [command]/usr/bin/git checkout --progress --force eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T02:22:40.3049570Z Note: switching to 'eefcbb041b2a285bc1145794867d6aa33c948ba8'.
+2026-12-15T02:22:40.3050143Z 
+2026-12-15T02:22:40.3050330Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-15T02:22:40.3050763Z changes and commit them, and you can discard any commits you make in this
+2026-12-15T02:22:40.3051337Z state without impacting any branches by switching back to a branch.
+2026-12-15T02:22:40.3051602Z 
+2026-12-15T02:22:40.3051786Z If you want to create a new branch to retain commits you create, you may
+2026-12-15T02:22:40.3052154Z do so (now or later) by using -c with the switch command. Example:
+2026-12-15T02:22:40.3052394Z 
+2026-12-15T02:22:40.3052554Z   git switch -c <new-branch-name>
+2026-12-15T02:22:40.3052748Z 
+2026-12-15T02:22:40.3052866Z Or undo this operation with:
+2026-12-15T02:22:40.3053013Z 
+2026-12-15T02:22:40.3053109Z   git switch -
+2026-12-15T02:22:40.3053252Z 
+2026-12-15T02:22:40.3053426Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-15T02:22:40.3053676Z 
+2026-12-15T02:22:40.3053899Z HEAD is now at eefcbb0 [publish-preview-v0.2.1] Smart Streaming and reliable session recovery (#31)
+2026-12-15T02:22:40.3089443Z ##[endgroup]
+2026-12-15T02:22:40.3131043Z [command]/usr/bin/git log -1 --format=%H
+2026-12-15T02:22:40.3151475Z eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T02:22:40.3157696Z ##[group]Removing auth
+2026-12-15T02:22:40.3160109Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:22:40.3182614Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:22:40.3365992Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:22:40.3379921Z http.https://github.com/.extraheader
+2026-12-15T02:22:40.3384903Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-15T02:22:40.3408349Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:22:40.3575439Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:22:40.3594229Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:22:40.3764074Z ##[endgroup]
+2026-12-15T02:22:40.3935921Z ##[group]Run python3 scripts/release_pipeline.py prepare
+2026-12-15T02:22:40.3936456Z [36;1mpython3 scripts/release_pipeline.py prepare[0m
+2026-12-15T02:22:40.3958855Z shell: /usr/bin/bash -e {0}
+2026-12-15T02:22:40.3959132Z env:
+2026-12-15T02:22:40.3959404Z   RELEASE_TAG: v0.2.1-preview
+2026-12-15T02:22:40.3959674Z   RELEASE_CHANNEL: preview
+2026-12-15T02:22:40.3959917Z   EVIDENCE_RUN_ID: 49436365369
+2026-12-15T02:22:40.3962214Z   GH_TOKEN: ***
+2026-12-15T02:22:40.3962437Z ##[endgroup]
+2026-12-15T02:22:42.3185892Z ##[group]Run bash scripts/package-cloud.sh
+2026-12-15T02:22:42.3186186Z [36;1mbash scripts/package-cloud.sh[0m
+2026-12-15T02:22:42.3186422Z [36;1mmv distribution checkpoint/[0m
+2026-12-15T02:22:42.3186877Z [36;1mgh release download "v$BASELINE_VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$BASELINE" --dir checkpoint[0m
+2026-12-15T02:22:42.3187270Z [36;1mpython3 - <<'PY'[0m
+2026-12-15T02:22:42.3187541Z [36;1mimport hashlib, os[0m
+2026-12-15T02:22:42.3187790Z [36;1mfrom pathlib import Path[0m
+2026-12-15T02:22:42.3188093Z [36;1mfrom scripts.android_versions import BASELINE_SHA256[0m
+2026-12-15T02:22:42.3188597Z [36;1mif hashlib.sha256((Path('checkpoint') / os.environ['BASELINE']).read_bytes()).hexdigest() != BASELINE_SHA256:[0m
+2026-12-15T02:22:42.3189047Z [36;1m    raise SystemExit('Published baseline digest mismatch')[0m
+2026-12-15T02:22:42.3189337Z [36;1mPY[0m
+2026-12-15T02:22:42.3207887Z shell: /usr/bin/bash -e {0}
+2026-12-15T02:22:42.3208240Z env:
+2026-12-15T02:22:42.3208539Z   RELEASE_TAG: v0.2.1-preview
+2026-12-15T02:22:42.3208809Z   RELEASE_CHANNEL: preview
+2026-12-15T02:22:42.3209057Z   EVIDENCE_RUN_ID: 49436365369
+2026-12-15T02:22:42.3209324Z   APK: wut-browser-0.2.1.apk
+2026-12-15T02:22:42.3209584Z   BASELINE: wut-browser-0.2.0.apk
+2026-12-15T02:22:42.3209828Z   BASELINE_VERSION: 0.2.0
+2026-12-15T02:22:42.3212327Z   GH_TOKEN: ***
+2026-12-15T02:22:42.3212551Z ##[endgroup]
+2026-12-15T02:22:42.3803405Z No errors detected in compressed data of distribution/wut-cloud-0.2.1.zip.
+2026-12-15T02:22:42.4384361Z 06eab1fa9091908bc08285d34e7c776fc4c16b35db0f9cc207751f397d0951e5  distribution/wut-cloud-0.2.1.zip
+2026-12-15T02:22:43.2573868Z ##[group]Run python3 scripts/release_pipeline.py seal
+2026-12-15T02:22:43.2574209Z [36;1mpython3 scripts/release_pipeline.py seal[0m
+2026-12-15T02:22:43.2589229Z shell: /usr/bin/bash -e {0}
+2026-12-15T02:22:43.2589513Z env:
+2026-12-15T02:22:43.2589756Z   RELEASE_TAG: v0.2.1-preview
+2026-12-15T02:22:43.2589979Z   RELEASE_CHANNEL: preview
+2026-12-15T02:22:43.2590229Z   EVIDENCE_RUN_ID: 49436365369
+2026-12-15T02:22:43.2590457Z   APK: wut-browser-0.2.1.apk
+2026-12-15T02:22:43.2590678Z   BASELINE: wut-browser-0.2.0.apk
+2026-12-15T02:22:43.2590921Z   BASELINE_VERSION: 0.2.0
+2026-12-15T02:22:43.2591127Z ##[endgroup]
+2026-12-15T02:22:43.3128173Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-15T02:22:43.3128528Z with:
+2026-12-15T02:22:43.3128741Z   name: release-package-1
+2026-12-15T02:22:43.3129071Z   retention-days: 30
+2026-12-15T02:22:43.3129310Z   compression-level: 0
+2026-12-15T02:22:43.3129552Z   if-no-files-found: error
+2026-12-15T02:22:43.3129779Z   path: checkpoint/
+2026-12-15T02:22:43.3130015Z   overwrite: false
+2026-12-15T02:22:43.3130212Z   include-hidden-files: false
+2026-12-15T02:22:43.3130454Z env:
+2026-12-15T02:22:43.3130670Z   RELEASE_TAG: v0.2.1-preview
+2026-12-15T02:22:43.3130901Z   RELEASE_CHANNEL: preview
+2026-12-15T02:22:43.3131339Z   EVIDENCE_RUN_ID: 49436365369
+2026-12-15T02:22:43.3131609Z   APK: wut-browser-0.2.1.apk
+2026-12-15T02:22:43.3131867Z   BASELINE: wut-browser-0.2.0.apk
+2026-12-15T02:22:43.3132118Z   BASELINE_VERSION: 0.2.0
+2026-12-15T02:22:43.3132363Z ##[endgroup]
+2026-12-15T02:22:43.4292021Z (node:2432) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T02:22:43.4292819Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T02:22:43.4363179Z With the provided path, there will be 3 files uploaded
+2026-12-15T02:22:43.4363799Z Artifact name is valid!
+2026-12-15T02:22:43.4364196Z Root directory input is valid!
+2026-12-15T02:22:43.7485484Z Beginning upload of artifact content to blob storage
+2026-12-15T02:22:43.7965866Z (node:2432) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-15T02:22:44.2123661Z Uploaded bytes 8388608
+2026-12-15T02:22:44.3221319Z Uploaded bytes 14637476
+2026-12-15T02:22:44.3601819Z Finished uploading artifact content to blob storage!
+2026-12-15T02:22:44.3602657Z SHA256 digest of uploaded artifact zip is 511e01d60b19cff4cae7030c42cc50a6be0f23e690883f7b4a139e94458e7bcf
+2026-12-15T02:22:44.3603753Z Finalizing artifact upload
+2026-12-15T02:22:44.7170461Z Artifact release-package-1.zip successfully finalized. Artifact ID 16835971265
+2026-12-15T02:22:44.7171491Z Artifact release-package-1 has been successfully uploaded! Final size is 14637476 bytes. Artifact ID is 16835971265
+2026-12-15T02:22:44.7182434Z Artifact download URL: https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/artifacts/16835971265
+2026-12-15T02:22:44.7360803Z Post job cleanup.
+2026-12-15T02:22:44.7987279Z [command]/usr/bin/git version
+2026-12-15T02:22:44.8010003Z git version 2.56.1
+2026-12-15T02:22:44.8039617Z Temporarily overriding HOME='/home/runner/work/_temp/2a8e60aa-c529-4829-b380-ca5d1950145e' before making global git config changes
+2026-12-15T02:22:44.8040285Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T02:22:44.8044502Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-15T02:22:44.8075561Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:22:44.8099625Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:22:44.8296549Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:22:44.8317873Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:22:44.8542554Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:22:44.8573453Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:22:44.8872382Z Cleaning up orphan processes
+2026-12-15T02:22:44.9130087Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

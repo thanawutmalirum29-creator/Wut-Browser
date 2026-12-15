@@ -1,0 +1,216 @@
+{
+  "observedAt": "2026-12-15T02:45:04Z",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "sourceTree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "mainCI": {
+    "id": 49436365369,
+    "attempt": 2,
+    "conclusion": "success",
+    "localization": {
+      "job": 152204962748,
+      "tests": 1,
+      "passed": 1,
+      "producerAttempt": 2
+    },
+    "aggregate": 152207356709
+  },
+  "endurance": {
+    "intermediateCancelled": true,
+    "finalOnly": true,
+    "rerun": false,
+    "originalProducerAttempt": 1,
+    "preview30": {
+      "job": 152174496346,
+      "artifact": 16832894002,
+      "rawMilliseconds": 1800277,
+      "sha256": "4bba503c41887c93fa55d02cf5c9476cd0b86e89a2d7dcc8064b798b83c30b59"
+    },
+    "preview60": {
+      "job": 152174496311,
+      "artifact": 16835525448,
+      "rawMilliseconds": 3600263,
+      "sha256": "958fe4aa4338d6108caba67f96385948f96d254b65adf03f1c3b290d0cf05f31"
+    }
+  },
+  "release": {
+    "id": 482589205,
+    "tag": "v0.2.1-preview",
+    "draft": false,
+    "prerelease": true,
+    "published": "2026-12-15T02:34:12Z",
+    "run": 49446128395,
+    "attempt": 1,
+    "conclusion": "success",
+    "assets": [
+      {
+        "id": 882888872,
+        "name": "apk-signature.txt",
+        "size": 976,
+        "digest": "sha256:63c80697a9d40884ea60aac8ecb2c06b8c9c802efd704c9f58ea85d5c32183be",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/apk-signature.txt"
+      },
+      {
+        "id": 882888868,
+        "name": "ci-evidence.json",
+        "size": 66393,
+        "digest": "sha256:a633458f2a3a68901e3f78bcb582ac9a9c41bf53d9086b4ec32059fc0b516a05",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/ci-evidence.json"
+      },
+      {
+        "id": 882888878,
+        "name": "controlled-device-evidence.zip",
+        "size": 83512889,
+        "digest": "sha256:97dab96a54e4df24ee80e35c6ef8997490a3826c1c7b089d94e19e31077948a9",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/controlled-device-evidence.zip"
+      },
+      {
+        "id": 882888908,
+        "name": "desktop-update.json",
+        "size": 3131,
+        "digest": "sha256:bcd9f4df65feec4cd889f445f26620d3fe7b86d541c007f2bf6b986642327363",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/desktop-update.json"
+      },
+      {
+        "id": 882888909,
+        "name": "production-network-security.json",
+        "size": 217,
+        "digest": "sha256:3968c958f56139226137c8483a3188c6648d7325b9403429a19b08e47c42062d",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/production-network-security.json"
+      },
+      {
+        "id": 882888912,
+        "name": "release-build-reports.zip",
+        "size": 58322,
+        "digest": "sha256:9686b6711ba991afaded2fa26a237cb6657a80918ae374a10f356c74c4a43af9",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/release-build-reports.zip"
+      },
+      {
+        "id": 882888870,
+        "name": "RELEASE_NOTES.md",
+        "size": 21015,
+        "digest": "sha256:9e2ffdb69f5c0d499c2a47b7b6763781a0099b31646133c2184ac96874728001",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/RELEASE_NOTES.md"
+      },
+      {
+        "id": 882888866,
+        "name": "SHA256SUMS",
+        "size": 1679,
+        "digest": "sha256:c65cf028799e66254a3cb5c807bdde300b3116bf6521a77624c9c65ff8827ca5",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/SHA256SUMS"
+      },
+      {
+        "id": 882888911,
+        "name": "signed-upgrade-evidence.zip",
+        "size": 1216230,
+        "digest": "sha256:1513f6f46a7d21fdbf11e9b76050f7344ba7b685d15d5444419aae5ba7823161",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/signed-upgrade-evidence.zip"
+      },
+      {
+        "id": 882888944,
+        "name": "signed-upgrade.json",
+        "size": 3572,
+        "digest": "sha256:e7610e5a324211b016580f34dc97607dac9477c6b1aee1253beb0f86d8134b60",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/signed-upgrade.json"
+      },
+      {
+        "id": 882888946,
+        "name": "version-and-signer-continuity.json",
+        "size": 590,
+        "digest": "sha256:247d3aa9eb368c2e2288123e76fd112f23761b29943a78ab23d12bdc8baa7ccd",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/version-and-signer-continuity.json"
+      },
+      {
+        "id": 882888951,
+        "name": "wut-browser-0.2.1-portable.exe",
+        "size": 112742511,
+        "digest": "sha256:9329a33ef9e34f44ee8864087a504855b15af98d837b25d219db90259c67a601",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1-portable.exe"
+      },
+      {
+        "id": 882888956,
+        "name": "wut-browser-0.2.1-setup.exe",
+        "size": 124457098,
+        "digest": "sha256:3c13f66fa6c3327055c1eb3ae547d0cb777b25fbc2bb930ea8362d228d8e65d8",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1-setup.exe"
+      },
+      {
+        "id": 882888975,
+        "name": "wut-browser-0.2.1.apk",
+        "size": 14250898,
+        "digest": "sha256:b6b9639241081544f86f4a17295d01a2bde64a2edc78c3a1e9bdf36a1a59d066",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.apk"
+      },
+      {
+        "id": 882888978,
+        "name": "wut-browser-0.2.1.AppImage",
+        "size": 129311056,
+        "digest": "sha256:9869f5aff9bc0307210ff22ac214040b191f6277012e79706035008328715a00",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.AppImage"
+      },
+      {
+        "id": 882889060,
+        "name": "wut-browser-0.2.1.deb",
+        "size": 127260184,
+        "digest": "sha256:1b68ced5b533ae5af8941e7e3ded7f73bbe418b66b36c32789c9d8d58a80f8f8",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.deb"
+      },
+      {
+        "id": 882889068,
+        "name": "wut-cloud-0.2.1.zip",
+        "size": 483675,
+        "digest": "sha256:06eab1fa9091908bc08285d34e7c776fc4c16b35db0f9cc207751f397d0951e5",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-cloud-0.2.1.zip"
+      },
+      {
+        "id": 882889117,
+        "name": "wut-cloud-host-0.2.1.docker.tar.gz",
+        "size": 377792088,
+        "digest": "sha256:0f1dad3a14f48fb81405d8ee470a8d40b45c697374d32f1403dc9a01ac286781",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-cloud-host-0.2.1.docker.tar.gz"
+      },
+      {
+        "id": 882889219,
+        "name": "wut-web-0.3.6-static.zip",
+        "size": 721887,
+        "digest": "sha256:c442dda99526786084ba34c7ef1a9c52d55a2ed6adaeb339c073fbfca2918a6c",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-web-0.3.6-static.zip"
+      }
+    ]
+  },
+  "stable": {
+    "id": 481178775,
+    "tag": "v0.2.0"
+  },
+  "productionWeb": "0.3.5",
+  "verification": {
+    "actualSignedUpgrade": "11 -> 12, production signer matched, four durable stores retained",
+    "apkSHA256": "b6b9639241081544f86f4a17295d01a2bde64a2edc78c3a1e9bdf36a1a59d066",
+    "ordinaryLocalization": "12 actual PNGs independently viewed by Host and QA from localization2, canonical and API35 originals",
+    "publicDownloadVerification": "all 19 downloads matched original post/verify and API; public Web ZIP independently downloaded and hashed",
+    "desktopSigningScope": "update metadata signature; no Windows Authenticode/notarization claim"
+  },
+  "p0": {
+    "acceptance": "pending",
+    "userCase": {
+      "host": "a6eabf",
+      "session": 6,
+      "rootCause": "not established; exact versions and diagnostics requested"
+    },
+    "realWindowsAndroidNetwork": false,
+    "physicalThaiEnglishIME": false,
+    "fullscreen20Cycles": false
+  },
+  "progress": {
+    "rubric": "original 7 categories x 3 stages",
+    "earned": 11,
+    "total": 21,
+    "percentage": 52,
+    "changedCriteria": false,
+    "p0HotfixCredit": false
+  },
+  "workspace": {
+    "restoredFresh": true,
+    "oldUnpublishedLocalCommitsRecovered": false,
+    "selectedOriginalProofRehydrated": true
+  }
+}

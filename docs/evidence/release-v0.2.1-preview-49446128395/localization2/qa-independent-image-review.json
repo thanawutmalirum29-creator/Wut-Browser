@@ -1,0 +1,82 @@
+{
+  "reviewer": "independent QA Agent 3",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "runId": 49436365369,
+  "producerAttempt": 2,
+  "jobId": 152204962748,
+  "artifactId": 16836395048,
+  "artifactSha256": "240830a1ffd577a2db183d8b43794199b6f31776f7dc0c9c8c4dc8f74dca6760",
+  "artifactBytes": 2901189,
+  "scope": "Actual four API37 localization shard PNGs independently viewed in this session; ordinary menu and Network panel, separate from ProfileLocalization.",
+  "status": "accepted_visible_captures",
+  "imagesViewed": [
+    "en-menu.png",
+    "en.png",
+    "th-menu.png",
+    "th.png"
+  ],
+  "findings": [
+    "English and Thai menu labels are legible, icon and label alignment is consistent, and visible menu actions do not overlap.",
+    "Thai vowel and tone marks render without replacement glyphs or visible clipping in the observed menu and Network controls.",
+    "Network radio choices, proxy host and port fields, permission checkbox and visible explanations are readable and separated.",
+    "English and Thai Network screenshots capture a scrolled viewport. Content above and below it was not visually inspected; partial text at viewport edges is recorded rather than accepted as a full-page view."
+  ],
+  "metadataChecks": {
+    "languages": [
+      "en",
+      "th"
+    ],
+    "persistedAndRestored": true,
+    "sameDocumentAndWebView": true,
+    "originalSessionRestored": true,
+    "appliedMode": "SYSTEM",
+    "probeStatus": "IDLE",
+    "proxyApplied": false,
+    "networkProbeStarted": false,
+    "sdk": 37,
+    "webViewVersion": "145.0.7632.218"
+  },
+  "members": {
+    "evidence/localization/en-menu.png": {
+      "bytes": 146115,
+      "sha256": "b28c6c9517a5af737f50e7e2fc4ec04b94e09e6283faaff34f50685b6a43fc1d"
+    },
+    "evidence/localization/en-menu.xml": {
+      "bytes": 31756,
+      "sha256": "d6e82fea5454f3512a0d01169bfb313f6d4944b70af9f140aaa77b12ab2fcc8d"
+    },
+    "evidence/localization/en.png": {
+      "bytes": 125273,
+      "sha256": "88fb57c465649db8639db64f45d8fc63ba89b78f74a99914001c12843ece2497"
+    },
+    "evidence/localization/en.xml": {
+      "bytes": 31348,
+      "sha256": "5ad70395fde457e7423160490cbcafc8ba8b59d95ebca5048e136c14b9f8c850"
+    },
+    "evidence/localization/th-menu.png": {
+      "bytes": 165177,
+      "sha256": "6e6cb2c43fc28bca9188ab8d94ec0547b509ce47215dbd5628abaf8d676d2051"
+    },
+    "evidence/localization/th-menu.xml": {
+      "bytes": 32301,
+      "sha256": "c23df99519aa910c29b959b248a538a648d127c690f283b9ec2ea5a4cfcf827e"
+    },
+    "evidence/localization/th.png": {
+      "bytes": 172479,
+      "sha256": "0d9934e6caa0ee295a0dcbed41978197c377926ad9e04649c2780d59ee415618"
+    },
+    "evidence/localization/th.xml": {
+      "bytes": 31801,
+      "sha256": "ff8f770f8c6c40df14da5dc1abc4c8ad7772aab2a8f8391776780a5e4cc58b6d"
+    },
+    "evidence/localization/evidence.json": {
+      "bytes": 13007,
+      "sha256": "3af863f21cf8259a681f3b9cf90b96ffc881dd273b08e71aa0fab1d430a473ef"
+    }
+  },
+  "limitations": [
+    "This review is of original captures, not a new physical device or network test.",
+    "Canonical and API35 captures are different artifact members and are not covered by this receipt.",
+    "Machine evidence visualReviewRequired flag is left unchanged; this separate receipt supplies actual manual observation for this shard."
+  ]
+}

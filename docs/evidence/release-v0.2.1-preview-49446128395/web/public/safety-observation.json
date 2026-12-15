@@ -1,0 +1,30 @@
+{
+  "kind": "Selected fields from actual API observations",
+  "main": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "tag": {
+    "ref": "refs/tags/v0.2.1-preview",
+    "node_id": "REF_kwDOWQmS-bhyZWZzL3RhZ3MvdjAuMi4xLXByZXZpZXc",
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/refs/tags/v0.2.1-preview",
+    "object": {
+      "sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "type": "commit",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits/eefcbb041b2a285bc1145794867d6aa33c948ba8"
+    }
+  },
+  "latestBefore": {
+    "id": 481178775,
+    "tag": "v0.2.0",
+    "target": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd"
+  },
+  "latestAfter": {
+    "id": 481178775,
+    "tag": "v0.2.0",
+    "target": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd"
+  },
+  "productionPin": {
+    "release": "v0.2.0",
+    "archive": "wut-web-0.3.5-static.zip",
+    "digest": "sha256:9d3f6dc01d92bcfe86620f34831abe3e35b39586a9b827276dac1de1246dbcd4"
+  }
+}

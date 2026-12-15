@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "review": "Agent1 actual canonical and API35 menu/network image review after executor recovery",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "run": 49436365369,
+  "originalArtifactDigestsVerified": true,
+  "selectedOriginalMemberManifest": "selected-original-members.json adjacent to each original ZIP",
+  "lanes": [
+    {
+      "lane": "android-device-test-evidence-1",
+      "artifact": {
+        "id": 16833595005,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgzMzU5NTAwNQ==",
+        "name": "android-device-test-evidence-1",
+        "size_in_bytes": 22405502,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16833595005",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16833595005/zip",
+        "expired": false,
+        "digest": "sha256:f119c5148374738d5cd1daab68e238a504e30e2b110c8256206b27a7920bdc62",
+        "created_at": "2026-12-15T01:39:46Z",
+        "updated_at": "2026-12-15T01:39:46Z",
+        "expires_at": "2027-01-14T01:39:42Z",
+        "workflow_run": {
+          "id": 49436365369,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "main",
+          "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+        }
+      },
+      "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+      "buildProducerAttempt": 1,
+      "deviceProducerAttempt": 1,
+      "images": [
+        {
+          "name": "en-menu.png",
+          "imageSha256": "29ceb3dff6bdce9b051fd9f7ac642e2a2a5a9aba76b0eb6ea82768b4c5e33dc2",
+          "hierarchySha256": "4aecc9050541140f0e4247a7f5d7f2c76aa39ee7831f081f50e52e2a6df816f9",
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "actuallyViewed": true
+        },
+        {
+          "name": "en.png",
+          "imageSha256": "5b51e16dad081a1b904b6ddc0a3c19ec0d00686c7c67972f880459a94ca8589f",
+          "hierarchySha256": "91a906ee64b7215223fa028c5628d8370c93308d6fd149c05fdf63aa10df99be",
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "actuallyViewed": true
+        },
+        {
+          "name": "th-menu.png",
+          "imageSha256": "f1203cc5862af1e081a930039a573d8b8183c9c2c39701ebcf5cfe2a0232e924",
+          "hierarchySha256": "671f1bf90992344917bf4d4a19ce612d1cd56b8f33c2d5918352c9498bb0ca9b",
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "actuallyViewed": true
+        },
+        {
+          "name": "th.png",
+          "imageSha256": "a870e0eb18942de2bf0e0dc3af535bfe0a049d04c2c988f5b1d421bd5f78e66a",
+          "hierarchySha256": "f6023d077c240ba0776e4e316252d24a1af6ae0652c1f35f81b9a45f323b51e4",
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "actuallyViewed": true
+        }
+      ],
+      "metadataSha256": "d76c4ee87f0ae4fe4f81ea1a487496e199a2584a57d55a7c5e4eace3ed8d5d99",
+      "unchangedLocalizationSemantics": {
+        "status": "passed",
+        "languages": [
+          "en",
+          "th"
+        ],
+        "originalSessionRestored": true,
+        "sdk": 37,
+        "webViewVersion": "145.0.7632.218",
+        "visualReviewRequired": true
+      },
+      "appearance": "All four actual EN/TH menu and network captures were visually inspected. Thai glyphs and accents are legible; menu rows, icons, Cloud Host toggle and key Network controls have no observed overlap. Network captures are scrolled and not all offscreen text is visible. API35 menu correctly depicts its disabled Cloud Host capability with a readable explanation; API37 depicts the available toggle.",
+      "scope": "Visible 1080x1920 captures only; no other device sizes or physical handset claim."
+    },
+    {
+      "lane": "android-api35-regression-evidence-1",
+      "artifact": {
+        "id": 16831903037,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgzMTkwMzAzNw==",
+        "name": "android-api35-regression-evidence-1",
+        "size_in_bytes": 10598296,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16831903037",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16831903037/zip",
+        "expired": false,
+        "digest": "sha256:30fed8a134811d88b343d711af7f1060f3eae870099a79c680a5fdbc819dfb11",
+        "created_at": "2026-12-15T01:29:38Z",
+        "updated_at": "2026-12-15T01:29:38Z",
+        "expires_at": "2027-01-14T01:29:37Z",
+        "workflow_run": {
+          "id": 49436365369,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "main",
+          "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+        }
+      },
+      "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+      "buildProducerAttempt": 1,
+      "deviceProducerAttempt": 1,
+      "images": [
+        {
+          "name": "en-menu.png",
+          "imageSha256": "168da6379a440f308889b293cfe1f3a7798a2d49a857db4a45182899bab4446a",
+          "hierarchySha256": "20dac2ced3f746686c30a20a2076c0b2f16e0010a569291f513b52ff73bfcead",
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "actuallyViewed": true
+        },
+        {
+          "name": "en.png",
+          "imageSha256": "28fd3f1ef23696f6baaa708a4d4830edb3ea0f7fc8264a55db62f26559468c00",
+          "hierarchySha256": "0e95457c6fb461a8dffa099c1ddecc4b36cc0b5b7e0ea304c08416565957348e",
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "actuallyViewed": true
+        },
+        {
+          "name": "th-menu.png",
+          "imageSha256": "9fcfb6bc1e69307dd0652c637e55b0983d16fba7a8909e523e7853bd348ed820",
+          "hierarchySha256": "191176e3de1778a2873d3f3f0e47df5c3f21fabc2ca86d02533902979af2c4c5",
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "actuallyViewed": true
+        },
+        {
+          "name": "th.png",
+          "imageSha256": "9c8a62306bfa576b76dd3ab24d9000a185d0deddd9b0cbc9b6cc99d5fcbe8ad1",
+          "hierarchySha256": "9c7ac8ca90e3a739cce93f3a47168189c906528cdfe4b66f79a08bc5838950c0",
+          "dimensions": [
+            1080,
+            1920
+          ],
+          "actuallyViewed": true
+        }
+      ],
+      "metadataSha256": "8b627e2f16834d4a504372caa5f7532efc5fdb6009e7167b2b4e017b49929c4b",
+      "unchangedLocalizationSemantics": {
+        "status": "passed",
+        "languages": [
+          "en",
+          "th"
+        ],
+        "originalSessionRestored": true,
+        "sdk": 35,
+        "webViewVersion": "124.0.6367.219",
+        "visualReviewRequired": true
+      },
+      "appearance": "All four actual EN/TH menu and network captures were visually inspected. Thai glyphs and accents are legible; menu rows, icons, Cloud Host toggle and key Network controls have no observed overlap. Network captures are scrolled and not all offscreen text is visible. API35 menu correctly depicts its disabled Cloud Host capability with a readable explanation; API37 depicts the available toggle.",
+      "scope": "Visible 1080x1920 captures only; no other device sizes or physical handset claim."
+    }
+  ],
+  "newTests": false,
+  "sourceChanged": false,
+  "limits": [
+    "Eight images actually viewed; this is distinct from the four localization2 images and the profile UI images.",
+    "Only the unchanged localization semantic helper was replayed here; main full gates and original raw counts retain their separate CI/QA receipts.",
+    "No native test, login, gameplay or external network action executed."
+  ]
+}

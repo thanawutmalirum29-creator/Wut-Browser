@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "review": "Agent1 exact original production APK signing and in-place upgrade review",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "releaseRun": 49446128395,
+  "releaseAttempt": 1,
+  "stages": {
+    "sign": {
+      "artifact": {
+        "id": 16836446555,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgzNjQ0NjU1NQ==",
+        "name": "release-sign-1",
+        "size_in_bytes": 28411824,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836446555",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836446555/zip",
+        "expired": false,
+        "digest": "sha256:00cd6b1ec67de8a353e626e19f6bcfa0bbe4dd49ea7b1934ba7eb1f77afeb4b8",
+        "created_at": "2026-12-15T02:26:28Z",
+        "updated_at": "2026-12-15T02:26:28Z",
+        "expires_at": "2027-01-14T02:26:26Z",
+        "workflow_run": {
+          "id": 49446128395,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "main",
+          "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+        }
+      },
+      "receiptSha256": "a4714187eace739d790bf2e0a7b9b44bcd6c6beddd9ff69bfb821074dcc64727",
+      "fileHashesVerified": {
+        "distribution/apk-signature.txt": "63c80697a9d40884ea60aac8ecb2c06b8c9c802efd704c9f58ea85d5c32183be",
+        "distribution/desktop-update.json": "bcd9f4df65feec4cd889f445f26620d3fe7b86d541c007f2bf6b986642327363",
+        "distribution/production-network-security.json": "3968c958f56139226137c8483a3188c6648d7325b9403429a19b08e47c42062d",
+        "distribution/version-and-signer-continuity.json": "247d3aa9eb368c2e2288123e76fd112f23761b29943a78ab23d12bdc8baa7ccd",
+        "distribution/wut-browser-0.2.1.apk": "b6b9639241081544f86f4a17295d01a2bde64a2edc78c3a1e9bdf36a1a59d066",
+        "wut-browser-0.2.0.apk": "d87b736c618b6b1652d6395db251668ebe73468d29fdc29a8b4c0a6ac3094517"
+      },
+      "parents": {
+        "build": {
+          "artifact": 16837125018,
+          "attempt": 1,
+          "digest": "sha256:f121cb4109e77bd48e007f9c67d460a8adb3e50d3c0871ec398778395bdce2c5",
+          "job": 152207821372
+        },
+        "package": {
+          "artifact": 16835971265,
+          "attempt": 1,
+          "digest": "sha256:511e01d60b19cff4cae7030c42cc50a6be0f23e690883f7b4a139e94458e7bcf",
+          "job": 152207821320
+        },
+        "source": {
+          "artifact": 16836865209,
+          "attempt": 1,
+          "digest": "sha256:86909ba3180fe91e73bf7c766763f0858fd51e4f2352d4ecfa22292a2e116bd9",
+          "job": 152207654135
+        },
+        "validate": {
+          "artifact": 16836985432,
+          "attempt": 1,
+          "digest": "sha256:08f45936568130f7fb331cfb6e004dbf4f4914379cdbf38b7d557a3b12bc4739",
+          "job": 152207821326
+        }
+      }
+    },
+    "upgrade": {
+      "artifact": {
+        "id": 16836292071,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgzNjI5MjA3MQ==",
+        "name": "release-upgrade-1",
+        "size_in_bytes": 1481706,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836292071",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836292071/zip",
+        "expired": false,
+        "digest": "sha256:fab12fba7bdb2fb53c09e653fa8b00a3cedade3fb684f6a2e85c258fb360cb9e",
+        "created_at": "2026-12-15T02:31:13Z",
+        "updated_at": "2026-12-15T02:31:13Z",
+        "expires_at": "2027-01-14T02:31:12Z",
+        "workflow_run": {
+          "id": 49446128395,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "main",
+          "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+        }
+      },
+      "receiptSha256": "64348e9f448e5878ca74e086e6c28f9c55c4234c34cd184d061f5d71100f703e",
+      "fileHashesVerified": {
+        "evidence/signed-upgrade/baseline-package.txt": "e660dd5ebcbd00923b988fc64075499b50d84d7569c0114bf7e7965ce2bd75ff",
+        "evidence/signed-upgrade/baseline-restarted.png": "617d49fb5133a73c980ebc487a24864226a138350b5f242e7759186670f47375",
+        "evidence/signed-upgrade/baseline-restarted.xml": "f6b8d559c2bcf75e3848f57ec01b1525d8c25c331753c389cf89e7a19402feaa",
+        "evidence/signed-upgrade/baseline-seeded.png": "e46e4df857b65990b36d03fc63f8e596b7bfab36611a429e05497626a83275e8",
+        "evidence/signed-upgrade/baseline-seeded.xml": "ed3531a0e7d46927d9e152f69ed3eb2d94d3fa9c3718ec4728f275e485e65098",
+        "evidence/signed-upgrade/before-seed-write.png": "79c6c76a09af8fea7bc01eb66fec1623333e3cbc9ef94852c577f0e23b61d266",
+        "evidence/signed-upgrade/before-seed-write.xml": "1a822c2ce8ef9fd8054e2fa3e258a58ee2d68c16e6fcd2b576e36cc154bdb135",
+        "evidence/signed-upgrade/candidate-package.txt": "6bc4e9951bffafa57f9b3267695aefda8eaacec605bf79b7371ee3ba5eafb620",
+        "evidence/signed-upgrade/candidate-restored.png": "4a6efd0033af701fbb8fc4d453becb487a0ded24885418a9e8b0c009441fc463",
+        "evidence/signed-upgrade/candidate-restored.xml": "48e953d7a4cf4e2d25990af24cdc66eb514075b4dcf016c8c8cca4d50fa10f5b",
+        "evidence/signed-upgrade/device.txt": "633fbfc3b92b012914165717ce367282664c75ad9f6e533b4a1ad6e2418ec93a",
+        "evidence/signed-upgrade/install-r.txt": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7",
+        "evidence/signed-upgrade/network-before.txt": "68a186db17c62214ce3de90e6b05b1465d0289679c0ca2107aa5304761c1260a",
+        "evidence/signed-upgrade/network-offline.txt": "53c41f4fbb036b04fab84bfb870f75f2889baa13eef5ca41a5cea51b5cc5b49b",
+        "evidence/signed-upgrade/result.json": "e7610e5a324211b016580f34dc97607dac9477c6b1aee1253beb0f86d8134b60",
+        "evidence/signed-upgrade/seed-write-completed.png": "ca3980a29f08d9c778d81f7dd02a53caa06c65c398bd6da8cf002c4f6c0e0d0c",
+        "evidence/signed-upgrade/seed-write-completed.xml": "7a75ec5c06b5b8662df9125edacf034926107087d5d28a0f47e5ba96fe9c65c0",
+        "evidence/signed-upgrade/ui-helper/WutUiDump.java": "e0f4840e71c2c518f40bdf0ccd251c30dd725410f87743c6eb93ad54d71399fe",
+        "evidence/signed-upgrade/ui-helper/classes/WutUiDump.class": "a595c9334ac6aa1ee4cb054bf103be2ae2aa17c495fffe58c8c1eba8eeb2db4d",
+        "evidence/signed-upgrade/ui-helper/dex/classes.dex": "8b2ebf8bb1b9174952bf8d15367e1188b177d34f67e53cac5bfe24acce700c63",
+        "evidence/signed-upgrade/ui-helper/wut-ui-dump.jar": "b3db4619b7b3cca8b2c50afd17055765762ff4d61c89dfbb1d84d5afb3b3fa09",
+        "evidence/signed-upgrade/webview-provider.txt": "9e33c80ae6aacf2ac72052013cf84b65ac066c0d9d0a25704b3cb9e3ca01329d"
+      },
+      "parents": {
+        "build": {
+          "artifact": 16837125018,
+          "attempt": 1,
+          "digest": "sha256:f121cb4109e77bd48e007f9c67d460a8adb3e50d3c0871ec398778395bdce2c5",
+          "job": 152207821372
+        },
+        "package": {
+          "artifact": 16835971265,
+          "attempt": 1,
+          "digest": "sha256:511e01d60b19cff4cae7030c42cc50a6be0f23e690883f7b4a139e94458e7bcf",
+          "job": 152207821320
+        },
+        "sign": {
+          "artifact": 16836446555,
+          "attempt": 1,
+          "digest": "sha256:00cd6b1ec67de8a353e626e19f6bcfa0bbe4dd49ea7b1934ba7eb1f77afeb4b8",
+          "job": 152209194763
+        },
+        "source": {
+          "artifact": 16836865209,
+          "attempt": 1,
+          "digest": "sha256:86909ba3180fe91e73bf7c766763f0858fd51e4f2352d4ecfa22292a2e116bd9",
+          "job": 152207654135
+        },
+        "validate": {
+          "artifact": 16836985432,
+          "attempt": 1,
+          "digest": "sha256:08f45936568130f7fb331cfb6e004dbf4f4914379cdbf38b7d557a3b12bc4739",
+          "job": 152207821326
+        }
+      }
+    }
+  },
+  "apkContinuity": {
+    "status": "verified",
+    "baseline": {
+      "applicationId": "dev.wut.browser",
+      "versionCode": 11,
+      "versionName": "0.2.0",
+      "sha256": "d87b736c618b6b1652d6395db251668ebe73468d29fdc29a8b4c0a6ac3094517",
+      "signerSha256": "ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71"
+    },
+    "candidate": {
+      "applicationId": "dev.wut.browser",
+      "versionCode": 12,
+      "versionName": "0.2.1",
+      "sha256": "b6b9639241081544f86f4a17295d01a2bde64a2edc78c3a1e9bdf36a1a59d066",
+      "signerSha256": "ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71"
+    }
+  },
+  "apkSignatureReport": {
+    "sha256": "63c80697a9d40884ea60aac8ecb2c06b8c9c802efd704c9f58ea85d5c32183be",
+    "v2": true,
+    "v3": true,
+    "signers": 1,
+    "scope": "Actual apksigner output from unchanged successful CI sign job; local apksigner was not re-executed."
+  },
+  "productionPackaging": {
+    "appApk": "wut-browser-0.2.1.apk",
+    "fixtureCaPresent": false,
+    "fixtureConfigPresent": false,
+    "privateFixtureKeysInApp": false,
+    "scope": "ZIP packaging inspection, not a substitute for runtime TLS tests"
+  },
+  "signedUpgradeResult": {
+    "status": "passed",
+    "baselineApkSha256": "d87b736c618b6b1652d6395db251668ebe73468d29fdc29a8b4c0a6ac3094517",
+    "candidateApkSha256": "b6b9639241081544f86f4a17295d01a2bde64a2edc78c3a1e9bdf36a1a59d066",
+    "beforeVersionCode": 11,
+    "afterVersionCode": 12,
+    "marker": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+    "scope": "Production signed APKs, default-profile bundled fixture, actual adb install-r; no login or gameplay",
+    "seedSettleSeconds": 35,
+    "backgroundSettleSeconds": 5,
+    "startedEpochMs": 1797301710209,
+    "noDefaultNetworkBeforeFirstLaunch": true,
+    "androidApi": 35,
+    "physicalDevice": false,
+    "seedWriteStorage": {
+      "local": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "cookie": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "indexed": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "cache": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6"
+    },
+    "seedStorage": {
+      "local": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "cookie": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "indexed": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "cache": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6"
+    },
+    "baselineRestartStorage": {
+      "local": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "cookie": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "indexed": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "cache": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6"
+    },
+    "upgradedStorage": {
+      "local": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "cookie": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "indexed": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6",
+      "cache": "signed-upgrade-cc7698606b2a4be38785a63fd0bdb9a6"
+    },
+    "selectedFixtureTabRestored": true,
+    "uninstallOrDataClearBetweenVersions": false,
+    "uiCapture": {
+      "method": "shell_owned_accessibility_helper",
+      "targetInstrumentation": false,
+      "targetDebugging": false,
+      "appPrivateDataRead": false,
+      "helperSha256": "b3db4619b7b3cca8b2c50afd17055765762ff4d61c89dfbb1d84d5afb3b3fa09",
+      "idleQuietMillis": 100,
+      "idleTimeoutMillis": 1000,
+      "visibleRootTimeoutMillis": 5000,
+      "visibleRootPollMillis": 100,
+      "captureProcessTimeoutSeconds": 15,
+      "freshCaptureTokenRequired": true,
+      "successfulFreshCaptures": 33
+    },
+    "markerObservations": {
+      "baseline-seeded": {
+        "captureToken": "057275aec1794abab0f1ec80c15fe6e7",
+        "capturedElapsedMillis": 106213,
+        "selectedAddress": "https://appassets.androidplatform.net/test/index.html",
+        "freshUnreadRequired": false,
+        "unreadBeforeRead": false,
+        "readButtonTapped": true,
+        "completeFourKeyResponse": true,
+        "visibleResponse": true
+      },
+      "baseline-restarted": {
+        "captureToken": "4443f82053a7410591a83a2bb0542dec",
+        "capturedElapsedMillis": 168773,
+        "selectedAddress": "https://appassets.androidplatform.net/test/index.html",
+        "freshUnreadRequired": true,
+        "unreadBeforeRead": true,
+        "readButtonTapped": true,
+        "completeFourKeyResponse": true,
+        "visibleResponse": true
+      },
+      "candidate-restored": {
+        "captureToken": "62fcceca29db4caf88eac075643c3a13",
+        "capturedElapsedMillis": 196101,
+        "selectedAddress": "https://appassets.androidplatform.net/test/index.html",
+        "freshUnreadRequired": true,
+        "unreadBeforeRead": true,
+        "readButtonTapped": true,
+        "completeFourKeyResponse": true,
+        "visibleResponse": true
+      }
+    },
+    "finishedEpochMs": 1797301865981
+  },
+  "unchangedValidatorReplay": {
+    "function": "scripts/release_pipeline.py:verify_upgrade",
+    "sourceGitBlob": "9c4727b5d610ba3869f5873478c9863bbb256e66",
+    "status": "passed",
+    "actualSignedApkAndOriginalXmlInputs": true,
+    "newDeviceTest": false
+  },
+  "actualPngReview": [
+    {
+      "phase": "before-seed-write",
+      "pngSha256": "79c6c76a09af8fea7bc01eb66fec1623333e3cbc9ef94852c577f0e23b61d266",
+      "xmlSha256": "1a822c2ce8ef9fd8054e2fa3e258a58ee2d68c16e6fcd2b576e36cc154bdb135",
+      "visuallyInspected": true
+    },
+    {
+      "phase": "seed-write-completed",
+      "pngSha256": "ca3980a29f08d9c778d81f7dd02a53caa06c65c398bd6da8cf002c4f6c0e0d0c",
+      "xmlSha256": "7a75ec5c06b5b8662df9125edacf034926107087d5d28a0f47e5ba96fe9c65c0",
+      "visuallyInspected": true
+    },
+    {
+      "phase": "baseline-seeded",
+      "pngSha256": "e46e4df857b65990b36d03fc63f8e596b7bfab36611a429e05497626a83275e8",
+      "xmlSha256": "ed3531a0e7d46927d9e152f69ed3eb2d94d3fa9c3718ec4728f275e485e65098",
+      "visuallyInspected": true
+    },
+    {
+      "phase": "baseline-restarted",
+      "pngSha256": "617d49fb5133a73c980ebc487a24864226a138350b5f242e7759186670f47375",
+      "xmlSha256": "f6b8d559c2bcf75e3848f57ec01b1525d8c25c331753c389cf89e7a19402feaa",
+      "visuallyInspected": true
+    },
+    {
+      "phase": "candidate-restored",
+      "pngSha256": "4a6efd0033af701fbb8fc4d453becb487a0ded24885418a9e8b0c009441fc463",
+      "xmlSha256": "48e953d7a4cf4e2d25990af24cdc66eb514075b4dcf016c8c8cca4d50fa10f5b",
+      "visuallyInspected": true
+    }
+  ],
+  "visualFindings": "Five original screenshots show the bundled profile-storage fixture, the retained selected fixture tab, offline state and readback UI before/after restart and install-r. Some JSON response lines extend below the captured viewport; complete four-store values were checked from original XML by the unchanged validator.",
+  "desktopUpdateMetadata": {
+    "cryptographicAuthentication": "passed using unchanged shipped desktop/updates.cjs authenticate for all four exact filenames",
+    "metadataSha256": "bcd9f4df65feec4cd889f445f26620d3fe7b86d541c007f2bf6b986642327363",
+    "scope": "Signed Desktop update metadata authenticates installer hashes; this is not a claim of Windows Authenticode, macOS notarization or OS binary signing. Full installer bytes were checked by existing CI sign/release gates, not repeated in this local review."
+  },
+  "limits": [
+    "API35 emulator, no physical Android device.",
+    "Default-profile bundled fixture and four persistent stores only; no account login, gameplay or real Windows-to-phone network test.",
+    "No source modification or new native test; existing raw evidence rechecked after executor recovery."
+  ]
+}

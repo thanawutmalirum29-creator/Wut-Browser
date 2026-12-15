@@ -1,0 +1,95 @@
+{
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "run": 49436365369,
+  "producerAttempt": 2,
+  "job": 152204962748,
+  "status": "success",
+  "startedAt": "2026-12-15T02:16:29Z",
+  "completedAt": "2026-12-15T02:21:24Z",
+  "steps": [
+    {
+      "name": "Verify signed device inputs from the build job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-12-15T02:16:59Z",
+      "completed_at": "2026-12-15T02:17:15Z"
+    },
+    {
+      "name": "Run controlled local WebView tests",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10,
+      "started_at": "2026-12-15T02:17:15Z",
+      "completed_at": "2026-12-15T02:21:19Z"
+    },
+    {
+      "name": "Upload device evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11,
+      "started_at": "2026-12-15T02:21:19Z",
+      "completed_at": "2026-12-15T02:21:21Z"
+    }
+  ],
+  "test": {
+    "class": "dev.wut.browser.LocalizationDeviceTest",
+    "method": "persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+    "sourceGitBlobSha": "1f147a4661441eb20ec67b51678987c5dd847671",
+    "sourceUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/app/src/androidTest/java/dev/wut/browser/LocalizationDeviceTest.kt",
+    "summary": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    }
+  },
+  "artifact": {
+    "id": 16836395048,
+    "node_id": "MDg6QXJ0aWZhY3QxNjgzNjM5NTA0OA==",
+    "name": "shadow-localization-2",
+    "size_in_bytes": 2901189,
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836395048",
+    "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836395048/zip",
+    "expired": false,
+    "digest": "sha256:240830a1ffd577a2db183d8b43794199b6f31776f7dc0c9c8c4dc8f74dca6760",
+    "created_at": "2026-12-15T02:21:21Z",
+    "updated_at": "2026-12-15T02:21:21Z",
+    "expires_at": "2027-01-14T02:21:19Z",
+    "workflow_run": {
+      "id": 49436365369,
+      "repository_id": 1493799673,
+      "head_repository_id": 1493799673,
+      "head_branch": "main",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+    }
+  },
+  "originalLog": {
+    "gitBlobSha": "b674bce0cffad80c7aad2eae08cca06be436a15a",
+    "utf8Bytes": 204443,
+    "exactReadback": true
+  },
+  "immutableInputs": {
+    "producerAttempt": 1,
+    "artifactId": 16831758434,
+    "digest": "sha256:e3a2f7517451fa9c1b7ad4117ee9b89b1c0f4191b54e2f21f6300b671ae1e3fe",
+    "evidence": "Unchanged input-verification step succeeded; raw log contains only WUT_BUILD_ATTEMPT1 and the stated input digest."
+  },
+  "preservedOriginalFailure": {
+    "producerAttempt": 1,
+    "job": 152177352703,
+    "nativeCases": 0,
+    "reason": "300s gh immutable input download timeout",
+    "originalLogGitBlob": "a2d657a3f6b4eb9489cf3c22ddb9731e39fc2319",
+    "receiptGitBlob": "82d317e8e4b6ebed09643dded821429d7d9d47f4"
+  },
+  "localArchiveDownloaded": false,
+  "localRawArchiveValidatorReplayed": false,
+  "additionalLocalLimits": "Executor remains offline. No new ZIP/member SHA replay or screenshot inspection is claimed here.",
+  "requiredAcceptance": "Unchanged main aggregate job152207356709 and independent release validate stage must hash/reparse the original canonical plus all8 current lanes with actual producer origins before acceptance/signing.",
+  "testsRerunByThisAgent": false,
+  "sourceChanged": false
+}

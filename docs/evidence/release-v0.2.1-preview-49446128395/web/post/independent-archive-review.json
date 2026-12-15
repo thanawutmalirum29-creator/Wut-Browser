@@ -1,0 +1,65 @@
+{
+  "status": "original-post-public-download-receipt-independently-verified",
+  "artifact": 16837361045,
+  "archiveBytes": 8314,
+  "archiveSha256": "f8a3f22e06e4f32a45028ae2220408086d12b31a16f3f1e3088a4f3a7bfc84dc",
+  "members": {
+    "downloads.json": {
+      "bytes": 5212,
+      "sha256": "6d0aca46ffb33958c2d2ea7ee1c787bcf4bd972961b49b280fcd640aaaee98bb"
+    },
+    "receipt.json": {
+      "bytes": 2844,
+      "sha256": "7232f8be678e5b39e424695c539c7a637f0c2645a7bfd030e3dd55996372fe38"
+    }
+  },
+  "verifiedPublicDownloads": 19,
+  "parentCount": 9,
+  "tested": [
+    [
+      "web",
+      49436365378,
+      1,
+      "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "push"
+    ],
+    [
+      "web-experiments",
+      49436365366,
+      1,
+      "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "push"
+    ],
+    [
+      "web-experiments",
+      49435735048,
+      1,
+      "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+      "pull_request"
+    ],
+    [
+      "ci",
+      49436365369,
+      2,
+      "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "push"
+    ]
+  ],
+  "context": {
+    "channel": "preview",
+    "ci": 49436365369,
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "run": 49446128395,
+    "runner": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_OS": "Linux"
+    },
+    "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tag": "v0.2.1-preview",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428"
+  },
+  "productionPromotion": "skipped",
+  "testsRun": 0
+}

@@ -1,0 +1,1764 @@
+{
+  "publicAssets": [
+    {
+      "id": 882888872,
+      "name": "apk-signature.txt",
+      "size": 976,
+      "state": "uploaded",
+      "digest": "sha256:63c80697a9d40884ea60aac8ecb2c06b8c9c802efd704c9f58ea85d5c32183be",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/apk-signature.txt"
+    },
+    {
+      "id": 882888868,
+      "name": "ci-evidence.json",
+      "size": 66393,
+      "state": "uploaded",
+      "digest": "sha256:a633458f2a3a68901e3f78bcb582ac9a9c41bf53d9086b4ec32059fc0b516a05",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/ci-evidence.json"
+    },
+    {
+      "id": 882888878,
+      "name": "controlled-device-evidence.zip",
+      "size": 83512889,
+      "state": "uploaded",
+      "digest": "sha256:97dab96a54e4df24ee80e35c6ef8997490a3826c1c7b089d94e19e31077948a9",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/controlled-device-evidence.zip"
+    },
+    {
+      "id": 882888908,
+      "name": "desktop-update.json",
+      "size": 3131,
+      "state": "uploaded",
+      "digest": "sha256:bcd9f4df65feec4cd889f445f26620d3fe7b86d541c007f2bf6b986642327363",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/desktop-update.json"
+    },
+    {
+      "id": 882888909,
+      "name": "production-network-security.json",
+      "size": 217,
+      "state": "uploaded",
+      "digest": "sha256:3968c958f56139226137c8483a3188c6648d7325b9403429a19b08e47c42062d",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/production-network-security.json"
+    },
+    {
+      "id": 882888912,
+      "name": "release-build-reports.zip",
+      "size": 58322,
+      "state": "uploaded",
+      "digest": "sha256:9686b6711ba991afaded2fa26a237cb6657a80918ae374a10f356c74c4a43af9",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/release-build-reports.zip"
+    },
+    {
+      "id": 882888870,
+      "name": "RELEASE_NOTES.md",
+      "size": 21015,
+      "state": "uploaded",
+      "digest": "sha256:9e2ffdb69f5c0d499c2a47b7b6763781a0099b31646133c2184ac96874728001",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/RELEASE_NOTES.md"
+    },
+    {
+      "id": 882888866,
+      "name": "SHA256SUMS",
+      "size": 1679,
+      "state": "uploaded",
+      "digest": "sha256:c65cf028799e66254a3cb5c807bdde300b3116bf6521a77624c9c65ff8827ca5",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/SHA256SUMS"
+    },
+    {
+      "id": 882888911,
+      "name": "signed-upgrade-evidence.zip",
+      "size": 1216230,
+      "state": "uploaded",
+      "digest": "sha256:1513f6f46a7d21fdbf11e9b76050f7344ba7b685d15d5444419aae5ba7823161",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/signed-upgrade-evidence.zip"
+    },
+    {
+      "id": 882888944,
+      "name": "signed-upgrade.json",
+      "size": 3572,
+      "state": "uploaded",
+      "digest": "sha256:e7610e5a324211b016580f34dc97607dac9477c6b1aee1253beb0f86d8134b60",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/signed-upgrade.json"
+    },
+    {
+      "id": 882888946,
+      "name": "version-and-signer-continuity.json",
+      "size": 590,
+      "state": "uploaded",
+      "digest": "sha256:247d3aa9eb368c2e2288123e76fd112f23761b29943a78ab23d12bdc8baa7ccd",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/version-and-signer-continuity.json"
+    },
+    {
+      "id": 882888951,
+      "name": "wut-browser-0.2.1-portable.exe",
+      "size": 112742511,
+      "state": "uploaded",
+      "digest": "sha256:9329a33ef9e34f44ee8864087a504855b15af98d837b25d219db90259c67a601",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1-portable.exe"
+    },
+    {
+      "id": 882888956,
+      "name": "wut-browser-0.2.1-setup.exe",
+      "size": 124457098,
+      "state": "uploaded",
+      "digest": "sha256:3c13f66fa6c3327055c1eb3ae547d0cb777b25fbc2bb930ea8362d228d8e65d8",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1-setup.exe"
+    },
+    {
+      "id": 882888975,
+      "name": "wut-browser-0.2.1.apk",
+      "size": 14250898,
+      "state": "uploaded",
+      "digest": "sha256:b6b9639241081544f86f4a17295d01a2bde64a2edc78c3a1e9bdf36a1a59d066",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.apk"
+    },
+    {
+      "id": 882888978,
+      "name": "wut-browser-0.2.1.AppImage",
+      "size": 129311056,
+      "state": "uploaded",
+      "digest": "sha256:9869f5aff9bc0307210ff22ac214040b191f6277012e79706035008328715a00",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.AppImage"
+    },
+    {
+      "id": 882889060,
+      "name": "wut-browser-0.2.1.deb",
+      "size": 127260184,
+      "state": "uploaded",
+      "digest": "sha256:1b68ced5b533ae5af8941e7e3ded7f73bbe418b66b36c32789c9d8d58a80f8f8",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.deb"
+    },
+    {
+      "id": 882889068,
+      "name": "wut-cloud-0.2.1.zip",
+      "size": 483675,
+      "state": "uploaded",
+      "digest": "sha256:06eab1fa9091908bc08285d34e7c776fc4c16b35db0f9cc207751f397d0951e5",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-cloud-0.2.1.zip"
+    },
+    {
+      "id": 882889117,
+      "name": "wut-cloud-host-0.2.1.docker.tar.gz",
+      "size": 377792088,
+      "state": "uploaded",
+      "digest": "sha256:0f1dad3a14f48fb81405d8ee470a8d40b45c697374d32f1403dc9a01ac286781",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-cloud-host-0.2.1.docker.tar.gz"
+    },
+    {
+      "id": 882889219,
+      "name": "wut-web-0.3.6-static.zip",
+      "size": 721887,
+      "state": "uploaded",
+      "digest": "sha256:c442dda99526786084ba34c7ef1a9c52d55a2ed6adaeb339c073fbfca2918a6c",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-web-0.3.6-static.zip"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16837485403,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNzQ4NTQwMw==",
+      "name": "release-verify-1",
+      "size_in_bytes": 4701,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16837485403",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16837485403/zip",
+      "expired": false,
+      "digest": "sha256:75747c8c52c0569e1c9e488125de74817115a94cbb4650406912e00a795d02f3",
+      "created_at": "2026-12-15T02:32:50Z",
+      "updated_at": "2026-12-15T02:32:50Z",
+      "expires_at": "2027-01-14T02:32:49Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    {
+      "id": 16837361045,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNzM2MTA0NQ==",
+      "name": "release-post-1",
+      "size_in_bytes": 8314,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16837361045",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16837361045/zip",
+      "expired": false,
+      "digest": "sha256:f8a3f22e06e4f32a45028ae2220408086d12b31a16f3f1e3088a4f3a7bfc84dc",
+      "created_at": "2026-12-15T02:35:32Z",
+      "updated_at": "2026-12-15T02:35:32Z",
+      "expires_at": "2027-01-14T02:35:31Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    {
+      "id": 16837125018,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNzEyNTAxOA==",
+      "name": "release-build-1",
+      "size_in_bytes": 14278687,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16837125018",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16837125018/zip",
+      "expired": false,
+      "digest": "sha256:f121cb4109e77bd48e007f9c67d460a8adb3e50d3c0871ec398778395bdce2c5",
+      "created_at": "2026-12-15T02:24:56Z",
+      "updated_at": "2026-12-15T02:24:56Z",
+      "expires_at": "2027-01-14T02:24:55Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    {
+      "id": 16836985432,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNjk4NTQzMg==",
+      "name": "release-validate-1",
+      "size_in_bytes": 955868397,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836985432",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836985432/zip",
+      "expired": false,
+      "digest": "sha256:08f45936568130f7fb331cfb6e004dbf4f4914379cdbf38b7d557a3b12bc4739",
+      "created_at": "2026-12-15T02:24:03Z",
+      "updated_at": "2026-12-15T02:24:03Z",
+      "expires_at": "2027-01-14T02:23:54Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    {
+      "id": 16836865209,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNjg2NTIwOQ==",
+      "name": "release-source-1",
+      "size_in_bytes": 668,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836865209",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836865209/zip",
+      "expired": false,
+      "digest": "sha256:86909ba3180fe91e73bf7c766763f0858fd51e4f2352d4ecfa22292a2e116bd9",
+      "created_at": "2026-12-15T02:22:20Z",
+      "updated_at": "2026-12-15T02:22:20Z",
+      "expires_at": "2027-01-14T02:22:20Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    {
+      "id": 16836737338,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNjczNzMzOA==",
+      "name": "release-publish-1",
+      "size_in_bytes": 24269,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836737338",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836737338/zip",
+      "expired": false,
+      "digest": "sha256:42d3312122c8ca49a53d31b4b6f8a915339bb4254490bb83a48e16883d522852",
+      "created_at": "2026-12-15T02:34:14Z",
+      "updated_at": "2026-12-15T02:34:14Z",
+      "expires_at": "2027-01-14T02:34:13Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    {
+      "id": 16836446555,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNjQ0NjU1NQ==",
+      "name": "release-sign-1",
+      "size_in_bytes": 28411824,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836446555",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836446555/zip",
+      "expired": false,
+      "digest": "sha256:00cd6b1ec67de8a353e626e19f6bcfa0bbe4dd49ea7b1934ba7eb1f77afeb4b8",
+      "created_at": "2026-12-15T02:26:28Z",
+      "updated_at": "2026-12-15T02:26:28Z",
+      "expires_at": "2027-01-14T02:26:26Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    {
+      "id": 16836292071,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNjI5MjA3MQ==",
+      "name": "release-upgrade-1",
+      "size_in_bytes": 1481706,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836292071",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836292071/zip",
+      "expired": false,
+      "digest": "sha256:fab12fba7bdb2fb53c09e653fa8b00a3cedade3fb684f6a2e85c258fb360cb9e",
+      "created_at": "2026-12-15T02:31:13Z",
+      "updated_at": "2026-12-15T02:31:13Z",
+      "expires_at": "2027-01-14T02:31:12Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    {
+      "id": 16835971265,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNTk3MTI2NQ==",
+      "name": "release-package-1",
+      "size_in_bytes": 14637476,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16835971265",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16835971265/zip",
+      "expired": false,
+      "digest": "sha256:511e01d60b19cff4cae7030c42cc50a6be0f23e690883f7b4a139e94458e7bcf",
+      "created_at": "2026-12-15T02:22:44Z",
+      "updated_at": "2026-12-15T02:22:44Z",
+      "expires_at": "2027-01-14T02:22:43Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    {
+      "id": 16835777045,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNTc3NzA0NQ==",
+      "name": "release-assemble-1",
+      "size_in_bytes": 971912005,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16835777045",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16835777045/zip",
+      "expired": false,
+      "digest": "sha256:18425f640417c00e17364014245a7f441898d74018d478d2adef3ff5f2f21701",
+      "created_at": "2026-12-15T02:32:02Z",
+      "updated_at": "2026-12-15T02:32:02Z",
+      "expires_at": "2027-01-14T02:31:56Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "id": 152207654135,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcEh89w",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152207654135",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152207654135",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:22:02Z",
+      "started_at": "2026-12-15T02:22:04Z",
+      "completed_at": "2026-12-15T02:22:23Z",
+      "name": "source",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:22:05Z",
+          "completed_at": "2026-12-15T02:22:06Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:22:06Z",
+          "completed_at": "2026-12-15T02:22:19Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:22:19Z",
+          "completed_at": "2026-12-15T02:22:19Z"
+        },
+        {
+          "name": "Require a new release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:22:19Z",
+          "completed_at": "2026-12-15T02:22:20Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:22:20Z",
+          "completed_at": "2026-12-15T02:22:20Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-15T02:22:20Z",
+          "completed_at": "2026-12-15T02:22:20Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:22:20Z",
+          "completed_at": "2026-12-15T02:22:21Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-15T02:22:21Z",
+          "completed_at": "2026-12-15T02:22:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-15T02:22:21Z",
+          "completed_at": "2026-12-15T02:22:21Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152207654135",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002537,
+      "runner_name": "GitHub Actions 1000002537",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152207821320,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcEsKCA",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152207821320",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152207821320",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:22:23Z",
+      "started_at": "2026-12-15T02:22:26Z",
+      "completed_at": "2026-12-15T02:22:46Z",
+      "name": "package",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:22:26Z",
+          "completed_at": "2026-12-15T02:22:27Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:22:27Z",
+          "completed_at": "2026-12-15T02:22:40Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:22:40Z",
+          "completed_at": "2026-12-15T02:22:42Z"
+        },
+        {
+          "name": "Package Cloud and verify the published production baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:22:42Z",
+          "completed_at": "2026-12-15T02:22:43Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:22:43Z",
+          "completed_at": "2026-12-15T02:22:43Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-15T02:22:43Z",
+          "completed_at": "2026-12-15T02:22:43Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:22:43Z",
+          "completed_at": "2026-12-15T02:22:44Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-15T02:22:44Z",
+          "completed_at": "2026-12-15T02:22:44Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-15T02:22:44Z",
+          "completed_at": "2026-12-15T02:22:44Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152207821320",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002539,
+      "runner_name": "GitHub Actions 1000002539",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152207821326,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcEsKDg",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152207821326",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152207821326",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:22:23Z",
+      "started_at": "2026-12-15T02:22:26Z",
+      "completed_at": "2026-12-15T02:24:04Z",
+      "name": "validate",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:22:27Z",
+          "completed_at": "2026-12-15T02:22:27Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:22:27Z",
+          "completed_at": "2026-12-15T02:22:40Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:22:40Z",
+          "completed_at": "2026-12-15T02:22:42Z"
+        },
+        {
+          "name": "Verify Android, Cloud, Web and Desktop evidence and stage packages",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:22:42Z",
+          "completed_at": "2026-12-15T02:23:52Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:23:52Z",
+          "completed_at": "2026-12-15T02:23:53Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-15T02:23:53Z",
+          "completed_at": "2026-12-15T02:23:53Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:23:53Z",
+          "completed_at": "2026-12-15T02:24:03Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-15T02:24:03Z",
+          "completed_at": "2026-12-15T02:24:03Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-15T02:24:03Z",
+          "completed_at": "2026-12-15T02:24:03Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152207821326",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002538,
+      "runner_name": "GitHub Actions 1000002538",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152207821372,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcEsKPA",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152207821372",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152207821372",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:22:23Z",
+      "started_at": "2026-12-15T02:22:26Z",
+      "completed_at": "2026-12-15T02:25:15Z",
+      "name": "build",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:22:26Z",
+          "completed_at": "2026-12-15T02:22:29Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:22:29Z",
+          "completed_at": "2026-12-15T02:22:42Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:22:42Z",
+          "completed_at": "2026-12-15T02:22:44Z"
+        },
+        {
+          "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:22:44Z",
+          "completed_at": "2026-12-15T02:22:44Z"
+        },
+        {
+          "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:22:44Z",
+          "completed_at": "2026-12-15T02:22:50Z"
+        },
+        {
+          "name": "Install pinned platform",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-15T02:22:50Z",
+          "completed_at": "2026-12-15T02:22:52Z"
+        },
+        {
+          "name": "Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:22:52Z",
+          "completed_at": "2026-12-15T02:22:57Z"
+        },
+        {
+          "name": "Lint and build the unsigned production APK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-15T02:22:57Z",
+          "completed_at": "2026-12-15T02:24:54Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-15T02:24:54Z",
+          "completed_at": "2026-12-15T02:24:54Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-15T02:24:54Z",
+          "completed_at": "2026-12-15T02:24:54Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-15T02:24:54Z",
+          "completed_at": "2026-12-15T02:24:56Z"
+        },
+        {
+          "name": "Post Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-15T02:24:56Z",
+          "completed_at": "2026-12-15T02:25:13Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-15T02:25:13Z",
+          "completed_at": "2026-12-15T02:25:13Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-15T02:25:13Z",
+          "completed_at": "2026-12-15T02:25:13Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-15T02:25:13Z",
+          "completed_at": "2026-12-15T02:25:13Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152207821372",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002540,
+      "runner_name": "GitHub Actions 1000002540",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152209194763,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcF__Cw",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152209194763",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152209194763",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:25:15Z",
+      "started_at": "2026-12-15T02:25:19Z",
+      "completed_at": "2026-12-15T02:26:31Z",
+      "name": "sign",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:25:20Z",
+          "completed_at": "2026-12-15T02:25:22Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:25:22Z",
+          "completed_at": "2026-12-15T02:25:37Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:25:37Z",
+          "completed_at": "2026-12-15T02:26:12Z"
+        },
+        {
+          "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:26:12Z",
+          "completed_at": "2026-12-15T02:26:12Z"
+        },
+        {
+          "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:26:12Z",
+          "completed_at": "2026-12-15T02:26:20Z"
+        },
+        {
+          "name": "Install pinned platform",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-15T02:26:20Z",
+          "completed_at": "2026-12-15T02:26:21Z"
+        },
+        {
+          "name": "Check unsigned alignment and exact main",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:26:21Z",
+          "completed_at": "2026-12-15T02:26:22Z"
+        },
+        {
+          "name": "Sign the APK and four Desktop installer hashes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-15T02:26:22Z",
+          "completed_at": "2026-12-15T02:26:24Z"
+        },
+        {
+          "name": "Remove temporary signing material",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-15T02:26:24Z",
+          "completed_at": "2026-12-15T02:26:24Z"
+        },
+        {
+          "name": "Verify the APK, certificate continuity and shipped Desktop updater",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-15T02:26:24Z",
+          "completed_at": "2026-12-15T02:26:26Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-15T02:26:26Z",
+          "completed_at": "2026-12-15T02:26:26Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 12,
+          "started_at": "2026-12-15T02:26:26Z",
+          "completed_at": "2026-12-15T02:26:26Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-15T02:26:26Z",
+          "completed_at": "2026-12-15T02:26:28Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-15T02:26:28Z",
+          "completed_at": "2026-12-15T02:26:28Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-15T02:26:28Z",
+          "completed_at": "2026-12-15T02:26:29Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-15T02:26:29Z",
+          "completed_at": "2026-12-15T02:26:29Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152209194763",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002541,
+      "runner_name": "GitHub Actions 1000002541",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152209790124,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcGkUrA",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152209790124",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152209790124",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:26:31Z",
+      "started_at": "2026-12-15T02:26:34Z",
+      "completed_at": "2026-12-15T02:31:15Z",
+      "name": "upgrade",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:26:35Z",
+          "completed_at": "2026-12-15T02:26:36Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:26:36Z",
+          "completed_at": "2026-12-15T02:26:48Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:26:48Z",
+          "completed_at": "2026-12-15T02:26:52Z"
+        },
+        {
+          "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:26:52Z",
+          "completed_at": "2026-12-15T02:26:52Z"
+        },
+        {
+          "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:26:52Z",
+          "completed_at": "2026-12-15T02:27:02Z"
+        },
+        {
+          "name": "Install pinned platform",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-15T02:27:02Z",
+          "completed_at": "2026-12-15T02:27:04Z"
+        },
+        {
+          "name": "Enable KVM for the production signed upgrade gate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:27:04Z",
+          "completed_at": "2026-12-15T02:27:04Z"
+        },
+        {
+          "name": "Verify production upgrade on a fresh emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-15T02:27:04Z",
+          "completed_at": "2026-12-15T02:31:12Z"
+        },
+        {
+          "name": "Require seed, fresh preflight, install-r and full storage readback",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-15T02:31:12Z",
+          "completed_at": "2026-12-15T02:31:12Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-15T02:31:12Z",
+          "completed_at": "2026-12-15T02:31:12Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-12-15T02:31:12Z",
+          "completed_at": "2026-12-15T02:31:12Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-15T02:31:12Z",
+          "completed_at": "2026-12-15T02:31:13Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-15T02:31:13Z",
+          "completed_at": "2026-12-15T02:31:13Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-15T02:31:13Z",
+          "completed_at": "2026-12-15T02:31:13Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-15T02:31:13Z",
+          "completed_at": "2026-12-15T02:31:13Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152209790124",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002542,
+      "runner_name": "GitHub Actions 1000002542",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152212072554,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcIvoag",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152212072554",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152212072554",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:31:15Z",
+      "started_at": "2026-12-15T02:31:18Z",
+      "completed_at": "2026-12-15T02:32:04Z",
+      "name": "assemble",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:31:19Z",
+          "completed_at": "2026-12-15T02:31:20Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:31:20Z",
+          "completed_at": "2026-12-15T02:31:36Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:31:36Z",
+          "completed_at": "2026-12-15T02:31:55Z"
+        },
+        {
+          "name": "Assemble the distribution from verified production inputs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:31:55Z",
+          "completed_at": "2026-12-15T02:31:56Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:31:56Z",
+          "completed_at": "2026-12-15T02:31:56Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-15T02:31:56Z",
+          "completed_at": "2026-12-15T02:31:56Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:31:56Z",
+          "completed_at": "2026-12-15T02:32:03Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-15T02:32:03Z",
+          "completed_at": "2026-12-15T02:32:03Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-15T02:32:03Z",
+          "completed_at": "2026-12-15T02:32:03Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152212072554",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002543,
+      "runner_name": "GitHub Actions 1000002543",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152212469640,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcJH3iA",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152212469640",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152212469640",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:32:04Z",
+      "started_at": "2026-12-15T02:32:07Z",
+      "completed_at": "2026-12-15T02:32:51Z",
+      "name": "verify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:32:08Z",
+          "completed_at": "2026-12-15T02:32:10Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:32:10Z",
+          "completed_at": "2026-12-15T02:32:26Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:32:26Z",
+          "completed_at": "2026-12-15T02:32:43Z"
+        },
+        {
+          "name": "Verify every release asset and installer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:32:43Z",
+          "completed_at": "2026-12-15T02:32:49Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:32:49Z",
+          "completed_at": "2026-12-15T02:32:49Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-15T02:32:49Z",
+          "completed_at": "2026-12-15T02:32:49Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:32:49Z",
+          "completed_at": "2026-12-15T02:32:50Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-15T02:32:50Z",
+          "completed_at": "2026-12-15T02:32:50Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-15T02:32:50Z",
+          "completed_at": "2026-12-15T02:32:50Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152212469640",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002544,
+      "runner_name": "GitHub Actions 1000002544",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152212849384,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcJfC6A",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152212849384",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152212849384",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:32:51Z",
+      "started_at": "2026-12-15T02:32:54Z",
+      "completed_at": "2026-12-15T02:34:16Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:32:55Z",
+          "completed_at": "2026-12-15T02:32:56Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:32:56Z",
+          "completed_at": "2026-12-15T02:33:08Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:33:08Z",
+          "completed_at": "2026-12-15T02:33:45Z"
+        },
+        {
+          "name": "Resume only a matching draft and publish after digest verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:33:45Z",
+          "completed_at": "2026-12-15T02:34:13Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:34:13Z",
+          "completed_at": "2026-12-15T02:34:13Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-15T02:34:13Z",
+          "completed_at": "2026-12-15T02:34:13Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:34:13Z",
+          "completed_at": "2026-12-15T02:34:14Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-15T02:34:14Z",
+          "completed_at": "2026-12-15T02:34:14Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-15T02:34:14Z",
+          "completed_at": "2026-12-15T02:34:14Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152212849384",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002545,
+      "runner_name": "GitHub Actions 1000002545",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152213530853,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcKIo5Q",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152213530853",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152213530853",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:34:16Z",
+      "started_at": "2026-12-15T02:34:19Z",
+      "completed_at": "2026-12-15T02:35:35Z",
+      "name": "post",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:34:20Z",
+          "completed_at": "2026-12-15T02:34:22Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:34:22Z",
+          "completed_at": "2026-12-15T02:34:37Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:34:37Z",
+          "completed_at": "2026-12-15T02:34:42Z"
+        },
+        {
+          "name": "Verify tag, channel, stable Latest and every public download",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:34:42Z",
+          "completed_at": "2026-12-15T02:35:30Z"
+        },
+        {
+          "name": "Promote the verified production Web archive",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-12-15T02:35:30Z",
+          "completed_at": "2026-12-15T02:35:30Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-15T02:35:30Z",
+          "completed_at": "2026-12-15T02:35:30Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-15T02:35:30Z",
+          "completed_at": "2026-12-15T02:35:30Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-15T02:35:30Z",
+          "completed_at": "2026-12-15T02:35:32Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-15T02:35:32Z",
+          "completed_at": "2026-12-15T02:35:32Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-15T02:35:32Z",
+          "completed_at": "2026-12-15T02:35:32Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152213530853",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002546,
+      "runner_name": "GitHub Actions 1000002546",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "release": {
+    "id": 49446128395,
+    "name": "Signed Wut Browser release",
+    "node_id": "WFR_kwLOWQmS-c8AAAALgzgLCw",
+    "head_branch": "main",
+    "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "path": ".github/workflows/release.yml",
+    "display_title": "Signed Wut Browser release",
+    "run_number": 23,
+    "event": "workflow_run",
+    "status": "completed",
+    "conclusion": "success",
+    "workflow_id": 451040874,
+    "check_suite_id": 133663602346,
+    "check_suite_node_id": "CS_kwDOWQmS-c8AAAAfHvi2qg",
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+    "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+    "pull_requests": [],
+    "created_at": "2026-12-15T02:22:02Z",
+    "updated_at": "2026-12-15T02:35:35Z",
+    "actor": {
+      "login": "thanawutmalirum29-creator",
+      "id": 294042780,
+      "node_id": "U_kgDOEYa8nA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/294042780?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/thanawutmalirum29-creator",
+      "html_url": "https://github.com/thanawutmalirum29-creator",
+      "followers_url": "https://api.github.com/users/thanawutmalirum29-creator/followers",
+      "following_url": "https://api.github.com/users/thanawutmalirum29-creator/following{/other_user}",
+      "gists_url": "https://api.github.com/users/thanawutmalirum29-creator/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/thanawutmalirum29-creator/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/thanawutmalirum29-creator/subscriptions",
+      "organizations_url": "https://api.github.com/users/thanawutmalirum29-creator/orgs",
+      "repos_url": "https://api.github.com/users/thanawutmalirum29-creator/repos",
+      "events_url": "https://api.github.com/users/thanawutmalirum29-creator/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/thanawutmalirum29-creator/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "run_attempt": 1,
+    "referenced_workflows": [],
+    "run_started_at": "2026-12-15T02:22:02Z",
+    "triggering_actor": {
+      "login": "thanawutmalirum29-creator",
+      "id": 294042780,
+      "node_id": "U_kgDOEYa8nA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/294042780?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/thanawutmalirum29-creator",
+      "html_url": "https://github.com/thanawutmalirum29-creator",
+      "followers_url": "https://api.github.com/users/thanawutmalirum29-creator/followers",
+      "following_url": "https://api.github.com/users/thanawutmalirum29-creator/following{/other_user}",
+      "gists_url": "https://api.github.com/users/thanawutmalirum29-creator/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/thanawutmalirum29-creator/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/thanawutmalirum29-creator/subscriptions",
+      "organizations_url": "https://api.github.com/users/thanawutmalirum29-creator/orgs",
+      "repos_url": "https://api.github.com/users/thanawutmalirum29-creator/repos",
+      "events_url": "https://api.github.com/users/thanawutmalirum29-creator/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/thanawutmalirum29-creator/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "jobs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/jobs",
+    "logs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/logs",
+    "check_suite_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-suites/133663602346",
+    "artifacts_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/artifacts",
+    "cancel_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/cancel",
+    "rerun_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/rerun",
+    "previous_attempt_url": null,
+    "workflow_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/workflows/451040874",
+    "head_commit": {
+      "id": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "tree_id": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+      "message": "[publish-preview-v0.2.1] Smart Streaming and reliable session recovery (#31)\n\nMerge reviewed source d6f4434 after successful exact-head short CI49435734990, Web49435735002 and fresh Runtime49435735048, with independent native, Web and QA original-evidence validation.\n\nThe owner postponed intermediate 30/60-minute endurance to the final stage. Freeze this actual main SHA through the unchanged complete Preview qualification, independent 8-stream 30/60-minute runs, protected signing, certificate continuity, production-signed 11-to-12 install-over and public asset verification. Publication remains gated on all required results. Target v0.2.1-preview is a prerelease and must not replace Stable v0.2.0 or production Web0.3.5.",
+      "timestamp": "2026-12-15T01:13:51Z",
+      "author": {
+        "name": "ZombiesVsTowers",
+        "email": "thanawutmalirum29@gmail.com"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com"
+      }
+    },
+    "repository": {
+      "id": 1493799673,
+      "node_id": "R_kgDOWQmS-Q",
+      "name": "Wut-Browser",
+      "full_name": "thanawutmalirum29-creator/Wut-Browser",
+      "private": false,
+      "owner": {
+        "login": "thanawutmalirum29-creator",
+        "id": 294042780,
+        "node_id": "U_kgDOEYa8nA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/294042780?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/thanawutmalirum29-creator",
+        "html_url": "https://github.com/thanawutmalirum29-creator",
+        "followers_url": "https://api.github.com/users/thanawutmalirum29-creator/followers",
+        "following_url": "https://api.github.com/users/thanawutmalirum29-creator/following{/other_user}",
+        "gists_url": "https://api.github.com/users/thanawutmalirum29-creator/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/thanawutmalirum29-creator/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/thanawutmalirum29-creator/subscriptions",
+        "organizations_url": "https://api.github.com/users/thanawutmalirum29-creator/orgs",
+        "repos_url": "https://api.github.com/users/thanawutmalirum29-creator/repos",
+        "events_url": "https://api.github.com/users/thanawutmalirum29-creator/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/thanawutmalirum29-creator/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser",
+      "description": "Android gaming browser built with Kotlin, Jetpack Compose and Android System WebView. Local execution, isolated profiles and resource-aware tabs.",
+      "fork": false,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser",
+      "forks_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/forks",
+      "keys_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/teams",
+      "hooks_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/hooks",
+      "issue_events_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/events",
+      "assignees_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/tags",
+      "blobs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/languages",
+      "stargazers_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/stargazers",
+      "contributors_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/contributors",
+      "subscribers_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/subscribers",
+      "subscription_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/subscription",
+      "commits_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/merges",
+      "archive_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/downloads",
+      "issues_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/labels{/name}",
+      "releases_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/deployments"
+    },
+    "head_repository": {
+      "id": 1493799673,
+      "node_id": "R_kgDOWQmS-Q",
+      "name": "Wut-Browser",
+      "full_name": "thanawutmalirum29-creator/Wut-Browser",
+      "private": false,
+      "owner": {
+        "login": "thanawutmalirum29-creator",
+        "id": 294042780,
+        "node_id": "U_kgDOEYa8nA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/294042780?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/thanawutmalirum29-creator",
+        "html_url": "https://github.com/thanawutmalirum29-creator",
+        "followers_url": "https://api.github.com/users/thanawutmalirum29-creator/followers",
+        "following_url": "https://api.github.com/users/thanawutmalirum29-creator/following{/other_user}",
+        "gists_url": "https://api.github.com/users/thanawutmalirum29-creator/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/thanawutmalirum29-creator/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/thanawutmalirum29-creator/subscriptions",
+        "organizations_url": "https://api.github.com/users/thanawutmalirum29-creator/orgs",
+        "repos_url": "https://api.github.com/users/thanawutmalirum29-creator/repos",
+        "events_url": "https://api.github.com/users/thanawutmalirum29-creator/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/thanawutmalirum29-creator/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser",
+      "description": "Android gaming browser built with Kotlin, Jetpack Compose and Android System WebView. Local execution, isolated profiles and resource-aware tabs.",
+      "fork": false,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser",
+      "forks_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/forks",
+      "keys_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/teams",
+      "hooks_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/hooks",
+      "issue_events_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/events",
+      "assignees_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/tags",
+      "blobs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/languages",
+      "stargazers_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/stargazers",
+      "contributors_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/contributors",
+      "subscribers_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/subscribers",
+      "subscription_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/subscription",
+      "commits_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/merges",
+      "archive_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/downloads",
+      "issues_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/labels{/name}",
+      "releases_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/deployments"
+    }
+  },
+  "postArtifact": {
+    "id": 16837361045,
+    "node_id": "MDg6QXJ0aWZhY3QxNjgzNzM2MTA0NQ==",
+    "name": "release-post-1",
+    "size_in_bytes": 8314,
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16837361045",
+    "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16837361045/zip",
+    "expired": false,
+    "digest": "sha256:f8a3f22e06e4f32a45028ae2220408086d12b31a16f3f1e3088a4f3a7bfc84dc",
+    "created_at": "2026-12-15T02:35:32Z",
+    "updated_at": "2026-12-15T02:35:32Z",
+    "expires_at": "2027-01-14T02:35:31Z",
+    "workflow_run": {
+      "id": 49446128395,
+      "repository_id": 1493799673,
+      "head_repository_id": 1493799673,
+      "head_branch": "main",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+    }
+  }
+}

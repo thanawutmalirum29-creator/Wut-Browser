@@ -1,0 +1,108 @@
+{
+  "attempt": 1,
+  "context": {
+    "channel": "preview",
+    "ci": 49436365369,
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "run": 49446128395,
+    "runner": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_OS": "Linux"
+    },
+    "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tag": "v0.2.1-preview",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428"
+  },
+  "files": {
+    "downloads.json": "6d0aca46ffb33958c2d2ea7ee1c787bcf4bd972961b49b280fcd640aaaee98bb"
+  },
+  "parents": {
+    "assemble": {
+      "artifact": 16835777045,
+      "attempt": 1,
+      "digest": "sha256:18425f640417c00e17364014245a7f441898d74018d478d2adef3ff5f2f21701",
+      "job": 152212072554
+    },
+    "build": {
+      "artifact": 16837125018,
+      "attempt": 1,
+      "digest": "sha256:f121cb4109e77bd48e007f9c67d460a8adb3e50d3c0871ec398778395bdce2c5",
+      "job": 152207821372
+    },
+    "package": {
+      "artifact": 16835971265,
+      "attempt": 1,
+      "digest": "sha256:511e01d60b19cff4cae7030c42cc50a6be0f23e690883f7b4a139e94458e7bcf",
+      "job": 152207821320
+    },
+    "publish": {
+      "artifact": 16836737338,
+      "attempt": 1,
+      "digest": "sha256:42d3312122c8ca49a53d31b4b6f8a915339bb4254490bb83a48e16883d522852",
+      "job": 152212849384
+    },
+    "sign": {
+      "artifact": 16836446555,
+      "attempt": 1,
+      "digest": "sha256:00cd6b1ec67de8a353e626e19f6bcfa0bbe4dd49ea7b1934ba7eb1f77afeb4b8",
+      "job": 152209194763
+    },
+    "source": {
+      "artifact": 16836865209,
+      "attempt": 1,
+      "digest": "sha256:86909ba3180fe91e73bf7c766763f0858fd51e4f2352d4ecfa22292a2e116bd9",
+      "job": 152207654135
+    },
+    "upgrade": {
+      "artifact": 16836292071,
+      "attempt": 1,
+      "digest": "sha256:fab12fba7bdb2fb53c09e653fa8b00a3cedade3fb684f6a2e85c258fb360cb9e",
+      "job": 152209790124
+    },
+    "validate": {
+      "artifact": 16836985432,
+      "attempt": 1,
+      "digest": "sha256:08f45936568130f7fb331cfb6e004dbf4f4914379cdbf38b7d557a3b12bc4739",
+      "job": 152207821326
+    },
+    "verify": {
+      "artifact": 16837485403,
+      "attempt": 1,
+      "digest": "sha256:75747c8c52c0569e1c9e488125de74817115a94cbb4650406912e00a795d02f3",
+      "job": 152212469640
+    }
+  },
+  "stage": "post",
+  "tested": [
+    [
+      "web",
+      49436365378,
+      1,
+      "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "push"
+    ],
+    [
+      "web-experiments",
+      49436365366,
+      1,
+      "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "push"
+    ],
+    [
+      "web-experiments",
+      49435735048,
+      1,
+      "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+      "pull_request"
+    ],
+    [
+      "ci",
+      49436365369,
+      2,
+      "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "push"
+    ]
+  ]
+}

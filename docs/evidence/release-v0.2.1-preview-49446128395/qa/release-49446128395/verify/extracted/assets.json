@@ -1,0 +1,21 @@
+{
+  "RELEASE_NOTES.md": "sha256:9e2ffdb69f5c0d499c2a47b7b6763781a0099b31646133c2184ac96874728001",
+  "SHA256SUMS": "sha256:c65cf028799e66254a3cb5c807bdde300b3116bf6521a77624c9c65ff8827ca5",
+  "apk-signature.txt": "sha256:63c80697a9d40884ea60aac8ecb2c06b8c9c802efd704c9f58ea85d5c32183be",
+  "ci-evidence.json": "sha256:a633458f2a3a68901e3f78bcb582ac9a9c41bf53d9086b4ec32059fc0b516a05",
+  "controlled-device-evidence.zip": "sha256:97dab96a54e4df24ee80e35c6ef8997490a3826c1c7b089d94e19e31077948a9",
+  "desktop-update.json": "sha256:bcd9f4df65feec4cd889f445f26620d3fe7b86d541c007f2bf6b986642327363",
+  "production-network-security.json": "sha256:3968c958f56139226137c8483a3188c6648d7325b9403429a19b08e47c42062d",
+  "release-build-reports.zip": "sha256:9686b6711ba991afaded2fa26a237cb6657a80918ae374a10f356c74c4a43af9",
+  "signed-upgrade-evidence.zip": "sha256:1513f6f46a7d21fdbf11e9b76050f7344ba7b685d15d5444419aae5ba7823161",
+  "signed-upgrade.json": "sha256:e7610e5a324211b016580f34dc97607dac9477c6b1aee1253beb0f86d8134b60",
+  "version-and-signer-continuity.json": "sha256:247d3aa9eb368c2e2288123e76fd112f23761b29943a78ab23d12bdc8baa7ccd",
+  "wut-browser-0.2.1-portable.exe": "sha256:9329a33ef9e34f44ee8864087a504855b15af98d837b25d219db90259c67a601",
+  "wut-browser-0.2.1-setup.exe": "sha256:3c13f66fa6c3327055c1eb3ae547d0cb777b25fbc2bb930ea8362d228d8e65d8",
+  "wut-browser-0.2.1.AppImage": "sha256:9869f5aff9bc0307210ff22ac214040b191f6277012e79706035008328715a00",
+  "wut-browser-0.2.1.apk": "sha256:b6b9639241081544f86f4a17295d01a2bde64a2edc78c3a1e9bdf36a1a59d066",
+  "wut-browser-0.2.1.deb": "sha256:1b68ced5b533ae5af8941e7e3ded7f73bbe418b66b36c32789c9d8d58a80f8f8",
+  "wut-cloud-0.2.1.zip": "sha256:06eab1fa9091908bc08285d34e7c776fc4c16b35db0f9cc207751f397d0951e5",
+  "wut-cloud-host-0.2.1.docker.tar.gz": "sha256:0f1dad3a14f48fb81405d8ee470a8d40b45c697374d32f1403dc9a01ac286781",
+  "wut-web-0.3.6-static.zip": "sha256:c442dda99526786084ba34c7ef1a9c52d55a2ed6adaeb339c073fbfca2918a6c"
+}

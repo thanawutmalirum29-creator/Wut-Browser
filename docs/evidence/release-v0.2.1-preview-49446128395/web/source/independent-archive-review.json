@@ -1,0 +1,35 @@
+{
+  "artifact": 16836865209,
+  "archiveSha256": "86909ba3180fe91e73bf7c766763f0858fd51e4f2352d4ecfa22292a2e116bd9",
+  "archiveBytes": 668,
+  "members": [
+    "receipt.json"
+  ],
+  "receiptSha256": "053e01d2703a4ccb9fdf1b93c7c946caef722c1d4f6a8a1fd6d50c085ad9b65a",
+  "receipt": {
+    "attempt": 1,
+    "context": {
+      "channel": "preview",
+      "ci": 49436365369,
+      "repository": "thanawutmalirum29-creator/Wut-Browser",
+      "run": 49446128395,
+      "runner": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux"
+      },
+      "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "tag": "v0.2.1-preview",
+      "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428"
+    },
+    "files": {},
+    "parents": {},
+    "stage": "source",
+    "tested": null
+  },
+  "status": "source-original-zip-and-receipt-independently-verified",
+  "testsRun": 0,
+  "firstFileReferenceHTTP": 403,
+  "retrievalNote": "First materialized file reference returned403; a newly issued official artifact reference succeeded. Expiration cause was not independently established."
+}

@@ -1,0 +1,77 @@
+{
+  "status": "passed",
+  "reviewer": "independent QA Agent 3",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "releaseRunId": 49446128395,
+  "releaseAttempt": 1,
+  "ciRunId": 49436365369,
+  "ciLatestAttempt": 2,
+  "checks": {
+    "ciArtifactsBound": 22,
+    "aggregateComponentInputs": 20,
+    "currentJobRowsBound": 25,
+    "shadowLanes": 8,
+    "negativeControls": 18,
+    "cloudMeasurements": 7,
+    "releaseParentStages": 7,
+    "verifyInventoryAssets": 19,
+    "desktopTestsPerPlatform": 72
+  },
+  "longRuns": [
+    {
+      "streams": 8,
+      "minutes": 30,
+      "durationMs": 1800277,
+      "reportSha256": "0e890fd0d67fe06360af4ace177657ea71957bea973a6d6c2a956f7497aff4d3",
+      "frames": 155351,
+      "bytes": 175237886,
+      "actualProducerAttempt": 1
+    },
+    {
+      "streams": 8,
+      "minutes": 60,
+      "durationMs": 3600263,
+      "reportSha256": "a6473e8aa8b7c19d150bbc31021ed7835ecd1e5d5a2f66aa4ed49e4031c46345",
+      "frames": 357899,
+      "bytes": 447057187,
+      "actualProducerAttempt": 1
+    }
+  ],
+  "sourceReceiptProducerAttempt": 1,
+  "localizationProducerAttempt": 2,
+  "otherComponentProducerAttempt": 1,
+  "actualRuntimeExecution": {
+    "run": 49435735048,
+    "attempt": 1,
+    "event": "pull_request"
+  },
+  "locallyDownloadedOriginals": [
+    {
+      "artifact": 16836600651,
+      "sha256": "80ede100a0064ca212ea0fedb65446a374c51a63b7a98a7c2a83ebce969320e8"
+    },
+    {
+      "artifact": 16837485403,
+      "sha256": "75747c8c52c0569e1c9e488125de74817115a94cbb4650406912e00a795d02f3"
+    }
+  ],
+  "printedCiEvidence": {
+    "sha256": "a633458f2a3a68901e3f78bcb582ac9a9c41bf53d9086b4ec32059fc0b516a05",
+    "matchesVerifiedReleaseAsset": true,
+    "originalLogLines": {
+      "start": 261,
+      "end": 1830
+    }
+  },
+  "scope": "Independent identity/content comparison against original small aggregate/verify ZIPs, exact release assets inventory, decoded original logs and GitHub API snapshots. The shipped CI aggregate and release validators actually executed remotely on the frozen source.",
+  "reviewerSetupCorrection": "The initial supplementary review script assumed Desktop app/network records were objects and raised TypeError before acceptance. They are one-element arrays in the original proof; the script now requires exactly one passing record in each. No product, shipped validator or proof was changed.",
+  "limits": [
+    "No repeated product test or endurance execution was performed for this review.",
+    "The 955,868,397-byte release-validate ZIP was not downloaded locally. Its ci-evidence.json was recovered from printed stdout and matches the independently verified release asset SHA256 exactly.",
+    "Full release artifact graph was validated by the shipped remote verify stage; this local review binds every parent ID/digest and successful original job without downloading every large ZIP.",
+    "Original localization attempt1 setup failure remains a failure; copied attempt2 rows are not new endurance/native executions.",
+    "Manual menu/network appearance is covered by separate actual-image QA receipts for canonical/API35/localization2, not by the machine boolean.",
+    "This evidence does not prove new owner P0 twenty-cycle fullscreen, physical Windows keyboard/IME, or real-phone/Internet acceptance."
+  ]
+}

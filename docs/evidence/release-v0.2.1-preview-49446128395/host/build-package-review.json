@@ -1,0 +1,321 @@
+{
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "releaseRun": 49446128395,
+  "producerAttempt": 1,
+  "build": {
+    "job": {
+      "id": 152207821372,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcEsKPA",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152207821372",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152207821372",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:22:23Z",
+      "started_at": "2026-12-15T02:22:26Z",
+      "completed_at": "2026-12-15T02:25:15Z",
+      "name": "build",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:22:26Z",
+          "completed_at": "2026-12-15T02:22:29Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:22:29Z",
+          "completed_at": "2026-12-15T02:22:42Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:22:42Z",
+          "completed_at": "2026-12-15T02:22:44Z"
+        },
+        {
+          "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:22:44Z",
+          "completed_at": "2026-12-15T02:22:44Z"
+        },
+        {
+          "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:22:44Z",
+          "completed_at": "2026-12-15T02:22:50Z"
+        },
+        {
+          "name": "Install pinned platform",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-15T02:22:50Z",
+          "completed_at": "2026-12-15T02:22:52Z"
+        },
+        {
+          "name": "Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:22:52Z",
+          "completed_at": "2026-12-15T02:22:57Z"
+        },
+        {
+          "name": "Lint and build the unsigned production APK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-15T02:22:57Z",
+          "completed_at": "2026-12-15T02:24:54Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-15T02:24:54Z",
+          "completed_at": "2026-12-15T02:24:54Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-15T02:24:54Z",
+          "completed_at": "2026-12-15T02:24:54Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-15T02:24:54Z",
+          "completed_at": "2026-12-15T02:24:56Z"
+        },
+        {
+          "name": "Post Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-15T02:24:56Z",
+          "completed_at": "2026-12-15T02:25:13Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-15T02:25:13Z",
+          "completed_at": "2026-12-15T02:25:13Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-15T02:25:13Z",
+          "completed_at": "2026-12-15T02:25:13Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-15T02:25:13Z",
+          "completed_at": "2026-12-15T02:25:13Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152207821372",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002540,
+      "runner_name": "GitHub Actions 1000002540",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    "artifact": {
+      "id": 16837125018,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNzEyNTAxOA==",
+      "name": "release-build-1",
+      "size_in_bytes": 14278687,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16837125018",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16837125018/zip",
+      "expired": false,
+      "digest": "sha256:f121cb4109e77bd48e007f9c67d460a8adb3e50d3c0871ec398778395bdce2c5",
+      "created_at": "2026-12-15T02:24:56Z",
+      "updated_at": "2026-12-15T02:24:56Z",
+      "expires_at": "2027-01-14T02:24:55Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    "originalLogGitBlob": "eb2993e8a1dd846fb7cc3eec9d3b27231ba394cd",
+    "actualPackagingOutput": [
+      {
+        "appApk": "app-release-unsigned.apk",
+        "fixtureCaPresent": false,
+        "fixtureConfigPresent": false,
+        "privateFixtureKeysInApp": false,
+        "scope": "ZIP packaging inspection, not a substitute for runtime TLS tests"
+      }
+    ],
+    "observed": "Original production lint/assemble/zipalign/packaging step succeeded; no fixtures or private fixture keys in unsigned app according to unchanged checker."
+  },
+  "package": {
+    "job": {
+      "id": 152207821320,
+      "run_id": 49446128395,
+      "workflow_name": "Signed Wut Browser release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcEsKCA",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152207821320",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/job/152207821320",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:22:23Z",
+      "started_at": "2026-12-15T02:22:26Z",
+      "completed_at": "2026-12-15T02:22:46Z",
+      "name": "package",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:22:26Z",
+          "completed_at": "2026-12-15T02:22:27Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:22:27Z",
+          "completed_at": "2026-12-15T02:22:40Z"
+        },
+        {
+          "name": "Verify release source and restore dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:22:40Z",
+          "completed_at": "2026-12-15T02:22:42Z"
+        },
+        {
+          "name": "Package Cloud and verify the published production baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:22:42Z",
+          "completed_at": "2026-12-15T02:22:43Z"
+        },
+        {
+          "name": "Record the stage receipt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:22:43Z",
+          "completed_at": "2026-12-15T02:22:43Z"
+        },
+        {
+          "name": "Record a failed or interrupted attempt",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-15T02:22:43Z",
+          "completed_at": "2026-12-15T02:22:43Z"
+        },
+        {
+          "name": "Retain this attempt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-15T02:22:43Z",
+          "completed_at": "2026-12-15T02:22:44Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-15T02:22:44Z",
+          "completed_at": "2026-12-15T02:22:44Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-15T02:22:44Z",
+          "completed_at": "2026-12-15T02:22:44Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152207821320",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002539,
+      "runner_name": "GitHub Actions 1000002539",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    "artifact": {
+      "id": 16835971265,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNTk3MTI2NQ==",
+      "name": "release-package-1",
+      "size_in_bytes": 14637476,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16835971265",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16835971265/zip",
+      "expired": false,
+      "digest": "sha256:511e01d60b19cff4cae7030c42cc50a6be0f23e690883f7b4a139e94458e7bcf",
+      "created_at": "2026-12-15T02:22:44Z",
+      "updated_at": "2026-12-15T02:22:44Z",
+      "expires_at": "2027-01-14T02:22:43Z",
+      "workflow_run": {
+        "id": 49446128395,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    "originalLogGitBlob": "3c066928224ee99de262588f8315ef4f6569b75b",
+    "pinnedBaseline": {
+      "version": "0.2.0",
+      "code": 11,
+      "sha256": "d87b736c618b6b1652d6395db251668ebe73468d29fdc29a8b4c0a6ac3094517"
+    },
+    "observed": "Same-run package step succeeded after downloading the published baseline and applying the pinned digest check. The log includes the executed checker; this review does not separately read APK bytes."
+  },
+  "sourceWorkflowGitBlob": "1e9c3d1c7539dcbb02b44dac0e2e5c5dc413450c",
+  "localArchiveDownloads": false,
+  "localArchiveHashReplay": false,
+  "signingCompletedAtThisObservation": false,
+  "scope": "Exact GitHub job/log/API evidence and actual printed production-packaging output. Local executor remains offline, so no independent APK or stage-receipt extraction is claimed. Protected sign/cert continuity and signed install-over remain separate pending stages."
+}

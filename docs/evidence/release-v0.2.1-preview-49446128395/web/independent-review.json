@@ -1,0 +1,333 @@
+{
+  "schema": "wut-release-web-public-independent-closure-v1",
+  "status": "passed within the stated source/Web/public scope",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "run": 49446128395,
+  "attempt": 1,
+  "releaseId": 482589205,
+  "tag": "v0.2.1-preview",
+  "releaseUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.1-preview",
+  "releaseConclusion": "success",
+  "sourceArchive": {
+    "artifact": 16836865209,
+    "archiveSha256": "86909ba3180fe91e73bf7c766763f0858fd51e4f2352d4ecfa22292a2e116bd9",
+    "archiveBytes": 668,
+    "members": [
+      "receipt.json"
+    ],
+    "receiptSha256": "053e01d2703a4ccb9fdf1b93c7c946caef722c1d4f6a8a1fd6d50c085ad9b65a",
+    "receipt": {
+      "attempt": 1,
+      "context": {
+        "channel": "preview",
+        "ci": 49436365369,
+        "repository": "thanawutmalirum29-creator/Wut-Browser",
+        "run": 49446128395,
+        "runner": {
+          "ImageOS": "ubuntu26",
+          "ImageVersion": "20261129.15.1",
+          "RUNNER_ARCH": "X64",
+          "RUNNER_OS": "Linux"
+        },
+        "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+        "tag": "v0.2.1-preview",
+        "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428"
+      },
+      "files": {},
+      "parents": {},
+      "stage": "source",
+      "tested": null
+    },
+    "status": "source-original-zip-and-receipt-independently-verified",
+    "testsRun": 0,
+    "firstFileReferenceHTTP": 403,
+    "retrievalNote": "First materialized file reference returned403; a newly issued official artifact reference succeeded. Expiration cause was not independently established."
+  },
+  "postArchive": {
+    "status": "original-post-public-download-receipt-independently-verified",
+    "artifact": 16837361045,
+    "archiveBytes": 8314,
+    "archiveSha256": "f8a3f22e06e4f32a45028ae2220408086d12b31a16f3f1e3088a4f3a7bfc84dc",
+    "members": {
+      "downloads.json": {
+        "bytes": 5212,
+        "sha256": "6d0aca46ffb33958c2d2ea7ee1c787bcf4bd972961b49b280fcd640aaaee98bb"
+      },
+      "receipt.json": {
+        "bytes": 2844,
+        "sha256": "7232f8be678e5b39e424695c539c7a637f0c2645a7bfd030e3dd55996372fe38"
+      }
+    },
+    "verifiedPublicDownloads": 19,
+    "parentCount": 9,
+    "tested": [
+      [
+        "web",
+        49436365378,
+        1,
+        "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+        "push"
+      ],
+      [
+        "web-experiments",
+        49436365366,
+        1,
+        "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+        "push"
+      ],
+      [
+        "web-experiments",
+        49435735048,
+        1,
+        "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+        "pull_request"
+      ],
+      [
+        "ci",
+        49436365369,
+        2,
+        "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+        "push"
+      ]
+    ],
+    "context": {
+      "channel": "preview",
+      "ci": 49436365369,
+      "repository": "thanawutmalirum29-creator/Wut-Browser",
+      "run": 49446128395,
+      "runner": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux"
+      },
+      "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "tag": "v0.2.1-preview",
+      "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428"
+    },
+    "productionPromotion": "skipped",
+    "testsRun": 0
+  },
+  "publicAssets": [
+    {
+      "id": 882888872,
+      "name": "apk-signature.txt",
+      "size": 976,
+      "state": "uploaded",
+      "digest": "sha256:63c80697a9d40884ea60aac8ecb2c06b8c9c802efd704c9f58ea85d5c32183be",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/apk-signature.txt"
+    },
+    {
+      "id": 882888868,
+      "name": "ci-evidence.json",
+      "size": 66393,
+      "state": "uploaded",
+      "digest": "sha256:a633458f2a3a68901e3f78bcb582ac9a9c41bf53d9086b4ec32059fc0b516a05",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/ci-evidence.json"
+    },
+    {
+      "id": 882888878,
+      "name": "controlled-device-evidence.zip",
+      "size": 83512889,
+      "state": "uploaded",
+      "digest": "sha256:97dab96a54e4df24ee80e35c6ef8997490a3826c1c7b089d94e19e31077948a9",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/controlled-device-evidence.zip"
+    },
+    {
+      "id": 882888908,
+      "name": "desktop-update.json",
+      "size": 3131,
+      "state": "uploaded",
+      "digest": "sha256:bcd9f4df65feec4cd889f445f26620d3fe7b86d541c007f2bf6b986642327363",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/desktop-update.json"
+    },
+    {
+      "id": 882888909,
+      "name": "production-network-security.json",
+      "size": 217,
+      "state": "uploaded",
+      "digest": "sha256:3968c958f56139226137c8483a3188c6648d7325b9403429a19b08e47c42062d",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/production-network-security.json"
+    },
+    {
+      "id": 882888912,
+      "name": "release-build-reports.zip",
+      "size": 58322,
+      "state": "uploaded",
+      "digest": "sha256:9686b6711ba991afaded2fa26a237cb6657a80918ae374a10f356c74c4a43af9",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/release-build-reports.zip"
+    },
+    {
+      "id": 882888870,
+      "name": "RELEASE_NOTES.md",
+      "size": 21015,
+      "state": "uploaded",
+      "digest": "sha256:9e2ffdb69f5c0d499c2a47b7b6763781a0099b31646133c2184ac96874728001",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/RELEASE_NOTES.md"
+    },
+    {
+      "id": 882888866,
+      "name": "SHA256SUMS",
+      "size": 1679,
+      "state": "uploaded",
+      "digest": "sha256:c65cf028799e66254a3cb5c807bdde300b3116bf6521a77624c9c65ff8827ca5",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/SHA256SUMS"
+    },
+    {
+      "id": 882888911,
+      "name": "signed-upgrade-evidence.zip",
+      "size": 1216230,
+      "state": "uploaded",
+      "digest": "sha256:1513f6f46a7d21fdbf11e9b76050f7344ba7b685d15d5444419aae5ba7823161",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/signed-upgrade-evidence.zip"
+    },
+    {
+      "id": 882888944,
+      "name": "signed-upgrade.json",
+      "size": 3572,
+      "state": "uploaded",
+      "digest": "sha256:e7610e5a324211b016580f34dc97607dac9477c6b1aee1253beb0f86d8134b60",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/signed-upgrade.json"
+    },
+    {
+      "id": 882888946,
+      "name": "version-and-signer-continuity.json",
+      "size": 590,
+      "state": "uploaded",
+      "digest": "sha256:247d3aa9eb368c2e2288123e76fd112f23761b29943a78ab23d12bdc8baa7ccd",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/version-and-signer-continuity.json"
+    },
+    {
+      "id": 882888951,
+      "name": "wut-browser-0.2.1-portable.exe",
+      "size": 112742511,
+      "state": "uploaded",
+      "digest": "sha256:9329a33ef9e34f44ee8864087a504855b15af98d837b25d219db90259c67a601",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1-portable.exe"
+    },
+    {
+      "id": 882888956,
+      "name": "wut-browser-0.2.1-setup.exe",
+      "size": 124457098,
+      "state": "uploaded",
+      "digest": "sha256:3c13f66fa6c3327055c1eb3ae547d0cb777b25fbc2bb930ea8362d228d8e65d8",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1-setup.exe"
+    },
+    {
+      "id": 882888975,
+      "name": "wut-browser-0.2.1.apk",
+      "size": 14250898,
+      "state": "uploaded",
+      "digest": "sha256:b6b9639241081544f86f4a17295d01a2bde64a2edc78c3a1e9bdf36a1a59d066",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.apk"
+    },
+    {
+      "id": 882888978,
+      "name": "wut-browser-0.2.1.AppImage",
+      "size": 129311056,
+      "state": "uploaded",
+      "digest": "sha256:9869f5aff9bc0307210ff22ac214040b191f6277012e79706035008328715a00",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.AppImage"
+    },
+    {
+      "id": 882889060,
+      "name": "wut-browser-0.2.1.deb",
+      "size": 127260184,
+      "state": "uploaded",
+      "digest": "sha256:1b68ced5b533ae5af8941e7e3ded7f73bbe418b66b36c32789c9d8d58a80f8f8",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.deb"
+    },
+    {
+      "id": 882889068,
+      "name": "wut-cloud-0.2.1.zip",
+      "size": 483675,
+      "state": "uploaded",
+      "digest": "sha256:06eab1fa9091908bc08285d34e7c776fc4c16b35db0f9cc207751f397d0951e5",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-cloud-0.2.1.zip"
+    },
+    {
+      "id": 882889117,
+      "name": "wut-cloud-host-0.2.1.docker.tar.gz",
+      "size": 377792088,
+      "state": "uploaded",
+      "digest": "sha256:0f1dad3a14f48fb81405d8ee470a8d40b45c697374d32f1403dc9a01ac286781",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-cloud-host-0.2.1.docker.tar.gz"
+    },
+    {
+      "id": 882889219,
+      "name": "wut-web-0.3.6-static.zip",
+      "size": 721887,
+      "state": "uploaded",
+      "digest": "sha256:c442dda99526786084ba34c7ef1a9c52d55a2ed6adaeb339c073fbfca2918a6c",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-web-0.3.6-static.zip"
+    }
+  ],
+  "verifiedAssetsJson": "../../qa/release-49446128395/verify/extracted/assets.json",
+  "web": {
+    "actualPublicDownload": true,
+    "name": "wut-web-0.3.6-static.zip",
+    "bytes": 721887,
+    "sha256": "c442dda99526786084ba34c7ef1a9c52d55a2ed6adaeb339c073fbfca2918a6c",
+    "gitBlob": "d2b8bc1b3d9050d5c91da25c7d1b546acad546c5",
+    "members": 74,
+    "crc": "passed",
+    "scope": "The actual downloaded ZIP matches the previously accepted exact-main Linux packaged Web ZIP byte-for-byte by SHA256, preserving its74-member/network/SRI/UpdateCenter identity. No repeated browser/product tests were run."
+  },
+  "safety": {
+    "kind": "Selected fields from actual API observations",
+    "main": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "tag": {
+      "ref": "refs/tags/v0.2.1-preview",
+      "node_id": "REF_kwDOWQmS-bhyZWZzL3RhZ3MvdjAuMi4xLXByZXZpZXc",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/refs/tags/v0.2.1-preview",
+      "object": {
+        "sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+        "type": "commit",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits/eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    "latestBefore": {
+      "id": 481178775,
+      "tag": "v0.2.0",
+      "target": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd"
+    },
+    "latestAfter": {
+      "id": 481178775,
+      "tag": "v0.2.0",
+      "target": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd"
+    },
+    "productionPin": {
+      "release": "v0.2.0",
+      "archive": "wut-web-0.3.5-static.zip",
+      "digest": "sha256:9d3f6dc01d92bcfe86620f34831abe3e35b39586a9b827276dac1de1246dbcd4"
+    }
+  },
+  "relatedWorkflows": {
+    "web": {
+      "run": 49436365378,
+      "attempt": 1,
+      "mode": "fresh8jobs",
+      "verificationSha256": "429150628d4025b713266ac66b0fea109c0175490604411037d1eeafc8bad729"
+    },
+    "runtime": {
+      "run": 49436365366,
+      "attempt": 1,
+      "mode": "direct-PR-reuse",
+      "producerRun": 49435735048,
+      "producerAttempt": 1,
+      "producerHead": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+      "testedMerge": "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+      "verificationSha256": "bf5630f156b3b21b9ff5bf3673916aef0c413dbfd6c00c594c633ce72b5430f6"
+    }
+  },
+  "limits": [
+    "This source/post/public closure does not replace QA/Host signing, upgrade, Android or other distribution reviews.",
+    "Only the public Web ZIP was independently downloaded in this closure; all19 public downloads were performed by the unchanged hosted post stage and their original sealed receipt was independently read and cross-checked.",
+    "The earlier offline source/post receipt-access limitation is now resolved by original ZIP/member verification on the fresh executor. Missing older local evidence was not falsely described as restored.",
+    "Stable Latest remains v0.2.0/id481178775 and production pin remains Web0.3.5. Preview promotion step was skipped.",
+    "No physical iPad/phone/keyboard/gameplay/real-network acceptance or new P0 fix is claimed."
+  ],
+  "testsRun": 0
+}

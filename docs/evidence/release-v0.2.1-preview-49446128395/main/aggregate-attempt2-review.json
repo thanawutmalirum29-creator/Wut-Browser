@@ -1,0 +1,556 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-15 02:25:17 UTC",
+  "reviewedBy": "qa_security",
+  "status": "unchanged_remote_aggregate_passed",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "runId": 49436365369,
+  "latestAttempt": 2,
+  "runConclusion": "success",
+  "frozenMainStillMatches": true,
+  "originalFailedAttempt": 1,
+  "retainedFailureLogGitBlob": "a2d657a3f6b4eb9489cf3c22ddb9731e39fc2319",
+  "jobs": {
+    "total": 25,
+    "successful": 24,
+    "skipped": [
+      "retire"
+    ],
+    "carried": [
+      {
+        "name": "desktop-linux",
+        "currentJob": 152204962654,
+        "actualJob": 152174265181,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:01Z",
+        "completedAt": "2026-12-15T01:18:29Z"
+      },
+      {
+        "name": "build",
+        "currentJob": 152204962776,
+        "actualJob": 152174496294,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:27Z",
+        "completedAt": "2026-12-15T01:19:57Z"
+      },
+      {
+        "name": "evidence",
+        "currentJob": 152204963344,
+        "actualJob": 152174266015,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:01Z",
+        "completedAt": "2026-12-15T01:14:25Z"
+      },
+      {
+        "name": "cloud-endurance-30",
+        "currentJob": 152204963380,
+        "actualJob": 152174496346,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:28Z",
+        "completedAt": "2026-12-15T01:45:15Z"
+      },
+      {
+        "name": "device-api37-controls",
+        "currentJob": 152204963702,
+        "actualJob": 152177352787,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:20:00Z",
+        "completedAt": "2026-12-15T01:27:27Z"
+      },
+      {
+        "name": "device-api37-isolation",
+        "currentJob": 152204963805,
+        "actualJob": 152177352742,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:20:00Z",
+        "completedAt": "2026-12-15T01:26:50Z"
+      },
+      {
+        "name": "device-api37-network-profiles",
+        "currentJob": 152204963821,
+        "actualJob": 152177352767,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:20:00Z",
+        "completedAt": "2026-12-15T01:26:00Z"
+      },
+      {
+        "name": "device-tests",
+        "currentJob": 152204963946,
+        "actualJob": 152177352780,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:20:00Z",
+        "completedAt": "2026-12-15T01:39:49Z"
+      },
+      {
+        "name": "device-tests-api35-regression",
+        "currentJob": 152204964215,
+        "actualJob": 152177352504,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:20:00Z",
+        "completedAt": "2026-12-15T01:29:40Z"
+      },
+      {
+        "name": "cloud-play",
+        "currentJob": 152204964296,
+        "actualJob": 152174496208,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:28Z",
+        "completedAt": "2026-12-15T01:16:27Z"
+      },
+      {
+        "name": "device-api37-browser-cloud",
+        "currentJob": 152204964372,
+        "actualJob": 152177352848,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:20:00Z",
+        "completedAt": "2026-12-15T01:24:49Z"
+      },
+      {
+        "name": "device-api37-profile-upgrade",
+        "currentJob": 152204964811,
+        "actualJob": 152177352781,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:24:52Z",
+        "completedAt": "2026-12-15T01:29:57Z"
+      },
+      {
+        "name": "device-api37-published-source-migration",
+        "currentJob": 152204964919,
+        "actualJob": 152177352720,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:25:36Z",
+        "completedAt": "2026-12-15T01:30:34Z"
+      },
+      {
+        "name": "device-api37-same-source-upgrade",
+        "currentJob": 152204964987,
+        "actualJob": 152177352798,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:26:02Z",
+        "completedAt": "2026-12-15T01:31:47Z"
+      },
+      {
+        "name": "cloud-smoke-4",
+        "currentJob": 152205004429,
+        "actualJob": 152174496350,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:28Z",
+        "completedAt": "2026-12-15T01:15:28Z"
+      },
+      {
+        "name": "desktop-windows",
+        "currentJob": 152205004959,
+        "actualJob": 152174264738,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:00Z",
+        "completedAt": "2026-12-15T01:20:58Z"
+      },
+      {
+        "name": "cloud-smoke-1",
+        "currentJob": 152205013779,
+        "actualJob": 152174496369,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:15:24Z",
+        "completedAt": "2026-12-15T01:15:49Z"
+      },
+      {
+        "name": "cloud-smoke-8",
+        "currentJob": 152205016627,
+        "actualJob": 152174496337,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:27Z",
+        "completedAt": "2026-12-15T01:15:22Z"
+      },
+      {
+        "name": "cloud-smoke-2",
+        "currentJob": 152205032740,
+        "actualJob": 152174496331,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:15:11Z",
+        "completedAt": "2026-12-15T01:15:38Z"
+      },
+      {
+        "name": "cloud-smoke-6",
+        "currentJob": 152205037599,
+        "actualJob": 152174496403,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:27Z",
+        "completedAt": "2026-12-15T01:15:09Z"
+      },
+      {
+        "name": "cloud-endurance-60",
+        "currentJob": 152205040915,
+        "actualJob": 152174496311,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:27Z",
+        "completedAt": "2026-12-15T02:15:08Z"
+      },
+      {
+        "name": "cloud-host",
+        "currentJob": 152205041064,
+        "actualJob": 152174496197,
+        "producerAttempt": 1,
+        "startedAt": "2026-12-15T01:14:28Z",
+        "completedAt": "2026-12-15T01:18:06Z"
+      }
+    ],
+    "fresh": [
+      {
+        "name": "device-api37-localization",
+        "currentJob": 152204962748,
+        "actualJob": 152204962748,
+        "producerAttempt": 2,
+        "startedAt": "2026-12-15T02:16:29Z",
+        "completedAt": "2026-12-15T02:21:24Z"
+      },
+      {
+        "name": "verify-complete-evidence",
+        "currentJob": 152207356709,
+        "actualJob": 152207356709,
+        "producerAttempt": 2,
+        "startedAt": "2026-12-15T02:21:27Z",
+        "completedAt": "2026-12-15T02:21:59Z"
+      }
+    ]
+  },
+  "artifacts": {
+    "total": 27,
+    "original25IdentitiesUnchanged": true,
+    "new": [
+      {
+        "id": 16836600651,
+        "name": "ci-verification-2",
+        "digest": "sha256:80ede100a0064ca212ea0fedb65446a374c51a63b7a98a7c2a83ebce969320e8",
+        "size": 5542
+      },
+      {
+        "id": 16836395048,
+        "name": "shadow-localization-2",
+        "digest": "sha256:240830a1ffd577a2db183d8b43794199b6f31776f7dc0c9c8c4dc8f74dca6760",
+        "size": 2901189
+      }
+    ],
+    "allUnexpiredAndSameSource": true
+  },
+  "aggregate": {
+    "job": {
+      "id": 152207356709,
+      "run_id": 49436365369,
+      "workflow_name": "Android build and device tests",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49436365369",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOWQmS-c8AAAAjcEPzJQ",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152207356709",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49436365369/job/152207356709",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T02:21:25Z",
+      "started_at": "2026-12-15T02:21:27Z",
+      "completed_at": "2026-12-15T02:21:59Z",
+      "name": "verify-complete-evidence",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T02:21:28Z",
+          "completed_at": "2026-12-15T02:21:29Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T02:21:29Z",
+          "completed_at": "2026-12-15T02:21:29Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T02:21:29Z",
+          "completed_at": "2026-12-15T02:21:29Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T02:21:29Z",
+          "completed_at": "2026-12-15T02:21:39Z"
+        },
+        {
+          "name": "Recheck raw JUnit, upgrade, migration, source bindings and WebRTC counters",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T02:21:39Z",
+          "completed_at": "2026-12-15T02:21:57Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-15T02:21:57Z",
+          "completed_at": "2026-12-15T02:21:58Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-15T02:21:58Z",
+          "completed_at": "2026-12-15T02:21:58Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-15T02:21:58Z",
+          "completed_at": "2026-12-15T02:21:58Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152207356709",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002536,
+      "runner_name": "GitHub Actions 1000002536",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    "artifact": {
+      "id": 16836600651,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgzNjYwMDY1MQ==",
+      "name": "ci-verification-2",
+      "size_in_bytes": 5542,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836600651",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836600651/zip",
+      "expired": false,
+      "digest": "sha256:80ede100a0064ca212ea0fedb65446a374c51a63b7a98a7c2a83ebce969320e8",
+      "created_at": "2026-12-15T02:21:58Z",
+      "updated_at": "2026-12-15T02:21:58Z",
+      "expires_at": "2027-01-14T02:21:57Z",
+      "workflow_run": {
+        "id": 49436365369,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "main",
+        "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+      }
+    },
+    "originalLog": {
+      "path": "aggregate-job-152207356709.log",
+      "bytes": 14743,
+      "sha256": "3c5f2ad70b0fb825783b1baf64463cd2977e92e130215d6b091c985ce442ec4a",
+      "gitBlob": "a01545afb7ad8507135ea7e5285bfb08581dce86"
+    },
+    "command": "python3 scripts/verify-ci.py",
+    "channel": "preview",
+    "qualifyShards": true,
+    "scope": "actual shipped source validators downloaded/hash-checked/reparsed Android bundle/JUnit/canonical/API35/all8 shadows, all7 Cloud workloads and Host proof; negative controls required by the unchanged script",
+    "componentInputs": [
+      {
+        "job": "build",
+        "producerJob": 152174496294,
+        "producerAttempt": 1,
+        "artifactId": 16831758434,
+        "artifactName": "android-inputs-1",
+        "digest": "sha256:e3a2f7517451fa9c1b7ad4117ee9b89b1c0f4191b54e2f21f6300b671ae1e3fe",
+        "size": 108721953
+      },
+      {
+        "job": "build",
+        "producerJob": 152174496294,
+        "producerAttempt": 1,
+        "artifactId": 16832220833,
+        "artifactName": "build-reports-and-debug-apk-1",
+        "digest": "sha256:391f58dd2483e9c94e27181c936d34ae839ae71dc2df7e539506b7dcadd264e3",
+        "size": 21554065
+      },
+      {
+        "job": "device-tests",
+        "producerJob": 152177352780,
+        "producerAttempt": 1,
+        "artifactId": 16833595005,
+        "artifactName": "android-device-test-evidence-1",
+        "digest": "sha256:f119c5148374738d5cd1daab68e238a504e30e2b110c8256206b27a7920bdc62",
+        "size": 22405502
+      },
+      {
+        "job": "device-tests-api35-regression",
+        "producerJob": 152177352504,
+        "producerAttempt": 1,
+        "artifactId": 16831903037,
+        "artifactName": "android-api35-regression-evidence-1",
+        "digest": "sha256:30fed8a134811d88b343d711af7f1060f3eae870099a79c680a5fdbc819dfb11",
+        "size": 10598296
+      },
+      {
+        "job": "device-api37-browser-cloud",
+        "producerJob": 152177352848,
+        "producerAttempt": 1,
+        "artifactId": 16830744684,
+        "artifactName": "shadow-browser-cloud-1",
+        "digest": "sha256:ed6265952cc87133b0725440f11d9d6b0349d6ace3fa345c76a9f44cddb5d180",
+        "size": 3225342
+      },
+      {
+        "job": "device-api37-isolation",
+        "producerJob": 152177352742,
+        "producerAttempt": 1,
+        "artifactId": 16831649994,
+        "artifactName": "shadow-isolation-1",
+        "digest": "sha256:2f6180a612589dec41600688f6e6c36dd0aa2d9955fd6e2b0aae688c1c1045f6",
+        "size": 5164593
+      },
+      {
+        "job": "device-api37-network-profiles",
+        "producerJob": 152177352767,
+        "producerAttempt": 1,
+        "artifactId": 16832231975,
+        "artifactName": "shadow-network-profiles-1",
+        "digest": "sha256:61941d235cf6c113fdb8a11675222033fce913698667c2c6e550db3639ad8b43",
+        "size": 4435085
+      },
+      {
+        "job": "device-api37-localization",
+        "producerJob": 152204962748,
+        "producerAttempt": 2,
+        "artifactId": 16836395048,
+        "artifactName": "shadow-localization-2",
+        "digest": "sha256:240830a1ffd577a2db183d8b43794199b6f31776f7dc0c9c8c4dc8f74dca6760",
+        "size": 2901189
+      },
+      {
+        "job": "device-api37-controls",
+        "producerJob": 152177352787,
+        "producerAttempt": 1,
+        "artifactId": 16833125184,
+        "artifactName": "shadow-controls-1",
+        "digest": "sha256:f2110f55c08c37a14515458a073fe0b123f1829fbc663ddc5f87d8eb8c56c720",
+        "size": 7644795
+      },
+      {
+        "job": "device-api37-profile-upgrade",
+        "producerJob": 152177352781,
+        "producerAttempt": 1,
+        "artifactId": 16832147672,
+        "artifactName": "shadow-profile-upgrade-1",
+        "digest": "sha256:f4ebeb759f405e059e94f63f55ef35aa6b0e473cf90b4f3153a4242a7191691d",
+        "size": 1963559
+      },
+      {
+        "job": "device-api37-published-source-migration",
+        "producerJob": 152177352720,
+        "producerAttempt": 1,
+        "artifactId": 16832087869,
+        "artifactName": "shadow-published-source-migration-1",
+        "digest": "sha256:6b80c5c1e3b561c10ae178f51a35388c43eb66ef605587d0abc25d8ee34a3313",
+        "size": 2098599
+      },
+      {
+        "job": "device-api37-same-source-upgrade",
+        "producerJob": 152177352798,
+        "producerAttempt": 1,
+        "artifactId": 16833190620,
+        "artifactName": "shadow-same-source-upgrade-1",
+        "digest": "sha256:4af44d819df97c7b19a0214b8753726035929d665857c4216588e031b5dafec8",
+        "size": 1224250
+      },
+      {
+        "job": "cloud-smoke-1",
+        "producerJob": 152174496369,
+        "producerAttempt": 1,
+        "artifactId": 16832006052,
+        "artifactName": "cloud-streams-1-0-1",
+        "digest": "sha256:637ca0dd0b9eefc2b523e8582a68c47011f2b4f4a513d3864be111131e9e36b6",
+        "size": 2636
+      },
+      {
+        "job": "cloud-smoke-2",
+        "producerJob": 152174496331,
+        "producerAttempt": 1,
+        "artifactId": 16831686378,
+        "artifactName": "cloud-streams-2-0-1",
+        "digest": "sha256:d878c76e5d9fde60d914ae80c06016d5ae5565f9a20d9590482719eee52e3a3b",
+        "size": 2816
+      },
+      {
+        "job": "cloud-smoke-4",
+        "producerJob": 152174496350,
+        "producerAttempt": 1,
+        "artifactId": 16831897443,
+        "artifactName": "cloud-streams-4-0-1",
+        "digest": "sha256:a03bad4df24f22d4aa07550d2293606f9df321f73f380af882746caeae5c77de",
+        "size": 3099
+      },
+      {
+        "job": "cloud-smoke-6",
+        "producerJob": 152174496403,
+        "producerAttempt": 1,
+        "artifactId": 16831311668,
+        "artifactName": "cloud-streams-6-0-1",
+        "digest": "sha256:42c912f4d621b6357d4572e07351568da83f1ff22bccfc5aa18df345852d9433",
+        "size": 3408
+      },
+      {
+        "job": "cloud-smoke-8",
+        "producerJob": 152174496337,
+        "producerAttempt": 1,
+        "artifactId": 16831406602,
+        "artifactName": "cloud-streams-8-0-1",
+        "digest": "sha256:1f870534f506aa54570a42f16844f82924f4fecac783d22dfea4d85d87853a3a",
+        "size": 3691
+      },
+      {
+        "job": "cloud-endurance-30",
+        "producerJob": 152174496346,
+        "producerAttempt": 1,
+        "artifactId": 16832894002,
+        "artifactName": "cloud-streams-8-30-1",
+        "digest": "sha256:4bba503c41887c93fa55d02cf5c9476cd0b86e89a2d7dcc8064b798b83c30b59",
+        "size": 18311
+      },
+      {
+        "job": "cloud-endurance-60",
+        "producerJob": 152174496311,
+        "producerAttempt": 1,
+        "artifactId": 16835525448,
+        "artifactName": "cloud-streams-8-60-1",
+        "digest": "sha256:958fe4aa4338d6108caba67f96385948f96d254b65adf03f1c3b290d0cf05f31",
+        "size": 31196
+      },
+      {
+        "job": "cloud-host",
+        "producerJob": 152174496197,
+        "producerAttempt": 1,
+        "artifactId": 16830399643,
+        "artifactName": "cloud-host-1",
+        "digest": "sha256:a4e15d4093e7d0f0c46856229ebe284740792cdabe4b734fa02f97fd7784dd3d",
+        "size": 3170
+      }
+    ],
+    "sourceVerifier": {
+      "bytes": 11735,
+      "sha256": "2b6ae087673778cdc0325b56838ad4c3b865fc590391b4ededc24910e629d7c8",
+      "gitBlob": "bc6266fb3d371d4c4e7d52c1c9deecdfda5bfd4b"
+    }
+  },
+  "acceptanceBoundary": {
+    "remoteOriginalValidation": "PASS at the actual unchanged CI aggregate stage",
+    "localArchiveReplay": "unavailable; not claimed",
+    "independentReleaseValidation": "still required and separately observed",
+    "desktopImageAndRelatedWebRuntime": "separate already-reviewed producer evidence; release validation must stage/revalidate them",
+    "releaseSigningInstallOverPublication": "pending; aggregate success is not a published Preview",
+    "additionalEnduranceExecuted": false
+  },
+  "method": "Primary completed-attempt job metadata compared using published carried-job invariants; original immutable artifact identities matched. Actual gate execution verified from exact checkout/command/environment, successful required step and resulting original artifact. No substitute raw validator was implemented."
+}

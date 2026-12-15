@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "review": "Agent1 actual-image localization review after executor recovery",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "run": 49436365369,
+  "producerAttempt": 2,
+  "job": 152204962748,
+  "artifact": {
+    "id": 16836395048,
+    "node_id": "MDg6QXJ0aWZhY3QxNjgzNjM5NTA0OA==",
+    "name": "shadow-localization-2",
+    "size_in_bytes": 2901189,
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836395048",
+    "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16836395048/zip",
+    "expired": false,
+    "digest": "sha256:240830a1ffd577a2db183d8b43794199b6f31776f7dc0c9c8c4dc8f74dca6760",
+    "created_at": "2026-12-15T02:21:21Z",
+    "updated_at": "2026-12-15T02:21:21Z",
+    "expires_at": "2027-01-14T02:21:19Z",
+    "workflow_run": {
+      "id": 49436365369,
+      "repository_id": 1493799673,
+      "head_repository_id": 1493799673,
+      "head_branch": "main",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+    }
+  },
+  "originalZipSha256": "240830a1ffd577a2db183d8b43794199b6f31776f7dc0c9c8c4dc8f74dca6760",
+  "buildProducerAttempt": 1,
+  "buildInputArtifact": 16831758434,
+  "buildInputDigest": "sha256:e3a2f7517451fa9c1b7ad4117ee9b89b1c0f4191b54e2f21f6300b671ae1e3fe",
+  "actualImages": [
+    {
+      "image": "extracted/evidence/localization/en-menu.png",
+      "imageSha256": "b28c6c9517a5af737f50e7e2fc4ec04b94e09e6283faaff34f50685b6a43fc1d",
+      "imageBytes": 146115,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "hierarchy": "extracted/evidence/localization/en-menu.xml",
+      "hierarchySha256": "d6e82fea5454f3512a0d01169bfb313f6d4944b70af9f140aaa77b12ab2fcc8d",
+      "nativeTextCount": 15,
+      "visuallyReviewed": true
+    },
+    {
+      "image": "extracted/evidence/localization/en.png",
+      "imageSha256": "88fb57c465649db8639db64f45d8fc63ba89b78f74a99914001c12843ece2497",
+      "imageBytes": 125273,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "hierarchy": "extracted/evidence/localization/en.xml",
+      "hierarchySha256": "5ad70395fde457e7423160490cbcafc8ba8b59d95ebca5048e136c14b9f8c850",
+      "nativeTextCount": 14,
+      "visuallyReviewed": true
+    },
+    {
+      "image": "extracted/evidence/localization/th-menu.png",
+      "imageSha256": "6e6cb2c43fc28bca9188ab8d94ec0547b509ce47215dbd5628abaf8d676d2051",
+      "imageBytes": 165177,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "hierarchy": "extracted/evidence/localization/th-menu.xml",
+      "hierarchySha256": "c23df99519aa910c29b959b248a538a648d127c690f283b9ec2ea5a4cfcf827e",
+      "nativeTextCount": 15,
+      "visuallyReviewed": true
+    },
+    {
+      "image": "extracted/evidence/localization/th.png",
+      "imageSha256": "0d9934e6caa0ee295a0dcbed41978197c377926ad9e04649c2780d59ee415618",
+      "imageBytes": 172479,
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "hierarchy": "extracted/evidence/localization/th.xml",
+      "hierarchySha256": "ff8f770f8c6c40df14da5dc1abc4c8ad7772aab2a8f8391776780a5e4cc58b6d",
+      "nativeTextCount": 13,
+      "visuallyReviewed": true
+    }
+  ],
+  "visualFindings": {
+    "menus": "English and Thai text and icons render legibly; distinct rows and Cloud Host toggle remain aligned; no observed missing glyphs or overlapping menu labels.",
+    "network": "English and Thai mode, approved HTTP proxy, host/IP, port, CONNECT/no-direct-fallback explanation and administrator permission are readable in the captured scrolled viewport. Selected proxy draft is visibly separate from the actual SYSTEM applied mode recorded by the test.",
+    "viewportLimits": "Network screenshots are scrolled. Some content continues outside the viewport; this review does not claim all offscreen labels are simultaneously visible or assess other screen sizes."
+  },
+  "rawSummary": {
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "metadataBinding": {
+    "path": "extracted/evidence/localization/evidence.json",
+    "sha256": "3af863f21cf8259a681f3b9cf90b96ffc881dd273b08e71aa0fab1d430a473ef",
+    "languages": [
+      {
+        "language": "en",
+        "persisted": "en",
+        "restored": "en",
+        "sameDocumentAndWebView": true,
+        "appliedMode": "SYSTEM",
+        "probeStatus": "IDLE"
+      },
+      {
+        "language": "th",
+        "persisted": "th",
+        "restored": "th",
+        "sameDocumentAndWebView": true,
+        "appliedMode": "SYSTEM",
+        "probeStatus": "IDLE"
+      }
+    ]
+  },
+  "scopeLimits": [
+    "Actual four API37 localization2 menu/network PNGs inspected through view_image; no test rerun or source modification.",
+    "This is distinct from ProfileLocalization profile images and from canonical/API35 ordinary localization captures.",
+    "No physical phone, real user network, game login, or external navigation was exercised by this review."
+  ]
+}

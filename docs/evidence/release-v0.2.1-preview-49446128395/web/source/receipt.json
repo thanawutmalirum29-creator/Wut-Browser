@@ -1,0 +1,22 @@
+{
+  "attempt": 1,
+  "context": {
+    "channel": "preview",
+    "ci": 49436365369,
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "run": 49446128395,
+    "runner": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_OS": "Linux"
+    },
+    "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tag": "v0.2.1-preview",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428"
+  },
+  "files": {},
+  "parents": {},
+  "stage": "source",
+  "tested": null
+}

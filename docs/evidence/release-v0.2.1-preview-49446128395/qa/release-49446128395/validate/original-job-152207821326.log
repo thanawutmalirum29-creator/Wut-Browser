@@ -1,0 +1,2001 @@
+﻿2026-12-15T02:22:27.1062439Z Current runner version: '2.338.2'
+2026-12-15T02:22:27.1123700Z ##[group]Runner Image Provisioner
+2026-12-15T02:22:27.1126067Z Hosted Compute Agent
+2026-12-15T02:22:27.1128688Z Version: 20261111.635
+2026-12-15T02:22:27.1130144Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-15T02:22:27.1131468Z Build Date: 2026-11-11T01:49:01Z
+2026-12-15T02:22:27.1133072Z Worker ID: {a9772273-0aa5-4baa-a66b-64fdbf5dc8c0}
+2026-12-15T02:22:27.1134182Z Region: northcentralus
+2026-12-15T02:22:27.1136306Z Cloud: Azure
+2026-12-15T02:22:27.1137605Z ##[endgroup]
+2026-12-15T02:22:27.1142797Z ##[group]Operating System
+2026-12-15T02:22:27.1144690Z Ubuntu
+2026-12-15T02:22:27.1145976Z 26.04.1
+2026-12-15T02:22:27.1147909Z LTS
+2026-12-15T02:22:27.1150795Z ##[endgroup]
+2026-12-15T02:22:27.1151584Z ##[group]Runner Image
+2026-12-15T02:22:27.1153264Z Image: ubuntu-26.04
+2026-12-15T02:22:27.1154854Z Version: 20261129.15.1
+2026-12-15T02:22:27.1160132Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-15T02:22:27.1162778Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-15T02:22:27.1164376Z ##[endgroup]
+2026-12-15T02:22:27.1166437Z ##[group]GITHUB_TOKEN Permissions
+2026-12-15T02:22:27.1169629Z Actions: read
+2026-12-15T02:22:27.1170542Z Contents: read
+2026-12-15T02:22:27.1171401Z Metadata: read
+2026-12-15T02:22:27.1172562Z PullRequests: read
+2026-12-15T02:22:27.1173450Z ##[endgroup]
+2026-12-15T02:22:27.1176175Z Secret source: Actions
+2026-12-15T02:22:27.1178617Z Cache mode: write
+2026-12-15T02:22:27.1180375Z Prepare workflow directory
+2026-12-15T02:22:27.2143968Z Prepare all required actions
+2026-12-15T02:22:27.2220058Z Getting action download info
+2026-12-15T02:22:27.5596151Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-15T02:22:27.6377947Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-15T02:22:27.8112609Z Complete job name: validate
+2026-12-15T02:22:27.9071698Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-15T02:22:27.9072821Z with:
+2026-12-15T02:22:27.9073358Z   ref: eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T02:22:27.9074042Z   persist-credentials: false
+2026-12-15T02:22:27.9074595Z   fetch-depth: 0
+2026-12-15T02:22:27.9075178Z   repository: thanawutmalirum29-creator/Wut-Browser
+2026-12-15T02:22:27.9080310Z   token: ***
+2026-12-15T02:22:27.9080826Z   ssh-strict: true
+2026-12-15T02:22:27.9081330Z   ssh-user: git
+2026-12-15T02:22:27.9081808Z   clean: true
+2026-12-15T02:22:27.9082317Z   sparse-checkout-cone-mode: true
+2026-12-15T02:22:27.9082924Z   fetch-tags: false
+2026-12-15T02:22:27.9083432Z   show-progress: true
+2026-12-15T02:22:27.9083935Z   lfs: false
+2026-12-15T02:22:27.9084410Z   submodules: false
+2026-12-15T02:22:27.9084916Z   set-safe-directory: true
+2026-12-15T02:22:27.9085523Z   allow-unsafe-pr-checkout: false
+2026-12-15T02:22:27.9086476Z env:
+2026-12-15T02:22:27.9087011Z   RELEASE_TAG: v0.2.1-preview
+2026-12-15T02:22:27.9087836Z   RELEASE_CHANNEL: preview
+2026-12-15T02:22:27.9088379Z   EVIDENCE_RUN_ID: 49436365369
+2026-12-15T02:22:27.9088927Z ##[endgroup]
+2026-12-15T02:22:28.1302473Z Syncing repository: thanawutmalirum29-creator/Wut-Browser
+2026-12-15T02:22:28.1304748Z ##[group]Getting Git version info
+2026-12-15T02:22:28.1305617Z Working directory is '/home/runner/work/Wut-Browser/Wut-Browser'
+2026-12-15T02:22:28.1306773Z [command]/usr/bin/git version
+2026-12-15T02:22:28.1343252Z git version 2.56.1
+2026-12-15T02:22:28.1369106Z ##[endgroup]
+2026-12-15T02:22:28.1386956Z Temporarily overriding HOME='/home/runner/work/_temp/5e8fd61b-7a2a-451c-bc76-d4f9e287df46' before making global git config changes
+2026-12-15T02:22:28.1390294Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T02:22:28.1398502Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-15T02:22:28.1464506Z Deleting the contents of '/home/runner/work/Wut-Browser/Wut-Browser'
+2026-12-15T02:22:28.1479259Z ##[group]Initializing the repository
+2026-12-15T02:22:28.1480821Z [command]/usr/bin/git init /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-15T02:22:28.1569324Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-15T02:22:28.1571838Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-15T02:22:28.1576206Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-15T02:22:28.1578450Z hint: call:
+2026-12-15T02:22:28.1579521Z hint:
+2026-12-15T02:22:28.1580838Z hint: 	git config --global init.defaultBranch <name>
+2026-12-15T02:22:28.1582263Z hint:
+2026-12-15T02:22:28.1583685Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-15T02:22:28.1585734Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-15T02:22:28.1590496Z hint:
+2026-12-15T02:22:28.1591606Z hint: 	git branch -m <name>
+2026-12-15T02:22:28.1592695Z hint:
+2026-12-15T02:22:28.1594022Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-15T02:22:28.1596295Z Initialized empty Git repository in /home/runner/work/Wut-Browser/Wut-Browser/.git/
+2026-12-15T02:22:28.1606811Z [command]/usr/bin/git remote add origin https://github.com/thanawutmalirum29-creator/Wut-Browser
+2026-12-15T02:22:28.1653748Z ##[endgroup]
+2026-12-15T02:22:28.1655092Z ##[group]Disabling automatic garbage collection
+2026-12-15T02:22:28.1659301Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-15T02:22:28.1710883Z ##[endgroup]
+2026-12-15T02:22:28.1712453Z ##[group]Setting up auth
+2026-12-15T02:22:28.1716303Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:22:28.1768457Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:22:28.2307740Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:22:28.2359567Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:22:28.2692335Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:22:28.2731246Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:22:28.3041954Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-15T02:22:28.3088091Z ##[endgroup]
+2026-12-15T02:22:28.3088986Z ##[group]Fetching the repository
+2026-12-15T02:22:28.3100672Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-15T02:22:39.1402408Z From https://github.com/thanawutmalirum29-creator/Wut-Browser
+2026-12-15T02:22:39.1403612Z  * [new branch]      archive/ci-source-36ee0920-20261215 -> origin/archive/ci-source-36ee0920-20261215
+2026-12-15T02:22:39.1404783Z  * [new branch]      archive/ci-source-a1db52f9-20261215 -> origin/archive/ci-source-a1db52f9-20261215
+2026-12-15T02:22:39.1405773Z  * [new branch]      build/wut-0.1.7-2599c18 -> origin/build/wut-0.1.7-2599c18
+2026-12-15T02:22:39.1406887Z  * [new branch]      checkpoint/preview-021-integration-20261215 -> origin/checkpoint/preview-021-integration-20261215
+2026-12-15T02:22:39.1408249Z  * [new branch]      ci/verified-merge-evidence -> origin/ci/verified-merge-evidence
+2026-12-15T02:22:39.1409228Z  * [new branch]      ci/wut-0.1.8-packaging-retries -> origin/ci/wut-0.1.8-packaging-retries
+2026-12-15T02:22:39.1410401Z  * [new branch]      diagnostic/android-controls-cache-20261215 -> origin/diagnostic/android-controls-cache-20261215
+2026-12-15T02:22:39.1412206Z  * [new branch]      diagnostic/api35-profile-panel-20261215 -> origin/diagnostic/api35-profile-panel-20261215
+2026-12-15T02:22:39.1413549Z  * [new branch]      diagnostic/api35-profile-state-20261215 -> origin/diagnostic/api35-profile-state-20261215
+2026-12-15T02:22:39.1414588Z  * [new branch]      docs/keyboard-browser-ci-evidence -> origin/docs/keyboard-browser-ci-evidence
+2026-12-15T02:22:39.1415267Z  * [new branch]      feat/cloud-play-0.1.4   -> origin/feat/cloud-play-0.1.4
+2026-12-15T02:22:39.1415913Z  * [new branch]      feat/wut-keyboard-standard -> origin/feat/wut-keyboard-standard
+2026-12-15T02:22:39.1416631Z  * [new branch]      feature/game-library-hosts-020 -> origin/feature/game-library-hosts-020
+2026-12-15T02:22:39.1417790Z  * [new branch]      feature/independent-sessions-v0.1.3 -> origin/feature/independent-sessions-v0.1.3
+2026-12-15T02:22:39.1418576Z  * [new branch]      feature/multiscreen-cloud-v0.1.5 -> origin/feature/multiscreen-cloud-v0.1.5
+2026-12-15T02:22:39.1419432Z  * [new branch]      feature/network-mode-v0.1.2 -> origin/feature/network-mode-v0.1.2
+2026-12-15T02:22:39.1420350Z  * [new branch]      feature/smart-stability-019 -> origin/feature/smart-stability-019
+2026-12-15T02:22:39.1421057Z  * [new branch]      feature/smart-streaming-host -> origin/feature/smart-streaming-host
+2026-12-15T02:22:39.1421911Z  * [new branch]      feature/unified-browser-0.1.7 -> origin/feature/unified-browser-0.1.7
+2026-12-15T02:22:39.1422831Z  * [new branch]      feature/universal-host-next -> origin/feature/universal-host-next
+2026-12-15T02:22:39.1423856Z  * [new branch]      feature/universal-multicloud-0.1.5 -> origin/feature/universal-multicloud-0.1.5
+2026-12-15T02:22:39.1425008Z  * [new branch]      feature/universal-runtime-keyboard-0.1.6 -> origin/feature/universal-runtime-keyboard-0.1.6
+2026-12-15T02:22:39.1426057Z  * [new branch]      feature/web-crash-recovery-ci -> origin/feature/web-crash-recovery-ci
+2026-12-15T02:22:39.1427618Z  * [new branch]      feature/web-download-manager-prototype -> origin/feature/web-download-manager-prototype
+2026-12-15T02:22:39.1428449Z  * [new branch]      feature/web-edition     -> origin/feature/web-edition
+2026-12-15T02:22:39.1429055Z  * [new branch]      feature/web-ios-pwa-v0.1.1 -> origin/feature/web-ios-pwa-v0.1.1
+2026-12-15T02:22:39.1429746Z  * [new branch]      feature/web-iphone-cloud-play -> origin/feature/web-iphone-cloud-play
+2026-12-15T02:22:39.1430374Z  * [new branch]      feature/web-lab-long-run-ci -> origin/feature/web-lab-long-run-ci
+2026-12-15T02:22:39.1431174Z  * [new branch]      feature/web-library-backup-prototype -> origin/feature/web-library-backup-prototype
+2026-12-15T02:22:39.1432184Z  * [new branch]      feature/web-local-download-lab -> origin/feature/web-local-download-lab
+2026-12-15T02:22:39.1432806Z  * [new branch]      feature/web-local-runtime-lab -> origin/feature/web-local-runtime-lab
+2026-12-15T02:22:39.1433460Z  * [new branch]      feature/web-local-runtime-v0.2.0 -> origin/feature/web-local-runtime-v0.2.0
+2026-12-15T02:22:39.1434129Z  * [new branch]      feature/web-local-storage-v0.1.2 -> origin/feature/web-local-storage-v0.1.2
+2026-12-15T02:22:39.1434749Z  * [new branch]      feature/web-long-run-60m-ci -> origin/feature/web-long-run-60m-ci
+2026-12-15T02:22:39.1435309Z  * [new branch]      feature/web-long-run-ci -> origin/feature/web-long-run-ci
+2026-12-15T02:22:39.1436007Z  * [new branch]      feature/web-runtime-capabilities-prototype -> origin/feature/web-runtime-capabilities-prototype
+2026-12-15T02:22:39.1436923Z  * [new branch]      feature/web-runtime-coordinator-prototype -> origin/feature/web-runtime-coordinator-prototype
+2026-12-15T02:22:39.1438142Z  * [new branch]      feature/web-runtime-library-prototype -> origin/feature/web-runtime-library-prototype
+2026-12-15T02:22:39.1438882Z  * [new branch]      feature/web-wasi-package-prototype -> origin/feature/web-wasi-package-prototype
+2026-12-15T02:22:39.1439791Z  * [new branch]      feature/web-wasi-preview-prototype -> origin/feature/web-wasi-preview-prototype
+2026-12-15T02:22:39.1440458Z  * [new branch]      feature/web-x86-guest-prototype -> origin/feature/web-x86-guest-prototype
+2026-12-15T02:22:39.1441114Z  * [new branch]      feature/wut-0.1.8-direct-parallel -> origin/feature/wut-0.1.8-direct-parallel
+2026-12-15T02:22:39.1441720Z  * [new branch]      fix/cloud-webkit-video  -> origin/fix/cloud-webkit-video
+2026-12-15T02:22:39.1442331Z  * [new branch]      fix/publish-checkpoint-reuse -> origin/fix/publish-checkpoint-reuse
+2026-12-15T02:22:39.1442962Z  * [new branch]      fix/recover-v019-publication -> origin/fix/recover-v019-publication
+2026-12-15T02:22:39.1443564Z  * [new branch]      fix/signed-upgrade-0.1.7 -> origin/fix/signed-upgrade-0.1.7
+2026-12-15T02:22:39.1444226Z  * [new branch]      fix/v0.1.8-signed-upgrade-evidence -> origin/fix/v0.1.8-signed-upgrade-evidence
+2026-12-15T02:22:39.1444887Z  * [new branch]      fix/verified-020-publication -> origin/fix/verified-020-publication
+2026-12-15T02:22:39.1445585Z  * [new branch]      fix/web-direct-recovery -> origin/fix/web-direct-recovery
+2026-12-15T02:22:39.1446156Z  * [new branch]      gateway/termux-bootstrap -> origin/gateway/termux-bootstrap
+2026-12-15T02:22:39.1446657Z  * [new branch]      main                    -> origin/main
+2026-12-15T02:22:39.1447154Z  * [new branch]      release/complete-v0.1.7 -> origin/release/complete-v0.1.7
+2026-12-15T02:22:39.1447976Z  * [new branch]      release/connections-021 -> origin/release/connections-021
+2026-12-15T02:22:39.1448525Z  * [new branch]      release/recover-v0.1.8  -> origin/release/recover-v0.1.8
+2026-12-15T02:22:39.1449086Z  * [new branch]      setup/vps-one-command   -> origin/setup/vps-one-command
+2026-12-15T02:22:39.1449679Z  * [new branch]      test/android-v0.1.3-endurance -> origin/test/android-v0.1.3-endurance
+2026-12-15T02:22:39.1450247Z  * [new branch]      web/0.3.0-game-ui       -> origin/web/0.3.0-game-ui
+2026-12-15T02:22:39.1450796Z  * [new branch]      work/bench-evidence-021 -> origin/work/bench-evidence-021
+2026-12-15T02:22:39.1451594Z  * [new branch]      work/capture-integration-20261215 -> origin/work/capture-integration-20261215
+2026-12-15T02:22:39.1452233Z  * [new branch]      work/continuous-20261215 -> origin/work/continuous-20261215
+2026-12-15T02:22:39.1453020Z  * [new branch]      work/fullscreen-observation-integration-20261215 -> origin/work/fullscreen-observation-integration-20261215
+2026-12-15T02:22:39.1453766Z  * [new branch]      work/handoff-20261215   -> origin/work/handoff-20261215
+2026-12-15T02:22:39.1454414Z  * [new branch]      work/host-dashboard-wording-20261215 -> origin/work/host-dashboard-wording-20261215
+2026-12-15T02:22:39.1455140Z  * [new branch]      work/legacy-input-lease-20261215 -> origin/work/legacy-input-lease-20261215
+2026-12-15T02:22:39.1455969Z  * [new branch]      work/profile-retirement-integration-20261215 -> origin/work/profile-retirement-integration-20261215
+2026-12-15T02:22:39.1456763Z  * [new branch]      work/qa-followup-021    -> origin/work/qa-followup-021
+2026-12-15T02:22:39.1457598Z  * [new branch]      work/qualification-48af8cd -> origin/work/qualification-48af8cd
+2026-12-15T02:22:39.1458266Z  * [new branch]      work/qualification-handoff-8620 -> origin/work/qualification-handoff-8620
+2026-12-15T02:22:39.1458985Z  * [new branch]      work/qualification-handoff-e8f1865 -> origin/work/qualification-handoff-e8f1865
+2026-12-15T02:22:39.1459758Z  * [new branch]      work/receiver-recovery-diagnostic-434 -> origin/work/receiver-recovery-diagnostic-434
+2026-12-15T02:22:39.1460526Z  * [new branch]      work/retirement-write-order-20261215 -> origin/work/retirement-write-order-20261215
+2026-12-15T02:22:39.1461168Z  * [new branch]      work/root-followup-021  -> origin/work/root-followup-021
+2026-12-15T02:22:39.1461873Z  * [new branch]      work/runner-resource-observation-20261215 -> origin/work/runner-resource-observation-20261215
+2026-12-15T02:22:39.1462580Z  * [new branch]      work/stream-followup-021 -> origin/work/stream-followup-021
+2026-12-15T02:22:39.1463805Z  * [new branch]      work/transport-benchmark-current-20261215 -> origin/work/transport-benchmark-current-20261215
+2026-12-15T02:22:39.1464975Z  * [new branch]      work/transport-byte-benchmark-20261215 -> origin/work/transport-byte-benchmark-20261215
+2026-12-15T02:22:39.1465748Z  * [new branch]      work/transport-capability-followup -> origin/work/transport-capability-followup
+2026-12-15T02:22:39.1466525Z  * [new branch]      work/transport-matrix-evidence-20261215 -> origin/work/transport-matrix-evidence-20261215
+2026-12-15T02:22:39.1467574Z  * [new branch]      work/transport-warmup-diagnostics-20261215 -> origin/work/transport-warmup-diagnostics-20261215
+2026-12-15T02:22:39.1468456Z  * [new tag]         v0.1.0                  -> v0.1.0
+2026-12-15T02:22:39.1468961Z  * [new tag]         v0.1.1                  -> v0.1.1
+2026-12-15T02:22:39.1469405Z  * [new tag]         v0.1.2                  -> v0.1.2
+2026-12-15T02:22:39.1469802Z  * [new tag]         v0.1.3                  -> v0.1.3
+2026-12-15T02:22:39.1470187Z  * [new tag]         v0.1.4                  -> v0.1.4
+2026-12-15T02:22:39.1470586Z  * [new tag]         v0.1.5                  -> v0.1.5
+2026-12-15T02:22:39.1471082Z  * [new tag]         v0.1.6                  -> v0.1.6
+2026-12-15T02:22:39.1471548Z  * [new tag]         v0.1.7                  -> v0.1.7
+2026-12-15T02:22:39.1471927Z  * [new tag]         v0.1.8                  -> v0.1.8
+2026-12-15T02:22:39.1472310Z  * [new tag]         v0.1.9                  -> v0.1.9
+2026-12-15T02:22:39.1472694Z  * [new tag]         v0.2.0                  -> v0.2.0
+2026-12-15T02:22:39.1473091Z  * [new tag]         web-v0.2.0              -> web-v0.2.0
+2026-12-15T02:22:39.1474832Z [command]/usr/bin/git rev-parse --verify --quiet eefcbb041b2a285bc1145794867d6aa33c948ba8^{object}
+2026-12-15T02:22:39.1475544Z eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T02:22:39.1476715Z ##[endgroup]
+2026-12-15T02:22:39.1477549Z ##[group]Determining the checkout info
+2026-12-15T02:22:39.1478265Z ##[endgroup]
+2026-12-15T02:22:39.1478798Z [command]/usr/bin/git sparse-checkout disable
+2026-12-15T02:22:39.1531412Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-15T02:22:39.1565291Z ##[group]Checking out the ref
+2026-12-15T02:22:39.1569550Z [command]/usr/bin/git checkout --progress --force eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T02:22:40.0204352Z Note: switching to 'eefcbb041b2a285bc1145794867d6aa33c948ba8'.
+2026-12-15T02:22:40.0205109Z 
+2026-12-15T02:22:40.0205464Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-15T02:22:40.0206200Z changes and commit them, and you can discard any commits you make in this
+2026-12-15T02:22:40.0206906Z state without impacting any branches by switching back to a branch.
+2026-12-15T02:22:40.0207548Z 
+2026-12-15T02:22:40.0207840Z If you want to create a new branch to retain commits you create, you may
+2026-12-15T02:22:40.0208506Z do so (now or later) by using -c with the switch command. Example:
+2026-12-15T02:22:40.0208948Z 
+2026-12-15T02:22:40.0209149Z   git switch -c <new-branch-name>
+2026-12-15T02:22:40.0209420Z 
+2026-12-15T02:22:40.0209616Z Or undo this operation with:
+2026-12-15T02:22:40.0209877Z 
+2026-12-15T02:22:40.0210012Z   git switch -
+2026-12-15T02:22:40.0210208Z 
+2026-12-15T02:22:40.0317106Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-15T02:22:40.0317973Z 
+2026-12-15T02:22:40.0318364Z HEAD is now at eefcbb0 [publish-preview-v0.2.1] Smart Streaming and reliable session recovery (#31)
+2026-12-15T02:22:40.0320826Z ##[endgroup]
+2026-12-15T02:22:40.0368210Z [command]/usr/bin/git log -1 --format=%H
+2026-12-15T02:22:40.0397760Z eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T02:22:40.0412291Z ##[group]Removing auth
+2026-12-15T02:22:40.0413001Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:22:40.0449382Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:22:40.0771133Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:22:40.0800221Z http.https://github.com/.extraheader
+2026-12-15T02:22:40.0808598Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-15T02:22:40.0846002Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:22:40.1161744Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:22:40.1198021Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:22:40.1504208Z ##[endgroup]
+2026-12-15T02:22:40.1744314Z ##[group]Run python3 scripts/release_pipeline.py prepare
+2026-12-15T02:22:40.1744828Z [36;1mpython3 scripts/release_pipeline.py prepare[0m
+2026-12-15T02:22:40.1786152Z shell: /usr/bin/bash -e {0}
+2026-12-15T02:22:40.1786458Z env:
+2026-12-15T02:22:40.1786696Z   RELEASE_TAG: v0.2.1-preview
+2026-12-15T02:22:40.1786991Z   RELEASE_CHANNEL: preview
+2026-12-15T02:22:40.1787442Z   EVIDENCE_RUN_ID: 49436365369
+2026-12-15T02:22:40.1789981Z   GH_TOKEN: ***
+2026-12-15T02:22:40.1790229Z ##[endgroup]
+2026-12-15T02:22:42.0228616Z ##[group]Run attempt=()
+2026-12-15T02:22:42.0228928Z [36;1mattempt=()[0m
+2026-12-15T02:22:42.0229391Z [36;1mif [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then attempt=(--run-attempt "$EVIDENCE_ATTEMPT"); fi[0m
+2026-12-15T02:22:42.0229994Z [36;1mpython3 scripts/verify-release-evidence.py "${attempt[@]}" \[0m
+2026-12-15T02:22:42.0230563Z [36;1m  --run-id "$EVIDENCE_RUN_ID" --source-sha "$GITHUB_SHA" --channel "$RELEASE_CHANNEL" \[0m
+2026-12-15T02:22:42.0231178Z [36;1m  --download-dir "$RUNNER_TEMP/wut-release-ci" --output distribution/ci-evidence.json[0m
+2026-12-15T02:22:42.0231694Z [36;1mpython3 scripts/release_pipeline.py related[0m
+2026-12-15T02:22:42.0232265Z [36;1m(cd "$RUNNER_TEMP/wut-release-ci" && zip -rq "$GITHUB_WORKSPACE/distribution/controlled-device-evidence.zip" .)[0m
+2026-12-15T02:22:42.0232801Z [36;1mmv distribution checkpoint/[0m
+2026-12-15T02:22:42.0267820Z shell: /usr/bin/bash -e {0}
+2026-12-15T02:22:42.0268104Z env:
+2026-12-15T02:22:42.0268385Z   RELEASE_TAG: v0.2.1-preview
+2026-12-15T02:22:42.0268661Z   RELEASE_CHANNEL: preview
+2026-12-15T02:22:42.0268916Z   EVIDENCE_RUN_ID: 49436365369
+2026-12-15T02:22:42.0269179Z   APK: wut-browser-0.2.1.apk
+2026-12-15T02:22:42.0269454Z   BASELINE: wut-browser-0.2.0.apk
+2026-12-15T02:22:42.0269738Z   BASELINE_VERSION: 0.2.0
+2026-12-15T02:22:42.0272216Z   GH_TOKEN: ***
+2026-12-15T02:22:42.0272475Z   EVIDENCE_ATTEMPT: 2
+2026-12-15T02:22:42.0272717Z ##[endgroup]
+2026-12-15T02:23:26.9082639Z {
+2026-12-15T02:23:26.9084970Z   "fullSuite": {
+2026-12-15T02:23:26.9086123Z     "tests": 68,
+2026-12-15T02:23:26.9086468Z     "passed": 60,
+2026-12-15T02:23:26.9087165Z     "failed": 0,
+2026-12-15T02:23:26.9087662Z     "skipped": 8,
+2026-12-15T02:23:26.9088001Z     "runnerCompleted": true,
+2026-12-15T02:23:26.9088432Z     "incompleteTests": 0
+2026-12-15T02:23:26.9088790Z   },
+2026-12-15T02:23:26.9089116Z   "requiredNetworkScenarios": [
+2026-12-15T02:23:26.9089528Z     "diagnostic_cancellation",
+2026-12-15T02:23:26.9089946Z     "https_wss_route_changes",
+2026-12-15T02:23:26.9090337Z     "manual_proxy_no_fallback",
+2026-12-15T02:23:26.9090720Z     "native_tls_diagnostic",
+2026-12-15T02:23:26.9091098Z     "native_untrusted_tls",
+2026-12-15T02:23:26.9091485Z     "profile_storage_route_changes",
+2026-12-15T02:23:26.9091912Z     "saved_unavailable_route",
+2026-12-15T02:23:26.9092315Z     "subresource_failure",
+2026-12-15T02:23:26.9092694Z     "tls_subresource_failure",
+2026-12-15T02:23:26.9093079Z     "untrusted_tls",
+2026-12-15T02:23:26.9093764Z     "updater_cancellation",
+2026-12-15T02:23:26.9094148Z     "updater_proxy_route"
+2026-12-15T02:23:26.9094504Z   ],
+2026-12-15T02:23:26.9094816Z   "canonicalDevice": {
+2026-12-15T02:23:26.9095172Z     "androidApi": 37,
+2026-12-15T02:23:26.9095506Z     "abi": "x86_64",
+2026-12-15T02:23:26.9096001Z     "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+2026-12-15T02:23:26.9096616Z     "systemImageRevision": "8",
+2026-12-15T02:23:26.9097553Z     "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1"
+2026-12-15T02:23:26.9098131Z   },
+2026-12-15T02:23:26.9098350Z   "independentProfiles": {
+2026-12-15T02:23:26.9098615Z     "status": "passed",
+2026-12-15T02:23:26.9098860Z     "populations": [
+2026-12-15T02:23:26.9099083Z       2,
+2026-12-15T02:23:26.9099277Z       4,
+2026-12-15T02:23:26.9099463Z       8
+2026-12-15T02:23:26.9099667Z     ],
+2026-12-15T02:23:26.9099893Z     "sharedDefaultControls": true,
+2026-12-15T02:23:26.9100190Z     "persistentStores": [
+2026-12-15T02:23:26.9100454Z       "cookie",
+2026-12-15T02:23:26.9100662Z       "local",
+2026-12-15T02:23:26.9100866Z       "indexed",
+2026-12-15T02:23:26.9101076Z       "cache",
+2026-12-15T02:23:26.9101283Z       "serviceWorker"
+2026-12-15T02:23:26.9101507Z     ],
+2026-12-15T02:23:26.9101728Z     "actualIndependentSplit": true,
+2026-12-15T02:23:26.9102008Z     "operations": {
+2026-12-15T02:23:26.9102235Z       "status": "passed",
+2026-12-15T02:23:26.9102766Z       "providerVersion": "145.0.7632.218",
+2026-12-15T02:23:26.9103059Z       "scopedClears": 2,
+2026-12-15T02:23:26.9103334Z       "durableCompletionBeforeSuccess": true,
+2026-12-15T02:23:26.9103660Z       "loadedDeletion": "pending_restart"
+2026-12-15T02:23:26.9103933Z     },
+2026-12-15T02:23:26.9104144Z     "websitePopup": {
+2026-12-15T02:23:26.9104379Z       "status": "passed",
+2026-12-15T02:23:26.9104656Z       "openerProfileSharedIntentionally": true,
+2026-12-15T02:23:26.9104973Z       "realGesture": true,
+2026-12-15T02:23:26.9105248Z       "retainedLocationPreserved": true,
+2026-12-15T02:23:26.9105564Z       "riskDecisionAndDurableMapping": true,
+2026-12-15T02:23:26.9105873Z       "actualPostMessageAndBack": true,
+2026-12-15T02:23:26.9106171Z       "savedTabsBeforePopup": 32,
+2026-12-15T02:23:26.9106450Z       "ownedGoogleRedirect": true,
+2026-12-15T02:23:26.9106738Z       "realGoogleLoginTested": false,
+2026-12-15T02:23:26.9107017Z       "cookieTransferClaimed": false,
+2026-12-15T02:23:26.9107766Z       "visualReviewRequired": true
+2026-12-15T02:23:26.9108204Z     },
+2026-12-15T02:23:26.9108508Z     "profileUi": {
+2026-12-15T02:23:26.9108848Z       "status": "passed",
+2026-12-15T02:23:26.9109202Z       "languages": [
+2026-12-15T02:23:26.9109522Z         "en",
+2026-12-15T02:23:26.9109826Z         "th"
+2026-12-15T02:23:26.9110113Z       ],
+2026-12-15T02:23:26.9110442Z       "multiProfileSupported": true,
+2026-12-15T02:23:26.9110895Z       "clearDataSupported": true,
+2026-12-15T02:23:26.9111313Z       "cancelPreservesSession": true,
+2026-12-15T02:23:26.9111757Z       "visualReviewRequired": true
+2026-12-15T02:23:26.9112137Z     },
+2026-12-15T02:23:26.9112529Z     "profileUpgrade": "passed_code_12_to_13_eight_profiles",
+2026-12-15T02:23:26.9113086Z     "closedProfileRetained": true,
+2026-12-15T02:23:26.9113536Z     "unknownNativeProfilesPreserved": true,
+2026-12-15T02:23:26.9114049Z     "rememberedFullscreenModePreserved": true,
+2026-12-15T02:23:26.9115259Z     "scope": "Owned fixtures; synthetic login is live-server evidence, persistent cookies are separately checked across process/update. No real-game session continuity claim."
+2026-12-15T02:23:26.9116367Z   },
+2026-12-15T02:23:26.9116594Z   "gamingControls": {
+2026-12-15T02:23:26.9116909Z     "status": "passed",
+2026-12-15T02:23:26.9117257Z     "outputVersion": 1,
+2026-12-15T02:23:26.9117756Z     "sdk": 37,
+2026-12-15T02:23:26.9118101Z     "device": "sdk_gphone64_x86_64",
+2026-12-15T02:23:26.9118514Z     "webViewVersion": "145.0.7632.218",
+2026-12-15T02:23:26.9118824Z     "webViewProvider": {
+2026-12-15T02:23:26.9119360Z       "raw": "com.google.android.webview 145.0.7632.218",
+2026-12-15T02:23:26.9119706Z       "package": "com.google.android.webview",
+2026-12-15T02:23:26.9120006Z       "version": "145.0.7632.218"
+2026-12-15T02:23:26.9120263Z     },
+2026-12-15T02:23:26.9120485Z     "hostProviderCheck": {
+2026-12-15T02:23:26.9120751Z       "status": "matched",
+2026-12-15T02:23:26.9121020Z       "path": "webview-provider.txt",
+2026-12-15T02:23:26.9121454Z       "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+2026-12-15T02:23:26.9121857Z     },
+2026-12-15T02:23:26.9122056Z     "cases": {
+2026-12-15T02:23:26.9122289Z       "fullscreen_choice": {
+2026-12-15T02:23:26.9122561Z         "status": "passed",
+2026-12-15T02:23:26.9122921Z         "tabId": "gaming-controls-db2c2edf-d750-4dd5-b0f4-c27b1ef220d9",
+2026-12-15T02:23:26.9123341Z         "documentPreservedWithinActivity": true,
+2026-12-15T02:23:26.9123673Z         "pickerEntries": 3,
+2026-12-15T02:23:26.9123945Z         "persistedMode": "PLAIN",
+2026-12-15T02:23:26.9124238Z         "restoredMode": "PLAIN",
+2026-12-15T02:23:26.9124540Z         "liveStateAcrossRecreationClaimed": false
+2026-12-15T02:23:26.9124850Z       },
+2026-12-15T02:23:26.9125061Z       "popup_return": {
+2026-12-15T02:23:26.9125308Z         "status": "passed",
+2026-12-15T02:23:26.9125665Z         "openerTabId": "gaming-controls-902c2972-3305-4b25-b150-b80bf7d9acda",
+2026-12-15T02:23:26.9126123Z         "popupTabId": "a813957d-695f-4747-a1f5-6a8861a9ff24",
+2026-12-15T02:23:26.9126619Z         "sameNativeProfile": "Default",
+2026-12-15T02:23:26.9127076Z         "retainedUrl": "https://127.0.0.1:42251/test/profiles/index.html",
+2026-12-15T02:23:26.9127687Z         "externalBrowserLaunched": false,
+2026-12-15T02:23:26.9127993Z         "googleNavigationTested": false,
+2026-12-15T02:23:26.9128286Z         "accountTransferClaimed": false,
+2026-12-15T02:23:26.9128642Z         "ownedButtonObserver": "owned_document_layout_and_hit_test",
+2026-12-15T02:23:26.9129036Z         "trustedPhysicalPopupClicks": 1
+2026-12-15T02:23:26.9129312Z       },
+2026-12-15T02:23:26.9129531Z       "resource_warning": {
+2026-12-15T02:23:26.9129782Z         "status": "passed",
+2026-12-15T02:23:26.9130151Z         "originalTabId": "gaming-controls-739b64ab-992a-437d-8e1c-d8fa1d870f2d",
+2026-12-15T02:23:26.9130616Z         "acceptedTabId": "39eecd65-08b4-4c7e-889f-3748a8a3b813",
+2026-12-15T02:23:26.9130963Z         "recommendedResidents": 1,
+2026-12-15T02:23:26.9131247Z         "acceptedResidents": 2,
+2026-12-15T02:23:26.9131523Z         "cancelPreservesDocument": true
+2026-12-15T02:23:26.9131793Z       }
+2026-12-15T02:23:26.9132018Z     },
+2026-12-15T02:23:26.9132238Z     "actualRequiredTests": 3,
+2026-12-15T02:23:26.9132508Z     "physicalActions": 22,
+2026-12-15T02:23:26.9132774Z     "actionReplayObserved": false,
+2026-12-15T02:23:26.9133150Z     "physicalActionScope": "Wut controls and one owned HTML popup button",
+2026-12-15T02:23:26.9133548Z     "systemFullscreenNotices": {
+2026-12-15T02:23:26.9133825Z       "status": "passed",
+2026-12-15T02:23:26.9134066Z       "phases": [
+2026-12-15T02:23:26.9134318Z         "gaming-unremembered-tabs",
+2026-12-15T02:23:26.9134605Z         "gaming-remembered-plain",
+2026-12-15T02:23:26.9134878Z         "gaming-remembered-entry",
+2026-12-15T02:23:26.9135147Z         "gaming-restored-entry"
+2026-12-15T02:23:26.9135397Z       ],
+2026-12-15T02:23:26.9135624Z       "systemPhysicalActions": 0,
+2026-12-15T02:23:26.9135911Z       "settingWritePerformed": false,
+2026-12-15T02:23:26.9136209Z       "capturePairs": 0,
+2026-12-15T02:23:26.9136459Z       "captureSha256": {},
+2026-12-15T02:23:26.9136924Z       "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+2026-12-15T02:23:26.9137651Z     },
+2026-12-15T02:23:26.9137882Z     "capturePairs": 11,
+2026-12-15T02:23:26.9138126Z     "captureSha256": {
+2026-12-15T02:23:26.9138677Z       "gaming-controls/fullscreen_choice-picker-cancel.xml": "29d52828a1f9a442bdd2f172a63daa88cd097865bc3c22cfed7ff77ac22ebcf3",
+2026-12-15T02:23:26.9139754Z       "gaming-controls/fullscreen_choice-picker-cancel.png": "a94b691006e73ba4ad507fdc2b549e58770bb168f701873fb6757a942cef50bb",
+2026-12-15T02:23:26.9140616Z       "gaming-controls/fullscreen_choice-unremembered-tabs.xml": "57f437bda72c7ef0637c10717c465a5b71ed562700710b05fea4ad272e777bdb",
+2026-12-15T02:23:26.9141498Z       "gaming-controls/fullscreen_choice-unremembered-tabs.png": "810294a18dd50ab047c6848710670b46c7f4f306c2f95a8501a873ae3f75b96a",
+2026-12-15T02:23:26.9142379Z       "gaming-controls/fullscreen_choice-picker-remember.xml": "f46e0f693d3b5b4c7168d18eab23a01210829db28456cba4b766eef78eb75acf",
+2026-12-15T02:23:26.9143262Z       "gaming-controls/fullscreen_choice-picker-remember.png": "baedb0876dccf5de6a3c0f002ccd5aadfffb4b1c1321b6a122a1c01e81e9c73c",
+2026-12-15T02:23:26.9144191Z       "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": "d0f1daaf4a197173ba128def256ca69ff557ba9dfdcc4041b3ddf770fb713f86",
+2026-12-15T02:23:26.9145156Z       "gaming-controls/fullscreen_choice-remembered-after-recreate.png": "f02b8ea5502f13ba9f7ef2fc05526ded2b079e40e4d6b23299c566115cb14982",
+2026-12-15T02:23:26.9146057Z       "gaming-controls/popup_return-popup-before-gesture.xml": "e34585a58ccb9e9cf628ac000ad453eb65c56870ebcdb90f36e60cfa331a10fc",
+2026-12-15T02:23:26.9146912Z       "gaming-controls/popup_return-popup-before-gesture.png": "52659912c441d4921dadc62ab57d6632dd6aeaf72a54bd9175ae08f0ea1c5459",
+2026-12-15T02:23:26.9148362Z       "gaming-controls/popup_return-popup-return-banner.xml": "a957ad588261891b708373c9ff120fbc850bce353429ee76fe54441477e14dfa",
+2026-12-15T02:23:26.9149269Z       "gaming-controls/popup_return-popup-return-banner.png": "842988c8bee86cf16442ae0c3cb7ccdd02515d432ecf8d1357ee4b221f6f53a9",
+2026-12-15T02:23:26.9150782Z       "gaming-controls/popup_return-popup-returned.xml": "10e4e23aa139f5cba7d9b2aad053b15a650d4d8f14dcc856a27f5699a694d808",
+2026-12-15T02:23:26.9151611Z       "gaming-controls/popup_return-popup-returned.png": "52659912c441d4921dadc62ab57d6632dd6aeaf72a54bd9175ae08f0ea1c5459",
+2026-12-15T02:23:26.9152476Z       "gaming-controls/popup_return-external-explanation.xml": "254b447554a7cc1d3a6c13ecbb489cf5c47bd29d3828eac7dd9a5a7e33480283",
+2026-12-15T02:23:26.9153338Z       "gaming-controls/popup_return-external-explanation.png": "ac89480c7546a23cf6148d2b8be6b69b35a2b82f180c82b6d4bdf28c42142b4a",
+2026-12-15T02:23:26.9154193Z       "gaming-controls/resource_warning-warning-cancel.xml": "c325d3ed5c592cd5dd17ad5b635ef86b290681d77322943c54baae01f6ef5073",
+2026-12-15T02:23:26.9155034Z       "gaming-controls/resource_warning-warning-cancel.png": "39eb8bc64da37591124a6e2ea2f46acf5a85d8482c19711137121ed85efea550",
+2026-12-15T02:23:26.9155852Z       "gaming-controls/resource_warning-warning-accept.xml": "c325d3ed5c592cd5dd17ad5b635ef86b290681d77322943c54baae01f6ef5073",
+2026-12-15T02:23:26.9156663Z       "gaming-controls/resource_warning-warning-accept.png": "39eb8bc64da37591124a6e2ea2f46acf5a85d8482c19711137121ed85efea550",
+2026-12-15T02:23:26.9157772Z       "gaming-controls/resource_warning-warning-accepted.xml": "e2f640b45fcd2b5f2ffd186320c941672b29c6aee14305d0b285b8a03e968d65",
+2026-12-15T02:23:26.9158632Z       "gaming-controls/resource_warning-warning-accepted.png": "f1afd853e41d5ffff79714439bbd9c36723a8fb0d5900b66d86e400edf1b6e4b"
+2026-12-15T02:23:26.9159190Z     },
+2026-12-15T02:23:26.9159431Z     "originalSessionRestored": true,
+2026-12-15T02:23:26.9159741Z     "finalDurableJournalPreserved": true,
+2026-12-15T02:23:26.9160068Z     "externalBrowserLaunched": false,
+2026-12-15T02:23:26.9160365Z     "visualReviewRequired": true,
+2026-12-15T02:23:26.9160798Z     "evidenceSha256": "8706e7bd1ed91e67cc0c0b7caaf12fad918f511b16f0ffb9574f435aefeb903e"
+2026-12-15T02:23:26.9161228Z   },
+2026-12-15T02:23:26.9161439Z   "adaptiveControls": {
+2026-12-15T02:23:26.9161686Z     "status": "passed",
+2026-12-15T02:23:26.9161915Z     "sdk": 37,
+2026-12-15T02:23:26.9162147Z     "device": "sdk_gphone64_x86_64",
+2026-12-15T02:23:26.9162582Z     "webViewVersion": "145.0.7632.218",
+2026-12-15T02:23:26.9162883Z     "actualRequiredTests": 3,
+2026-12-15T02:23:26.9163144Z     "fullscreen": {
+2026-12-15T02:23:26.9163376Z       "status": "passed",
+2026-12-15T02:23:26.9163621Z       "modes": [
+2026-12-15T02:23:26.9163844Z         "WITH_TABS",
+2026-12-15T02:23:26.9164068Z         "PLAIN",
+2026-12-15T02:23:26.9164286Z         "FLOATING"
+2026-12-15T02:23:26.9164499Z       ],
+2026-12-15T02:23:26.9164720Z       "liveDocumentsPreserved": 2,
+2026-12-15T02:23:26.9165032Z       "selectedFromStrip": "adaptive-fixture",
+2026-12-15T02:23:26.9165346Z       "systemFullscreenNotices": {
+2026-12-15T02:23:26.9165615Z         "status": "passed",
+2026-12-15T02:23:26.9165868Z         "phases": [
+2026-12-15T02:23:26.9166100Z           "adaptive-with-tabs",
+2026-12-15T02:23:26.9166365Z           "adaptive-plain"
+2026-12-15T02:23:26.9166604Z         ],
+2026-12-15T02:23:26.9166831Z         "systemPhysicalActions": 1,
+2026-12-15T02:23:26.9167131Z         "settingWritePerformed": false,
+2026-12-15T02:23:26.9167630Z         "capturePairs": 2,
+2026-12-15T02:23:26.9167878Z         "captureSha256": {
+2026-12-15T02:23:26.9168468Z           "system-fullscreen-notices/adaptive-with-tabs-before.xml": "4e5489b4e35762c15ff790b2d8b18a4f8311c4c31e879d32c7d76ba91c68c0b8",
+2026-12-15T02:23:26.9169368Z           "system-fullscreen-notices/adaptive-with-tabs-before.png": "4d33edf425f99b6abb2a038519f14ba83aec2f2568b798d0315e02a8e6318efc",
+2026-12-15T02:23:26.9170398Z           "system-fullscreen-notices/adaptive-with-tabs-after.xml": "7dd76bfcb5e2917b38bb43a77bb9f3ef66c886d05b7b6a883213c5d8450f0eea",
+2026-12-15T02:23:26.9171286Z           "system-fullscreen-notices/adaptive-with-tabs-after.png": "9358be2f0ffdf6644596371b36cf06dca0602762ea2715238b176a7331bcf01f"
+2026-12-15T02:23:26.9171848Z         },
+2026-12-15T02:23:26.9172270Z         "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+2026-12-15T02:23:26.9172746Z       }
+2026-12-15T02:23:26.9172949Z     },
+2026-12-15T02:23:26.9173156Z     "lazyAdmission": {
+2026-12-15T02:23:26.9173402Z       "status": "passed",
+2026-12-15T02:23:26.9173677Z       "independentMetadataProfiles": [
+2026-12-15T02:23:26.9173985Z         "wut_54244a4036cb4782af6a1e5ec3b21298",
+2026-12-15T02:23:26.9174295Z         "wut_91cb842780e84b3ca126b09164d16056",
+2026-12-15T02:23:26.9174583Z         "wut_1559f2d9ba3c4435a48f73312101b0ce",
+2026-12-15T02:23:26.9174875Z         "wut_57c3438a23ff444fafa2b9133722cf0a",
+2026-12-15T02:23:26.9175187Z         "wut_9f04bd850fb84fc78789a4a42063baee",
+2026-12-15T02:23:26.9175492Z         "wut_7bb6b7f15f9744d98d099b8fd0f41b27",
+2026-12-15T02:23:26.9175794Z         "wut_e4389bc9ce8d4f5db27e57829b2d396e"
+2026-12-15T02:23:26.9176078Z       ],
+2026-12-15T02:23:26.9176292Z       "residentBefore": 1,
+2026-12-15T02:23:26.9176555Z       "residentAfterConsent": 2,
+2026-12-15T02:23:26.9176866Z       "nextRequestRequiresNewConsent": true,
+2026-12-15T02:23:26.9177633Z       "documentPreservationProof": "Mandatory JUnit assertions; compact lazy-admission JSON records their outcome"
+2026-12-15T02:23:26.9178155Z     },
+2026-12-15T02:23:26.9178377Z     "settingsPersistence": {
+2026-12-15T02:23:26.9178646Z       "status": "passed",
+2026-12-15T02:23:26.9178968Z       "allocatedProfileId": "wut_15dfc9b733fd4c1295ad7c34ed3e7552",
+2026-12-15T02:23:26.9179337Z       "storedMode": "WITH_TABS",
+2026-12-15T02:23:26.9179605Z       "restoredMode": "WITH_TABS",
+2026-12-15T02:23:26.9179896Z       "processRestartTestedHere": false
+2026-12-15T02:23:26.9180175Z     },
+2026-12-15T02:23:26.9180391Z     "capturePairs": 2,
+2026-12-15T02:23:26.9180628Z     "captureSha256": {
+2026-12-15T02:23:26.9181182Z       "adaptive-fullscreen/with-tabs.xml": "9fe0fb6a6c79f59943f0b48cfd7c876000c62af7606d4e1e072440812ab1e990",
+2026-12-15T02:23:26.9181931Z       "adaptive-fullscreen/with-tabs.png": "9a443b829c84d135e4d75051cb49c025bfe4e49d78532aea57c3241a1f447757",
+2026-12-15T02:23:26.9182634Z       "adaptive-fullscreen/plain.xml": "7f8d6e9d07cea83cd24a104db68a238d391a7a1c0e5d4768e562a72efb618362",
+2026-12-15T02:23:26.9183535Z       "adaptive-fullscreen/plain.png": "c2e15556ad903ce7f4d33a00b1c860e6e849cee75fbc9b715c2587bc5fc456a1",
+2026-12-15T02:23:26.9184238Z       "adaptive-fullscreen/floating.xml": "68c04d36f7e3fa009fd9cf45f7323118a9df9952dbf6e2bca4d44aab200c395d",
+2026-12-15T02:23:26.9184976Z       "adaptive-fullscreen/floating.png": "7f89f22b625786d2b44680b40c4445f8bb5a544150811476fe0759721ba0bd31"
+2026-12-15T02:23:26.9185484Z     },
+2026-12-15T02:23:26.9185722Z     "visualReviewRequired": true,
+2026-12-15T02:23:26.9186154Z     "evidenceSha256": "ef44253461a93b561c073d221fc4c9849f490fa7ee09fddd4dc8c66f914dbada"
+2026-12-15T02:23:26.9186617Z   },
+2026-12-15T02:23:26.9186827Z   "localization": {
+2026-12-15T02:23:26.9187090Z     "status": "passed",
+2026-12-15T02:23:26.9187503Z     "languages": [
+2026-12-15T02:23:26.9187767Z       "en",
+2026-12-15T02:23:26.9187972Z       "th"
+2026-12-15T02:23:26.9188172Z     ],
+2026-12-15T02:23:26.9188403Z     "originalSessionRestored": true,
+2026-12-15T02:23:26.9188726Z     "sdk": 37,
+2026-12-15T02:23:26.9188959Z     "webViewVersion": "145.0.7632.218",
+2026-12-15T02:23:26.9189253Z     "visualReviewRequired": true
+2026-12-15T02:23:26.9189514Z   },
+2026-12-15T02:23:26.9189751Z   "sameSourceUpgrade": "passed_code_12_to_13",
+2026-12-15T02:23:26.9190118Z   "actualSourceMigration": "passed_code_11_to_12",
+2026-12-15T02:23:26.9190515Z   "baselineSource": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+2026-12-15T02:23:26.9191260Z   "scope": "Exact-source debug instrumentation; production signer/install-r has a separate release gate",
+2026-12-15T02:23:26.9191763Z   "api35Regression": {
+2026-12-15T02:23:26.9192010Z     "status": "passed",
+2026-12-15T02:23:26.9192307Z     "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+2026-12-15T02:23:26.9192635Z     "androidApi": 35,
+2026-12-15T02:23:26.9192871Z     "summary": {
+2026-12-15T02:23:26.9193093Z       "tests": 42,
+2026-12-15T02:23:26.9193319Z       "passed": 40,
+2026-12-15T02:23:26.9193554Z       "failed": 0,
+2026-12-15T02:23:26.9193773Z       "skipped": 2,
+2026-12-15T02:23:26.9194006Z       "runnerCompleted": true,
+2026-12-15T02:23:26.9194277Z       "incompleteTests": 0
+2026-12-15T02:23:26.9194521Z     },
+2026-12-15T02:23:26.9194734Z     "profileOperations": {
+2026-12-15T02:23:26.9194993Z       "status": "unsupported",
+2026-12-15T02:23:26.9195268Z       "providerVersion": "124.0.6367.219"
+2026-12-15T02:23:26.9195544Z     },
+2026-12-15T02:23:26.9195746Z     "websitePopup": {
+2026-12-15T02:23:26.9195986Z       "status": "passed",
+2026-12-15T02:23:26.9196269Z       "openerProfileSharedIntentionally": true,
+2026-12-15T02:23:26.9196583Z       "realGesture": true,
+2026-12-15T02:23:26.9196847Z       "retainedLocationPreserved": true,
+2026-12-15T02:23:26.9197162Z       "riskDecisionAndDurableMapping": true,
+2026-12-15T02:23:26.9197699Z       "actualPostMessageAndBack": true,
+2026-12-15T02:23:26.9198008Z       "savedTabsBeforePopup": 32,
+2026-12-15T02:23:26.9198308Z       "ownedGoogleRedirect": true,
+2026-12-15T02:23:26.9198610Z       "realGoogleLoginTested": false,
+2026-12-15T02:23:26.9198902Z       "cookieTransferClaimed": false,
+2026-12-15T02:23:26.9199187Z       "visualReviewRequired": true
+2026-12-15T02:23:26.9199446Z     },
+2026-12-15T02:23:26.9199660Z     "gamingControls": {
+2026-12-15T02:23:26.9199905Z       "status": "passed",
+2026-12-15T02:23:26.9200152Z       "outputVersion": 1,
+2026-12-15T02:23:26.9200389Z       "sdk": 35,
+2026-12-15T02:23:26.9200620Z       "device": "sdk_gphone64_x86_64",
+2026-12-15T02:23:26.9200944Z       "webViewVersion": "124.0.6367.219",
+2026-12-15T02:23:26.9201240Z       "webViewProvider": {
+2026-12-15T02:23:26.9201535Z         "raw": "com.google.android.webview 124.0.6367.219",
+2026-12-15T02:23:26.9201895Z         "package": "com.google.android.webview",
+2026-12-15T02:23:26.9202202Z         "version": "124.0.6367.219"
+2026-12-15T02:23:26.9202455Z       },
+2026-12-15T02:23:26.9202673Z       "hostProviderCheck": {
+2026-12-15T02:23:26.9202933Z         "status": "matched",
+2026-12-15T02:23:26.9203349Z         "path": "webview-provider.txt",
+2026-12-15T02:23:26.9203763Z         "sha256": "9e33c80ae6aacf2ac72052013cf84b65ac066c0d9d0a25704b3cb9e3ca01329d"
+2026-12-15T02:23:26.9204173Z       },
+2026-12-15T02:23:26.9204376Z       "cases": {
+2026-12-15T02:23:26.9204611Z         "fullscreen_choice": {
+2026-12-15T02:23:26.9204874Z           "status": "passed",
+2026-12-15T02:23:26.9205221Z           "tabId": "gaming-controls-33ad84f5-c132-492b-98e9-e25b04a75787",
+2026-12-15T02:23:26.9205638Z           "documentPreservedWithinActivity": true,
+2026-12-15T02:23:26.9205961Z           "pickerEntries": 3,
+2026-12-15T02:23:26.9206224Z           "persistedMode": "PLAIN",
+2026-12-15T02:23:26.9206501Z           "restoredMode": "PLAIN",
+2026-12-15T02:23:26.9206801Z           "liveStateAcrossRecreationClaimed": false
+2026-12-15T02:23:26.9207114Z         },
+2026-12-15T02:23:26.9207543Z         "popup_return": {
+2026-12-15T02:23:26.9207797Z           "status": "passed",
+2026-12-15T02:23:26.9208168Z           "openerTabId": "gaming-controls-6bd9e127-b44f-4d16-bff7-ed92b5a026a7",
+2026-12-15T02:23:26.9208613Z           "popupTabId": "639f6749-5d6b-4e13-840a-08129499d21c",
+2026-12-15T02:23:26.9208954Z           "sameNativeProfile": "Default",
+2026-12-15T02:23:26.9209362Z           "retainedUrl": "https://127.0.0.1:40957/test/profiles/index.html",
+2026-12-15T02:23:26.9209758Z           "externalBrowserLaunched": false,
+2026-12-15T02:23:26.9210135Z           "googleNavigationTested": false,
+2026-12-15T02:23:26.9210718Z           "accountTransferClaimed": false,
+2026-12-15T02:23:26.9211152Z           "ownedButtonObserver": "owned_document_layout_and_hit_test",
+2026-12-15T02:23:26.9211549Z           "trustedPhysicalPopupClicks": 1
+2026-12-15T02:23:26.9211829Z         },
+2026-12-15T02:23:26.9212040Z         "resource_warning": {
+2026-12-15T02:23:26.9212293Z           "status": "passed",
+2026-12-15T02:23:26.9212664Z           "originalTabId": "gaming-controls-bd944616-c630-4efa-92df-3f587fb7481a",
+2026-12-15T02:23:26.9213134Z           "acceptedTabId": "3063a0df-a853-4fbd-a7be-99eff608d051",
+2026-12-15T02:23:26.9213490Z           "recommendedResidents": 1,
+2026-12-15T02:23:26.9213772Z           "acceptedResidents": 2,
+2026-12-15T02:23:26.9214055Z           "cancelPreservesDocument": true
+2026-12-15T02:23:26.9214332Z         }
+2026-12-15T02:23:26.9214528Z       },
+2026-12-15T02:23:26.9214751Z       "actualRequiredTests": 3,
+2026-12-15T02:23:26.9215016Z       "physicalActions": 22,
+2026-12-15T02:23:26.9215287Z       "actionReplayObserved": false,
+2026-12-15T02:23:26.9215675Z       "physicalActionScope": "Wut controls and one owned HTML popup button",
+2026-12-15T02:23:26.9216076Z       "systemFullscreenNotices": {
+2026-12-15T02:23:26.9216346Z         "status": "passed",
+2026-12-15T02:23:26.9216594Z         "phases": [
+2026-12-15T02:23:26.9216837Z           "gaming-unremembered-tabs",
+2026-12-15T02:23:26.9217128Z           "gaming-remembered-plain",
+2026-12-15T02:23:26.9217511Z           "gaming-remembered-entry",
+2026-12-15T02:23:26.9217900Z           "gaming-restored-entry"
+2026-12-15T02:23:26.9218163Z         ],
+2026-12-15T02:23:26.9218386Z         "systemPhysicalActions": 0,
+2026-12-15T02:23:26.9218676Z         "settingWritePerformed": false,
+2026-12-15T02:23:26.9218968Z         "capturePairs": 0,
+2026-12-15T02:23:26.9219222Z         "captureSha256": {},
+2026-12-15T02:23:26.9219691Z         "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+2026-12-15T02:23:26.9220177Z       },
+2026-12-15T02:23:26.9220391Z       "capturePairs": 11,
+2026-12-15T02:23:26.9220641Z       "captureSha256": {
+2026-12-15T02:23:26.9221189Z         "gaming-controls/fullscreen_choice-picker-cancel.xml": "70ce95b68c3a4f93a941a3705f192b53c9ee35777cadb0d909cad43a0e60218b",
+2026-12-15T02:23:26.9222057Z         "gaming-controls/fullscreen_choice-picker-cancel.png": "2e8d7621decfe219ca3daefc6f789d003f99f63adfbf95201d5a91c5b2f2668d",
+2026-12-15T02:23:26.9222940Z         "gaming-controls/fullscreen_choice-unremembered-tabs.xml": "72aba38945ef66cce56dee53d289be1a48605faed32f7e3ac59691bab1a811fc",
+2026-12-15T02:23:26.9224030Z         "gaming-controls/fullscreen_choice-unremembered-tabs.png": "d1d758c3ff6de69ef6921047e3ab2e56ebe43c6b387408b1de290edff13ad1f1",
+2026-12-15T02:23:26.9224919Z         "gaming-controls/fullscreen_choice-picker-remember.xml": "da511ba673250f4c4195e2fb7a658a06d6bfffb6508e66e7face7fd8e9e4f979",
+2026-12-15T02:23:26.9225789Z         "gaming-controls/fullscreen_choice-picker-remember.png": "2a87f3ff2118175ad6bcc90fff02825e7cb8c61ae3239af69b478f363631d262",
+2026-12-15T02:23:26.9226696Z         "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": "b30c421b73da8afa43bec863f39478469cd5b666da2b14b7e16fa14ae6094f90",
+2026-12-15T02:23:26.9227851Z         "gaming-controls/fullscreen_choice-remembered-after-recreate.png": "f94e6c7125ddbf8ba181f4d7d011be9f6c543f06af71ea116288d6046bc8eec3",
+2026-12-15T02:23:26.9228759Z         "gaming-controls/popup_return-popup-before-gesture.xml": "5528734f9ad92fb29d9b0408aa346b698ff20a6a273543e7330b11716bdbe188",
+2026-12-15T02:23:26.9229621Z         "gaming-controls/popup_return-popup-before-gesture.png": "5b8dd9e0c8a8d9312ae9db75122cb6fe5fe57cbbf7aca72e582f64eafb082215",
+2026-12-15T02:23:26.9230493Z         "gaming-controls/popup_return-popup-return-banner.xml": "f7e049c1b9410afc7e9ab4ca4b43fdd6c2b578f6afad7626361e093dd41a342d",
+2026-12-15T02:23:26.9231498Z         "gaming-controls/popup_return-popup-return-banner.png": "cb023727aee4c967b0abe184d6fa569b6efcd942f292ab13cc4cba8f34923242",
+2026-12-15T02:23:26.9232369Z         "gaming-controls/popup_return-popup-returned.xml": "ea6a5cd4bd2bba34986ec0e7f61a472de0f4d7af8f0d9ea0a41accb27375dad0",
+2026-12-15T02:23:26.9233210Z         "gaming-controls/popup_return-popup-returned.png": "5b8dd9e0c8a8d9312ae9db75122cb6fe5fe57cbbf7aca72e582f64eafb082215",
+2026-12-15T02:23:26.9234050Z         "gaming-controls/popup_return-external-explanation.xml": "2d05b2e906087f22888ba33272a6c99e7f3c65345cbb0ffbadef7089629acb87",
+2026-12-15T02:23:26.9234914Z         "gaming-controls/popup_return-external-explanation.png": "564c9138edaec44edad045a29eb4159d4f94cc4eb81c179a8f43c32b0090dd67",
+2026-12-15T02:23:26.9235777Z         "gaming-controls/resource_warning-warning-cancel.xml": "a3bb685e4b0f31ea19295ee9f277721941f7a0e43d6d09ebbbfbfabf7d56f4ff",
+2026-12-15T02:23:26.9236611Z         "gaming-controls/resource_warning-warning-cancel.png": "845958417bb2f64e105ef55c368bf34f355779e116365e9b9b9683abd2429171",
+2026-12-15T02:23:26.9237619Z         "gaming-controls/resource_warning-warning-accept.xml": "a3bb685e4b0f31ea19295ee9f277721941f7a0e43d6d09ebbbfbfabf7d56f4ff",
+2026-12-15T02:23:26.9238472Z         "gaming-controls/resource_warning-warning-accept.png": "845958417bb2f64e105ef55c368bf34f355779e116365e9b9b9683abd2429171",
+2026-12-15T02:23:26.9239351Z         "gaming-controls/resource_warning-warning-accepted.xml": "df2efef51b9614d15cdbdafa2b5a2abc3ab4756452401084a89141accf39ed20",
+2026-12-15T02:23:26.9240212Z         "gaming-controls/resource_warning-warning-accepted.png": "29d6f035ccdc888a5830ea7a1b4e30fe7e925a2bcac8dbc525ffaa13113a773a"
+2026-12-15T02:23:26.9240780Z       },
+2026-12-15T02:23:26.9241013Z       "originalSessionRestored": true,
+2026-12-15T02:23:26.9241326Z       "finalDurableJournalPreserved": true,
+2026-12-15T02:23:26.9241645Z       "externalBrowserLaunched": false,
+2026-12-15T02:23:26.9241941Z       "visualReviewRequired": true,
+2026-12-15T02:23:26.9242424Z       "evidenceSha256": "dd56b470300123904f346cb791be877998f10c2e927fd6b09d23f8e534f76c7e"
+2026-12-15T02:23:26.9242853Z     },
+2026-12-15T02:23:26.9243069Z     "adaptiveControls": {
+2026-12-15T02:23:26.9243326Z       "status": "passed",
+2026-12-15T02:23:26.9243570Z       "sdk": 35,
+2026-12-15T02:23:26.9243806Z       "device": "sdk_gphone64_x86_64",
+2026-12-15T02:23:26.9244095Z       "webViewVersion": "124.0.6367.219",
+2026-12-15T02:23:26.9244392Z       "actualRequiredTests": 3,
+2026-12-15T02:23:26.9244659Z       "fullscreen": {
+2026-12-15T02:23:26.9244899Z         "status": "passed",
+2026-12-15T02:23:26.9245295Z         "modes": [
+2026-12-15T02:23:26.9245533Z           "WITH_TABS",
+2026-12-15T02:23:26.9245759Z           "PLAIN",
+2026-12-15T02:23:26.9245974Z           "FLOATING"
+2026-12-15T02:23:26.9246196Z         ],
+2026-12-15T02:23:26.9246423Z         "liveDocumentsPreserved": 2,
+2026-12-15T02:23:26.9246732Z         "selectedFromStrip": "adaptive-fixture",
+2026-12-15T02:23:26.9247047Z         "systemFullscreenNotices": {
+2026-12-15T02:23:26.9247531Z           "status": "passed",
+2026-12-15T02:23:26.9271565Z           "phases": [
+2026-12-15T02:23:26.9271984Z             "adaptive-with-tabs",
+2026-12-15T02:23:26.9272379Z             "adaptive-plain"
+2026-12-15T02:23:26.9272680Z           ],
+2026-12-15T02:23:26.9272933Z           "systemPhysicalActions": 1,
+2026-12-15T02:23:26.9273233Z           "settingWritePerformed": false,
+2026-12-15T02:23:26.9273545Z           "capturePairs": 2,
+2026-12-15T02:23:26.9273809Z           "captureSha256": {
+2026-12-15T02:23:26.9274415Z             "system-fullscreen-notices/adaptive-with-tabs-before.xml": "80c19ed779d40ab6db78a0e76398b72667c3cd6fcdae7c2835509cee15a09f14",
+2026-12-15T02:23:26.9275325Z             "system-fullscreen-notices/adaptive-with-tabs-before.png": "0da76b04c248709acd6df81145040ec4716873adac33dc1f61977d9701d29b7e",
+2026-12-15T02:23:26.9276189Z             "system-fullscreen-notices/adaptive-with-tabs-after.xml": "69512a60cd81e8a8737d8ce62812cbd7918979a39447176af8e9360dea642034",
+2026-12-15T02:23:26.9277514Z             "system-fullscreen-notices/adaptive-with-tabs-after.png": "769b5a7265a3b4f6825fe7805b940006a10fb8188b94c2f45305d233d2a6ddc7"
+2026-12-15T02:23:26.9278217Z           },
+2026-12-15T02:23:26.9278646Z           "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+2026-12-15T02:23:26.9279124Z         }
+2026-12-15T02:23:26.9279330Z       },
+2026-12-15T02:23:26.9279542Z       "lazyAdmission": {
+2026-12-15T02:23:26.9279791Z         "status": "passed",
+2026-12-15T02:23:26.9280071Z         "independentMetadataProfiles": [
+2026-12-15T02:23:26.9280387Z           "wut_916fdb52dce44a88b36799df375eb5db",
+2026-12-15T02:23:26.9280699Z           "wut_d7678f547c0c4ae99725c550b9552c40",
+2026-12-15T02:23:26.9280988Z           "wut_174002e354ee497bb82b2f872effffb8",
+2026-12-15T02:23:26.9281281Z           "wut_3d63f80c99c44060ad2c934f46cd476b",
+2026-12-15T02:23:26.9281573Z           "wut_5d64c39340f74adcaca37d03e8e81a42",
+2026-12-15T02:23:26.9281864Z           "wut_79ef7b5777184b29bd6c6d61300b1a71",
+2026-12-15T02:23:26.9282158Z           "wut_12a72fd7f8574a9582fec59cc24982b8"
+2026-12-15T02:23:26.9282436Z         ],
+2026-12-15T02:23:26.9282648Z         "residentBefore": 1,
+2026-12-15T02:23:26.9282915Z         "residentAfterConsent": 2,
+2026-12-15T02:23:26.9283215Z         "nextRequestRequiresNewConsent": true,
+2026-12-15T02:23:26.9283759Z         "documentPreservationProof": "Mandatory JUnit assertions; compact lazy-admission JSON records their outcome"
+2026-12-15T02:23:26.9284276Z       },
+2026-12-15T02:23:26.9284499Z       "settingsPersistence": {
+2026-12-15T02:23:26.9284763Z         "status": "passed",
+2026-12-15T02:23:26.9285090Z         "allocatedProfileId": "wut_128df724a4bb4f3ca49d811f0bb3bf7d",
+2026-12-15T02:23:26.9285459Z         "storedMode": "WITH_TABS",
+2026-12-15T02:23:26.9285728Z         "restoredMode": "WITH_TABS",
+2026-12-15T02:23:26.9286018Z         "processRestartTestedHere": false
+2026-12-15T02:23:26.9286301Z       },
+2026-12-15T02:23:26.9286508Z       "capturePairs": 2,
+2026-12-15T02:23:26.9286750Z       "captureSha256": {
+2026-12-15T02:23:26.9287221Z         "adaptive-fullscreen/with-tabs.xml": "99e9add710d1b4dfa04112637700511787a351fbb3b9ff65bd0b40bef16cb75f",
+2026-12-15T02:23:26.9288197Z         "adaptive-fullscreen/with-tabs.png": "37824f2196c8fd4d73c2e4970b04f3b680891de31123a3eaef30d5c79fc3ff30",
+2026-12-15T02:23:26.9288888Z         "adaptive-fullscreen/plain.xml": "3b474e75edac967d53316342a77f55c581b38677e8d551549c570d0329e9dc81",
+2026-12-15T02:23:26.9289573Z         "adaptive-fullscreen/plain.png": "2a5cbdf8fc97b627c4fe75cf09580eeeaa1e0125f60a2805fa1608f78e1458dc",
+2026-12-15T02:23:26.9290451Z         "adaptive-fullscreen/floating.xml": "134bdc8edad9fffa1e2a86f6a70c89bce534db5cba0b31bff26caed2371d9068",
+2026-12-15T02:23:26.9291171Z         "adaptive-fullscreen/floating.png": "b63e15d5e10cc3447873f5c4fbddd7ec7c77edb976bbe43a9877380bac4504af"
+2026-12-15T02:23:26.9291647Z       },
+2026-12-15T02:23:26.9291870Z       "visualReviewRequired": true,
+2026-12-15T02:23:26.9292313Z       "evidenceSha256": "d71ad1792388701e45c39a524d6306d4a9bcfef9ddc8214520368e932ec482f4"
+2026-12-15T02:23:26.9292753Z     },
+2026-12-15T02:23:26.9292960Z     "localization": {
+2026-12-15T02:23:26.9293200Z       "status": "passed",
+2026-12-15T02:23:26.9293443Z       "languages": [
+2026-12-15T02:23:26.9293672Z         "en",
+2026-12-15T02:23:26.9293876Z         "th"
+2026-12-15T02:23:26.9294072Z       ],
+2026-12-15T02:23:26.9294289Z       "originalSessionRestored": true,
+2026-12-15T02:23:26.9294561Z       "sdk": 35,
+2026-12-15T02:23:26.9294794Z       "webViewVersion": "124.0.6367.219",
+2026-12-15T02:23:26.9295082Z       "visualReviewRequired": true
+2026-12-15T02:23:26.9295351Z     },
+2026-12-15T02:23:26.9295552Z     "profileUi": {
+2026-12-15T02:23:26.9295778Z       "status": "passed",
+2026-12-15T02:23:26.9296008Z       "languages": [
+2026-12-15T02:23:26.9296222Z         "en",
+2026-12-15T02:23:26.9296421Z         "th"
+2026-12-15T02:23:26.9296620Z       ],
+2026-12-15T02:23:26.9296828Z       "multiProfileSupported": true,
+2026-12-15T02:23:26.9297249Z       "clearDataSupported": false,
+2026-12-15T02:23:26.9297790Z       "cancelPreservesSession": true,
+2026-12-15T02:23:26.9298078Z       "visualReviewRequired": true
+2026-12-15T02:23:26.9298330Z     },
+2026-12-15T02:23:26.9298757Z     "scope": "Focused older-provider regression; unsupported native operations remain explicitly skipped",
+2026-12-15T02:23:26.9299244Z     "artifactId": 16831903037,
+2026-12-15T02:23:26.9299676Z     "artifactDigest": "sha256:30fed8a134811d88b343d711af7f1060f3eae870099a79c680a5fdbc819dfb11"
+2026-12-15T02:23:26.9300126Z   },
+2026-12-15T02:23:26.9300328Z   "cloudPlay": [
+2026-12-15T02:23:26.9300540Z     {
+2026-12-15T02:23:26.9300734Z       "streams": 1,
+2026-12-15T02:23:26.9300951Z       "minutes": 0,
+2026-12-15T02:23:26.9301162Z       "durationMs": 5254,
+2026-12-15T02:23:26.9301404Z       "browser": "158.0.8127.88",
+2026-12-15T02:23:26.9301654Z       "totals": [
+2026-12-15T02:23:26.9301868Z         {
+2026-12-15T02:23:26.9302129Z           "sessionId": "fb7f153a-493e-4acc-98a3-cf67aac6e725",
+2026-12-15T02:23:26.9302461Z           "seconds": 5.263067138671875,
+2026-12-15T02:23:26.9302727Z           "frames": 157,
+2026-12-15T02:23:26.9302964Z           "bytes": 470652,
+2026-12-15T02:23:26.9303210Z           "decodedFps": 29.830514387019324,
+2026-12-15T02:23:26.9303485Z           "kbps": 715.4033761671042
+2026-12-15T02:23:26.9303733Z         }
+2026-12-15T02:23:26.9303922Z       ],
+2026-12-15T02:23:26.9304273Z       "reportSha256": "69b877bbff1416ee539daa2937da41f9ef42f84410c54fa7ca8b28f8da512041"
+2026-12-15T02:23:26.9304694Z     },
+2026-12-15T02:23:26.9304888Z     {
+2026-12-15T02:23:26.9305077Z       "streams": 2,
+2026-12-15T02:23:26.9305289Z       "minutes": 0,
+2026-12-15T02:23:26.9305505Z       "durationMs": 5254,
+2026-12-15T02:23:26.9305741Z       "browser": "158.0.8127.88",
+2026-12-15T02:23:26.9305989Z       "totals": [
+2026-12-15T02:23:26.9306192Z         {
+2026-12-15T02:23:26.9306438Z           "sessionId": "fb2e9c1d-dc64-4f2b-994f-5f273a1cbda4",
+2026-12-15T02:23:26.9306757Z           "seconds": 5.256360107421875,
+2026-12-15T02:23:26.9307025Z           "frames": 78,
+2026-12-15T02:23:26.9307415Z           "bytes": 98711,
+2026-12-15T02:23:26.9307697Z           "decodedFps": 14.839165963889263,
+2026-12-15T02:23:26.9307965Z           "kbps": 150.2347601498947
+2026-12-15T02:23:26.9308206Z         },
+2026-12-15T02:23:26.9308590Z         {
+2026-12-15T02:23:26.9308843Z           "sessionId": "6fe38833-d5e8-4348-b3e0-c0d3eb35cbfb",
+2026-12-15T02:23:26.9309165Z           "seconds": 5.256364990234375,
+2026-12-15T02:23:26.9309586Z           "frames": 157,
+2026-12-15T02:23:26.9309829Z           "bytes": 454655,
+2026-12-15T02:23:26.9310074Z           "decodedFps": 29.868549899347755,
+2026-12-15T02:23:26.9310353Z           "kbps": 691.9686906745453
+2026-12-15T02:23:26.9310600Z         }
+2026-12-15T02:23:26.9310794Z       ],
+2026-12-15T02:23:26.9311141Z       "reportSha256": "95a016ae7b1559df52b67f5c8d925c67a9c14af9b630641be58a1f970810836e"
+2026-12-15T02:23:26.9311547Z     },
+2026-12-15T02:23:26.9311744Z     {
+2026-12-15T02:23:26.9311938Z       "streams": 4,
+2026-12-15T02:23:26.9312157Z       "minutes": 0,
+2026-12-15T02:23:26.9312378Z       "durationMs": 5257,
+2026-12-15T02:23:26.9312624Z       "browser": "158.0.8127.88",
+2026-12-15T02:23:26.9312869Z       "totals": [
+2026-12-15T02:23:26.9313075Z         {
+2026-12-15T02:23:26.9313319Z           "sessionId": "e29de720-4623-4d33-aacd-e6534dbea842",
+2026-12-15T02:23:26.9313638Z           "seconds": 5.258208984375,
+2026-12-15T02:23:26.9313906Z           "frames": 80,
+2026-12-15T02:23:26.9314241Z           "bytes": 100003,
+2026-12-15T02:23:26.9314547Z           "decodedFps": 15.214305904866759,
+2026-12-15T02:23:26.9314815Z           "kbps": 152.14762334043905
+2026-12-15T02:23:26.9315059Z         },
+2026-12-15T02:23:26.9315254Z         {
+2026-12-15T02:23:26.9315505Z           "sessionId": "65c9a49f-8f43-4a00-a868-f828077ec419",
+2026-12-15T02:23:26.9315813Z           "seconds": 5.2582099609375,
+2026-12-15T02:23:26.9316274Z           "frames": 79,
+2026-12-15T02:23:26.9316500Z           "bytes": 101364,
+2026-12-15T02:23:26.9316743Z           "decodedFps": 15.024124290752908,
+2026-12-15T02:23:26.9317015Z           "kbps": 154.21826173244332
+2026-12-15T02:23:26.9317403Z         },
+2026-12-15T02:23:26.9317719Z         {
+2026-12-15T02:23:26.9317971Z           "sessionId": "bafc4843-89a9-40fc-bf8a-fcd96feb8ae1",
+2026-12-15T02:23:26.9318289Z           "seconds": 5.2582099609375,
+2026-12-15T02:23:26.9318549Z           "frames": 80,
+2026-12-15T02:23:26.9318787Z           "bytes": 103306,
+2026-12-15T02:23:26.9319028Z           "decodedFps": 15.214303079243452,
+2026-12-15T02:23:26.9319309Z           "kbps": 157.1728793904324
+2026-12-15T02:23:26.9319550Z         },
+2026-12-15T02:23:26.9319742Z         {
+2026-12-15T02:23:26.9319983Z           "sessionId": "dd9b2a6f-137d-413a-adc2-2ec10c9a86fe",
+2026-12-15T02:23:26.9320293Z           "seconds": 5.2582099609375,
+2026-12-15T02:23:26.9320551Z           "frames": 157,
+2026-12-15T02:23:26.9320790Z           "bytes": 450246,
+2026-12-15T02:23:26.9321045Z           "decodedFps": 29.858069793015275,
+2026-12-15T02:23:26.9321319Z           "kbps": 685.0179104217048
+2026-12-15T02:23:26.9321562Z         }
+2026-12-15T02:23:26.9321754Z       ],
+2026-12-15T02:23:26.9322102Z       "reportSha256": "0993f7a162cc89c4dce39bbc3e2c002e6af5d0a1fde7990b02ee9411c09a3f13"
+2026-12-15T02:23:26.9322519Z     },
+2026-12-15T02:23:26.9322708Z     {
+2026-12-15T02:23:26.9322900Z       "streams": 6,
+2026-12-15T02:23:26.9323115Z       "minutes": 0,
+2026-12-15T02:23:26.9323338Z       "durationMs": 5272,
+2026-12-15T02:23:26.9323577Z       "browser": "158.0.8127.88",
+2026-12-15T02:23:26.9323835Z       "totals": [
+2026-12-15T02:23:26.9324043Z         {
+2026-12-15T02:23:26.9324284Z           "sessionId": "1c467c09-d341-4c49-92ba-8da584234898",
+2026-12-15T02:23:26.9324600Z           "seconds": 5.290531005859375,
+2026-12-15T02:23:26.9324865Z           "frames": 80,
+2026-12-15T02:23:26.9325087Z           "bytes": 96397,
+2026-12-15T02:23:26.9325327Z           "decodedFps": 15.121355476680566,
+2026-12-15T02:23:26.9325602Z           "kbps": 145.76533038855766
+2026-12-15T02:23:26.9325849Z         },
+2026-12-15T02:23:26.9326044Z         {
+2026-12-15T02:23:26.9326283Z           "sessionId": "ea2ed34b-c899-4959-96ee-37876b4dcb53",
+2026-12-15T02:23:26.9326599Z           "seconds": 5.290531005859375,
+2026-12-15T02:23:26.9326854Z           "frames": 80,
+2026-12-15T02:23:26.9327074Z           "bytes": 97325,
+2026-12-15T02:23:26.9327530Z           "decodedFps": 15.121355476680566,
+2026-12-15T02:23:26.9327959Z           "kbps": 147.1685921767936
+2026-12-15T02:23:26.9328208Z         },
+2026-12-15T02:23:26.9328400Z         {
+2026-12-15T02:23:26.9328634Z           "sessionId": "89a21a79-6337-4407-8d03-4156fd9dae26",
+2026-12-15T02:23:26.9328930Z           "seconds": 5.290531005859375,
+2026-12-15T02:23:26.9329185Z           "frames": 79,
+2026-12-15T02:23:26.9329404Z           "bytes": 98762,
+2026-12-15T02:23:26.9329644Z           "decodedFps": 14.932338533222058,
+2026-12-15T02:23:26.9329909Z           "kbps": 149.3415309587926
+2026-12-15T02:23:26.9330150Z         },
+2026-12-15T02:23:26.9330342Z         {
+2026-12-15T02:23:26.9330582Z           "sessionId": "46a4abd2-2cc1-42e9-ad64-620a299d41ff",
+2026-12-15T02:23:26.9330883Z           "seconds": 5.290531982421875,
+2026-12-15T02:23:26.9331131Z           "frames": 78,
+2026-12-15T02:23:26.9331347Z           "bytes": 93756,
+2026-12-15T02:23:26.9331579Z           "decodedFps": 14.743318868340632,
+2026-12-15T02:23:26.9331843Z           "kbps": 141.77175423796353
+2026-12-15T02:23:26.9332099Z         },
+2026-12-15T02:23:26.9332288Z         {
+2026-12-15T02:23:26.9332538Z           "sessionId": "14ac53ae-1027-4505-81a2-94dd8f5ca49d",
+2026-12-15T02:23:26.9332838Z           "seconds": 5.290531005859375,
+2026-12-15T02:23:26.9333088Z           "frames": 78,
+2026-12-15T02:23:26.9333308Z           "bytes": 96969,
+2026-12-15T02:23:26.9333535Z           "decodedFps": 14.743321589763552,
+2026-12-15T02:23:26.9333791Z           "kbps": 146.63027192182378
+2026-12-15T02:23:26.9334160Z         },
+2026-12-15T02:23:26.9334353Z         {
+2026-12-15T02:23:26.9334595Z           "sessionId": "eca62dc6-32a4-4f71-b457-6c7fdc1fb18c",
+2026-12-15T02:23:26.9334916Z           "seconds": 5.290531005859375,
+2026-12-15T02:23:26.9335171Z           "frames": 150,
+2026-12-15T02:23:26.9335405Z           "bytes": 438036,
+2026-12-15T02:23:26.9335649Z           "decodedFps": 28.35254151877606,
+2026-12-15T02:23:26.9335923Z           "kbps": 662.3698067583249
+2026-12-15T02:23:26.9336172Z         }
+2026-12-15T02:23:26.9336362Z       ],
+2026-12-15T02:23:26.9336697Z       "reportSha256": "2412eec5894b4b1104bba3a5b17b87b3174d560c770ea86d72c72b6063849d74"
+2026-12-15T02:23:26.9337108Z     },
+2026-12-15T02:23:26.9337480Z     {
+2026-12-15T02:23:26.9337685Z       "streams": 8,
+2026-12-15T02:23:26.9337902Z       "minutes": 0,
+2026-12-15T02:23:26.9338121Z       "durationMs": 5263,
+2026-12-15T02:23:26.9338354Z       "browser": "158.0.8127.88",
+2026-12-15T02:23:26.9338597Z       "totals": [
+2026-12-15T02:23:26.9338813Z         {
+2026-12-15T02:23:26.9339064Z           "sessionId": "dc1ac6ef-f45b-483d-99a6-219f73b413db",
+2026-12-15T02:23:26.9339409Z           "seconds": 5.26660693359375,
+2026-12-15T02:23:26.9339673Z           "frames": 52,
+2026-12-15T02:23:26.9339895Z           "bytes": 44272,
+2026-12-15T02:23:26.9340128Z           "decodedFps": 9.87352970435502,
+2026-12-15T02:23:26.9340403Z           "kbps": 67.249370318647
+2026-12-15T02:23:26.9340647Z         },
+2026-12-15T02:23:26.9340845Z         {
+2026-12-15T02:23:26.9341090Z           "sessionId": "a2159d94-892e-407b-a875-bb09d312615d",
+2026-12-15T02:23:26.9341399Z           "seconds": 5.2667568359375,
+2026-12-15T02:23:26.9341655Z           "frames": 53,
+2026-12-15T02:23:26.9341883Z           "bytes": 45608,
+2026-12-15T02:23:26.9342122Z           "decodedFps": 10.06311885112232,
+2026-12-15T02:23:26.9342393Z           "kbps": 69.27678861313008
+2026-12-15T02:23:26.9342639Z         },
+2026-12-15T02:23:26.9342831Z         {
+2026-12-15T02:23:26.9343077Z           "sessionId": "b2bbb600-4e8e-4b38-9955-3dba209dde11",
+2026-12-15T02:23:26.9343383Z           "seconds": 5.266824951171875,
+2026-12-15T02:23:26.9343648Z           "frames": 53,
+2026-12-15T02:23:26.9343866Z           "bytes": 45752,
+2026-12-15T02:23:26.9344102Z           "decodedFps": 10.062988705976915,
+2026-12-15T02:23:26.9344370Z           "kbps": 69.49462026805371
+2026-12-15T02:23:26.9344609Z         },
+2026-12-15T02:23:26.9344801Z         {
+2026-12-15T02:23:26.9345032Z           "sessionId": "4083a627-8177-432c-ae2d-0db98c7973f0",
+2026-12-15T02:23:26.9345494Z           "seconds": 5.266908935546875,
+2026-12-15T02:23:26.9345749Z           "frames": 53,
+2026-12-15T02:23:26.9345970Z           "bytes": 44456,
+2026-12-15T02:23:26.9346211Z           "decodedFps": 10.062828244911907,
+2026-12-15T02:23:26.9346474Z           "kbps": 67.52499508766849
+2026-12-15T02:23:26.9346716Z         },
+2026-12-15T02:23:26.9346907Z         {
+2026-12-15T02:23:26.9347150Z           "sessionId": "17cf14f1-1b4f-4f0f-a160-a8b764b6c64a",
+2026-12-15T02:23:26.9347690Z           "seconds": 5.2669130859375,
+2026-12-15T02:23:26.9347950Z           "frames": 53,
+2026-12-15T02:23:26.9348176Z           "bytes": 45025,
+2026-12-15T02:23:26.9348408Z           "decodedFps": 10.062820315282666,
+2026-12-15T02:23:26.9348674Z           "kbps": 68.389205237072
+2026-12-15T02:23:26.9348913Z         },
+2026-12-15T02:23:26.9349109Z         {
+2026-12-15T02:23:26.9349354Z           "sessionId": "5bd85d5c-f738-4a51-9e00-bbc3c05374df",
+2026-12-15T02:23:26.9349664Z           "seconds": 5.266912841796875,
+2026-12-15T02:23:26.9349920Z           "frames": 54,
+2026-12-15T02:23:26.9350142Z           "bytes": 43870,
+2026-12-15T02:23:26.9350375Z           "decodedFps": 10.252685324782629,
+2026-12-15T02:23:26.9350639Z           "kbps": 66.63486002936504
+2026-12-15T02:23:26.9350881Z         },
+2026-12-15T02:23:26.9351070Z         {
+2026-12-15T02:23:26.9351308Z           "sessionId": "8cb3e22e-0450-4628-9030-047e93f8278a",
+2026-12-15T02:23:26.9351746Z           "seconds": 5.2669150390625,
+2026-12-15T02:23:26.9352014Z           "frames": 53,
+2026-12-15T02:23:26.9352236Z           "bytes": 44138,
+2026-12-15T02:23:26.9352477Z           "decodedFps": 10.062816583696762,
+2026-12-15T02:23:26.9352741Z           "kbps": 67.04190164093701
+2026-12-15T02:23:26.9352980Z         },
+2026-12-15T02:23:26.9353177Z         {
+2026-12-15T02:23:26.9353415Z           "sessionId": "4047fafd-47e7-45af-9dd3-a103be6c72dd",
+2026-12-15T02:23:26.9353720Z           "seconds": 5.266916015625,
+2026-12-15T02:23:26.9353981Z           "frames": 152,
+2026-12-15T02:23:26.9354214Z           "bytes": 381620,
+2026-12-15T02:23:26.9354451Z           "decodedFps": 28.85939315323654,
+2026-12-15T02:23:26.9354735Z           "kbps": 579.6485060599015
+2026-12-15T02:23:26.9354976Z         }
+2026-12-15T02:23:26.9355167Z       ],
+2026-12-15T02:23:26.9355509Z       "reportSha256": "475e966717f3162f5d3e3ff1ddd034eae7577b070f2f77546aa3971364a477e8"
+2026-12-15T02:23:26.9355907Z     },
+2026-12-15T02:23:26.9356101Z     {
+2026-12-15T02:23:26.9356298Z       "streams": 8,
+2026-12-15T02:23:26.9356513Z       "minutes": 30,
+2026-12-15T02:23:26.9356743Z       "durationMs": 1800277,
+2026-12-15T02:23:26.9356993Z       "browser": "158.0.8127.88",
+2026-12-15T02:23:26.9357241Z       "totals": [
+2026-12-15T02:23:26.9357566Z         {
+2026-12-15T02:23:26.9357818Z           "sessionId": "2e965f2d-5d85-4c2b-a445-99024cc4db53",
+2026-12-15T02:23:26.9358132Z           "seconds": 1800.2835639648438,
+2026-12-15T02:23:26.9358399Z           "frames": 19299,
+2026-12-15T02:23:26.9358647Z           "bytes": 21177514,
+2026-12-15T02:23:26.9358899Z           "decodedFps": 10.719977889203722,
+2026-12-15T02:23:26.9359164Z           "kbps": 94.10745917541935
+2026-12-15T02:23:26.9359409Z         },
+2026-12-15T02:23:26.9359602Z         {
+2026-12-15T02:23:26.9359837Z           "sessionId": "0c67c835-6876-4042-bf69-2962b106e0ff",
+2026-12-15T02:23:26.9360142Z           "seconds": 1800.2664760742186,
+2026-12-15T02:23:26.9360425Z           "frames": 19458,
+2026-12-15T02:23:26.9360662Z           "bytes": 22538221,
+2026-12-15T02:23:26.9360900Z           "decodedFps": 10.808399900014477,
+2026-12-15T02:23:26.9361167Z           "kbps": 100.15504393171105
+2026-12-15T02:23:26.9361413Z         },
+2026-12-15T02:23:26.9361612Z         {
+2026-12-15T02:23:26.9361853Z           "sessionId": "3ed0e2b2-c550-4ecb-9c3f-ab8dd53e3e31",
+2026-12-15T02:23:26.9362158Z           "seconds": 1800.2833720703125,
+2026-12-15T02:23:26.9362415Z           "frames": 19809,
+2026-12-15T02:23:26.9362796Z           "bytes": 23190448,
+2026-12-15T02:23:26.9363042Z           "decodedFps": 11.003267767351424,
+2026-12-15T02:23:26.9363320Z           "kbps": 103.0524343435163
+2026-12-15T02:23:26.9363561Z         },
+2026-12-15T02:23:26.9363756Z         {
+2026-12-15T02:23:26.9364000Z           "sessionId": "a0f23aae-67b8-4d7b-befc-0d4eb7dfa408",
+2026-12-15T02:23:26.9364310Z           "seconds": 1800.283385986328,
+2026-12-15T02:23:26.9364568Z           "frames": 19664,
+2026-12-15T02:23:26.9364798Z           "bytes": 22821311,
+2026-12-15T02:23:26.9365041Z           "decodedFps": 10.922724807142854,
+2026-12-15T02:23:26.9365306Z           "kbps": 101.41208290936619
+2026-12-15T02:23:26.9365550Z         },
+2026-12-15T02:23:26.9365747Z         {
+2026-12-15T02:23:26.9366017Z           "sessionId": "91b384b3-062a-4e48-9369-75e5c59d689f",
+2026-12-15T02:23:26.9366355Z           "seconds": 1800.2833840332032,
+2026-12-15T02:23:26.9366635Z           "frames": 19326,
+2026-12-15T02:23:26.9366883Z           "bytes": 21405387,
+2026-12-15T02:23:26.9367150Z           "decodedFps": 10.734976599463835,
+2026-12-15T02:23:26.9367644Z           "kbps": 95.12007804924656
+2026-12-15T02:23:26.9367901Z         },
+2026-12-15T02:23:26.9368107Z         {
+2026-12-15T02:23:26.9368357Z           "sessionId": "dddd2de3-2ef9-4935-a87f-9966657f6774",
+2026-12-15T02:23:26.9368684Z           "seconds": 1800.2962189941406,
+2026-12-15T02:23:26.9368956Z           "frames": 19253,
+2026-12-15T02:23:26.9369201Z           "bytes": 21141723,
+2026-12-15T02:23:26.9369595Z           "decodedFps": 10.694351183360821,
+2026-12-15T02:23:26.9369873Z           "kbps": 93.94775271732684
+2026-12-15T02:23:26.9370123Z         },
+2026-12-15T02:23:26.9370319Z         {
+2026-12-15T02:23:26.9370642Z           "sessionId": "5b3c14b6-782c-4a30-a5f9-1237ec868409",
+2026-12-15T02:23:26.9370956Z           "seconds": 1800.2833649902343,
+2026-12-15T02:23:26.9371219Z           "frames": 19013,
+2026-12-15T02:23:26.9371453Z           "bytes": 20598037,
+2026-12-15T02:23:26.9371700Z           "decodedFps": 10.561115194275617,
+2026-12-15T02:23:26.9371981Z           "kbps": 91.53242162013416
+2026-12-15T02:23:26.9372231Z         },
+2026-12-15T02:23:26.9372422Z         {
+2026-12-15T02:23:26.9372662Z           "sessionId": "ec252ee1-d836-4580-8a97-fde1196aa24e",
+2026-12-15T02:23:26.9372972Z           "seconds": 1800.2833330078124,
+2026-12-15T02:23:26.9373233Z           "frames": 19529,
+2026-12-15T02:23:26.9373465Z           "bytes": 22365245,
+2026-12-15T02:23:26.9373713Z           "decodedFps": 10.847736932259458,
+2026-12-15T02:23:26.9373983Z           "kbps": 99.38544490164625
+2026-12-15T02:23:26.9374227Z         }
+2026-12-15T02:23:26.9374425Z       ],
+2026-12-15T02:23:26.9374779Z       "reportSha256": "0e890fd0d67fe06360af4ace177657ea71957bea973a6d6c2a956f7497aff4d3"
+2026-12-15T02:23:26.9375205Z     },
+2026-12-15T02:23:26.9375405Z     {
+2026-12-15T02:23:26.9375608Z       "streams": 8,
+2026-12-15T02:23:26.9375836Z       "minutes": 60,
+2026-12-15T02:23:26.9376071Z       "durationMs": 3600263,
+2026-12-15T02:23:26.9376328Z       "browser": "158.0.8127.88",
+2026-12-15T02:23:26.9376580Z       "totals": [
+2026-12-15T02:23:26.9376795Z         {
+2026-12-15T02:23:26.9377043Z           "sessionId": "d580f14f-52c4-45da-8738-36d88ae07ddc",
+2026-12-15T02:23:26.9377524Z           "seconds": 3600.268365966797,
+2026-12-15T02:23:26.9377829Z           "frames": 44765,
+2026-12-15T02:23:26.9378077Z           "bytes": 55652639,
+2026-12-15T02:23:26.9378327Z           "decodedFps": 12.433795331248604,
+2026-12-15T02:23:26.9378601Z           "kbps": 123.66331249321819
+2026-12-15T02:23:26.9378860Z         },
+2026-12-15T02:23:26.9379057Z         {
+2026-12-15T02:23:26.9379294Z           "sessionId": "30365f89-f587-45a9-b83a-00d8d7037a95",
+2026-12-15T02:23:26.9379600Z           "seconds": 3600.2683850097656,
+2026-12-15T02:23:26.9379864Z           "frames": 44738,
+2026-12-15T02:23:26.9380098Z           "bytes": 56139210,
+2026-12-15T02:23:26.9380338Z           "decodedFps": 12.426295824576048,
+2026-12-15T02:23:26.9380610Z           "kbps": 124.74450012392113
+2026-12-15T02:23:26.9381019Z         },
+2026-12-15T02:23:26.9381216Z         {
+2026-12-15T02:23:26.9381459Z           "sessionId": "745aaff3-603b-485a-8c95-e0c01b803136",
+2026-12-15T02:23:26.9381772Z           "seconds": 3600.268400878906,
+2026-12-15T02:23:26.9382037Z           "frames": 44724,
+2026-12-15T02:23:26.9382265Z           "bytes": 56051734,
+2026-12-15T02:23:26.9382509Z           "decodedFps": 12.42240717083256,
+2026-12-15T02:23:26.9382779Z           "kbps": 124.55012295486975
+2026-12-15T02:23:26.9383028Z         },
+2026-12-15T02:23:26.9383227Z         {
+2026-12-15T02:23:26.9383464Z           "sessionId": "280087b6-9574-4c95-8cdc-efbc8c4e3efb",
+2026-12-15T02:23:26.9383777Z           "seconds": 3600.268416015625,
+2026-12-15T02:23:26.9384038Z           "frames": 44737,
+2026-12-15T02:23:26.9384268Z           "bytes": 56113331,
+2026-12-15T02:23:26.9384514Z           "decodedFps": 12.426017960491377,
+2026-12-15T02:23:26.9384783Z           "kbps": 124.68699444826387
+2026-12-15T02:23:26.9385034Z         },
+2026-12-15T02:23:26.9385228Z         {
+2026-12-15T02:23:26.9385467Z           "sessionId": "a680b204-fcb4-4a11-a110-4875485bf978",
+2026-12-15T02:23:26.9385774Z           "seconds": 3600.2684299316406,
+2026-12-15T02:23:26.9386039Z           "frames": 44731,
+2026-12-15T02:23:26.9386284Z           "bytes": 55948361,
+2026-12-15T02:23:26.9386523Z           "decodedFps": 12.424351370058627,
+2026-12-15T02:23:26.9386790Z           "kbps": 124.32042129939141
+2026-12-15T02:23:26.9387034Z         },
+2026-12-15T02:23:26.9387562Z         {
+2026-12-15T02:23:26.9387811Z           "sessionId": "1306184e-c6ed-47a7-8734-2e96b1023fc2",
+2026-12-15T02:23:26.9388124Z           "seconds": 3600.268444824219,
+2026-12-15T02:23:26.9388383Z           "frames": 44754,
+2026-12-15T02:23:26.9388621Z           "bytes": 56040210,
+2026-12-15T02:23:26.9388869Z           "decodedFps": 12.430739731182765,
+2026-12-15T02:23:26.9389136Z           "kbps": 124.52451445516837
+2026-12-15T02:23:26.9389395Z         },
+2026-12-15T02:23:26.9389599Z         {
+2026-12-15T02:23:26.9389847Z           "sessionId": "d7816e47-91af-4b1a-9d08-a4bedea6cebf",
+2026-12-15T02:23:26.9390163Z           "seconds": 3600.2684599609374,
+2026-12-15T02:23:26.9390432Z           "frames": 44709,
+2026-12-15T02:23:26.9390675Z           "bytes": 55732627,
+2026-12-15T02:23:26.9390914Z           "decodedFps": 12.418240611002961,
+2026-12-15T02:23:26.9391176Z           "kbps": 123.84104712147982
+2026-12-15T02:23:26.9391424Z         },
+2026-12-15T02:23:26.9391623Z         {
+2026-12-15T02:23:26.9391874Z           "sessionId": "7a6d31dc-b581-4c4e-ab87-ef12cccd47f9",
+2026-12-15T02:23:26.9392199Z           "seconds": 3600.2684760742186,
+2026-12-15T02:23:26.9392462Z           "frames": 44741,
+2026-12-15T02:23:26.9392692Z           "bytes": 55379075,
+2026-12-15T02:23:26.9392940Z           "decodedFps": 12.427128781458595,
+2026-12-15T02:23:26.9393221Z           "kbps": 123.05543404448791
+2026-12-15T02:23:26.9393475Z         }
+2026-12-15T02:23:26.9393671Z       ],
+2026-12-15T02:23:26.9394030Z       "reportSha256": "a6473e8aa8b7c19d150bbc31021ed7835ecd1e5d5a2f66aa4ed49e4031c46345"
+2026-12-15T02:23:26.9394450Z     }
+2026-12-15T02:23:26.9394645Z   ],
+2026-12-15T02:23:26.9394845Z   "cloudHost": {
+2026-12-15T02:23:26.9395076Z     "tests": 28,
+2026-12-15T02:23:26.9395446Z     "image": "sha256:22f02afade58bb1bc0057853b58a9bcfbff31d2c6805e67cb3e13658e2baeeb8",
+2026-12-15T02:23:26.9395882Z     "loopbackFrames": 10,
+2026-12-15T02:23:26.9396146Z     "directLoopback": "passed",
+2026-12-15T02:23:26.9396422Z     "caddyLoopback": "passed"
+2026-12-15T02:23:26.9396680Z   },
+2026-12-15T02:23:26.9396900Z   "releaseChannel": "preview",
+2026-12-15T02:23:26.9397163Z   "baseChannel": "preview",
+2026-12-15T02:23:26.9397541Z   "cloudEndurance": "verified",
+2026-12-15T02:23:26.9397848Z   "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+2026-12-15T02:23:26.9398167Z   "artifacts": {
+2026-12-15T02:23:26.9398393Z     "source-1": {
+2026-12-15T02:23:26.9398621Z       "id": 16831921062,
+2026-12-15T02:23:26.9399181Z       "digest": "sha256:b97e12eea9592c0374e384973a460da005caa9e32821d21ecfe205ac14ba59d7"
+2026-12-15T02:23:26.9399596Z     },
+2026-12-15T02:23:26.9399815Z     "ci-verification-2": {
+2026-12-15T02:23:26.9400065Z       "id": 16836600651,
+2026-12-15T02:23:26.9400440Z       "digest": "sha256:80ede100a0064ca212ea0fedb65446a374c51a63b7a98a7c2a83ebce969320e8"
+2026-12-15T02:23:26.9400873Z     },
+2026-12-15T02:23:26.9401083Z     "android-inputs-1": {
+2026-12-15T02:23:26.9401329Z       "id": 16831758434,
+2026-12-15T02:23:26.9401700Z       "digest": "sha256:e3a2f7517451fa9c1b7ad4117ee9b89b1c0f4191b54e2f21f6300b671ae1e3fe"
+2026-12-15T02:23:26.9402109Z     },
+2026-12-15T02:23:26.9402333Z     "build-reports-and-debug-apk-1": {
+2026-12-15T02:23:26.9402618Z       "id": 16832220833,
+2026-12-15T02:23:26.9402979Z       "digest": "sha256:391f58dd2483e9c94e27181c936d34ae839ae71dc2df7e539506b7dcadd264e3"
+2026-12-15T02:23:26.9403373Z     },
+2026-12-15T02:23:26.9403598Z     "android-device-test-evidence-1": {
+2026-12-15T02:23:26.9403884Z       "id": 16833595005,
+2026-12-15T02:23:26.9404245Z       "digest": "sha256:f119c5148374738d5cd1daab68e238a504e30e2b110c8256206b27a7920bdc62"
+2026-12-15T02:23:26.9404647Z     },
+2026-12-15T02:23:26.9404880Z     "android-api35-regression-evidence-1": {
+2026-12-15T02:23:26.9405186Z       "id": 16831903037,
+2026-12-15T02:23:26.9405553Z       "digest": "sha256:30fed8a134811d88b343d711af7f1060f3eae870099a79c680a5fdbc819dfb11"
+2026-12-15T02:23:26.9405952Z     },
+2026-12-15T02:23:26.9406312Z     "shadow-browser-cloud-1": {
+2026-12-15T02:23:26.9406573Z       "id": 16830744684,
+2026-12-15T02:23:26.9406925Z       "digest": "sha256:ed6265952cc87133b0725440f11d9d6b0349d6ace3fa345c76a9f44cddb5d180"
+2026-12-15T02:23:26.9407497Z     },
+2026-12-15T02:23:26.9407758Z     "shadow-isolation-1": {
+2026-12-15T02:23:26.9408013Z       "id": 16831649994,
+2026-12-15T02:23:26.9408372Z       "digest": "sha256:2f6180a612589dec41600688f6e6c36dd0aa2d9955fd6e2b0aae688c1c1045f6"
+2026-12-15T02:23:26.9408777Z     },
+2026-12-15T02:23:26.9409000Z     "shadow-localization-2": {
+2026-12-15T02:23:26.9409255Z       "id": 16836395048,
+2026-12-15T02:23:26.9409614Z       "digest": "sha256:240830a1ffd577a2db183d8b43794199b6f31776f7dc0c9c8c4dc8f74dca6760"
+2026-12-15T02:23:26.9410011Z     },
+2026-12-15T02:23:26.9410234Z     "shadow-network-profiles-1": {
+2026-12-15T02:23:26.9410502Z       "id": 16832231975,
+2026-12-15T02:23:26.9410853Z       "digest": "sha256:61941d235cf6c113fdb8a11675222033fce913698667c2c6e550db3639ad8b43"
+2026-12-15T02:23:26.9411249Z     },
+2026-12-15T02:23:26.9411460Z     "shadow-controls-1": {
+2026-12-15T02:23:26.9411701Z       "id": 16833125184,
+2026-12-15T02:23:26.9412061Z       "digest": "sha256:f2110f55c08c37a14515458a073fe0b123f1829fbc663ddc5f87d8eb8c56c720"
+2026-12-15T02:23:26.9412557Z     },
+2026-12-15T02:23:26.9412779Z     "shadow-profile-upgrade-1": {
+2026-12-15T02:23:26.9413043Z       "id": 16832147672,
+2026-12-15T02:23:26.9413402Z       "digest": "sha256:f4ebeb759f405e059e94f63f55ef35aa6b0e473cf90b4f3153a4242a7191691d"
+2026-12-15T02:23:26.9413798Z     },
+2026-12-15T02:23:26.9414035Z     "shadow-published-source-migration-1": {
+2026-12-15T02:23:26.9414329Z       "id": 16832087869,
+2026-12-15T02:23:26.9414690Z       "digest": "sha256:6b80c5c1e3b561c10ae178f51a35388c43eb66ef605587d0abc25d8ee34a3313"
+2026-12-15T02:23:26.9415098Z     },
+2026-12-15T02:23:26.9415318Z     "shadow-same-source-upgrade-1": {
+2026-12-15T02:23:26.9415597Z       "id": 16833190620,
+2026-12-15T02:23:26.9415950Z       "digest": "sha256:4af44d819df97c7b19a0214b8753726035929d665857c4216588e031b5dafec8"
+2026-12-15T02:23:26.9416340Z     },
+2026-12-15T02:23:26.9416550Z     "cloud-streams-1-0-1": {
+2026-12-15T02:23:26.9416795Z       "id": 16832006052,
+2026-12-15T02:23:26.9417150Z       "digest": "sha256:637ca0dd0b9eefc2b523e8582a68c47011f2b4f4a513d3864be111131e9e36b6"
+2026-12-15T02:23:26.9417715Z     },
+2026-12-15T02:23:26.9417928Z     "cloud-streams-2-0-1": {
+2026-12-15T02:23:26.9418176Z       "id": 16831686378,
+2026-12-15T02:23:26.9418540Z       "digest": "sha256:d878c76e5d9fde60d914ae80c06016d5ae5565f9a20d9590482719eee52e3a3b"
+2026-12-15T02:23:26.9419087Z     },
+2026-12-15T02:23:26.9419297Z     "cloud-streams-4-0-1": {
+2026-12-15T02:23:26.9419537Z       "id": 16831897443,
+2026-12-15T02:23:26.9419897Z       "digest": "sha256:a03bad4df24f22d4aa07550d2293606f9df321f73f380af882746caeae5c77de"
+2026-12-15T02:23:26.9420287Z     },
+2026-12-15T02:23:26.9420492Z     "cloud-streams-6-0-1": {
+2026-12-15T02:23:26.9420728Z       "id": 16831311668,
+2026-12-15T02:23:26.9421088Z       "digest": "sha256:42c912f4d621b6357d4572e07351568da83f1ff22bccfc5aa18df345852d9433"
+2026-12-15T02:23:26.9421475Z     },
+2026-12-15T02:23:26.9421685Z     "cloud-streams-8-0-1": {
+2026-12-15T02:23:26.9421923Z       "id": 16831406602,
+2026-12-15T02:23:26.9422275Z       "digest": "sha256:1f870534f506aa54570a42f16844f82924f4fecac783d22dfea4d85d87853a3a"
+2026-12-15T02:23:26.9422668Z     },
+2026-12-15T02:23:26.9422879Z     "cloud-streams-8-30-1": {
+2026-12-15T02:23:26.9423129Z       "id": 16832894002,
+2026-12-15T02:23:26.9423493Z       "digest": "sha256:4bba503c41887c93fa55d02cf5c9476cd0b86e89a2d7dcc8064b798b83c30b59"
+2026-12-15T02:23:26.9423888Z     },
+2026-12-15T02:23:26.9424095Z     "cloud-streams-8-60-1": {
+2026-12-15T02:23:26.9424344Z       "id": 16835525448,
+2026-12-15T02:23:26.9424699Z       "digest": "sha256:958fe4aa4338d6108caba67f96385948f96d254b65adf03f1c3b290d0cf05f31"
+2026-12-15T02:23:26.9425096Z     },
+2026-12-15T02:23:26.9425297Z     "cloud-host-1": {
+2026-12-15T02:23:26.9425677Z       "id": 16830399643,
+2026-12-15T02:23:26.9426044Z       "digest": "sha256:a4e15d4093e7d0f0c46856229ebe284740792cdabe4b734fa02f97fd7784dd3d"
+2026-12-15T02:23:26.9426440Z     }
+2026-12-15T02:23:26.9426635Z   },
+2026-12-15T02:23:26.9426834Z   "jobs": [
+2026-12-15T02:23:26.9427039Z     {
+2026-12-15T02:23:26.9427254Z       "name": "desktop-linux",
+2026-12-15T02:23:26.9427743Z       "id": 152204962654,
+2026-12-15T02:23:26.9427984Z       "run_attempt": 2,
+2026-12-15T02:23:26.9428238Z       "started_at": "2026-12-15T01:14:01Z",
+2026-12-15T02:23:26.9428545Z       "completed_at": "2026-12-15T01:18:29Z",
+2026-12-15T02:23:26.9428838Z       "conclusion": "success"
+2026-12-15T02:23:26.9429076Z     },
+2026-12-15T02:23:26.9429276Z     {
+2026-12-15T02:23:26.9429500Z       "name": "device-api37-localization",
+2026-12-15T02:23:26.9429779Z       "id": 152204962748,
+2026-12-15T02:23:26.9430011Z       "run_attempt": 2,
+2026-12-15T02:23:26.9430249Z       "started_at": "2026-12-15T02:16:29Z",
+2026-12-15T02:23:26.9430545Z       "completed_at": "2026-12-15T02:21:24Z",
+2026-12-15T02:23:26.9430822Z       "conclusion": "success"
+2026-12-15T02:23:26.9431065Z     },
+2026-12-15T02:23:26.9431256Z     {
+2026-12-15T02:23:26.9431451Z       "name": "build",
+2026-12-15T02:23:26.9431680Z       "id": 152204962776,
+2026-12-15T02:23:26.9431906Z       "run_attempt": 2,
+2026-12-15T02:23:26.9432292Z       "started_at": "2026-12-15T01:14:27Z",
+2026-12-15T02:23:26.9432672Z       "completed_at": "2026-12-15T01:19:57Z",
+2026-12-15T02:23:26.9433057Z       "conclusion": "success"
+2026-12-15T02:23:26.9433309Z     },
+2026-12-15T02:23:26.9433577Z     {
+2026-12-15T02:23:26.9433845Z       "name": "evidence",
+2026-12-15T02:23:26.9434177Z       "id": 152204963344,
+2026-12-15T02:23:26.9434522Z       "run_attempt": 2,
+2026-12-15T02:23:26.9434865Z       "started_at": "2026-12-15T01:14:01Z",
+2026-12-15T02:23:26.9435250Z       "completed_at": "2026-12-15T01:14:25Z",
+2026-12-15T02:23:26.9435531Z       "conclusion": "success"
+2026-12-15T02:23:26.9435774Z     },
+2026-12-15T02:23:26.9435975Z     {
+2026-12-15T02:23:26.9436197Z       "name": "cloud-endurance-30",
+2026-12-15T02:23:26.9436461Z       "id": 152204963380,
+2026-12-15T02:23:26.9436689Z       "run_attempt": 2,
+2026-12-15T02:23:26.9436922Z       "started_at": "2026-12-15T01:14:28Z",
+2026-12-15T02:23:26.9437198Z       "completed_at": "2026-12-15T01:45:15Z",
+2026-12-15T02:23:26.9437682Z       "conclusion": "success"
+2026-12-15T02:23:26.9437917Z     },
+2026-12-15T02:23:26.9438113Z     {
+2026-12-15T02:23:26.9438326Z       "name": "device-api37-controls",
+2026-12-15T02:23:26.9438790Z       "id": 152204963702,
+2026-12-15T02:23:26.9439023Z       "run_attempt": 2,
+2026-12-15T02:23:26.9439286Z       "started_at": "2026-12-15T01:20:00Z",
+2026-12-15T02:23:26.9439559Z       "completed_at": "2026-12-15T01:27:27Z",
+2026-12-15T02:23:26.9439833Z       "conclusion": "success"
+2026-12-15T02:23:26.9440075Z     },
+2026-12-15T02:23:26.9440267Z     {
+2026-12-15T02:23:26.9440498Z       "name": "device-api37-isolation",
+2026-12-15T02:23:26.9440781Z       "id": 152204963805,
+2026-12-15T02:23:26.9441013Z       "run_attempt": 2,
+2026-12-15T02:23:26.9441249Z       "started_at": "2026-12-15T01:20:00Z",
+2026-12-15T02:23:26.9441526Z       "completed_at": "2026-12-15T01:26:50Z",
+2026-12-15T02:23:26.9441807Z       "conclusion": "success"
+2026-12-15T02:23:26.9442050Z     },
+2026-12-15T02:23:26.9442246Z     {
+2026-12-15T02:23:26.9442486Z       "name": "device-api37-network-profiles",
+2026-12-15T02:23:26.9442784Z       "id": 152204963821,
+2026-12-15T02:23:26.9443026Z       "run_attempt": 2,
+2026-12-15T02:23:26.9443286Z       "started_at": "2026-12-15T01:20:00Z",
+2026-12-15T02:23:26.9443574Z       "completed_at": "2026-12-15T01:26:00Z",
+2026-12-15T02:23:26.9443862Z       "conclusion": "success"
+2026-12-15T02:23:26.9444099Z     },
+2026-12-15T02:23:26.9444289Z     {
+2026-12-15T02:23:26.9444493Z       "name": "retire",
+2026-12-15T02:23:26.9444716Z       "id": 152204963864,
+2026-12-15T02:23:26.9444949Z       "run_attempt": 2,
+2026-12-15T02:23:26.9445325Z       "started_at": "2026-12-15T02:16:26Z",
+2026-12-15T02:23:26.9445614Z       "completed_at": "2026-12-15T02:16:25Z",
+2026-12-15T02:23:26.9445891Z       "conclusion": "skipped"
+2026-12-15T02:23:26.9446143Z     },
+2026-12-15T02:23:26.9446335Z     {
+2026-12-15T02:23:26.9446540Z       "name": "device-tests",
+2026-12-15T02:23:26.9446787Z       "id": 152204963946,
+2026-12-15T02:23:26.9447016Z       "run_attempt": 2,
+2026-12-15T02:23:26.9447252Z       "started_at": "2026-12-15T01:20:00Z",
+2026-12-15T02:23:26.9447743Z       "completed_at": "2026-12-15T01:39:49Z",
+2026-12-15T02:23:26.9448027Z       "conclusion": "success"
+2026-12-15T02:23:26.9448267Z     },
+2026-12-15T02:23:26.9448460Z     {
+2026-12-15T02:23:26.9448591Z       "name": "device-tests-api35-regression",
+2026-12-15T02:23:26.9448681Z       "id": 152204964215,
+2026-12-15T02:23:26.9448787Z       "run_attempt": 2,
+2026-12-15T02:23:26.9448892Z       "started_at": "2026-12-15T01:20:00Z",
+2026-12-15T02:23:26.9448993Z       "completed_at": "2026-12-15T01:29:40Z",
+2026-12-15T02:23:26.9449102Z       "conclusion": "success"
+2026-12-15T02:23:26.9449186Z     },
+2026-12-15T02:23:26.9449278Z     {
+2026-12-15T02:23:26.9449379Z       "name": "cloud-play",
+2026-12-15T02:23:26.9449477Z       "id": 152204964296,
+2026-12-15T02:23:26.9449570Z       "run_attempt": 2,
+2026-12-15T02:23:26.9449678Z       "started_at": "2026-12-15T01:14:28Z",
+2026-12-15T02:23:26.9449791Z       "completed_at": "2026-12-15T01:16:27Z",
+2026-12-15T02:23:26.9449887Z       "conclusion": "success"
+2026-12-15T02:23:26.9449978Z     },
+2026-12-15T02:23:26.9450065Z     {
+2026-12-15T02:23:26.9450182Z       "name": "device-api37-browser-cloud",
+2026-12-15T02:23:26.9450270Z       "id": 152204964372,
+2026-12-15T02:23:26.9450372Z       "run_attempt": 2,
+2026-12-15T02:23:26.9450469Z       "started_at": "2026-12-15T01:20:00Z",
+2026-12-15T02:23:26.9450581Z       "completed_at": "2026-12-15T01:24:49Z",
+2026-12-15T02:23:26.9450683Z       "conclusion": "success"
+2026-12-15T02:23:26.9450767Z     },
+2026-12-15T02:23:26.9450860Z     {
+2026-12-15T02:23:26.9450979Z       "name": "device-api37-profile-upgrade",
+2026-12-15T02:23:26.9451077Z       "id": 152204964811,
+2026-12-15T02:23:26.9451171Z       "run_attempt": 2,
+2026-12-15T02:23:26.9451274Z       "started_at": "2026-12-15T01:24:52Z",
+2026-12-15T02:23:26.9451376Z       "completed_at": "2026-12-15T01:29:57Z",
+2026-12-15T02:23:26.9451484Z       "conclusion": "success"
+2026-12-15T02:23:26.9451572Z     },
+2026-12-15T02:23:26.9451657Z     {
+2026-12-15T02:23:26.9451816Z       "name": "device-api37-published-source-migration",
+2026-12-15T02:23:26.9452062Z       "id": 152204964919,
+2026-12-15T02:23:26.9452167Z       "run_attempt": 2,
+2026-12-15T02:23:26.9452264Z       "started_at": "2026-12-15T01:25:36Z",
+2026-12-15T02:23:26.9452377Z       "completed_at": "2026-12-15T01:30:34Z",
+2026-12-15T02:23:26.9452478Z       "conclusion": "success"
+2026-12-15T02:23:26.9452561Z     },
+2026-12-15T02:23:26.9452650Z     {
+2026-12-15T02:23:26.9452779Z       "name": "device-api37-same-source-upgrade",
+2026-12-15T02:23:26.9452878Z       "id": 152204964987,
+2026-12-15T02:23:26.9452986Z       "run_attempt": 2,
+2026-12-15T02:23:26.9453282Z       "started_at": "2026-12-15T01:26:02Z",
+2026-12-15T02:23:26.9453428Z       "completed_at": "2026-12-15T01:31:47Z",
+2026-12-15T02:23:26.9453613Z       "conclusion": "success"
+2026-12-15T02:23:26.9453785Z     },
+2026-12-15T02:23:26.9454085Z     {
+2026-12-15T02:23:26.9454247Z       "name": "cloud-smoke-4",
+2026-12-15T02:23:26.9454427Z       "id": 152205004429,
+2026-12-15T02:23:26.9454563Z       "run_attempt": 2,
+2026-12-15T02:23:26.9454758Z       "started_at": "2026-12-15T01:14:28Z",
+2026-12-15T02:23:26.9454884Z       "completed_at": "2026-12-15T01:15:28Z",
+2026-12-15T02:23:26.9455171Z       "conclusion": "success"
+2026-12-15T02:23:26.9455340Z     },
+2026-12-15T02:23:26.9455465Z     {
+2026-12-15T02:23:26.9455660Z       "name": "desktop-windows",
+2026-12-15T02:23:26.9455772Z       "id": 152205004959,
+2026-12-15T02:23:26.9456021Z       "run_attempt": 2,
+2026-12-15T02:23:26.9456282Z       "started_at": "2026-12-15T01:14:00Z",
+2026-12-15T02:23:26.9456481Z       "completed_at": "2026-12-15T01:20:58Z",
+2026-12-15T02:23:26.9456701Z       "conclusion": "success"
+2026-12-15T02:23:26.9456807Z     },
+2026-12-15T02:23:26.9457040Z     {
+2026-12-15T02:23:26.9457180Z       "name": "cloud-smoke-1",
+2026-12-15T02:23:26.9457554Z       "id": 152205013779,
+2026-12-15T02:23:26.9457693Z       "run_attempt": 2,
+2026-12-15T02:23:26.9457860Z       "started_at": "2026-12-15T01:15:24Z",
+2026-12-15T02:23:26.9458116Z       "completed_at": "2026-12-15T01:15:49Z",
+2026-12-15T02:23:26.9458261Z       "conclusion": "success"
+2026-12-15T02:23:26.9458430Z     },
+2026-12-15T02:23:26.9458558Z     {
+2026-12-15T02:23:26.9458762Z       "name": "cloud-smoke-8",
+2026-12-15T02:23:26.9458935Z       "id": 152205016627,
+2026-12-15T02:23:26.9459129Z       "run_attempt": 2,
+2026-12-15T02:23:26.9459269Z       "started_at": "2026-12-15T01:14:27Z",
+2026-12-15T02:23:26.9470756Z       "completed_at": "2026-12-15T01:15:22Z",
+2026-12-15T02:23:26.9470913Z       "conclusion": "success"
+2026-12-15T02:23:26.9471008Z     },
+2026-12-15T02:23:26.9471092Z     {
+2026-12-15T02:23:26.9471205Z       "name": "cloud-smoke-2",
+2026-12-15T02:23:26.9471300Z       "id": 152205032740,
+2026-12-15T02:23:26.9471412Z       "run_attempt": 2,
+2026-12-15T02:23:26.9471533Z       "started_at": "2026-12-15T01:15:11Z",
+2026-12-15T02:23:26.9471647Z       "completed_at": "2026-12-15T01:15:38Z",
+2026-12-15T02:23:26.9471755Z       "conclusion": "success"
+2026-12-15T02:23:26.9471839Z     },
+2026-12-15T02:23:26.9471937Z     {
+2026-12-15T02:23:26.9472039Z       "name": "cloud-smoke-6",
+2026-12-15T02:23:26.9472137Z       "id": 152205037599,
+2026-12-15T02:23:26.9472237Z       "run_attempt": 2,
+2026-12-15T02:23:26.9472340Z       "started_at": "2026-12-15T01:14:27Z",
+2026-12-15T02:23:26.9472451Z       "completed_at": "2026-12-15T01:15:09Z",
+2026-12-15T02:23:26.9472547Z       "conclusion": "success"
+2026-12-15T02:23:26.9472637Z     },
+2026-12-15T02:23:26.9472721Z     {
+2026-12-15T02:23:26.9472839Z       "name": "cloud-endurance-60",
+2026-12-15T02:23:26.9472926Z       "id": 152205040915,
+2026-12-15T02:23:26.9473027Z       "run_attempt": 2,
+2026-12-15T02:23:26.9473130Z       "started_at": "2026-12-15T01:14:27Z",
+2026-12-15T02:23:26.9473235Z       "completed_at": "2026-12-15T02:15:08Z",
+2026-12-15T02:23:26.9473340Z       "conclusion": "success"
+2026-12-15T02:23:26.9473426Z     },
+2026-12-15T02:23:26.9473515Z     {
+2026-12-15T02:23:26.9473615Z       "name": "cloud-host",
+2026-12-15T02:23:26.9473715Z       "id": 152205041064,
+2026-12-15T02:23:26.9474023Z       "run_attempt": 2,
+2026-12-15T02:23:26.9474141Z       "started_at": "2026-12-15T01:14:28Z",
+2026-12-15T02:23:26.9474261Z       "completed_at": "2026-12-15T01:18:06Z",
+2026-12-15T02:23:26.9474360Z       "conclusion": "success"
+2026-12-15T02:23:26.9474452Z     },
+2026-12-15T02:23:26.9474534Z     {
+2026-12-15T02:23:26.9474654Z       "name": "verify-complete-evidence",
+2026-12-15T02:23:26.9474743Z       "id": 152207356709,
+2026-12-15T02:23:26.9474848Z       "run_attempt": 2,
+2026-12-15T02:23:26.9474951Z       "started_at": "2026-12-15T02:21:27Z",
+2026-12-15T02:23:26.9475061Z       "completed_at": "2026-12-15T02:21:59Z",
+2026-12-15T02:23:26.9475166Z       "conclusion": "success"
+2026-12-15T02:23:26.9475252Z     }
+2026-12-15T02:23:26.9475343Z   ],
+2026-12-15T02:23:26.9475437Z   "status": "verified",
+2026-12-15T02:23:26.9475623Z   "testedSource": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+2026-12-15T02:23:26.9475714Z   "runId": 49436365369,
+2026-12-15T02:23:26.9476027Z   "runUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49436365369",
+2026-12-15T02:23:26.9476131Z   "runAttempt": 2,
+2026-12-15T02:23:26.9476229Z   "artifactId": 16833595005,
+2026-12-15T02:23:26.9476505Z   "artifactDigest": "sha256:f119c5148374738d5cd1daab68e238a504e30e2b110c8256206b27a7920bdc62",
+2026-12-15T02:23:26.9476646Z   "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+2026-12-15T02:23:26.9476747Z   "mainRunId": 49436365369,
+2026-12-15T02:23:26.9476970Z   "mainRunAttempt": 2,
+2026-12-15T02:23:26.9477070Z   "decision": {
+2026-12-15T02:23:26.9477162Z     "workflow": "ci",
+2026-12-15T02:23:26.9477451Z     "repository": "thanawutmalirum29-creator/Wut-Browser",
+2026-12-15T02:23:26.9477552Z     "platform": null,
+2026-12-15T02:23:26.9477641Z     "inputs": {
+2026-12-15T02:23:26.9477936Z       ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+2026-12-15T02:23:26.9478228Z       "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+2026-12-15T02:23:26.9478509Z       "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+2026-12-15T02:23:26.9478866Z       "gradle/wrapper/gradle-wrapper.properties": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+2026-12-15T02:23:26.9479136Z       "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+2026-12-15T02:23:26.9479430Z       "core/build.gradle.kts": "6cca1d6d70398ef8ef661eef1acbc3a242baa6375bba15dfdf46126db275c4b6",
+2026-12-15T02:23:26.9479723Z       "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a",
+2026-12-15T02:23:26.9480043Z       "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+2026-12-15T02:23:26.9480341Z       "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+2026-12-15T02:23:26.9480607Z       "cloud/Dockerfile": "880bf19542a07303bcc9c969e169257e7347ccbdff74f20dd2ea022e051b0c95",
+2026-12-15T02:23:26.9481071Z       "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257"
+2026-12-15T02:23:26.9481161Z     },
+2026-12-15T02:23:26.9481262Z     "run": 49436365369,
+2026-12-15T02:23:26.9481355Z     "attempt": 1,
+2026-12-15T02:23:26.9481510Z     "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+2026-12-15T02:23:26.9481647Z     "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+2026-12-15T02:23:26.9481801Z     "before": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+2026-12-15T02:23:26.9481901Z     "pr": null,
+2026-12-15T02:23:26.9481993Z     "mode": "test",
+2026-12-15T02:23:26.9482097Z     "environment": {
+2026-12-15T02:23:26.9482198Z       "ImageOS": "ubuntu26",
+2026-12-15T02:23:26.9482311Z       "ImageVersion": "20261129.15.1",
+2026-12-15T02:23:26.9482409Z       "RUNNER_ARCH": "X64",
+2026-12-15T02:23:26.9482508Z       "RUNNER_OS": "Linux",
+2026-12-15T02:23:26.9482628Z       "chrome": "Google Chrome 158.0.8127.88",
+2026-12-15T02:23:26.9482875Z       "docker": "29.4.2",
+2026-12-15T02:23:26.9482979Z       "emulator": "37.3.10",
+2026-12-15T02:23:26.9483085Z       "platform-tools": "37.0.3",
+2026-12-15T02:23:26.9483195Z       "build-tools;36.0.0": "36.0.0",
+2026-12-15T02:23:26.9483303Z       "platforms;android-36": "2",
+2026-12-15T02:23:26.9483453Z       "system-images;android-35;google_apis;x86_64": "9",
+2026-12-15T02:23:26.9483598Z       "system-images;android-37.0;google_apis;x86_64": "8"
+2026-12-15T02:23:26.9483691Z     },
+2026-12-15T02:23:26.9483954Z     "reason": "Full checks required (ValueError): PR, workflow, tree or environment differs",
+2026-12-15T02:23:26.9484045Z     "schema": 2,
+2026-12-15T02:23:26.9484146Z     "fingerprints": {
+2026-12-15T02:23:26.9484372Z       "android": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+2026-12-15T02:23:26.9484600Z       "cloud": "0612bccb8e5f42f612642d4f0646d6980c25afda48760a4fb3edbe5b67a584de",
+2026-12-15T02:23:26.9484817Z       "host": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897"
+2026-12-15T02:23:26.9484910Z     },
+2026-12-15T02:23:26.9485007Z     "components": {
+2026-12-15T02:23:26.9485220Z       "native": "9fe3379d897621774fe76b6286c67b4845803a15f844f86223c5fbf1f379271e",
+2026-12-15T02:23:26.9485432Z       "core": "48d6a7948458768e110e9db7a41230ca70e1e9d89b605327f8d3364a585e2fab",
+2026-12-15T02:23:26.9485669Z       "android-ui": "181d9f2deff82b8632c2cdf9e5f163e0f2b4215eb3b85ed47ca653ccbdd686c1",
+2026-12-15T02:23:26.9486037Z       "android-network": "d745198815591c1a4c4768be90e461a51839b64113808fc04355516587834df0",
+2026-12-15T02:23:26.9486289Z       "android-perf": "912c421faa689a8bc4050054334ceb8e6eeffce72f096b948fe2a80ad4cde945",
+2026-12-15T02:23:26.9486544Z       "android-keyboard": "e5d6b81a5839e811871c0ff70c5dd72782bc8d508e43bb2e436eb7de2f49e60e",
+2026-12-15T02:23:26.9486780Z       "android-host": "d912d7184b4f2b09243f1c733f4789a5bca614f29eb2810516efadb701435b71",
+2026-12-15T02:23:26.9487008Z       "receiver": "ac1db6859f80e217bb7a4b27f50d7f587b1a9856d71df1f5d68ab017e25c689b",
+2026-12-15T02:23:26.9487236Z       "network": "8d5ae32acd503f4baebea29fe332f43bc5607897ba11372ca868223f51e35ac2",
+2026-12-15T02:23:26.9487704Z       "keyboard": "39061abddf072991ccc74365a2838737dede9ba7e427ec20810413c7db39f272",
+2026-12-15T02:23:26.9487951Z       "direct-client": "2f3215c9f691a084714ca664ae1809b5f117c4865219624160d0b2c4d9b95f66",
+2026-12-15T02:23:26.9488173Z       "protocol": "74746433de61640f7f95a7bde6254a4c97f2552397d8c0e8e55e1d94e43b4f72",
+2026-12-15T02:23:26.9488379Z       "web": "527bd9b9935c82413ecc1daa9534711ba2be92fb91a8fce54687440d948441e3",
+2026-12-15T02:23:26.9488606Z       "web-app": "03520cc7a7c31ec2bb5ad0c224029bab0847aac13cad0e05934df2d14116e4a9",
+2026-12-15T02:23:26.9488836Z       "web-runtime": "6ff0f6c1b0f2de525239324a094ce609c09d6cf9268ecc2dcfa4458dc577b569",
+2026-12-15T02:23:26.9489053Z       "web-deps": "5a4920a1da94e71c067d4004e0b69a06f7bbbb9659387620d2a56154865a7131",
+2026-12-15T02:23:26.9489286Z       "web-ui": "adbe2353fe2121ef0f33aead0ee9692a58ae71ad5cddc8e3acb142b8053618da",
+2026-12-15T02:23:26.9489491Z       "web-perf": "41b35f6304e673f5e1263eea914351fb97e95eb33f6018b727944c0f9046d484",
+2026-12-15T02:23:26.9489744Z       "web-experiments": "889593b86a8d62d0409eadc938f2211a23f080821376a40417b8cc621e4f23dd",
+2026-12-15T02:23:26.9490014Z       "experiments-source": "e6ef84d6b3a57e6b5d8d940f12ec8bf77c47f1f886e4f5286a888df69bd6803a",
+2026-12-15T02:23:26.9490241Z       "windows": "ac0ac2d4083416d427e87a10e1511770341bdbbc4ccf73eb0ce5ff63e7edc504",
+2026-12-15T02:23:26.9490455Z       "linux": "01260a8b935e13595f5259f8a65121b9a5a03b3f65c3741cdee43f159ed9a4cb",
+2026-12-15T02:23:26.9490672Z       "desktop": "282c331b9971e306c8f1d1c0addbcc2bc80fb8aa9058eb92ca48ad3e6af01248",
+2026-12-15T02:23:26.9490938Z       "desktop-packaging": "94266ca6a5a0be7c09102bef75a99a437be230a5e643e110be489cb267e93664",
+2026-12-15T02:23:26.9491152Z       "gateway": "c9c50df9b973f4fdffa52b65936688c3fb1f4fafc1a06b1c03e8e952e00ad0e2",
+2026-12-15T02:23:26.9491535Z       "direct-host": "1ccfafb0878e38deb38b216bfce2aa2828658bdc492088fbfd2d591a8f162ff8",
+2026-12-15T02:23:26.9491764Z       "cloud-runtime": "77c55749804e068ee6f70c939448479c8f6fa4d64320b25d04f58f8fed05f82f",
+2026-12-15T02:23:26.9492003Z       "supervisor": "d442bc88cf3d1668d56a096f8648ebd3285ebabff991a6acd6029eb14d41e0d4",
+2026-12-15T02:23:26.9492230Z       "provider": "99f50ffd40253ae6d28e72c79ca7d00b99c6bf7dc31be51987a5d06c34a8992f",
+2026-12-15T02:23:26.9492447Z       "docker": "389ffc01493f2dbb4def9ff990ee0ed510a100559234dc5eceda56ca445224c9",
+2026-12-15T02:23:26.9492663Z       "android": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+2026-12-15T02:23:26.9492895Z       "android-tests": "ec24e8ea5486619770a0cc973b74c35bc8b957e022fedd794d511561e0cfaf4e",
+2026-12-15T02:23:26.9493102Z       "ci": "584a896c2b694a8764c3b3171d61675574d524df4a4dade539826cb1e09e5a7a",
+2026-12-15T02:23:26.9493312Z       "web-ci": "fe74080a039915d7e1b6c91e7b59a14335409944f9b3334afd40570dd8e68b08",
+2026-12-15T02:23:26.9493554Z       "prototype-ci": "8dc1a22981e6ceb06dd3f3e0d82c659d1041aa59a74835986354232ef70db460",
+2026-12-15T02:23:26.9493779Z       "host": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897",
+2026-12-15T02:23:26.9494005Z       "host-tests": "6b78bc9309298d0c9ac4e582c322f1cc5667f7a54f2dab433a468929c87eff6e",
+2026-12-15T02:23:26.9494223Z       "cloud": "0612bccb8e5f42f612642d4f0646d6980c25afda48760a4fb3edbe5b67a584de",
+2026-12-15T02:23:26.9494569Z       "cloud-tests": "545eec1542d3489493c9f579d0b34d6101ed79813a07a1f4c50219f35f58b4fd",
+2026-12-15T02:23:26.9494806Z       "packaging": "9e5b133a0e7f31342100addff7be8a5799bc1a291526da5a5e7b083d75e6e698",
+2026-12-15T02:23:26.9495049Z       "scheduling": "ab97be8d01eb5e5239dbd3bc712e069eb52deb250e9d2bb0a659596f8a3d4de5",
+2026-12-15T02:23:26.9495255Z       "release": "c8636998d398c183f408d67269a698d4f94b0c061880c5130d7d91b21b2e3e52"
+2026-12-15T02:23:26.9495348Z     },
+2026-12-15T02:23:26.9495437Z     "suites": {
+2026-12-15T02:23:26.9495542Z       "android": {
+2026-12-15T02:23:26.9495760Z         "build": "b712382454f21ed36fa330aabbbc73dd3980b043b7aee9ffac7f4f27b69de758",
+2026-12-15T02:23:26.9496010Z         "device-tests": "b4348bf82b3b06a5cc1b935d99e20928e39ec41887599896be93c2155face907",
+2026-12-15T02:23:26.9496331Z         "device-tests-api35-regression": "f404f478d97f9639f2f32a70f3ec49b80007e38adf833de2ea6484e24416edf2"
+2026-12-15T02:23:26.9496417Z       },
+2026-12-15T02:23:26.9496512Z       "cloud": {
+2026-12-15T02:23:26.9496751Z         "cloud-play": "a5b22ec623fb3c3257024c61ae5c264d1c9fc11aec15d25c252f5a81fd33bf27",
+2026-12-15T02:23:26.9497008Z         "cloud-smoke-1": "5d23a6fb81194cc01384af34d5f132aadacc98b28ae2490a05624cd2cfede60f",
+2026-12-15T02:23:26.9497249Z         "cloud-smoke-2": "c8a18cec3302b3f902e589d54dcc2fac4702f92fc485586e3351cd04e679d26c",
+2026-12-15T02:23:26.9497590Z         "cloud-smoke-4": "1c5dde2a70bb96be0a665cf93a263f40c213a31d681022c01f4140373c2207fd",
+2026-12-15T02:23:26.9497827Z         "cloud-smoke-6": "60892b110643a34418b65ed42d2791e574e719bb257059cdc7fdedafa15c128c",
+2026-12-15T02:23:26.9498054Z         "cloud-smoke-8": "67fb4d366901e7f9c7d1ff7782a6728a42d21c108a54b8c9fbaf72d54d456d53"
+2026-12-15T02:23:26.9498150Z       },
+2026-12-15T02:23:26.9498236Z       "host": {
+2026-12-15T02:23:26.9498460Z         "cloud-host": "5d0d359d4447c0f5384ce04eb90cb351e282777b0f1d9504ac77a320f16c3920"
+2026-12-15T02:23:26.9498556Z       }
+2026-12-15T02:23:26.9498642Z     }
+2026-12-15T02:23:26.9498739Z   },
+2026-12-15T02:23:26.9498832Z   "desktop": {
+2026-12-15T02:23:26.9498931Z     "linux": {
+2026-12-15T02:23:26.9499021Z       "source": {
+2026-12-15T02:23:26.9499127Z         "workflow": "ci",
+2026-12-15T02:23:26.9499293Z         "repository": "thanawutmalirum29-creator/Wut-Browser",
+2026-12-15T02:23:26.9499405Z         "platform": "linux",
+2026-12-15T02:23:26.9499508Z         "inputs": {
+2026-12-15T02:23:26.9499799Z           ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+2026-12-15T02:23:26.9500239Z           "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+2026-12-15T02:23:26.9500514Z           "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+2026-12-15T02:23:26.9500833Z           "desktop/electron-builder.yml": "bcf92b35eb857959bc990bf4a602c26f3c1a3811b443a9bfd9e360e2ebd63ae1",
+2026-12-15T02:23:26.9501123Z           "desktop/package.json": "d8dbfc48c3da7b74bc2dc7944c3b2685bdcce3e9bf4e3881a2a5137d8659a6dc",
+2026-12-15T02:23:26.9501416Z           "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+2026-12-15T02:23:26.9501731Z           "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+2026-12-15T02:23:26.9502003Z           "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+2026-12-15T02:23:26.9502350Z           "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+2026-12-15T02:23:26.9502644Z           "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2"
+2026-12-15T02:23:26.9502734Z         },
+2026-12-15T02:23:26.9502844Z         "run": 49436365369,
+2026-12-15T02:23:26.9502937Z         "attempt": 1,
+2026-12-15T02:23:26.9503090Z         "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+2026-12-15T02:23:26.9503350Z         "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+2026-12-15T02:23:26.9503501Z         "before": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+2026-12-15T02:23:26.9503594Z         "pr": null,
+2026-12-15T02:23:26.9503692Z         "mode": "test",
+2026-12-15T02:23:26.9503795Z         "environment": {
+2026-12-15T02:23:26.9503897Z           "ImageOS": "ubuntu24",
+2026-12-15T02:23:26.9504017Z           "ImageVersion": "20261129.29.1",
+2026-12-15T02:23:26.9504116Z           "RUNNER_ARCH": "X64",
+2026-12-15T02:23:26.9504223Z           "RUNNER_OS": "Linux",
+2026-12-15T02:23:26.9504320Z           "node": "v24.24.0",
+2026-12-15T02:23:26.9504425Z           "npm": "11.21.3",
+2026-12-15T02:23:26.9504557Z           "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+2026-12-15T02:23:26.9504675Z           "chrome": "Google Chrome 158.0.8127.88",
+2026-12-15T02:23:26.9504798Z           "browser": "/usr/bin/google-chrome"
+2026-12-15T02:23:26.9504885Z         },
+2026-12-15T02:23:26.9505150Z         "reason": "Full checks required (ValueError): PR, workflow, tree or environment differs",
+2026-12-15T02:23:26.9505241Z         "schema": 2,
+2026-12-15T02:23:26.9505350Z         "fingerprints": {
+2026-12-15T02:23:26.9505571Z           "linux": "fb0f839cf322460495faefb6c7b3cdf1d52a75811916cc0a680ce4582c21aea3"
+2026-12-15T02:23:26.9505671Z         },
+2026-12-15T02:23:26.9505763Z         "components": {
+2026-12-15T02:23:26.9505985Z           "native": "eb660283af631d254de93ce523ae5d0d452b3633e763016f76e667cc82dd373b",
+2026-12-15T02:23:26.9506186Z           "core": "6e22d97522ed5e57ca07178f332be0ff72d503b089476eca3e8f934b784bc6e0",
+2026-12-15T02:23:26.9506429Z           "android-ui": "d16b0c58943ba1ca937e2375ec7918722c2a5969f7cfe88ee2f857f94c5d2a19",
+2026-12-15T02:23:26.9506684Z           "android-network": "64241d45bc65f07771a29de1bd137b7378b8df49f2a97e283288586871bcb350",
+2026-12-15T02:23:26.9506917Z           "android-perf": "4411a65a645864735dc51a48ad87ef30774056173892210afd659e2c15ed733c",
+2026-12-15T02:23:26.9507170Z           "android-keyboard": "90142db0557f8e2553f4600644c6e966b999ef62c256e4e625f2c9d01c08fb98",
+2026-12-15T02:23:26.9507711Z           "android-host": "235473fafe55c8a3fc23b28e90972be36cd6c2b74e8153691ddefff9760e5d32",
+2026-12-15T02:23:26.9508041Z           "receiver": "13ab2e500b743515d7c23e5f9bce7e09abd2d08e71900b5f1de3d15fe877e2af",
+2026-12-15T02:23:26.9508359Z           "network": "2939b56ffc8f80b5e571b05134194fe1c47e82b0692695b1b8c27f524993609e",
+2026-12-15T02:23:26.9508606Z           "keyboard": "7c59bec7f6015024691ac517c52c01130c6dc9802ef3b6358b91076a8ccf5e80",
+2026-12-15T02:23:26.9509007Z           "direct-client": "974641d9bf1b09a8569ad3ccdca688ec9f1968774fff595f7f19c0f34ea62491",
+2026-12-15T02:23:26.9509224Z           "protocol": "594e131df83da7f4245f50965d493aff33292e2b3743f1decc27a85f146553bc",
+2026-12-15T02:23:26.9509444Z           "web": "dfdda001ba4b228cf6348569ebc04be0417eaa9b4a951358d7d291d83f225642",
+2026-12-15T02:23:26.9509657Z           "web-app": "06ef313b6db13afa0a3d221ec988688136ff168750ef039611f355040db05ccd",
+2026-12-15T02:23:26.9509896Z           "web-runtime": "7ca36c83cd6381b8d2352604f451be485234ce945ad19813f4211147ca68dfae",
+2026-12-15T02:23:26.9510120Z           "web-deps": "a278bb7ffc3825fdd9877ab4e61ff240970ccf27199c89e78b2a23642f809773",
+2026-12-15T02:23:26.9510326Z           "web-ui": "8d5b39bef4f6631024e9617a286ec6d812516c4ea8f387a14374fd1198e45ab5",
+2026-12-15T02:23:26.9510548Z           "web-perf": "117788ed4cde7c0addf0fe94d943e2815f62629d2751469c0aa5c91e55580cf7",
+2026-12-15T02:23:26.9510802Z           "web-experiments": "b3fa0a0a9d31f43105f717d8c12b98fa4da3e9be446d2702f95a0b26aae57abb",
+2026-12-15T02:23:26.9511083Z           "experiments-source": "9547a71cf8a342e682fbc3ac14cce3f2646a986ef18415e14ed26ebcd80e0cc2",
+2026-12-15T02:23:26.9511302Z           "windows": "acca6bf8f7a983584e28b30d46c4340817fa5850554b2d199737f6311c6b83f9",
+2026-12-15T02:23:26.9511514Z           "linux": "fb0f839cf322460495faefb6c7b3cdf1d52a75811916cc0a680ce4582c21aea3",
+2026-12-15T02:23:26.9511917Z           "desktop": "bfa9db7f36a0f0e203f166fb2f1c29aa9068e42d26c31f313a77119ec688219c",
+2026-12-15T02:23:26.9512175Z           "desktop-packaging": "950856fc49781bf13100cd0ac50108a12ff9778614389b496e15d39a3ea5cd3a",
+2026-12-15T02:23:26.9512398Z           "gateway": "3dd85303def21b5093b5b25ef4d9eb615c6ec61c50d249ce807be0046752aefc",
+2026-12-15T02:23:26.9512628Z           "direct-host": "7ae9985170565a3067c7096416df051eeb9457cbf2203ffa9ba41e6e9bf28d98",
+2026-12-15T02:23:26.9512866Z           "cloud-runtime": "20316ba9a9c23e141425cca6705fc270f50ec721aad695b1cfaf60775feadd5c",
+2026-12-15T02:23:26.9513102Z           "supervisor": "56cdfe09a9b72202771168808afe15b6b572b8d89424fb7d73610499130df033",
+2026-12-15T02:23:26.9513333Z           "provider": "c5dcb9ca3b05a4ced9ab768f5b23c7638ba3eb4d5800fa964fb41038a341b2ab",
+2026-12-15T02:23:26.9513557Z           "docker": "f5c022516f512fd5ad79e8aa16d339c20be80c1281b67ef0c9da34f396937dd3",
+2026-12-15T02:23:26.9513765Z           "android": "4d41892e672e11c3d68d52f79b4e42bdbaab608129303f43b7550f7b13168119",
+2026-12-15T02:23:26.9514012Z           "android-tests": "571762846c2ce1877578a8be0647c673ac5aadfdbee9d399e1500dd73b494cef",
+2026-12-15T02:23:26.9514224Z           "ci": "c610819fbde64a4dfc7c8d8000b7a164770f17d2395045f6f651313cce03f67d",
+2026-12-15T02:23:26.9514431Z           "web-ci": "6082d8aa1a93d408e09f1034289093c67ecbfde1a8a414e2d2d0dce41f0350bb",
+2026-12-15T02:23:26.9514671Z           "prototype-ci": "01a606f123d0360c71109ac1de593a029ffa6f4f01ba60b863b266328354b2bf",
+2026-12-15T02:23:26.9514882Z           "host": "e3348c10315c84ea5a0bc32b4ec28c41e10e5fafaf0d23d1cdd7ae5c5ea587bf",
+2026-12-15T02:23:26.9515123Z           "host-tests": "df72cfabc45703bc00970fc0f3571103e3f3f0ff3ebbf27122e5122057f12854",
+2026-12-15T02:23:26.9515333Z           "cloud": "23c3fb5beae701bc88d18012899e52b9145968197348ad294b56156a3646dda7",
+2026-12-15T02:23:26.9515556Z           "cloud-tests": "5f830c012c6c6708ef7c2715ce83d2e098995c1247f8b52b3d134e63698fb243",
+2026-12-15T02:23:26.9515797Z           "packaging": "e5807abb41fb8c580dba8f229482dbd4e2f6787a562066c7874b1d14736570a0",
+2026-12-15T02:23:26.9516023Z           "scheduling": "c001e7189def493c35960df7aa878dfef18cde362ccd42e5e30e7576a43aa7f0",
+2026-12-15T02:23:26.9516242Z           "release": "7ad0024e599a70e5e380de6ae3acf0e50be3e9e7d7920311b1fbe1239baf22cf"
+2026-12-15T02:23:26.9516332Z         },
+2026-12-15T02:23:26.9516421Z         "suites": {
+2026-12-15T02:23:26.9516519Z           "linux": {
+2026-12-15T02:23:26.9516770Z             "desktop-linux": "89f80c9a63a7fbc2baf4d1d6e36d15dae5a3acc504c8c9ba8a18007393b45750"
+2026-12-15T02:23:26.9516969Z           }
+2026-12-15T02:23:26.9517052Z         }
+2026-12-15T02:23:26.9517141Z       },
+2026-12-15T02:23:26.9517229Z       "checks": {
+2026-12-15T02:23:26.9517527Z         "installers": [
+2026-12-15T02:23:26.9517661Z           {
+2026-12-15T02:23:26.9517764Z             "status": "passed",
+2026-12-15T02:23:26.9517880Z             "executable": "wut-browser",
+2026-12-15T02:23:26.9517980Z             "platform": "linux",
+2026-12-15T02:23:26.9518128Z             "scope": "installer-launch-and-isolation",
+2026-12-15T02:23:26.9518222Z             "versions": {
+2026-12-15T02:23:26.9518329Z               "electron": "45.7.0",
+2026-12-15T02:23:26.9518426Z               "chrome": "156.0.8078.129"
+2026-12-15T02:23:26.9518523Z             }
+2026-12-15T02:23:26.9518612Z           },
+2026-12-15T02:23:26.9518696Z           {
+2026-12-15T02:23:26.9518802Z             "status": "passed",
+2026-12-15T02:23:26.9518905Z             "executable": "wut-browser",
+2026-12-15T02:23:26.9519016Z             "platform": "linux",
+2026-12-15T02:23:26.9519141Z             "scope": "installer-launch-and-isolation",
+2026-12-15T02:23:26.9519239Z             "versions": {
+2026-12-15T02:23:26.9519344Z               "electron": "45.7.0",
+2026-12-15T02:23:26.9519437Z               "chrome": "156.0.8078.129"
+2026-12-15T02:23:26.9519531Z             }
+2026-12-15T02:23:26.9519616Z           }
+2026-12-15T02:23:26.9519707Z         ],
+2026-12-15T02:23:26.9519794Z         "sha256": {
+2026-12-15T02:23:26.9520232Z           "wut-browser-0.2.1.AppImage": "9869f5aff9bc0307210ff22ac214040b191f6277012e79706035008328715a00",
+2026-12-15T02:23:26.9520508Z           "wut-browser-0.2.1.deb": "1b68ced5b533ae5af8941e7e3ded7f73bbe418b66b36c32789c9d8d58a80f8f8",
+2026-12-15T02:23:26.9520798Z           "wut-web-0.3.6-static.zip": "c442dda99526786084ba34c7ef1a9c52d55a2ed6adaeb339c073fbfca2918a6c"
+2026-12-15T02:23:26.9520891Z         },
+2026-12-15T02:23:26.9520981Z         "tests": 72,
+2026-12-15T02:23:26.9521082Z         "app": [
+2026-12-15T02:23:26.9521166Z           {
+2026-12-15T02:23:26.9521266Z             "status": "passed",
+2026-12-15T02:23:26.9521360Z             "platform": "linux",
+2026-12-15T02:23:26.9521528Z             "scope": "isolation-navigation-recovery-and-reopen",
+2026-12-15T02:23:26.9521639Z             "versions": {
+2026-12-15T02:23:26.9521736Z               "electron": "45.7.0",
+2026-12-15T02:23:26.9521841Z               "chrome": "156.0.8078.129"
+2026-12-15T02:23:26.9521924Z             }
+2026-12-15T02:23:26.9522021Z           }
+2026-12-15T02:23:26.9522110Z         ],
+2026-12-15T02:23:26.9522200Z         "network": [
+2026-12-15T02:23:26.9522290Z           {
+2026-12-15T02:23:26.9522380Z             "status": "passed",
+2026-12-15T02:23:26.9522481Z             "platform": "linux",
+2026-12-15T02:23:26.9522674Z             "scope": "cloud-profiles-input-navigation-failover-and-host",
+2026-12-15T02:23:26.9522795Z             "recovery": "os-vault-reopen",
+2026-12-15T02:23:26.9522887Z             "versions": {
+2026-12-15T02:23:26.9522995Z               "electron": "45.7.0",
+2026-12-15T02:23:26.9523098Z               "chrome": "156.0.8078.129"
+2026-12-15T02:23:26.9523183Z             }
+2026-12-15T02:23:26.9523272Z           }
+2026-12-15T02:23:26.9523355Z         ]
+2026-12-15T02:23:26.9523444Z       },
+2026-12-15T02:23:26.9523531Z       "artifact": {
+2026-12-15T02:23:26.9523630Z         "id": 16831571779,
+2026-12-15T02:23:26.9523870Z         "digest": "sha256:165332e2679ba5cc6ddb560336164823e77a8e221ca87b7db5e4072424e94a03"
+2026-12-15T02:23:26.9523964Z       }
+2026-12-15T02:23:26.9524053Z     },
+2026-12-15T02:23:26.9524142Z     "windows": {
+2026-12-15T02:23:26.9524239Z       "source": {
+2026-12-15T02:23:26.9524332Z         "workflow": "ci",
+2026-12-15T02:23:26.9524500Z         "repository": "thanawutmalirum29-creator/Wut-Browser",
+2026-12-15T02:23:26.9524602Z         "platform": "windows",
+2026-12-15T02:23:26.9524700Z         "inputs": {
+2026-12-15T02:23:26.9524991Z           ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+2026-12-15T02:23:26.9525441Z           "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+2026-12-15T02:23:26.9525726Z           "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+2026-12-15T02:23:26.9526035Z           "desktop/electron-builder.yml": "bcf92b35eb857959bc990bf4a602c26f3c1a3811b443a9bfd9e360e2ebd63ae1",
+2026-12-15T02:23:26.9526326Z           "desktop/package.json": "d8dbfc48c3da7b74bc2dc7944c3b2685bdcce3e9bf4e3881a2a5137d8659a6dc",
+2026-12-15T02:23:26.9526622Z           "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+2026-12-15T02:23:26.9526928Z           "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+2026-12-15T02:23:26.9527208Z           "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+2026-12-15T02:23:26.9527801Z           "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+2026-12-15T02:23:26.9528104Z           "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2"
+2026-12-15T02:23:26.9528192Z         },
+2026-12-15T02:23:26.9528295Z         "run": 49436365369,
+2026-12-15T02:23:26.9528396Z         "attempt": 1,
+2026-12-15T02:23:26.9528546Z         "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+2026-12-15T02:23:26.9528836Z         "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+2026-12-15T02:23:26.9528981Z         "before": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+2026-12-15T02:23:26.9529077Z         "pr": null,
+2026-12-15T02:23:26.9529169Z         "mode": "test",
+2026-12-15T02:23:26.9529273Z         "environment": {
+2026-12-15T02:23:26.9529382Z           "ImageOS": "win25-vs2026",
+2026-12-15T02:23:26.9529489Z           "ImageVersion": "20261207.335.1",
+2026-12-15T02:23:26.9529591Z           "RUNNER_ARCH": "X64",
+2026-12-15T02:23:26.9529695Z           "RUNNER_OS": "Windows",
+2026-12-15T02:23:26.9529794Z           "node": "v24.24.0",
+2026-12-15T02:23:26.9529886Z           "npm": "11.21.3",
+2026-12-15T02:23:26.9530015Z           "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+2026-12-15T02:23:26.9530116Z           "chrome": "158.0.8127.108",
+2026-12-15T02:23:26.9530328Z           "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+2026-12-15T02:23:26.9530418Z         },
+2026-12-15T02:23:26.9530675Z         "reason": "Full checks required (ValueError): PR, workflow, tree or environment differs",
+2026-12-15T02:23:26.9530771Z         "schema": 2,
+2026-12-15T02:23:26.9530865Z         "fingerprints": {
+2026-12-15T02:23:26.9531089Z           "windows": "a2149f248fb377777477a06b68e9f31c64eb61084a3192ba1a44d2b884d18caf"
+2026-12-15T02:23:26.9531175Z         },
+2026-12-15T02:23:26.9531276Z         "components": {
+2026-12-15T02:23:26.9531497Z           "native": "affd3ddd047c7268103430d0203483c97a66c9994dfe850b9f9d0c6c71ea7126",
+2026-12-15T02:23:26.9531710Z           "core": "8ce2c012b805b3fb41bd4ead16b825ab4707a6f63fe7c932299c44302d0df2b5",
+2026-12-15T02:23:26.9531963Z           "android-ui": "1abcd6e7e895d156ff7dccb3b9159a8633d05cb0e22fec58f237cb4d125ea1ff",
+2026-12-15T02:23:26.9532220Z           "android-network": "499cd1efcf648847c29ffe326af8f2de9e5b172610462939aac66989c1e50a0d",
+2026-12-15T02:23:26.9532467Z           "android-perf": "40719fb3d758767b2960e654dd54bb9b43811c941ac819e9da7d6fe8233b041e",
+2026-12-15T02:23:26.9532725Z           "android-keyboard": "3d24cd9f3fc8339d22411b00486a6531d95600deba07e199d6531d3bb6936d4c",
+2026-12-15T02:23:26.9532956Z           "android-host": "5916c276796154dfb0cf8ced868565073befe29155bc93e9982d0f41d547ade4",
+2026-12-15T02:23:26.9533190Z           "receiver": "23a92a5f8a383c366ec12fa8a3a12398c67aa9a0f4e8ba685fd8326ed251a43a",
+2026-12-15T02:23:26.9533399Z           "network": "4706d8eee62032e277110158023edf379b8565fc5f22a1de3b231081f4b92010",
+2026-12-15T02:23:26.9533761Z           "keyboard": "d9cdd6924bf0fd0be6f4d286d6a57a5933a0435092d3c442f3eeb4599bf7990e",
+2026-12-15T02:23:26.9534008Z           "direct-client": "d7e2edbb9057058dd33b1e187973caff7aa0306f65bf271d559d3447dfd2d68a",
+2026-12-15T02:23:26.9534233Z           "protocol": "0c4a8c64cd4208c4b0e34cbb4063bf6bd581b9732ae306b7002a815e87ea54e7",
+2026-12-15T02:23:26.9534449Z           "web": "510f1ec5ab00f7bbd6279706dc571aba5406ab950bedc6fa6374fe8a19a149e4",
+2026-12-15T02:23:26.9534670Z           "web-app": "b267f09118fbc1f8ad94a90c2b7c09b3ba81b2cdb7b971bc5bb64aba3b4c80d5",
+2026-12-15T02:23:26.9534910Z           "web-runtime": "604f5c1ac0b6dd55549f46ec4bae28d00bf01778174f38313005c7e14274b4d6",
+2026-12-15T02:23:26.9535125Z           "web-deps": "5f8651fb5a8bd2f90a5123463413ab5edd1304ac70847d18c2ca0b2e4e83985f",
+2026-12-15T02:23:26.9535333Z           "web-ui": "9a557288597677a523148bede128c286e54a60684cb7b8f08c911d70bbf9c225",
+2026-12-15T02:23:26.9535552Z           "web-perf": "00b303028ae8c8549be0cee91be011b3fe6206330b910fba3dfae0306aeb7642",
+2026-12-15T02:23:26.9535811Z           "web-experiments": "9b88deb5483d4d439c2a04bba59a6afef65b8b29f473be3cca0ff62a39f86b79",
+2026-12-15T02:23:26.9536079Z           "experiments-source": "591552a31a771894908ff6af7281c963d6c8d774a68a5e91e279b34c6940c43a",
+2026-12-15T02:23:26.9536284Z           "windows": "a2149f248fb377777477a06b68e9f31c64eb61084a3192ba1a44d2b884d18caf",
+2026-12-15T02:23:26.9536590Z           "linux": "4455c041901a55a4024debc4afc648013c0d797299031f14784391e46ecc0d72",
+2026-12-15T02:23:26.9536818Z           "desktop": "9a43431b0d8f69704ebb70a6db24ba05f3e633e99be05a1478c60efe6f9f5dab",
+2026-12-15T02:23:26.9537086Z           "desktop-packaging": "c392a85e21a3ae7a21c5aa98f7848e1e0f6bce91d13b1a04aaab771484d75cad",
+2026-12-15T02:23:26.9537517Z           "gateway": "abe13bc9fc43ebfa7170962a0ac55eb2449e22b7d3fe02e669373e23041fd9c3",
+2026-12-15T02:23:26.9537760Z           "direct-host": "f2785320f92964d1bba1e84e57c81b7ad63df70dea29754c9c1db654a13546f7",
+2026-12-15T02:23:26.9538003Z           "cloud-runtime": "0584156f1f7db13a65db9604583b5144ef0f2032cf60a2241d2393e76328a903",
+2026-12-15T02:23:26.9538240Z           "supervisor": "0bd61bf1bc70bb9ca77934bb8ce500e913c0767d50e043b4cbcaccf3800f204b",
+2026-12-15T02:23:26.9538462Z           "provider": "43965d6f61d4ca6603cf9516949c9496ba9a56516e22461ad2dfa5b49cd16f0d",
+2026-12-15T02:23:26.9538684Z           "docker": "8e5e2e32a3a5abc75f03e22d208c71de7c50750f3b2d9cb96e80ab1c60887f4c",
+2026-12-15T02:23:26.9538896Z           "android": "1f4ac70c1f510469666064dcff4dc5439429626c20562f8cbfed157dd29cdb79",
+2026-12-15T02:23:26.9539138Z           "android-tests": "14a2d8d807085064feed46acd92fc6b3fe8f69a485cfb4f31078600ed483108c",
+2026-12-15T02:23:26.9539385Z           "ci": "9a8e3cfa2ecf6df6b0b29ae483e0fc08a53e2b04dd3d76d9d62899728909fb5f",
+2026-12-15T02:23:26.9539605Z           "web-ci": "f8e47ad1fa374bb21b5f62b7a189650ee8b29b06b18e75adb9ecf76fd476084e",
+2026-12-15T02:23:26.9539847Z           "prototype-ci": "74351cc3ae1b84b8808b6c6ca198911bbfe70eb78d7c49840bcae18cf58f5763",
+2026-12-15T02:23:26.9540047Z           "host": "0599b101bb974b8a714d7820a46d6d76f66853004df83f27145db391e30cf7d8",
+2026-12-15T02:23:26.9540280Z           "host-tests": "0c4b923121c25e7af463a1cdd8e051e7b74d449b26f7e3d37b638f998afa54e1",
+2026-12-15T02:23:26.9540485Z           "cloud": "a4d55e31b175b2455e6694d4a350b38f318e466eb3b250b725fa43ac95f802e5",
+2026-12-15T02:23:26.9540720Z           "cloud-tests": "64c1429bd70e1b692bbab6c647287e50436447648d710ff581ecad587e4ea669",
+2026-12-15T02:23:26.9540966Z           "packaging": "5a80b1befc7a0e9502d3abc3dc36e2d13133539dadccebe1037039c4a054524b",
+2026-12-15T02:23:26.9541193Z           "scheduling": "658a345057dc3b865a65d654a58949f59ca4b4956bd0603f8ca4232f00e7672e",
+2026-12-15T02:23:26.9541423Z           "release": "34aa9c98a36b64f44bf59d38e83fa99cc3ccaffbb0d25fc00f28f040393396d3"
+2026-12-15T02:23:26.9541509Z         },
+2026-12-15T02:23:26.9541605Z         "suites": {
+2026-12-15T02:23:26.9541695Z           "windows": {
+2026-12-15T02:23:26.9542081Z             "desktop-windows": "18e90de1a54529e223f336236075930624cc35eb556888e5206399a1692766e9"
+2026-12-15T02:23:26.9542175Z           }
+2026-12-15T02:23:26.9542258Z         }
+2026-12-15T02:23:26.9542345Z       },
+2026-12-15T02:23:26.9542433Z       "checks": {
+2026-12-15T02:23:26.9542531Z         "installers": [
+2026-12-15T02:23:26.9542613Z           {
+2026-12-15T02:23:26.9542721Z             "status": "passed",
+2026-12-15T02:23:26.9542836Z             "executable": "Wut Browser.exe",
+2026-12-15T02:23:26.9542949Z             "platform": "win32",
+2026-12-15T02:23:26.9543092Z             "scope": "installer-launch-and-isolation",
+2026-12-15T02:23:26.9543185Z             "versions": {
+2026-12-15T02:23:26.9543291Z               "electron": "45.7.0",
+2026-12-15T02:23:26.9543389Z               "chrome": "156.0.8078.129"
+2026-12-15T02:23:26.9543481Z             }
+2026-12-15T02:23:26.9543566Z           },
+2026-12-15T02:23:26.9543656Z           {
+2026-12-15T02:23:26.9543749Z             "status": "passed",
+2026-12-15T02:23:26.9543905Z             "executable": "wut-browser-0.2.1-portable.exe",
+2026-12-15T02:23:26.9544005Z             "platform": "win32",
+2026-12-15T02:23:26.9544128Z             "scope": "installer-launch-and-isolation",
+2026-12-15T02:23:26.9544227Z             "versions": {
+2026-12-15T02:23:26.9544320Z               "electron": "45.7.0",
+2026-12-15T02:23:26.9544423Z               "chrome": "156.0.8078.129"
+2026-12-15T02:23:26.9544507Z             }
+2026-12-15T02:23:26.9544596Z           }
+2026-12-15T02:23:26.9544808Z         ],
+2026-12-15T02:23:26.9544901Z         "sha256": {
+2026-12-15T02:23:26.9545219Z           "wut-browser-0.2.1-setup.exe": "3c13f66fa6c3327055c1eb3ae547d0cb777b25fbc2bb930ea8362d228d8e65d8",
+2026-12-15T02:23:26.9545513Z           "wut-browser-0.2.1-portable.exe": "9329a33ef9e34f44ee8864087a504855b15af98d837b25d219db90259c67a601"
+2026-12-15T02:23:26.9545601Z         },
+2026-12-15T02:23:26.9545690Z         "tests": 72,
+2026-12-15T02:23:26.9545788Z         "app": [
+2026-12-15T02:23:26.9545876Z           {
+2026-12-15T02:23:26.9545978Z             "status": "passed",
+2026-12-15T02:23:26.9546076Z             "platform": "win32",
+2026-12-15T02:23:26.9546238Z             "scope": "isolation-navigation-recovery-and-reopen",
+2026-12-15T02:23:26.9546336Z             "versions": {
+2026-12-15T02:23:26.9546427Z               "electron": "45.7.0",
+2026-12-15T02:23:26.9546532Z               "chrome": "156.0.8078.129"
+2026-12-15T02:23:26.9546614Z             }
+2026-12-15T02:23:26.9546713Z           }
+2026-12-15T02:23:26.9546805Z         ],
+2026-12-15T02:23:26.9546893Z         "network": [
+2026-12-15T02:23:26.9546979Z           {
+2026-12-15T02:23:26.9547071Z             "status": "passed",
+2026-12-15T02:23:26.9547170Z             "platform": "win32",
+2026-12-15T02:23:26.9547589Z             "scope": "cloud-profiles-input-navigation-failover-and-host",
+2026-12-15T02:23:26.9547708Z             "recovery": "os-vault-reopen",
+2026-12-15T02:23:26.9547799Z             "versions": {
+2026-12-15T02:23:26.9547905Z               "electron": "45.7.0",
+2026-12-15T02:23:26.9548006Z               "chrome": "156.0.8078.129"
+2026-12-15T02:23:26.9548091Z             }
+2026-12-15T02:23:26.9548180Z           }
+2026-12-15T02:23:26.9548262Z         ]
+2026-12-15T02:23:26.9548351Z       },
+2026-12-15T02:23:26.9548439Z       "artifact": {
+2026-12-15T02:23:26.9548543Z         "id": 16831519055,
+2026-12-15T02:23:26.9548778Z         "digest": "sha256:5574670356b8d883ee9b58d78c34923c75dcdd198fb164c40478e0ece09c3d87"
+2026-12-15T02:23:26.9548875Z       }
+2026-12-15T02:23:26.9548964Z     }
+2026-12-15T02:23:26.9549046Z   },
+2026-12-15T02:23:26.9549141Z   "container": {
+2026-12-15T02:23:26.9549372Z     "image": "sha256:22f02afade58bb1bc0057853b58a9bcfbff31d2c6805e67cb3e13658e2baeeb8",
+2026-12-15T02:23:26.9549506Z     "file": "wut-cloud-host-0.2.1.docker.tar.gz",
+2026-12-15T02:23:26.9549724Z     "sha256": "0f1dad3a14f48fb81405d8ee470a8d40b45c697374d32f1403dc9a01ac286781",
+2026-12-15T02:23:26.9549821Z     "artifact": {
+2026-12-15T02:23:26.9550069Z       "id": 16830474729,
+2026-12-15T02:23:26.9550309Z       "digest": "sha256:cd426f8e9bd0dbf95649c8adafc6a9df16d7d3197b9df771ed75aa1ccc252415"
+2026-12-15T02:23:26.9550397Z     }
+2026-12-15T02:23:26.9550480Z   }
+2026-12-15T02:23:26.9550577Z }
+2026-12-15T02:23:46.0614080Z Verified web run 49436365378 for eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T02:23:46.0614972Z Verified web-experiments run 49436365366 for eefcbb041b2a285bc1145794867d6aa33c948ba8
+2026-12-15T02:23:52.9918658Z ##[group]Run python3 scripts/release_pipeline.py seal
+2026-12-15T02:23:52.9919096Z [36;1mpython3 scripts/release_pipeline.py seal[0m
+2026-12-15T02:23:52.9953548Z shell: /usr/bin/bash -e {0}
+2026-12-15T02:23:52.9953825Z env:
+2026-12-15T02:23:52.9954047Z   RELEASE_TAG: v0.2.1-preview
+2026-12-15T02:23:52.9954325Z   RELEASE_CHANNEL: preview
+2026-12-15T02:23:52.9954575Z   EVIDENCE_RUN_ID: 49436365369
+2026-12-15T02:23:52.9954842Z   APK: wut-browser-0.2.1.apk
+2026-12-15T02:23:52.9955112Z   BASELINE: wut-browser-0.2.0.apk
+2026-12-15T02:23:52.9955407Z   BASELINE_VERSION: 0.2.0
+2026-12-15T02:23:52.9955644Z ##[endgroup]
+2026-12-15T02:23:53.8309775Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-15T02:23:53.8310215Z with:
+2026-12-15T02:23:53.8310446Z   name: release-validate-1
+2026-12-15T02:23:53.8310707Z   retention-days: 30
+2026-12-15T02:23:53.8310955Z   compression-level: 0
+2026-12-15T02:23:53.8311194Z   if-no-files-found: error
+2026-12-15T02:23:53.8311440Z   path: checkpoint/
+2026-12-15T02:23:53.8311666Z   overwrite: false
+2026-12-15T02:23:53.8311899Z   include-hidden-files: false
+2026-12-15T02:23:53.8312160Z env:
+2026-12-15T02:23:53.8312380Z   RELEASE_TAG: v0.2.1-preview
+2026-12-15T02:23:53.8312646Z   RELEASE_CHANNEL: preview
+2026-12-15T02:23:53.8312891Z   EVIDENCE_RUN_ID: 49436365369
+2026-12-15T02:23:53.8313161Z   APK: wut-browser-0.2.1.apk
+2026-12-15T02:23:53.8313425Z   BASELINE: wut-browser-0.2.0.apk
+2026-12-15T02:23:53.8313700Z   BASELINE_VERSION: 0.2.0
+2026-12-15T02:23:53.8313956Z ##[endgroup]
+2026-12-15T02:23:54.0117236Z (node:3009) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T02:23:54.0118686Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T02:23:54.0280265Z With the provided path, there will be 10 files uploaded
+2026-12-15T02:23:54.0280856Z Artifact name is valid!
+2026-12-15T02:23:54.0281129Z Root directory input is valid!
+2026-12-15T02:23:54.3128573Z Beginning upload of artifact content to blob storage
+2026-12-15T02:23:54.3783837Z (node:3009) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-15T02:23:54.8132926Z Uploaded bytes 8388608
+2026-12-15T02:23:54.9554810Z Uploaded bytes 16777216
+2026-12-15T02:23:55.0413581Z Uploaded bytes 25165824
+2026-12-15T02:23:55.0651127Z Uploaded bytes 33554432
+2026-12-15T02:23:55.1308523Z Uploaded bytes 41943040
+2026-12-15T02:23:55.2634919Z Uploaded bytes 50331648
+2026-12-15T02:23:55.2730309Z Uploaded bytes 58720256
+2026-12-15T02:23:55.3366733Z Uploaded bytes 67108864
+2026-12-15T02:23:55.3660807Z Uploaded bytes 75497472
+2026-12-15T02:23:55.4721655Z Uploaded bytes 83886080
+2026-12-15T02:23:55.5368954Z Uploaded bytes 92274688
+2026-12-15T02:23:55.6147602Z Uploaded bytes 100663296
+2026-12-15T02:23:55.6826169Z Uploaded bytes 109051904
+2026-12-15T02:23:55.6946623Z Uploaded bytes 117440512
+2026-12-15T02:23:55.8310643Z Uploaded bytes 125829120
+2026-12-15T02:23:55.8901706Z Uploaded bytes 134217728
+2026-12-15T02:23:55.9740649Z Uploaded bytes 142606336
+2026-12-15T02:23:55.9868588Z Uploaded bytes 150994944
+2026-12-15T02:23:56.0911396Z Uploaded bytes 159383552
+2026-12-15T02:23:56.1238249Z Uploaded bytes 167772160
+2026-12-15T02:23:56.1673452Z Uploaded bytes 176160768
+2026-12-15T02:23:56.2648045Z Uploaded bytes 184549376
+2026-12-15T02:23:56.4288482Z Uploaded bytes 192937984
+2026-12-15T02:23:56.4616496Z Uploaded bytes 201326592
+2026-12-15T02:23:56.5615416Z Uploaded bytes 209715200
+2026-12-15T02:23:56.5913861Z Uploaded bytes 218103808
+2026-12-15T02:23:56.6677680Z Uploaded bytes 226492416
+2026-12-15T02:23:56.7470305Z Uploaded bytes 234881024
+2026-12-15T02:23:56.8124848Z Uploaded bytes 243269632
+2026-12-15T02:23:56.8869364Z Uploaded bytes 251658240
+2026-12-15T02:23:56.9264980Z Uploaded bytes 260046848
+2026-12-15T02:23:56.9366922Z Uploaded bytes 268435456
+2026-12-15T02:23:57.0669390Z Uploaded bytes 276824064
+2026-12-15T02:23:57.1578236Z Uploaded bytes 285212672
+2026-12-15T02:23:57.2008071Z Uploaded bytes 293601280
+2026-12-15T02:23:57.2545791Z Uploaded bytes 301989888
+2026-12-15T02:23:57.3053881Z Uploaded bytes 310378496
+2026-12-15T02:23:57.4453146Z Uploaded bytes 318767104
+2026-12-15T02:23:57.4542721Z Uploaded bytes 327155712
+2026-12-15T02:23:57.5752114Z Uploaded bytes 335544320
+2026-12-15T02:23:57.6253158Z Uploaded bytes 343932928
+2026-12-15T02:23:57.6583325Z Uploaded bytes 352321536
+2026-12-15T02:23:57.7714644Z Uploaded bytes 360710144
+2026-12-15T02:23:57.7805289Z Uploaded bytes 369098752
+2026-12-15T02:23:57.8758349Z Uploaded bytes 377487360
+2026-12-15T02:23:58.0035239Z Uploaded bytes 385875968
+2026-12-15T02:23:58.0278221Z Uploaded bytes 394264576
+2026-12-15T02:23:58.0420354Z Uploaded bytes 402653184
+2026-12-15T02:23:58.1336700Z Uploaded bytes 411041792
+2026-12-15T02:23:58.2299037Z Uploaded bytes 419430400
+2026-12-15T02:23:58.2926016Z Uploaded bytes 427819008
+2026-12-15T02:23:58.3098453Z Uploaded bytes 436207616
+2026-12-15T02:23:58.4561260Z Uploaded bytes 444596224
+2026-12-15T02:23:58.5378499Z Uploaded bytes 452984832
+2026-12-15T02:23:58.6155932Z Uploaded bytes 461373440
+2026-12-15T02:23:58.6321716Z Uploaded bytes 469762048
+2026-12-15T02:23:58.6543434Z Uploaded bytes 478150656
+2026-12-15T02:23:58.8691732Z Uploaded bytes 486539264
+2026-12-15T02:23:58.8891867Z Uploaded bytes 494927872
+2026-12-15T02:23:58.8977941Z Uploaded bytes 503316480
+2026-12-15T02:23:59.0530069Z Uploaded bytes 511705088
+2026-12-15T02:23:59.0857539Z Uploaded bytes 520093696
+2026-12-15T02:23:59.1810248Z Uploaded bytes 528482304
+2026-12-15T02:23:59.2182415Z Uploaded bytes 536870912
+2026-12-15T02:23:59.2271376Z Uploaded bytes 545259520
+2026-12-15T02:23:59.2918606Z Uploaded bytes 553648128
+2026-12-15T02:23:59.3931868Z Uploaded bytes 562036736
+2026-12-15T02:23:59.4444925Z Uploaded bytes 570425344
+2026-12-15T02:23:59.4534518Z Uploaded bytes 578813952
+2026-12-15T02:23:59.5370884Z Uploaded bytes 587202560
+2026-12-15T02:23:59.6556438Z Uploaded bytes 595591168
+2026-12-15T02:23:59.6705538Z Uploaded bytes 603979776
+2026-12-15T02:23:59.7276855Z Uploaded bytes 612368384
+2026-12-15T02:23:59.8271706Z Uploaded bytes 620756992
+2026-12-15T02:23:59.9188941Z Uploaded bytes 629145600
+2026-12-15T02:23:59.9989771Z Uploaded bytes 637534208
+2026-12-15T02:24:00.0120522Z Uploaded bytes 645922816
+2026-12-15T02:24:00.1246211Z Uploaded bytes 654311424
+2026-12-15T02:24:00.1930348Z Uploaded bytes 662700032
+2026-12-15T02:24:00.2048585Z Uploaded bytes 671088640
+2026-12-15T02:24:00.2418096Z Uploaded bytes 679477248
+2026-12-15T02:24:00.4017717Z Uploaded bytes 687865856
+2026-12-15T02:24:00.4169172Z Uploaded bytes 696254464
+2026-12-15T02:24:00.4738606Z Uploaded bytes 704643072
+2026-12-15T02:24:00.5106640Z Uploaded bytes 713031680
+2026-12-15T02:24:00.6858263Z Uploaded bytes 721420288
+2026-12-15T02:24:00.6946427Z Uploaded bytes 729808896
+2026-12-15T02:24:00.7116216Z Uploaded bytes 738197504
+2026-12-15T02:24:00.8049750Z Uploaded bytes 746586112
+2026-12-15T02:24:00.8841417Z Uploaded bytes 754974720
+2026-12-15T02:24:00.9644640Z Uploaded bytes 763363328
+2026-12-15T02:24:01.0377134Z Uploaded bytes 771751936
+2026-12-15T02:24:01.1177437Z Uploaded bytes 780140544
+2026-12-15T02:24:01.1956189Z Uploaded bytes 788529152
+2026-12-15T02:24:01.2780807Z Uploaded bytes 796917760
+2026-12-15T02:24:01.2915871Z Uploaded bytes 805306368
+2026-12-15T02:24:01.3321900Z Uploaded bytes 813694976
+2026-12-15T02:24:01.5068522Z Uploaded bytes 822083584
+2026-12-15T02:24:01.5268732Z Uploaded bytes 830472192
+2026-12-15T02:24:01.5758455Z Uploaded bytes 838860800
+2026-12-15T02:24:01.6809130Z Uploaded bytes 847249408
+2026-12-15T02:24:01.7918616Z Uploaded bytes 855638016
+2026-12-15T02:24:01.8893993Z Uploaded bytes 864026624
+2026-12-15T02:24:01.8980799Z Uploaded bytes 872415232
+2026-12-15T02:24:01.9405999Z Uploaded bytes 880803840
+2026-12-15T02:24:02.0119214Z Uploaded bytes 889192448
+2026-12-15T02:24:02.1405899Z Uploaded bytes 897581056
+2026-12-15T02:24:02.1513670Z Uploaded bytes 905969664
+2026-12-15T02:24:02.2167247Z Uploaded bytes 914358272
+2026-12-15T02:24:02.3089589Z Uploaded bytes 922746880
+2026-12-15T02:24:02.3742762Z Uploaded bytes 931135488
+2026-12-15T02:24:02.3795582Z Uploaded bytes 939524096
+2026-12-15T02:24:02.4847046Z Uploaded bytes 947912704
+2026-12-15T02:24:02.7466379Z Uploaded bytes 955868397
+2026-12-15T02:24:02.7889301Z Finished uploading artifact content to blob storage!
+2026-12-15T02:24:02.7892366Z SHA256 digest of uploaded artifact zip is 08f45936568130f7fb331cfb6e004dbf4f4914379cdbf38b7d557a3b12bc4739
+2026-12-15T02:24:02.7894894Z Finalizing artifact upload
+2026-12-15T02:24:03.2044466Z Artifact release-validate-1.zip successfully finalized. Artifact ID 16836985432
+2026-12-15T02:24:03.2045614Z Artifact release-validate-1 has been successfully uploaded! Final size is 955868397 bytes. Artifact ID is 16836985432
+2026-12-15T02:24:03.2052276Z Artifact download URL: https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395/artifacts/16836985432
+2026-12-15T02:24:03.2381514Z Post job cleanup.
+2026-12-15T02:24:03.3302389Z [command]/usr/bin/git version
+2026-12-15T02:24:03.3350907Z git version 2.56.1
+2026-12-15T02:24:03.3396232Z Temporarily overriding HOME='/home/runner/work/_temp/3338f140-ef81-43bf-9c08-95c4a9494261' before making global git config changes
+2026-12-15T02:24:03.3398473Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T02:24:03.3402877Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-15T02:24:03.3456639Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:24:03.3528687Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:24:03.3912111Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:24:03.3963995Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:24:03.4405738Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:24:03.4457867Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:24:03.4982664Z Cleaning up orphan processes
+2026-12-15T02:24:03.5431149Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
