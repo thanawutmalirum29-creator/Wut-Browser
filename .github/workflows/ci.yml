@@ -21,6 +21,7 @@ on:
       - '.github/workflows/release.yml'
       - 'docs/RELEASE_NOTES.md'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'app/**'
       - 'cloud/**'

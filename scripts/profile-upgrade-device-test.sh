@@ -116,6 +116,7 @@ adb_device shell dumpsys webviewupdate > "$out/webview-provider.txt"
 
 run_phase() {
   local phase=$1
+  echo "Profile upgrade · starting $phase"
   local method=$2
   local expected_sha=$3
   local previous_pid=$4
@@ -132,7 +133,6 @@ run_phase() {
     -e profileUpgradeSeedCode "$code" -e profileUpgradePhase "$phase" -e profileUpgradeRun "$run_token" \
     -e profileUpgradeArtifactSha "$expected_sha" -e profileUpgradeStoppedPid "$previous_pid" \
     dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$out/$phase-raw.txt" 2>&1
-  cat "$out/$phase-raw.txt"
   python3 scripts/parse-instrumentation.py "$out/$phase-raw.txt" "$out/$phase-junit.xml"
   collect_private_evidence
   python3 - "$out" "$phase" "$run_token" "$expected_sha" <<'PY'

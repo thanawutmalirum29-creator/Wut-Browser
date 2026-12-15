@@ -240,8 +240,8 @@ selectors=$(cat "$out/selectors.txt")
 runner_started=1
 runner_status=0
 timeout "$runner_timeout_seconds"s adb shell am instrument -w -r -e class "$selectors" -e wutRequireProfileOperations false \
-  dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$out/instrumentation-raw.txt" 2>&1 || runner_status=$?
-cat "$out/instrumentation-raw.txt"
+  dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner 2>&1 |
+  tee "$out/instrumentation-raw.txt" | python3 scripts/android_progress.py || runner_status=$?
 parser_status=0
 python3 scripts/parse-instrumentation.py "$out/instrumentation-raw.txt" "$out/android-tests.xml" || parser_status=$?
 collect_evidence

@@ -78,6 +78,7 @@ PY
 
 run_phase() {
   local phase="$1"
+  echo "Published source migration · starting $phase"
   local method="$2"
   local name="$3"
   local output="$evidence_dir/${name}.txt"
@@ -91,7 +92,6 @@ run_phase() {
   fi
   adb shell am instrument -w -r "${extra[@]}" -e class "dev.wut.browser.UpgradeDeviceTest#${method}" -e upgradePhase "$phase" \
     dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$output"
-  cat "$output"
   python3 scripts/parse-instrumentation.py "$output" "$evidence_dir/${name}.xml"
   python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["passed"]==1 and r["skipped"]==0, r' "$evidence_dir/${name}.json"
 }
