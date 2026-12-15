@@ -118,7 +118,17 @@ async function exerciseCloud({app,page,frames,remotes,output}) {
     activate:async(index,native)=>{
       await page.locator('#pane-tabs button').nth(index+1).click()
       const frame=frames[index]
-      await frame.waitForFunction(()=>{const image=document.querySelector('#snapshot');return wutTab.info().status==='Online'&&image.width>0&&image.height>0&&Number(image.dataset.frame)>0})
+      // A retained split-pane frame remains Online during Auto Fit. Do not
+      // calculate an OS click from its old letterbox after maximizing a tab.
+      await frame.waitForFunction(()=>{
+        const image=document.querySelector('#snapshot'),stage=document.querySelector('main')
+        const w=stage.clientWidth,h=stage.clientHeight
+        return wutTab.info().status==='Online'&&w>0&&h>0&&!image.hidden&&
+          image.width>0&&image.height>0&&Number(image.dataset.frame)>0&&
+          Math.abs(image.width*h-image.height*w)<=2*Math.max(w,h)
+      })
+      const pane=await frame.locator('main').evaluate(e=>[e.clientWidth,e.clientHeight])
+      await remotes[index].waitForFunction(([w,h])=>innerWidth===w&&innerHeight===h,pane)
       const field=await remotes[index].locator('input').boundingBox(),viewport=await remotes[index].evaluate(()=>({width:innerWidth,height:innerHeight}))
       assert.ok(field&&field.width>0&&field.height>0)
       const rect=await frame.locator('#snapshot').boundingBox()
