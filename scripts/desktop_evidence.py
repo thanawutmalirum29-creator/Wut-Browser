@@ -196,7 +196,10 @@ def stage_release(main_run, main, output):
                       "Invalid reuse request")
                 pr, tested = verify_pr("ci", main, source["tree"], source["before"], env, root / "pr", platform)
                 check(source["origin"] == [pr.run["id"], pr.attempt, tested], "Desktop run changed")
-                data["reusedChecks"] = verify_desktop(pr, tested, platform, env, root / "tests")["checks"]
+                # Keep the approved PR attempt pinned above, then check its
+                # actual platform producer exactly as the main CI planner did.
+                producer = pr.for_job(f"desktop-{platform}")
+                data["reusedChecks"] = verify_desktop(producer, tested, platform, env, root / "tests")["checks"]
                 check(source["artifacts"] == pr.downloaded, "Desktop evidence changed after reuse")
             for name, expected in data["checks"]["sha256"].items():
                 dst = output / name
