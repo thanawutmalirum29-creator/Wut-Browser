@@ -1,8 +1,8 @@
-# Wut Browser 0.3.7 Stable · Repeating production install-over from a fresh baseline
+# Wut Browser 0.3.7 Stable · Signed production upgrade verified
 
-2026-12-15 07:08:25 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 07:13:14 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-Release 49483790569 attempt 1 stopped in job 152335940664 on the old 0.2.0 APK before Write. The XML and screenshot in artifact 16852498564 show the unchanged profile-A field offscreen and the bottom of the fixture visible. No marker was written and candidate install-r never began. Requested a retry of the failed job in the same release run at 07:08 UTC. Upgrade job 152338352664 must use the existing signed inputs, a new emulator and the full seed, restart, install and readback sequence.
+Release 49483790569 upgrade job 152338352664 passed on a fresh API 35 emulator. Verified artifact 16853736623 independently. Baseline 0.2.0 code 11 was seeded and reopened. The signed 0.3.7 code 13 install-r succeeded, no uninstall or data clear, the selected tab was restored and all four stored values matched at all four checkpoints. The installed SHA-256 is the one from the original signing job. No physical device or live game continuity is claimed. Release assembly follows.
 
 [Current status, exact references and next action](AI_HANDOFF.md)
 
