@@ -28,8 +28,15 @@ All three upgrade shadows now also passed: all nine phases were reparsed from
 raw instrumentation, and unchanged profile, migration, same-source, device and
 immutable input validators passed. `eight-shadows-review.json` records these
 checks. The independent API37 profile UI review is retained under `independent/`.
-Canonical and full API35 remain pending; these shadow successes do not replace
-those gates. The previous 434 API35 failure and both diagnostic runs
+The original full42 API35 regression now also passed:40 actual passes,2 allowed
+capability skips, no failures and a completed runner. Unchanged raw reparse,
+API35 and immutable input validators passed. Both original English/Thai captures
+show the correct owned profile and its own action; the session and journal were
+restored. All663 API35 artifact members are retained, with large text/TAR members
+losslessly compressed and individually hash-bound. QA independently verified
+these originals and the complete build bundle (all8 actual APK hashes and5
+metadata records). Canonical remains pending; none of these checks replaces that
+gate or final source qualification. The previous 434 API35 failure and both diagnostic runs
 remain separate evidence; their outcomes do not replace this source's required
 full short CI. Intermediate 30/60-minute endurance remains deferred until final
 source qualification. This checkpoint records monitoring and source bindings;

@@ -1,0 +1,593 @@
+{
+  "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "testedMerge": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "run": 49426996803,
+  "artifact": {
+    "id": 16828156378,
+    "node_id": "MDg6QXJ0aWZhY3QxNjgyODE1NjM3OA==",
+    "name": "android-api35-regression-evidence-1",
+    "size_in_bytes": 11349177,
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828156378",
+    "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828156378/zip",
+    "expired": false,
+    "digest": "sha256:98281bbd0fe9acf9a37eb091f525fda8f73a3d6640952084f3e57909dd3a6cc1",
+    "created_at": "2026-12-15T00:31:37Z",
+    "updated_at": "2026-12-15T00:31:37Z",
+    "expires_at": "2027-01-14T00:31:36Z",
+    "workflow_run": {
+      "id": 49426996803,
+      "repository_id": 1493799673,
+      "head_repository_id": 1493799673,
+      "head_branch": "feature/smart-streaming-host",
+      "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+    }
+  },
+  "rawReparseExactlyMatchesArchivedReports": true,
+  "immutableInputsMatch": true,
+  "unchangedApi35Gate": {
+    "status": "passed",
+    "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+    "androidApi": 35,
+    "summary": {
+      "tests": 42,
+      "passed": 40,
+      "failed": 0,
+      "skipped": 2,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "profileOperations": {
+      "status": "unsupported",
+      "providerVersion": "124.0.6367.219"
+    },
+    "websitePopup": {
+      "status": "passed",
+      "openerProfileSharedIntentionally": true,
+      "realGesture": true,
+      "retainedLocationPreserved": true,
+      "riskDecisionAndDurableMapping": true,
+      "actualPostMessageAndBack": true,
+      "savedTabsBeforePopup": 32,
+      "ownedGoogleRedirect": true,
+      "realGoogleLoginTested": false,
+      "cookieTransferClaimed": false,
+      "visualReviewRequired": true
+    },
+    "gamingControls": {
+      "status": "passed",
+      "outputVersion": 1,
+      "sdk": 35,
+      "device": "sdk_gphone64_x86_64",
+      "webViewVersion": "124.0.6367.219",
+      "webViewProvider": {
+        "raw": "com.google.android.webview 124.0.6367.219",
+        "package": "com.google.android.webview",
+        "version": "124.0.6367.219"
+      },
+      "hostProviderCheck": {
+        "status": "matched",
+        "path": "webview-provider.txt",
+        "sha256": "9e33c80ae6aacf2ac72052013cf84b65ac066c0d9d0a25704b3cb9e3ca01329d"
+      },
+      "cases": {
+        "fullscreen_choice": {
+          "status": "passed",
+          "tabId": "gaming-controls-5e6fb811-f495-475c-9314-6c500b2aeaf5",
+          "documentPreservedWithinActivity": true,
+          "pickerEntries": 3,
+          "persistedMode": "PLAIN",
+          "restoredMode": "PLAIN",
+          "liveStateAcrossRecreationClaimed": false
+        },
+        "popup_return": {
+          "status": "passed",
+          "openerTabId": "gaming-controls-e4e9f479-6a93-4e17-801b-c42a5be542a7",
+          "popupTabId": "8bfe335a-9c5f-4822-8ab4-1f6074833cb9",
+          "sameNativeProfile": "Default",
+          "retainedUrl": "https://127.0.0.1:40691/test/profiles/index.html",
+          "externalBrowserLaunched": false,
+          "googleNavigationTested": false,
+          "accountTransferClaimed": false,
+          "ownedButtonObserver": "owned_document_layout_and_hit_test",
+          "trustedPhysicalPopupClicks": 1
+        },
+        "resource_warning": {
+          "status": "passed",
+          "originalTabId": "gaming-controls-c72094a0-0c5e-4018-83b3-560c438821b6",
+          "acceptedTabId": "f5372843-8ce1-4152-804b-c5296cd7d369",
+          "recommendedResidents": 1,
+          "acceptedResidents": 2,
+          "cancelPreservesDocument": true
+        }
+      },
+      "actualRequiredTests": 3,
+      "physicalActions": 22,
+      "actionReplayObserved": false,
+      "physicalActionScope": "Wut controls and one owned HTML popup button",
+      "systemFullscreenNotices": {
+        "status": "passed",
+        "phases": [
+          "gaming-unremembered-tabs",
+          "gaming-remembered-plain",
+          "gaming-remembered-entry",
+          "gaming-restored-entry"
+        ],
+        "systemPhysicalActions": 0,
+        "settingWritePerformed": false,
+        "capturePairs": 0,
+        "captureSha256": {},
+        "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+      },
+      "capturePairs": 11,
+      "captureSha256": {
+        "gaming-controls/fullscreen_choice-picker-cancel.xml": "1dbb5ae0e49c577746551becaa551d377927a9532e72b75fccc7d286825ea7a1",
+        "gaming-controls/fullscreen_choice-picker-cancel.png": "c49fe6eebcd87eea8a271a738306bc846d653d25f7def26ebe6f1a6db4cb5bf6",
+        "gaming-controls/fullscreen_choice-unremembered-tabs.xml": "661261708fc7c90c1458544d0a869293ef58acccb86ce20e72d7358163a1a669",
+        "gaming-controls/fullscreen_choice-unremembered-tabs.png": "5a12f840403a38e2afaa80bcd5e9dd09d9d45b66b3fca474764f669ee650f913",
+        "gaming-controls/fullscreen_choice-picker-remember.xml": "4d8307d82ea9bbde8499298f228b8750e07df9c8b2326e3a8992412044b4812d",
+        "gaming-controls/fullscreen_choice-picker-remember.png": "ad690d9081869a4904b824ecc6e7c0a5774f9b1223af67ebe7af08f74e0363a2",
+        "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": "29b663e4610647449951347afd0eceb7a980eb3fd172eab00f6458b2e099a8a6",
+        "gaming-controls/fullscreen_choice-remembered-after-recreate.png": "9466e88e57b9f46b6d4e05c51f0a35813918e23df1d351ef8755eda837a0a3c1",
+        "gaming-controls/popup_return-popup-before-gesture.xml": "0b1d277058bef15859b0e59286e9c7db02d24b6178bfa290fa564dfe564a8649",
+        "gaming-controls/popup_return-popup-before-gesture.png": "c286e42a165d05c3632413de7bd8480a76333b232be4636d2b1213e9180e130d",
+        "gaming-controls/popup_return-popup-return-banner.xml": "88cf8c84e3f725f21ca3737dacc36ac2f3bc9bf4f586127a43316ee724446640",
+        "gaming-controls/popup_return-popup-return-banner.png": "cc34a4bbeecd8117e22cf74e91233a9500f77117cae4b0627e2cce2975b67619",
+        "gaming-controls/popup_return-popup-returned.xml": "e05557a5de61d469938c7f806704d14943eb9ac3c720d0fbddbf10510cf320ee",
+        "gaming-controls/popup_return-popup-returned.png": "c286e42a165d05c3632413de7bd8480a76333b232be4636d2b1213e9180e130d",
+        "gaming-controls/popup_return-external-explanation.xml": "1f0f7a0620e9c09ef2226e61d8978fea7ce4e85bc87694375f0449f11e1d810e",
+        "gaming-controls/popup_return-external-explanation.png": "4639de6d65bd4444212c48c20f1e02280b656c5b23db11a1ddf11518e974c90c",
+        "gaming-controls/resource_warning-warning-cancel.xml": "d18e7a0ef49b7539d7072a48263ffe77fefbcfea746b9fcaaa64c56d29653ecb",
+        "gaming-controls/resource_warning-warning-cancel.png": "5e573c9229cb38c639b9340a22ec8b894c498457406f35333d5212c98395844a",
+        "gaming-controls/resource_warning-warning-accept.xml": "d18e7a0ef49b7539d7072a48263ffe77fefbcfea746b9fcaaa64c56d29653ecb",
+        "gaming-controls/resource_warning-warning-accept.png": "5e573c9229cb38c639b9340a22ec8b894c498457406f35333d5212c98395844a",
+        "gaming-controls/resource_warning-warning-accepted.xml": "86d37de0160f8c032d1a099d65816c258d6398b997fd7d88f132f4907b1bfb00",
+        "gaming-controls/resource_warning-warning-accepted.png": "4e3cbccfa9f393eec7f4427fdf8689e4afcdaf8329793d6902ea7f95fbcdcb57"
+      },
+      "originalSessionRestored": true,
+      "finalDurableJournalPreserved": true,
+      "externalBrowserLaunched": false,
+      "visualReviewRequired": true,
+      "evidenceSha256": "0add7cd61aee3f24c789c8e42796070ed0c3d739185878a15f5f4f5a55d170d2"
+    },
+    "adaptiveControls": {
+      "status": "passed",
+      "sdk": 35,
+      "device": "sdk_gphone64_x86_64",
+      "webViewVersion": "124.0.6367.219",
+      "actualRequiredTests": 3,
+      "fullscreen": {
+        "status": "passed",
+        "modes": [
+          "WITH_TABS",
+          "PLAIN",
+          "FLOATING"
+        ],
+        "liveDocumentsPreserved": 2,
+        "selectedFromStrip": "adaptive-fixture",
+        "systemFullscreenNotices": {
+          "status": "passed",
+          "phases": [
+            "adaptive-with-tabs",
+            "adaptive-plain"
+          ],
+          "systemPhysicalActions": 1,
+          "settingWritePerformed": false,
+          "capturePairs": 2,
+          "captureSha256": {
+            "system-fullscreen-notices/adaptive-with-tabs-before.xml": "1974a0b3e19484afd3e8c5c8a2e5df0ce5cecd33f118c72c7b43f4d5fe14fdc5",
+            "system-fullscreen-notices/adaptive-with-tabs-before.png": "84d828936d7e1cb360f6703204c91d392799a0a330692aae86348091499fbf97",
+            "system-fullscreen-notices/adaptive-with-tabs-after.xml": "c3d0e9127f30a0582e34ff1199ac7c74c8781748820d75bd90f0f786c8205fbc",
+            "system-fullscreen-notices/adaptive-with-tabs-after.png": "5393d72f079ac2795c5a2e107376c698dbde8c5050fd9ea5df4572da70889994"
+          },
+          "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+        }
+      },
+      "lazyAdmission": {
+        "status": "passed",
+        "independentMetadataProfiles": [
+          "wut_40a246e61b094aba9d2ad0398ad2ae87",
+          "wut_7cc800b7581c42e0a55473fa74076965",
+          "wut_8a78d4d67bdc44fe9fba84a36c8124c4",
+          "wut_2771ec3f5a12422aac1902a462bbcedc",
+          "wut_932470eda1c348b3b15ebdf6dafa2e2e",
+          "wut_f58fbdda0cce4a5dbc8f739c9aa37a37",
+          "wut_98aead8ad9f641a8bc6547289dff0b51"
+        ],
+        "residentBefore": 1,
+        "residentAfterConsent": 2,
+        "nextRequestRequiresNewConsent": true,
+        "documentPreservationProof": "Mandatory JUnit assertions; compact lazy-admission JSON records their outcome"
+      },
+      "settingsPersistence": {
+        "status": "passed",
+        "allocatedProfileId": "wut_f6197294113349f6a3d445f4d94569da",
+        "storedMode": "WITH_TABS",
+        "restoredMode": "WITH_TABS",
+        "processRestartTestedHere": false
+      },
+      "capturePairs": 2,
+      "captureSha256": {
+        "adaptive-fullscreen/with-tabs.xml": "45ff02a53991263b9a70b1a187d48b57a5de3986231687cf71d02cf6e7ba3992",
+        "adaptive-fullscreen/with-tabs.png": "fa769b7c8efc203be2147c3bb6f5549aa31cb2dbd7c01aee59e96c2c4b5b5148",
+        "adaptive-fullscreen/plain.xml": "92e6a4ba3ec02f466d76fc6513bfb9545c924cd3b3b46705ab413df872e82a7e",
+        "adaptive-fullscreen/plain.png": "603101d7e92067b9db142ddec7faa260dacbc5955764dc36104ddebc41c0d56c",
+        "adaptive-fullscreen/floating.xml": "4eb73477b1d68ce4c691000d64803aff1b149fbe2885e720b3ac88129bd6e187",
+        "adaptive-fullscreen/floating.png": "6ba6fc58f2795836bf15a78d4fd3f72dda859a2997bccfad557317a6166066f1"
+      },
+      "visualReviewRequired": true,
+      "evidenceSha256": "dc01937a56494cf218cadaf50b3be758613c151c9b31dceb923416bfef003713"
+    },
+    "localization": {
+      "status": "passed",
+      "languages": [
+        "en",
+        "th"
+      ],
+      "originalSessionRestored": true,
+      "sdk": 35,
+      "webViewVersion": "124.0.6367.219",
+      "visualReviewRequired": true
+    },
+    "profileUi": {
+      "status": "passed",
+      "languages": [
+        "en",
+        "th"
+      ],
+      "multiProfileSupported": true,
+      "clearDataSupported": false,
+      "cancelPreservesSession": true,
+      "visualReviewRequired": true
+    },
+    "scope": "Focused older-provider regression; unsupported native operations remain explicitly skipped"
+  },
+  "profileLocalization": {
+    "status": "passed",
+    "languages": [
+      {
+        "language": "en",
+        "status": "passed",
+        "multiProfileSupported": true,
+        "clearDataSupported": false,
+        "persistedLanguage": "en",
+        "restoredLanguage": "en",
+        "scrollGestures": [
+          {
+            "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+            "direction": "DOWN",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+              "lastVisibleText": "Owned route A"
+            },
+            "status": "observed",
+            "x": 540,
+            "fromY": 1476,
+            "toY": 714,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 3341,
+            "after": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Delete profile",
+              "lastVisibleText": "https://127.0.0.1:50727/fixture"
+            },
+            "contentMoved": true
+          },
+          {
+            "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+            "direction": "DOWN",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Delete profile",
+              "lastVisibleText": "https://127.0.0.1:50727/fixture"
+            },
+            "status": "observed",
+            "x": 540,
+            "fromY": 1476,
+            "toY": 714,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 4115,
+            "after": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Owned route A",
+              "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+            },
+            "contentMoved": true
+          },
+          {
+            "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+            "direction": "DOWN",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Owned route A",
+              "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+            },
+            "status": "observed",
+            "x": 540,
+            "fromY": 1476,
+            "toY": 714,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 3314,
+            "after": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "https://127.0.0.1:50727/fixture",
+              "lastVisibleText": "New profile name"
+            },
+            "contentMoved": true
+          }
+        ],
+        "renderedNewTabLabels": [
+          "New independent profile",
+          "Each tab starts with separate website data and its own session.",
+          "Local \u00b7 This device",
+          "Auto Cloud"
+        ],
+        "renderedProfileLabels": [
+          "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+          "Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.",
+          "Open profile",
+          "Go to tab",
+          "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled."
+        ],
+        "captures": {
+          "newTab": {
+            "hierarchy": "files/profile-localization-en-new-tab.xml",
+            "screenshot": "files/profile-localization-en-new-tab.png"
+          },
+          "profiles": {
+            "hierarchy": "files/profile-localization-en-profiles.xml",
+            "screenshot": "files/profile-localization-en-profiles.png"
+          },
+          "clear": {
+            "hierarchy": "files/profile-localization-en-clear.xml",
+            "screenshot": "files/profile-localization-en-clear.png"
+          },
+          "delete": {
+            "hierarchy": "files/profile-localization-en-delete.xml",
+            "screenshot": "files/profile-localization-en-delete.png"
+          }
+        },
+        "newTabCancelledWithoutChanges": true,
+        "newTabCapabilityExplanation": "independent_supported",
+        "retainedProfileReopen": {
+          "status": "passed",
+          "profileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+          "actualNativeProfileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+          "closedTabId": "1df1f4b0-bbf0-4b59-8a36-ea7bec29078a",
+          "reopenedTabId": "e1444af7-d3f2-4b38-ae0a-f58fbfabfe77",
+          "retainedMarkerUnchanged": true
+        },
+        "clearCancellation": {
+          "status": "unsupported",
+          "buttonEnabled": false,
+          "controlClass": "android.view.View",
+          "controlClickable": true,
+          "controlBounds": "[319,923][550,1049]",
+          "labelEnabled": true,
+          "storedMarkerUnchanged": true,
+          "disabledTapHadNoEffect": true,
+          "profileIdsUnchanged": true,
+          "tabProfileIdsUnchanged": true,
+          "sameWebViewAndDocument": true,
+          "noTargetOperation": true,
+          "reason": "DELETE_BROWSING_DATA unavailable",
+          "renderedCapabilityExplanation": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled."
+        },
+        "deleteCancellation": {
+          "status": "cancelled",
+          "renderedMessage": "Permanently delete Owned profile 34d07ef5, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
+          "profileIdsUnchanged": true,
+          "tabProfileIdsUnchanged": true,
+          "sameWebViewAndDocument": true,
+          "noTargetOperation": true,
+          "storedMarkerUnchanged": true
+        },
+        "profileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+        "ownedFixtureOnly": true,
+        "noDestructiveOperationRequested": true
+      },
+      {
+        "language": "th",
+        "status": "passed",
+        "multiProfileSupported": true,
+        "clearDataSupported": false,
+        "persistedLanguage": "th",
+        "restoredLanguage": "th",
+        "scrollGestures": [
+          {
+            "target": "WebView \u0e23\u0e38\u0e48\u0e19\u0e19\u0e35\u0e49\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35 API \u0e25\u0e49\u0e32\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e04\u0e23\u0e1a\u0e16\u0e49\u0e27\u0e19 \u0e08\u0e36\u0e07\u0e1b\u0e34\u0e14\u0e1b\u0e38\u0e48\u0e21\u0e25\u0e49\u0e32\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e44\u0e27\u0e49",
+            "direction": "DOWN",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "\u0e17\u0e38\u0e01\u0e41\u0e17\u0e47\u0e1a\u0e43\u0e2b\u0e21\u0e48\u0e21\u0e35\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e34\u0e2a\u0e23\u0e30 \u0e41\u0e17\u0e47\u0e1a\u0e40\u0e01\u0e48\u0e32\u0e17\u0e35\u0e48\u0e40\u0e04\u0e22\u0e43\u0e0a\u0e49\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e23\u0e48\u0e27\u0e21\u0e01\u0e31\u0e19\u0e41\u0e25\u0e30\u0e1b\u0e4a\u0e2d\u0e1b\u0e2d\u0e31\u0e1b\u0e25\u0e47\u0e2d\u0e01\u0e2d\u0e34\u0e19\u0e22\u0e31\u0e07\u0e43\u0e0a\u0e49\u0e40\u0e0b\u0e2a\u0e0a\u0e31\u0e19\u0e40\u0e14\u0e34\u0e21",
+              "lastVisibleText": "Owned route A"
+            },
+            "status": "observed",
+            "x": 540,
+            "fromY": 1476,
+            "toY": 714,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 3702,
+            "after": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "\u0e25\u0e1a\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c",
+              "lastVisibleText": "https://127.0.0.1:50727/fixture"
+            },
+            "contentMoved": true
+          },
+          {
+            "target": "WebView \u0e23\u0e38\u0e48\u0e19\u0e19\u0e35\u0e49\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35 API \u0e25\u0e49\u0e32\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e04\u0e23\u0e1a\u0e16\u0e49\u0e27\u0e19 \u0e08\u0e36\u0e07\u0e1b\u0e34\u0e14\u0e1b\u0e38\u0e48\u0e21\u0e25\u0e49\u0e32\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e44\u0e27\u0e49",
+            "direction": "DOWN",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "\u0e25\u0e1a\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c",
+              "lastVisibleText": "https://127.0.0.1:50727/fixture"
+            },
+            "status": "observed",
+            "x": 540,
+            "fromY": 1476,
+            "toY": 714,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 3605,
+            "after": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Owned route A",
+              "lastVisibleText": "WebView \u0e22\u0e31\u0e07\u0e16\u0e37\u0e2d\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e22\u0e39\u0e48\u0e2b\u0e23\u0e37\u0e2d\u0e1b\u0e0f\u0e34\u0e40\u0e2a\u0e18\u0e01\u0e32\u0e23\u0e25\u0e1a \u0e08\u0e36\u0e07\u0e23\u0e2d\u0e25\u0e1a\u0e40\u0e21\u0e37\u0e48\u0e2d\u0e40\u0e23\u0e34\u0e48\u0e21\u0e42\u0e1b\u0e23\u0e40\u0e0b\u0e2a\u0e43\u0e2b\u0e21\u0e48"
+            },
+            "contentMoved": true
+          },
+          {
+            "target": "WebView \u0e23\u0e38\u0e48\u0e19\u0e19\u0e35\u0e49\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35 API \u0e25\u0e49\u0e32\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e04\u0e23\u0e1a\u0e16\u0e49\u0e27\u0e19 \u0e08\u0e36\u0e07\u0e1b\u0e34\u0e14\u0e1b\u0e38\u0e48\u0e21\u0e25\u0e49\u0e32\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e44\u0e27\u0e49",
+            "direction": "DOWN",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Owned route A",
+              "lastVisibleText": "WebView \u0e22\u0e31\u0e07\u0e16\u0e37\u0e2d\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e22\u0e39\u0e48\u0e2b\u0e23\u0e37\u0e2d\u0e1b\u0e0f\u0e34\u0e40\u0e2a\u0e18\u0e01\u0e32\u0e23\u0e25\u0e1a \u0e08\u0e36\u0e07\u0e23\u0e2d\u0e25\u0e1a\u0e40\u0e21\u0e37\u0e48\u0e2d\u0e40\u0e23\u0e34\u0e48\u0e21\u0e42\u0e1b\u0e23\u0e40\u0e0b\u0e2a\u0e43\u0e2b\u0e21\u0e48"
+            },
+            "status": "observed",
+            "x": 540,
+            "fromY": 1476,
+            "toY": 714,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 3359,
+            "after": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "https://127.0.0.1:50727/fixture",
+              "lastVisibleText": "\u0e0a\u0e37\u0e48\u0e2d\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e43\u0e2b\u0e21\u0e48"
+            },
+            "contentMoved": true
+          }
+        ],
+        "renderedNewTabLabels": [
+          "\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e34\u0e2a\u0e23\u0e30\u0e43\u0e2b\u0e21\u0e48",
+          "\u0e17\u0e38\u0e01\u0e41\u0e17\u0e47\u0e1a\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e40\u0e27\u0e47\u0e1a\u0e44\u0e0b\u0e15\u0e4c\u0e41\u0e25\u0e30\u0e40\u0e0b\u0e2a\u0e0a\u0e31\u0e19\u0e02\u0e2d\u0e07\u0e15\u0e31\u0e27\u0e40\u0e2d\u0e07",
+          "Local \u00b7 \u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e19\u0e35\u0e49",
+          "Auto Cloud"
+        ],
+        "renderedProfileLabels": [
+          "\u0e17\u0e38\u0e01\u0e41\u0e17\u0e47\u0e1a\u0e43\u0e2b\u0e21\u0e48\u0e21\u0e35\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e34\u0e2a\u0e23\u0e30 \u0e41\u0e17\u0e47\u0e1a\u0e40\u0e01\u0e48\u0e32\u0e17\u0e35\u0e48\u0e40\u0e04\u0e22\u0e43\u0e0a\u0e49\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e23\u0e48\u0e27\u0e21\u0e01\u0e31\u0e19\u0e41\u0e25\u0e30\u0e1b\u0e4a\u0e2d\u0e1b\u0e2d\u0e31\u0e1b\u0e25\u0e47\u0e2d\u0e01\u0e2d\u0e34\u0e19\u0e22\u0e31\u0e07\u0e43\u0e0a\u0e49\u0e40\u0e0b\u0e2a\u0e0a\u0e31\u0e19\u0e40\u0e14\u0e34\u0e21",
+          "\u0e1b\u0e34\u0e14\u0e41\u0e17\u0e47\u0e1a\u0e41\u0e25\u0e49\u0e27\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e43\u0e19\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e41\u0e25\u0e30\u0e17\u0e35\u0e48\u0e2d\u0e22\u0e39\u0e48\u0e40\u0e27\u0e47\u0e1a\u0e44\u0e0b\u0e15\u0e4c\u0e22\u0e31\u0e07\u0e04\u0e07\u0e2d\u0e22\u0e39\u0e48 \u0e01\u0e32\u0e23\u0e40\u0e1b\u0e34\u0e14\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e04\u0e25\u0e32\u0e27\u0e14\u0e4c\u0e04\u0e37\u0e19\u0e08\u0e30\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e0b\u0e2a\u0e0a\u0e31\u0e19\u0e04\u0e25\u0e32\u0e27\u0e14\u0e4c\u0e43\u0e2b\u0e21\u0e48",
+          "\u0e40\u0e1b\u0e34\u0e14\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c",
+          "\u0e44\u0e1b\u0e22\u0e31\u0e07\u0e41\u0e17\u0e47\u0e1a",
+          "WebView \u0e23\u0e38\u0e48\u0e19\u0e19\u0e35\u0e49\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35 API \u0e25\u0e49\u0e32\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e04\u0e23\u0e1a\u0e16\u0e49\u0e27\u0e19 \u0e08\u0e36\u0e07\u0e1b\u0e34\u0e14\u0e1b\u0e38\u0e48\u0e21\u0e25\u0e49\u0e32\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e44\u0e27\u0e49"
+        ],
+        "captures": {
+          "newTab": {
+            "hierarchy": "files/profile-localization-th-new-tab.xml",
+            "screenshot": "files/profile-localization-th-new-tab.png"
+          },
+          "profiles": {
+            "hierarchy": "files/profile-localization-th-profiles.xml",
+            "screenshot": "files/profile-localization-th-profiles.png"
+          },
+          "clear": {
+            "hierarchy": "files/profile-localization-th-clear.xml",
+            "screenshot": "files/profile-localization-th-clear.png"
+          },
+          "delete": {
+            "hierarchy": "files/profile-localization-th-delete.xml",
+            "screenshot": "files/profile-localization-th-delete.png"
+          }
+        },
+        "newTabCancelledWithoutChanges": true,
+        "newTabCapabilityExplanation": "independent_supported",
+        "retainedProfileReopen": {
+          "status": "passed",
+          "profileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+          "actualNativeProfileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+          "closedTabId": "e1444af7-d3f2-4b38-ae0a-f58fbfabfe77",
+          "reopenedTabId": "7db2c0c3-7e1d-4f29-8779-8fefe043f9e4",
+          "retainedMarkerUnchanged": true
+        },
+        "clearCancellation": {
+          "status": "unsupported",
+          "buttonEnabled": false,
+          "controlClass": "android.view.View",
+          "controlClickable": true,
+          "controlBounds": "[323,923][537,1049]",
+          "labelEnabled": true,
+          "storedMarkerUnchanged": true,
+          "disabledTapHadNoEffect": true,
+          "profileIdsUnchanged": true,
+          "tabProfileIdsUnchanged": true,
+          "sameWebViewAndDocument": true,
+          "noTargetOperation": true,
+          "reason": "DELETE_BROWSING_DATA unavailable",
+          "renderedCapabilityExplanation": "WebView \u0e23\u0e38\u0e48\u0e19\u0e19\u0e35\u0e49\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35 API \u0e25\u0e49\u0e32\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e04\u0e23\u0e1a\u0e16\u0e49\u0e27\u0e19 \u0e08\u0e36\u0e07\u0e1b\u0e34\u0e14\u0e1b\u0e38\u0e48\u0e21\u0e25\u0e49\u0e32\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e44\u0e27\u0e49"
+        },
+        "deleteCancellation": {
+          "status": "cancelled",
+          "renderedMessage": "\u0e25\u0e1a Owned profile 34d07ef5 \u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e40\u0e27\u0e47\u0e1a\u0e44\u0e0b\u0e15\u0e4c \u0e41\u0e25\u0e30\u0e41\u0e17\u0e47\u0e1a\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14\u0e02\u0e2d\u0e07\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e19\u0e35\u0e49\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e16\u0e32\u0e27\u0e23\u0e2b\u0e23\u0e37\u0e2d\u0e44\u0e21\u0e48? \u0e2b\u0e32\u0e01 WebView \u0e22\u0e31\u0e07\u0e40\u0e01\u0e47\u0e1a\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e44\u0e27\u0e49 \u0e01\u0e32\u0e23\u0e25\u0e1a\u0e02\u0e31\u0e49\u0e19\u0e2a\u0e38\u0e14\u0e17\u0e49\u0e32\u0e22\u0e08\u0e30\u0e23\u0e2d\u0e40\u0e21\u0e37\u0e48\u0e2d\u0e40\u0e23\u0e34\u0e48\u0e21\u0e42\u0e1b\u0e23\u0e40\u0e0b\u0e2a\u0e41\u0e2d\u0e1b\u0e43\u0e2b\u0e21\u0e48",
+          "profileIdsUnchanged": true,
+          "tabProfileIdsUnchanged": true,
+          "sameWebViewAndDocument": true,
+          "noTargetOperation": true,
+          "storedMarkerUnchanged": true
+        },
+        "profileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+        "ownedFixtureOnly": true,
+        "noDestructiveOperationRequested": true
+      }
+    ],
+    "fixtureUrl": "https://appassets.androidplatform.net/test/profiles/index.html",
+    "sdk": 35,
+    "device": "sdk_gphone64_x86_64",
+    "requiredByRun": false,
+    "externalNavigation": false,
+    "destructiveActionsConfirmed": false,
+    "visualReviewRequired": true,
+    "ownedProfileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+    "observerRetries": [],
+    "observerRetryPolicy": {
+      "maxAttempts": 5,
+      "retryWindowMs": 5000,
+      "retryWindowStartsAt": "first_stale_observation",
+      "retryWindowAppliesTo": "starting_new_attempts",
+      "retriedActions": false
+    },
+    "scope": "Actual English/Thai controls, retained-profile reopening and confirmation cancellation; no native clear/delete is requested",
+    "uiAutomatorIdleTimeoutMs": 1000,
+    "multiProfileSupported": true,
+    "clearDataSupported": false,
+    "webViewVersion": "com.google.android.webview 124.0.6367.219",
+    "originalSessionRestored": true,
+    "finalDurableJournalPreserved": true,
+    "restoredOriginalTabCount": 3,
+    "restoredOriginalProfileCount": 3,
+    "timestampEpochMs": 1797294466053
+  },
+  "reviewerSetupCorrection": "The first report-wrapper attempt looked for profile-localization-evidence.json at the artifact root; the actual API35 member is profile-localization/evidence.json. Native raw reparse and unchanged validators had already completed. Original members were unchanged.",
+  "scope": "Complete original 42-method API35 regression on the combined candidate. Canonical and complete release requirements remain separate gates.",
+  "visualReview": {
+    "images": [
+      {
+        "path": "profile-localization/en-profiles.png",
+        "sha256": "05b8fb1240708205e2e93f1a335b5b8605fe4c0517d090913190e6a6b6583ed0"
+      },
+      {
+        "path": "profile-localization/th-profiles.png",
+        "sha256": "dff7f3188cb9eb5ab7328f31922fe44de4359b1b306232ce1d36f94f7d483b3e"
+      }
+    ],
+    "observed": "Both original full42 captures visibly show Owned profile34d07ef5 with its own Go-to-tab control in the open Profiles sheet; Default has a separate duplicate, and Clear data is visibly disabled. The retained profile ID and original session/journal checks pass. No causal proof of the original434 dismissal is inferred from this success."
+  }
+}

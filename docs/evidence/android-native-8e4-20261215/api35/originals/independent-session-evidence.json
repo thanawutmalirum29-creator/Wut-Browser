@@ -1,0 +1,498 @@
+{
+  "popup_profile_sharing": {
+    "status": "passed",
+    "openerTabId": "1deff1c9-bf42-4d4d-b493-9cb703823117",
+    "openerReceivedMessage": true,
+    "syntheticGoogleReturnWith32SavedTabs": true,
+    "riskWarning": {
+      "requested": 3,
+      "recommended": 1,
+      "residentViewsBefore": 2,
+      "noNativeChildBeforeDecision": true,
+      "cancelPreservedOpener": true,
+      "canceledPopupTabId": "b8aa3a6e-df32-46bd-b27b-9cf3b44556f7",
+      "acceptedPopupTabId": "fbf027bb-d8f7-43fb-863f-0e434b6c2282",
+      "residentViewsAfterAccept": 3,
+      "acceptAdmittedAfterDurableMapping": true,
+      "mappingObservedBeforeAccept": true,
+      "separateRequestAfterCancel": true
+    },
+    "messageExchange": {
+      "nonce": "owned-popup-message-a89f65c3-8e2c-4066-84f3-de4dac646cd1",
+      "origin": "https:\/\/127.0.0.1:56337",
+      "sourceMatches": true,
+      "deliveryCount": 1,
+      "windowCloseReturnedToOpener": true
+    },
+    "uiBack": {
+      "popupTabId": "581662ef-2ce9-44cc-a228-a08dae80609b",
+      "gesture": "UiDevice.pressBack",
+      "nativeProfileId": "wut_a07580005bc648ffa6b081e49c4f3af3",
+      "sameOpenerViewAndDocument": true,
+      "selectedOpener": true,
+      "readback": {
+        "cache": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "cookie": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "documentId": "5a1dcdd6-6b77-4359-a018-9dbacbe9016f",
+        "indexed": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "local": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "serviceWorker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "session": "opener-tab-local",
+        "worker": {
+          "cacheMarker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+          "challenge": "1e6e282f-2e53-4a75-a9c2-94b52a20be22",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+          "registered": true,
+          "replyChallenge": "1e6e282f-2e53-4a75-a9c2-94b52a20be22",
+          "scope": "https:\/\/127.0.0.1:56337\/test\/profiles\/",
+          "scriptUrl": "https:\/\/127.0.0.1:56337\/test\/profiles\/sw.js"
+        }
+      }
+    },
+    "manySavedTabs": {
+      "savedTabCountBefore": 32,
+      "savedTabCountWithPopup": 33,
+      "residentViewsBefore": 2,
+      "residentViewsWithPopup": 3,
+      "metadataOnlyTabs": 30,
+      "allMetadataMappingsDurable": true,
+      "popupNativeProfileId": "wut_a07580005bc648ffa6b081e49c4f3af3",
+      "additionalWarning": null
+    },
+    "externalGoogleFallback": {
+      "trigger": "owned_https_302",
+      "redirectUrl": "https:\/\/127.0.0.1:56337\/test\/profiles\/google-redirect",
+      "authorizationDestination": "https:\/\/accounts.google.com\/o\/oauth2\/v2\/auth?state=owned-fixture-only",
+      "redirectResponses": 1,
+      "handoffCount": 1,
+      "handoffTabId": "1deff1c9-bf42-4d4d-b493-9cb703823117",
+      "handoffStartUrl": "https:\/\/127.0.0.1:56337\/",
+      "detachedAuthorizationUrlOffered": false,
+      "sameOpenerViewAndDocument": true,
+      "openerNativeProfileId": "wut_a07580005bc648ffa6b081e49c4f3af3",
+      "readback": {
+        "cache": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "cookie": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "documentId": "5a1dcdd6-6b77-4359-a018-9dbacbe9016f",
+        "indexed": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "local": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "serviceWorker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "session": "opener-tab-local",
+        "worker": {
+          "cacheMarker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+          "challenge": "348b3101-7feb-475a-a5a5-21c0212d2c0a",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+          "registered": true,
+          "replyChallenge": "348b3101-7feb-475a-a5a5-21c0212d2c0a",
+          "scope": "https:\/\/127.0.0.1:56337\/test\/profiles\/",
+          "scriptUrl": "https:\/\/127.0.0.1:56337\/test\/profiles\/sw.js"
+        }
+      },
+      "realGoogleLoginTested": false,
+      "externalBrowserLaunched": false,
+      "cookieTransferClaimed": false,
+      "existingHttpOnlyAccountRetained": true
+    },
+    "popupTabId": "fbf027bb-d8f7-43fb-863f-0e434b6c2282",
+    "openerProfileId": "wut_a07580005bc648ffa6b081e49c4f3af3",
+    "popupNativeProfileId": "wut_a07580005bc648ffa6b081e49c4f3af3",
+    "realUserGesture": true,
+    "gestureMethod": "UiAutomator visible HTML button tap",
+    "tapBounds": [
+      70,
+      698,
+      509,
+      824
+    ],
+    "durableOpenerLink": true,
+    "popupReadback": {
+      "cache": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+      "cookie": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+      "documentId": "e043aa20-85de-4b30-9e70-3d2d3c32c312",
+      "indexed": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+      "local": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+      "serviceWorker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+      "session": "opener-tab-local",
+      "worker": {
+        "cacheMarker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "challenge": "8c20d001-b811-43b0-a504-f0dcf727ba7f",
+        "controlling": true,
+        "fetchHandled": true,
+        "indexedMarker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "registered": true,
+        "replyChallenge": "8c20d001-b811-43b0-a504-f0dcf727ba7f",
+        "scope": "https:\/\/127.0.0.1:56337\/test\/profiles\/",
+        "scriptUrl": "https:\/\/127.0.0.1:56337\/test\/profiles\/sw.js"
+      }
+    },
+    "openerReadbackAfterClose": {
+      "cache": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+      "cookie": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+      "documentId": "5a1dcdd6-6b77-4359-a018-9dbacbe9016f",
+      "indexed": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+      "local": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+      "serviceWorker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+      "session": "opener-tab-local",
+      "worker": {
+        "cacheMarker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "challenge": "cca95fe5-6615-4184-b229-08985202a178",
+        "controlling": true,
+        "fetchHandled": true,
+        "indexedMarker": "popup-marker-7005220e-53f0-40f7-a5f1-ed562a93723d",
+        "registered": true,
+        "replyChallenge": "cca95fe5-6615-4184-b229-08985202a178",
+        "scope": "https:\/\/127.0.0.1:56337\/test\/profiles\/",
+        "scriptUrl": "https:\/\/127.0.0.1:56337\/test\/profiles\/sw.js"
+      }
+    },
+    "popupRequestedUrl": "https:\/\/127.0.0.1:56337\/test\/profiles\/index.html?popup=owned",
+    "retainedUrlBefore": "https:\/\/127.0.0.1:56337\/test\/profiles\/index.html",
+    "retainedUrlDuringPopup": "https:\/\/127.0.0.1:56337\/test\/profiles\/index.html",
+    "retainedUrlAfterClose": "https:\/\/127.0.0.1:56337\/test\/profiles\/index.html",
+    "retainedTitleAndLabelUnchanged": true,
+    "popupAuthShared": true,
+    "tabLocalSessionChangesSeparate": true,
+    "popupClosedOpenerViewAndDocumentRetained": true,
+    "captures": [
+      "files\/independent-popup-before.xml",
+      "files\/independent-popup-before.png",
+      "files\/independent-popup-open.xml",
+      "files\/independent-popup-open.png",
+      "files\/independent-popup-warning.xml",
+      "files\/independent-popup-warning.png",
+      "files\/independent-popup-back.xml",
+      "files\/independent-popup-back.png",
+      "files\/independent-popup-google-return.xml",
+      "files\/independent-popup-google-return.png"
+    ],
+    "server": {
+      "origin": "https:\/\/127.0.0.1:56337",
+      "httpsRequests": 22,
+      "googleRedirectResponses": 1,
+      "activeServerSessions": 1,
+      "events": [
+        {
+          "sequence": 1,
+          "operation": "login",
+          "account": "owned-popup-6d3e5f4d-0d73-4e6c-aa3c-afc94f6306b8",
+          "accepted": true
+        },
+        {
+          "sequence": 2,
+          "operation": "whoami",
+          "account": "owned-popup-6d3e5f4d-0d73-4e6c-aa3c-afc94f6306b8",
+          "accepted": true
+        },
+        {
+          "sequence": 3,
+          "operation": "whoami",
+          "account": "owned-popup-6d3e5f4d-0d73-4e6c-aa3c-afc94f6306b8",
+          "accepted": true
+        },
+        {
+          "sequence": 4,
+          "operation": "whoami",
+          "account": "owned-popup-6d3e5f4d-0d73-4e6c-aa3c-afc94f6306b8",
+          "accepted": true
+        },
+        {
+          "sequence": 5,
+          "operation": "whoami",
+          "account": "owned-popup-6d3e5f4d-0d73-4e6c-aa3c-afc94f6306b8",
+          "accepted": true
+        }
+      ],
+      "cookieAttributes": [
+        "Secure",
+        "HttpOnly",
+        "SameSite=Lax",
+        "Path=\/test\/profiles\/"
+      ],
+      "scope": "Disposable loopback HTTPS server and synthetic account names; session tokens and Cookie headers are not recorded"
+    },
+    "timestampEpochMs": 1797294480874,
+    "sdk": 35,
+    "device": "sdk_gphone64_x86_64",
+    "webViewVersion": "com.google.android.webview 124.0.6367.219",
+    "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+    "requiredMultiProfileObserved": true
+  },
+  "independent_game_protection": {
+    "status": "passed",
+    "protectedProfiles": [
+      "wut_c7f0816a2820426fb238328e27b978c2",
+      "wut_237ee67570394d73b5555a3fdee70182"
+    ],
+    "ordinaryProfile": "wut_75acc300d8c34395a717c0a3db236e08",
+    "protectedViewsAndDocumentsRetained": 2,
+    "ordinaryPinnedKeepAliveReclaimed": true,
+    "automaticReloadsAfterRecovery": 0,
+    "ordinaryExplicitReloadRetainedAllStores": true,
+    "beforeMemory": {
+      "label": "game-protection-before",
+      "startedElapsedMs": 530170,
+      "timestampEpochMs": 1797294489485,
+      "rendererAttribution": "verified-service-bindings",
+      "renderers": [
+        {
+          "pid": 7003,
+          "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:32",
+          "memoryIdentityVerified": true,
+          "pssKb": 28649,
+          "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+        },
+        {
+          "pid": 7133,
+          "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:34",
+          "memoryIdentityVerified": true,
+          "pssKb": 23586,
+          "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+        },
+        {
+          "pid": 7162,
+          "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:35",
+          "memoryIdentityVerified": true,
+          "pssKb": 23544,
+          "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+        },
+        {
+          "pid": 7189,
+          "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:36",
+          "memoryIdentityVerified": true,
+          "pssKb": 23958,
+          "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+        }
+      ],
+      "scope": "App\/instrumentation process and only renderer PIDs verified by live service binding, process list, and meminfo identity; not per-tab or game-only memory",
+      "rawEvidenceDirectory": "files\/independent-session-metrics\/game-protection-before",
+      "main": {
+        "pid": 3099,
+        "processName": "dev.wut.browser",
+        "memoryIdentityVerified": true,
+        "pssKb": 271102
+      },
+      "finishedElapsedMs": 530549,
+      "verifiedMainAndRendererPssKb": 370839
+    },
+    "afterMemory": {
+      "label": "game-protection-after",
+      "startedElapsedMs": 531116,
+      "timestampEpochMs": 1797294490431,
+      "rendererAttribution": "verified-service-bindings",
+      "renderers": [
+        {
+          "pid": 7003,
+          "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:32",
+          "memoryIdentityVerified": true,
+          "pssKb": 28567,
+          "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+        },
+        {
+          "pid": 7133,
+          "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:34",
+          "memoryIdentityVerified": true,
+          "pssKb": 24147,
+          "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+        },
+        {
+          "pid": 7162,
+          "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:35",
+          "memoryIdentityVerified": true,
+          "pssKb": 23632,
+          "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+        },
+        {
+          "pid": 7189,
+          "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:36",
+          "memoryIdentityVerified": true,
+          "pssKb": 24122,
+          "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+        }
+      ],
+      "scope": "App\/instrumentation process and only renderer PIDs verified by live service binding, process list, and meminfo identity; not per-tab or game-only memory",
+      "rawEvidenceDirectory": "files\/independent-session-metrics\/game-protection-after",
+      "main": {
+        "pid": 3099,
+        "processName": "dev.wut.browser",
+        "memoryIdentityVerified": true,
+        "pssKb": 272400
+      },
+      "finishedElapsedMs": 531375,
+      "verifiedMainAndRendererPssKb": 372868
+    },
+    "scope": "Injected critical policy with actual native lifecycle and five-store readbacks; no actual OS low-memory-kill or real game performance claim",
+    "timestampEpochMs": 1797294491157,
+    "sdk": 35,
+    "device": "sdk_gphone64_x86_64",
+    "webViewVersion": "com.google.android.webview 124.0.6367.219",
+    "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+    "requiredMultiProfileObserved": true
+  },
+  "synthetic_auth_isolation": {
+    "status": "passed",
+    "independentProfiles": [
+      "wut_6768a754dfda404e83f90deb823ad2bb",
+      "wut_4d9ba56d7f35455cb6a25ee217d34b68"
+    ],
+    "explicitSharedA": "wut_6768a754dfda404e83f90deb823ad2bb",
+    "explicitDefault": "Default",
+    "sharedPositiveControls": 2,
+    "separateTabSessionStorage": true,
+    "aLogoutPreservesBAndDefault": true,
+    "defaultLogoutPreservesB": true,
+    "unaffectedViewsAndDocumentsRetained": true,
+    "server": {
+      "origin": "https:\/\/127.0.0.1:41719",
+      "httpsRequests": 36,
+      "googleRedirectResponses": 0,
+      "activeServerSessions": 1,
+      "events": [
+        {
+          "sequence": 1,
+          "operation": "whoami",
+          "account": null,
+          "accepted": false
+        },
+        {
+          "sequence": 2,
+          "operation": "whoami",
+          "account": null,
+          "accepted": false
+        },
+        {
+          "sequence": 3,
+          "operation": "whoami",
+          "account": null,
+          "accepted": false
+        },
+        {
+          "sequence": 4,
+          "operation": "login",
+          "account": "owned-A-312ec1a5-59c4-4852-8f3c-46c5bac13225",
+          "accepted": true
+        },
+        {
+          "sequence": 5,
+          "operation": "login",
+          "account": "owned-B-2e2f2174-bcec-4a04-9d55-7a518a63d5c6",
+          "accepted": true
+        },
+        {
+          "sequence": 6,
+          "operation": "login",
+          "account": "owned-Default-66f22051-f4df-4d3f-9d83-1f57820bff74",
+          "accepted": true
+        },
+        {
+          "sequence": 7,
+          "operation": "whoami",
+          "account": "owned-A-312ec1a5-59c4-4852-8f3c-46c5bac13225",
+          "accepted": true
+        },
+        {
+          "sequence": 8,
+          "operation": "whoami",
+          "account": "owned-Default-66f22051-f4df-4d3f-9d83-1f57820bff74",
+          "accepted": true
+        },
+        {
+          "sequence": 9,
+          "operation": "logout",
+          "account": "owned-A-312ec1a5-59c4-4852-8f3c-46c5bac13225",
+          "accepted": true
+        },
+        {
+          "sequence": 10,
+          "operation": "whoami",
+          "account": null,
+          "accepted": false
+        },
+        {
+          "sequence": 11,
+          "operation": "whoami",
+          "account": null,
+          "accepted": false
+        },
+        {
+          "sequence": 12,
+          "operation": "whoami",
+          "account": "owned-B-2e2f2174-bcec-4a04-9d55-7a518a63d5c6",
+          "accepted": true
+        },
+        {
+          "sequence": 13,
+          "operation": "whoami",
+          "account": "owned-Default-66f22051-f4df-4d3f-9d83-1f57820bff74",
+          "accepted": true
+        },
+        {
+          "sequence": 14,
+          "operation": "whoami",
+          "account": "owned-Default-66f22051-f4df-4d3f-9d83-1f57820bff74",
+          "accepted": true
+        },
+        {
+          "sequence": 15,
+          "operation": "logout",
+          "account": "owned-Default-66f22051-f4df-4d3f-9d83-1f57820bff74",
+          "accepted": true
+        },
+        {
+          "sequence": 16,
+          "operation": "whoami",
+          "account": null,
+          "accepted": false
+        },
+        {
+          "sequence": 17,
+          "operation": "whoami",
+          "account": null,
+          "accepted": false
+        },
+        {
+          "sequence": 18,
+          "operation": "whoami",
+          "account": "owned-B-2e2f2174-bcec-4a04-9d55-7a518a63d5c6",
+          "accepted": true
+        }
+      ],
+      "cookieAttributes": [
+        "Secure",
+        "HttpOnly",
+        "SameSite=Lax",
+        "Path=\/test\/profiles\/"
+      ],
+      "scope": "Disposable loopback HTTPS server and synthetic account names; session tokens and Cookie headers are not recorded"
+    },
+    "timestampEpochMs": 1797294504408,
+    "sdk": 35,
+    "device": "sdk_gphone64_x86_64",
+    "webViewVersion": "com.google.android.webview 124.0.6367.219",
+    "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+    "requiredMultiProfileObserved": true
+  },
+  "retained_profile_lifecycle": {
+    "status": "passed",
+    "profileId": "wut_c7bc794761844c40ad81ec70145ef190",
+    "originalTabId": "11dcd202-67f9-4a12-922d-aa83a0c2a30f",
+    "reopenedTabId": "486a73fd-9d74-4a3d-b8d5-b238670127dc",
+    "newTabLocalSessionEmpty": true,
+    "duplicateProfileFresh": true,
+    "manualLabelOverridesWebsiteTitle": true,
+    "blankRenameRestoresWebsiteTitle": true,
+    "activityRecreationPreservedExactProfile": true,
+    "unaffectedProfileId": "wut_45732ac6c9b045a6a178124b62729fa6",
+    "unaffectedDocumentRetainedDuringCloseReopen": true,
+    "scope": "Real WebView close\/reopen and Activity recreation; separate host phases establish fresh-process and install-r behavior",
+    "timestampEpochMs": 1797294516020,
+    "sdk": 35,
+    "device": "sdk_gphone64_x86_64",
+    "webViewVersion": "com.google.android.webview 124.0.6367.219",
+    "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+    "requiredMultiProfileObserved": true
+  }
+}
