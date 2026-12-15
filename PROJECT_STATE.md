@@ -1,8 +1,8 @@
-# Wut Browser 0.3.7 Stable · Short PR checks in progress
+# Wut Browser 0.3.7 Stable · Native input and recovery passed
 
-2026-12-15 05:56:35 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:02:27 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-The fixes and release configuration are committed to PR #32. Windows passed 20 fullscreen cycles before the Cloud coordinate repair. The latest head needs a complete short CI result before merge. No production release has started.
+On 294f9f1 the Windows native step passed the baseline comparison, twenty repaired fullscreen cycles, Local and Cloud input, and host recovery. Packaging has started. Linux job 152302854166 passed 88/88 and launched both installers. Runtime evidence reused the validated unchanged group from run 49474194701. The Web matrix and Android aggregate are pending. Keep the PR in draft until all required short checks pass.
 
 [Current status, exact references and next action](AI_HANDOFF.md)
 
