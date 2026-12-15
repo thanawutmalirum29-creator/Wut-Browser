@@ -35,8 +35,17 @@ show the correct owned profile and its own action; the session and journal were
 restored. All663 API35 artifact members are retained, with large text/TAR members
 losslessly compressed and individually hash-bound. QA independently verified
 these originals and the complete build bundle (all8 actual APK hashes and5
-metadata records). Canonical remains pending; none of these checks replaces that
-gate or final source qualification. The previous 434 API35 failure and both diagnostic runs
+metadata records). Canonical now also passed:68 methods,60 actual passes and8 explicit phase
+skips, plus every required native upgrade phase. The unchanged canonical gate
+and all8-shadow comparison pass against exact mergea1db/tree d6bc and the same
+verified APK bundle. All1262 canonical originals are retained with original and
+stored digests. All10 native jobs are successful. The build JUnit originals and
+independent119/119 unit receipt are preserved under build-units/. Agent2
+independently reviewed both full42 English/Thai profile captures and ownership.
+QA independently repeated the canonical gate and all8-shadow comparison, verified
+every original canonical ZIP member, and recorded the complete24-original
+attempt1 retry guard. Those receipts are preserved under independent/.
+These results do not replace complete cross-platform final source qualification. The previous 434 API35 failure and both diagnostic runs
 remain separate evidence; their outcomes do not replace this source's required
 full short CI. Intermediate 30/60-minute endurance remains deferred until final
 source qualification. This checkpoint records monitoring and source bindings;

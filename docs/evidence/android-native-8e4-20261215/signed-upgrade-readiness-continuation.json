@@ -31,7 +31,7 @@
   "freshDebugUpgradeEvidence": "eight-shadows-review.json",
   "productionCertificateInstallOver": "pending final production-signed release gate",
   "qualificationLimits": [
-    "Full42 API35 now passed; canonical remains pending at this checkpoint.",
+    "All10 native jobs and actual119/119 JVM tests passed; complete cross-platform short qualification and final-source endurance remain separate requirements.",
     "30/60-minute endurance deliberately deferred until final source qualification",
     "Debug/source upgrades do not replace production certificate code11-to-code12 install-over",
     "Original physical-device and external-service acceptance remains unproven"

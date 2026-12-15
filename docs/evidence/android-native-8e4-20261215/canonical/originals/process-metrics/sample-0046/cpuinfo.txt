@@ -1,0 +1,89 @@
+Load: 9.62 / 11.59 / 6.95
+CPU usage from 168375ms to 23178ms ago (2026-12-15 00:25:38.063 to 2026-12-15 00:28:03.261):
+  51% 3358/dev.wut.browser: 10% user + 41% kernel / faults: 157305 minor 2 major
+  23% 465/android.hardware.graphics.composer3-service.ranchu: 0.2% user + 23% kernel / faults: 4 minor
+  19% 495/surfaceflinger: 0.9% user + 19% kernel / faults: 865 minor
+  11% 621/system_server: 4.8% user + 6.2% kernel / faults: 87097 minor 1 major
+  2.2% 1045/com.android.systemui: 0.7% user + 1.4% kernel / faults: 11998 minor
+  1.5% 504/android.hardware.graphics.allocator-service.ranchu: 0% user + 1.5% kernel
+  1.5% 1328/com.google.android.apps.nexuslauncher: 0.2% user + 1.3% kernel / faults: 1880 minor
+  1.5% 544/logcat: 0% user + 1.4% kernel
+  0.9% 4301/dev.wut.browser.test: 0% user + 0.8% kernel / faults: 12935 minor 13454 major
+  0.4% 3209/com.google.android.gms.persistent: 0.3% user + 0.1% kernel / faults: 6048 minor 5 major
+  0.3% 459/android.hardware.sensors-service.multihal: 0% user + 0.2% kernel
+  0.2% 501/adbd: 0% user + 0.2% kernel / faults: 114182 minor
+  0.2% 61/khvcd: 0% user + 0.2% kernel
+  0.2% 263/logd: 0% user + 0.1% kernel / faults: 1084 minor
+  0.1% 2863/com.google.android.dialer: 0% user + 0% kernel / faults: 5196 minor 7193 major
+  0.1% 31/kworker/1:0-virtio_vsock: 0% user + 0.1% kernel
+  0.1% 5816/kworker/1:4-virtio_vsock: 0% user + 0.1% kernel
+  0% 265/servicemanager: 0% user + 0% kernel
+  0% 291/keystore2: 0% user + 0% kernel / faults: 46 minor
+  0% 1637/com.google.android.inputmethod.latin: 0% user + 0% kernel / faults: 2617 minor
+  0% 6125/com.google.android.apps.docs: 0% user + 0% kernel / faults: 443 minor 4507 major
+  0% 325/jbd2/dm-6-8: 0% user + 0% kernel
+  0% 1759/com.google.android.as: 0% user + 0% kernel / faults: 977 minor
+  0% 1148/com.android.networkstack.process: 0% user + 0% kernel / faults: 1048 minor
+  0% 429/statsd: 0% user + 0% kernel
+  0% 1106/webview_zygote: 0% user + 0% kernel / faults: 598 minor
+  0% 1181/com.android.phone: 0% user + 0% kernel / faults: 1237 minor
+  0% 3455/com.google.android.gms.unstable: 0% user + 0% kernel / faults: 583 minor 2727 major
+  0% 10/kworker/0:1-events: 0% user + 0% kernel
+  0% 640/kworker/1:5H-kverityd: 0% user + 0% kernel
+  0% 1510/com.google.android.gms: 0% user + 0% kernel / faults: 455 minor 2748 major
+  0% 3337/app_process: 0% user + 0% kernel / faults: 523 minor
+  0% 1/init: 0% user + 0% kernel / faults: 497 minor
+  0% 20/rcuop/0: 0% user + 0% kernel
+  0% 30/ksoftirqd/1: 0% user + 0% kernel
+  0% 292/android.hardware.security.keymint-service: 0% user + 0% kernel / faults: 104 minor
+  0% 428/netd: 0% user + 0% kernel / faults: 947 minor
+  0% 2682/com.google.android.apps.photos: 0% user + 0% kernel / faults: 168 minor 1949 major
+  0% 12/kworker/u8:0-loop29: 0% user + 0% kernel
+  0% 33/rcuop/1: 0% user + 0% kernel
+  0% 19/rcuog/0: 0% user + 0% kernel
+  0% 2210/com.google.android.as.oss: 0% user + 0% kernel / faults: 440 minor 1158 major
+  0% 18/rcu_preempt: 0% user + 0% kernel
+  0% 264/lmkd: 0% user + 0% kernel
+  0% 481/android.hardware.power-service.example: 0% user + 0% kernel
+  0% 1219/com.google.android.bluetooth: 0% user + 0% kernel / faults: 12 minor
+  0% 2267/android.process.media: 0% user + 0% kernel / faults: 219 minor 1430 major
+  0% 5653/com.google.android.settings.intelligence: 0% user + 0% kernel / faults: 19 minor 9 major
+  0% 24/migration/0: 0% user + 0% kernel
+  0% 29/migration/1: 0% user + 0% kernel
+  0% 39/kcompactd0: 0% user + 0% kernel
+  0% 57/kworker/0:1H-kverityd: 0% user + 0% kernel
+  0% 195/kworker/u8:2-loop27: 0% user + 0% kernel
+  0% 267/psimon: 0% user + 0% kernel
+  0% 280/vold: 0% user + 0% kernel / faults: 4 minor 1 major
+  0% 430/iptables-restore: 0% user + 0% kernel
+  0% 444/android.hardware.audio.service: 0% user + 0% kernel / faults: 4 minor
+  0% 449/android.hardware.health-service.example: 0% user + 0% kernel
+  0% 460/android.hardware.usb-service.example: 0% user + 0% kernel / faults: 18 minor
+  0% 461/android.hardware.wifi-service: 0% user + 0% kernel / faults: 3 minor
+  0% 484/android.hardware.thermal-service.example: 0% user + 0% kernel
+  0% 485/android.hardware.threadnetwork-service: 0% user + 0% kernel
+  0% 491/audioserver: 0% user + 0% kernel / faults: 2 minor
+  0% 538/traced: 0% user + 0% kernel / faults: 187 minor
+  0% 752/vivid-000-tch-cap: 0% user + 0% kernel
+  0% 993/android.hardware.biometrics.fingerprint-service.ranchu: 0% user + 0% kernel
+  0% 1017/ot-daemon: 0% user + 0% kernel
+  0% 1256/wpa_supplicant: 0% user + 0% kernel
+  0% 1299/com.android.settings: 0% user + 0% kernel / faults: 11 minor 20 major
+  0% 1699/com.google.android.apps.wellbeing: 0% user + 0% kernel / faults: 6 minor 199 major
+  0% 1739/com.google.android.providers.media.module: 0% user + 0% kernel / faults: 84 minor
+  0% 1756/com.google.android.googlequicksearchbox:interactor: 0% user + 0% kernel / faults: 96 minor
+  0% 2051/com.android.keychain: 0% user + 0% kernel / faults: 4 minor 96 major
+  0% 2117/android.process.acore: 0% user + 0% kernel / faults: 34 minor 99 major
+  0% 2181/com.google.android.apps.restore: 0% user + 0% kernel / faults: 2 minor 35 major
+  0% 2919/com.google.android.tts: 0% user + 0% kernel / faults: 3 minor 24 major
+  0% 3422/com.android.devicediagnostics: 0% user + 0% kernel / faults: 2 minor 3 major
+  0% 3546/com.android.dynsystem:dynsystem: 0% user + 0% kernel / faults: 112 minor 111 major
+  0% 3640/com.google.android.apps.pulse: 0% user + 0% kernel / faults: 60 minor
+  0% 6081/com.android.intentresolver: 0% user + 0% kernel / faults: 62 minor 368 major
+ +0% 7570/kworker/u8:3-events_unbound: 0% user + 0% kernel
+ +0% 8124/com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:38: 0% user + 0% kernel
+ +0% 8286/com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:39: 0% user + 0% kernel
+ +0% 8335/com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:40: 0% user + 0% kernel
+ +0% 8373/com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:41: 0% user + 0% kernel
+ +0% 8627/dumpsys: 0% user + 0% kernel
+82% TOTAL: 13% user + 67% kernel + 0.4% iowait + 1.2% irq + 0.1% softirq

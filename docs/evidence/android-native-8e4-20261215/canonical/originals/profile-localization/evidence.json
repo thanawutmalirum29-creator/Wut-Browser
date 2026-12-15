@@ -1,0 +1,171 @@
+{
+  "status": "passed",
+  "languages": [
+    {
+      "language": "en",
+      "status": "passed",
+      "multiProfileSupported": true,
+      "clearDataSupported": true,
+      "persistedLanguage": "en",
+      "restoredLanguage": "en",
+      "scrollGestures": [],
+      "renderedNewTabLabels": [
+        "New independent profile",
+        "Each tab starts with separate website data and its own session.",
+        "Local · This device",
+        "Auto Cloud"
+      ],
+      "renderedProfileLabels": [
+        "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+        "Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.",
+        "Open profile",
+        "Go to tab"
+      ],
+      "captures": {
+        "newTab": {
+          "hierarchy": "files\/profile-localization-en-new-tab.xml",
+          "screenshot": "files\/profile-localization-en-new-tab.png"
+        },
+        "profiles": {
+          "hierarchy": "files\/profile-localization-en-profiles.xml",
+          "screenshot": "files\/profile-localization-en-profiles.png"
+        },
+        "clear": {
+          "hierarchy": "files\/profile-localization-en-clear.xml",
+          "screenshot": "files\/profile-localization-en-clear.png"
+        },
+        "delete": {
+          "hierarchy": "files\/profile-localization-en-delete.xml",
+          "screenshot": "files\/profile-localization-en-delete.png"
+        }
+      },
+      "newTabCancelledWithoutChanges": true,
+      "newTabCapabilityExplanation": "independent_supported",
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-ab0107ae-ae5d-4381-993c-f2506ce8d2b2",
+        "actualNativeProfileId": "profile-ui-ab0107ae-ae5d-4381-993c-f2506ce8d2b2",
+        "closedTabId": "2816c465-f52c-4fd2-bb2f-c1ab8c9f1423",
+        "reopenedTabId": "037698b5-6a49-43c6-83bf-99fe9eec20a4",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "Clear Owned profile ab0107ae? This closes its live pages and erases this profile's cookies, logins, website storage, caches and service workers. All tabs using this profile are affected.",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "Permanently delete Owned profile ab0107ae, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "profileId": "profile-ui-ab0107ae-ae5d-4381-993c-f2506ce8d2b2",
+      "ownedFixtureOnly": true,
+      "noDestructiveOperationRequested": true
+    },
+    {
+      "language": "th",
+      "status": "passed",
+      "multiProfileSupported": true,
+      "clearDataSupported": true,
+      "persistedLanguage": "th",
+      "restoredLanguage": "th",
+      "scrollGestures": [],
+      "renderedNewTabLabels": [
+        "โปรไฟล์อิสระใหม่",
+        "ทุกแท็บมีข้อมูลเว็บไซต์และเซสชันของตัวเอง",
+        "Local · เครื่องนี้",
+        "Auto Cloud"
+      ],
+      "renderedProfileLabels": [
+        "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม",
+        "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่",
+        "เปิดโปรไฟล์",
+        "ไปยังแท็บ"
+      ],
+      "captures": {
+        "newTab": {
+          "hierarchy": "files\/profile-localization-th-new-tab.xml",
+          "screenshot": "files\/profile-localization-th-new-tab.png"
+        },
+        "profiles": {
+          "hierarchy": "files\/profile-localization-th-profiles.xml",
+          "screenshot": "files\/profile-localization-th-profiles.png"
+        },
+        "clear": {
+          "hierarchy": "files\/profile-localization-th-clear.xml",
+          "screenshot": "files\/profile-localization-th-clear.png"
+        },
+        "delete": {
+          "hierarchy": "files\/profile-localization-th-delete.xml",
+          "screenshot": "files\/profile-localization-th-delete.png"
+        }
+      },
+      "newTabCancelledWithoutChanges": true,
+      "newTabCapabilityExplanation": "independent_supported",
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-ab0107ae-ae5d-4381-993c-f2506ce8d2b2",
+        "actualNativeProfileId": "profile-ui-ab0107ae-ae5d-4381-993c-f2506ce8d2b2",
+        "closedTabId": "037698b5-6a49-43c6-83bf-99fe9eec20a4",
+        "reopenedTabId": "69139871-00f6-4eab-b20a-bef874a8312b",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "ล้างข้อมูล Owned profile ab0107ae หรือไม่? หน้าเว็บที่กำลังทำงานจะปิด และลบคุกกี้ บัญชีล็อกอิน ข้อมูลเว็บไซต์ แคช และ Service Worker ของโปรไฟล์นี้ ทุกแท็บที่ใช้โปรไฟล์นี้ได้รับผลด้วย",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "ลบ Owned profile ab0107ae ข้อมูลเว็บไซต์ และแท็บทั้งหมดของโปรไฟล์นี้อย่างถาวรหรือไม่? หาก WebView ยังเก็บโปรไฟล์ไว้ การลบขั้นสุดท้ายจะรอเมื่อเริ่มโปรเซสแอปใหม่",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "profileId": "profile-ui-ab0107ae-ae5d-4381-993c-f2506ce8d2b2",
+      "ownedFixtureOnly": true,
+      "noDestructiveOperationRequested": true
+    }
+  ],
+  "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+  "sdk": 37,
+  "device": "sdk_gphone64_x86_64",
+  "requiredByRun": true,
+  "externalNavigation": false,
+  "destructiveActionsConfirmed": false,
+  "visualReviewRequired": true,
+  "ownedProfileId": "profile-ui-ab0107ae-ae5d-4381-993c-f2506ce8d2b2",
+  "observerRetries": [],
+  "observerRetryPolicy": {
+    "maxAttempts": 5,
+    "retryWindowMs": 5000,
+    "retryWindowStartsAt": "first_stale_observation",
+    "retryWindowAppliesTo": "starting_new_attempts",
+    "retriedActions": false
+  },
+  "scope": "Actual English\/Thai controls, retained-profile reopening and confirmation cancellation; no native clear\/delete is requested",
+  "uiAutomatorIdleTimeoutMs": 1000,
+  "multiProfileSupported": true,
+  "clearDataSupported": true,
+  "webViewVersion": "com.google.android.webview 145.0.7632.218",
+  "originalSessionRestored": true,
+  "finalDurableJournalPreserved": true,
+  "restoredOriginalTabCount": 2,
+  "restoredOriginalProfileCount": 1,
+  "timestampEpochMs": 1797294770455
+}

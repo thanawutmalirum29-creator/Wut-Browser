@@ -1,0 +1,4 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 607265 Realtime: 607265
+
+** MEMINFO in pid 9044 [com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:44] **

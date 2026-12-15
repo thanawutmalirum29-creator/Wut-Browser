@@ -1,0 +1,344 @@
+{
+  "reviewer": "Agent 2 / web_streaming",
+  "scope": "Independent actual full selected42 API35 regression run and repaired owned-profile UI review",
+  "status": "passed within unchanged API35 regression policy",
+  "run": 49426996803,
+  "attempt": 1,
+  "artifact": 16828156378,
+  "archiveSha256": "98281bbd0fe9acf9a37eb091f525fda8f73a3d6640952084f3e57909dd3a6cc1",
+  "archiveBytes": 11349177,
+  "liveGithubDigestVerified": true,
+  "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "summary": {
+    "tests": 42,
+    "passed": 40,
+    "failed": 0,
+    "skipped": 2,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "rawReparseExit": 0,
+  "rawReparseSummaryMatchesOriginal": true,
+  "original42CaseIdentitiesAndOrderRetained": true,
+  "targetCaseOrdinal": 31,
+  "targetCase": {
+    "classname": "dev.wut.browser.ProfileLocalizationDeviceTest",
+    "name": "englishAndThaiExplainProfilesAndCancelDestructiveActions"
+  },
+  "exactAllowedSkippedCases": [
+    {
+      "class": "dev.wut.browser.ProfileOperationDeviceTest",
+      "method": "deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles"
+    },
+    {
+      "class": "dev.wut.browser.ProfileOperationDeviceTest",
+      "method": "scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation"
+    }
+  ],
+  "skipsUnchangedFromOriginal434": true,
+  "skipPolicy": "Existing validator allows these exact ProfileOperation cases only when validate_operations reports unsupported; profile localization itself actually passed and was not skipped.",
+  "validatorSha256": "e2dc5336d4cd634637a5f1a9df0e2e323d96d047c3d9453d6af628c3bca0c702",
+  "validatorUnchangedFrom434": true,
+  "correctedTestSha256": "d1ad29c9a71f858419ad6841ac131c0b365a51d348982dba7765fb89475c38eb",
+  "exactOriginalTestReconstructedByRemovingTwoRecheckLines": true,
+  "nativeProfileEvidenceSha256": "aa98cd5657145a7daafc77548d2d8de9d013c56a51123dd765a881d821a807c4",
+  "originalMemberChecks": [
+    {
+      "member": "regression.json",
+      "sha256": "823dacc4f6b20a10ea932405a89796c7157ebe1e0859e3fce497c1f61fc1df53",
+      "bytes": 17452
+    },
+    {
+      "member": "build-inputs.json",
+      "sha256": "eab22591a1e1065df5f940b8e7551134a6a277e098560fc34b23df72fe0d0c5b",
+      "bytes": 3224
+    },
+    {
+      "member": "android-tests.json",
+      "sha256": "c15519685e275fde105b512b0cc411ec13b364d562a5525305ba45e8f3c2fd51",
+      "bytes": 116
+    },
+    {
+      "member": "android-tests.xml",
+      "sha256": "97b2dec4df44af379580dc8f695ca366aa2047ed508b848e2940f2e84ae7c713",
+      "bytes": 6641
+    },
+    {
+      "member": "selected-cases.json",
+      "sha256": "984bd4ca4a4cc021f1ed12760fd09420ede01139bc9f85817ee5b21588d146fd",
+      "bytes": 6015
+    },
+    {
+      "member": "instrumentation-raw.txt",
+      "sha256": "73d85996d37eb0f9dee3201fdc0321a4fbe5fd500e684cd734c330a9ed66a34d",
+      "bytes": 29887
+    },
+    {
+      "member": "profile-localization/evidence.json",
+      "sha256": "aa98cd5657145a7daafc77548d2d8de9d013c56a51123dd765a881d821a807c4",
+      "bytes": 15075
+    },
+    {
+      "member": "profile-localization/en-clear.xml",
+      "sha256": "7aa0cbaf930ab1b6ec3ff6daa056c21315fcb7aad9a4634b7327f8389afe9de8",
+      "bytes": 36274
+    },
+    {
+      "member": "profile-localization/en-delete.xml",
+      "sha256": "5caa91c8564d6d3a20fb6885d7ebe99eb6875627505c7f869987d3ddb0e3ca8d",
+      "bytes": 18868
+    },
+    {
+      "member": "profile-localization/en-new-tab.xml",
+      "sha256": "cebd4f92ab3c2b8d15c981a3c9324a73c4e29d41a35d93d6caddf993952ebd15",
+      "bytes": 33503
+    },
+    {
+      "member": "profile-localization/en-profiles.xml",
+      "sha256": "7aa0cbaf930ab1b6ec3ff6daa056c21315fcb7aad9a4634b7327f8389afe9de8",
+      "bytes": 36274
+    },
+    {
+      "member": "profile-localization/th-clear.xml",
+      "sha256": "eeabbf3f82649e2f321fdd664fae253e8ca819e10f36e302ee15d4fe5fea1160",
+      "bytes": 36863
+    },
+    {
+      "member": "profile-localization/th-delete.xml",
+      "sha256": "e599cc494ba00db78be4e1f2d41ac13cfd1e94176127abb9df2d9d64260e78b2",
+      "bytes": 19172
+    },
+    {
+      "member": "profile-localization/th-new-tab.xml",
+      "sha256": "9b355c643bd0eeb302810c8d7e67e38ffc23922a098b74f426cd4f2f6388f511",
+      "bytes": 34724
+    },
+    {
+      "member": "profile-localization/th-profiles.xml",
+      "sha256": "eeabbf3f82649e2f321fdd664fae253e8ca819e10f36e302ee15d4fe5fea1160",
+      "bytes": 36863
+    },
+    {
+      "member": "profile-localization/en-clear.png",
+      "sha256": "05b8fb1240708205e2e93f1a335b5b8605fe4c0517d090913190e6a6b6583ed0",
+      "bytes": 144937
+    },
+    {
+      "member": "profile-localization/en-delete.png",
+      "sha256": "c64aad4ba4bfaa66845037bf7963efbdf5bbb315bd2234b81476cce9fb4759a7",
+      "bytes": 149486
+    },
+    {
+      "member": "profile-localization/en-new-tab.png",
+      "sha256": "1bacec32170b576216e9cef44ee395f2ea4851e32edd8d02218e331223291005",
+      "bytes": 135514
+    },
+    {
+      "member": "profile-localization/en-profiles.png",
+      "sha256": "05b8fb1240708205e2e93f1a335b5b8605fe4c0517d090913190e6a6b6583ed0",
+      "bytes": 144937
+    },
+    {
+      "member": "profile-localization/th-clear.png",
+      "sha256": "dff7f3188cb9eb5ab7328f31922fe44de4359b1b306232ce1d36f94f7d483b3e",
+      "bytes": 158119
+    },
+    {
+      "member": "profile-localization/th-delete.png",
+      "sha256": "a04ef45a5c4fb9900d00e04bd19688b216fd6f73c09cd68748259a7db29b5c1e",
+      "bytes": 171444
+    },
+    {
+      "member": "profile-localization/th-new-tab.png",
+      "sha256": "9203d81ceac8aeea6965e3e886e0eb036fb9890fcd01a75c4124fb7729f5f2b6",
+      "bytes": 145341
+    },
+    {
+      "member": "profile-localization/th-profiles.png",
+      "sha256": "dff7f3188cb9eb5ab7328f31922fe44de4359b1b306232ce1d36f94f7d483b3e",
+      "bytes": 158119
+    }
+  ],
+  "nativeVisualOwnership": [
+    {
+      "language": "en",
+      "profilePngViewed": true,
+      "pngSha256": "05b8fb1240708205e2e93f1a335b5b8605fe4c0517d090913190e6a6b6583ed0",
+      "xmlSha256": "7aa0cbaf930ab1b6ec3ff6daa056c21315fcb7aad9a4634b7327f8389afe9de8",
+      "headerBounds": "[143,702][869,765]",
+      "nonScrollableOwnerCardBounds": "[53,638][1027,1206]",
+      "panelBounds": "[53,333][1027,1857]",
+      "controls": [
+        {
+          "label": "Go to tab",
+          "actualControlEnabled": true,
+          "actualControlClickable": true,
+          "labelEnabled": "true",
+          "controlBounds": "[85,923][298,1049]",
+          "insidePanel": true
+        },
+        {
+          "label": "Clear data",
+          "actualControlEnabled": false,
+          "actualControlClickable": true,
+          "labelEnabled": "true",
+          "controlBounds": "[319,923][550,1049]",
+          "insidePanel": true
+        },
+        {
+          "label": "Delete profile",
+          "actualControlEnabled": true,
+          "actualControlClickable": true,
+          "labelEnabled": "true",
+          "controlBounds": "[85,1049][366,1175]",
+          "insidePanel": true
+        }
+      ]
+    },
+    {
+      "language": "th",
+      "profilePngViewed": true,
+      "pngSha256": "dff7f3188cb9eb5ab7328f31922fe44de4359b1b306232ce1d36f94f7d483b3e",
+      "xmlSha256": "eeabbf3f82649e2f321fdd664fae253e8ca819e10f36e302ee15d4fe5fea1160",
+      "headerBounds": "[143,702][869,765]",
+      "nonScrollableOwnerCardBounds": "[53,638][1027,1206]",
+      "panelBounds": "[53,333][1027,1857]",
+      "controls": [
+        {
+          "label": "ไปยังแท็บ",
+          "actualControlEnabled": true,
+          "actualControlClickable": true,
+          "labelEnabled": "true",
+          "controlBounds": "[85,923][302,1049]",
+          "insidePanel": true
+        },
+        {
+          "label": "ล้างข้อมูล",
+          "actualControlEnabled": false,
+          "actualControlClickable": true,
+          "labelEnabled": "true",
+          "controlBounds": "[323,923][537,1049]",
+          "insidePanel": true
+        },
+        {
+          "label": "ลบโปรไฟล์",
+          "actualControlEnabled": true,
+          "actualControlClickable": true,
+          "labelEnabled": "true",
+          "controlBounds": "[85,1049][321,1175]",
+          "insidePanel": true
+        }
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "language": "en",
+      "status": "passed",
+      "goToTabSearchSwipes": 0,
+      "capabilityExplanationDownSwipes": 3,
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+        "actualNativeProfileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+        "closedTabId": "1df1f4b0-bbf0-4b59-8a36-ea7bec29078a",
+        "reopenedTabId": "e1444af7-d3f2-4b38-ae0a-f58fbfabfe77",
+        "retainedMarkerUnchanged": true
+      },
+      "clearUnsupportedReceipt": {
+        "status": "unsupported",
+        "buttonEnabled": false,
+        "controlClass": "android.view.View",
+        "controlClickable": true,
+        "controlBounds": "[319,923][550,1049]",
+        "labelEnabled": true,
+        "storedMarkerUnchanged": true,
+        "disabledTapHadNoEffect": true,
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "reason": "DELETE_BROWSING_DATA unavailable",
+        "renderedCapabilityExplanation": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled."
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "Permanently delete Owned profile 34d07ef5, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      }
+    },
+    {
+      "language": "th",
+      "status": "passed",
+      "goToTabSearchSwipes": 0,
+      "capabilityExplanationDownSwipes": 3,
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+        "actualNativeProfileId": "profile-ui-34d07ef5-a9a3-4491-b288-65a3958f7c6c",
+        "closedTabId": "e1444af7-d3f2-4b38-ae0a-f58fbfabfe77",
+        "reopenedTabId": "7db2c0c3-7e1d-4f29-8779-8fefe043f9e4",
+        "retainedMarkerUnchanged": true
+      },
+      "clearUnsupportedReceipt": {
+        "status": "unsupported",
+        "buttonEnabled": false,
+        "controlClass": "android.view.View",
+        "controlClickable": true,
+        "controlBounds": "[323,923][537,1049]",
+        "labelEnabled": true,
+        "storedMarkerUnchanged": true,
+        "disabledTapHadNoEffect": true,
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "reason": "DELETE_BROWSING_DATA unavailable",
+        "renderedCapabilityExplanation": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้"
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "ลบ Owned profile 34d07ef5 ข้อมูลเว็บไซต์ และแท็บทั้งหมดของโปรไฟล์นี้อย่างถาวรหรือไม่? หาก WebView ยังเก็บโปรไฟล์ไว้ การลบขั้นสุดท้ายจะรอเมื่อเริ่มโปรเซสแอปใหม่",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      }
+    }
+  ],
+  "originalSessionRestored": true,
+  "finalDurableJournalPreserved": true,
+  "restoredProfiles": 3,
+  "restoredTabs": 3,
+  "observerRetries": [],
+  "webView": "com.google.android.webview 124.0.6367.219",
+  "limits": [
+    "The original434 profile failure remains preserved separately. This fresh source passes the full selected42 API35 regression run; the separate canonical full controlled API37 suite and final release gates remain independent.",
+    "Only the two profile-panel PNGs were independently viewed here. All16 profile PNG/XML files and seven provenance/raw-result members were matched to the original ZIP.",
+    "Both languages used zero Go-to-tab search swipes; their three DOWN gestures each locate the unsupported-clear explanation. This supports the scoped correction outcome, not a claim that every future layout race is eliminated or that the original sheet dismissal cause was directly observed.",
+    "DELETE_BROWSING_DATA is unavailable on this provider. The disabled actual control, harmless physical tap and localized explanation are verified; unsupported native clearing/deletion is not relabeled as success.",
+    "The native test retains the original session and current durable journal under its unchanged assertions. No destructive confirmation, new global selector, gesture change, timeout extension, cache-clear injection or source replay was introduced.",
+    "This independent review verifies original source/build-manifest binding; Host/QA own complete APK/input archive validation. No device/product tests or downloads were repeated."
+  ],
+  "independentRawParser": {
+    "sourcePath": "scripts/parse-instrumentation.py",
+    "sourceSha256": "7eb3336275da6c32a25cd6c629b4bbff4553920d8b2c958deebf9fe71502ea58",
+    "outputs": [
+      {
+        "path": "evidence/web/android8e4-api35-rawparse/android-tests.json",
+        "sha256": "c15519685e275fde105b512b0cc411ec13b364d562a5525305ba45e8f3c2fd51"
+      },
+      {
+        "path": "evidence/web/android8e4-api35-rawparse/android-tests.xml",
+        "sha256": "97b2dec4df44af379580dc8f695ca366aa2047ed508b848e2940f2e84ae7c713"
+      }
+    ]
+  }
+}

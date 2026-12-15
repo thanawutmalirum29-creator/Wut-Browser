@@ -1,0 +1,4 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 1149504 Realtime: 1149504
+
+** MEMINFO in pid 16250 [dev.wut.browser] **

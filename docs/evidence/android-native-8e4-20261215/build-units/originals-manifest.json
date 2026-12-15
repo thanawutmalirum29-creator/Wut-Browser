@@ -1,0 +1,76 @@
+{
+  "run": 49426996803,
+  "artifact": 16828020109,
+  "artifactSha256": "sha256:8e1df6c3ba65b22b79bc59216009248451fe7bb7ca4df875b9ab8b8c6ec11708",
+  "retainedOriginals": {
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.data.SessionRetirementMetadataTest.xml": {
+      "sha256": "dd7482c4504882acb2205b8139d0aa1c30311c2a788476f29c3cc4519e746a5b",
+      "bytes": 981
+    },
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.engine.DirectHostsTest.xml": {
+      "sha256": "559b8b72f9fdb220c149f8fc1d0c36bad254d71946d4f491aeeff65e920a2f5c",
+      "bytes": 730
+    },
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.engine.DirectRecoveryTest.xml": {
+      "sha256": "9f39300abca3513420982bac114d0755b1fd4e79da9ff3c414998213c39089c5",
+      "bytes": 759
+    },
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.CaptureResourceTest.xml": {
+      "sha256": "58369db70a88dab9ff36dffe54f79037b27a150f061ca2959b5578bb04ef180b",
+      "bytes": 1070
+    },
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.HostSessionsTest.xml": {
+      "sha256": "7902ae732e3944f7c29c9f534a3b5c5a3088f6a76064aeb76ea3dbd972857b86",
+      "bytes": 1432
+    },
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.PeerExchangeTest.xml": {
+      "sha256": "58b1bd51976934b643ac924957086c937fcfdb5484e704da7ae622e7dae2481c",
+      "bytes": 868
+    },
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.PeerRecoveryTest.xml": {
+      "sha256": "324cd09becfb4c1033002ce311e0d7810438642b9a3ce1cdabf05571d2c03770",
+      "bytes": 1884
+    },
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.host.PeerWireTest.xml": {
+      "sha256": "83da07e619245a97b1437edc0e0b8a19582e0c7abafb8e1a8edc7a361f4d127f",
+      "bytes": 1229
+    },
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.ui.WebsiteKeyboardTest.xml": {
+      "sha256": "6502abd4a93ec7b1c69c2d0b8174e9b982aaf9f21892e3657f312a7da3b17594",
+      "bytes": 965
+    },
+    "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.update.ReleaseUpdaterTest.xml": {
+      "sha256": "421a86600ca864917a8a7a52daa6e0776e2a4619b981b392b28dc7d95d2dfb9d",
+      "bytes": 763
+    },
+    "core/build/test-results/test/TEST-dev.wut.browser.core.AdaptivePolicyTest.xml": {
+      "sha256": "f7a42d48cece47b1e415d4bf8a9d5e248940d6d03c14f1863fb752497c69f021",
+      "bytes": 2371
+    },
+    "core/build/test-results/test/TEST-dev.wut.browser.core.BrowserPolicyTest.xml": {
+      "sha256": "a95c0dec33ce08c05e97e4715af41246804804d457a0d62ce197cad305105290",
+      "bytes": 2158
+    },
+    "core/build/test-results/test/TEST-dev.wut.browser.core.CloudTargetTest.xml": {
+      "sha256": "e8e4260f291a1dc6f2c6b28bc7b7fb64f9b56a3205360e7aa9cfb119d592fdab",
+      "bytes": 571
+    },
+    "core/build/test-results/test/TEST-dev.wut.browser.core.LocalQualityTest.xml": {
+      "sha256": "1099d2926482279d9377e1fd075e05754551dc6d38821d4250423ae7c423a626",
+      "bytes": 758
+    },
+    "core/build/test-results/test/TEST-dev.wut.browser.core.NetworkPolicyTest.xml": {
+      "sha256": "3e838ebbe6f03aeb0fa89de70cc4ecc16be6a9100b631b5276ab1d6f2ff7dae5",
+      "bytes": 1512
+    },
+    "core/build/test-results/test/TEST-dev.wut.browser.core.PressureTrackerTest.xml": {
+      "sha256": "3a49fd493a93eaa7b46e73e621cf931ac9f2011e98b2b3624a9d87b14d88f1c4",
+      "bytes": 2669
+    },
+    "core/build/test-results/test/TEST-dev.wut.browser.core.ProfileRetirementsTest.xml": {
+      "sha256": "f7f708a5477a67181ce810814b0e8c1de150dfaa02acdd92d653984b971614eb",
+      "bytes": 2414
+    }
+  },
+  "scope": "All17 original app/core unit-test JUnit XMLs, from the unchanged validated119/119 build. Full21.6MB build ZIP and actual APKs remain retained separately and are bound by the independent review."
+}

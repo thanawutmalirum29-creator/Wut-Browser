@@ -1,0 +1,45 @@
+{
+  "run": 49426996803,
+  "artifacts": [
+    {
+      "id": 16828156378,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgyODE1NjM3OA==",
+      "name": "android-api35-regression-evidence-1",
+      "size_in_bytes": 11349177,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828156378",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828156378/zip",
+      "expired": false,
+      "digest": "sha256:98281bbd0fe9acf9a37eb091f525fda8f73a3d6640952084f3e57909dd3a6cc1",
+      "created_at": "2026-12-15T00:31:37Z",
+      "updated_at": "2026-12-15T00:31:37Z",
+      "expires_at": "2027-01-14T00:31:36Z",
+      "workflow_run": {
+        "id": 49426996803,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+      }
+    },
+    {
+      "id": 16827602018,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgyNzYwMjAxOA==",
+      "name": "android-inputs-1",
+      "size_in_bytes": 108721953,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827602018",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827602018/zip",
+      "expired": false,
+      "digest": "sha256:53a17ff2f639368450da8d0fa38fce70b17dff671a7d449aa22c1e1976121fe1",
+      "created_at": "2026-12-15T00:18:00Z",
+      "updated_at": "2026-12-15T00:18:00Z",
+      "expires_at": "2026-12-29T00:17:58Z",
+      "workflow_run": {
+        "id": 49426996803,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+      }
+    }
+  ]
+}

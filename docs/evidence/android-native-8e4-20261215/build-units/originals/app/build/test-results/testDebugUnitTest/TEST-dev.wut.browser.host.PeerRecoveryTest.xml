@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.host.PeerRecoveryTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:15:49.305Z" hostname="ip-10-0-136-81" time="0.278">
+  <properties/>
+  <testcase name="oldReadCannotBecomeARestoreButFreshOpenRestoresOnlyItsOwnProfile" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.021"/>
+  <testcase name="replayExpiryIncludesItsLastValidInstant" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.002"/>
+  <testcase name="hiddenDormantReadsKeepProfilesAsleepAcrossTheRecoveryWindow" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.019"/>
+  <testcase name="futureDatedMutationCannotReplayAfterRestartAndFreshOpenStillWorks" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.01"/>
+  <testcase name="corruptReplayMetadataFailsBeforeAnyGrantIsRestored" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.004"/>
+  <testcase name="fullReplayLedgerRejectsNewMutationWithoutEvictingValidEntries" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.174"/>
+  <testcase name="visibleDormantMetadataStillRestoresAfterItsRecoveryBarrier" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.008"/>
+  <testcase name="legacyGuardSurvivesAnotherRestartAndEventuallyAllowsFreshRequests" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.014"/>
+  <testcase name="failedCheckpointCannotCreateNavigateOrRestoreAPage" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.007"/>
+  <testcase name="revocationWhileCheckpointWaitsPreventsAllSideEffects" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.006"/>
+  <testcase name="hiddenMetadataCannotBypassOwnerClosePauseRevokeOrServiceStop" classname="dev.wut.browser.host.PeerRecoveryTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
