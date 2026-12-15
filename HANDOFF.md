@@ -1,3 +1,7 @@
+## 15 December 2026 · [PR #32 qualification](AI_HANDOFF.md)
+
+The signed [v0.2.1 Preview](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.1-preview) shipped with Web 0.3.6. Stable remains v0.2.0 and production Web remains 0.3.5. The 11/21 milestone count is **52.4%**. [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) is a separate unreleased Desktop and Cloud fix. Run 49453037479 failed in Cloud Host and Cloud Play. The Linux and Windows jobs were cancelled. See [the current handoff](AI_HANDOFF.md) for evidence, owners and next steps.
+
 # Wut Browser integration handoff · 14 December 2026
 
 ## Autonomous development resumed · 15 December 2026 (Thailand)

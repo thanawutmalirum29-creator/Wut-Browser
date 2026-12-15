@@ -1,3 +1,23 @@
+# Wut Browser · continuation
+
+## 15 December 2026 · 04:44 UTC · PR #32 first qualification
+
+**52.4% by the original 11/21 milestone count.** Hotfix, Smart Streaming, Update Center and Universal Host each have 2/3. Preview has 3/3. Physical devices and networks have 0/3. Stable release and branch cleanup have 0/3. The percentages describe milestone coverage, not hours or CI pass rates.
+
+- [Preview v0.2.1](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.1-preview) was published at 02:34 UTC from `eefcbb041b2a285bc1145794867d6aa33c948ba8`. The [release job](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49446128395) completed all ten stages including signed upgrade and public download checks. GitHub lists 19 files and marks the release as a prerelease. Latest is v0.2.0 and the production Web pin stays at 0.3.5.
+- [Draft PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) head `a9635ea92ec9784d3614b7f810255d5d619b4da4`, merge `b3c8772e088924586ab8728621e1cd6384fce7a6`. [Run 49453037479](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49453037479) failed. Build, API 35, canonical API 37, all eight isolated lanes and five Cloud smoke jobs succeeded. [Web](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49453036963) and [Runtime](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49453036995) passed. The aggregate did not run. No intermediate endurance jobs were requested.
+- Cloud Host job `152231227416` failed during container startup and discovery. Cloud Play `152231227449` failed two Desktop keyboard cases during pointer targeting. Both Linux `152231002089` and Windows `152231002336` were cancelled at the job deadline in the native test step. Both last printed a supervisor test result. Windows fullscreen comparison has no acceptance result. Diagnose with the original logs before changing code.
+
+### Active work
+
+Root coordinates integration, exact-tree comparisons and GitHub checkpoints on `work/continuous-20261215`. Six subagents use separate worktrees. Cloud Host checks Docker contents, Cloud Play checks the receiver input surface, Desktop checks supervisor exit and the Linux runner, QA reviews Windows and source safety, Android checks recovery and Streaming checks benchmark reproducibility. The previous ownership table is historical.
+
+Run `gh run view 49453037479` and inspect each failed or cancelled job above. Fetch the current PR head before integration. Review and test the repairs, then use the existing short checks on the new source. Keep PR #32 in draft pending native and physical acceptance. Preserve all original failures and published bytes.
+
+---
+
+## Earlier handoff at 11456e4
+
 # Wut Browser — current handoff
 
 Updated: 2026-12-15, after opening P0 PR32 (Asia/Bangkok). Root owns refs, PR integration and release. Main remains `eefcbb041b2a285bc1145794867d6aa33c948ba8` (tree `26aef40623b7afb5bad8d280fa76d1f26ba35428`).

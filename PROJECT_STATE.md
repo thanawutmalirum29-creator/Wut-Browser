@@ -1,3 +1,7 @@
+## 15 December 2026 · [PR #32 qualification](AI_HANDOFF.md)
+
+The signed [v0.2.1 Preview](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.1-preview) shipped with Web 0.3.6. Stable remains v0.2.0 and production Web remains 0.3.5. The 11/21 milestone count is **52.4%**. [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) is a separate unreleased Desktop and Cloud fix. Run 49453037479 failed in Cloud Host and Cloud Play. The Linux and Windows jobs were cancelled. See [the current handoff](AI_HANDOFF.md) for evidence, owners and next steps.
+
 ## Preview 0.2.1 · 15 Dec 2026, 05:31 Bangkok · merge on hold
 
 [PR #31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31) now points to `48af8cdf02594d14f102d06cc6fbf337635c1f7f` from `checkpoint/preview-021-integration-20261215`. Its synthetic merge `9c4943138fe23ad44732e45f5b5da7c77f3c5cf7` has main `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e` first and that head second. Both trees match `8b097947776609e5db86ff4c050826031d964758`. #29 and #30 are ancestors. No release or change to Stable 0.2.0 / production Web 0.3.5.
