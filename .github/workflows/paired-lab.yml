@@ -1,0 +1,75 @@
+name: Paired Android lab
+on:
+  push:
+    branches: ['ci/039-paired-emulators']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: paired-039-lab
+  cancel-in-progress: true
+jobs:
+  two-devices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify identical app inputs and download the previously signed trial
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --exit-code 15541d7aff2e21e21a489d61beecc401dba01dee HEAD -- app/src/main app/build.gradle.kts core
+          gh run download 49611715978 --repo "$GITHUB_REPOSITORY" --name Wut-Browser-0.3.9-test.3 --dir trial
+          (cd trial && sha256sum -c SHA256SUMS)
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      - name: Set up two isolated Android 37 emulators
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sdkmanager 'emulator' 'platforms;android-36' 'build-tools;36.0.0' 'system-images;android-37.0;google_apis;x86_64' > "$RUNNER_TEMP/sdk.log"
+          for name in sender receiver; do
+            echo no | avdmanager create avd --name "$name" --package 'system-images;android-37.0;google_apis;x86_64' --device pixel_2
+          done
+      - name: Build Android test drivers without extra certificate trust
+        run: bash gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+      - name: Run actual trial launch and measure two Android processes
+        run: |
+          set -euo pipefail
+          adb start-server
+          launch_emulator() {
+            "$ANDROID_HOME/emulator/emulator" -port "$1" -avd "$2" -no-window -gpu software -cores 2 -memory 3072 -no-snapshot -noaudio -no-boot-anim -camera-back none > "$RUNNER_TEMP/$2.log" 2>&1 &
+          }
+          launch_emulator 5554 sender
+          sleep 4
+          launch_emulator 5556 receiver
+          for device in emulator-5554 emulator-5556; do
+            for attempt in {1..150}; do
+              if adb -s "$device" shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+              sleep 2
+            done
+            adb -s "$device" shell getprop sys.boot_completed | grep -q 1 || { tail -20 "$RUNNER_TEMP/sender.log" "$RUNNER_TEMP/receiver.log"; exit 1; }
+            adb -s "$device" shell input keyevent KEYCODE_WAKEUP
+            adb -s "$device" shell wm dismiss-keyguard
+            adb -s "$device" shell settings put system screen_off_timeout 600000
+            adb -s "$device" shell settings put global animator_duration_scale 0
+          done
+          adb devices
+          python3 -u scripts/paired-trial.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: paired-android-metrics
+          path: paired-results.json
+          if-no-files-found: ignore
+          retention-days: 14
