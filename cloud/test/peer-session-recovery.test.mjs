@@ -210,8 +210,19 @@ test('an ended session stays ended without opening a replacement', {timeout:1500
   const r = await receiver(t)
   await r.fail('frame',{status:410,reason:'peer'})
   await r.page.waitForFunction(() => window.wutTab.info().status === 'Unreachable')
-  assert.equal((await r.calls()).filter(call => call.op === 'open').length,1)
+  const ended = await r.calls()
+  assert.equal(ended.filter(call => call.op === 'open').length,1)
   assert.match(await r.page.textContent('#reason'),/Session ended/)
+  await r.page.evaluate(()=>{
+    window.wutTab.visible(false)
+    window.wutTab.visible(true)
+    window.dispatchEvent(new Event('online'))
+  })
+  await r.page.waitForTimeout(300)
+  assert.equal((await r.calls()).length,ended.length)
+  await r.page.locator('#retry').click()
+  await r.page.waitForFunction(()=>window.wutTab.info().status==='Online')
+  assert.equal((await r.calls()).filter(call => call.op === 'open').length,1)
   await r.unchanged()
 })
 
@@ -354,6 +365,24 @@ test('paired receiver negotiates 15 and 30, suspends, reconnects and falls back 
     }
     await r.unchanged()
   })
+
+test('an ended video session closes locally without a new frame, quality request or open',async t => {
+  const r = await receiver(t,{limit:0,video:true})
+  const {page} = r
+  await page.locator('#signal').click()
+  await page.locator('#rate').selectOption('15')
+  await page.waitForFunction(()=>!document.querySelector('video').hidden)
+  await r.fail('frame',{status:410},true)
+  // Wait for the actual 10-second video heartbeat.
+  await page.waitForFunction(()=>window.receiverFixture.held===1,null,{timeout:16000})
+  const count = (await r.calls()).length
+  assert.ok((await r.calls()).at(-1).videoId)
+  await page.evaluate(()=>window.receiverFixture.release())
+  await page.waitForFunction(()=>window.wutTab.info().status==='Unreachable' && !document.querySelector('video').srcObject)
+  await page.waitForTimeout(1150)
+  assert.equal((await r.calls()).length,count)
+  await r.unchanged()
+})
 
 test('paired video stays unavailable with a shared snapshot budget',async t => {
   const r = await receiver(t,{limit:128,video:true})

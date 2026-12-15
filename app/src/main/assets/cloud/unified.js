@@ -30,6 +30,9 @@
   let url = https(params.get('url')), title = '', state = 'Offline'
   let host, alternate, endpoints = [], session, seq = 0, known, latency
   let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve(), pendingActions = 0
+  // A 410 ends automatic retries, including wakes from layout and visibility.
+  // Only the explicit Retry action can probe this same capability again.
+  let retired = false
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
   // CSS pixels, not device pixels. Keep the full aspect ratio when a large
@@ -51,7 +54,7 @@
   }
   async function fit() {
     const view = paneSize()
-    if (!view || closed || !connected || !autoFit || fitting || sameSize(fitted, view)) return
+    if (!view || closed || retired || !connected || !autoFit || fitting || sameSize(fitted, view)) return
     if (applying) return resize()
     if (direct?.peer && session.fps > 1) return quality()
     releasePointer()
@@ -417,7 +420,7 @@
     { ...args, op, host: session.host, token: session.token, id }, retry, observation)
   function schedule(delay) {
     clearTimeout(timer)
-    if (closed) return
+    if (closed || retired) return
     if (!delay && polling) nextPoll = true
     timer = setTimeout(poll, delay)
   }
@@ -442,9 +445,10 @@
   }
   async function unavailable(error) {
     if (closed) return
-    if (streaming?.videoId) streaming.fallback?.()
-    failures++
     const gone = error?.status === 410
+    if (gone) retired = true
+    if (streaming?.videoId) streaming.fallback?.({ transportFailed:true })
+    failures++
     const reason = gone ? tr('Session ended. A new tab cannot transfer live game state.', 'เซสชันสิ้นสุดแล้ว แท็บใหม่จะไม่ย้ายสถานะเกมที่กำลังเล่น')
       : direct && error?.error === 'recovering' ? tr('Host is restoring this tab. Retrying the same session…', 'Host กำลังกู้คืนแท็บนี้ กำลังลองเซสชันเดิมอีกครั้ง…')
       : error?.status === 429 ? tr('Connection busy. Retrying the same tab…', 'การเชื่อมต่อไม่ว่าง กำลังลองแท็บเดิมอีกครั้ง…')
@@ -465,7 +469,7 @@
     if (!gone && navigator.onLine) schedule(Math.min(30000, 1000 * 2 ** Math.min(5, failures - 1)))
   }
   async function poll() {
-    if (closed || joining || polling || applying || fitting || pendingActions) return
+    if (closed || retired || joining || polling || applying || fitting || pendingActions) return
     if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
     if (!connected) return join()
     const hidden = !visible()
@@ -954,7 +958,7 @@
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality(change = {},deferred = false) {
-    if (closed || applying || !connected) return
+    if (closed || retired || applying || !connected) return
     if (!deferred) cancelIntent()
     if (fitting) {
       pendingQuality = {...pendingQuality,...change}
@@ -1035,7 +1039,7 @@
         if (answer?.type !== 'answer') throw new Error('No video')
         await pc.setRemoteDescription(answer)
         check()
-        const fallback = pc.fallback = () => {
+        const fallback = pc.fallback = ({ transportFailed = false } = {}) => {
           if (streaming !== pc) return
           stopVideo()
           $('#rate').value = '1'
@@ -1044,6 +1048,9 @@
           session.fps = 1
           smart.refresh()
           persist()
+          // A failed metadata request already has a retry policy. Never
+          // bypass its backoff or poll a retired session after a 410.
+          if (transportFailed) return
           if (navigator.onLine) rpc('quality', { height: hostHeight, fps: 1 }).catch(() => {})
           if (state === 'Online' && navigator.onLine) invalidate()
         }
@@ -1113,7 +1120,7 @@
     void quality(rate.startsWith('s') ? {fps:1,snapshotRate:Number(rate.slice(1))} :
       rate==='1' ? {fps:1,snapshotRate:1} : {fps:Number(rate)})
   }
-  $('#retry').onclick = () => { failures = 0; schedule(0) }
+  $('#retry').onclick = () => { retired = false; failures = 0; schedule(0) }
   $('#alternative').onclick = () => {
     if (alternate) window.dispatchEvent(new CustomEvent('wut-alternative', { detail: { host: alternate.id, url } }))
   }
