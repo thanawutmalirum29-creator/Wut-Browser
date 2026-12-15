@@ -1,16 +1,16 @@
-# Wut Browser 0.3.7 Stable · Verified migration and profile data
+# Wut Browser 0.3.7 Stable · API 37 file selection passed on retry
 
-2026-12-15 06:45:56 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:49:14 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-Independent checks of the main Android evidence found 8 tabs restored in the controlled 11 to 13 source migration. The separate 13 to 14 disposable profile upgrade preserved all 8 owned IDs, original tab metadata and five storage markers without uninstall or data clear. API 35 passed 40 cases with 2 capability skips. Profile localization passed English and Thai there and in the 13/13 network-profiles checks. These are emulator checks. The release still requires a signed production 11 to 13 install-over. Two API 37 jobs are repeating after intermittent UI observations recorded in attempt 1.
+Verified SHA-256 and JUnit for browser-cloud attempt 2, job 152324939722 and artifact 16851688497. File selection passed and the final live WebView hierarchy shows wut-upload-fixture.txt (54 bytes) instead of a pending system dialog. The shard completed 30 passed and 8 expected skips with zero failures. The first attempt stopped in DocumentsUI at the Select confirmation. The code and assertions are unchanged. Canonical API 37 still running.
 
-- [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 2 in progress, 19 success, 2 skipped
+- [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 1 in progress, 20 success, 2 skipped
 - [Run 49478505616](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505616) · 1 success, 5 skipped
 - [Run 49478505615](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505615) · 5 success, 1 skipped
 
 **Next action**
 
-Follow attempt 2 of main CI 49478505632. Confirm the picker callback, English and Thai profile action and aggregate comparison on the new evidence. The first workflow_run release 49481151582 was correctly skipped. For a successful CI attempt the automatic signed release should run again. Track it through install-over, publication, public download and Web verification. Preserve the main commit and signing identity.
+Wait for canonical job 152324939668 then inspect JUnit, profile-localization evidence in both languages and aggregate verification. A successful main CI on 6061427 must trigger the signed production release. Watch all stages, check the public files and verify the actual live Web build. Preserve the exact source until verified Web promotion.
 
 <!-- v037-current-end -->
 
