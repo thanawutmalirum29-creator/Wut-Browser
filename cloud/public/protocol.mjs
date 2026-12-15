@@ -173,6 +173,11 @@ export function result(cmd, value) {
   if (value.snapshotV2 === true && [720,1080].includes(value.maxSnapshot)) {
     data.snapshotV2 = true
     data.maxSnapshot = value.maxSnapshot
+    if (value.adaptiveFps === 10) data.adaptiveFps = 10
+    if (cmd.op === 'frame') {
+      if (Number.isFinite(value.sentFps) && value.sentFps >= 0 && value.sentFps <= 120) data.sentFps = value.sentFps
+      if (!cmd.metadataOnly && value.framePending === true && value.data == null) data.framePending = true
+    }
   }
   if (value.url) {
     data.url = publicURL(value.url)

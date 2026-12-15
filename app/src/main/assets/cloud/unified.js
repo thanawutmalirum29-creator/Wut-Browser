@@ -128,10 +128,12 @@
   const network = new WutNetwork()
   let rtpJitter, rtpLost, inputDelay
   let pendingFrames = 0
+  let hostSentFps, sentAt = -Infinity, latencyAt = -Infinity, metricsAt = -Infinity, metricsTimer
+  const sampleWindow = 5000
   const recentPaints = []
   function recentFps(now) {
-    while (recentPaints.length && recentPaints[0] <= now-5000) recentPaints.shift()
-    const elapsed = Math.min(5000,now-connectedAt)
+    while (recentPaints.length && recentPaints[0] <= now-sampleWindow) recentPaints.shift()
+    const elapsed = Math.min(sampleWindow,now-connectedAt)
     return elapsed >= 1000 ? (recentPaints.length*1000/elapsed).toFixed(2) : '—'
   }
   const plan = () => {
@@ -214,6 +216,11 @@
     geometry()
     const now = performance.now()
     const elapsed = connectedAt == null ? 0 : (now - connectedAt) / 1000
+    metricsAt = now
+    const live = state === 'Online' && visible()
+    const sent = live && video.hidden && now-sentAt < sampleWindow ? hostSentFps : undefined
+    const painted = video.hidden && live && elapsed >= 1 ? recentFps(now) : undefined
+    const rtt = live && now-latencyAt < sampleWindow ? latency : undefined
     const metrics = [tr('Receiver · current visit', 'เครื่องนี้ · รอบปัจจุบัน')]
     const summary = [detail.host, label(state)]
     if (autoFit && fitted) metrics.push('Auto Fit · ' + fitted.width + ' × ' + fitted.height + ' CSS px')
@@ -229,10 +236,15 @@
     if (network.goodput != null) metrics.push(tr('Last image payload ', 'ข้อมูลภาพล่าสุด ') + Math.round(network.goodput) + ' kbps')
     if (rtpJitter != null) metrics.push('RTP jitter ' + Math.round(rtpJitter * 1000) + ' ms')
     if (rtpLost != null) metrics.push(tr('RTP packets lost ', 'แพ็กเก็ต RTP ที่สูญหาย ') + rtpLost)
-    if (latency != null) metrics.push(tr('Session RTT ', 'เวลาไปกลับ ') + latency + ' ms')
+    if (video.hidden && connectedAt != null) {
+      metrics.push(tr('This tab · last 5 s', 'แท็บนี้ · 5 วิล่าสุด'))
+      metrics.push(tr('Host sent ', 'โฮสต์ส่ง ') + (sent?.toFixed(2) ?? '—') + ' FPS' +
+        tr(' · painted ', ' · วาดจริง ') + (painted ?? '—') + ' FPS')
+    }
+    metrics.push(tr('Session RTT ', 'เวลาไปกลับ ') + (rtt ?? '—') + ' ms')
     const height = video.hidden ? image.height : video.videoHeight
     if (height) {
-      const mode = video.hidden ? 'Snapshot' + (elapsed >= 1 ? ' · ' + recentFps(now) + ' FPS' : '') : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
+      const mode = video.hidden ? 'Snapshot' + (painted != null ? ' · ' + painted + ' FPS' : '') : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
       summary.push(mode + ' · ' + height + 'p')
     }
     metrics.push(tr('JSON sent ', 'ส่ง JSON ') + size(outbound) + tr(' · received ', ' · รับ ') + size(inbound))
@@ -250,7 +262,8 @@
     if (host?.swapMiB != null) metrics.push('Swap · ' + Math.round(host.swapMiB) + ' MiB')
     if (host?.sessions != null) metrics.push(host.sessions + '/' + (host.unbounded ? '∞' : host.capacity) + tr(' sessions', ' เซสชัน'))
     const output = $('output')
-    Object.assign(output.dataset, { inbound, outbound, rtc: rtcBytes, rtt: latency ?? '' })
+    Object.assign(output.dataset, { inbound, outbound, rtc: rtcBytes, rtt: rtt ?? '',
+      sentFps: sent?.toFixed(2) ?? '', paintedFps: painted ?? '' })
     output.textContent = metrics.join('\n')
     smart.metrics()
   }
@@ -332,7 +345,8 @@
       inbound += received
       if (observation) observation.bytes += received
       if (closed) throw Error('Closed')
-      latency = Math.round(performance.now() - at)
+      latencyAt = performance.now()
+      latency = Math.round(latencyAt - at)
       return result
     }
     let error
@@ -356,7 +370,10 @@
         if (!response.ok) throw Object.assign(new Error('Gateway unavailable'), { status: response.status })
         const result = JSON.parse(decoder.decode(bytes))
         if (closed && body?.op !== 'close') throw new Error('Closed')
-        if (body) latency = Math.round(performance.now() - at)
+        if (body) {
+          latencyAt = performance.now()
+          latency = Math.round(latencyAt - at)
+        }
         endpoints = [origin, ...endpoints.filter(other => other !== origin)]
         return result
       } catch (e) {
@@ -450,6 +467,11 @@
       // replace the newer display or acknowledge a sequence after recovery.
       if (closed || version !== epoch) { retryAfterFit(); return schedule(0) }
       capability(result)
+      // Only current replies can replace measurements. The sender reports
+      // successful previous sends, never the requested rate of this capture.
+      sentAt = performance.now()
+      hostSentFps = result.snapshotV2 === true && Number.isFinite(result.sentFps) &&
+        result.sentFps >= 0 && result.sentFps <= 120 ? result.sentFps : undefined
       if (pending) {
         // The authenticated session is alive. Do not issue an open, reset
         // control ownership or blank a playable image over a missed draw.
@@ -812,6 +834,7 @@
     closed = true
     clearTimeout(timer)
     clearTimeout(fitTimer)
+    clearInterval(metricsTimer)
     observer.disconnect()
     smart.leave()
     stopVideo()
@@ -836,6 +859,8 @@
     const active = visible()
     if (active === wasVisible) return
     wasVisible = active
+    recentPaints.length = 0
+    sentAt = latencyAt = -Infinity
     advance()
     smart.visibility()
     if (active) resize()
@@ -992,6 +1017,12 @@
   async function toggleDetails(open = $('#details').hidden) {
     if (open === !$('#details').hidden) return
     $('#details').hidden = !open
+    clearInterval(metricsTimer)
+    // A frozen or very slow tab may receive no new replies for 20 s. Age
+    // the open panel locally without issuing probes or waking a hidden tab.
+    if (open && !closed) metricsTimer = setInterval(() => {
+      if (!closed && visible() && performance.now()-metricsAt >= 950) emit()
+    }, 1000)
     $('#signal').setAttribute('aria-expanded', String(open))
     if (docked) {
       if (open) {
