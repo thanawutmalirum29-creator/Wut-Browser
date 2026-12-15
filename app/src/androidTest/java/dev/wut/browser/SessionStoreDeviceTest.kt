@@ -83,8 +83,8 @@ class SessionStoreDeviceTest {
 
     @Test fun mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings() {
         val target = CloudTarget("host-1", "Private fixture host")
-        val profiles = listOf(BrowserProfile()) + List(2) { BrowserProfile("cloud-$it", "Tab $it", cloud = target) }
-        val tabs = listOf(BrowserTab(url = TEST_URL)) + List(2) { BrowserTab(profileId = profiles[it + 1].id, cloud = target) }
+        val profiles = listOf(BrowserProfile()) + List(2) { BrowserProfile("cloud-$it", "Tab $it", lastUrl = TEST_URL, cloud = target) }
+        val tabs = listOf(BrowserTab(url = TEST_URL)) + List(2) { BrowserTab(url = TEST_URL, profileId = profiles[it + 1].id, cloud = target) }
         val expected = BrowserSnapshot(tabs = tabs, profiles = profiles, selectedTabId = tabs.last().id)
         val store = SessionStore(context)
         store.save(expected)
