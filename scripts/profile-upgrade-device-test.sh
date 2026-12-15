@@ -153,7 +153,7 @@ PY
 stop_observed_process() {
   local label=$1
   stage="process-stop-$label"
-  # This relaunch still selects an owned local fixture. It supplies a directly observed PID
+  # This relaunch restores the tab list. It supplies a directly observed PID
   # even when AndroidJUnitRunner already terminated its instrumentation target process.
   adb_device shell am start -W -n dev.wut.browser/.MainActivity > "$out/$label-launch.txt"
   stopped_pid=

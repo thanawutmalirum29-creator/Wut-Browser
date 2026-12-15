@@ -10,7 +10,8 @@ class AdaptivePolicyTest {
         BrowserTab(id = id, url = TEST_URL, state = state, lastSelectedAt = selectedAt)
 
     @Test fun `known games default to session protection without trusting lookalike domains`() {
-        assertTrue(BrowserTab().isGame)
+        assertFalse(BrowserTab().isGame)
+        assertTrue(BrowserTab(url = WOLVESVILLE_URL).isGame)
         assertTrue(isKnownGameUrl("https://wolvesville.com/?play"))
         assertTrue(isKnownGameUrl("https://WWW.WOLVESVILLE.COM/?play"))
         assertTrue(isKnownGameUrl("https://app.wolvesville.com/"))

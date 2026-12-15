@@ -58,17 +58,17 @@ class Channels(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
                 require_release_measurements(dict(report, **bad))
         from unittest.mock import patch
-        with patch("android_versions.VERSION", "0.3.8"), self.assertRaises(SystemExit):
+        with patch("android_versions.VERSION", "0.3.9"), self.assertRaises(SystemExit):
             require_release_measurements(report)
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "preview"), ("cloud", "stable")]:
-            pr = {"title": "[qualify-" + marker + "-v0.3.7] candidate", "head": {"repo": {"full_name": REPO}}}
+            pr = {"title": "[qualify-" + marker + "-v0.3.8] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")
         for tier in ("preview", "stable"):
-            policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.3.7] ship"}})
+            policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.3.8] ship"}})
             self.assertEqual(policy, "smoke" if tier == "stable" else "preview")
             self.assertEqual(remaining(policy), [] if tier == "stable" else [30, 60])
             self.assertEqual(channel_for("workflow_dispatch", {"inputs": {"channel": tier}}), tier)

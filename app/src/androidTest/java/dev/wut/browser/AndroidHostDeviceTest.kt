@@ -5,6 +5,8 @@ import android.graphics.BitmapFactory
 import android.os.SystemClock
 import android.util.Base64
 import android.webkit.WebResourceResponse
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.wut.browser.fixtures.LocalNetworkFixture
@@ -33,6 +35,71 @@ import org.junit.runner.RunWith
  * The gateway peer and the HTTPS document are owned fixtures. No public DNS or user data. */
 @RunWith(AndroidJUnit4::class)
 class AndroidHostDeviceTest {
+    @Test fun changingHostFramesSurviveActivityBackgroundAndReturn() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val editor = context.assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
+        val session = "e".repeat(64)
+        val loads = AtomicInteger()
+        val site = "https://owned.example.test/"
+        val html = """<!doctype html><body><script>
+            let i = 0
+            setInterval(() => { document.body.style.background = 'hsl('+(++i*47%360)+' 90% 50%)' }, 90)
+            document.title = 'moving'
+        </script>"""
+        val tabs = HostSessions(SystemClock::elapsedRealtime) { profile, height, url ->
+            HostedWebView(context, profile, height, url, editor) { target ->
+                check(target == site)
+                loads.incrementAndGet()
+                WebResourceResponse("text/html", "utf-8", html.byteInputStream())
+            }
+        }
+        suspend fun request(op: String, body: JSONObject) = withContext(Dispatchers.Main) {
+            tabs.execute(body.put("session", session).put("op", op))
+        }
+        val result = JSONObject().put("scope", "owned virtual display JPEG, no transport")
+        var known = ""
+        suspend fun measure(name: String, duration: Long) {
+            val started = SystemClock.elapsedRealtime()
+            var frames = 0
+            var attempts = 0
+            while (SystemClock.elapsedRealtime() - started < duration) {
+                val at = SystemClock.elapsedRealtime()
+                val capture = JSONObject().put("fps", 10).put("jpeg", 62).put("height", 360)
+                val frame = request("frame", JSONObject().put("known", known).put("capture", capture))
+                attempts++
+                if (!frame.isNull("data") && frame.optString("title") == "moving") {
+                    assertNotEquals(known, frame.getString("hash"))
+                    known = frame.getString("hash")
+                    frames++
+                }
+                delay((100 - (SystemClock.elapsedRealtime() - at)).coerceAtLeast(1))
+            }
+            val elapsed = SystemClock.elapsedRealtime() - started
+            result.put(name, JSONObject().put("elapsedMs", elapsed).put("attempts", attempts)
+                .put("changed", frames).put("fps", frames * 1000.0 / elapsed))
+            context.filesDir.resolve("host-frames.json").writeText(result.toString())
+            assertTrue("Expected changing frames: $result", frames >= 2)
+        }
+        ActivityScenario.launch(MainActivity::class.java).use { activity ->
+            try {
+                withTimeout(30000) {
+                    request("open", JSONObject().put("url", site).put("height", 360).put("fps", 1)
+                        .put("view", JSONObject().put("width", 390).put("height", 780)))
+                    while (request("frame", JSONObject().put("metadataOnly", true)).optString("title") != "moving") delay(100)
+                    measure("foreground", 2000)
+                    activity.moveToState(Lifecycle.State.CREATED)
+                    assertEquals(Lifecycle.State.CREATED, activity.state)
+                    measure("background", 4000)
+                    activity.moveToState(Lifecycle.State.RESUMED)
+                    measure("returned", 2000)
+                    assertEquals(1, loads.get())
+                }
+            } finally {
+                withContext(Dispatchers.Main) { tabs.close() }
+            }
+        }
+    }
+
     @Test fun signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val identity = HostIdentity()

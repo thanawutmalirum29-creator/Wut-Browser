@@ -33,6 +33,7 @@ internal object PeerWire {
     const val RESPONSE = 4 * 1024 * 1024
     val hex = Regex("[0-9a-f]{64}")
     private val random = SecureRandom()
+    private val relayUntil = ConcurrentHashMap<String, Long>()
     private val preferred = ConcurrentHashMap<String, String>()
     private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .retryOnConnectionFailure(false).callTimeout(20, java.util.concurrent.TimeUnit.SECONDS).build()
@@ -144,24 +145,38 @@ internal object PeerWire {
         require(packet.size <= REQUEST)
         val addresses = row.getJSONArray("addresses")
         val endpoints = List(addresses.length()) { addresses.getString(it) }.sortedBy { it != preferred[id] }
-        val result = endpoints.firstNotNullOfOrNull { ip ->
+        fun direct() = endpoints.firstNotNullOfOrNull { ip ->
             runCatching {
                 Socket().use { socket ->
+                    socket.tcpNoDelay = true
                     socket.connect(InetSocketAddress(address(ip), PORT), 1400)
                     open(id, token, exchange(socket, packet, body.optString("op") == "info"), packet)
-                        .also { preferred[id] = ip }
+                        .also { preferred[id] = ip; relayUntil.remove(id) }
                 }
             }.getOrNull()
-        } ?: run {
+        }
+        fun viaRelay(): JSONObject {
             require(row.optBoolean("relay") && relay != null) { "Direct route unavailable" }
             val request = Request.Builder().url("$relay/route/$id")
                 .post(packet.toRequestBody("application/octet-stream".toMediaType())).build()
-            client.newCall(request).execute().use { response ->
+            return client.newCall(request).execute().use { response ->
                 require(response.isSuccessful)
                 val source = requireNotNull(response.body).source()
                 require(!source.request(RESPONSE + 1L))
                 open(id, token, source.readByteArray(), packet)
             }
+        }
+        // Do not pay every unreachable LAN address timeout on every frame.
+        // Prefer a recently authenticated relay only while it is still enabled.
+        // Use the identical sealed request on failover (including its nonce).
+        val result = if (row.optBoolean("relay") && relay != null &&
+            (relayUntil[id] ?: Long.MIN_VALUE) > System.nanoTime()) {
+            try { viaRelay() } catch (e: Exception) {
+                relayUntil.remove(id)
+                direct() ?: throw e
+            }
+        } else direct() ?: viaRelay().also {
+            relayUntil[id] = System.nanoTime() + TimeUnit.SECONDS.toNanos(60)
         }
         if (!result.getBoolean("ok")) throw HostRejection(result.optString("error", "denied"))
         return result.getJSONObject("value")

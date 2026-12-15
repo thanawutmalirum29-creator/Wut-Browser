@@ -17,7 +17,7 @@ const candidate = await frozenBuild(resolve(process.env.WUT_LOCAL_RUNTIME_LAB_DI
 let assertions = 0; const eq = (actual, expected, label) => { assert.deepEqual(actual, expected, label); assertions++; }, check = (value, label) => { assert.ok(value, label); assertions++; };
 const sources = ['tests/local-runtime-lab.mjs', 'tests/local-runtime-support.mjs', 'tests/local-runtime-retry-fixture.mjs', 'scripts/local-runtime-files.mjs'];
 const sourceHashes = Object.fromEntries(await Promise.all(sources.map(async path => [path, hash(await readFile(join(root, path)))])));
-const report = { schema: 1, status: 'running', started: new Date().toISOString(), sources: sourceHashes, candidate, closure: { ...closure, files: closure.files.map(file => ({ path: file.path, bytes: file.bytes.length, sha256: file.sha256 })) }, engines: [], scope: 'Built Web0.3.7 opt-in UI, exact qualified owned module closure, actual installed Hello WASM in native Workers, Wut-only profile data and cooperative Web Locks, retained native Documents and Orbit Worker, actual browser process restart and stopped-origin offline. Synthetic prior-cache allowlist fixture is separate from released-build migration. No external cookies, real games, physical iOS, performance or live-process restoration claim.' };
+const report = { schema: 1, status: 'running', started: new Date().toISOString(), sources: sourceHashes, candidate, closure: { ...closure, files: closure.files.map(file => ({ path: file.path, bytes: file.bytes.length, sha256: file.sha256 })) }, engines: [], scope: 'Built Web0.3.8 opt-in UI, exact qualified owned module closure, actual installed Hello WASM in native Workers, Wut-only profile data and cooperative Web Locks, retained native Documents and Orbit Worker, actual browser process restart and stopped-origin offline. Synthetic prior-cache allowlist fixture is separate from released-build migration. No external cookies, real games, physical iOS, performance or live-process restoration claim.' };
 eq(candidate.files.filter(file => file.path.startsWith('local-runtime/')).map(file => file.path).sort(), closure.files.map(file => `local-runtime/${closure.build}/${file.path}`).sort(), 'only 16 explicitly allowlisted production files ship');
 for (const file of closure.files) {
   const path = `local-runtime/${closure.build}/${file.path}`, built = candidate.files.find(value => value.path === path);
@@ -47,8 +47,8 @@ try {
       eq(row.initialLoadRetry.status, 'passed', 'separate actual HTTP503/retry fixture passes: ' + (row.initialLoadRetry.error ?? ''));
       row.shellRecovery = await qualifyShellRecovery({ name, candidate, closure, eq, check });
       eq(row.shellRecovery.status, 'passed', 'separate pinned shell recovery fixture passes: ' + (row.shellRecovery.error ?? ''));
-      await launch(true); eq((await page.goto(origin)).status(), 200, 'actual built launcher loads'); await appReady(page, '0.3.7'); await shellReady(page, candidate.manifest.build);
-      await page.reload(); await appReady(page, '0.3.7');
+      await launch(true); eq((await page.goto(origin)).status(), 200, 'actual built launcher loads'); await appReady(page, '0.3.8'); await shellReady(page, candidate.manifest.build);
+      await page.reload(); await appReady(page, '0.3.8');
       eq(await page.locator('#local-runtime-lab').count(), 0, 'Lab iframe does not exist before explicit opt-in');
       eq((await workers(page)).filter(value => value.url.includes('/local-runtime/')).length, 0, 'opt-in entry does not start a Hello Worker');
       const launcherLanguage = async language => {
@@ -96,7 +96,7 @@ try {
       row.documentObservations.push({ stage: 'after-navigation', parent: await page.evaluate(() => performance.timeOrigin), lab: await frame.evaluate(() => performance.timeOrigin), orbit: await orbit.evaluate(() => performance.timeOrigin), labVisibility: await frame.evaluate(() => document.visibilityState) });
       // Hold a real native Web Lock from a second built Lab document. This is a
       // lock-conflict fixture, not a simulated active guest or a fake Worker.
-      second = await context.newPage(); await second.goto(origin); await appReady(second, '0.3.7'); const other = await showLab(second);
+      second = await context.newPage(); await second.goto(origin); await appReady(second, '0.3.8'); const other = await showLab(second);
       eq(await other.locator('html').getAttribute('lang'), 'th', 'fresh Lab follows current Thai host setting');
       await other.evaluate(async profileId => { const { profileLockName } = await import('./locks.mjs'); let acquired; const ready = new Promise(done => { acquired = done; }); window.__lockFixture = {}; window.__lockFixture.promise = navigator.locks.request(profileLockName(profileId), { mode: 'exclusive' }, async () => { acquired(); await new Promise(done => { window.__lockFixture.release = done; }); }); await ready; }, clone.profileId);
       const heldLock = await frame.evaluate(() => navigator.locks.query()); check(heldLock.held.some(value => value.mode === 'exclusive'), 'other actual document holds native exclusive lock');
@@ -120,7 +120,7 @@ try {
       eq(row.console.filter(value => value.type === 'error'), [], 'no online console errors');
       await context.close(); context = null; await host.stop(); eq(host.listening, false, 'actual origin listener and sockets stopped');
       let hostOffline = false; try { await fetch(origin + '/uncached-' + randomUUID(), { signal: AbortSignal.timeout(4000) }); } catch { hostOffline = true; } eq(hostOffline, true, 'host uncached negative control fails offline');
-      await launch(false); const cold = await page.goto(origin); eq(cold.status(), 200, 'actual cold process loads cached app shell'); await appReady(page, '0.3.7');
+      await launch(false); const cold = await page.goto(origin); eq(cold.status(), 200, 'actual cold process loads cached app shell'); await appReady(page, '0.3.8');
       const status = await shellStatus(page, 'controller'); eq([status?.build, status?.ready, status?.state], [candidate.manifest.build, true, 'activated'], 'actual root controller acknowledges exact complete shell');
       frame = await showLab(page); eq(await libraryRows(frame), expectedRows, 'browser process restart preserves exact saved Wut profiles'); eq(await packageState(frame), installed, 'cold offline reads exact installed package state and bytes');
       eq((await workers(frame)).length, 0, 'saved definitions do not restore or auto-start a runtime');

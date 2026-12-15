@@ -36,7 +36,10 @@ internal class PrivateHost(
     private var refresh: Job? = null
     val healthy get() = accepting?.isActive == true && !listener.isClosed
     private val startedAt = SystemClock.elapsedRealtime()
-    private val initialFrames = tabs.sentFrames
+    private val frames = AtomicLong()
+    private var frameSampleAt = startedAt
+    private var frameSample = 0L
+    private var fps: Double? = null
     private val settings = context.getSharedPreferences("host-owner", Context.MODE_PRIVATE)
     private var name = settings.getString("name", null) ?: "Android · " + grants.id.take(6)
     private val listener = ServerSocket(PeerWire.PORT)
@@ -65,10 +68,12 @@ internal class PrivateHost(
                     val deadline = launch { delay(45_000); runCatching { client.close() } }
                     try {
                         client.use {
+                            it.tcpNoDelay = true
                             it.soTimeout = 5000
                             val input = PeerWire.receive(it, PeerWire.REQUEST)
                             val output = handle(input) ?: return@use
-                            PeerWire.send(it, output)
+                            PeerWire.send(it, output.bytes)
+                            sent(output)
                         }
                     } catch (_: Exception) {
                         // Malformed requests receive no session information.
@@ -117,7 +122,7 @@ internal class PrivateHost(
                     scope.launch(Dispatchers.IO) {
                         try {
                             val answer = handle(bytes.substring(16).toByteArray()) ?: return@launch
-                            webSocket.send((bytes.substring(0, 16).toByteArray() + answer).toByteString())
+                            if (webSocket.send((bytes.substring(0, 16).toByteArray() + answer.bytes).toByteString())) sent(answer)
                         } finally { handshakes.release() }
                     }
                 }
@@ -134,7 +139,13 @@ internal class PrivateHost(
         .put("sessions", tabs.count).put("unbounded", true).put("capacity", JSONObject.NULL).put("rtc", false)
         .put("platform", "Android").put("cores", Runtime.getRuntime().availableProcessors())
 
-    private suspend fun handle(input: ByteArray): ByteArray? {
+    private class Reply(val bytes: ByteArray, val frame: Boolean)
+    private fun sent(reply: Reply) {
+        sent.addAndGet(reply.bytes.size.toLong())
+        if (reply.frame) frames.incrementAndGet()
+    }
+
+    private suspend fun handle(input: ByteArray): Reply? {
         received.addAndGet(input.size.toLong())
         val req = runCatching { withContext(Dispatchers.Main) { grants.accept(input) } }.getOrNull() ?: return null
         val result = JSONObject()
@@ -158,7 +169,8 @@ internal class PrivateHost(
         } catch (e: Exception) {
             result.put("ok", false).put("error", (e as? HostRejection)?.code ?: "denied")
         }
-        return PeerWire.seal(grants.id, req.key, result, input).also { sent.addAndGet(it.size.toLong()) }
+        val frame = req.body.optString("op") == "frame" && result.optJSONObject("value")?.isNull("data") == false
+        return Reply(PeerWire.seal(grants.id, req.key, result, input), frame)
     }
 
     private fun issue() {
@@ -205,6 +217,12 @@ internal class PrivateHost(
     fun report(): JSONObject {
         val now = System.currentTimeMillis()
         val elapsed = SystemClock.elapsedRealtime()
+        val totalFrames = frames.get()
+        if (elapsed - frameSampleAt >= 1500L) {
+            fps = (totalFrames - frameSample) * 1000.0 / (elapsed - frameSampleAt)
+            frameSampleAt = elapsed
+            frameSample = totalFrames
+        }
         if (elapsed - lastSample >= 1000L) {
             val current = android.os.Process.getElapsedCpuTime()
             cpu = (current - lastCpu) * 100 / (elapsed - lastSample)
@@ -222,7 +240,7 @@ internal class PrivateHost(
             .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
         return JSONObject().put("name", name).put("devices", devices).put("tabs", tabs.describe())
             .put("battery", battery).put("displays", tabs.count).put("dormant", tabs.resting)
-            .put("frames", tabs.sentFrames - initialFrames).put("upMs", elapsed-startedAt)
+            .put("frames", totalFrames).put("fps", fps).put("upMs", elapsed-startedAt)
             .put("dashboard", tabs.dashboard())
             .put("code", invitation.takeIf { now < grants.expires }).put("expires", grants.expires)
             .put("peerId", grants.id).put("relayOrigin",relay.orEmpty())

@@ -45,6 +45,7 @@ adb exec-out run-as dev.wut.browser cat files/upgrade-observations-seed.json > e
 # entire app process from outside instrumentation. This is a process-death check, not a claim
 # that the Android low-memory killer was exercised.
 adb shell am start -W -n dev.wut.browser/.MainActivity > evidence/process-restart-launch.txt
+python3 scripts/select-upgrade-tab.py
 ready=0
 for attempt in {1..20}; do
   adb shell uiautomator dump /sdcard/wut-process-window.xml > /dev/null 2>&1

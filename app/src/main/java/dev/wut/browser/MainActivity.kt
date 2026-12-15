@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
         gaming = savedInstanceState?.getBoolean("wutGaming", false) ?: false
         fullscreenTabs = savedInstanceState?.getBoolean("wutFullscreenTabs", false) ?: false
         floatingTabs = savedInstanceState?.getBoolean("wutFloatingTabs", false) ?: false
-        engine = BrowserEngine(this, SessionStore(this))
+        engine = BrowserEngine(this, SessionStore(this), resumeSelection = savedInstanceState?.getBoolean("wutHadSelection") == true)
         engine.host = this
         diagnostics = DiagnosticsSampler(this)
         networkDiagnostics = ManualNetworkDiagnostics(this, currentRoute = { engine.appliedNetworkRoute }) {
@@ -159,6 +159,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("wutHadSelection", ::engine.isInitialized && engine.selectedId != null)
         outState.putBoolean("wutGaming", gaming)
         outState.putBoolean("wutFullscreenTabs", fullscreenTabs)
         outState.putBoolean("wutFloatingTabs", floatingTabs)

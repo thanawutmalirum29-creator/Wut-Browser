@@ -25,6 +25,7 @@ class HostSessionsTest {
         override val title = "Test"
         var edits = 0
         var snapshots = 0
+        var missingDraw = false
         var viewport = HostViewport.display
         var rate = 0
         var closed = false
@@ -44,6 +45,7 @@ class HostSessionsTest {
         override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject {
             rate = fps
             snapshots++
+            if (missingDraw) throw HostRejection("recovering")
             allowCapture.await()
             return JSONObject().put("hash", "new")
         }
@@ -54,6 +56,26 @@ class HostSessionsTest {
 
     private fun control(seq: Int, value: String = "ไทย") = task("control").put("seq", seq)
         .put("commands", JSONArray().put(JSONObject().put("op", "insert").put("text", value)))
+
+    @Test fun missedDrawStaysLiveWithoutReopeningOrLosingControls() = runBlocking {
+        val opened = sessions.execute(task("open"))
+        assertEquals(10, opened.getInt("adaptiveFps"))
+        val page = pages.single()
+        page.missingDraw = true
+        repeat(3) {
+            val pending = sessions.execute(task("frame"))
+            assertTrue(pending.getBoolean("framePending"))
+            assertTrue(pending.isNull("data"))
+        }
+        sessions.execute(control(1))
+        page.missingDraw = false
+        page.allowCapture.complete(Unit)
+        val fresh = sessions.execute(task("frame"))
+        assertEquals(1L, fresh.getLong("seq"))
+        assertEquals("new", fresh.getString("hash"))
+        assertSame(page, pages.single())
+        assertEquals(1, page.edits)
+    }
 
     @Test fun twoProfilesReconnectAndOwnerStopRemainScoped() = runBlocking {
         sessions.execute(task("open"))

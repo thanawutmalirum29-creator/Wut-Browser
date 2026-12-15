@@ -541,6 +541,15 @@ def main():
         require("Success" in installed, "Production signed in-place update failed")
         (args.output / "candidate-package.txt").write_text(device.version(CODE))
         device.launch()
+        # The candidate restores the tab list without navigating. Select the
+        # original tab by its persisted title, never open a replacement.
+        tab = device.find({"Wut Browser · Local test lab"})
+        tree = ET.fromstring(device.last_xml)
+        require(not any(n.get("class") == "android.webkit.WebView" and device.visible(n)
+                        for n in tree.iter("node")), "A website opened automatically on cold launch")
+        device.snapshot("candidate-blank", refresh=False)
+        device.tap(tab)
+        result["blankBeforeSelection"] = True
         result["upgradedStorage"] = device.marker(marker, "candidate-restored", require_unread=True)
         result["status"] = "passed"
         result["selectedFixtureTabRestored"] = True

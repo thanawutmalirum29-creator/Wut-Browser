@@ -66,7 +66,7 @@ class BrowserPolicyTest {
         val tabs = listOf(
             BrowserTab(id = "visible", url = TEST_URL, state = TabLifecycle.Background, lastSelectedAt = 0),
             BrowserTab(id = "active", url = TEST_URL, state = TabLifecycle.Active, lastSelectedAt = 0),
-            BrowserTab(id = "game", state = TabLifecycle.Background, lastSelectedAt = 0),
+            BrowserTab(id = "game", url = WOLVESVILLE_URL, state = TabLifecycle.Background, lastSelectedAt = 0),
         )
         PerformanceMode.entries.forEach { mode -> MemoryPressure.entries.forEach { pressure ->
             assertTrue(ResourcePolicy.plan(tabs, setOf("visible"), mode, 1_000_000, pressure).isEmpty())

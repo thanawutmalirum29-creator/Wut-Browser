@@ -76,7 +76,7 @@ import dev.wut.browser.core.LocalPreset
 import dev.wut.browser.core.ResourceGuidance
 import dev.wut.browser.core.TabLifecycle
 import dev.wut.browser.core.TabOrder
-import dev.wut.browser.core.WOLVESVILLE_URL
+import dev.wut.browser.core.BLANK_PAGE
 import dev.wut.browser.core.UrlPolicy
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.performance.AdaptivePerformanceManager
@@ -107,7 +107,7 @@ data class TabWarning(
  * All methods must be invoked on the main thread. The Activity owns exactly one engine.
  */
 @SuppressLint("SetJavaScriptEnabled")
-class BrowserEngine(private val activity: Activity, private val store: SessionStore) {
+class BrowserEngine(private val activity: Activity, private val store: SessionStore, resumeSelection: Boolean = false) {
     val tabs = mutableStateListOf<BrowserTab>()
     val profiles = mutableStateListOf<BrowserProfile>()
     val favorites = mutableStateListOf<Favorite>()
@@ -275,7 +275,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     sessionReady = true
                     reconcileRetiredProfiles()
                     val bootstrap = ensureTabRecord()
-                    selectedId = snapshot.selectedTabId?.takeIf { id -> tabs.any { it.id == id } } ?: tabs.first().id
+                    // A fresh launch restores the list only. Recreating the same Activity
+                    // keeps its selection, including a blank workspace with no selected tab.
+                    selectedId = bootstrap?.id ?: if (resumeSelection) {
+                        snapshot.selectedTabId?.takeIf { id -> tabs.any { it.id == id } }
+                    } else tabs.firstOrNull { it.url == BLANK_PAGE && it.openerTabId == null && it.cloud == null }?.id
                     visibleIds = setOfNotNull(selectedId)
                     tabs.filter { it.id != selectedId }.forEach {
                         deferredTabs[it.id] = "Restored tab metadata. Select this tab to load it. / คืนรายการแท็บแล้ว เลือกแท็บเพื่อโหลด"
@@ -367,14 +371,14 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     /** Explicit sharing is reserved for existing debug instrumentation positive controls. */
-    fun addTab(url: String = WOLVESVILLE_URL, profileId: String? = null, isGame: Boolean? = null,
+    fun addTab(url: String = BLANK_PAGE, profileId: String? = null, isGame: Boolean? = null,
                select: Boolean = true, cloud: CloudTarget? = null, gameId: String? = null): String {
         if (!usable() || (profileId != null && (!BuildConfig.DEBUG || cloud != null))) return ""
         if (cloud != null && !cloudSupported) {
             message("Public cloud is unavailable. / คลาวด์สาธารณะยังไม่พร้อมใช้งาน")
             return ""
         }
-        val safeUrl = normalizeUrl(url) ?: run { message("Only HTTPS website URLs are supported. / รองรับเฉพาะ URL เว็บไซต์ HTTPS"); return "" }
+        val safeUrl = tabUrl(url, cloud) ?: run { message("Only HTTPS website URLs are supported. / รองรับเฉพาะ URL เว็บไซต์ HTTPS"); return "" }
         val profile = if (profileId == null) {
             if (!multiProfileSupported) { independentProfileUnavailable(); return "" }
             val game = favorites.firstOrNull { it.id == gameId && it.url == safeUrl }
@@ -403,7 +407,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     /** Reserve metadata only. The provider first sees this ID after a tab mapping is durable. */
-    private fun reserveProfile(name: String, colorArgb: Long = 0xFF8576FF, lastUrl: String = WOLVESVILLE_URL,
+    private fun reserveProfile(name: String, colorArgb: Long = 0xFF8576FF, lastUrl: String = BLANK_PAGE,
                                cloud: CloudTarget? = null, gameId: String? = null): BrowserProfile {
         var id: String
         do { id = "wut_" + UUID.randomUUID().toString().replace("-", "") }
@@ -578,6 +582,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             return null
         }
         views[id]?.let { return it }
+        if (record.url == BLANK_PAGE && record.openerTabId == null) return null
         if (!networkReady) {
             if (userRequested) message(networkState.message)
             return null
@@ -657,7 +662,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     fun duplicateTab(id: String): String? {
         if (!usable()) return null
         val original = tab(id) ?: return null
-        val url = normalizeUrl(original.url) ?: return null
+        val url = tabUrl(original.url, original.cloud) ?: return null
         if (!multiProfileSupported) { independentProfileUnavailable(); return null }
         val profile = reserveProfile(nextSessionName(), lastUrl = url, cloud = original.cloud)
         val duplicate = BrowserTab(url = url, title = original.title, profileId = profile.id, cloud = original.cloud,
@@ -682,7 +687,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             return it.id
         }
         val profile = profiles.first { it.id == id }
-        val url = normalizeUrl(profile.lastUrl) ?: return null
+        val url = tabUrl(profile.lastUrl, profile.cloud) ?: return null
         val record = BrowserTab(url = url, title = profile.lastTitle, profileId = id, userTitle = profile.lastUserTitle, cloud = profile.cloud)
             .let { if (profile.gameId != null) it.copy(isGame = true) else it }
         addTabRecord(record, select = true)
@@ -2029,7 +2034,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun rememberProfileLocation(tab: BrowserTab) {
-        if (tab.openerTabId != null || normalizeUrl(tab.url) == null) return
+        if (tab.openerTabId != null || tabUrl(tab.url, tab.cloud) == null) return
         val index = profiles.indexOfFirst { it.id == tab.profileId }
         if (index >= 0) profiles[index] = profiles[index].copy(lastUrl = tab.url,
             lastTitle = tab.title.take(160), lastUserTitle = tab.userTitle)
@@ -2068,6 +2073,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private fun usable() = ownsSession && sessionReady && !disposed && store.snapshotReadable
     private fun message(value: String) { notice = value; host?.onMessage(value) }
     private fun supports(feature: String) = runCatching { WebViewFeature.isFeatureSupported(feature) }.getOrDefault(false)
+    // Only a local tab record may carry this internal placeholder. External
+    // intents, navigation, favorites and Cloud continue to require HTTPS.
+    private fun tabUrl(value: String, cloud: CloudTarget?) =
+        if (cloud == null && value == BLANK_PAGE) value else normalizeUrl(value)
+
     private fun normalizeUrl(value: String): String? = UrlPolicy.normalize(value)
 }
 

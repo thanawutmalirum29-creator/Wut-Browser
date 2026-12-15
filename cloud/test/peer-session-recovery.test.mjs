@@ -27,6 +27,10 @@ function installPeerFixture({ host, savedUrl, direct }) {
   const machine = { id:host, name:'Owned recovery fixture', status:'Online', unbounded:true, sessions:1, rtc:false }
   const session = async body => {
     fixture.calls.push(structuredClone(body))
+    if (body.op === 'frame' && !body.metadataOnly && fixture.pendingDraws > 0) {
+      fixture.pendingDraws--
+      return {framePending:true,seq:fixture.profile.seq,snapshotV2:true,maxSnapshot:720}
+    }
     const index = failures.findIndex(failure => failure.op === body.op)
     if (index >= 0) {
       const failure = failures.splice(index,1)[0]
@@ -58,7 +62,7 @@ function installPeerFixture({ host, savedUrl, direct }) {
   }
 }
 
-async function receiver(t, { direct = true } = {}) {
+async function receiver(t, { direct = true, limit = 4 } = {}) {
   const browser = await chromium.launch({ executablePath:process.env.WUT_CHROMIUM, chromiumSandbox:true })
   t.after(() => browser.close())
   const context = await browser.newContext()
@@ -85,7 +89,7 @@ async function receiver(t, { direct = true } = {}) {
       path.endsWith('.css')?'text/css':'text/html',body})
   })
   const id = randomUUID()
-  await page.addInitScript(() => localStorage.setItem('wut.stream.v1.config',JSON.stringify({limit:4})))
+  await page.addInitScript(limit => localStorage.setItem('wut.stream.v1.config',JSON.stringify({limit})),limit)
   await page.goto(origin+'/unified.html#'+new URLSearchParams({id,host,url:initialUrl,lang:'en'}))
   await page.waitForFunction(() => window.wutTab?.info().status === 'Online')
   const initial = await page.evaluate(() => structuredClone(window.receiverFixture.profile))
@@ -227,4 +231,16 @@ test('closing or hiding a pane before a held recovery reply prevents reopening i
       assert.equal(calls.filter(call => call.op === 'close').length,action==='close'?1:0)
       await r.unchanged()
     })
+  })
+
+test('a missed live draw retries capture without reopening, blocking controls or showing restoration',
+  {timeout:15000},async t => {
+    const r = await receiver(t,{limit:0})
+    await r.page.evaluate(()=>{ window.receiverFixture.pendingDraws=3 })
+    await r.page.waitForFunction(()=>window.receiverFixture.pendingDraws===1)
+    assert.equal(await r.page.evaluate(()=>window.wutTab.info().status),'Online')
+    await r.page.waitForFunction(()=>window.receiverFixture.pendingDraws===0)
+    await r.onlineAfterFrame(5)
+    assert.equal((await r.calls()).filter(b=>b.op==='open').length,1)
+    await r.unchanged()
   })

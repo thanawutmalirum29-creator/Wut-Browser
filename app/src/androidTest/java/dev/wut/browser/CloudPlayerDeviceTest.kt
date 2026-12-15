@@ -64,6 +64,11 @@ class CloudPlayerDeviceTest {
                 scenario.onActivity { ready = it.engine.sessionReady && it.engine.networkReady }
                 ready
             }
+            scenario.onActivity { activity ->
+                assertNull(activity.engine.selectedWebsite())
+                assertEquals(0, activity.engine.webViewCount)
+                activity.engine.selectTab(tab.id)
+            }
             lateinit var website: WebView
             await("Browser tab created") {
                 var ready = false

@@ -116,7 +116,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = ['Web 0.3.7 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = ['Web 0.3.8 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -127,12 +127,20 @@
   let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, intentEpoch = 0, connectedAt
   const network = new WutNetwork()
   let rtpJitter, rtpLost, inputDelay
+  let pendingFrames = 0
+  const recentPaints = []
+  function recentFps(now) {
+    while (recentPaints.length && recentPaints[0] <= now-5000) recentPaints.shift()
+    const elapsed = Math.min(5000,now-connectedAt)
+    return elapsed >= 1000 ? (recentPaints.length*1000/elapsed).toFixed(2) : '—'
+  }
   const plan = () => {
     const result = network.plan(performance.now(), session, host)
     if (!result.kbps && session.fps === 1 && [2, 5, 10].includes(session.snapshotRate)) {
       result.period = 1000 / session.snapshotRate
     }
-    return smart.adjust(result)
+    const adaptive = session.fps === 1 && session.mode === 'auto' && !session.fixedRate && session.snapshotRate === 1
+    return smart.adjust(result, adaptive ? network.snapshotPeriod(performance.now(),host) : 0)
   }
   const diagnostic = (stage, start, error) => {
     if (!direct) return
@@ -224,7 +232,7 @@
     if (latency != null) metrics.push(tr('Session RTT ', 'เวลาไปกลับ ') + latency + ' ms')
     const height = video.hidden ? image.height : video.videoHeight
     if (height) {
-      const mode = video.hidden ? 'Snapshot' + (elapsed >= 1 ? ' · ' + (network.frames / elapsed).toFixed(2) + ' FPS' : '') : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
+      const mode = video.hidden ? 'Snapshot' + (elapsed >= 1 ? ' · ' + recentFps(now) + ' FPS' : '') : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
       summary.push(mode + ' · ' + height + 'p')
     }
     metrics.push(tr('JSON sent ', 'ส่ง JSON ') + size(outbound) + tr(' · received ', ' · รับ ') + size(inbound))
@@ -435,12 +443,25 @@
         permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps} }, true, observation)
       const bytesIn = metadataOnly ? 0 : observation.bytes
       if (!metadataOnly && kbps) { network.charge(mode,at,bytesIn); charged=true }
-      await smart.settle(permit,bytesIn,result,currentSnapshot())
+      const pending = !metadataOnly && result.framePending === true && !result.data
+      await smart.settle(permit,bytesIn,pending ? null : result,currentSnapshot())
       permit.ticket = null
       // A response begun before a switch, change of mode or input must not
       // replace the newer display or acknowledge a sequence after recovery.
       if (closed || version !== epoch) { retryAfterFit(); return schedule(0) }
       capability(result)
+      if (pending) {
+        // The authenticated session is alive. Do not issue an open, reset
+        // control ownership or blank a playable image over a missed draw.
+        acknowledge(result.seq)
+        pendingFrames++
+        if (pendingFrames === 6 && visible()) {
+          status('Recovering', tr('Waiting for a new picture from the Host…', 'กำลังรอภาพใหม่จากเครื่องโฮสต์…'))
+        }
+        lastSnapshot = -Infinity
+        return schedule(Math.min(1000, 80 * 2 ** Math.min(pendingFrames-1,4)))
+      }
+      if (!metadataOnly) pendingFrames = 0
       const now = performance.now()
       if (!metadataOnly && !permit.probe && visible()) {
         if (result.data) {
@@ -465,6 +486,8 @@
             image.getContext('2d', { alpha: false }).drawImage(decoded, 0, 0)
             if (first || state !== 'Online') diagnostic('frame', at)
             smart.painted(bytes.length, performance.now()-now)
+            recentPaints.push(performance.now())
+            recentFps(performance.now())
             network.frames++
             image.dataset.frame = network.frames
             image.hidden = false
@@ -929,6 +952,7 @@
   $('#mode').onchange = $('#jpeg').onchange = () => {
     if (!connected || applying) return
     session.mode = $('#mode').value
+    smart.refresh()
     session.jpeg = Number($('#jpeg').value)
     if (plan().kbps) {
       session.snapshotRate = 1
@@ -953,6 +977,11 @@
   $('#rate').onchange = () => {
     if (plan().kbps && $('#rate').value !== '1') session.mode = $('#mode').value = 'auto'
     const rate = $('#rate').value
+    session.fixedRate = rate === '1'
+    if (rate === 'auto') {
+      session.mode = $('#mode').value = 'auto'
+      return void quality({fps:1,snapshotRate:1})
+    }
     void quality(rate.startsWith('s') ? {fps:1,snapshotRate:Number(rate.slice(1))} :
       rate==='1' ? {fps:1,snapshotRate:1} : {fps:Number(rate)})
   }

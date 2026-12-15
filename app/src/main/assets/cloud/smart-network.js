@@ -89,6 +89,18 @@
       }
     }
 
+    // Android V2 captures are serial request/response exchanges. Raise the
+    // target only after sustained motion and short responses. Hash-only
+    // replies must not qualify a slow link for the fastest cadence.
+    snapshotPeriod(now, host) {
+      if (this.slow || this.level < 2 || this.response > 500 ||
+          host?.cpuPercent >= 85 || host?.freeMiB < 384) return 1000
+      if (this.still >= 3 && now >= this.activeUntil) return 1000
+      if (this.response > 220 || this.variation > 140 || host?.sessions > 3) return 500
+      return this.motion >= 3 && this.response < 100 && this.goodput >= 512 &&
+        !(host?.sessions > 1) ? 100 : 200
+    }
+
     plan(now, { mode, height, jpeg }, host) {
       const limited = budgets.get(mode)
       if (limited) {

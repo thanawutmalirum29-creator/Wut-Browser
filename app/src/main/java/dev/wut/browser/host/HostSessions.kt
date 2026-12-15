@@ -69,8 +69,6 @@ internal class HostSessions(
     private val ended = mutableMapOf<String, Long>()
     var persist: suspend () -> Unit = {}
     var allowRecovery = false
-    private var frames = 0L
-    val sentFrames get() = frames
     val resting get() = dormant.size
     fun health() = tabs.values.forEach { it.page.health() }
     private fun record(key: String, t: Tab) =
@@ -135,7 +133,7 @@ internal class HostSessions(
 
     private fun hiddenMetadata(task: JSONObject) = task.optBoolean("metadataOnly") && task.optBoolean("suspend")
     private fun metadata(reply: JSONObject, url: String, seq: Long) = reply
-        .put("snapshotV2", true).put("maxSnapshot", 720).put("autoFit", true).put("touchScroll", true)
+        .put("adaptiveFps", 10).put("snapshotV2", true).put("maxSnapshot", 720).put("autoFit", true).put("touchScroll", true)
         .put("url", url).put("seq", seq)
 
     fun describe() = JSONArray().apply {
@@ -239,10 +237,16 @@ internal class HostSessions(
                         val fps = if (capture?.has("fps") == true) capture.getInt("fps") else 1
                         require((limit == null || limit in 64..1080) &&
                             jpeg in 30..90 && fps in listOf(1, 2, 5, 10))
-                        page.snapshot(task.optString("known"), limit, jpeg, fps).also {
-                            if (task.optBoolean("probe") || tab.muted) it.put("data", JSONObject.NULL)
-                            else if (!it.isNull("data")) frames++
+                        // Only a dormant binding needs a new authenticated open. A live
+                        // page can miss a draw during layout or renderer reattachment.
+                        val frame = try {
+                            page.snapshot(task.optString("known"), limit, jpeg, fps)
+                        } catch (e: HostRejection) {
+                            if (e.code != "recovering") throw e
+                            JSONObject().put("framePending", true)
                         }
+                        if (task.optBoolean("probe") || tab.muted) frame.put("data", JSONObject.NULL)
+                        frame
                     } finally { tab.capture.unlock() }
                 }
             } else tab.queue.withLock {
