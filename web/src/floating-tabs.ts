@@ -18,6 +18,7 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
   ball.hidden = true;
   document.body.append(ball);
   let active = false, native = false, split = false;
+  let windowFullscreen = false;
   let x = .04, y = .04;
   let drag: { sx: number; sy: number; x: number; y: number; moved: boolean; time: number } | undefined;
   try {
@@ -54,7 +55,7 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
     maxY = Math.max(0, innerHeight - 44 - (keyboard?.getBoundingClientRect().height ?? 0));
     draw();
   }
-  function exit() {
+  function exit(leaveWindow = true) {
     const restore = active && split;
     active = ready = native = false;
     drag = undefined;
@@ -65,7 +66,9 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
     ball.hidden = true;
     if (restore) tabs.select('');
     void desktop?.floating(null);
-    if (document.fullscreenElement === document.documentElement) void document.exitFullscreen();
+    if (desktop) {
+      if (leaveWindow) void desktop.fullscreen('exit').catch(() => tabs.failed());
+    } else if (document.fullscreenElement === document.documentElement) void document.exitFullscreen();
   }
   function next() {
     const ids = [...tabs.panes().keys()];
@@ -96,6 +99,10 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
     drag = undefined;
   }
   desktop?.onGesture(gesture);
+  desktop?.onFullscreen(state => {
+    windowFullscreen = state.window;
+    if (active && !windowFullscreen) exit(false);
+  });
   for (const type of ['down', 'move', 'up', 'cancel']) {
     ball.addEventListener('pointer' + type, event => {
       const e = event as PointerEvent;
@@ -119,8 +126,13 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
   trigger.onclick = async () => {
     if (active || !tabs.panes().size) return;
     try {
-      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-      if (document.fullscreenElement !== document.documentElement) return;
+      if (desktop) {
+        windowFullscreen = (await desktop.fullscreen('enter')).window;
+        if (!windowFullscreen) return;
+      } else {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        if (document.fullscreenElement !== document.documentElement) return;
+      }
       active = true;
       split = !tabs.current();
       document.body.classList.add('floating-tabs');
@@ -131,13 +143,13 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
       // Let Chromium commit the new hit-test regions of cross-origin frames
       // before exposing a draggable target on top of them.
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-      if (document.fullscreenElement !== document.documentElement || !tabs.panes().size) return;
+      if (!(desktop ? windowFullscreen : document.fullscreenElement === document.documentElement) || !tabs.panes().size) return;
       ready = true;
       resize();
     } catch { exit(); tabs.failed(); }
   };
   document.addEventListener('fullscreenchange', () => {
-    if (active && !document.fullscreenElement) exit();
+    if (!desktop && active && !document.fullscreenElement) exit();
   });
   window.addEventListener('resize', resize);
   window.addEventListener('wut-keyboard-height', resize);
@@ -147,7 +159,7 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
       trigger.title = text;
       trigger.setAttribute('aria-label', text);
       ball.setAttribute('aria-label', text);
-      trigger.disabled = !document.fullscreenEnabled;
+      trigger.disabled = !desktop && !document.fullscreenEnabled;
     },
     update() {
       trigger.hidden = !tabs.panes().size;

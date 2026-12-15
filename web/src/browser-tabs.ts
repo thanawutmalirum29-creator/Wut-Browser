@@ -11,6 +11,7 @@ interface LocalTab {
 type Control = Record<string, unknown>;
 type HostState = { code?: string; qr?: string; enabled: boolean; status: string; reason?: string };
 type Update = { available: boolean; verified: boolean; version: string; url?: string; reason?: string };
+type FullscreenState = { window: boolean; website: boolean };
 interface Desktop {
   quality: QualityBridge;
   load(): Promise<LocalTab[]>;
@@ -25,6 +26,8 @@ interface Desktop {
   close(id: string): Promise<void>;
   control(id: string, command: Control): Promise<{ ok: boolean; text?: string; preview?: unknown }>;
   floating(box: { x: number; y: number; index: number } | null): Promise<void>;
+  fullscreen(action: 'get' | 'enter' | 'exit' | 'toggle'): Promise<FullscreenState>;
+  onFullscreen(callback: (state: FullscreenState) => void): void;
   onGesture(callback: (type: string, x: number, y: number) => void): void;
   onState(callback: (state: LocalTab) => void): void;
   onKeyboard(callback: (id: string, kind: string) => void): void;

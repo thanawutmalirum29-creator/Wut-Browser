@@ -32,6 +32,7 @@ let view: View = 'home';
 let filter: 'all' | 'favorites' = 'all';
 let shown = 24;
 let dismissedUpdate = false;
+let nativeFullscreen = false;
 let cardsSignature = '';
 let historySignature = '';
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
@@ -709,15 +710,15 @@ function applyPresentation(): void {
   $<HTMLInputElement>('#address').placeholder = t('addressPlaceholder');
   $('#section-name').textContent = t(view);
   $('#theme-toggle').setAttribute('aria-label', t('theme'));
-  $('#fullscreen').setAttribute('aria-label', t(document.fullscreenElement ? 'exitFullscreen' : 'fullscreen'));
+  $('#fullscreen').setAttribute('aria-label', t((desktop ? nativeFullscreen : document.fullscreenElement) ? 'exitFullscreen' : 'fullscreen'));
   $('#float-top').setAttribute('aria-label', t('toTop'));
   $<HTMLSelectElement>('#language').value = lang;
   $<HTMLSelectElement>('#theme').value = theme;
   $<HTMLSelectElement>('#performance').value = store.state.settings.performance;
   const fullscreen = $<HTMLButtonElement>('#fullscreen');
-  fullscreen.disabled = !document.fullscreenEnabled;
-  fullscreen.title = t(document.fullscreenEnabled ? 'fullscreen' : 'fullscreenUnavailable');
-  switcher.label(t(document.fullscreenEnabled ? 'floatingScreen' : 'fullscreenUnavailable'));
+  fullscreen.disabled = !desktop && !document.fullscreenEnabled;
+  fullscreen.title = t((desktop || document.fullscreenEnabled) ? 'fullscreen' : 'fullscreenUnavailable');
+  switcher.label(t((desktop || document.fullscreenEnabled) ? 'floatingScreen' : 'fullscreenUnavailable'));
   tabs.showStatus();
   $('#play-now').textContent = store.state.cards.some(c => c.id === 'wolvesville' && c.url === 'https://www.wolvesville.com/?play')
     ? t('playWolves') : t('gameLibrary');
@@ -1052,8 +1053,16 @@ $('#retry-local-runtime-lab').addEventListener('click',()=>{
 });
 $('#choose-pane').addEventListener('click',choosePane);
 $('#float-top').addEventListener('click',()=>$('#main').scrollTo({top:0,behavior:reducedEffects()?'instant':'smooth'}));
-$('#fullscreen').addEventListener('click',()=>{const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();void action.catch(()=>toast(t('fullscreenFailed')));});
+$('#fullscreen').addEventListener('click',()=>{const action=desktop ? desktop.fullscreen('toggle') : document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();void action.catch(()=>toast(t('fullscreenFailed')));});
 document.addEventListener('fullscreenchange',applyPresentation);
+if (desktop) {
+  const updateFullscreen = (state: {window: boolean; website: boolean}) => {
+    nativeFullscreen = state.window || state.website;
+    applyPresentation();
+  };
+  desktop.onFullscreen(updateFullscreen);
+  void desktop.fullscreen('get').then(updateFullscreen).catch(() => toast(t('fullscreenFailed')));
+}
 $('#update-later').addEventListener('click',()=>{dismissedUpdate=true;renderPwa();});
 $('#check-update').addEventListener('click',async()=>{toast(t('checkingUpdate'));try{await pwa.checkForUpdate();dismissedUpdate=false;renderPwa();toast(t(pwa.state.updateAvailable?'updateReady':'noUpdate'));}catch{toast(t('updateFailed'));}});
 $('#diagnostics-link').addEventListener('click', async () => {
