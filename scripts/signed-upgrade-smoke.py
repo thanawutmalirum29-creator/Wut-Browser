@@ -308,7 +308,7 @@ class Device:
             time.sleep(0.5)
         raise RuntimeError(f"Required visible UI target did not appear: {sorted(labels)}")
 
-    def hide_marker_keyboard(self, marker):
+    def uncovered_marker(self, marker, deadline):
         # 0.1.6 uses an in-app Compose keyboard. Android Back can leave it
         # covering both Write and the address bar even though WebView reports
         # visible button bounds. Never send a blind Back or tap through it.
@@ -320,15 +320,17 @@ class Device:
                     and node.get("package") == PACKAGE and node.get("content-desc") == label
                     and node.get("enabled") == "true" and self.visible(node)]
 
-        deadline = time.monotonic() + 15
-        tapped = False
+        # A swipe on the live document ends by querying the current editor
+        # again, even when it only scrolls. Use fresh controls after each
+        # swipe. Never assume that Hide remains effective for the next one.
+        hides = 0
         while time.monotonic() < deadline:
             tree = self.tree()
             hide = controls(tree, "Hide")
             system = controls(tree, "System keyboard")
-            if not tapped and len(hide) == len(system) == 1:
+            if hides < 3 and len(hide) == len(system) == 1:
                 self.tap(hide[0])
-                tapped = True
+                hides += 1
             elif not hide and not system:
                 try:
                     view = self.fixture_view(tree)
@@ -339,7 +341,7 @@ class Device:
                           if node.get("class") == "android.widget.EditText"
                           and self.text(node) == marker and self.visible(node)]
                 if len(fields) == 1:
-                    return
+                    return view
             time.sleep(0.25)
         raise RuntimeError("Expected the uncovered local fixture and the typed marker before Write")
 
@@ -399,17 +401,14 @@ class Device:
         # four storage values were null after Read. Do not race an async
         # Write with Read or count a tap as proof of persistence.
         label = "Write local storage, cookie, IndexedDB, cache"
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 35
         while time.monotonic() < deadline:
-            tree = self.tree()
-            view = self.fixture_view(tree)
+            view = self.uncovered_marker(expected, deadline)
             left, top, right, bottom = self.bounds(view)
-            fields = [n for n in view.iter("node") if n.get("class") == "android.widget.EditText"
-                      and self.text(n) == expected and self.visible(n)]
             buttons = [n for n in view.iter("node") if self.text(n) == label
                        and n.get("class") == "android.widget.Button"
                        and n.get("enabled") == "true" and n.get("clickable") == "true"]
-            if len(fields) == 1 and len(buttons) == 1:
+            if len(buttons) == 1:
                 x1, y1, x2, y2 = self.bounds(buttons[0])
                 if left <= x1 < x2 <= right and top + 48 <= y1 < y2 <= bottom - 48:
                     require(any(self.text(n) == "Not read yet." for n in view.iter("node")),
@@ -523,7 +522,6 @@ def main():
         device.tap(field)
         device.adb("shell", "input", "keyevent", 123, *([67] * 80))
         device.adb("shell", "input", "text", marker)
-        device.hide_marker_keyboard(marker)
         result["seedWriteStorage"] = device.seed_write(marker)
         result["seedStorage"] = device.marker(marker, "baseline-seeded")
         # This deliberately documents a normal persistence grace period; it is not a power-loss guarantee.
