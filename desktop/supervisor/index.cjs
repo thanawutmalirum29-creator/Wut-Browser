@@ -1,5 +1,6 @@
 'use strict'
 const path = require('node:path')
+const { existsSync } = require('node:fs')
 const { spawn } = require('node:child_process')
 const { state } = require('./state.cjs')
 const { startup, portableLauncher } = require('./startup.cjs')
@@ -19,12 +20,22 @@ function detached(executable, directory, launcher) {
   })
 }
 
-function createSupervisor({ userData, executable, packaged }) {
+function createSupervisor({ userData, executable, packaged, version }) {
   const store = state(path.join(userData, 'supervisor'))
   let service, queue = Promise.resolve()
+  const managed = () => process.platform === 'win32' && existsSync(path.join(store.directory, 'managed-service'))
+  // Existing authorized installations retain their previous startup choice.
+  const preferences = () => store.read('host-options') ?? { engine: 'auto', windowed: false, autostart: !!store.intent() }
   const invite = () => store.write('invite-request', { nonce: require('node:crypto').randomUUID() })
   const hostStatus = async () => {
-    const state = { ...store.status(), service: service ?? null }
+    const { engines, windowAvailable } = await import('../host/engines.mjs')
+    const installed = [...(await engines()).keys()]
+    const options = preferences()
+    const state = { ...store.status(), service: service ?? null, version, installed, options,
+      canShowWindows: !managed() && windowAvailable(), canAutostart: packaged && !managed() }
+    if (!installed.length || (options.engine !== 'auto' && !installed.includes(options.engine))) {
+      state.reason = 'Selected browser unavailable'
+    }
     const item = store.read('invite')
     if (state.status === 'Listening' && item?.revision === store.intent() && item.expires > Date.now() &&
         typeof item.code === 'string' && /^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(item.code)) {
@@ -38,7 +49,9 @@ function createSupervisor({ userData, executable, packaged }) {
   }
   async function sync() {
     const revision = store.intent()
-    service = packaged ? await startup(!!revision, store, executable, script).catch(() => null) : null
+    const automatic = managed() || preferences().autostart === true
+    service = packaged && (!revision || automatic)
+      ? await startup(!!revision, store, executable, script).catch(() => null) : null
     if (!revision || revision !== store.intent()) return
     if (!service || service === 'Windows sign-in') {
       await detached(executable, store.directory, packaged && portableLauncher())
@@ -52,7 +65,17 @@ function createSupervisor({ userData, executable, packaged }) {
   if (store.intent()) enqueue().catch(() => {})
   return { hostStatus, async inviteHost() {
     if (store.intent()) invite()
-  }, async setHost(enabled) {
+  }, async setHost(enabled, options) {
+    if (enabled === true && !store.intent()) options ??= preferences()
+    if (enabled === true && options != null) {
+      if (store.intent()) throw Error('Stop sharing before changing the host')
+      const { engine, windowed, autostart } = options
+      if (!['auto', 'chrome', 'chromium', 'edge', 'managed', 'bundled'].includes(engine) ||
+          typeof windowed !== 'boolean' || typeof autostart !== 'boolean' || (windowed && managed())) {
+        throw Error('Invalid host preferences')
+      }
+      store.write('host-options', { engine, windowed, autostart })
+    }
     // Persist the owner's revocation synchronously, even while registration is pending.
     store.set(enabled)
     if (enabled) invite()

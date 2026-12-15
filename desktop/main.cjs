@@ -24,7 +24,7 @@ app.on('window-all-closed', () => app.quit())
 async function start() {
   require('./protocol.cjs').register(protocol)
   const userData = app.getPath('userData')
-  const supervisor = createSupervisor({userData, executable:process.execPath, packaged:app.isPackaged})
+  const supervisor = createSupervisor({userData, version:app.getVersion(), executable:process.execPath, packaged:app.isPackaged})
   const window = new BrowserWindow({
     width:1340, height:880, minWidth:460, minHeight:480, title:'Wut Browser', autoHideMenuBar:true,
     icon:path.join(__dirname, 'app-ui/icons/icon-512.png'), backgroundColor:'#101118',

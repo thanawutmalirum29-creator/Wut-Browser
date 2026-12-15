@@ -73,7 +73,7 @@ function gameInput(page, cdp) {
   } }
 }
 
-export async function checkBrowser(directory, executablePath) {
+export async function checkBrowser(directory, executablePath, windowed = false) {
   const home = await mkdtemp(join(directory, 'preflight-'))
   let browser, proxy
   try {
@@ -81,7 +81,7 @@ export async function checkBrowser(directory, executablePath) {
     // Probe the same persistent-context launch path as a hosted tab. Use
     // a fresh, disposable profile, never the owner's default browser data.
     browser = await chromium.launchPersistentContext(join(home, 'data'), {
-      ...browserOptions(executablePath, home, proxy), viewport: viewport(144), timeout: 30000
+      ...browserOptions(executablePath, home, proxy, windowed), viewport: viewport(144), timeout: 30000
     })
     const [page] = browser.pages()
     await page.screenshot({ type: 'jpeg', timeout: 12000 })
@@ -140,7 +140,7 @@ export async function captureJpeg(cdp, quality = 67, clip, view = clip) {
   return frame
 }
 
-export async function launchTab({ state, profile, executablePath, turn, onPage, onFault, save }) {
+export async function launchTab({ state, profile, executablePath, windowed = false, turn, onPage, onFault, save }) {
   await mkdir(profile, { recursive: true, mode: 0o700 })
   const proxy = await tunnel()
   let context, sender, game, captures, stopped = false
@@ -156,7 +156,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
     // Separate process, HOME, user-data directory, site history, worker
     // registration and cache for every tab, including simultaneous opens.
     context = await chromium.launchPersistentContext(join(profile, 'data'), {
-      ...browserOptions(executablePath, profile, proxy),
+      ...browserOptions(executablePath, profile, proxy, windowed),
       hasTouch: true, viewport: viewport(state.height, state.view), acceptDownloads: false,
       downloadsPath: join(profile, 'discard'), permissions: [], serviceWorkers: 'allow'
     })

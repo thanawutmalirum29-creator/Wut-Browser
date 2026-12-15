@@ -112,14 +112,14 @@ class Tab {
   }
 }
 
-export async function sessions({ directory, store, executablePath, turn, onPage, measure }) {
+export async function sessions({ directory, store, executablePath, windowed = false, turn, onPage, measure }) {
   const root = join(directory, 'profiles')
   const tabs = new Map()
   const save = () => store.save([...tabs.values()].map(tab => tab.state))
   let stopped = false
   let starting = 0
   function attach(state) {
-    const tab = new Tab(state, { profile: join(root, state.profileId), executablePath, turn, onPage, save })
+    const tab = new Tab(state, { profile: join(root, state.profileId), executablePath, windowed, turn, onPage, save })
     tabs.set(state.session, tab)
     return tab
   }

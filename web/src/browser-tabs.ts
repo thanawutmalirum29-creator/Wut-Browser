@@ -9,7 +9,11 @@ interface LocalTab {
   status?: string; canGoBack?: boolean; canGoForward?: boolean;
 }
 type Control = Record<string, unknown>;
-type HostState = { code?: string; qr?: string; enabled: boolean; status: string; reason?: string };
+type HostOptions = { engine: string; windowed: boolean; autostart: boolean };
+type HostState = {
+  code?: string; qr?: string; enabled: boolean; status: string; reason?: string; service?: string;
+  installed?: string[]; options?: HostOptions; version?: string; canShowWindows?: boolean; canAutostart?: boolean;
+};
 type Update = { available: boolean; verified: boolean; version: string; url?: string; reason?: string };
 interface Desktop {
   quality: QualityBridge;
@@ -28,7 +32,7 @@ interface Desktop {
   onGesture(callback: (type: string, x: number, y: number) => void): void;
   onState(callback: (state: LocalTab) => void): void;
   onKeyboard(callback: (id: string, kind: string) => void): void;
-  setHost(enabled: boolean): Promise<HostState>;
+  setHost(enabled: boolean, options?: HostOptions): Promise<HostState>;
   inviteHost(): Promise<void>;
   hostStatus(): Promise<HostState>;
   checkUpdates(): Promise<Update>;
@@ -661,14 +665,62 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
   buttonInvite.onclick = () => void bridge.inviteHost().then(() => setTimeout(refresh, 1300));
   panel.append(image, code, buttonInvite);
   panel.hidden = true;
-  status.after(panel);
+  const preferences = document.createElement('div');
+  preferences.hidden = true;
+  const engine = document.createElement('select');
+  const windowed = document.createElement('input');
+  const autostart = document.createElement('input');
+  windowed.type = autostart.type = 'checkbox';
+  const field = (key: CopyKey, input: HTMLSelectElement | HTMLInputElement) => {
+    const label = document.createElement('label');
+    label.className = input === engine ? 'field' : 'row';
+    const title = document.createElement('span');
+    title.dataset.i18n = key;
+    title.textContent = hooks.text(key);
+    if (input === engine) label.append(title, input);
+    else label.append(input, title);
+    preferences.append(label);
+    return label;
+  };
+  field('hostEngine', engine);
+  const showWindows = field('hostWindowed', windowed);
+  const startAtLogin = field('hostAutostart', autostart);
+  const switchLabel = sharing.closest('label')!;
+  switchLabel.before(preferences);
+  switchLabel.after(panel);
+  const names: Record<string, string> = { chromium: 'Chromium', chrome: 'Google Chrome', edge: 'Microsoft Edge',
+    bundled: 'Wut Chromium', managed: 'Chromium (WUT_CHROMIUM)' };
+  let choices = '', dirty = false;
+  preferences.onchange = () => { dirty = true; };
   const render = (state: HostState) => {
+    if (state.version) for (const el of document.querySelectorAll('[data-desktop-version]')) {
+      el.textContent = 'Desktop · ' + state.version;
+    }
+    if (state.options && state.installed) {
+      preferences.hidden = false;
+      const available = JSON.stringify(state.installed);
+      if (available !== choices) {
+        const selected = engine.value;
+        choices = available;
+        engine.replaceChildren(new Option('Auto', 'auto'), ...state.installed.map(id => new Option(names[id], id)));
+        if (state.installed.includes(selected)) engine.value = selected;
+      }
+      showWindows.hidden = !state.canShowWindows;
+      startAtLogin.hidden = !state.canAutostart;
+      if (!dirty || state.enabled) {
+        engine.value = state.installed.includes(state.options.engine) ? state.options.engine : 'auto';
+        windowed.checked = !!state.canShowWindows && state.options.windowed;
+        autostart.checked = !!state.canAutostart && state.options.autostart;
+        dirty = false;
+      }
+      engine.disabled = windowed.disabled = autostart.disabled = state.enabled;
+    }
     panel.hidden = state.status !== 'Listening';
     image.hidden = code.hidden = !state.code;
     if (state.code !== code.value) code.value = state.code ?? '';
     if (state.qr && image.src !== state.qr) image.src = state.qr;
     sharing.checked = state.enabled;
-    status.textContent = [state.status, state.reason].filter(Boolean).join(' · ');
+    status.textContent = [state.status, state.service, state.reason].filter(Boolean).join(' · ');
   };
   let generation = 0;
   const refresh = () => {
@@ -681,7 +733,11 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
   sharing.onchange = async () => {
     generation++;
     sharing.disabled = true;
-    try { render(await bridge.setHost(sharing.checked)); }
+    try {
+      const options = sharing.checked && !preferences.hidden
+        ? { engine: engine.value, windowed: windowed.checked, autostart: autostart.checked } : undefined;
+      render(await bridge.setHost(sharing.checked, options));
+    }
     catch { status.textContent = 'Unreachable'; sharing.checked = !sharing.checked; }
     finally { sharing.disabled = false; }
   };

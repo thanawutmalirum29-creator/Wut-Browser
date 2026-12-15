@@ -1,5 +1,7 @@
 # Wut Browser — Roadmap และเกณฑ์เผยแพร่
 
+
+[Current implementation inventory, separate QA and release gates](FEATURE_PROGRESS.md) · [Current branch handoff](AI_HANDOFF.md)
 [แผนรวมจากเจ้าของ รวม Smart Streaming, Update Center, Universal Host และ Android Always-On](docs/MASTER_PLAN.md)
 
 ## คำสั่งเจ้าของล่าสุด · 15 ธันวาคม 2026

@@ -1,5 +1,5 @@
-import { access, constants, readFile } from 'node:fs/promises'
-import { isAbsolute, join } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import { engines, windowAvailable } from './engines.mjs'
 import { checkBrowser } from './browser.mjs'
 import { sessions } from './sessions.mjs'
 import { hostState } from './state.mjs'
@@ -10,26 +10,6 @@ const { monitor } = await import(runtime.href).catch(error => {
   if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error
   return import('../../cloud/runtime.mjs')
 })
-
-async function findBrowser() {
-  const windows = process.platform === 'win32'
-  if (process.env.WUT_CHROMIUM) {
-    const path = process.env.WUT_CHROMIUM
-    if (!isAbsolute(path)) throw new Error('Expected absolute Chromium path')
-    return access(path, constants.X_OK).then(() => path, () => undefined)
-  }
-  const candidates = [
-    process.resourcesPath && join(process.resourcesPath, 'chromium', windows ? 'chrome.exe' : 'chrome'),
-    ...(windows ? ['Google/Chrome/Application/chrome.exe', 'Microsoft/Edge/Application/msedge.exe']
-      .flatMap(file => [process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean)
-        .map(root => join(root, file)))
-      : ['/usr/bin/chromium', '/usr/bin/google-chrome-stable', '/usr/bin/google-chrome',
-        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'])
-  ]
-  for (const path of candidates) {
-    if (path && await access(path, constants.X_OK).then(() => true, () => false)) return path
-  }
-}
 
 function endpoint(origin) {
   const url = URL.parse(origin)
@@ -168,9 +148,14 @@ function register(origin, store, pool, metrics, status) {
 export async function startHost({ directory, report, signal, networkFile, onPage, direct, owner }) {
   const network = JSON.parse(await readFile(networkFile ?? new URL('../network.json', import.meta.url), 'utf8'))
   const origins = direct ? [] : [...new Set([network.gateway, network.backup].filter(Boolean))]
-  const executablePath = await findBrowser()
+  const settings = direct ? null : owner?.store.read('host-options')
+  const installed = await engines()
+  const name = settings?.engine ?? 'auto'
+  const executablePath = name === 'auto' ? installed.values().next().value : installed.get(name)
+  const windowed = settings?.windowed === true
+  if (windowed && !windowAvailable()) throw new Error('Desktop display unavailable')
   if ((!direct && !owner && !origins.length) || !executablePath) {
-    report('Unreachable', !origins.length ? 'Gateway unavailable' : 'Chromium unavailable')
+    report('Unreachable', !executablePath ? 'Selected browser unavailable' : 'Gateway unavailable')
     return async () => {}
   }
   origins.forEach(endpoint)
@@ -179,7 +164,7 @@ export async function startHost({ directory, report, signal, networkFile, onPage
   const turn = await readTurn(directory)
   // A browser binary can exist on disk yet be unusable (e.g. missing sandbox
   // support in a container). Never publish an online host in that case.
-  try { await checkBrowser(directory, executablePath) }
+  try { await checkBrowser(directory, executablePath, windowed) }
   catch (cause) {
     report('Unreachable', 'Sandboxed Chromium unavailable')
     // Preserve the local preflight error for diagnostics. Only the generic
@@ -188,7 +173,7 @@ export async function startHost({ directory, report, signal, networkFile, onPage
   }
   signal.throwIfAborted()
   const measure = monitor(executablePath)
-  const pool = await sessions({ store, directory, executablePath, turn, onPage, measure })
+  const pool = await sessions({ store, directory, executablePath, windowed, turn, onPage, measure })
   const metrics = async () => {
     const facts = await measure()
     const platform = { win32: 'Windows', linux: 'Linux', darwin: 'macOS' }[facts.platform] ?? facts.platform

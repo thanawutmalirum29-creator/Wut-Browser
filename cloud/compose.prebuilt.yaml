@@ -7,6 +7,10 @@ services:
     volumes:
       - ./deploy/container.cjs:/opt/wut/desktop/deploy/container.cjs:ro
       - ./public/package.json:/opt/wut/desktop/public/package.json:ro
+      - ../desktop/supervisor/state.cjs:/opt/wut/desktop/supervisor/state.cjs:ro
+      - ../desktop/host/state.mjs:/opt/wut/desktop/host/state.mjs:ro
+      - ../desktop/host/egress.mjs:/opt/wut/desktop/host/egress.mjs:ro
+      - ../desktop/host/engines.mjs:/opt/wut/desktop/host/engines.mjs:ro
       - ../desktop/host/peer.mjs:/opt/wut/desktop/host/peer.mjs:ro
       - ./public/direct-cli.mjs:/opt/wut/desktop/public/direct-cli.mjs:ro
       - ./public/direct.mjs:/opt/wut/desktop/public/direct.mjs:ro

@@ -1,3 +1,17 @@
+# Wut Browser · Universal Host development
+
+Owner update 15 Dec 2026. [Feature scope, QA and release](FEATURE_PROGRESS.md) supersedes percentages and pending steps below. Work continues on [feature/universal-host-next](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/feature/universal-host-next). No change to main, Stable, Web Production or WutOS. Do not merge or publish while final gates are outstanding. No intermediate 30/60 minute runs. Preserve the Stable 120 minute gate.
+
+PR #31 already merged at `eefcbb0`. Its [main run](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49436365369) belongs to the previous source. Do not repeat its publication steps here. The new source removes Host audio capture, tracks and reservations. Keep Local playback and keyboard sounds intact.
+
+* [3fd5067](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/3fd5067) covers video-only negotiation, custom encoder limits and durable Desktop grants. Chrome for Testing 151 passed the real publisher and receiver tests after system Chromium returned no ICE candidates and headless shell lacked tab capture. These are local, isolated fixtures.
+* [9aaabb8](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/9aaabb8) adds Host monitor, one-command installer UI, region receiver, cadence, WUT1 scaling and input sequence retirement. Native lease tests passed directly and through the local authenticated Agent gateway. A format-specific header check misread a WebP size. Verify actual decoder output instead.
+* Root integrates protocol, Update Center, scope and release. Android owns background recovery and dashboard. Streaming owns the shared receiver, Web and multi-screen controls. Platform owns native installers, startup, security and platform QA. Keep real-device and authorized VPS checks separate.
+
+---
+
+## Prior PR #31 handoff (historical)
+
 # Wut Browser — current handoff
 
 Updated: 2026-12-15 08:01 Asia/Bangkok. Continue PR #31 and the existing plan. Earlier complete checkpoints and original failed/cancelled evidence remain preserved.

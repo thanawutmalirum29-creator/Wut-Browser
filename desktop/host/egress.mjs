@@ -75,10 +75,16 @@ export async function tunnel({ onlyHost } = {}) {
   }
 }
 
-export function browserOptions(executablePath, home, proxy) {
+export function browserOptions(executablePath, home, proxy, windowed = false) {
   return {
-    executablePath, chromiumSandbox: true, headless: true, timeout: 15000,
+    executablePath, chromiumSandbox: true, headless: !windowed, timeout: 15000,
     env: { HOME: home, LANG: 'en_US.UTF-8', PATH: process.env.PATH,
+      // Only explicit native windows receive display credentials. Do not
+      // forward the session bus or copy the owner's browser configuration.
+      ...(windowed && process.platform === 'linux' ? {
+        DISPLAY: process.env.DISPLAY,
+        XAUTHORITY: process.env.XAUTHORITY || process.env.HOME + '/.Xauthority'
+      } : {}),
       // Windows must be able to resolve its real known folders to distinguish
       // the default browser profile from Playwright's private user-data-dir.
       // Keep scratch files per tab and never inherit the rest of the environment.
