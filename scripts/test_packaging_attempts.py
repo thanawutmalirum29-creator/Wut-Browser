@@ -109,6 +109,26 @@ class PackagingAttempts(unittest.TestCase):
         self.assertEqual(set(calls), {('linux', 1), ('windows', 2)})
         self.assertEqual([results[p]['artifact']['id'] for p in ('linux', 'windows')], [1, 2])
 
+    def test_reused_desktop_checks_follow_the_platform_job_on_a_retried_pr(self):
+        # The merged PR is at attempt 2. Only the first attempt produced Linux.
+        pr = Evidence(dict(self.run, event='pull_request'))
+        before = git('rev-parse', 'HEAD^1')
+        def receipt(owner, directory, platform):
+            return dict(environment={}, mode='reuse', tree='tree', before=before, artifacts={},
+                        origin=[pr.run['id'], 2, 'tested'])
+        def verify(owner, sha, platform, env, folder, *, full=True):
+            owner.require_jobs(['desktop-' + platform])
+            if sha == 'tested':
+                self.assertTrue(full)
+                return {'checks': {'producer': owner.attempt}}
+            self.assertFalse(full)
+            owner.downloaded[f'desktop-{platform}-{owner.attempt}'] = {'id': owner.attempt}
+            return {'source': receipt(owner, folder, platform), 'checks': {'sha256': {}}}
+        with patch.object(Evidence, 'receipt', receipt), patch('desktop_evidence.verify_desktop', verify), \
+                patch('desktop_evidence.verify_pr', return_value=(pr, 'tested')):
+            results = stage_release(self.evidence, 'main-sha', self.output)
+        self.assertEqual([results[p]['reusedChecks']['producer'] for p in ('linux', 'windows')], [1, 2])
+
     def test_export_requires_successful_host_job_on_originating_attempt(self):
         def download(owner, name, root):
             self.assertEqual(owner.attempt, 1)
