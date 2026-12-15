@@ -1,6 +1,6 @@
 # Wut Browser — current handoff
 
-Updated: 2026-12-15 08:52 Asia/Bangkok. **Main remains frozen at `eefcbb041b2a285bc1145794867d6aa33c948ba8` through final qualification and Preview publication. Do not advance main.** This checkpoint changes only documentation/evidence on `work/continuous-20261215`.
+Updated: 2026-12-15 09:08 Asia/Bangkok. **Main remains frozen at `eefcbb041b2a285bc1145794867d6aa33c948ba8` through final qualification and Preview publication. Do not advance main.** This checkpoint changes only documentation/evidence on `work/continuous-20261215`.
 
 ## Owner instruction, source and release boundary
 
@@ -56,6 +56,16 @@ Previous durable continuation `4f078e3d32e2fbee2c17e2c1c59c34c58584eb8a`, tree`a
 Latest local Root commit `4126d608d8837309bed03c5473096119f5e2bf0f`, tree`2d6deacc213cc3ced37a1db20b2afcfc1c6a9128`, and its173-file publication payload are inaccessible offline and not fully published. Additional local commits pending import: QA`bee50436aa592d3ac22284cf6d5acaf8840b025c`; Host`508f557d770ffaf609fb1661e8f05d740b7fe294`; Web`fea3ae5ce5872cbb9864e6bedc9494c296bbeaab` and`5c8006f258f716c2e9016be49c16e77c74a237a0`. Preserve them if executor returns; merge documentation/evidence with this newer cloud checkpoint, never force-reset away either side.
 
 This checkpoint durably references12 already-uploaded original Web/Runtime/package blobs totaling37,656,102bytes and preserves original canonical/localization/endurance logs, independent reviews, rubric and current status. Earlier original failures/cancellations/history remain intact. Full pending-commit inventory and recovery constraints are in [outage recovery](docs/evidence/final-main-eefcbb04-remote-20261215/outage-recovery.json).
+
+## Additional independent review (2026-12-15 09:08 Asia/Bangkok)
+
+- Checkpoint `ac3ce5a785ac0e842da74cae02b7305183face6b` was independently approved:29 documentation/evidence paths;23 non-document root entries unchanged;12 original Web blobs total37,656,102bytes. Current checkpoint extends it without changing main.
+- GitHub now reports PR29 and PR30 closed/merged at01:13:54UTC, immediately after PR31. Their actual source heads remain preserved; no duplicate manual merge/closure/deletion was performed.
+- [Public asset verification plan](docs/evidence/final-main-eefcbb04-remote-20261215/public-preview-asset-verification-plan.json) binds19 expected assets. The shipped hosted post step actually downloads each canonical HTTPS public URL and verifies bytes, size and SHA256. Preview's unchanged Latest requires the separate before/after API observation: baseline v0.2.0/release481178775. The production pin remains Web0.3.5. No public download has been claimed before publication.
+- [Hotfix closure mapping](docs/evidence/final-main-eefcbb04-remote-20261215/host/hotfix-closure-map-pending.json) and [independent review](docs/evidence/final-main-eefcbb04-remote-20261215/hotfix-map-independent-review.json) bind real QR/ZXing, Windows480p network recovery, WUT1/WUT2 and native evidence. Missing localization/aggregate/release predicates remain open; no score is awarded. The API35 visual continuity attestation records a previously completed review and **does not reconstruct the offline original receipt**.
+- **Avoid duplicate work:** retained `work/host-dashboard-wording-20261215` has different ancestry, but its only proposed file `CloudHostSwitch.kt` already exactly matches frozen main: Git blob`46a28fdb46f44fabc981ac60b831db2f28d7ae17`,20,172bytes. Root and Host independently verified both versions. No patch or PR is needed. This supersedes any unfinished-content implication in the earlier branch inventory; commit ancestry alone does not establish missing file content.
+- [Existing benchmark compatibility](docs/evidence/final-main-eefcbb04-remote-20261215/benchmark-current-source-compatibility.json):12 of16 bound inputs match current main; `unified.js` changed, and driver/pacer/documentation plus two existing tests remain absent. Original45-case result stays42 measured/3 setup failures; later reviewed guard and three focused observations do not replace those cells or qualify the changed receiver. Resume existing5file work in an isolated proposal; do not rerun the matrix blindly or modify this release candidate.
+- The existing release provenance guard pins current CI/Web/Runtime attempts and sealed dependencies. **After successful validation pins the corrected CI attempt, do not rerun CI or advance main during publication.** Protected gates and real signed install-over remain mandatory.
 
 ## Progress and history
 

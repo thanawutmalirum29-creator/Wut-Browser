@@ -1,0 +1,268 @@
+{
+  "schema": 1,
+  "status": "prepared-public-verification-not-yet-executed",
+  "reviewer": "Agent 2 / web_streaming",
+  "frozenSource": {
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "currentMainReadbackMatches": true,
+    "sourceRecords": [
+      {
+        "path": "scripts/release_pipeline.py",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/scripts/release_pipeline.py",
+        "sha": "9c4727b5d610ba3869f5873478c9863bbb256e66",
+        "bytes": 21496
+      },
+      {
+        "path": "scripts/release_assets.py",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/scripts/release_assets.py",
+        "sha": "5272fc291bd5b0f07a4f5e3f6b095eecfc71e60e",
+        "bytes": 2719
+      },
+      {
+        "path": "scripts/desktop_evidence.py",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/scripts/desktop_evidence.py",
+        "sha": "db336f75ac77e160613afc942c9233f3abc62afc",
+        "bytes": 11668
+      },
+      {
+        "path": "scripts/merge_evidence.py",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/scripts/merge_evidence.py",
+        "sha": "89d7a5069219290cb0f5645209b0aeb9d34221af",
+        "bytes": 31632
+      },
+      {
+        "path": ".github/workflows/release.yml",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/.github/workflows/release.yml",
+        "sha": "1e9c3d1c7539dcbb02b44dac0e2e5c5dc413450c",
+        "bytes": 13505
+      },
+      {
+        "path": "web/production-web.json",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/web/production-web.json",
+        "sha": "2d8639d5a532e58e2a7d9b2b47f21e183dd99437",
+        "bytes": 154
+      }
+    ]
+  },
+  "expectedRelease": {
+    "tag": "v0.2.1-preview",
+    "title": "Wut Browser v0.2.1-preview",
+    "targetCommitish": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "draft": false,
+    "prerelease": true,
+    "publishRequestMakeLatest": false,
+    "body": "Exact assembled and verified RELEASE_NOTES.md, normalized only for CRLF/trailing whitespace as shipped release_identity does.",
+    "tagRef": "refs/tags/v0.2.1-preview must resolve to exact frozen source"
+  },
+  "webArchive": {
+    "name": "wut-web-0.3.6-static.zip",
+    "expectedBytes": 721887,
+    "expectedDigest": "sha256:c442dda99526786084ba34c7ef1a9c52d55a2ed6adaeb339c073fbfca2918a6c",
+    "expectedMemberCount": 74,
+    "preservedGitBlob": "d2b8bc1b3d9050d5c91da25c7d1b546acad546c5",
+    "originalLinuxProducer": {
+      "run": 49436365369,
+      "attempt": 1,
+      "job": 152174265181,
+      "artifactId": 16831571779,
+      "artifactDigest": "sha256:165332e2679ba5cc6ddb560336164823e77a8e221ca87b7db5e4072424e94a03"
+    },
+    "testedStaticProducer": {
+      "run": 49436365378,
+      "attempt": 1,
+      "artifactId": 16831082347,
+      "artifactDigest": "sha256:cdb79f1e2beef5ce25116f612a2a2b02caca4bd488cbdf1a01ebaace696e8b36"
+    },
+    "previouslyVerifiedChecks": [
+      "Small ZIP equals the original Linux artifact member byte for byte.",
+      "Existing package_hashes Web block: ZIP CRC, required index.html/_headers/network/unified.js/network/smart-network.js/manifest.webmanifest/sw.js/shell-manifest.json and exact source network/network.json.",
+      "Existing related Web block: same74-member count and every member SHA256 as the fresh main Web dist.",
+      "All63 shell SRI asset values match actual bytes; all three existing Update Center eight-step snapshots match the same74-file distribution."
+    ],
+    "retainedReceipts": {
+      "webGateSHA256": "429150628d4025b713266ac66b0fea109c0175490604411037d1eeafc8bad729",
+      "webReportReviewSHA256": "9794e3177b93cc64d2390a9b41a143a1a05089cb52afc4693ef32e6216c6c61b",
+      "docsCommit": "3fd643c67e6ad7e7e7cd07e1ce378123157d2b06"
+    }
+  },
+  "expectedRelatedProducerRows": [
+    [
+      "web",
+      49436365378,
+      1,
+      "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "push"
+    ],
+    [
+      "web-experiments",
+      49436365366,
+      1,
+      "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "push"
+    ],
+    [
+      "web-experiments",
+      49435735048,
+      1,
+      "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+      "pull_request"
+    ]
+  ],
+  "commonPerAssetChecks": {
+    "inventory": "Exactly the19 shipped release_assets.inventory names; uploaded/nonempty unique assets and exact verified digest mapping.",
+    "expectedHashSource": "inputs/verify/assets.json from the same source-bound verified release dependency chain; do not substitute arbitrary run/artifact inputs.",
+    "publicURL": "Exact canonical URL, checked against browser_download_url. No API-authenticated asset URL is substituted.",
+    "transport": "Existing post calls curl --fail --silent --show-error --location --proto =https --proto-redir =https --retry 3 --retry-all-errors; no certificate bypass; check=True and600-second per-download timeout.",
+    "byteGate": "After each real download, local file size must equal GitHub asset.size AND sha256 of actual file bytes must equal inputs/verify/assets.json[name].",
+    "receipt": "checkpoint/downloads.json[name] contains url,digest,bytes, written incrementally only after that asset passes. Require complete19-entry receipt and successful entire post step; a partial file on failure is insufficient."
+  },
+  "assets": [
+    {
+      "name": "wut-browser-0.2.1-setup.exe",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1-setup.exe",
+      "expectedDigest": "inputs/verify/assets.json[\"wut-browser-0.2.1-setup.exe\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "wut-browser-0.2.1-portable.exe",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1-portable.exe",
+      "expectedDigest": "inputs/verify/assets.json[\"wut-browser-0.2.1-portable.exe\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "wut-browser-0.2.1.AppImage",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.AppImage",
+      "expectedDigest": "inputs/verify/assets.json[\"wut-browser-0.2.1.AppImage\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "wut-browser-0.2.1.deb",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.deb",
+      "expectedDigest": "inputs/verify/assets.json[\"wut-browser-0.2.1.deb\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "desktop-update.json",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/desktop-update.json",
+      "expectedDigest": "inputs/verify/assets.json[\"desktop-update.json\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "ci-evidence.json",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/ci-evidence.json",
+      "expectedDigest": "inputs/verify/assets.json[\"ci-evidence.json\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "SHA256SUMS",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/SHA256SUMS",
+      "expectedDigest": "inputs/verify/assets.json[\"SHA256SUMS\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "wut-web-0.3.6-static.zip",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-web-0.3.6-static.zip",
+      "expectedDigest": "sha256:c442dda99526786084ba34c7ef1a9c52d55a2ed6adaeb339c073fbfca2918a6c",
+      "expectedBytes": 721887
+    },
+    {
+      "name": "wut-browser-0.2.1.apk",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-browser-0.2.1.apk",
+      "expectedDigest": "inputs/verify/assets.json[\"wut-browser-0.2.1.apk\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "wut-cloud-0.2.1.zip",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-cloud-0.2.1.zip",
+      "expectedDigest": "inputs/verify/assets.json[\"wut-cloud-0.2.1.zip\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "wut-cloud-host-0.2.1.docker.tar.gz",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/wut-cloud-host-0.2.1.docker.tar.gz",
+      "expectedDigest": "inputs/verify/assets.json[\"wut-cloud-host-0.2.1.docker.tar.gz\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "RELEASE_NOTES.md",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/RELEASE_NOTES.md",
+      "expectedDigest": "inputs/verify/assets.json[\"RELEASE_NOTES.md\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "signed-upgrade.json",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/signed-upgrade.json",
+      "expectedDigest": "inputs/verify/assets.json[\"signed-upgrade.json\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "signed-upgrade-evidence.zip",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/signed-upgrade-evidence.zip",
+      "expectedDigest": "inputs/verify/assets.json[\"signed-upgrade-evidence.zip\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "apk-signature.txt",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/apk-signature.txt",
+      "expectedDigest": "inputs/verify/assets.json[\"apk-signature.txt\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "version-and-signer-continuity.json",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/version-and-signer-continuity.json",
+      "expectedDigest": "inputs/verify/assets.json[\"version-and-signer-continuity.json\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "production-network-security.json",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/production-network-security.json",
+      "expectedDigest": "inputs/verify/assets.json[\"production-network-security.json\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "controlled-device-evidence.zip",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/controlled-device-evidence.zip",
+      "expectedDigest": "inputs/verify/assets.json[\"controlled-device-evidence.zip\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    },
+    {
+      "name": "release-build-reports.zip",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.2.1-preview/release-build-reports.zip",
+      "expectedDigest": "inputs/verify/assets.json[\"release-build-reports.zip\"]",
+      "expectedBytes": "published asset.size, checked against actual downloaded byte count"
+    }
+  ],
+  "postStageEvidenceRequired": [
+    "Actual release workflow run/attempt/post job bound to frozen source, Preview channel and verified main CI.",
+    "Original verify/assets.json, publish/publication.json, publish/RELEASE_NOTES.md and sealed dependency receipts.",
+    "Actual public release ID/name/tag/source/body/prerelease/draft and exact asset inventory.",
+    "Success of the unchanged public-download step, complete checkpoint/downloads.json, successful seal/upload and original post receipt/artifact identity.",
+    "Validate stage receipt context, actual producer attempt, parent dependency links and files hashes; preserve carried attempt identities if any."
+  ],
+  "latestAndProductionBaseline": {
+    "latest": {
+      "id": 481178775,
+      "tag": "v0.2.0",
+      "name": "Wut Browser v0.2.0",
+      "draft": false,
+      "prerelease": false,
+      "targetCommitish": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+      "publishedAt": "2026-12-14T06:13:35Z"
+    },
+    "productionPin": {
+      "release": "v0.2.0",
+      "archive": "wut-web-0.3.5-static.zip",
+      "digest": "sha256:9d3f6dc01d92bcfe86620f34831abe3e35b39586a9b827276dac1de1246dbcd4"
+    },
+    "postPublicationObservation": "Read releases/latest again and require unchanged v0.2.0/id481178775; read current main/pin and require the same Web0.3.5 baseline. Preview must not produce web-promotion.json or execute the Stable-only promote-web path.",
+    "precision": "The shipped post function explicitly checks Latest only when channel is Stable. For Preview, make_latest=false is the publish request; unchanged Latest is an independent before/after metadata check, not a claimed extra assertion inside post."
+  },
+  "executorOutageConclusion": "YES: the existing CI post stage itself performs real public HTTPS byte downloads and SHA256/size verification for every asset. The local executor outage does not require replacing or weakening that gate. It does limit independent local ZIP/replay work until tooling returns; never infer that missing inspection succeeded or accept a partial/metadata-only receipt. No source change or extra test is needed for this plan.",
+  "publicDownloadPerformedByThisReview": false,
+  "publicationVerified": false,
+  "productTestsRepeated": false,
+  "sourceChanged": false,
+  "remoteTreeCommitRefWrites": 0
+}

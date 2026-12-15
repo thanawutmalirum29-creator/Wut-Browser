@@ -1,0 +1,34 @@
+{
+  "observedAtUTC": "2026-12-15 02:08:17 UTC",
+  "pullRequests": [
+    {
+      "number": 29,
+      "state": "closed",
+      "merged": true,
+      "head": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+      "mergeCommit": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+      "mergedAt": "2026-12-15T01:13:54Z",
+      "branch": "fix/web-direct-recovery"
+    },
+    {
+      "number": 30,
+      "state": "closed",
+      "merged": true,
+      "head": "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+      "mergeCommit": "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+      "mergedAt": "2026-12-15T01:13:54Z",
+      "branch": "release/connections-021"
+    },
+    {
+      "number": 31,
+      "state": "closed",
+      "merged": true,
+      "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+      "mergeCommit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "mergedAt": "2026-12-15T01:13:52Z",
+      "branch": "feature/smart-streaming-host"
+    }
+  ],
+  "pr31StatusBlockUpdated": true,
+  "titleAndSourceUnchanged": true
+}

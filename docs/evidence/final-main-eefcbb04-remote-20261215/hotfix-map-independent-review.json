@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-15 02:05:29 UTC",
+  "reviewedBy": "qa_security",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "reviewedMapGitBlob": "f7a02cd8125a87af85f64a3beb00c4f9aa849c69",
+  "decision": "approve as pending closure map only; no Hotfix stage or overall score awarded",
+  "checks": {
+    "originalRubricCommitAndBlobMatch": true,
+    "quotedMissingCriterionMatches": "รอผลครบและตรวจหลักฐานตาม SHA",
+    "sourceBlobsMatchActualFrozenTrees": 13,
+    "mappedRecoveryTestDeclarationsExist": 10,
+    "sourceAssertionsRead": [
+      "ZXing repository mirror limits exactly3.5.3 core/parent",
+      "real600x600 QR pixel decoding and rejection of non-WUT URL",
+      "Windows gateway shutdown followed by exact480p rendered snapshot assertion and unrelated-document identity preservation"
+    ],
+    "artifactReferencesMatchPrimaryCurrentRun": 7,
+    "uniqueReferencedArtifacts": 5,
+    "previousQAProofsRetained": [
+      "actual119 JVM/source inventory",
+      "Windows/Linux72 cases and native installers/network checks",
+      "full42 API35 raw/parser/source/APK checks"
+    ],
+    "noNewTests": true,
+    "noOriginalArtifactRedownloads": true
+  },
+  "mainVisualReceiptClarification": {
+    "artifactId": 16831903037,
+    "digest": "sha256:30fed8a134811d88b343d711af7f1060f3eae870099a79c680a5fdbc819dfb11",
+    "priorReviewSha256": "3d1884b28a9b8b3a0d4c6d0f61e1e72109aaa235f9c7517c43a7d123ef726e32",
+    "author": "web_streaming",
+    "preservedBy": "host_android",
+    "pendingLocalCommit": "508f557d770ffaf609fb1661e8f05d740b7fe294",
+    "scopeConfirmedByBothAgents": "20 original byte-bound members; actually viewed EN/TH profile screenshots; source/owned state preserved",
+    "originalReceiptCurrentlyAvailable": false,
+    "limitations": "Prior review confirmed by both agents; original JSON not reconstructed or fetched anew. Separate from earlier8e4 receiptf3361df7."
+  },
+  "remainingRequired": [
+    "Localization attempt1 ran0 cases because the unchanged300-second immutable-input download timed out; native step skipped and no artifact. Original raw log a2d657a3f6b4eb9489cf3c22ddb9731e39fc2319, failure receipt82d317e8e4b6ebed09643dded821429d7d9d47f4 preserved.",
+    "Only Root may perform the single authorized unchanged localization retry after attempt1 terminal and QA guard.",
+    "Unchanged aggregate and independent release validation must hash/reparse canonical plus all8 shadows and verify exact current source/provider/input/producer lineage. Canonical log success cannot substitute for missing localization.",
+    "Final60-minute result and all required main jobs must be terminal; preserve original30/60 evidence and source/input identities.",
+    "Final localization success and unchanged verify-complete-evidence must pass, with any carried successful jobs bound to original producer attempt1.",
+    "The existing release validate stage independently repeats full raw archive checks before sign; no local-executor requirement or reduced checks."
+  ],
+  "score": {
+    "current": "Hotfix2/3,total10/21,rounded48%",
+    "eligibleLater": "Only after all remaining applicable exact-source gates pass and explicit independent closure; Preview remains a separate stage"
+  },
+  "limitations": [
+    "This review maps source assertions and existing accepted proof; it is not a new native or raw-archive execution.",
+    "Canonical/30/60 local replay remains unavailable; unchanged remote aggregate and independent release gates must complete.",
+    "Physical camera/network/device, SmartStreaming full matrix and Stable acceptance remain outside this automated Hotfix scope."
+  ]
+}

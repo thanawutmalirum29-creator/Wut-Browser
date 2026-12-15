@@ -1,0 +1,41 @@
+{
+  "observedAtUTC": "2026-12-15 02:08:17 UTC",
+  "frozenMain": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "branches": [
+    {
+      "name": "work/host-dashboard-wording-20261215",
+      "head": "f26adafcea8c842738274f993772262f38876ac7"
+    },
+    {
+      "name": "work/transport-byte-benchmark-20261215",
+      "head": "2e888eaf790e4cf5f1718e22f1abe3fd8860897d"
+    },
+    {
+      "name": "work/transport-matrix-evidence-20261215",
+      "head": "348954961da6e7ebfd9f5771e5e22d8a49908b6f"
+    },
+    {
+      "name": "work/transport-warmup-diagnostics-20261215",
+      "head": "af04d8d757512662d321e62e1002d1e217ea5121"
+    }
+  ],
+  "comparisonMeaning": "Triple-dot comparison describes changes from the merge base; it does not prove final-file content is absent from main.",
+  "wordingFileExactEquality": [
+    {
+      "ref": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "path": "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt",
+      "sha": "46a28fdb46f44fabc981ac60b831db2f28d7ae17",
+      "bytes": 20172
+    },
+    {
+      "ref": "f26adafcea8c842738274f993772262f38876ac7",
+      "path": "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt",
+      "sha": "46a28fdb46f44fabc981ac60b831db2f28d7ae17",
+      "bytes": 20172
+    }
+  ],
+  "benchmarkCompatibilityBlob": "fb80a0a537247adeac04b18db2c8555eee18fe83",
+  "noSourceChanges": true,
+  "noBranchDeletion": true,
+  "noNewTests": true
+}

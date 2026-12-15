@@ -1,0 +1,345 @@
+{
+  "kind": "Hotfix rubric closure map; pending independent final closure",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "ciRun": 49436365369,
+  "originalProducerAttempt": 1,
+  "rubric": {
+    "commit": "40fba4e0d552fad8ba0ce88678445fbc1070c0cf",
+    "path": "AI_HANDOFF.md",
+    "gitBlobSha": "97bc7a57b88e55c9674a3e67ca34f6ba710a902f",
+    "category": "Hotfix และการเชื่อมต่อเดิม",
+    "currentStage": "2/3",
+    "originalRemainingCondition": "รอผลครบและตรวจหลักฐานตาม SHA",
+    "namedCompletedScope": [
+      "ZXing",
+      "Windows quality changes across Auto Fit and failover",
+      "QR",
+      "WUT1/WUT2",
+      "API35/37"
+    ],
+    "baselineTotal": "10/21",
+    "roundedPercent": 48,
+    "scoreChanged": false
+  },
+  "sourceFiles": [
+    {
+      "path": "settings.gradle.kts",
+      "gitBlobSha": "8d7cda9b443822775e604f180cba53f164522d15",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/settings.gradle.kts"
+    },
+    {
+      "path": "app/build.gradle.kts",
+      "gitBlobSha": "bae0c89f316425c7119eae791800b87d70ca8d03",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/app/build.gradle.kts"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/engine/DirectInvitation.kt",
+      "gitBlobSha": "89e88edd8945b1ec6d19f00dffa8545ab31ac0e8",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/app/src/main/java/dev/wut/browser/engine/DirectInvitation.kt"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt",
+      "gitBlobSha": "e1ad1fcdf79cd89580e4727946ceef469dc17c66",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/engine/DirectHostsTest.kt",
+      "gitBlobSha": "3aad0b0f5e094d03b866e935f6655f2655e4e38e",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/app/src/test/java/dev/wut/browser/engine/DirectHostsTest.kt"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/engine/DirectRecoveryTest.kt",
+      "gitBlobSha": "ecea75946d216daffbd726978accb8ca930e66d0",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/app/src/test/java/dev/wut/browser/engine/DirectRecoveryTest.kt"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/host/PeerWireTest.kt",
+      "gitBlobSha": "6ac6654f29ec760836dc38494b71b47889dd40ef",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/app/src/test/java/dev/wut/browser/host/PeerWireTest.kt"
+    },
+    {
+      "path": "app/src/main/assets/cloud/unified.js",
+      "gitBlobSha": "e70e50b9e21e470e5d0ba876b12e41d30c9e8775",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/app/src/main/assets/cloud/unified.js"
+    },
+    {
+      "path": "desktop/test/network-smoke.mjs",
+      "gitBlobSha": "bb60cba835568bda3cb2bd72a031a31b6fd5bf2d",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/desktop/test/network-smoke.mjs"
+    },
+    {
+      "path": "desktop/host/test/peer.test.mjs",
+      "gitBlobSha": "1daf99efa3cf05aa15a905e276badcffb12505af",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/desktop/host/test/peer.test.mjs"
+    },
+    {
+      "path": "desktop/host/test/peer-transport.test.mjs",
+      "gitBlobSha": "b7359c9dd73ba1454e9174e5905353972aa845b7",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/desktop/host/test/peer-transport.test.mjs"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/AndroidHostDeviceTest.kt",
+      "gitBlobSha": "b816aac1e23c4954f051a9dfeec603433022a6a2",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/app/src/androidTest/java/dev/wut/browser/AndroidHostDeviceTest.kt"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "gitBlobSha": "343df80abd5d9a1f43c0595f2adb76c3059d8648",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/.github/workflows/ci.yml"
+    }
+  ],
+  "acceptedEvidenceScope": "Rows marked verified rely on already accepted actual-main original archives and unchanged validators executed before the executor outage; this mapping performs no tests, original downloads or new native acceptance. Canonical information remains log-level until unchanged GitHub aggregate and independent release validation inspect its raw archive.",
+  "rows": [
+    {
+      "condition": "Restore ZXing resolution and preserve QR",
+      "sourceFacts": [
+        "settings.gradle.kts retains Maven Central and limits the extra mirror to com.google.zxing:core:3.5.3 and zxing-parent:3.5.3.",
+        "app/build.gradle.kts retains ZXing3.5.3 and play-services-code-scanner16.1.0.",
+        "DirectInvitation.decode calls QRCodeReader over real RGB pixels and accepts only WUT1/WUT2 invitation syntax.",
+        "BrowserScreen retains both GmsBarcodeScanning camera action and selected-image picker wired to DirectInvitation.scan."
+      ],
+      "verifiedTest": {
+        "class": "dev.wut.browser.engine.DirectHostsTest",
+        "method": "qrReaderAcceptsOnlyWutInvitationsBeforePairing",
+        "contract": "Generate a600x600 QR using QRCodeWriter, decode actual pixels back to WUT1, reject a non-WUT HTTPS URL."
+      },
+      "evidence": {
+        "id": 16832220833,
+        "name": "build-reports-and-debug-apk-1",
+        "digest": "sha256:391f58dd2483e9c94e27181c936d34ae839ae71dc2df7e539506b7dcadd264e3",
+        "job": 152174496294,
+        "report": "app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.engine.DirectHostsTest.xml",
+        "validation": "All119 app/core methods are an exact source inventory match;53app+66core,17JUnit XMLs,0failure/skip, all59 original ZIP members verified by Agent1 and QA."
+      },
+      "status": "Verified dependency/build and automated QR decoder regression on exact main.",
+      "limits": [
+        "This test supplies a WUT1 positive QR vector; it does not demonstrate a photographed WUT2 image or a physical camera/GMS scanner.",
+        "Production release build/fixture exclusion is a separate pending release stage; no physical-device acceptance is claimed."
+      ]
+    },
+    {
+      "condition": "Retain WUT1/WUT2 access and recovery controls",
+      "tests": [
+        "dev.wut.browser.engine.DirectRecoveryTest.pendingMatchesWut1HostAndSurvivesRestartWithoutExposingTheInvite",
+        "dev.wut.browser.engine.DirectRecoveryTest.rePairDoesNotOverwriteWorkingAccessOrUndoRenameOrForget",
+        "dev.wut.browser.engine.DirectRecoveryTest.legacyGrantCanReplaceOnlyItsOwnPlaceholder",
+        "dev.wut.browser.host.PeerWireTest.seededGrantSurvivesLostReplyButCannotRedeemTheInvitationTwice",
+        "dev.wut.browser.host.PeerWireTest.redemptionIsSingleUseAndRequestAndReplyAreBound",
+        "dev.wut.browser.host.PeerWireTest.restartRestoresOnlyPairedDevicesAndRejectsPreRestartPackets",
+        "dev.wut.browser.host.PeerWireTest.interruptedRevokeAndDisconnectOverrideOlderEncryptedCheckpoint",
+        "desktop/host/test/peer.test.mjs: Android and Desktop recover the same single-use WUT2 grant after a dropped reply",
+        "desktop/host/test/peer.test.mjs: only an authenticated request-bound peer reply produces a recovery rejection",
+        "desktop/host/test/peer-transport.test.mjs: command response deadline preserves the same packet on fallback without replaying input"
+      ],
+      "evidence": {
+        "jvm": {
+          "id": 16832220833,
+          "name": "build-reports-and-debug-apk-1",
+          "digest": "sha256:391f58dd2483e9c94e27181c936d34ae839ae71dc2df7e539506b7dcadd264e3",
+          "job": 152174496294
+        },
+        "windows": {
+          "id": 16831519055,
+          "name": "desktop-windows-1",
+          "digest": "sha256:5574670356b8d883ee9b58d78c34923c75dcdd198fb164c40478e0ece09c3d87",
+          "job": 152174264738
+        },
+        "linux": {
+          "id": 16831571779,
+          "name": "desktop-linux-1",
+          "digest": "sha256:165332e2679ba5cc6ddb560336164823e77a8e221ca87b7db5e4072424e94a03",
+          "job": 152174265181
+        },
+        "validation": "Actual119 JVM inventory and72 native Desktop cases per platform passed; unchanged validators require every named top-level source test and reject failed/skipped cases."
+      },
+      "status": "Verified existing automated permission/recovery contracts.",
+      "limits": [
+        "Unit and controlled local/loopback proof; no new real-device, public relay, carrier route, login or gameplay claim."
+      ]
+    },
+    {
+      "condition": "Windows quality/Auto Fit during gateway failover and recovery",
+      "sourceFacts": [
+        "unified.js serializes fit() and quality(), defers the latest pendingQuality, and applies it from fit finally after success or failure.",
+        "desktop/test/network-smoke.mjs shuts down the primary actual gateway listener, opens the connection UI, selects480p, and requires the rendered snapshot height to equal480.",
+        "The same scenario requires the unrelated document instance to remain identical, distinct native profiles, actual OS-vault close/reopen, no extra remote tab and owner Host stop."
+      ],
+      "evidence": {
+        "id": 16831519055,
+        "name": "desktop-windows-1",
+        "digest": "sha256:5574670356b8d883ee9b58d78c34923c75dcdd198fb164c40478e0ece09c3d87",
+        "job": 152174264738,
+        "rawMembers": [
+          "network.log",
+          "desktop.xml",
+          "results.json",
+          "app.log",
+          "installers.log"
+        ],
+        "reportedScope": "cloud-profiles-input-navigation-failover-and-host",
+        "recovery": "os-vault-reopen",
+        "nativeTests": 72,
+        "validation": "Actual Windows job and relevant step succeeded; archive digest/member bytes, current source/tree/environment, unchanged unit/launch contracts and both installer hashes were independently checked before outage."
+      },
+      "status": "Verified original480p regression assertion on actual Windows CI.",
+      "limits": [
+        "Hosted Windows/Electron environment and owned fixture; not a claim covering all Windows versions, physical hosts or external networks.",
+        "The assertion and existing wait deadlines remain; there was no timeout increase or fallback replacing480p."
+      ]
+    },
+    {
+      "condition": "API35 and API37 exact-source coverage",
+      "evidence": {
+        "api35": {
+          "id": 16831903037,
+          "name": "android-api35-regression-evidence-1",
+          "digest": "sha256:30fed8a134811d88b343d711af7f1060f3eae870099a79c680a5fdbc819dfb11",
+          "job": 152177352504,
+          "cases": 42,
+          "passed": 40,
+          "allowedSkips": 2,
+          "originalMembers": 529,
+          "validation": "Original ZIP, raw reparse, exact selectors/source/APKs, full unchanged API35 validator and independent EN/TH profile visual/state review passed before outage."
+        },
+        "api37VerifiedBeforeOutage": {
+          "shards": [
+            {
+              "lane": "browser-cloud",
+              "artifactId": 16830744684,
+              "cases": 38,
+              "passed": 30,
+              "explicitPhaseSkips": 8
+            },
+            {
+              "lane": "isolation",
+              "artifactId": 16831649994,
+              "cases": 7,
+              "passed": 7
+            },
+            {
+              "lane": "network-profiles",
+              "artifactId": 16832231975,
+              "cases": 13,
+              "passed": 13
+            },
+            {
+              "lane": "controls",
+              "artifactId": 16833125184,
+              "cases": 9,
+              "passed": 9
+            }
+          ],
+          "upgrades": [
+            {
+              "lane": "profile-upgrade",
+              "artifactId": 16832147672,
+              "passedPhases": 3
+            },
+            {
+              "lane": "published-source-migration",
+              "artifactId": 16832087869,
+              "passedPhases": 3
+            },
+            {
+              "lane": "same-source-upgrade",
+              "artifactId": 16833190620,
+              "passedPhases": 3
+            }
+          ],
+          "validation": "Original member bytes, source/provider/APK contracts and phase/raw validators passed; complete profile retention/source manifest checked with isolation and network UI evidence."
+        },
+        "canonical": {
+          "id": 16833595005,
+          "digest": "sha256:f119c5148374738d5cd1daab68e238a504e30e2b110c8256206b27a7920bdc62",
+          "job": 152177352780,
+          "observedCases": 68,
+          "observedPassed": 60,
+          "observedPhaseSkips": 8,
+          "observedAdditionalUpgradePhases": 9,
+          "logBlob": "ef0d5bf611bfc7e79076d78c759ef5f245c31438",
+          "observationBlob": "143e7d3860de969a14d17fae3c1b2be7b3689a7f",
+          "localArchiveVerified": false
+        }
+      },
+      "namedNativeWitness": {
+        "class": "dev.wut.browser.AndroidHostDeviceTest",
+        "method": "signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession",
+        "sourceContract": "Authenticated Host agent, two separate native displays, repeated input isolation, actual decoded360p image and AutoFit120x240 capture; selected-session close preserves other session.",
+        "canonicalLogStatus": 0
+      },
+      "status": "API35 and seven shadow lanes verified; full API37 closure still pending.",
+      "remaining": [
+        "Localization attempt1 ran0 cases because the unchanged300-second immutable-input download timed out; native step skipped and no artifact. Original raw log a2d657a3f6b4eb9489cf3c22ddb9731e39fc2319, failure receipt82d317e8e4b6ebed09643dded821429d7d9d47f4 preserved.",
+        "Only Root may perform the single authorized unchanged localization retry after attempt1 terminal and QA guard.",
+        "Unchanged aggregate and independent release validation must hash/reparse canonical plus all8 shadows and verify exact current source/provider/input/producer lineage. Canonical log success cannot substitute for missing localization."
+      ]
+    },
+    {
+      "condition": "Complete applicable CI and source-bound closure",
+      "evidence": {
+        "web": {
+          "run": 49436365378,
+          "attempt": 1,
+          "mode": "fresh",
+          "passedJobs": 8,
+          "originalZips": 9,
+          "unchangedGateSha256": "429150628d4025b713266ac66b0fea109c0175490604411037d1eeafc8bad729"
+        },
+        "runtime": {
+          "mainRun": 49436365366,
+          "mainAttempt": 1,
+          "mode": "direct-PR reuse accepted by unchanged verifier",
+          "producerRun": 49435735048,
+          "producerAttempt": 1,
+          "producerSource": "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+          "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+          "passedProducerJobs": 4,
+          "producerZips": 5,
+          "mainReuseReceiptSha256": "bf5630f156b3b21b9ff5bf3673916aef0c413dbfd6c00c594c633ce72b5430f6",
+          "freshMainRuntimeExecuted": false
+        },
+        "relatedEvidenceCheckpoint": "ac3ce5a785ac0e842da74cae02b7305183face6b",
+        "host": {
+          "artifactId": 16830399643,
+          "job": 152174496197,
+          "tests": 28,
+          "turnDecodedFrames": 10
+        },
+        "mainRun": 49436365369
+      },
+      "status": "Previously verified components remain accepted within their exact scope; overall full-source closure is pending.",
+      "remaining": [
+        "Final60-minute result and all required main jobs must be terminal; preserve original30/60 evidence and source/input identities.",
+        "Final localization success and unchanged verify-complete-evidence must pass, with any carried successful jobs bound to original producer attempt1.",
+        "The existing release validate stage independently repeats full raw archive checks before sign; no local-executor requirement or reduced checks."
+      ]
+    }
+  ],
+  "releaseBoundary": {
+    "separateFromHotfixRubricText": true,
+    "requiredBeforePublishedPreviewClaim": [
+      "Unsigned production build/lint and no fixture keys/CA",
+      "Protected sign with production certificate/version continuity",
+      "Fresh API35 production-signed code11-to12 install-r and four-store fresh readback",
+      "Assembly/verification, actual public downloads and prerelease metadata",
+      "Independent StableLatestv0.2.0 and productionWeb0.3.5 readback"
+    ],
+    "note": "These are existing Preview publication gates and distributed-source confirmation, not an invented replacement for the original Hotfix missing-condition column. Root/QA decide explicit Hotfix closure only from complete accepted exact-source evidence; publishing by itself is insufficient."
+  },
+  "scoreRecommendation": {
+    "now": "Remain Hotfix2/3 and total10/21 (48%).",
+    "eligibleChange": "After the remaining exact-source checks pass and QA explicitly closes this matrix, Hotfix may earn one additional stage (+1/21). Preview has its own separate stage. No stage is awarded by this receipt.",
+    "excludedCategories": [
+      "SmartStreaming completeness",
+      "UpdateCenter physical deployment acceptance",
+      "UniversalHost physical interoperability",
+      "Physical devices/networks",
+      "Stable120-minute/final branch organization"
+    ]
+  },
+  "noNewTests": true,
+  "noOriginalRedownloads": true,
+  "noSourceChanges": true,
+  "noScoreAwarded": true
+}

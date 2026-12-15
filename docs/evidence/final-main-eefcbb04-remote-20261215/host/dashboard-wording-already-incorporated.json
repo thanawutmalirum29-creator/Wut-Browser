@@ -1,0 +1,41 @@
+{
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "reviewedBranch": "work/host-dashboard-wording-20261215",
+  "reviewedCommit": "f26adafcea8c842738274f993772262f38876ac7",
+  "reviewedParent": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "originalChange": {
+    "files": 1,
+    "additions": 8,
+    "deletions": 5,
+    "path": "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt",
+    "patch": "@@ -246,17 +246,19 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {\n         TextButton({ monitor=\"grid\" }) { Text(t(\"Grid\",\"ภาพรวม\")) }\n     }\n     if (monitor!=\"manage\") {\n-        Text(t(\"Last received images · one per tick\",\"ภาพล่าสุดที่มี · หมุนทีละจอ\"))\n+        Text(t(\"Last received images · refresh interval\",\"ภาพล่าสุดที่ได้รับ · ช่วงเวลารีเฟรช\"))\n         Row { listOf(500L,1000L,5000L).forEach { period ->\n-            TextButton({previewPeriod=period},enabled=previewPeriod!=period) { Text(\"${1000.0/period} FPS\") }\n+            TextButton({previewPeriod=period},enabled=previewPeriod!=period) {\n+                Text((period / 1000.0).toString().removeSuffix(\".0\") + t(\" s\",\" วิ\"))\n+            }\n         } }\n     }\n     if (monitor==\"grid\") keys.chunked(2).forEach { pair ->\n         Row(Modifier.fillMaxWidth()) {\n             pair.forEach { key ->\n                 TextButton({ selected=key;monitor=\"preview\" },Modifier.weight(1f)) {\n                     val bmp=previews[key]\n-                    if (bmp!=null) Image(bmp.asImageBitmap(), t(\"Live Host tab\",\"ภาพแท็บ Host\"), Modifier.fillMaxWidth().height(108.dp))\n+                    if (bmp!=null) Image(bmp.asImageBitmap(), t(\"Last received Host tab image\",\"ภาพแท็บ Host ล่าสุดที่ได้รับ\"), Modifier.fillMaxWidth().height(108.dp))\n                     else Text(key.take(6))\n                 }\n             }\n@@ -266,9 +268,10 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {\n         val tab=rows.getJSONObject(i)\n         val key=tab.getString(\"key\")\n         val paused=tab.optBoolean(\"paused\")\n-        Text(tab.optString(\"device\")+\" · \"+tab.optString(\"title\")+\" · \"+tab.optInt(\"height\")+\"p\",fontSize=12.sp)\n+        Text(tab.optString(\"device\")+\" · \"+tab.optString(\"title\")+\" · \"+\n+            t(\"Quality setting: \",\"ค่าคุณภาพที่ตั้งไว้: \")+tab.optInt(\"height\")+\"p\",fontSize=12.sp)\n         if (monitor==\"preview\" && selected==key) previews[key]?.let {\n-            Image(it.asImageBitmap(),t(\"Selected tab\",\"แท็บที่เลือก\"), Modifier.fillMaxWidth().height(176.dp))\n+            Image(it.asImageBitmap(),t(\"Last received image for selected tab\",\"ภาพล่าสุดที่ได้รับของแท็บที่เลือก\"), Modifier.fillMaxWidth().height(176.dp))\n         }\n         Row {\n             TextButton({ selected=key;monitor=\"preview\" }) { Text(t(\"Preview\",\"ดูภาพ\")) }"
+  },
+  "currentMainFile": {
+    "path": "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt",
+    "gitBlobSha": "46a28fdb46f44fabc981ac60b831db2f28d7ae17",
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt"
+  },
+  "branchFile": {
+    "gitBlobSha": "46a28fdb46f44fabc981ac60b831db2f28d7ae17",
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/f26adafcea8c842738274f993772262f38876ac7/app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt"
+  },
+  "exactContentEqual": true,
+  "newPatchRequired": false,
+  "proposedPatch": "",
+  "newSourceBlobRequired": false,
+  "disposition": "Already incorporated by content. Keep branch/history intact; no duplicate patch, tests or PR required. This is a content proof, not a claim that f26 itself is an ancestor.",
+  "retainedCurrentBehavior": [
+    "Preview request periods remain500/1000/5000milliseconds and the existing delay(previewPeriod) remains.",
+    "Choice labels display0.5/1/5seconds rather than suggesting measured image FPS.",
+    "Grid and selected preview descriptions say last received image.",
+    "Reported tab height is explicitly labeled Quality setting; cached preview imagery is not represented as live."
+  ],
+  "compatibility": "The exact current file was already part of the frozen main build and native qualification source. There is no code/test-input delta to qualify for this retained branch.",
+  "actions": {
+    "sourceEdits": false,
+    "refsChanged": false,
+    "testsRun": false,
+    "branchDeleted": false
+  }
+}

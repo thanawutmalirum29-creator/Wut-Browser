@@ -1,0 +1,33 @@
+{
+  "schema": "wut-prior-api35-visual-review-attestation-v1",
+  "kind": "Continuity attestation of an actual earlier review; not a reconstruction or fresh readback of the original receipt.",
+  "reviewer": "Agent2 /root/web_streaming",
+  "source": {
+    "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "run": 49436365369,
+    "attempt": 1
+  },
+  "originalArtifact": {
+    "id": 16831903037,
+    "bytes": 10598296,
+    "recordedSha256": "30fed8a134811d88b343d711af7f1060f3eae870099a79c680a5fdbc819dfb11"
+  },
+  "originalReceipt": {
+    "recordedSha256": "3d1884b28a9b8b3a0d4c6d0f61e1e72109aaa235f9c7517c43a7d123ef726e32",
+    "hostReportedLocalLocation": "508f557d:web/api35-profile-independent-review.json",
+    "preservation": "Host confirmed a byte-exact copy into its local main-native evidence checkpoint with SHA index before the executor outage. The original receipt JSON is currently offline/unpublished; this attestation does not claim its bytes were recovered."
+  },
+  "earlierActualScope": [
+    "Reviewed exact-main API35 profile UI independently before the executor outage, distinct from the older8e4 receipt f3361df7.",
+    "Byte-bound20 selected original members:8 PNG,8 XML and4 metadata files. Visually inspected the two English/Thai profile PNGs; did not claim visual inspection of all8 PNGs.",
+    "Observed the owned profile card and correct action ownership: Go/Delete actionable, Clear parent disabled even where the label has enabled=true; no global-selector substitution.",
+    "English12/Thai3 reveal swipes,0 observer retries; retained profile/native identity, marker and cancel-without-destruction behavior,3 profiles/3 tabs and restoration journal recorded.",
+    "Full API35 scope remained42 cases:40 passed and2 original provider-allowed skips, not42 passed. The profile source SHA256 was d1ad29c9a71f858419ad6841ac131c0b365a51d348982dba7765fb89475c38eb."
+  ],
+  "limits": [
+    "No new image view, artifact download, archive validator replay, native test or source edit was performed for this attestation.",
+    "The two screenshots and XML captures are sequential, not one atomic UI snapshot. No claim for partially clipped neighboring cards or physical-device execution.",
+    "The original receipt should be recovered from the retained local checkpoint when execution is restored. Use its recorded SHA to verify; do not replace it silently with this summary."
+  ]
+}

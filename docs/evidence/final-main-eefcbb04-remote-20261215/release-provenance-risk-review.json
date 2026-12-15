@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-15 01:57:46 UTC",
+  "reviewedBy": "qa_security",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "scope": "bounded read-only review of previously unreviewed release-stage provenance under planned selective localization retry",
+  "result": "no additional source-level blocker identified within reviewed scope; no release acceptance inferred",
+  "sourceFiles": {
+    "scripts/release_pipeline.py": {
+      "bytes": 21496,
+      "sha256": "8af25cb06652d90a4ef9eef865fe415dfd55e4ee6a16e0b59e3502747f18a267",
+      "gitBlob": "9c4727b5d610ba3869f5873478c9863bbb256e66"
+    },
+    "scripts/release_assets.py": {
+      "bytes": 2719,
+      "sha256": "b97790aaae0d754042df4d84a04c8a7f5df0c2a45090eb50988c3b5b03241246",
+      "gitBlob": "5272fc291bd5b0f07a4f5e3f6b095eecfc71e60e"
+    },
+    ".github/workflows/release.yml": {
+      "bytes": 13505,
+      "sha256": "1c3b9264b776e00adf153555c49e27c3eeaa6862d20d3cba08b9c5b8f6f771c3",
+      "gitBlob": "1e9c3d1c7539dcbb02b44dac0e2e5c5dc413450c"
+    },
+    "scripts/merge_evidence.py": {
+      "bytes": 31632,
+      "sha256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "gitBlob": "89d7a5069219290cb0f5645209b0aeb9d34221af"
+    },
+    "scripts/verify-release-evidence.py": {
+      "bytes": 35221,
+      "sha256": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+      "gitBlob": "be7f1648c0c515d0fd3a536ce7b8cb33ab130877"
+    }
+  },
+  "findings": [
+    {
+      "predicate": "current validated CI attempts cannot change before signing or publication",
+      "reference": "release_pipeline.py67-104,146-175,328",
+      "meaning": "Latest successful source/workflow/event and exact run-attempt bindings are checked. Do not rerun main CI after the validate stage pins attempt2 or advance main."
+    },
+    {
+      "predicate": "complete checkpoint dependency graph",
+      "reference": "release_pipeline.py18-29,107-176",
+      "meaning": "Each ancestor resolves its actual successful producer and immutable archive; direct downloaded receipts must match exact context, full ancestor links and every file digest. Carried release jobs must retain exact execution metadata."
+    },
+    {
+      "predicate": "selective CI retry is source-compatible",
+      "reference": "merge_evidence.py138-222; verify-release-evidence.py449-532",
+      "meaning": "Each component resolves its actual producer; new localization/aggregate attempt2 may coexist with successful attempt1 originals only under existing carried-job, artifact identity and source checks."
+    },
+    {
+      "predicate": "publication inventory and channel stay exact",
+      "reference": "release_assets.py21-42; release_pipeline.py254-285,305-375",
+      "meaning": "Exact source/tag/body and complete checksum inventory are checked; Preview sets prerelease=true/make_latest=false, and public downloads must match recorded sizes and hashes."
+    }
+  ],
+  "knownMandatoryPending": [
+    "final60 original workload and raw-evidence acceptance",
+    "genuine localization native execution after one unchanged setup-only retry",
+    "complete unchanged aggregate with all raw canonical/API35/shadow/Cloud proofs",
+    "independent remote release validate stage",
+    "protected signing access and certificate continuity",
+    "actual production-signed install-over",
+    "assemble/verify/publication and all public asset download checks"
+  ],
+  "limitationsNotNewBlockers": [
+    "Offline local executor prevents supplementary replay; existing unchanged remote aggregate and release checks remain mandatory.",
+    "Environment secret/reviewer availability cannot be inferred from source; observe actual protected stage without bypass.",
+    "Preview post does not itself compare the previous StableLatest. Root already owns live readback of Stablev0.2.0 and productionWeb0.3.5.",
+    "Physical device/carrier/iPad/real-game and Stable120 acceptance remain separate unfinished roadmap work; this review does not award it."
+  ],
+  "testsRun": false,
+  "sourceChanged": false,
+  "permissionsChanged": false
+}

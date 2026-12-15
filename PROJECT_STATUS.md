@@ -1,6 +1,6 @@
 # Wut Browser — สถานะล่าสุด
 
-อัปเดต: 2026-12-15 08:52 Asia/Bangkok
+อัปเดต: 2026-12-15 09:08 Asia/Bangkok
 
 **ความคืบหน้า48% (10/21 ตามเกณฑ์เดิม) · Agents4/4 · mainตรึงที่eefcbb04 · ยังไม่เผยแพร่Preview**
 
@@ -28,3 +28,5 @@ Rootดูmain/retry/Release; Agent1ดูAndroid/signing; Agent2ดูWeb/Runti
 Checkpointนี้เก็บผ่านGitHubบนwork/continuous-20261215 และรักษาmainเดิม มีoriginalWeb12blobs37,656,102bytesและlogสำคัญครบ รายละเอียดบางส่วนในlocal4126/bee/508/fea/5cยังไม่pushเพราะexecutoroffline; ไม่รายงานว่าบันทึกครบทั้งหมดแล้ว รายการกู้คืนและSHAอยู่ใน[AI_HANDOFF.md](AI_HANDOFF.md)
 
 [ประวัติก่อนหน้า](docs/checkpoints/20261215-0852/PROJECT_STATUS.md) · [เกณฑ์เปอร์เซ็นต์เดิม](docs/evidence/final-main-eefcbb04-remote-20261215/progress-rubric.md)
+
+ตรวจเพิ่มเติม: GitHubปิดPR29/30เป็นmergedตามประวัติแล้ว แพตช์คำอธิบายHostในสาขาf26มีเนื้อหาเท่ากับmainทุกไบต์ จึงไม่สร้างงานซ้ำ เก็บงานbenchmarkเดิม5ไฟล์แยกไว้สำหรับทำต่อโดยไม่เปลี่ยนmainและไม่อ้างผลเก่ากับreceiverปัจจุบัน แผนตรวจpublicassets19รายการและHotfixmappingตรวจอิสระแล้ว แต่ยังไม่เพิ่มคะแนนหรืออ้างว่าเผยแพร่สำเร็จ

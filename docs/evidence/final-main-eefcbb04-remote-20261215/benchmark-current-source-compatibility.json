@@ -1,0 +1,326 @@
+{
+  "schema": "wut-transport-warmup-source-compatibility-v1",
+  "scope": "Read-only compatibility review for later reuse of existing benchmark code. No browser/product tests, matrix/endurance reruns, source edits, deployment or ref writes were performed.",
+  "sources": {
+    "reviewedBranch": "work/transport-warmup-diagnostics-20261215",
+    "reviewedCommit": "af04d8d757512662d321e62e1002d1e217ea5121",
+    "reviewedTree": "4010947a6e75f90e000ea3ea74e2bca8b4c58826",
+    "frozenMain": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "frozenMainTree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "originalBenchmarkBaseline": "2e888eaf790e4cf5f1718e22f1abe3fd8860897d",
+    "originalMatrixEvidence": "348954961da6e7ebfd9f5771e5e22d8a49908b6f"
+  },
+  "finding": "Of the exact16 paths in the reviewed driver's sourceHashes inventory,12 are byte-identical by immutable Git blob identity, unified.js has changed, and3 benchmark-only paths are absent from main. The2 additional pacer test files are also absent from main. The existing benchmark should be reused file-for-file after release rather than reimplemented or whole-branch merged.",
+  "inputCount": 16,
+  "inputMap": [
+    {
+      "path": "app/src/main/assets/cloud/unified.html",
+      "old": {
+        "sha": "7e85c058a37d16809c0dc1cc5463d08c6fe04842",
+        "size": 3473
+      },
+      "current": {
+        "sha": "7e85c058a37d16809c0dc1cc5463d08c6fe04842",
+        "size": 3473
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "app/src/main/assets/cloud/unified.css",
+      "old": {
+        "sha": "f77c6f673eae3f924b0416ae9b36eae0de1aa12c",
+        "size": 4101
+      },
+      "current": {
+        "sha": "f77c6f673eae3f924b0416ae9b36eae0de1aa12c",
+        "size": 4101
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "app/src/main/assets/cloud/unified.js",
+      "old": {
+        "sha": "2fbb6fce54de0f08bb717780d30b660b22e30240",
+        "size": 49893
+      },
+      "current": {
+        "sha": "e70e50b9e21e470e5d0ba876b12e41d30c9e8775",
+        "size": 56017
+      },
+      "state": "changed"
+    },
+    {
+      "path": "app/src/main/assets/cloud/editor.js",
+      "old": {
+        "sha": "ff4e6ab89985f69f39ab2b29c24f96fb0308b518",
+        "size": 8996
+      },
+      "current": {
+        "sha": "ff4e6ab89985f69f39ab2b29c24f96fb0308b518",
+        "size": 8996
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "app/src/main/assets/cloud/direct-client.js",
+      "old": {
+        "sha": "1e7cd412f542a2197ab292a09755b92d385956d6",
+        "size": 3777
+      },
+      "current": {
+        "sha": "1e7cd412f542a2197ab292a09755b92d385956d6",
+        "size": 3777
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "app/src/main/assets/cloud/direct-worker.js",
+      "old": {
+        "sha": "01aaf51ecf4cbe07174076ced3ed2568ba93d45b",
+        "size": 24539
+      },
+      "current": {
+        "sha": "01aaf51ecf4cbe07174076ced3ed2568ba93d45b",
+        "size": 24539
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "app/src/main/assets/cloud/smart-network.js",
+      "old": {
+        "sha": "dd94e55b9951237395b200265ba27f57b120c68b",
+        "size": 4807
+      },
+      "current": {
+        "sha": "dd94e55b9951237395b200265ba27f57b120c68b",
+        "size": 4807
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "app/src/main/assets/cloud/stream-budget.js",
+      "old": {
+        "sha": "7a6c0235e9e76ce8fe4ad93ef710eee00a9ed3ec",
+        "size": 10563
+      },
+      "current": {
+        "sha": "7a6c0235e9e76ce8fe4ad93ef710eee00a9ed3ec",
+        "size": 10563
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "app/src/main/assets/cloud/stream-controls.js",
+      "old": {
+        "sha": "bc50833c89b47bd497717a760949d031e446bd06",
+        "size": 32127
+      },
+      "current": {
+        "sha": "bc50833c89b47bd497717a760949d031e446bd06",
+        "size": 32127
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "app/src/main/assets/cloud/keyboard.js",
+      "old": {
+        "sha": "856db7e35e4b624a86094a0c93e6ae7af06958c3",
+        "size": 33841
+      },
+      "current": {
+        "sha": "856db7e35e4b624a86094a0c93e6ae7af06958c3",
+        "size": 33841
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "app/src/main/assets/cloud/network.json",
+      "old": {
+        "sha": "b495a26b19f41a338e3340d39f9c8ff90301a3cb",
+        "size": 36
+      },
+      "current": {
+        "sha": "b495a26b19f41a338e3340d39f9c8ff90301a3cb",
+        "size": 36
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "web/tests/transport-benchmark.mjs",
+      "old": {
+        "sha": "91f1f75dfede7c200af3ad301bb014bb953d0a92",
+        "size": 35008
+      },
+      "current": null,
+      "state": "absent-current"
+    },
+    {
+      "path": "web/tests/support/loopback-pacer.mjs",
+      "old": {
+        "sha": "a320ed96566cba5d5c7f8e1cd99ff1533c6ca599",
+        "size": 7487
+      },
+      "current": null,
+      "state": "absent-current"
+    },
+    {
+      "path": "web/package.json",
+      "old": {
+        "sha": "1560228d296e1ad4789347d31037900f6cddd208",
+        "size": 1962
+      },
+      "current": {
+        "sha": "1560228d296e1ad4789347d31037900f6cddd208",
+        "size": 1962
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "web/package-lock.json",
+      "old": {
+        "sha": "a4b0740d588f14f718107ac29dd693bf61df2d19",
+        "size": 40763
+      },
+      "current": {
+        "sha": "a4b0740d588f14f718107ac29dd693bf61df2d19",
+        "size": 40763
+      },
+      "state": "unchanged"
+    },
+    {
+      "path": "docs/TRANSPORT_BENCHMARK.md",
+      "old": {
+        "sha": "09dfb0193157f3ce6077c89ec30e816e359927ee",
+        "size": 8769
+      },
+      "current": null,
+      "state": "absent-current"
+    }
+  ],
+  "receiverContentVerification": [
+    {
+      "side": "old",
+      "sha": "2fbb6fce54de0f08bb717780d30b660b22e30240",
+      "bytes": 49893,
+      "sha256": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c"
+    },
+    {
+      "side": "current",
+      "sha": "e70e50b9e21e470e5d0ba876b12e41d30c9e8775",
+      "bytes": 56017,
+      "sha256": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a"
+    }
+  ],
+  "receiverChanges": {
+    "fullLineComparison": {
+      "oldLines": 986,
+      "currentLines": 1101,
+      "added": 136,
+      "removed": 21
+    },
+    "observed": [
+      "Lifecycle epochs cancel unsent old queue actions and disallow retries across an interruption.",
+      "Possible held keys/pointer remain tracked across unknown ACKs; cleanup is ordered and preserves exact pending sequence/body. Legacy uncancellable pointer state pauses additional input without inventing a click.",
+      "Metadata reconciliation can proceed when images are throttled/frozen; sequence metadata alone does not certify native release.",
+      "Input ACK/current-focus handling, lease keep behavior, pagehide/key-up ownership and blocked admission have changed."
+    ],
+    "implication": "These affect the actual shipped receiver and its frame/control/request scheduling, including the same ArrowRight input used by the benchmark. Twelve unchanged inputs do not authorize relabeling any prior observation as current-main evidence. The benchmark-owned fixture still advertises touchScroll:false and accepts only its controlled ArrowRight commands; it remains a controlled model, not a production Host execution proof."
+  },
+  "existingFileReuseProposal": [
+    {
+      "path": "web/tests/transport-benchmark.mjs",
+      "gitBlob": "91f1f75dfede7c200af3ad301bb014bb953d0a92",
+      "bytes": 35008,
+      "sha256": "1b3ef36d3696a491151022a25eb72d91ba31d65f5c6b6cf19de77882681ba4b0",
+      "role": "Exact reviewed driver with requested-Document warmup prerequisite and passive baseline serialization."
+    },
+    {
+      "path": "web/tests/support/loopback-pacer.mjs",
+      "gitBlob": "a320ed96566cba5d5c7f8e1cd99ff1533c6ca599",
+      "bytes": 7487,
+      "sha256": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+      "role": "Existing shared bidirectional TCP-payload pacer; retain accounting/window/drain/abort semantics."
+    },
+    {
+      "path": "web/tests/loopback-pacer.test.mjs",
+      "gitBlob": "59b621fde1de50701ad89c2a12846fcf7b78ca1e",
+      "bytes": 5367,
+      "role": "Existing pacer tests; retain source rather than writing duplicate checks."
+    },
+    {
+      "path": "web/tests/loopback-pacer-lifecycle.test.mjs",
+      "gitBlob": "3b66c5aa1b9ed128d13f9688fe78bf7c67b65c2b",
+      "bytes": 3674,
+      "role": "Existing lifecycle/accounting tests; retain their original predicates."
+    },
+    {
+      "path": "docs/TRANSPORT_BENCHMARK.md",
+      "gitBlob": "09dfb0193157f3ce6077c89ec30e816e359927ee",
+      "bytes": 8769,
+      "sha256": "b240bab87f2569154a5437602aaebf83865a8a3e52c14e0402e89d31d189ad07",
+      "role": "Existing opt-in usage, measurement meaning and explicit scope/limits."
+    }
+  ],
+  "integrationBoundaries": [
+    "Wait until Root completes the frozen exact-main publication. A future isolated integration should select these five exact blobs and preserve referenced original evidence; do not restore the branch's older unified.js or unrelated stale application source.",
+    "The original package.json and lockfile already match main. No script/dependency/workflow change is needed merely to recover the existing opt-in command; any later CI integration needs separate review and existing impact planning.",
+    "Keep original15-second warmup timeout, sandbox enabled, actual MutationObserver/pixel/sample predicates, no stale-observer rebind, no retries-until-green, no arithmetic or phase-boundary relaxation.",
+    "Extract the original guard verifier and four native oracle controls from the preserved ZIP once execution returns; use manifest-bound scripts instead of reconstructing equivalent-looking controls. Scratch-path relocation may change only location/output names with explicit receipt.",
+    "Any later claimed current-source observations need current16-input before/after hashes plus actual browser/Node/environment/source identity and raw failures. Equal dependency-lock bytes do not establish equal browser build or machine conditions.",
+    "Do not rerun the full matrix or30/60 during this review. Root must first map prior reports and actual requirements; fresh observations are needed only when asserting behavior on the newly integrated/current receiver. Old42 measured cells and3 setup failures remain the original outcome."
+  ],
+  "existingEvidenceScope": {
+    "verification": "docs/evidence/transport-warmup-diagnostics-20261215/verification.json",
+    "independentReview": "docs/evidence/transport-warmup-diagnostics-20261215/root-independent-review.json",
+    "readme": "docs/evidence/transport-warmup-diagnostics-20261215/README.md",
+    "archive": "docs/evidence/transport-warmup-diagnostics-20261215/originals-and-reviews.zip",
+    "original45CaseMatrix": "42 measured;3 unpaced setup failures; original exit1 unchanged",
+    "focusedObservations": 3,
+    "sourceInputsPerObservation": 16,
+    "boundOriginalFiles": 44,
+    "phaseCounterIdentities": 12,
+    "nativeOracleControls": 4,
+    "observerSHA256": "299d83764895450e912590ece8c703dfee1a205234bc8edc48f19929830de90e",
+    "baselineExpressionSHA256": "8d573b41f14306b25af8fc867d8b52bc9da0195d753a8035af2a84bca4c8153d",
+    "scope": "Prior evidence supports the bounded guard. Measured is not a performance/release pass;30-second focused observations are not final30/60-minute qualification. Plain-loopback shared TCP payload, preencoded JPEG and owned fixture omit physical networks, TLS, production capture/scheduling and real game behavior.",
+    "thisReviewLimit": "The three verification.sources SHA256 values were recomputed against exact GitHub source text and matched. All16 current/old Git blob identities were resolved from complete directory/tree responses and the driver's literal inventory. The44-file ZIP and original individual16-input runtime manifests were not re-extracted during executor outage; their earlier verification is cited, not represented as newly rerun."
+  },
+  "reviewSourceBindings": [
+    {
+      "key": "verification",
+      "sha": "7abed16d2dad6d238fbd366e91a4c92679730707",
+      "bytes": 15255,
+      "sha256": "657cccd6f1966fa7c2b5ffd8c9e9323993954c89222c85d3dd5ec501109931b3"
+    },
+    {
+      "key": "independent",
+      "sha": "759665a5b85b82d60e73f91b8a0fa624b8253870",
+      "bytes": 1870,
+      "sha256": "21e364c253e3dffbe3dc78a59710697cc8fd19b7be5e96fa269db14b214ef798"
+    },
+    {
+      "key": "readme",
+      "sha": "96d15b54f9321255c8952a9fbc97f500e17b34b1",
+      "bytes": 6386,
+      "sha256": "831f9673a18074235be49ef76bcf72691b56cf763853733d30c75c3127105721"
+    },
+    {
+      "key": "driver",
+      "sha": "91f1f75dfede7c200af3ad301bb014bb953d0a92",
+      "bytes": 35008,
+      "sha256": "1b3ef36d3696a491151022a25eb72d91ba31d65f5c6b6cf19de77882681ba4b0"
+    },
+    {
+      "key": "benchmarkDoc",
+      "sha": "09dfb0193157f3ce6077c89ec30e816e359927ee",
+      "bytes": 8769,
+      "sha256": "b240bab87f2569154a5437602aaebf83865a8a3e52c14e0402e89d31d189ad07"
+    },
+    {
+      "key": "pacer",
+      "sha": "a320ed96566cba5d5c7f8e1cd99ff1533c6ca599",
+      "bytes": 7487,
+      "sha256": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf"
+    }
+  ]
+}

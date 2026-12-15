@@ -1,0 +1,224 @@
+{
+  "schema": "wut-post-preview-web-cloud-acceptance-review-v1",
+  "scope": "Read-only source/owner-issue review and immutable documentation only. No new tests, source edits, deployments, services, tree/commit/ref writes or current progress change.",
+  "source": {
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "frozen": true
+  },
+  "currentAcceptance": "Preview qualification and public/signing checks are still owned by Root. This note proposes work only after the frozen release completes; it does not claim Preview or Stable has passed.",
+  "issueObservation": {
+    "endpoint": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues?state=open&per_page=100",
+    "openIssues": [
+      {
+        "number": 3,
+        "title": "งานต้องดู",
+        "updatedAt": "2026-12-13T14:52:34Z",
+        "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3",
+        "bodyGitBlob": {
+          "sha": "f00578197b36f11fa24f4f930e8bd8fa59ff8b0d",
+          "bytes": 57142
+        }
+      }
+    ],
+    "scopeLimit": "The live response contained only issue3. This observation is not a pull-request/branch cleanup decision."
+  },
+  "findings": [
+    {
+      "priority": 1,
+      "type": "Repository acceptance work",
+      "title": "Close only missing Smart Streaming matrix cells against the existing implementation",
+      "basis": [
+        "docs/plan/01-browser-release.md §5 and §9",
+        "docs/plan/02-streaming-host.md §§2.1–2.9 and FINAL1–14"
+      ],
+      "nextAction": "First recover and inspect the retained transport-byte-benchmark, matrix-evidence and warmup-diagnostics branches and their original reports, comparing exact source inputs with frozen main. Then index already accepted source-bound Cloud/Host/Web receipts against required speeds4/8/16/32/64/128/256/512kbps and1Mbps, screens1/2/4/6/8, supported modes and multiple Hosts. Only identify demonstrably uncovered controlled-fixture cells after that review; do not start the matrix again or reproduce predecessor work blindly.",
+      "limits": "Existing five stream-count smoke proofs and final 30/60 qualification must not be described as the complete speed×screen×multi-Host or physical-network matrix without actual matching evidence. Low4–32kbps remains experimental. Unsupported image delta/tiles/audio/quality modes must remain unavailable; no assumed capability.",
+      "noDuplicateWork": "Receiver queued-input/unknown-ACK cleanup, legacy-pointer containment, no mutation replay, API35 observer repair, existing main Web eight jobs and direct-PR Runtime four jobs already have scoped proof; do not reimplement or rerun them solely because an old roadmap row is stale."
+    },
+    {
+      "priority": 2,
+      "type": "Repository/deployment acceptance",
+      "title": "Complete Update Center deployment acceptance while keeping Preview separate from production",
+      "basis": [
+        "docs/plan/01-browser-release.md §7",
+        "ROADMAP.md Web/PWA, storage and deployment scope",
+        "docs/MASTER_PLAN.md Update Center/Preview rows"
+      ],
+      "nextAction": "After Root's signed/public Preview completes, use the release's verified public static archive and existing Update Center controls to prepare the authorized same-origin manual Stable↔Preview deployment/migration/rollback acceptance. Reuse current real-build migration and integrity results only for their exact input fingerprints; identify remaining quota/partial-download/eviction cases.",
+      "limits": "Public GitHub byte verification is not physical installed-PWA update proof. No automatic activation or production pin change is authorized by this review. Production remains v0.2.0/Web0.3.5 until its applicable gates pass. Real iPad/installed-PWA persistence and OS eviction remain device evidence."
+    },
+    {
+      "priority": 3,
+      "type": "Bounded existing repository prototype continuation",
+      "title": "Resume the existing Download Manager branch before designing new download/package code",
+      "basis": [
+        "issue3 v0.4.0 Virtual Installation and Storage",
+        "ROADMAP.md rows101/116",
+        "web/experiments/download-manager/README.md on existing prototype"
+      ],
+      "nextAction": "Review and compare the live prototype against current Runtime Lab/package APIs, then plan the smallest separately qualified integration of owned authorized downloads with queue/pause/resume, validation, installation and execution displayed as distinct states. Retain strong-ETag/Range offset consistency, atomic installed-package authority, scoped deletion and user data separation.",
+      "limits": "The current prototype accepts only two fixed owned647/651-byte packages, is separate from Vite/Production, and has explicit OS/background/large-file limits. Historical prototype CI cannot certify a new integration. Do not turn it into arbitrary URL/APK/EXE execution or claim resumed download means installed/runnable.",
+      "liveBranch": {
+        "name": "feature/web-download-manager-prototype",
+        "commit": "74ff831bc14f37a0ff9e7599554ce5a4593df05a",
+        "tree": "27c280bf25d961dae5edad988b84799340250e2c",
+        "moduleTree": "e5262c18a568d9939ef69055f852ea0ddd3dda8e",
+        "readme": {
+          "sha": "2f4e1628c71195bd3e8db4c582d6fd572315a5a9",
+          "bytes": 10577,
+          "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/74ff831bc14f37a0ff9e7599554ce5a4593df05a/web/experiments/download-manager/README.md"
+        }
+      },
+      "mainObservation": "Exact main web/experiments recursive tree37cc9738b3baa0eae3eebd365dca995a8896f9d9 is complete (not truncated) and has runtime-coordinator, runtime-library, wasi-packages and wasi-preview1; no download-manager subtree. Exact main web/src tree55ebe7de24044b41f4410b52d401176705513d39 is complete. This establishes the named prototype has not been copied into that main experiments directory, not that no download-related logic exists anywhere."
+    },
+    {
+      "priority": 4,
+      "type": "Documentation reconciliation after release",
+      "title": "Keep the latest acceptance frontier separate from historical roadmap snapshots",
+      "basis": [
+        "ROADMAP.md dated Dec13 checkpoints, rows99–101/114",
+        "PROJECT_STATUS.md on frozen main",
+        "docs/MASTER_PLAN.md preserves all original plans"
+      ],
+      "nextAction": "After publication, append a concise latest source/evidence/remaining-work index and link the historical snapshots. In particular, do not treat old active490... runs or the old library-integration-missing row as present-day status; current shipped owned Runtime Lab/library already has actual main Web and valid Runtime producer evidence.",
+      "limits": "No original owner requirement was found missing from the retained MASTER_PLAN/plan documents and ROADMAP in this bounded review. The operational status document intentionally summarizes the release; that is not permission to drop long-term Issue3 requirements. Preserve historical text and failed evidence rather than silently rewriting it."
+    }
+  ],
+  "externalAcceptance": [
+    {
+      "need": "Physical Android Host↔Web and real external network",
+      "basis": "docs/plan/02-streaming-host.md FINAL1,3,7,9–11; docs/MASTER_PLAN.md devices row",
+      "required": "Owner-provided authorized phone and reachable supported network; real Wi-Fi/mobile/IP/lifecycle tests and a newly authorized VPS if needed.",
+      "boundary": "Do not rent new services, use the removed VPS IP, open public relay or infer physical success from emulator/loopback."
+    },
+    {
+      "need": "Physical Safari/iPadOS/installed PWA",
+      "basis": "ROADMAP.md Web0.1.1/Platform0.5/cross-cutting; WebREADME explicit Not Tested",
+      "required": "Actual iPad/iPhone/macOS Safari as claimed; manual install/update, safe area, touch/trackpad, OS restart/eviction and multiwindow/storage behavior.",
+      "boundary": "Linux WebKit and viewport emulation remain their scoped engine evidence, not device acceptance."
+    },
+    {
+      "need": "External game/account compatibility",
+      "basis": "issue3 v0.6 and ROADMAP.md Platform0.6/Web0.5",
+      "required": "Authorized account/gameplay/login/popup/audio/input/return proof for the actual supported official route.",
+      "boundary": "Launcher loading and owned tiny WASM fixtures do not establish Wolvesville or Roblox gameplay. No authentication/DRM/device-integrity bypass or automatic gameplay."
+    },
+    {
+      "need": "Stable promotion and new guest-runtime research",
+      "basis": "docs/MASTER_PLAN.md Preview→devices→Stable order; issue3 v0.7–1.0",
+      "required": "Complete applicable physical/performance/security/upgrade and Stable-duration gates before Stable. Any Android/Desktop guest research remains optional isolated owned/licensed proof after existing prerequisites.",
+      "boundary": "A signed/public Preview alone does not satisfy these conditions or authorize unsupported capability claims. Keep experiments outside the approved release."
+    }
+  ],
+  "acceptedProofPointers": {
+    "mainWeb": {
+      "run": 49436365378,
+      "attempt": 1,
+      "jobs": 8,
+      "mode": "fresh",
+      "verificationSha256": "429150628d4025b713266ac66b0fea109c0175490604411037d1eeafc8bad729"
+    },
+    "mainRuntime": {
+      "run": 49436365366,
+      "attempt": 1,
+      "mode": "direct-PR-reuse",
+      "producerRun": 49435735048,
+      "producerAttempt": 1,
+      "producerCommit": "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+      "jobs": 4,
+      "verificationSha256": "bf5630f156b3b21b9ff5bf3673916aef0c413dbfd6c00c594c633ce72b5430f6"
+    },
+    "durableCheckpoint": "ac3ce5a785ac0e842da74cae02b7305183face6b",
+    "publicAssetPlanBlob": "fc16e58a0ff7b00b90c7d5ee937704f3a9c3e40d",
+    "originalRubricAndOfflineProofBlob": "11d198d883623c6a8888213db5f78b6c34c12f9c"
+  },
+  "sources": [
+    {
+      "path": "ROADMAP.md",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/ROADMAP.md",
+      "sha": "254544a8ffc3365a6fff46c32ae3ef109865ff48",
+      "bytes": 34388
+    },
+    {
+      "path": "docs/MASTER_PLAN.md",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/docs/MASTER_PLAN.md",
+      "sha": "218d7bacbae22d5a49810434a89e04611f08a59d",
+      "bytes": 5429
+    },
+    {
+      "path": "docs/plan/01-browser-release.md",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/docs/plan/01-browser-release.md",
+      "sha": "eb681a694eb536486007af43e815856115aab91c",
+      "bytes": 23182
+    },
+    {
+      "path": "docs/plan/02-streaming-host.md",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/docs/plan/02-streaming-host.md",
+      "sha": "ce1fa10c7736885717971da4bf593ed0faf8d865",
+      "bytes": 29495
+    },
+    {
+      "path": "PROJECT_STATUS.md",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/PROJECT_STATUS.md",
+      "sha": "584b80bdb8abac97d3f0834041fb5d51a10715b5",
+      "bytes": 5891
+    },
+    {
+      "path": "web/README.md",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/eefcbb041b2a285bc1145794867d6aa33c948ba8/web/README.md",
+      "sha": "ff3b4b9c342605bb71896935f3ff53052b9deee3",
+      "bytes": 11169
+    }
+  ],
+  "reviewLimits": [
+    "No source or acceptance changes proposed solely to make a test pass.",
+    "No new local/archive validator replay after executor outage.",
+    "No score increase; original10/21≈48% remains until Root closes original rubric conditions.",
+    "Read-only GitHub live issue/branch observations supplement immutable frozen-main source; this is not exhaustive whole-project code coverage or a merge approval."
+  ],
+  "retainedFollowupsFromRoot": {
+    "observationSource": "Root live branch audit delivered during this review; full refs and commits retained exactly as supplied. Root's complete78-row branch listing and complete comparisons are the source of these four observations, not independently refetched here.",
+    "branches": [
+      {
+        "nameAsSupplied": "transport-byte-benchmark",
+        "commitPrefix": "2e888eaf",
+        "aheadOfMain": 3,
+        "behindMain": 35,
+        "compareFileCount": 77,
+        "branch": "work/transport-byte-benchmark-20261215",
+        "commit": "2e888eaf790e4cf5f1718e22f1abe3fd8860897d"
+      },
+      {
+        "nameAsSupplied": "matrix-evidence",
+        "commitPrefix": "34895496",
+        "aheadOfMain": 5,
+        "behindMain": 35,
+        "compareFileCount": 96,
+        "branch": "work/transport-matrix-evidence-20261215",
+        "commit": "348954961da6e7ebfd9f5771e5e22d8a49908b6f"
+      },
+      {
+        "nameAsSupplied": "warmup-diagnostics",
+        "commitPrefix": "af04d8d",
+        "aheadOfMain": 6,
+        "behindMain": 35,
+        "compareFileCount": 82,
+        "branch": "work/transport-warmup-diagnostics-20261215",
+        "commit": "af04d8d757512662d321e62e1002d1e217ea5121"
+      },
+      {
+        "nameAsSupplied": "hostdashboardwording",
+        "commitPrefix": "f26adafc",
+        "aheadOfMain": 1,
+        "behindMain": 37,
+        "compareFileCount": 1,
+        "branch": "work/host-dashboard-wording-20261215",
+        "commit": "f26adafcea8c842738274f993772262f38876ac7"
+      }
+    ],
+    "scope": "Root reports all four comparisons complete (<300 changed files). Benchmark branches include documentation and four Web test files; dashboard branch has a13-line CloudHostSwitch.kt UI change. They are retained unfinished/diverged follow-ups, not merged or accepted evidence for frozen main. Review original reports and reconcile before new work. The Host UI wording branch belongs with Agent1.",
+    "relatedPullRequests": "Root separately observed PR31 merged at01:13:52Z, with PR29/30 now closed/merged by ancestry at01:13:54Z and their heads retained. This review does not authorize branch deletion or repeat merge."
+  }
+}
