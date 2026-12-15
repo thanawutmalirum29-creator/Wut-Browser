@@ -1,0 +1,77 @@
+{
+  "reviewer": "web_streaming",
+  "observedHead": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+  "observedMerge": "7bc268a8870a747cda2671f50429e6c6029adff0",
+  "observedTree": "2688d434cdbc5ca93d643ca75576876bc369117f",
+  "actualHeadRunInventory": "current-head-runs.json in the accompanying evidence ZIP",
+  "actualHeadWorkflowNames": [
+    "Web CI",
+    "Android build and device tests"
+  ],
+  "runtimeApplicable": true,
+  "matchingInputChanges": [
+    {
+      "path": "web/package-lock.json",
+      "zeroBasedSortedPosition": 4324
+    },
+    {
+      "path": "web/package.json",
+      "zeroBasedSortedPosition": 4325
+    }
+  ],
+  "totalChangedFiles": 4361,
+  "gitHubComparison": {
+    "mergeBase": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "returnedFiles": 300,
+    "runtimeMatchesInReturnedComparison": []
+  },
+  "primarySource": {
+    "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#git-diff-comparisons",
+    "finding": "Current official documentation states that matching files beyond the first 3000 returned for a larger generated diff can prevent a path-filtered workflow from running. PR filters use three-dot comparisons; existing-branch pushes use two-dot comparisons.",
+    "checkedInSession": true
+  },
+  "inferenceLimit": "Runtime absence on an applicable 4361-file change is consistent with the documented path-filter cap and late matching files. GitHub internal Actions filter ordering is not exposed. The compare API separate300-file response limit is not the Actions limit. No missing workflow is marked passed.",
+  "releaseConsequence": "merge_evidence.related requires an applicable successful main Runtime push run; a manually dispatched run cannot substitute for that push event.",
+  "minimalRepair": {
+    "base": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+    "commit": "5b3bdba7af9092129c525e8e7fb851d8f0e12da7",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "workflowSha256": "4260c16a2d5abd59ad2a3d2f9c09952a7c638dc2676cefbee47bd017b29aa936",
+    "sourceFingerprintsEqual": {
+      "android": true,
+      "cloud": true,
+      "host": true,
+      "windows": true,
+      "linux": true,
+      "web": true,
+      "web-experiments": false
+    },
+    "changedGroups": [
+      "web-experiments"
+    ],
+    "changedFiles": [
+      ".github/workflows/web-experiments.yml"
+    ],
+    "insertions": 0,
+    "deletions": 10,
+    "policyTests": {
+      "test_impact.py": {
+        "tests": 14,
+        "passed": 14
+      },
+      "test_merge_evidence.py": {
+        "tests": 16,
+        "passed": 16
+      }
+    },
+    "actionlint": "passed",
+    "diffCheck": "passed",
+    "comparisonSetup": "Executed unchanged impact.compare_sources in the actual repository cwd; earlier no-cwd setup failed before comparison and changed no code."
+  },
+  "repairEffect": "Remove only the two workflow paths blocks so every normal PR event and main push starts the existing Runtime planner. Preserve main branch restriction, optional manual trigger, permissions, concurrency, jobs, action pins, deadlines and every test/validator predicate. The existing impact planner still handles unchanged-source reuse.",
+  "independentQa": {
+    "path": "source-and-policy-review.json",
+    "sha256": "4377e5c76c22e8571e646b601b784d4e74150aab48470431665a9e142fe9b4cb"
+  },
+  "acceptance": "Source review and existing30 policy tests/actionlint passed. Actual Runtime event on the corrected source remains required before declaring the trigger repaired in live CI."
+}

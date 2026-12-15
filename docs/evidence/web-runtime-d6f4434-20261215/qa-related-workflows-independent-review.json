@@ -1,0 +1,73 @@
+{
+  "reviewer": "Agent3 / qa_security",
+  "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+  "source": "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "allFreshExecutionFieldsJobsAndArtifactsMatchAuthorSnapshots": true,
+  "mutableApiDifferences": [
+    {
+      "workflow": "runtime",
+      "field": "pull_requests",
+      "retainedHistoricalPr": [
+        31
+      ],
+      "livePostMergeAssociation": [],
+      "allExecutionFieldsUnchanged": true
+    },
+    {
+      "workflow": "web",
+      "field": "pull_requests",
+      "retainedHistoricalPr": [
+        31
+      ],
+      "livePostMergeAssociation": [],
+      "allExecutionFieldsUnchanged": true
+    }
+  ],
+  "runtimeOriginals": [
+    {
+      "id": 16831945412,
+      "name": "source-1",
+      "sha256": "aa8e0ba791be980ce2d4578589936e0bbe603913dd419be2c1401c88a4ed8f5a",
+      "bytes": 2974
+    },
+    {
+      "id": 16831481893,
+      "name": "wut-runtime-prototype-chromium-bf13d1eec3eb499d077d9f62700a5a355a4c11ff-1",
+      "sha256": "4b237ea28401b7c8244d8190cd8930fefde1be80aa81ef7903a4d74624db1868",
+      "bytes": 834868
+    },
+    {
+      "id": 16831266187,
+      "name": "wut-runtime-prototype-firefox-bf13d1eec3eb499d077d9f62700a5a355a4c11ff-1",
+      "sha256": "b0e5f60aae138cf4e613371bf5026284d3a39bc686fadcdd85d9dee28d723709",
+      "bytes": 921146
+    },
+    {
+      "id": 16831226058,
+      "name": "wut-runtime-prototype-host-bf13d1eec3eb499d077d9f62700a5a355a4c11ff-1",
+      "sha256": "76b67c24e3a2a09bbf2bb03240d11a95d4a6d2aabb6b06f4e8847be005e49e1e",
+      "bytes": 2499
+    },
+    {
+      "id": 16830996496,
+      "name": "wut-runtime-prototype-webkit-bf13d1eec3eb499d077d9f62700a5a355a4c11ff-1",
+      "sha256": "0e74923f8c9e8cbe3725eb889dd0232ce39b5168aa7c4ac9af81379b663f4959",
+      "bytes": 937906
+    }
+  ],
+  "unchangedRuntimeGateReplay": "passed",
+  "requiredRuntimeJobs": 4,
+  "runtimeArtifacts": 5,
+  "runtimeSourceMode": "test",
+  "webRunStatus": "success",
+  "webSourceMode": "incremental",
+  "webEvidenceValidation": "Prior original8e4 Web evidence independently validated earlier; Agent2 current strict impact.validate result is separately retained",
+  "actualRuntimeGateOutputSha256": "80f6f268a8a5f31bea6e557624419a226f81ae72a22bf749748ed63af1c9b694",
+  "authorRuntimeReceiptSha256": "1164d51288b4a0f8267862ce67ea5ec89e2e28986d4a422f6aca7f456abb497b",
+  "authorWebReceiptSha256": "3aabe774adc3fa2fc208e48c00a51b40c0ad554f74de2d1ed3981da3483eca7b",
+  "temporaryDuplicateExtractionRemoved": true,
+  "originalArchivesAndAuthorExtractionUntouched": true,
+  "localProductTestsExecuted": false,
+  "releaseQualified": false
+}

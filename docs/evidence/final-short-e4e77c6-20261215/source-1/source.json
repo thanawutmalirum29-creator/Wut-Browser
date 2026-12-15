@@ -1,0 +1,254 @@
+{
+  "workflow": "ci",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "platform": null,
+  "inputs": {
+    ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+    "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+    "gradle/wrapper/gradle-wrapper.properties": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+    "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+    "core/build.gradle.kts": "6cca1d6d70398ef8ef661eef1acbc3a242baa6375bba15dfdf46126db275c4b6",
+    "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a",
+    "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+    "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+    "cloud/Dockerfile": "880bf19542a07303bcc9c969e169257e7347ccbdff74f20dd2ea022e051b0c95",
+    "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257"
+  },
+  "run": 49434619448,
+  "attempt": 1,
+  "commit": "7bc268a8870a747cda2671f50429e6c6029adff0",
+  "tree": "2688d434cdbc5ca93d643ca75576876bc369117f",
+  "before": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+  "pr": 31,
+  "mode": "incremental",
+  "environment": {
+    "ImageOS": "ubuntu26",
+    "ImageVersion": "20261129.15.1",
+    "RUNNER_ARCH": "X64",
+    "RUNNER_OS": "Linux",
+    "chrome": "Google Chrome 158.0.8127.88",
+    "docker": "29.4.2",
+    "emulator": "37.3.10",
+    "platform-tools": "37.0.3",
+    "build-tools;36.0.0": "36.0.0",
+    "platforms;android-36": "2",
+    "system-images;android-35;google_apis;x86_64": "9",
+    "system-images;android-37.0;google_apis;x86_64": "8"
+  },
+  "reason": "Verified unchanged components against their original artifacts",
+  "schema": 2,
+  "fingerprints": {
+    "android": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+    "cloud": "0612bccb8e5f42f612642d4f0646d6980c25afda48760a4fb3edbe5b67a584de",
+    "host": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897"
+  },
+  "components": {
+    "native": "9fe3379d897621774fe76b6286c67b4845803a15f844f86223c5fbf1f379271e",
+    "core": "48d6a7948458768e110e9db7a41230ca70e1e9d89b605327f8d3364a585e2fab",
+    "android-ui": "181d9f2deff82b8632c2cdf9e5f163e0f2b4215eb3b85ed47ca653ccbdd686c1",
+    "android-network": "d745198815591c1a4c4768be90e461a51839b64113808fc04355516587834df0",
+    "android-perf": "912c421faa689a8bc4050054334ceb8e6eeffce72f096b948fe2a80ad4cde945",
+    "android-keyboard": "e5d6b81a5839e811871c0ff70c5dd72782bc8d508e43bb2e436eb7de2f49e60e",
+    "android-host": "d912d7184b4f2b09243f1c733f4789a5bca614f29eb2810516efadb701435b71",
+    "receiver": "ac1db6859f80e217bb7a4b27f50d7f587b1a9856d71df1f5d68ab017e25c689b",
+    "network": "8d5ae32acd503f4baebea29fe332f43bc5607897ba11372ca868223f51e35ac2",
+    "keyboard": "39061abddf072991ccc74365a2838737dede9ba7e427ec20810413c7db39f272",
+    "direct-client": "2f3215c9f691a084714ca664ae1809b5f117c4865219624160d0b2c4d9b95f66",
+    "protocol": "74746433de61640f7f95a7bde6254a4c97f2552397d8c0e8e55e1d94e43b4f72",
+    "web": "527bd9b9935c82413ecc1daa9534711ba2be92fb91a8fce54687440d948441e3",
+    "web-app": "03520cc7a7c31ec2bb5ad0c224029bab0847aac13cad0e05934df2d14116e4a9",
+    "web-runtime": "6ff0f6c1b0f2de525239324a094ce609c09d6cf9268ecc2dcfa4458dc577b569",
+    "web-deps": "5a4920a1da94e71c067d4004e0b69a06f7bbbb9659387620d2a56154865a7131",
+    "web-ui": "adbe2353fe2121ef0f33aead0ee9692a58ae71ad5cddc8e3acb142b8053618da",
+    "web-perf": "41b35f6304e673f5e1263eea914351fb97e95eb33f6018b727944c0f9046d484",
+    "web-experiments": "fbd1d63ff847287e7862532e15f3aadaa91ae3a06c193fba264a0298981e6061",
+    "experiments-source": "e6ef84d6b3a57e6b5d8d940f12ec8bf77c47f1f886e4f5286a888df69bd6803a",
+    "windows": "ac0ac2d4083416d427e87a10e1511770341bdbbc4ccf73eb0ce5ff63e7edc504",
+    "linux": "01260a8b935e13595f5259f8a65121b9a5a03b3f65c3741cdee43f159ed9a4cb",
+    "desktop": "282c331b9971e306c8f1d1c0addbcc2bc80fb8aa9058eb92ca48ad3e6af01248",
+    "desktop-packaging": "94266ca6a5a0be7c09102bef75a99a437be230a5e643e110be489cb267e93664",
+    "gateway": "c9c50df9b973f4fdffa52b65936688c3fb1f4fafc1a06b1c03e8e952e00ad0e2",
+    "direct-host": "1ccfafb0878e38deb38b216bfce2aa2828658bdc492088fbfd2d591a8f162ff8",
+    "cloud-runtime": "77c55749804e068ee6f70c939448479c8f6fa4d64320b25d04f58f8fed05f82f",
+    "supervisor": "d442bc88cf3d1668d56a096f8648ebd3285ebabff991a6acd6029eb14d41e0d4",
+    "provider": "99f50ffd40253ae6d28e72c79ca7d00b99c6bf7dc31be51987a5d06c34a8992f",
+    "docker": "389ffc01493f2dbb4def9ff990ee0ed510a100559234dc5eceda56ca445224c9",
+    "android": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+    "android-tests": "ec24e8ea5486619770a0cc973b74c35bc8b957e022fedd794d511561e0cfaf4e",
+    "ci": "584a896c2b694a8764c3b3171d61675574d524df4a4dade539826cb1e09e5a7a",
+    "web-ci": "fe74080a039915d7e1b6c91e7b59a14335409944f9b3334afd40570dd8e68b08",
+    "prototype-ci": "ca103c432970aee519a8613c7add2a00732700a2e5f32e5630b9142e11fe2685",
+    "host": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897",
+    "host-tests": "6b78bc9309298d0c9ac4e582c322f1cc5667f7a54f2dab433a468929c87eff6e",
+    "cloud": "0612bccb8e5f42f612642d4f0646d6980c25afda48760a4fb3edbe5b67a584de",
+    "cloud-tests": "545eec1542d3489493c9f579d0b34d6101ed79813a07a1f4c50219f35f58b4fd",
+    "packaging": "9e5b133a0e7f31342100addff7be8a5799bc1a291526da5a5e7b083d75e6e698",
+    "scheduling": "ab97be8d01eb5e5239dbd3bc712e069eb52deb250e9d2bb0a659596f8a3d4de5",
+    "release": "c8636998d398c183f408d67269a698d4f94b0c061880c5130d7d91b21b2e3e52"
+  },
+  "suites": {
+    "android": {
+      "build": "b712382454f21ed36fa330aabbbc73dd3980b043b7aee9ffac7f4f27b69de758",
+      "device-tests": "b4348bf82b3b06a5cc1b935d99e20928e39ec41887599896be93c2155face907",
+      "device-tests-api35-regression": "f404f478d97f9639f2f32a70f3ec49b80007e38adf833de2ea6484e24416edf2",
+      "device-api37-browser-cloud": "fbb7ea0defcde820e6b41437d680be6be181286458921a691aef08069bdf39b2",
+      "device-api37-isolation": "258a180bfe6da260b5e7c35ade5e0f3c27a5e01928be7c30dcdfa52669e822ae",
+      "device-api37-localization": "627250e9fd1c2a52972fb1ced8b5c0d3e5639a0963c92a5e1be8807767b10ce4",
+      "device-api37-network-profiles": "ea3fa1b131c00732a7acff207aac8d00268aa58b79be3e38bbee3a7091d0a0a5",
+      "device-api37-controls": "9fa95295d35421f3637bc014c6bec94ab467bda1f79784864d675a2121a7d799",
+      "device-api37-profile-upgrade": "5c9ab159032198b9d1dce318f452c982033f984754318d3da9c6f2de50ff75bd",
+      "device-api37-published-source-migration": "97a67b7702e11c5a73205d1e328c00777a3c21f1489b6476838eb9ab41cfb3b5",
+      "device-api37-same-source-upgrade": "a08a1cd03069dc3e114490fc446a858789a724b7732ab3343fe8c974a8701efc"
+    },
+    "cloud": {
+      "cloud-play": "a5b22ec623fb3c3257024c61ae5c264d1c9fc11aec15d25c252f5a81fd33bf27",
+      "cloud-smoke-1": "5d23a6fb81194cc01384af34d5f132aadacc98b28ae2490a05624cd2cfede60f",
+      "cloud-smoke-2": "c8a18cec3302b3f902e589d54dcc2fac4702f92fc485586e3351cd04e679d26c",
+      "cloud-smoke-4": "1c5dde2a70bb96be0a665cf93a263f40c213a31d681022c01f4140373c2207fd",
+      "cloud-smoke-6": "60892b110643a34418b65ed42d2791e574e719bb257059cdc7fdedafa15c128c",
+      "cloud-smoke-8": "67fb4d366901e7f9c7d1ff7782a6728a42d21c108a54b8c9fbaf72d54d456d53"
+    },
+    "host": {
+      "cloud-host": "5d0d359d4447c0f5384ce04eb90cb351e282777b0f1d9504ac77a320f16c3920"
+    }
+  },
+  "reused": {
+    "host": {
+      "run": 49426996803,
+      "attempt": 2,
+      "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+      "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+      "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+      "fingerprint": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897",
+      "artifacts": {
+        "source-1": {
+          "id": 16826723183,
+          "digest": "sha256:3c2babab609fac1b3e83171f7a12e2145702cb97a7d702678bedfb83c4b3ed3f"
+        },
+        "cloud-host-1": {
+          "id": 16826833569,
+          "digest": "sha256:259b76112493a9ea93ba5a6547d669b18f517d42342451d938415cff49aca4fc"
+        }
+      },
+      "proof": "e5aabdecb8c9271ba3f0fe2d2e3ce359e798ae3024057bec782e4513f1876cd0"
+    },
+    "cloud": {
+      "run": 49426996803,
+      "attempt": 2,
+      "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+      "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+      "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+      "fingerprint": "0612bccb8e5f42f612642d4f0646d6980c25afda48760a4fb3edbe5b67a584de",
+      "artifacts": {
+        "source-1": {
+          "id": 16826723183,
+          "digest": "sha256:3c2babab609fac1b3e83171f7a12e2145702cb97a7d702678bedfb83c4b3ed3f"
+        },
+        "cloud-streams-1-0-1": {
+          "id": 16827062644,
+          "digest": "sha256:450290b9d8f7bb06855f19d9c04b4bf1a95e03df3e6c34aebef3cfb34ccb549b"
+        },
+        "cloud-streams-2-0-1": {
+          "id": 16826818290,
+          "digest": "sha256:e3f80e36766da018d7781fc2d41a431da39411814798a1a19afb79845e0c59e5"
+        },
+        "cloud-streams-4-0-1": {
+          "id": 16826469703,
+          "digest": "sha256:56d73ccd084d1bdf5467476f349743b8dd5689d912ca2a6b94342c4004c395a6"
+        },
+        "cloud-streams-6-0-1": {
+          "id": 16826713208,
+          "digest": "sha256:9ca3e54615dbbdbde99e95753a852d3c643b3d9ef8b63488989067227319e3ec"
+        },
+        "cloud-streams-8-0-1": {
+          "id": 16825893089,
+          "digest": "sha256:bd4071a3287c36eae0d17b2e2b45829eab9aa0d81561cc7d9fd1dd2591f8ff9e"
+        }
+      },
+      "proof": "ce534059aff80b25277ddf7b2958f303aedca10e99b534c7f9e16a47fc6e941d"
+    },
+    "android": {
+      "run": 49426996803,
+      "attempt": 2,
+      "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+      "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+      "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+      "fingerprint": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+      "artifacts": {
+        "source-1": {
+          "id": 16826723183,
+          "digest": "sha256:3c2babab609fac1b3e83171f7a12e2145702cb97a7d702678bedfb83c4b3ed3f"
+        },
+        "android-inputs-1": {
+          "id": 16827602018,
+          "digest": "sha256:53a17ff2f639368450da8d0fa38fce70b17dff671a7d449aa22c1e1976121fe1"
+        },
+        "build-reports-and-debug-apk-1": {
+          "id": 16828020109,
+          "digest": "sha256:8e1df6c3ba65b22b79bc59216009248451fe7bb7ca4df875b9ab8b8c6ec11708"
+        },
+        "android-device-test-evidence-1": {
+          "id": 16828876486,
+          "digest": "sha256:3296b16a5d4b043f882b6fd36d12e678fc5bdf7ca0ba233df6a3c4dd5130c374"
+        },
+        "android-api35-regression-evidence-1": {
+          "id": 16828156378,
+          "digest": "sha256:98281bbd0fe9acf9a37eb091f525fda8f73a3d6640952084f3e57909dd3a6cc1"
+        },
+        "shadow-browser-cloud-1": {
+          "id": 16827911569,
+          "digest": "sha256:140f4440e0b26a84f3d1abb476614a504d20e92a55a9651f52d6ee5c9bf4204c"
+        },
+        "shadow-isolation-1": {
+          "id": 16825724731,
+          "digest": "sha256:f298779680cf5108b7c74eb4616593f835a342f0adc204cc254f0911aa060275"
+        },
+        "shadow-localization-1": {
+          "id": 16827976507,
+          "digest": "sha256:7c798e6195005c3c1d86a7aee8707db8d189c119464f6f92fa4ec14b1aaf9741"
+        },
+        "shadow-network-profiles-1": {
+          "id": 16827104140,
+          "digest": "sha256:4d258ce9cdd21acea5cab37c5f8b636bee526e201b12d88814ca4ac51d8e6003"
+        },
+        "shadow-controls-1": {
+          "id": 16826848787,
+          "digest": "sha256:f167c7ff57e423726c4a48d31af4d01b8a5848c102f6811abe5d38626cbe7016"
+        },
+        "shadow-profile-upgrade-1": {
+          "id": 16827728235,
+          "digest": "sha256:8e5339882343b38c0f7b63e05e74203109b3d28f41c12eb7cedbca6bfa37843e"
+        },
+        "shadow-published-source-migration-1": {
+          "id": 16828315640,
+          "digest": "sha256:fb805f409cc8e8b5b7237cb55fb04484efbead18b99242caff571e83b681fce4"
+        },
+        "shadow-same-source-upgrade-1": {
+          "id": 16828455461,
+          "digest": "sha256:6f7c6d3ce8e48c61972bc98cca191440ed0a71e95e395ae60c510df027f060e9"
+        }
+      },
+      "proof": "06bea4d0ad0c29a4a5635ae72197552ca0a505e6b57a1ccc4020ac1692734c2b"
+    }
+  },
+  "required": {},
+  "schedule": {
+    "android": {
+      "action": "Reuse",
+      "run": 49426996803,
+      "impact": "Not Affected"
+    },
+    "cloud": {
+      "action": "Reuse",
+      "run": 49426996803,
+      "impact": "Not Affected"
+    },
+    "host": {
+      "action": "Reuse",
+      "run": 49426996803,
+      "impact": "Not Affected"
+    }
+  },
+  "retire": []
+}

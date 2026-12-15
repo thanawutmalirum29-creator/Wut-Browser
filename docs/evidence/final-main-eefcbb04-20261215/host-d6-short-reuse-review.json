@@ -1,0 +1,243 @@
+{
+  "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+  "testedMerge": "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "run": 49435734990,
+  "attempt": 1,
+  "scope": "Actual Android/Host/Linux/Windows reuse receipts after the Runtime trigger-only correction. Source/input/environment/suite and proof identities recomputed unchanged; original artifact IDs/digests verified. No fresh native execution claimed.",
+  "groups": {
+    "android": {
+      "fingerprint": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+      "sourceReceiptSha256": "01069f920c0d670d5a718da64c6be17e3f92a196c6c7d6df0cf70986c9f06fd0",
+      "sourceReceiptArtifact": {
+        "id": 16829834990,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyOTgzNDk5MA==",
+        "name": "source-1",
+        "size_in_bytes": 5274,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16829834990",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16829834990/zip",
+        "expired": false,
+        "digest": "sha256:8f1119b7366697dfdfce091650a30513e50fcdfb389b0d4479400d0489234d8d",
+        "created_at": "2026-12-15T01:11:06Z",
+        "updated_at": "2026-12-15T01:11:06Z",
+        "expires_at": "2027-01-14T01:11:05Z",
+        "workflow_run": {
+          "id": 49435734990,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "d6f4434eee0ff04870ed79a8e4fa00e530828809"
+        }
+      },
+      "proof": {
+        "run": 49426996803,
+        "attempt": 2,
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+        "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "fingerprint": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+        "artifacts": {
+          "source-1": {
+            "id": 16826723183,
+            "digest": "sha256:3c2babab609fac1b3e83171f7a12e2145702cb97a7d702678bedfb83c4b3ed3f"
+          },
+          "android-inputs-1": {
+            "id": 16827602018,
+            "digest": "sha256:53a17ff2f639368450da8d0fa38fce70b17dff671a7d449aa22c1e1976121fe1"
+          },
+          "build-reports-and-debug-apk-1": {
+            "id": 16828020109,
+            "digest": "sha256:8e1df6c3ba65b22b79bc59216009248451fe7bb7ca4df875b9ab8b8c6ec11708"
+          },
+          "android-device-test-evidence-1": {
+            "id": 16828876486,
+            "digest": "sha256:3296b16a5d4b043f882b6fd36d12e678fc5bdf7ca0ba233df6a3c4dd5130c374"
+          },
+          "android-api35-regression-evidence-1": {
+            "id": 16828156378,
+            "digest": "sha256:98281bbd0fe9acf9a37eb091f525fda8f73a3d6640952084f3e57909dd3a6cc1"
+          },
+          "shadow-browser-cloud-1": {
+            "id": 16827911569,
+            "digest": "sha256:140f4440e0b26a84f3d1abb476614a504d20e92a55a9651f52d6ee5c9bf4204c"
+          },
+          "shadow-isolation-1": {
+            "id": 16825724731,
+            "digest": "sha256:f298779680cf5108b7c74eb4616593f835a342f0adc204cc254f0911aa060275"
+          },
+          "shadow-localization-1": {
+            "id": 16827976507,
+            "digest": "sha256:7c798e6195005c3c1d86a7aee8707db8d189c119464f6f92fa4ec14b1aaf9741"
+          },
+          "shadow-network-profiles-1": {
+            "id": 16827104140,
+            "digest": "sha256:4d258ce9cdd21acea5cab37c5f8b636bee526e201b12d88814ca4ac51d8e6003"
+          },
+          "shadow-controls-1": {
+            "id": 16826848787,
+            "digest": "sha256:f167c7ff57e423726c4a48d31af4d01b8a5848c102f6811abe5d38626cbe7016"
+          },
+          "shadow-profile-upgrade-1": {
+            "id": 16827728235,
+            "digest": "sha256:8e5339882343b38c0f7b63e05e74203109b3d28f41c12eb7cedbca6bfa37843e"
+          },
+          "shadow-published-source-migration-1": {
+            "id": 16828315640,
+            "digest": "sha256:fb805f409cc8e8b5b7237cb55fb04484efbead18b99242caff571e83b681fce4"
+          },
+          "shadow-same-source-upgrade-1": {
+            "id": 16828455461,
+            "digest": "sha256:6f7c6d3ce8e48c61972bc98cca191440ed0a71e95e395ae60c510df027f060e9"
+          }
+        },
+        "proof": "06bea4d0ad0c29a4a5635ae72197552ca0a505e6b57a1ccc4020ac1692734c2b"
+      },
+      "matchingActualInputsEnvironmentSuites": true,
+      "allArtifactsFromActualProducerAttempt": 1
+    },
+    "host": {
+      "fingerprint": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897",
+      "sourceReceiptSha256": "01069f920c0d670d5a718da64c6be17e3f92a196c6c7d6df0cf70986c9f06fd0",
+      "sourceReceiptArtifact": {
+        "id": 16829834990,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyOTgzNDk5MA==",
+        "name": "source-1",
+        "size_in_bytes": 5274,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16829834990",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16829834990/zip",
+        "expired": false,
+        "digest": "sha256:8f1119b7366697dfdfce091650a30513e50fcdfb389b0d4479400d0489234d8d",
+        "created_at": "2026-12-15T01:11:06Z",
+        "updated_at": "2026-12-15T01:11:06Z",
+        "expires_at": "2027-01-14T01:11:05Z",
+        "workflow_run": {
+          "id": 49435734990,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "d6f4434eee0ff04870ed79a8e4fa00e530828809"
+        }
+      },
+      "proof": {
+        "run": 49426996803,
+        "attempt": 2,
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+        "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "fingerprint": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897",
+        "artifacts": {
+          "source-1": {
+            "id": 16826723183,
+            "digest": "sha256:3c2babab609fac1b3e83171f7a12e2145702cb97a7d702678bedfb83c4b3ed3f"
+          },
+          "cloud-host-1": {
+            "id": 16826833569,
+            "digest": "sha256:259b76112493a9ea93ba5a6547d669b18f517d42342451d938415cff49aca4fc"
+          }
+        },
+        "proof": "e5aabdecb8c9271ba3f0fe2d2e3ce359e798ae3024057bec782e4513f1876cd0"
+      },
+      "matchingActualInputsEnvironmentSuites": true,
+      "allArtifactsFromActualProducerAttempt": 1
+    },
+    "linux": {
+      "fingerprint": "fb0f839cf322460495faefb6c7b3cdf1d52a75811916cc0a680ce4582c21aea3",
+      "sourceReceiptSha256": "f3ccf2d6c47fcfc990e1b21a6f3063ba8f65e52cddcf2a16780999781b009b35",
+      "sourceReceiptArtifact": {
+        "id": 16831740660,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgzMTc0MDY2MA==",
+        "name": "source-linux-1",
+        "size_in_bytes": 3383,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16831740660",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16831740660/zip",
+        "expired": false,
+        "digest": "sha256:d3016bcb278d683897b0e128469262832d1b9b7b9a961e6e1159ec8d52fdb6d7",
+        "created_at": "2026-12-15T01:10:32Z",
+        "updated_at": "2026-12-15T01:10:32Z",
+        "expires_at": "2027-01-14T01:10:31Z",
+        "workflow_run": {
+          "id": 49435734990,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "d6f4434eee0ff04870ed79a8e4fa00e530828809"
+        }
+      },
+      "proof": {
+        "run": 49426996803,
+        "attempt": 2,
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+        "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "fingerprint": "fb0f839cf322460495faefb6c7b3cdf1d52a75811916cc0a680ce4582c21aea3",
+        "artifacts": {
+          "source-linux-1": {
+            "id": 16827626462,
+            "digest": "sha256:33638c53e387d7025ce1c4a540af4c709e3ac7692e6029ebc03e15e3844720fb"
+          },
+          "desktop-linux-1": {
+            "id": 16825783647,
+            "digest": "sha256:391242de1678055aa62fa9b6217d8e0f0f96151aa63f5ad715de8c23c06cbeb1"
+          }
+        },
+        "proof": "a56a24801b85600ad5dc01d19ebe21d3248b6a6f36a64e08f9521b3279bdb57e"
+      },
+      "matchingActualInputsEnvironmentSuites": true,
+      "allArtifactsFromActualProducerAttempt": 1
+    },
+    "windows": {
+      "fingerprint": "a2149f248fb377777477a06b68e9f31c64eb61084a3192ba1a44d2b884d18caf",
+      "sourceReceiptSha256": "40e1c1ab6255f600d58d77aba39cb5cbbd5f2f8aa94de4df6682bac033a4a794",
+      "sourceReceiptArtifact": {
+        "id": 16831941139,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgzMTk0MTEzOQ==",
+        "name": "source-windows-1",
+        "size_in_bytes": 3420,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16831941139",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16831941139/zip",
+        "expired": false,
+        "digest": "sha256:9fff6e5661be9cfc7bc2810bad8b84153d43bb3ff9bc19664cecf3b5bb6618ec",
+        "created_at": "2026-12-15T01:10:49Z",
+        "updated_at": "2026-12-15T01:10:49Z",
+        "expires_at": "2027-01-14T01:10:48Z",
+        "workflow_run": {
+          "id": 49435734990,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "d6f4434eee0ff04870ed79a8e4fa00e530828809"
+        }
+      },
+      "proof": {
+        "run": 49426996803,
+        "attempt": 2,
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+        "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "fingerprint": "a2149f248fb377777477a06b68e9f31c64eb61084a3192ba1a44d2b884d18caf",
+        "artifacts": {
+          "source-windows-1": {
+            "id": 16826524404,
+            "digest": "sha256:f77c28a4637fba40919b422912ca3b4c606ff39fa0595a39c4df2c95ec12986f"
+          },
+          "desktop-windows-1": {
+            "id": 16827227575,
+            "digest": "sha256:2f1a39d3ec45e42d733e02408b5924172686d451bdb6230caac7109e6df1689c"
+          }
+        },
+        "proof": "2781fb1271ff2e98f4e6383517e0f10b9b2aa4c12abdd9f5968d0aeeeb29fbf7"
+      },
+      "matchingActualInputsEnvironmentSuites": true,
+      "allArtifactsFromActualProducerAttempt": 1
+    }
+  },
+  "successfulCurrentJobs": {
+    "evidence": 152172076853,
+    "desktop-linux": 152172077406,
+    "desktop-windows": 152172077253,
+    "verify-complete-evidence": 152172824170
+  },
+  "actualProducerAttempt": 1,
+  "latestOriginalWorkflowAttempt": 2,
+  "qualificationBoundary": "This incremental short PR proof does not replace fresh full main native/Cloud30/60 and protected production signing/install-over. Runtime has separate actual new execution reviewed by Agent2."
+}

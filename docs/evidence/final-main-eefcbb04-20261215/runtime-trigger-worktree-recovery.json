@@ -1,0 +1,93 @@
+{
+  "authorization": "Root explicitly authorized removal only of this redundant committed worktree, without force; preserve branches and original evidence.",
+  "path": "/workspace/scratch/a3dade00c754/Wut-Browser-runtime-trigger",
+  "head": "5b3bdba7af9092129c525e8e7fb851d8f0e12da7",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "sameTrackedTreeAsFrozenMain": true,
+  "preservedBranch": "fix/runtime-trigger-large-diff",
+  "trackedClean": true,
+  "untrackedFiles": [],
+  "ignoredReconstructiblePythonCaches": [
+    {
+      "path": "scripts/__pycache__/android_versions.cpython-312.pyc",
+      "bytes": 1959,
+      "sha256": "2f01d21c1c45960f80adffe5c8dfa8708cc4076d1cb2a37523653d2ab74f08b7",
+      "reconstructibleFrom": "scripts/android_versions.py"
+    },
+    {
+      "path": "scripts/__pycache__/cloud_evidence.cpython-312.pyc",
+      "bytes": 15008,
+      "sha256": "ac333c86fb6bae0228ff52ddad234dfb9f5e362e9d5b008c93eaada73f328490",
+      "reconstructibleFrom": "scripts/cloud_evidence.py"
+    },
+    {
+      "path": "scripts/__pycache__/desktop_evidence.cpython-312.pyc",
+      "bytes": 18383,
+      "sha256": "134fce97774b9c8bd056841a7815d8225525057a35b9f7ea96569beac0070f72",
+      "reconstructibleFrom": "scripts/desktop_evidence.py"
+    },
+    {
+      "path": "scripts/__pycache__/gaming_evidence.cpython-312.pyc",
+      "bytes": 71902,
+      "sha256": "d9d9d19da0ea69be1e8438a2da26aa316609e659e8405f6c5f1389fc6e04bf0f",
+      "reconstructibleFrom": "scripts/gaming_evidence.py"
+    },
+    {
+      "path": "scripts/__pycache__/impact.cpython-312.pyc",
+      "bytes": 33273,
+      "sha256": "82ef4644a5c5b7d4e55d75c74fa5c9ac88785f4179867ccfb1ecb22623cf7f44",
+      "reconstructibleFrom": "scripts/impact.py"
+    },
+    {
+      "path": "scripts/__pycache__/merge_evidence.cpython-312.pyc",
+      "bytes": 49299,
+      "sha256": "6f1b01f62d2b0b279b6bff44c34bc4de06811101d7c75ce1ca245b4cdc0aa64a",
+      "reconstructibleFrom": "scripts/merge_evidence.py"
+    },
+    {
+      "path": "scripts/__pycache__/profile_evidence.cpython-312.pyc",
+      "bytes": 56872,
+      "sha256": "879822e4a91dc32a33f336abea25ad074d8dfeef601d4da376cdb9457620b872",
+      "reconstructibleFrom": "scripts/profile_evidence.py"
+    },
+    {
+      "path": "scripts/__pycache__/release_assets.cpython-312.pyc",
+      "bytes": 5339,
+      "sha256": "c037eaae94e68def68458f6bd732d8b0f77eb7907463a2dbdd0ccf803bd7eaf9",
+      "reconstructibleFrom": "scripts/release_assets.py"
+    },
+    {
+      "path": "scripts/__pycache__/test_impact.cpython-312.pyc",
+      "bytes": 25842,
+      "sha256": "1a0fd6bf400684f6207eb86ef97cadcb85fb1c07c67cc849793571c5588bc2d7",
+      "reconstructibleFrom": "scripts/test_impact.py"
+    },
+    {
+      "path": "scripts/__pycache__/test_merge_evidence.cpython-312.pyc",
+      "bytes": 37508,
+      "sha256": "788ca063f9b1590be8d3ad806ce94ba46a7cebe375c0fd5cb7aee4fc55e08682",
+      "reconstructibleFrom": "scripts/test_merge_evidence.py"
+    },
+    {
+      "path": "scripts/__pycache__/verify-release-evidence.cpython-312.pyc",
+      "bytes": 49473,
+      "sha256": "5acbaf5b31f190dcafce59b4a9f8d2b3a394280e68c39a8fa20b7e9b24386b64",
+      "reconstructibleFrom": "scripts/verify-release-evidence.py"
+    }
+  ],
+  "readerAudit": {
+    "matchingReaders": [],
+    "unavailableProcLinks": 1,
+    "qaConfirmedNoReaders": true
+  },
+  "allocatedBytesBefore": 275349504,
+  "availableBytesBefore": 1301274624,
+  "scope": "Removed only the redundant checkout and its 11 reconstructible Python caches. Committed checkout copies remain reconstructible from the preserved Git tree/branch. All external original archives, evidence, shared dependencies, toolchains and the frozenmain checkout remain untouched.",
+  "removeExitCode": 0,
+  "removeStderr": "",
+  "pathExistsAfter": false,
+  "preservedBranchAfter": "5b3bdba7af9092129c525e8e7fb851d8f0e12da7",
+  "availableBytesAfter": 1577492480,
+  "observedFreeBytesDelta": 276217856,
+  "recoveryCommand": "git worktree add /workspace/scratch/a3dade00c754/Wut-Browser-runtime-trigger fix/runtime-trigger-large-diff"
+}

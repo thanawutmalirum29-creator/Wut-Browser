@@ -1,0 +1,1358 @@
+{
+  "reviewer": "web_streaming",
+  "run": 49435735048,
+  "attempt": 1,
+  "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+  "source": "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "status": "passed",
+  "actualReuse": {},
+  "validatorReceiptSHA256": "1164d51288b4a0f8267862ce67ea5ec89e2e28986d4a422f6aca7f456abb497b",
+  "requiredJobs": [
+    "Owned WASI host and package contracts",
+    "Owned runtime contracts on chromium",
+    "Owned runtime contracts on firefox",
+    "Owned runtime contracts on webkit"
+  ],
+  "originalArchives": [
+    {
+      "id": 16831945412,
+      "name": "source-1",
+      "bytes": 2974,
+      "sha256": "aa8e0ba791be980ce2d4578589936e0bbe603913dd419be2c1401c88a4ed8f5a"
+    },
+    {
+      "id": 16831481893,
+      "name": "wut-runtime-prototype-chromium-bf13d1eec3eb499d077d9f62700a5a355a4c11ff-1",
+      "bytes": 834868,
+      "sha256": "4b237ea28401b7c8244d8190cd8930fefde1be80aa81ef7903a4d74624db1868"
+    },
+    {
+      "id": 16831266187,
+      "name": "wut-runtime-prototype-firefox-bf13d1eec3eb499d077d9f62700a5a355a4c11ff-1",
+      "bytes": 921146,
+      "sha256": "b0e5f60aae138cf4e613371bf5026284d3a39bc686fadcdd85d9dee28d723709"
+    },
+    {
+      "id": 16831226058,
+      "name": "wut-runtime-prototype-host-bf13d1eec3eb499d077d9f62700a5a355a4c11ff-1",
+      "bytes": 2499,
+      "sha256": "76b67c24e3a2a09bbf2bb03240d11a95d4a6d2aabb6b06f4e8847be005e49e1e"
+    },
+    {
+      "id": 16830996496,
+      "name": "wut-runtime-prototype-webkit-bf13d1eec3eb499d077d9f62700a5a355a4c11ff-1",
+      "bytes": 937906,
+      "sha256": "0e74923f8c9e8cbe3725eb889dd0232ce39b5168aa7c4ac9af81379b663f4959"
+    }
+  ],
+  "reports": [
+    {
+      "artifact": "wut-runtime-prototype-chromium",
+      "report": "concurrency/report.json",
+      "sha256": "c59da0fceb38de554582599e081be6158557391539e372a87633f01382ff7c22",
+      "status": "passed",
+      "assertions": 80,
+      "engineResults": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "version": "151.0.7922.34"
+        }
+      ],
+      "scope": "Two actual same-origin browser pages, separate real IndexedDB connections and overlapping package operations. Only delivery of an already completed real inspect() observation is gated. No IDB request/result/commit is mocked. IDB serializes conflicting writes; parallel CPU execution is not claimed. No production/PWA/iOS qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-chromium",
+      "report": "coordinator/report.json",
+      "sha256": "bae967c4a85e4ca2dea51c7eeddd78e3c3b92c9ae1384704dc657b2b700cb81e",
+      "status": "passed",
+      "assertions": 218,
+      "engineResults": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "version": "151.0.7922.34"
+        }
+      ],
+      "scope": "Experimental bounded preparation coordinator with actual native Workers, pinned installed WASM and actual IDB. Server response holds, one owned script crash and actual-result delivery gates are explicitly test fixtures. Not continuous games, performance/RAM, OS priority, process isolation, physical iOS, PWA/offline or persisted-instance qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-chromium",
+      "report": "library/report.json",
+      "sha256": "aed942f6dcad95bcfce11dd94e0acbddcfec90600475007486ae01128640b030",
+      "status": "passed",
+      "assertions": 226,
+      "engineResults": [
+        {
+          "engine": "chromium",
+          "status": "passed"
+        }
+      ],
+      "scope": "Saved owned-instance definitions and Wut-only profile notes, actual native IDB CAS/Workers/Web Locks, two real browser process launches per engine. No external cookie isolation, guest filesystem/save-game, live runtime restore, OS process-ID, physical iOS, PWA/offline or performance claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-chromium",
+      "report": "packages/report.json",
+      "sha256": "092e8a26b182092ef731d6fbc86b941db41efdf8b188a8c17a19380b4bf269e8",
+      "status": "passed",
+      "assertions": 93,
+      "engineResults": [
+        {
+          "engine": "chromium",
+          "status": "passed"
+        }
+      ],
+      "scope": "Real IndexedDB atomic package install/update/rollback, actual installed WASM bytes in dedicated Workers, two persistent-browser launches per engine. Owned catalog only. Not PWA/offline launch, physical iOS, SaveGame, arbitrary-code, APK, Roblox or external-cookie isolation qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-chromium",
+      "report": "wasi/report.json",
+      "sha256": "ccfcc40c9217540852a24dbead00d34e58dd1156e298bd4b62cafb3b3aa5fd13",
+      "status": "passed",
+      "assertions": 48,
+      "engineResults": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "version": "151.0.7922.34"
+        }
+      ],
+      "scope": "Actual bundled WASM console adapter and dedicated browser Workers. Limited Preview1 subset; no game, arbitrary program, physical Safari/iOS, APK, external session or OS isolation claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-firefox",
+      "report": "concurrency/report.json",
+      "sha256": "908f9bd76772d896fe0ae6aca28900b6340af8c7c264aecbad5eb9d1c9f4e8db",
+      "status": "passed",
+      "assertions": 80,
+      "engineResults": [
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "version": "153.0"
+        }
+      ],
+      "scope": "Two actual same-origin browser pages, separate real IndexedDB connections and overlapping package operations. Only delivery of an already completed real inspect() observation is gated. No IDB request/result/commit is mocked. IDB serializes conflicting writes; parallel CPU execution is not claimed. No production/PWA/iOS qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-firefox",
+      "report": "coordinator/report.json",
+      "sha256": "ab675cd9aa6cde09b01e091125deac941f655c96ecb74742fb98103b744db152",
+      "status": "passed",
+      "assertions": 218,
+      "engineResults": [
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "version": "153.0"
+        }
+      ],
+      "scope": "Experimental bounded preparation coordinator with actual native Workers, pinned installed WASM and actual IDB. Server response holds, one owned script crash and actual-result delivery gates are explicitly test fixtures. Not continuous games, performance/RAM, OS priority, process isolation, physical iOS, PWA/offline or persisted-instance qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-firefox",
+      "report": "library/report.json",
+      "sha256": "ed985ae2690720787b0c1e020d5fae53e99c70e83c3a89a1bb3b0eecadc96a3e",
+      "status": "passed",
+      "assertions": 226,
+      "engineResults": [
+        {
+          "engine": "firefox",
+          "status": "passed"
+        }
+      ],
+      "scope": "Saved owned-instance definitions and Wut-only profile notes, actual native IDB CAS/Workers/Web Locks, two real browser process launches per engine. No external cookie isolation, guest filesystem/save-game, live runtime restore, OS process-ID, physical iOS, PWA/offline or performance claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-firefox",
+      "report": "packages/report.json",
+      "sha256": "2988302e5ba49e9d293af1961d6160f6615e310cbc9f6b8acefed494eb52ed40",
+      "status": "passed",
+      "assertions": 93,
+      "engineResults": [
+        {
+          "engine": "firefox",
+          "status": "passed"
+        }
+      ],
+      "scope": "Real IndexedDB atomic package install/update/rollback, actual installed WASM bytes in dedicated Workers, two persistent-browser launches per engine. Owned catalog only. Not PWA/offline launch, physical iOS, SaveGame, arbitrary-code, APK, Roblox or external-cookie isolation qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-firefox",
+      "report": "wasi/report.json",
+      "sha256": "bd1fda54bb5eeed06526ae42c797ac59f24ef934ce2d16b2ec76e0caf8a16ade",
+      "status": "passed",
+      "assertions": 48,
+      "engineResults": [
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "version": "153.0"
+        }
+      ],
+      "scope": "Actual bundled WASM console adapter and dedicated browser Workers. Limited Preview1 subset; no game, arbitrary program, physical Safari/iOS, APK, external session or OS isolation claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-host",
+      "report": "packages/report.json",
+      "sha256": "44d93c0a48f0d24152d7a777798f6e9f4cc776affa5563a4937b20919000e579",
+      "status": "passed",
+      "assertions": 55,
+      "engineResults": [],
+      "scope": "Actual package validation and owned WASM execution in Node; no IndexedDB or browser persistence claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-webkit",
+      "report": "concurrency/report.json",
+      "sha256": "f41137d47b9785ff2e465f935723b1be2a41f8731eff02bf07b53b105ff8a56c",
+      "status": "passed",
+      "assertions": 80,
+      "engineResults": [
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "version": "26.5"
+        }
+      ],
+      "scope": "Two actual same-origin browser pages, separate real IndexedDB connections and overlapping package operations. Only delivery of an already completed real inspect() observation is gated. No IDB request/result/commit is mocked. IDB serializes conflicting writes; parallel CPU execution is not claimed. No production/PWA/iOS qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-webkit",
+      "report": "coordinator/report.json",
+      "sha256": "d553cbd0461cb2752ee7e1f62729032f60a8a2625b4f8108b319407ece9156fb",
+      "status": "passed",
+      "assertions": 218,
+      "engineResults": [
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "version": "26.5"
+        }
+      ],
+      "scope": "Experimental bounded preparation coordinator with actual native Workers, pinned installed WASM and actual IDB. Server response holds, one owned script crash and actual-result delivery gates are explicitly test fixtures. Not continuous games, performance/RAM, OS priority, process isolation, physical iOS, PWA/offline or persisted-instance qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-webkit",
+      "report": "library/report.json",
+      "sha256": "7b660ba86e3e2e31c51b3508687790df1510e653ca5964223fe7888cf688397e",
+      "status": "passed",
+      "assertions": 226,
+      "engineResults": [
+        {
+          "engine": "webkit",
+          "status": "passed"
+        }
+      ],
+      "scope": "Saved owned-instance definitions and Wut-only profile notes, actual native IDB CAS/Workers/Web Locks, two real browser process launches per engine. No external cookie isolation, guest filesystem/save-game, live runtime restore, OS process-ID, physical iOS, PWA/offline or performance claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-webkit",
+      "report": "packages/report.json",
+      "sha256": "75a8028db575deb55de4c5774c496ea025a3b6098dcd042f4e17698b77891980",
+      "status": "passed",
+      "assertions": 93,
+      "engineResults": [
+        {
+          "engine": "webkit",
+          "status": "passed"
+        }
+      ],
+      "scope": "Real IndexedDB atomic package install/update/rollback, actual installed WASM bytes in dedicated Workers, two persistent-browser launches per engine. Owned catalog only. Not PWA/offline launch, physical iOS, SaveGame, arbitrary-code, APK, Roblox or external-cookie isolation qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-webkit",
+      "report": "wasi/report.json",
+      "sha256": "5bfb7b5ec09a58a62d2fcccb41695b01d64aadb8c6b92d22f62122009c20bb80",
+      "status": "passed",
+      "assertions": 48,
+      "engineResults": [
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "version": "26.5"
+        }
+      ],
+      "scope": "Actual bundled WASM console adapter and dedicated browser Workers. Limited Preview1 subset; no game, arbitrary program, physical Safari/iOS, APK, external session or OS isolation claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-host",
+      "report": "host.txt",
+      "sha256": "36657d74cc0980c15c2292d4eec9dd0a6ed4777bcd71c01a74ff83f986efb0a5",
+      "status": "passed",
+      "assertions": 56,
+      "engineResults": [],
+      "scope": "Actual owned WASM execution and bounded console host; not browser/device/WASI-wide compatibility"
+    }
+  ],
+  "reportedAssertions": 2106,
+  "harnessHashChecks": 20,
+  "reportSourceHashChecks": 184,
+  "screenshotHashChecks": 6,
+  "engineVersions": {
+    "chromium": [
+      "151.0.7922.34"
+    ],
+    "firefox": [
+      "153.0"
+    ],
+    "webkit": [
+      "26.5"
+    ]
+  },
+  "checks": {
+    "harness": [
+      {
+        "artifact": "wut-runtime-prototype-host",
+        "path": "web/experiments/wasi-preview1/test-host.mjs",
+        "sha256": "54d94bdb76bec1bb11b0f20ade3840ee226d4a3c6f511011cbb21de84d6a8f6a"
+      },
+      {
+        "artifact": "wut-runtime-prototype-host",
+        "path": "web/experiments/wasi-packages/test-host.mjs",
+        "sha256": "82c1a147b4d02e94b06127a24582ba812e984701a7b123dd5f5e66169dac6b3a"
+      },
+      {
+        "artifact": "wut-runtime-prototype-chromium",
+        "path": "web/package-lock.json",
+        "sha256": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249"
+      },
+      {
+        "artifact": "wut-runtime-prototype-chromium",
+        "path": "web/experiments/wasi-preview1/test-browser.mjs",
+        "sha256": "c30f7a02a555d8788a4a27a160cc9ec1697fa76da5685d9f61c5ccd74bf894b5"
+      },
+      {
+        "artifact": "wut-runtime-prototype-chromium",
+        "path": "web/experiments/wasi-packages/test-browser.mjs",
+        "sha256": "4e6ae80f093a1750052435c13cd3ddfecfb692e38af63a5e48b116b83068bf1e"
+      },
+      {
+        "artifact": "wut-runtime-prototype-chromium",
+        "path": "web/experiments/wasi-packages/test-concurrency.mjs",
+        "sha256": "64399577db9ae4272f3e8144fd0934ec5cac5c8bcc3c0f00213b7088212c0f75"
+      },
+      {
+        "artifact": "wut-runtime-prototype-chromium",
+        "path": "web/experiments/runtime-coordinator/test-browser.mjs",
+        "sha256": "398c8b9635725f44ff6058a4a403a48058267eb22f8c9bcf73644bd9c0e075ca"
+      },
+      {
+        "artifact": "wut-runtime-prototype-chromium",
+        "path": "web/experiments/runtime-library/test-browser.mjs",
+        "sha256": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6"
+      },
+      {
+        "artifact": "wut-runtime-prototype-firefox",
+        "path": "web/package-lock.json",
+        "sha256": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249"
+      },
+      {
+        "artifact": "wut-runtime-prototype-firefox",
+        "path": "web/experiments/wasi-preview1/test-browser.mjs",
+        "sha256": "c30f7a02a555d8788a4a27a160cc9ec1697fa76da5685d9f61c5ccd74bf894b5"
+      },
+      {
+        "artifact": "wut-runtime-prototype-firefox",
+        "path": "web/experiments/wasi-packages/test-browser.mjs",
+        "sha256": "4e6ae80f093a1750052435c13cd3ddfecfb692e38af63a5e48b116b83068bf1e"
+      },
+      {
+        "artifact": "wut-runtime-prototype-firefox",
+        "path": "web/experiments/wasi-packages/test-concurrency.mjs",
+        "sha256": "64399577db9ae4272f3e8144fd0934ec5cac5c8bcc3c0f00213b7088212c0f75"
+      },
+      {
+        "artifact": "wut-runtime-prototype-firefox",
+        "path": "web/experiments/runtime-coordinator/test-browser.mjs",
+        "sha256": "398c8b9635725f44ff6058a4a403a48058267eb22f8c9bcf73644bd9c0e075ca"
+      },
+      {
+        "artifact": "wut-runtime-prototype-firefox",
+        "path": "web/experiments/runtime-library/test-browser.mjs",
+        "sha256": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6"
+      },
+      {
+        "artifact": "wut-runtime-prototype-webkit",
+        "path": "web/package-lock.json",
+        "sha256": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249"
+      },
+      {
+        "artifact": "wut-runtime-prototype-webkit",
+        "path": "web/experiments/wasi-preview1/test-browser.mjs",
+        "sha256": "c30f7a02a555d8788a4a27a160cc9ec1697fa76da5685d9f61c5ccd74bf894b5"
+      },
+      {
+        "artifact": "wut-runtime-prototype-webkit",
+        "path": "web/experiments/wasi-packages/test-browser.mjs",
+        "sha256": "4e6ae80f093a1750052435c13cd3ddfecfb692e38af63a5e48b116b83068bf1e"
+      },
+      {
+        "artifact": "wut-runtime-prototype-webkit",
+        "path": "web/experiments/wasi-packages/test-concurrency.mjs",
+        "sha256": "64399577db9ae4272f3e8144fd0934ec5cac5c8bcc3c0f00213b7088212c0f75"
+      },
+      {
+        "artifact": "wut-runtime-prototype-webkit",
+        "path": "web/experiments/runtime-coordinator/test-browser.mjs",
+        "sha256": "398c8b9635725f44ff6058a4a403a48058267eb22f8c9bcf73644bd9c0e075ca"
+      },
+      {
+        "artifact": "wut-runtime-prototype-webkit",
+        "path": "web/experiments/runtime-library/test-browser.mjs",
+        "sha256": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6"
+      }
+    ],
+    "reportSources": [
+      {
+        "report": "wut-runtime-prototype-chromium/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/session.mjs",
+        "sha256": "5d66328925cdb3da8643071ab650d32c59ca55c27ebcd2abaf9c415fcb68869e"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/worker.mjs",
+        "sha256": "50039c143876868383ca9d622e0a0ef9ce90d900c78aa309a4255eb8a09ab14e"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/test-concurrency.mjs",
+        "sha256": "64399577db9ae4272f3e8144fd0934ec5cac5c8bcc3c0f00213b7088212c0f75"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/concurrency/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/index.html",
+        "sha256": "c472ce1ddcecae3623f5a0d3781745ab1b0ca21ff8170fcb807e5d8ae1fbd903"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/style.css",
+        "sha256": "c6983b2f56255a8b987b7df0d6c6541e8f85cb8b4e8cf3bdf6a3719aeb30dcd4"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/main.mjs",
+        "sha256": "405420dc46214758a3e2335818e12cf2c5c1fcda1162874a018e436789f07aef"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/coordinator.mjs",
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-adapter.mjs",
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-worker.mjs",
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/test-browser.mjs",
+        "sha256": "398c8b9635725f44ff6058a4a403a48058267eb22f8c9bcf73644bd9c0e075ca"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-library/index.html",
+        "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-library/style.css",
+        "sha256": "e4d3e7d76a1a0370159d7abf1a64044b61d53fb75b106301392b4ce662b0639a"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-library/main.mjs",
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-library/model.mjs",
+        "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-library/locks.mjs",
+        "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-library/store.mjs",
+        "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-library/runner.mjs",
+        "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-library/test-browser.mjs",
+        "sha256": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-coordinator/coordinator.mjs",
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-adapter.mjs",
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-worker.mjs",
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/library/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/index.html",
+        "sha256": "305a5ac73958172b0ea2f3fb9445e3dae45324de157d88e7767cfcf721039880"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/style.css",
+        "sha256": "db2b15702c9aa29119f70ce6f57d1b08bc49eae86dce560dda3a99de3e98e5ed"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/main.mjs",
+        "sha256": "bef403d1d0bb60daf35f7a2d28ba6c3ac7ed2b10cd6c9163f8fd274fa1c84517"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/session.mjs",
+        "sha256": "5d66328925cdb3da8643071ab650d32c59ca55c27ebcd2abaf9c415fcb68869e"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/worker.mjs",
+        "sha256": "50039c143876868383ca9d622e0a0ef9ce90d900c78aa309a4255eb8a09ab14e"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/test-browser.mjs",
+        "sha256": "4e6ae80f093a1750052435c13cd3ddfecfb692e38af63a5e48b116b83068bf1e"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/test-host.mjs",
+        "sha256": "82c1a147b4d02e94b06127a24582ba812e984701a7b123dd5f5e66169dac6b3a"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-packages/build-packages.mjs",
+        "sha256": "f5fbad04c1c306af52f725d2922a341382e1151830925d47472b5e76e61aa33b"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/packages/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/index.html",
+        "sha256": "7e2d13f7d6bdcf44daf96974dabf33864b5679966e7071aea746c6eeb3720e5b"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/main.mjs",
+        "sha256": "7c4b2ae9ac03d634c4fb07fe6e6696ad210d520c3081c6d15aef271eb6d36ec1"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/style.css",
+        "sha256": "91127737f46ca8a5eee09baafd45c30e4836e08a419d8c133a09e07e464c5fa1"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/session.mjs",
+        "sha256": "d70ceb6a72f325b63f53ffba097fb4b863cca5075d0922f305c4facbfdb1fb7b"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/worker.mjs",
+        "sha256": "fab387a18096884dd5887a4723412380ee78e6dac08d7a79a73b7cd5bfddeca7"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/program-manifest.mjs",
+        "sha256": "b4d04c859af5b9f39b44535492a91de6217779f1acbbb57d658bc529df55e0bf"
+      },
+      {
+        "report": "wut-runtime-prototype-chromium/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/hello.wasm",
+        "sha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/session.mjs",
+        "sha256": "5d66328925cdb3da8643071ab650d32c59ca55c27ebcd2abaf9c415fcb68869e"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/worker.mjs",
+        "sha256": "50039c143876868383ca9d622e0a0ef9ce90d900c78aa309a4255eb8a09ab14e"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/test-concurrency.mjs",
+        "sha256": "64399577db9ae4272f3e8144fd0934ec5cac5c8bcc3c0f00213b7088212c0f75"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/concurrency/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/index.html",
+        "sha256": "c472ce1ddcecae3623f5a0d3781745ab1b0ca21ff8170fcb807e5d8ae1fbd903"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/style.css",
+        "sha256": "c6983b2f56255a8b987b7df0d6c6541e8f85cb8b4e8cf3bdf6a3719aeb30dcd4"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/main.mjs",
+        "sha256": "405420dc46214758a3e2335818e12cf2c5c1fcda1162874a018e436789f07aef"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/coordinator.mjs",
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-adapter.mjs",
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-worker.mjs",
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/test-browser.mjs",
+        "sha256": "398c8b9635725f44ff6058a4a403a48058267eb22f8c9bcf73644bd9c0e075ca"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-library/index.html",
+        "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-library/style.css",
+        "sha256": "e4d3e7d76a1a0370159d7abf1a64044b61d53fb75b106301392b4ce662b0639a"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-library/main.mjs",
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-library/model.mjs",
+        "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-library/locks.mjs",
+        "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-library/store.mjs",
+        "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-library/runner.mjs",
+        "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-library/test-browser.mjs",
+        "sha256": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-coordinator/coordinator.mjs",
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-adapter.mjs",
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-worker.mjs",
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/library/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/index.html",
+        "sha256": "305a5ac73958172b0ea2f3fb9445e3dae45324de157d88e7767cfcf721039880"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/style.css",
+        "sha256": "db2b15702c9aa29119f70ce6f57d1b08bc49eae86dce560dda3a99de3e98e5ed"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/main.mjs",
+        "sha256": "bef403d1d0bb60daf35f7a2d28ba6c3ac7ed2b10cd6c9163f8fd274fa1c84517"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/session.mjs",
+        "sha256": "5d66328925cdb3da8643071ab650d32c59ca55c27ebcd2abaf9c415fcb68869e"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/worker.mjs",
+        "sha256": "50039c143876868383ca9d622e0a0ef9ce90d900c78aa309a4255eb8a09ab14e"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/test-browser.mjs",
+        "sha256": "4e6ae80f093a1750052435c13cd3ddfecfb692e38af63a5e48b116b83068bf1e"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/test-host.mjs",
+        "sha256": "82c1a147b4d02e94b06127a24582ba812e984701a7b123dd5f5e66169dac6b3a"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-packages/build-packages.mjs",
+        "sha256": "f5fbad04c1c306af52f725d2922a341382e1151830925d47472b5e76e61aa33b"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/packages/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/index.html",
+        "sha256": "7e2d13f7d6bdcf44daf96974dabf33864b5679966e7071aea746c6eeb3720e5b"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/main.mjs",
+        "sha256": "7c4b2ae9ac03d634c4fb07fe6e6696ad210d520c3081c6d15aef271eb6d36ec1"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/style.css",
+        "sha256": "91127737f46ca8a5eee09baafd45c30e4836e08a419d8c133a09e07e464c5fa1"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/session.mjs",
+        "sha256": "d70ceb6a72f325b63f53ffba097fb4b863cca5075d0922f305c4facbfdb1fb7b"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/worker.mjs",
+        "sha256": "fab387a18096884dd5887a4723412380ee78e6dac08d7a79a73b7cd5bfddeca7"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/program-manifest.mjs",
+        "sha256": "b4d04c859af5b9f39b44535492a91de6217779f1acbbb57d658bc529df55e0bf"
+      },
+      {
+        "report": "wut-runtime-prototype-firefox/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/hello.wasm",
+        "sha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/session.mjs",
+        "sha256": "5d66328925cdb3da8643071ab650d32c59ca55c27ebcd2abaf9c415fcb68869e"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/worker.mjs",
+        "sha256": "50039c143876868383ca9d622e0a0ef9ce90d900c78aa309a4255eb8a09ab14e"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/concurrency/report.json",
+        "path": "web/experiments/wasi-packages/test-concurrency.mjs",
+        "sha256": "64399577db9ae4272f3e8144fd0934ec5cac5c8bcc3c0f00213b7088212c0f75"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/concurrency/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/index.html",
+        "sha256": "c472ce1ddcecae3623f5a0d3781745ab1b0ca21ff8170fcb807e5d8ae1fbd903"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/style.css",
+        "sha256": "c6983b2f56255a8b987b7df0d6c6541e8f85cb8b4e8cf3bdf6a3719aeb30dcd4"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/main.mjs",
+        "sha256": "405420dc46214758a3e2335818e12cf2c5c1fcda1162874a018e436789f07aef"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/coordinator.mjs",
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-adapter.mjs",
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-worker.mjs",
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/runtime-coordinator/test-browser.mjs",
+        "sha256": "398c8b9635725f44ff6058a4a403a48058267eb22f8c9bcf73644bd9c0e075ca"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/coordinator/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-library/index.html",
+        "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-library/style.css",
+        "sha256": "e4d3e7d76a1a0370159d7abf1a64044b61d53fb75b106301392b4ce662b0639a"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-library/main.mjs",
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-library/model.mjs",
+        "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-library/locks.mjs",
+        "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-library/store.mjs",
+        "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-library/runner.mjs",
+        "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-library/test-browser.mjs",
+        "sha256": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-coordinator/coordinator.mjs",
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-adapter.mjs",
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/runtime-coordinator/wasi-worker.mjs",
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/library/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/index.html",
+        "sha256": "305a5ac73958172b0ea2f3fb9445e3dae45324de157d88e7767cfcf721039880"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/style.css",
+        "sha256": "db2b15702c9aa29119f70ce6f57d1b08bc49eae86dce560dda3a99de3e98e5ed"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/main.mjs",
+        "sha256": "bef403d1d0bb60daf35f7a2d28ba6c3ac7ed2b10cd6c9163f8fd274fa1c84517"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/catalog.mjs",
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/validation.mjs",
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/store.mjs",
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/session.mjs",
+        "sha256": "5d66328925cdb3da8643071ab650d32c59ca55c27ebcd2abaf9c415fcb68869e"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/worker.mjs",
+        "sha256": "50039c143876868383ca9d622e0a0ef9ce90d900c78aa309a4255eb8a09ab14e"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/test-browser.mjs",
+        "sha256": "4e6ae80f093a1750052435c13cd3ddfecfb692e38af63a5e48b116b83068bf1e"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/test-host.mjs",
+        "sha256": "82c1a147b4d02e94b06127a24582ba812e984701a7b123dd5f5e66169dac6b3a"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-packages/build-packages.mjs",
+        "sha256": "f5fbad04c1c306af52f725d2922a341382e1151830925d47472b5e76e61aa33b"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/packages/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/index.html",
+        "sha256": "7e2d13f7d6bdcf44daf96974dabf33864b5679966e7071aea746c6eeb3720e5b"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/main.mjs",
+        "sha256": "7c4b2ae9ac03d634c4fb07fe6e6696ad210d520c3081c6d15aef271eb6d36ec1"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/style.css",
+        "sha256": "91127737f46ca8a5eee09baafd45c30e4836e08a419d8c133a09e07e464c5fa1"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/session.mjs",
+        "sha256": "d70ceb6a72f325b63f53ffba097fb4b863cca5075d0922f305c4facbfdb1fb7b"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/worker.mjs",
+        "sha256": "fab387a18096884dd5887a4723412380ee78e6dac08d7a79a73b7cd5bfddeca7"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/console-host.mjs",
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/program-manifest.mjs",
+        "sha256": "b4d04c859af5b9f39b44535492a91de6217779f1acbbb57d658bc529df55e0bf"
+      },
+      {
+        "report": "wut-runtime-prototype-webkit/wasi/report.json",
+        "path": "web/experiments/wasi-preview1/hello.wasm",
+        "sha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd"
+      },
+      {
+        "report": "wut-runtime-prototype-host/host.txt",
+        "path": "web/experiments/wasi-preview1/hello.wasm",
+        "sha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd"
+      }
+    ],
+    "screenshots": [
+      {
+        "path": "wut-runtime-prototype-chromium/packages/chromium-installed-package.png",
+        "sha256": "d9d355a8bbbd5f717a4c77befe20962266796eb22bcfede999d535c6e544a6ec"
+      },
+      {
+        "path": "wut-runtime-prototype-chromium/wasi/chromium-wasi-console.png",
+        "sha256": "6d76cdce5d641aa7839d11bb51d4364aaa1446cf6d6433135fdb7224410cd62f"
+      },
+      {
+        "path": "wut-runtime-prototype-firefox/packages/firefox-installed-package.png",
+        "sha256": "a52b468246d6883e314898fc287c0b2a521ed7a74001b2d68fc87b199c339fa0"
+      },
+      {
+        "path": "wut-runtime-prototype-firefox/wasi/firefox-wasi-console.png",
+        "sha256": "1ef323480d2576375fb1670647ed3d4e989d5931dd91f4c01c510d4562cd51cd"
+      },
+      {
+        "path": "wut-runtime-prototype-webkit/packages/webkit-installed-package.png",
+        "sha256": "34cb9657280cb56440a8c9d1226e55a39defe858a43f2fd2dfb6c5c1ed6422f6"
+      },
+      {
+        "path": "wut-runtime-prototype-webkit/wasi/webkit-wasi-console.png",
+        "sha256": "5b71b214260eaf49465bee8f65cbe684b9eca92263cd1a1194492b8bd39e2ec9"
+      }
+    ]
+  },
+  "sourceInputInventory": "The same17 report inventory as the previously reviewed actual Runtime baseline; every new report, source binding and screenshot digest inspected against current bf13 bytes. No product tests rerun by this audit.",
+  "countsNote": "2106 is the sum of assertions declared by actual passing reports;184 counts top-level reported source hashes plus the separate owned Node module hash, not repeated nested runtime IDs.",
+  "scope": "Fresh real Playwright Chromium/Firefox/Linux WebKit and owned Node/WASI/Worker/IndexedDB package contracts. No physical Safari, external game, broad WASI compatibility, persistent live-runtime recovery, release/deployment or duration qualification inferred."
+}

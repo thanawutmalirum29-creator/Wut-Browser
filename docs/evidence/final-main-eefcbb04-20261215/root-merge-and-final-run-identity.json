@@ -1,0 +1,109 @@
+{
+  "frozenMain": {
+    "sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "parents": [
+      "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+      "d6f4434eee0ff04870ed79a8e4fa00e530828809"
+    ],
+    "message": "[publish-preview-v0.2.1] Smart Streaming and reliable session recovery (#31)\n\nMerge reviewed source d6f4434 after successful exact-head short CI49435734990, Web49435735002 and fresh Runtime49435735048, with independent native, Web and QA original-evidence validation.\n\nThe owner postponed intermediate 30/60-minute endurance to the final stage. Freeze this actual main SHA through the unchanged complete Preview qualification, independent 8-stream 30/60-minute runs, protected signing, certificate continuity, production-signed 11-to-12 install-over and public asset verification. Publication remains gated on all required results. Target v0.2.1-preview is a prerelease and must not replace Stable v0.2.0 or production Web0.3.5."
+  },
+  "mergeResult": {
+    "sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "merged": true,
+    "message": "Pull Request successfully merged"
+  },
+  "headBeforeMerge": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+  "mainBeforeMerge": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+  "verifiedShortRuns": [
+    {
+      "id": 49435734990,
+      "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+      "event": "pull_request",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "updatedAt": "2026-12-15T01:12:12Z"
+    },
+    {
+      "id": 49435735002,
+      "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+      "event": "pull_request",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "updatedAt": "2026-12-15T01:10:25Z"
+    },
+    {
+      "id": 49435735048,
+      "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+      "event": "pull_request",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "updatedAt": "2026-12-15T01:11:33Z"
+    }
+  ],
+  "premergeGuards": {
+    "activeRuns": {
+      "in_progress": 0,
+      "queued": 0,
+      "waiting": 0,
+      "requested": 0,
+      "pending": 0
+    },
+    "targetTagCollision": false,
+    "targetReleaseCollision": false,
+    "latest": "v0.2.0",
+    "otherOpenHeads": [
+      {
+        "number": 30,
+        "head": "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+        "base": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e"
+      },
+      {
+        "number": 29,
+        "head": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+        "base": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e"
+      }
+    ]
+  },
+  "mainRuns": [
+    {
+      "id": 49436365378,
+      "name": "Web CI",
+      "event": "push",
+      "head": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+    },
+    {
+      "id": 49436365366,
+      "name": "Web runtime prototype CI",
+      "event": "push",
+      "head": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+    },
+    {
+      "id": 49436365369,
+      "name": "Android build and device tests",
+      "event": "push",
+      "head": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+    }
+  ],
+  "initialEnduranceJobs": [
+    {
+      "id": 152174496311,
+      "name": "cloud-endurance-60",
+      "status": "in_progress",
+      "conclusion": null,
+      "startedAt": "2026-12-15T01:14:27Z"
+    },
+    {
+      "id": 152174496346,
+      "name": "cloud-endurance-30",
+      "status": "in_progress",
+      "conclusion": null,
+      "startedAt": "2026-12-15T01:14:28Z"
+    }
+  ],
+  "qualificationStatus": "Ongoing; final endurance completion, protected signing, signed upgrade and publication are not yet accepted.",
+  "mainFreeze": "All further evidence/status changes remain on continuation branch, not main."
+}

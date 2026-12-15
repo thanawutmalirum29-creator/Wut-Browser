@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-15T01:08:58.601205+00:00",
+  "referenceHead": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+  "main": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+  "latestStable": {
+    "tag": "v0.2.0",
+    "id": 481178775,
+    "target": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd"
+  },
+  "releaseListCount": 12,
+  "noDraftOrTargetReleaseInCompleteReturnedList": true,
+  "targetTagReferencesNotFound404": [
+    "v0.2.1",
+    "v0.2.1-preview"
+  ],
+  "activeWorkflowCountAtTerminalObservation": 0,
+  "waitingAndRequestedCountAtPriorObservation": 0,
+  "openPullRequests": [
+    {
+      "number": 31,
+      "head": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+      "title": "[qualify-shards] Smart Streaming, Android Host recovery and verified Web updates"
+    },
+    {
+      "number": 30,
+      "head": "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+      "title": "[qualify-cloud-v0.2.1] \u0e01\u0e39\u0e49\u0e01\u0e32\u0e23\u0e40\u0e0a\u0e37\u0e48\u0e2d\u0e21\u0e15\u0e48\u0e2d Android, Desktop \u0e41\u0e25\u0e30 Cloud \u0e2b\u0e25\u0e31\u0e07\u0e40\u0e04\u0e23\u0e37\u0e2d\u0e02\u0e48\u0e32\u0e22\u0e2b\u0e25\u0e38\u0e14 \u00b7 Web 0.3.6"
+    },
+    {
+      "number": 29,
+      "head": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+      "title": "Web 0.3.6 preview \u00b7 recover Direct sessions and simplify QR setup and split view"
+    }
+  ],
+  "overlappingOlderPullRequestsLeftUntouched": [
+    29,
+    30
+  ],
+  "agentsFile": {
+    "tracked": true,
+    "ref": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+    "path": "AGENTS.md",
+    "gitBlob": "3dbe50c9d2d386b2f3dc2d54a0dcf11ac62434cd",
+    "sha256": "c5ee439347012b8e7a128b13becfa8921f1bc5279b66bdf333ec8a97b61f36c3",
+    "bytes": 1176
+  },
+  "sourceAndReleaseRefsNotModifiedByReview": true,
+  "mergeApproved": false,
+  "releaseQualified": false,
+  "blocker": "Runtime workflow applicable to package changes had not triggered on the large e4 PR diff. Source-approved path-filter scheduling repair remains pending real workflow success. Existing full final-main preview endurance/signing/install-over gates remain mandatory.",
+  "limits": [
+    "This is a preflight observation, not a lock: Root must recheck live main/PR/head, active publication and target tags immediately before merge/publication.",
+    "Main public branch metadata says protected=false; detailed protection returned403 in prior independent review and complete rules were not observable. Normal GitHub merge must enforce actual policy.",
+    "All original artifact ZIPs remain locally retained; only explicitly authorized duplicate old434 extraction copies were removed."
+  ]
+}

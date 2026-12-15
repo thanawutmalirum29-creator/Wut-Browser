@@ -1,0 +1,138 @@
+{
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "run": 49436365369,
+  "attempt": 1,
+  "actualMerge": {
+    "sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "parents": [
+      "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+      "d6f4434eee0ff04870ed79a8e4fa00e530828809"
+    ],
+    "message": "[publish-preview-v0.2.1] Smart Streaming and reliable session recovery (#31)\n\nMerge reviewed source d6f4434 after successful exact-head short CI49435734990, Web49435735002 and fresh Runtime49435735048, with independent native, Web and QA original-evidence validation.\n\nThe owner postponed intermediate 30/60-minute endurance to the final stage. Freeze this actual main SHA through the unchanged complete Preview qualification, independent 8-stream 30/60-minute runs, protected signing, certificate continuity, production-signed 11-to-12 install-over and public asset verification. Publication remains gated on all required results. Target v0.2.1-preview is a prerelease and must not replace Stable v0.2.0 or production Web0.3.5."
+  },
+  "actualPlannerReceipts": {
+    "source-1": {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/final-main-eefcbb04/source-1/source.json",
+      "sha256": "ed1cfd996ea7473a7f2aeaca083952a0b36131bcb5ecc7269cabb9158dab0426",
+      "mode": "test",
+      "reason": "Full checks required (ValueError): PR, workflow, tree or environment differs",
+      "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+      "actualInputs": {
+        ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+        "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+        "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+        "gradle/wrapper/gradle-wrapper.properties": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+        "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+        "core/build.gradle.kts": "6cca1d6d70398ef8ef661eef1acbc3a242baa6375bba15dfdf46126db275c4b6",
+        "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a",
+        "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+        "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+        "cloud/Dockerfile": "880bf19542a07303bcc9c969e169257e7347ccbdff74f20dd2ea022e051b0c95",
+        "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257"
+      },
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88",
+        "docker": "29.4.2",
+        "emulator": "37.3.10",
+        "platform-tools": "37.0.3",
+        "build-tools;36.0.0": "36.0.0",
+        "platforms;android-36": "2",
+        "system-images;android-35;google_apis;x86_64": "9",
+        "system-images;android-37.0;google_apis;x86_64": "8"
+      }
+    },
+    "source-linux-1": {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/final-main-eefcbb04/source-linux-1/source.json",
+      "sha256": "3b4c0e21504b644d2a014d98ceaf588c3ab169c3efada0fea78c1ded8dac9de3",
+      "mode": "test",
+      "reason": "Full checks required (ValueError): PR, workflow, tree or environment differs",
+      "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+      "actualInputs": {
+        ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+        "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+        "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+        "desktop/electron-builder.yml": "bcf92b35eb857959bc990bf4a602c26f3c1a3811b443a9bfd9e360e2ebd63ae1",
+        "desktop/package.json": "d8dbfc48c3da7b74bc2dc7944c3b2685bdcce3e9bf4e3881a2a5137d8659a6dc",
+        "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+        "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+        "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+        "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+        "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2"
+      },
+      "environment": {
+        "ImageOS": "ubuntu24",
+        "ImageVersion": "20261129.29.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "node": "v24.24.0",
+        "npm": "11.21.3",
+        "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+        "chrome": "Google Chrome 158.0.8127.88",
+        "browser": "/usr/bin/google-chrome"
+      }
+    },
+    "source-windows-1": {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/final-main-eefcbb04/source-windows-1/source.json",
+      "sha256": "9eddb65f7bd2b98531b1b743529be92b4271774060f3d90c43e350475db47263",
+      "mode": "test",
+      "reason": "Full checks required (ValueError): PR, workflow, tree or environment differs",
+      "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+      "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+      "actualInputs": {
+        ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+        "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+        "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+        "desktop/electron-builder.yml": "bcf92b35eb857959bc990bf4a602c26f3c1a3811b443a9bfd9e360e2ebd63ae1",
+        "desktop/package.json": "d8dbfc48c3da7b74bc2dc7944c3b2685bdcce3e9bf4e3881a2a5137d8659a6dc",
+        "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+        "cloud/public/package-lock.json": "59a9082c188d3f7e07e70a82b05b4e10b2e30c5eea7d587ae3d77910ebe2373b",
+        "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+        "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+        "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2"
+      },
+      "environment": {
+        "ImageOS": "win25-vs2026",
+        "ImageVersion": "20261207.335.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Windows",
+        "node": "v24.24.0",
+        "npm": "11.21.3",
+        "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+        "chrome": "158.0.8127.108",
+        "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+      }
+    }
+  },
+  "existingChannelFunction": {
+    "channel": "preview",
+    "minutes": [
+      30,
+      60
+    ]
+  },
+  "observedRealJobs": {
+    "build": {
+      "id": 152174496294,
+      "statusAtObservation": "in_progress"
+    },
+    "cloud-endurance-30": {
+      "id": 152174496346,
+      "statusAtObservation": "in_progress"
+    },
+    "cloud-endurance-60": {
+      "id": 152174496311,
+      "statusAtObservation": "in_progress"
+    }
+  },
+  "reviewResult": "PASS actual full main test/debug qualification selected; no reuse/origin. Thirty and sixty minute jobs really started once through the genuine merge event. No duration or native outcome claimed yet.",
+  "ownership": "Agent1 downloads Android input/build and10 native originals once. QA downloads Desktop/Host/source/Cloud/aggregate once.",
+  "signingBoundary": "Production signing/install-over remains behind the unchanged successful exact-main evidence and protected release jobs. Main must remain frozen."
+}

@@ -1,0 +1,60 @@
+{
+  "base": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+  "file": ".github/workflows/web-experiments.yml",
+  "oldSha256": "df913204d2120d3abe5ef1f066e2cef6bdd5e75387645c5cbc0fe980c2b5a7c9",
+  "newSha256": "4260c16a2d5abd59ad2a3d2f9c09952a7c638dc2676cefbee47bd017b29aa936",
+  "onlyTwoExactPathFilterBlocksRemoved": true,
+  "pushMainRestrictionAndPrAndDispatchEventsPreserved": true,
+  "allPermissionsConcurrencyJobsPlannerTestsAndGatesByteUnchanged": true,
+  "checks": [
+    {
+      "name": "policy-tests",
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "test_impact",
+        "test_merge_evidence"
+      ],
+      "exitCode": 0,
+      "bytes": 164,
+      "sha256": "393239f609d9c699091e552086fe8716b6a14704ffb8c832cfe78d38e13057f0",
+      "tail": [
+        "----------------------------------------------------------------------",
+        "Ran 30 tests in 3.089s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "name": "actionlint",
+      "command": [
+        "/workspace/scratch/7b31a3e72acd/actionlint",
+        ".github/workflows/web-experiments.yml"
+      ],
+      "exitCode": 0,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail": []
+    }
+  ],
+  "nativeTestsExecuted": false,
+  "commit": "5b3bdba7af9092129c525e8e7fb851d8f0e12da7",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "workingTreeClean": true,
+  "exactChangedFiles": [
+    ".github/workflows/web-experiments.yml"
+  ],
+  "sevenComponentSourceComparison": {
+    "android": true,
+    "cloud": true,
+    "host": true,
+    "linux": true,
+    "windows": true,
+    "web": true,
+    "web-experiments": false
+  },
+  "onlyPrototypeFingerprintInvalidated": true,
+  "sourceApproved": true,
+  "actualWorkflowExecutionStillRequired": true
+}

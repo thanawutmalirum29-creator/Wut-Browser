@@ -1,0 +1,81 @@
+{
+  "reviewer": "web_streaming",
+  "run": 49435735002,
+  "attempt": 1,
+  "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+  "source": "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "status": "passed",
+  "mode": "incremental",
+  "validatorReceiptSha256": "3aabe774adc3fa2fc208e48c00a51b40c0ad554f74de2d1ed3981da3483eca7b",
+  "currentSourceArtifacts": {
+    "source-1": {
+      "id": 16831675751,
+      "digest": "sha256:cd2207f6b33ac3b544d046d06870f0138967bb8ec498604ab6c8e953905cc8bf"
+    }
+  },
+  "originalProof": {
+    "run": 49426996777,
+    "attempt": 1,
+    "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+    "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+    "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "fingerprint": "3172534681aac1f71a7e5384bb0b3923046ed4e6015cebcd465e0f20970f5720",
+    "artifacts": {
+      "source-1": {
+        "id": 16826182743,
+        "digest": "sha256:a3252314703ef4e194a74fa8e6d41bc314ee91d83a2cf64b25247f6651618aa6"
+      },
+      "wut-web-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16827637001,
+        "digest": "sha256:e9a617bfa61bf1b727feb703044df8f3c9977e5a45ede8b2d062563d607510c4"
+      },
+      "wut-webkit-pwa-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16825513698,
+        "digest": "sha256:d1ec4e3b5a5567be194109f5d29cc85056db4ac2c0558b277d5184a36d06e4bf"
+      },
+      "wut-runtime-chromium-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16825703602,
+        "digest": "sha256:283ac544faa4a34349667f5dfc8eba4a47f8f455f961238bf4e630aca01ed00b"
+      },
+      "wut-runtime-firefox-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16826943405,
+        "digest": "sha256:4a7d81ac4f5814006632e05c7efc57c3296aca09c1d9e5c3b95b1ce454a6bb67"
+      },
+      "wut-runtime-webkit-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16825608734,
+        "digest": "sha256:1491b2ddc5832b9f5b35ba32f78c093bab43c8168d6f63f800665f4d06633d89"
+      },
+      "wut-web-cloud-chromium-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16826284862,
+        "digest": "sha256:340bca58a9842a69605716a9cf47d0d6999d37fa30163e844ebb72b24965b539"
+      },
+      "wut-web-cloud-firefox-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16826448439,
+        "digest": "sha256:cfb58218f519499cddfe41f2513f9bb086b3761f8c634429361767c4ed01106b"
+      },
+      "wut-web-cloud-webkit-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16826234891,
+        "digest": "sha256:2a0d83361c2a6494784dfc4bd0176174537c0fcbeb17095b48f94e03979c0c1a"
+      }
+    },
+    "proof": "19d6d4adb29af1f9720af8dc435cc2651077ec6c4f7140a5fe4043cfa425eb06"
+  },
+  "requiredJobs": [
+    "static-web",
+    "PWA and local files on Linux WebKit",
+    "Owned runtime on chromium",
+    "Owned runtime on firefox",
+    "Owned runtime on webkit",
+    "Cloud Play from Wut Web on chromium",
+    "Cloud Play from Wut Web on firefox",
+    "Cloud Play from Wut Web on webkit"
+  ],
+  "originalDetailedReview": {
+    "path": "docs/evidence/web-runtime-8e4/web-independent-review.json",
+    "sha256": "212f07b5886a448e21291459f5731cda16c58f4dafb7ce780528ceb3f3ddb7c2"
+  },
+  "semanticBasis": "Unchanged impact.validate and verify_web revalidated the exact pinned original9ZIP proof and current Web dependency/environment/suite fingerprints. Original detailed50-report audit applies to these exact unchanged archive bytes. No original browser report is relabeled to d6 and no skipped current browser job is called a fresh test.",
+  "newMainBoundary": "Subsequent actual-main Web qualification is separate; this PR incremental receipt does not authorize main release reuse.",
+  "scope": "Owned browser/Cloud/runtime/PWA/Update Center contracts in actual previously recorded desktop engines; no physical Safari, third-party gameplay, final endurance or publication inference."
+}

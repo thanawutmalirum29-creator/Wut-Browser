@@ -1,0 +1,36 @@
+{
+  "scope": "Source-only comparison of continuation code/build/test inputs with verified actual-main tree. Prior recorded environments held constant for comparison; current main environments/producer gates are independently verified by the agents. No final qualification outcome is implied.",
+  "frozenMain": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "mainTree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "allSevenSourceInputsEqual": true,
+  "groups": {
+    "android": {
+      "fingerprint": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+      "sameInputsAsFrozenMain": true
+    },
+    "cloud": {
+      "fingerprint": "0612bccb8e5f42f612642d4f0646d6980c25afda48760a4fb3edbe5b67a584de",
+      "sameInputsAsFrozenMain": true
+    },
+    "host": {
+      "fingerprint": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897",
+      "sameInputsAsFrozenMain": true
+    },
+    "windows": {
+      "fingerprint": "a2149f248fb377777477a06b68e9f31c64eb61084a3192ba1a44d2b884d18caf",
+      "sameInputsAsFrozenMain": true
+    },
+    "linux": {
+      "fingerprint": "fb0f839cf322460495faefb6c7b3cdf1d52a75811916cc0a680ce4582c21aea3",
+      "sameInputsAsFrozenMain": true
+    },
+    "web": {
+      "fingerprint": "3172534681aac1f71a7e5384bb0b3923046ed4e6015cebcd465e0f20970f5720",
+      "sameInputsAsFrozenMain": true
+    },
+    "web-experiments": {
+      "fingerprint": "751545f2beb4b3fb81d55f58b012a782773dd2cf2910ceb0ab5891aa92fd2512",
+      "sameInputsAsFrozenMain": true
+    }
+  }
+}

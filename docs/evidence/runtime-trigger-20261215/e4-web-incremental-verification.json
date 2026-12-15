@@ -1,0 +1,247 @@
+{
+  "reviewer": "web_streaming",
+  "run": 49434619473,
+  "attempt": 1,
+  "head": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+  "merge": "7bc268a8870a747cda2671f50429e6c6029adff0",
+  "tree": "2688d434cdbc5ca93d643ca75576876bc369117f",
+  "status": "passed",
+  "transportOnly": true,
+  "productTestsExecuted": false,
+  "validatorSha256": {
+    "merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3"
+  },
+  "metadataSha256": {
+    "exact-ancestry.json": "9aad01a447bf75314acd99a08233386f78229bb34da987fd092b422fdd6ad308",
+    "original-jobs.json": "dbd5de797b4e549e29217d0eedbb22035f86ceac4be904756118842f6e6c6157",
+    "original-tree.json": "d6e55c33fb6d3f28a61c6119ccfa8d6a18afb95ce4fe9622e97e8d05ac10c7fe",
+    "original-artifacts.json": "90f75eab9d8a91f57908e541707313e165cac9da3f66aa4934a7a50882d97181",
+    "current-artifacts.json": "30abb7ab55d82db4d92f9f8181a0a94ecf259f8689ba10f389e0c955aacdacc9",
+    "current-run.json": "d0336cc473e9021fce8b7e271dad3a2a1083ba235976423af60ed72db44b25bd",
+    "original-commit.json": "0a813c390815b2d5d2108dcf3f7484bf0caf8af830d1bb4b40f2f9e8d2355406",
+    "original-run.json": "6cc690bd0525a5b0d20a82b16a9241ae51cdd3a5e6fd96108441bb95ccdc251f",
+    "current-jobs.json": "bd5e4361eb9356c27ffc36df2b1da4972d1b6aa36c6d0496c0fed6815b9d142a"
+  },
+  "sourceReceipt": {
+    "workflow": "web",
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "platform": null,
+    "inputs": {
+      ".github/workflows/web.yml": "1eb303a370805a880425b3bfd6510e15df83f6b9debfa294f1a8fd81ff9d4309",
+      "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+      "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+      "web/package.json": "151f548c74b499b798de14dfbd03764b38315d5579c364ba1b129df0a51aed38",
+      "web/vite.config.ts": "cfd2a1ac83f85ce7f83602ca71b0d81889d4a75792b78f094604707648b308cb"
+    },
+    "run": 49434619473,
+    "attempt": 1,
+    "commit": "7bc268a8870a747cda2671f50429e6c6029adff0",
+    "tree": "2688d434cdbc5ca93d643ca75576876bc369117f",
+    "before": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "pr": 31,
+    "mode": "incremental",
+    "environment": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_OS": "Linux",
+      "chrome": "Google Chrome 158.0.8127.88"
+    },
+    "reason": "Verified unchanged components against their original artifacts",
+    "schema": 2,
+    "fingerprints": {
+      "web": "3172534681aac1f71a7e5384bb0b3923046ed4e6015cebcd465e0f20970f5720"
+    },
+    "components": {
+      "native": "7a613b3df8321569f77373d95e8f26ba4c4174567fb960e078cfaadc412331f3",
+      "core": "172bf4e483e18d6a417fde4dc0a3ec3625a254e7017d1e17b636b123239c340e",
+      "android-ui": "57795520f0f2626f1531a5264c38b93cff0f8ac6507a3d7c376ff5c126d78c1a",
+      "android-network": "8662955db8b5d52ed5ad21a7d1d6fa86df5bc8979718fdea50a3d18b3f5fe00d",
+      "android-perf": "54929ba3622fb9d9ca0c481ddadf0717654a83bbceeb7161508989e9c93b8a24",
+      "android-keyboard": "e7e26e30cd4589456891290e832d89a075cf96941afa3f804a65feee3fc9e100",
+      "android-host": "98db9136ee89e8886e4e092eb0475b3023deeb63988986839b09d4bb7378ebc8",
+      "receiver": "dc954b97c7bb054824eb67bcfa42922eb5a0f1b124bf3e439fda4580311e77b0",
+      "network": "6daf0b95954d5a619c79a0b29713dbcd40d5834b5aea962c6388deb13e0c4895",
+      "keyboard": "f3924c25abf037bf34c8707902f2298d2a26888299d2712ca397ad295d020659",
+      "direct-client": "ea8242ba0fb85de1f55ca5e8ac5e4dc9d2418c93ec41eece212e2b8bdb3197eb",
+      "protocol": "913dd256e1d6b7674c1ce1480d22584db89d2322aeb4b07f7bc1e02986d0817b",
+      "web": "3172534681aac1f71a7e5384bb0b3923046ed4e6015cebcd465e0f20970f5720",
+      "web-app": "da6e63bb4e4d6ff909bfeb488c572dfdbe7bdb2d849f6f41fbe98494202c37b8",
+      "web-runtime": "bfd4d0b0ae86ccaf8c18adfdc31d3321e89d12731f25aa55f5f70b49082c095d",
+      "web-deps": "3b6c8c1ef4f70645c97d9f509e8dadcd3495079f6cdf2d290de30c10f20d0104",
+      "web-ui": "2b5daa9da1c564169b398e694105ca3cb4e2d241fd7196aaaa8dfc3213afca87",
+      "web-perf": "e784ad0831c2df0a7932eef7841e585013b1e333e0714b6ae251082b2b040af4",
+      "web-experiments": "877c0b220d233d13cc6e0f40cb908c67de04da822c064f98568e17852c1bc767",
+      "experiments-source": "6b561ce03d0af6e10b34a77752504e869fcd2c0e0965af6417b158c6d9ba2b2b",
+      "windows": "82347f347f07e3f24628b3a32413bcde49e18a96ad4aa910e0a15063a81f01bf",
+      "linux": "0c2b1dfff7585b4a17f6d95ceb11491b17444d53c2b4287c8fd936051b8ab7be",
+      "desktop": "f21029e30e451f1ad9d4534721f584fea3d67827c16f65d96cc3a26cecaaa7fd",
+      "desktop-packaging": "33f2622a3c307adda91434a360ad4cfd0c401374e80dc8fd340ce3ddad4ae0f5",
+      "gateway": "fdde8f5b81dedde7fe38aa4e057126f6d8779050ec6114e35261ab4c1001f2d6",
+      "direct-host": "e47a778a7f5d18bed45b5d182341e838802994df86baed6ff029ecec2319f3e5",
+      "cloud-runtime": "b37f20108836ee055a6f80d72e201a3aa4f77e524f6c9916df944734377cd0f1",
+      "supervisor": "5971087964a6f397bc1f537f10768dbf91848467e33c4c64c3bcc5f71742a3ea",
+      "provider": "47fe91cad470f71615730a72f1d8181b7adf6c6ec34ccc079087ef82240c95d7",
+      "docker": "e04c2fdcc0b682f7a3207a51a9c8738879b90ba451c7e340e771a44fd498270f",
+      "android": "33be9177d3d4d45626fb25b1354e8046f96f69ef49e516cbe9ff8688bb1c81d9",
+      "android-tests": "318b13a3df07ddf0c8fdf57c755003a974870c90d280847dca384e0a237aeb72",
+      "ci": "8a0d7289a0d9960b2919eba7550dc606653824a9b782966a4e1e3eb8d2c80e1c",
+      "web-ci": "020e856444ef618d3c173ffb33c0c5afc2f156aa520487607061f53c6b89cd44",
+      "prototype-ci": "aef09eabff9425de30a4dc9425d030291c54e8e867bca5e44f5d2eed9c54438d",
+      "host": "2d3a5fee258801526d8cd1434b138aa0bb30fd664f713d690a3d8a3e5249e8c4",
+      "host-tests": "c2464a0fa4192d5f63d677525bd9ebca67dff09a926dc878d67db883a8fc7d66",
+      "cloud": "86a978235f4f88055695fd0cb9c0e82ac67fc69190df331442908796830b5399",
+      "cloud-tests": "a3411f3fa546157630a07fcb368d33a78fedc3e3803b13e46d2cb4d6e4eacb0f",
+      "packaging": "65f408b19c1cf76010696e027c7a234925b5f94e4d6084cc6787290e8daf4f83",
+      "scheduling": "bd84544ccbb240ee4459b1b46abb9f52c33e114c48eea243e5609ae6d93b2c40",
+      "release": "3179f04bafa091f9c373bf7f56c43c2dab3ff04c294912dafe430427eb4cdf4b"
+    },
+    "suites": {
+      "web": {
+        "static-web": "d2079fd85f3f4b3ab9d59e49203a240fd80ef714e7611df0d49442dd236a9dc1",
+        "PWA and local files on Linux WebKit": "bf44d5f430a8aff514375868d4740cb4ac4f65553a4a7eeb023002fb15ec40fd",
+        "Owned runtime on chromium": "03801357f461b5a34030f71c14ba4b76cf234bc66ed8b898f7b8b9ca533fd957",
+        "Owned runtime on firefox": "5a12e60b10978eb0b69dac7e9ae2d861f8ccc29e78e9c7b7d2cbe0497b0deec2",
+        "Owned runtime on webkit": "eb06aae23e0b63797c613486b5c93dfab03223a9a6b4fddfc087dc66f15abaaf",
+        "Cloud Play from Wut Web on chromium": "5ea355591542ed906b1a1342e61e2796961996cd1c45a64adcce5d4152f6bb88",
+        "Cloud Play from Wut Web on firefox": "98c9caeadda051bf49c3f1744651dfd391f156f60fa4c62073909bde4194ee46",
+        "Cloud Play from Wut Web on webkit": "3f4ee27279b3bf8ac860e52eacc242b17d539dfb5e5ef6df830ce16ed8636f68"
+      }
+    },
+    "reused": {
+      "web": {
+        "run": 49426996777,
+        "attempt": 1,
+        "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+        "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+        "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "fingerprint": "3172534681aac1f71a7e5384bb0b3923046ed4e6015cebcd465e0f20970f5720",
+        "artifacts": {
+          "source-1": {
+            "id": 16826182743,
+            "digest": "sha256:a3252314703ef4e194a74fa8e6d41bc314ee91d83a2cf64b25247f6651618aa6"
+          },
+          "wut-web-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+            "id": 16827637001,
+            "digest": "sha256:e9a617bfa61bf1b727feb703044df8f3c9977e5a45ede8b2d062563d607510c4"
+          },
+          "wut-webkit-pwa-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+            "id": 16825513698,
+            "digest": "sha256:d1ec4e3b5a5567be194109f5d29cc85056db4ac2c0558b277d5184a36d06e4bf"
+          },
+          "wut-runtime-chromium-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+            "id": 16825703602,
+            "digest": "sha256:283ac544faa4a34349667f5dfc8eba4a47f8f455f961238bf4e630aca01ed00b"
+          },
+          "wut-runtime-firefox-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+            "id": 16826943405,
+            "digest": "sha256:4a7d81ac4f5814006632e05c7efc57c3296aca09c1d9e5c3b95b1ce454a6bb67"
+          },
+          "wut-runtime-webkit-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+            "id": 16825608734,
+            "digest": "sha256:1491b2ddc5832b9f5b35ba32f78c093bab43c8168d6f63f800665f4d06633d89"
+          },
+          "wut-web-cloud-chromium-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+            "id": 16826284862,
+            "digest": "sha256:340bca58a9842a69605716a9cf47d0d6999d37fa30163e844ebb72b24965b539"
+          },
+          "wut-web-cloud-firefox-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+            "id": 16826448439,
+            "digest": "sha256:cfb58218f519499cddfe41f2513f9bb086b3761f8c634429361767c4ed01106b"
+          },
+          "wut-web-cloud-webkit-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+            "id": 16826234891,
+            "digest": "sha256:2a0d83361c2a6494784dfc4bd0176174537c0fcbeb17095b48f94e03979c0c1a"
+          }
+        },
+        "proof": "19d6d4adb29af1f9720af8dc435cc2651077ec6c4f7140a5fe4043cfa425eb06"
+      }
+    },
+    "required": {},
+    "schedule": {
+      "web": {
+        "action": "Reuse",
+        "run": 49426996777,
+        "impact": "Not Affected"
+      }
+    },
+    "retire": []
+  },
+  "currentPlannerArtifacts": {
+    "source-1": {
+      "id": 16830716032,
+      "digest": "sha256:a4ed43a0a3684122a89b41cbeb57d9139c644d4bb62d9620e19df148358471c4"
+    }
+  },
+  "originalProof": {
+    "run": 49426996777,
+    "attempt": 1,
+    "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+    "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+    "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "fingerprint": "3172534681aac1f71a7e5384bb0b3923046ed4e6015cebcd465e0f20970f5720",
+    "artifacts": {
+      "source-1": {
+        "id": 16826182743,
+        "digest": "sha256:a3252314703ef4e194a74fa8e6d41bc314ee91d83a2cf64b25247f6651618aa6"
+      },
+      "wut-web-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16827637001,
+        "digest": "sha256:e9a617bfa61bf1b727feb703044df8f3c9977e5a45ede8b2d062563d607510c4"
+      },
+      "wut-webkit-pwa-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16825513698,
+        "digest": "sha256:d1ec4e3b5a5567be194109f5d29cc85056db4ac2c0558b277d5184a36d06e4bf"
+      },
+      "wut-runtime-chromium-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16825703602,
+        "digest": "sha256:283ac544faa4a34349667f5dfc8eba4a47f8f455f961238bf4e630aca01ed00b"
+      },
+      "wut-runtime-firefox-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16826943405,
+        "digest": "sha256:4a7d81ac4f5814006632e05c7efc57c3296aca09c1d9e5c3b95b1ce454a6bb67"
+      },
+      "wut-runtime-webkit-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16825608734,
+        "digest": "sha256:1491b2ddc5832b9f5b35ba32f78c093bab43c8168d6f63f800665f4d06633d89"
+      },
+      "wut-web-cloud-chromium-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16826284862,
+        "digest": "sha256:340bca58a9842a69605716a9cf47d0d6999d37fa30163e844ebb72b24965b539"
+      },
+      "wut-web-cloud-firefox-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16826448439,
+        "digest": "sha256:cfb58218f519499cddfe41f2513f9bb086b3761f8c634429361767c4ed01106b"
+      },
+      "wut-web-cloud-webkit-a1db52f94668656eac8ab89f61745c38ac028282-1": {
+        "id": 16826234891,
+        "digest": "sha256:2a0d83361c2a6494784dfc4bd0176174537c0fcbeb17095b48f94e03979c0c1a"
+      }
+    },
+    "proof": "19d6d4adb29af1f9720af8dc435cc2651077ec6c4f7140a5fe4043cfa425eb06"
+  },
+  "requiredJobs": [
+    "static-web",
+    "PWA and local files on Linux WebKit",
+    "Owned runtime on chromium",
+    "Owned runtime on firefox",
+    "Owned runtime on webkit",
+    "Cloud Play from Wut Web on chromium",
+    "Cloud Play from Wut Web on firefox",
+    "Cloud Play from Wut Web on webkit"
+  ],
+  "apiRequests": [
+    "actions/runs/49434619473/attempts/1/jobs?per_page=100",
+    "actions/runs/49434619473/artifacts?per_page=100",
+    "actions/runs/49426996777",
+    "compare/8e4a54b947ee63d32b8259fc19135c77eb197c6e...e4e77c6cfb2c257c9250fa2e702616690a86ef33?per_page=1",
+    "actions/runs/49426996777/attempts/1/jobs?per_page=100",
+    "actions/runs/49426996777/artifacts?per_page=100",
+    "git/commits/a1db52f94668656eac8ab89f61745c38ac028282",
+    "git/trees/d6bcaded77a253b497ef6c8922e10b3913d3cb4d?recursive=1",
+    "actions/runs/49426996777"
+  ],
+  "scope": "New e4 Web PR planner plus unchanged impact.validate and all original eight-job Web validators. Skipped new browser jobs are verified reuse, not fresh executions."
+}

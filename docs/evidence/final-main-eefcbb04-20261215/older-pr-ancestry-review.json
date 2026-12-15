@@ -1,0 +1,721 @@
+{
+  "candidate": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+  "candidateTree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "reviewScope": "Live GitHub PR heads and complete62-commit compare parent graph, independent of the local shallow clone. No PR, branch, source or ref edited.",
+  "prs": [
+    {
+      "number": 29,
+      "title": "Web 0.3.6 preview \u00b7 recover Direct sessions and simplify QR setup and split view",
+      "state": "open",
+      "head": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+      "headRef": "fix/web-direct-recovery",
+      "base": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+      "updatedAt": "2026-12-14T17:29:17Z",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/29"
+    },
+    {
+      "number": 30,
+      "title": "[qualify-cloud-v0.2.1] \u0e01\u0e39\u0e49\u0e01\u0e32\u0e23\u0e40\u0e0a\u0e37\u0e48\u0e2d\u0e21\u0e15\u0e48\u0e2d Android, Desktop \u0e41\u0e25\u0e30 Cloud \u0e2b\u0e25\u0e31\u0e07\u0e40\u0e04\u0e23\u0e37\u0e2d\u0e02\u0e48\u0e32\u0e22\u0e2b\u0e25\u0e38\u0e14 \u00b7 Web 0.3.6",
+      "state": "open",
+      "head": "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+      "headRef": "release/connections-021",
+      "base": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+      "updatedAt": "2026-12-14T17:29:18Z",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/30"
+    }
+  ],
+  "comparisons": [
+    {
+      "repository_full_name": "thanawutmalirum29-creator/Wut-Browser",
+      "base": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+      "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+      "status": "ahead",
+      "ahead_by": 62,
+      "behind_by": 0,
+      "total_commits": 62,
+      "too_large": null,
+      "base_commit": {
+        "sha": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits/39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae"
+      },
+      "merge_base_commit": {
+        "sha": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits/39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae"
+      }
+    },
+    {
+      "repository_full_name": "thanawutmalirum29-creator/Wut-Browser",
+      "base": "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+      "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+      "status": "ahead",
+      "ahead_by": 54,
+      "behind_by": 0,
+      "total_commits": 54,
+      "too_large": null,
+      "base_commit": {
+        "sha": "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits/1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/1e2e20384d0cf37c08bb3623ec726ef0bee02436"
+      },
+      "merge_base_commit": {
+        "sha": "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits/1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/1e2e20384d0cf37c08bb3623ec726ef0bee02436"
+      }
+    },
+    {
+      "repository_full_name": "thanawutmalirum29-creator/Wut-Browser",
+      "base": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+      "head": "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+      "status": "ahead",
+      "ahead_by": 8,
+      "behind_by": 0,
+      "total_commits": 8,
+      "too_large": null,
+      "base_commit": {
+        "sha": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits/39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae"
+      },
+      "merge_base_commit": {
+        "sha": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits/39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae"
+      }
+    }
+  ],
+  "completeComparedCommitInventory": true,
+  "comparedCommits": 62,
+  "parentGraph": [
+    {
+      "sha": "07ff4ea48a4ebbe5123729046429490299fcd3bd",
+      "parents": [
+        "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae"
+      ],
+      "tree": "0b10cc6a6355a2aeb247b57fa6c58de06d2ed232",
+      "subject": "Prepare Wut Browser 0.2.1 (12) and pin the public 0.2.0 APK for upgrade qualification"
+    },
+    {
+      "sha": "5754209a47701358585878c4495988d96b523e66",
+      "parents": [
+        "07ff4ea48a4ebbe5123729046429490299fcd3bd"
+      ],
+      "tree": "b739513f1a91d629692509b263894ae639d5b5ac",
+      "subject": "Negotiate recoverable one-use WUT2 grants on Android and Desktop hosts with a shared test vector"
+    },
+    {
+      "sha": "990ea43b57c6b0e54f16902f25371e15d23b415a",
+      "parents": [
+        "5754209a47701358585878c4495988d96b523e66"
+      ],
+      "tree": "7ad4b6e9223dbd982137db3ecbf1a52a6a252b77",
+      "subject": "Recover Desktop pairings across restarts, route WUT2 retries and metrics, and explain Web support in Thai and English"
+    },
+    {
+      "sha": "ce4f1905152663758842257223f3e32d9503960a",
+      "parents": [
+        "990ea43b57c6b0e54f16902f25371e15d23b415a"
+      ],
+      "tree": "a1c11b32440032aadb28037944a53c022d065066",
+      "subject": "Recover encrypted Android WUT1 and WUT2 grants before discovery and close Chromium before deleting its Windows test profile"
+    },
+    {
+      "sha": "e1dfdc1d5bc82ecb1e3d1c62f60d21f6f0109b27",
+      "parents": [
+        "ce4f1905152663758842257223f3e32d9503960a"
+      ],
+      "tree": "2da1724923d661ffe7014bc3b9fdf10cd5d34b0c",
+      "subject": "Verify the Host installer hash before execution and load matching 0.2.1 Host metadata on the pinned container"
+    },
+    {
+      "sha": "3bfa8b5d5acb6eec906851eab1a3d7b6496cd547",
+      "parents": [
+        "e1dfdc1d5bc82ecb1e3d1c62f60d21f6f0109b27"
+      ],
+      "tree": "5a6dcf3e6206f8435d146fe26ba42b9c7d9a4bdf",
+      "subject": "Fit Android hosts to live panes, retain the page through rotation, and pin the verified Direct setup for Web 0.3.6"
+    },
+    {
+      "sha": "27cf27701c99b68c873a4796454883442ff792a9",
+      "parents": [
+        "3bfa8b5d5acb6eec906851eab1a3d7b6496cd547"
+      ],
+      "tree": "f5186948c0f1ea9667c817bd87686891b2662c5d",
+      "subject": "Keep the 0.2.0 recovery receipts attributed to their original release"
+    },
+    {
+      "sha": "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+      "parents": [
+        "27cf27701c99b68c873a4796454883442ff792a9"
+      ],
+      "tree": "e3a6c60e4bdd5fa256f7ffa74dbbde0d051a3cf6",
+      "subject": "Apply the last quality selection after Auto Fit, exercise the race and add the scoped ZXing mirror"
+    },
+    {
+      "sha": "dbd753d161f49410e6060d090004584b81f96ea2",
+      "parents": [
+        "1e2e20384d0cf37c08bb3623ec726ef0bee02436"
+      ],
+      "tree": "bcc006f82a026cf268ec8397f26b17ada20a8933",
+      "subject": "Preserve the full development plan, Preview gates and Android owner-controlled recovery checklist"
+    },
+    {
+      "sha": "b01a456075b73aa58a0cfbe8f79c7be7be488643",
+      "parents": [
+        "dbd753d161f49410e6060d090004584b81f96ea2"
+      ],
+      "tree": "01c15e81ab65443ed0cd1ce2e902279aa4d78f75",
+      "subject": "Schedule measured snapshot bytes and streaming focus independently of control focus"
+    },
+    {
+      "sha": "1ee5a61a2238bb8b7faaab8db11ade72b13213ac",
+      "parents": [
+        "b01a456075b73aa58a0cfbe8f79c7be7be488643"
+      ],
+      "tree": "13cefaa25202c731eae374fd15081ea715ead74e",
+      "subject": "Coordinate snapshot budgets across panes, expose focus controls and negotiate low-resolution host probes"
+    },
+    {
+      "sha": "d42261b222699b71c847b5f56a9dbb59fe05efe5",
+      "parents": [
+        "1ee5a61a2238bb8b7faaab8db11ade72b13213ac"
+      ],
+      "tree": "9619d0b9a430e1c96194198f3fd65c314265ca80",
+      "subject": "Restore authorized Android Host sessions and pairing after process loss, respect owner stop and monitor private displays"
+    },
+    {
+      "sha": "15739baca76d4ae68864294310c1309829907191",
+      "parents": [
+        "d42261b222699b71c847b5f56a9dbb59fe05efe5"
+      ],
+      "tree": "76af7977e7c0c2f452838e9f5dc51dc7c60db4cc",
+      "subject": "Pair Web with trusted WUT2 hosts over an explicitly approved HTTPS and WSS relay"
+    },
+    {
+      "sha": "c3178b9ae6dd0218fd27deb1d5a545fadbaa625a",
+      "parents": [
+        "15739baca76d4ae68864294310c1309829907191"
+      ],
+      "tree": "584ec978f8ad574306695ba73d402e3f177f79d1",
+      "subject": "Let Android owners approve a Web relay and persist restrictions before a recovery checkpoint"
+    },
+    {
+      "sha": "f402b08dc25e9c5882f659419a94687acf9b58ed",
+      "parents": [
+        "c3178b9ae6dd0218fd27deb1d5a545fadbaa625a"
+      ],
+      "tree": "9f5b584624c5345b4f7cb6a7bafa24bb785d995e",
+      "subject": "Checkpoint the same-origin Update Center, pinned rollback package and three-engine tests for handoff"
+    },
+    {
+      "sha": "40fba4e0d552fad8ba0ce88678445fbc1070c0cf",
+      "parents": [
+        "f402b08dc25e9c5882f659419a94687acf9b58ed"
+      ],
+      "tree": "918f38cc6aaebf39a8c8b300632b69e29d7a299b",
+      "subject": "Emergency handoff with QA failure, full branch and file inventory, release gates and restart instructions"
+    },
+    {
+      "sha": "0c75a7f581b9b5e3a5cd6084422961d798f681cd",
+      "parents": [
+        "40fba4e0d552fad8ba0ce88678445fbc1070c0cf"
+      ],
+      "tree": "90f8719dd34fee306c2901adacaee915b3d260de",
+      "subject": "fix: protect Gateway clipboard responses and checkpoint autonomous takeover"
+    },
+    {
+      "sha": "d28edc302c7d2c486039e481ebd003c72c8eb9c6",
+      "parents": [
+        "0c75a7f581b9b5e3a5cd6084422961d798f681cd"
+      ],
+      "tree": "18a5175940066d553699ef80e362c6601b35f270",
+      "subject": "Preserve reviewed recovery, streaming budget and Update Center work"
+    },
+    {
+      "sha": "31b286ecab3d53f12433b9adcf075d7bba6da20a",
+      "parents": [
+        "d28edc302c7d2c486039e481ebd003c72c8eb9c6"
+      ],
+      "tree": "d762d8b752f8772eb5495771e1d46d544bff9fe5",
+      "subject": "Keep hidden recovered Android tabs asleep and prepare Preview qualification"
+    },
+    {
+      "sha": "34632d163cc667b603d08205411579e9e3a92f0e",
+      "parents": [
+        "31b286ecab3d53f12433b9adcf075d7bba6da20a"
+      ],
+      "tree": "04b09f03ed763a8c09c56f0b9905fa4b92913de2",
+      "subject": "Fix Preview qualification regressions and preserve verified recovery"
+    },
+    {
+      "sha": "4d6581bbf0449cf35f101f438b6a2b959983bfef",
+      "parents": [
+        "34632d163cc667b603d08205411579e9e3a92f0e"
+      ],
+      "tree": "b724e446deac2e438caa56588d39532f0025bf6b",
+      "subject": "docs: checkpoint verified Preview web and native qualification"
+    },
+    {
+      "sha": "701927a6880c274940fbf9e970e852d42b7aa3cf",
+      "parents": [
+        "4d6581bbf0449cf35f101f438b6a2b959983bfef"
+      ],
+      "tree": "794c0155951dba25944e35a75587659253cfca45",
+      "subject": "Bound native peer response lifetimes and record API35 qualification"
+    },
+    {
+      "sha": "71c6ab8fa11d4649892f8aac9184cf5d4f27c15d",
+      "parents": [
+        "701927a6880c274940fbf9e970e852d42b7aa3cf"
+      ],
+      "tree": "2c4a306a434089a7ab5e3e5226ff5fe7af9e179d",
+      "subject": "Preserve reviewed native transport repairs and receiver capability checkpoint"
+    },
+    {
+      "sha": "8620e2b2ab386df03d783b14994a0452175f39b3",
+      "parents": [
+        "71c6ab8fa11d4649892f8aac9184cf5d4f27c15d"
+      ],
+      "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+      "subject": "Complete reviewed receiver lifecycle repairs for Preview qualification"
+    },
+    {
+      "sha": "865d28e747c7f0c91fad96dbe70acec6c010ee0e",
+      "parents": [
+        "8620e2b2ab386df03d783b14994a0452175f39b3"
+      ],
+      "tree": "6f36efc2fce1d7ab06ff4c85ef30d512bbdde983",
+      "subject": "docs: preserve 8620 qualification failures and completed evidence"
+    },
+    {
+      "sha": "e8f1865254747eedafc91aae21e75458a8c97391",
+      "parents": [
+        "865d28e747c7f0c91fad96dbe70acec6c010ee0e"
+      ],
+      "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+      "subject": "Repair Host capture cancellation and pinned distribution"
+    },
+    {
+      "sha": "e0edf4b4379f15bb82728ad5dfe937ccf6fe438f",
+      "parents": [
+        "e8f1865254747eedafc91aae21e75458a8c97391"
+      ],
+      "tree": "133ac3c87dbbee6ef77d2c95963c3e9a9605c245",
+      "subject": "docs: checkpoint independently verified e8f qualification while duration gates continue"
+    },
+    {
+      "sha": "e7a59afcaba550d6e030ef28044087f086403d63",
+      "parents": [
+        "e0edf4b4379f15bb82728ad5dfe937ccf6fe438f"
+      ],
+      "tree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025",
+      "subject": "Read fullscreen confirmation after UI observation and preserve original failure evidence"
+    },
+    {
+      "sha": "b93b1f549f0a06bb4a44ea04a41175844926cea4",
+      "parents": [
+        "e7a59afcaba550d6e030ef28044087f086403d63"
+      ],
+      "tree": "e5a8a753d15cdc0bba32e618571f6dfcc83c7fc0",
+      "subject": "Keep exact profile retirements durable across process loss"
+    },
+    {
+      "sha": "3509cbc8ce51ce30ec2872f2e318c17ccc45262e",
+      "parents": [
+        "b93b1f549f0a06bb4a44ea04a41175844926cea4"
+      ],
+      "tree": "f9082fe0778dd8c0d1b670d97794e2b4e05a80cc",
+      "subject": "Clarify cached Host dashboard previews"
+    },
+    {
+      "sha": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+      "parents": [
+        "3509cbc8ce51ce30ec2872f2e318c17ccc45262e"
+      ],
+      "tree": "cabb257a0b6f954508b7eedae4782f38c24413ca",
+      "subject": "Checkpoint profile retirement repair and original qualification evidence"
+    },
+    {
+      "sha": "0572dccc30362119fd5b8b54a8b5645c20f4a460",
+      "parents": [
+        "bc3960a2084a55c8ece19bce98538d1b87dd790c"
+      ],
+      "tree": "dd0f502e8b0062c25718b61f65ba8706ae146cb4",
+      "subject": "Observe host runner resources around Android device qualification"
+    },
+    {
+      "sha": "ac0bb57694668c3c4e75b77690ed796b6138a09e",
+      "parents": [
+        "0572dccc30362119fd5b8b54a8b5645c20f4a460"
+      ],
+      "tree": "975520ce75a1177953ed9ed773787acefd573d56",
+      "subject": "Preserve canonical timeout timing and runner observation evidence"
+    },
+    {
+      "sha": "032e4eaf920100b079afeab580bc083d1aa27695",
+      "parents": [
+        "bc3960a2084a55c8ece19bce98538d1b87dd790c"
+      ],
+      "tree": "f81f71f83141246b80ec39532df81798b6993992",
+      "subject": "Preserve ordered retirement checkpoints during concurrent saves"
+    },
+    {
+      "sha": "ea0b69f0aef8c770180c7d9278f3d259c02004e9",
+      "parents": [
+        "032e4eaf920100b079afeab580bc083d1aa27695"
+      ],
+      "tree": "611fe4ac61bc41ecbbcb67ddfa02025e0908a3aa",
+      "subject": "Preserve retirement ordering repair and failed device evidence"
+    },
+    {
+      "sha": "176bdbe02a53836d4764737405dfb9ea7094ed58",
+      "parents": [
+        "bc3960a2084a55c8ece19bce98538d1b87dd790c"
+      ],
+      "tree": "bd7ffd8dffefec2d834086e4b0a916d684a4e64c",
+      "subject": "Expire legacy held input independently of snapshot polling"
+    },
+    {
+      "sha": "f797fce832482db696b720d3125134ef6b4c71f8",
+      "parents": [
+        "176bdbe02a53836d4764737405dfb9ea7094ed58"
+      ],
+      "tree": "3fe1ed105ff8ea04ea246656c5d607dd57792f44",
+      "subject": "Preserve legacy input lease proof and handoff"
+    },
+    {
+      "sha": "c8b1812526921cd0b4f355ee8d30a1c3404f5de5",
+      "parents": [
+        "f797fce832482db696b720d3125134ef6b4c71f8"
+      ],
+      "tree": "18efafd68a1d70df44533dab3ad7311e722946f3",
+      "subject": "Clarify native frame counts for each lease execution"
+    },
+    {
+      "sha": "0cd13b319153bbacadad12d43d07417df1ffd421",
+      "parents": [
+        "c8b1812526921cd0b4f355ee8d30a1c3404f5de5",
+        "ea0b69f0aef8c770180c7d9278f3d259c02004e9",
+        "ac0bb57694668c3c4e75b77690ed796b6138a09e"
+      ],
+      "tree": "9b45a8b375e3cadca2ec65e991ffb9200dc12310",
+      "subject": "Integrate native input leases, ordered retirement writes and Android runner diagnostics"
+    },
+    {
+      "sha": "8b639dbc53eeeb9c9c3d715a2b2b88b394164051",
+      "parents": [
+        "0cd13b319153bbacadad12d43d07417df1ffd421"
+      ],
+      "tree": "fed2e3b5232ff3c20e2571fa2f69203e169d7291",
+      "subject": "Keep Android notices clear of toolbar accessibility controls"
+    },
+    {
+      "sha": "c46096156fb85a9b8e966fc07a6aca9bd739cecd",
+      "parents": [
+        "8b639dbc53eeeb9c9c3d715a2b2b88b394164051"
+      ],
+      "tree": "24acd7c43272d0d0baf4dd25766db052ab42bdf1",
+      "subject": "Preserve all seven original Cloud reports and failed Android scope on bc3960a"
+    },
+    {
+      "sha": "105db51fe507d05b743fea0592a535d40117c6e4",
+      "parents": [
+        "c46096156fb85a9b8e966fc07a6aca9bd739cecd"
+      ],
+      "tree": "5c7925652419dd90c4b04258f92f721963f6ddca",
+      "subject": "Pace real localization drags and reject malformed Cloud control traces"
+    },
+    {
+      "sha": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+      "parents": [
+        "105db51fe507d05b743fea0592a535d40117c6e4"
+      ],
+      "tree": "8b097947776609e5db86ff4c050826031d964758",
+      "subject": "Release owned keys across focus and modifier changes without disturbing snapshot requests"
+    },
+    {
+      "sha": "f3f96403be0c5d1ab5c1bed5164801b5fa80cd2a",
+      "parents": [
+        "48af8cdf02594d14f102d06cc6fbf337635c1f7f"
+      ],
+      "tree": "9beee32ee9256c6327a566c76af942b937081ac7",
+      "subject": "Preserve accepted retirement checkpoints when a later save is rejected"
+    },
+    {
+      "sha": "35fd0a4e8513a183249908a76f101640f87c3180",
+      "parents": [
+        "f3f96403be0c5d1ab5c1bed5164801b5fa80cd2a"
+      ],
+      "tree": "17e5dfbc2575e09a0ff57a7bf557ec4078023a0d",
+      "subject": "Keep current four-agent handoff concise and preserve all previous checkpoints"
+    },
+    {
+      "sha": "5a59c99a65cc324ccaf59f087c87226a4b52bdf1",
+      "parents": [
+        "35fd0a4e8513a183249908a76f101640f87c3180"
+      ],
+      "tree": "9d47cf113fabc603b8dcd97d589afe678831d8ed",
+      "subject": "Preserve verified JVM, input-lease and original CI evidence during continued qualification"
+    },
+    {
+      "sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "parents": [
+        "5a59c99a65cc324ccaf59f087c87226a4b52bdf1"
+      ],
+      "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+      "subject": "Integrate reviewed session, input recovery, Host retention and native observer fixes"
+    },
+    {
+      "sha": "c6d4b2c7aa85c9130e1710ab86ecefdd0d907cde",
+      "parents": [
+        "434f871de9c3c6f54036ac0fe4221cbccac7a4a2"
+      ],
+      "tree": "93ff50c2c31a14a5b69102572ee53617e1f37a5a",
+      "subject": "Preserve original Android diagnostics and frozen 434f871 qualification identity"
+    },
+    {
+      "sha": "99b10c5d4e863fd8a75af9d7474f0a52dbe3903f",
+      "parents": [
+        "c6d4b2c7aa85c9130e1710ab86ecefdd0d907cde"
+      ],
+      "tree": "93a9e1ff6011c56313cd80430903e4a4df23e9cb",
+      "subject": "Preserve fresh Cloud smoke originals and the unresolved authenticated recovery failure"
+    },
+    {
+      "sha": "2cce642e63e3b0e9f16a351061d3214fdaa16509",
+      "parents": [
+        "99b10c5d4e863fd8a75af9d7474f0a52dbe3903f"
+      ],
+      "tree": "8d00440d580821422919f21d8a57ad83f2681cec",
+      "subject": "Defer endurance per owner and checkpoint verified peer cleanup correction"
+    },
+    {
+      "sha": "f5688dec01fa05047ce49574c5861eee0f20dca6",
+      "parents": [
+        "2cce642e63e3b0e9f16a351061d3214fdaa16509"
+      ],
+      "tree": "77d90b318d29ef27ac56340687af167d7afad1ce",
+      "subject": "Preserve original native qualification and completed endurance cancellation"
+    },
+    {
+      "sha": "8beb1ed8f2c003043af1674ea9508ca7d5febd40",
+      "parents": [
+        "f5688dec01fa05047ce49574c5861eee0f20dca6"
+      ],
+      "tree": "32f0a210332fc6304a8a6974063b26a5501859d4",
+      "subject": "Preserve isolated API 35 limits, final Web infrastructure failure and compact handoff"
+    },
+    {
+      "sha": "d61904ee6a928f52e8ac04b4c04e0cca1111b897",
+      "parents": [
+        "8beb1ed8f2c003043af1674ea9508ca7d5febd40"
+      ],
+      "tree": "4e25c032885f879108e0485bec5912e4cd119d16",
+      "subject": "Checkpoint the reviewed state-prelude diagnostic and verified publication receipts"
+    },
+    {
+      "sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+      "parents": [
+        "d61904ee6a928f52e8ac04b4c04e0cca1111b897"
+      ],
+      "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+      "subject": "Correct profile observation and exact receiver cleanup assertions for short qualification"
+    },
+    {
+      "sha": "ccffddc59148a9578a7acbc93a8110f76b61fde1",
+      "parents": [
+        "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+      ],
+      "tree": "72757605dc6c538a97d379f0a2e139f6c9cc167a",
+      "subject": "Preserve full native diagnostic originals and fresh qualification startup failure"
+    },
+    {
+      "sha": "384b040f8ddce9f5955b61653b9bf33743301c7c",
+      "parents": [
+        "ccffddc59148a9578a7acbc93a8110f76b61fde1"
+      ],
+      "tree": "d86802ea5cef8b1d0d0e0d3828961bda1ac9454f",
+      "subject": "Preserve all fresh Web and Runtime original evidence and validated gates"
+    },
+    {
+      "sha": "057eece150952196dea642356fc7a367d99f58cb",
+      "parents": [
+        "384b040f8ddce9f5955b61653b9bf33743301c7c"
+      ],
+      "tree": "232d5a26a778958ca0e544d1a4bd6f947b5f81cb",
+      "subject": "Preserve eight current Android shadows and independent package, network and retry evidence"
+    },
+    {
+      "sha": "8bdc5688d304b0389b25770ac54f6aac39bbb633",
+      "parents": [
+        "057eece150952196dea642356fc7a367d99f58cb"
+      ],
+      "tree": "04947acb979774b3dbf3f20ad6430220cc3ff832",
+      "subject": "docs: preserve all accepted API 35 originals for frozen 8e4a54b"
+    },
+    {
+      "sha": "633d480bc80c4a64e311ae34d8598190f0fa63ce",
+      "parents": [
+        "8bdc5688d304b0389b25770ac54f6aac39bbb633"
+      ],
+      "tree": "ee27688c31500ab4e2b7ecb13fd00e1230874431",
+      "subject": "docs: retain complete accepted canonical native and JVM proof for 8e4a54b"
+    },
+    {
+      "sha": "5e79b96d7ca28a233145358fa25c662681cf7863",
+      "parents": [
+        "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "633d480bc80c4a64e311ae34d8598190f0fa63ce"
+      ],
+      "tree": "07861be305d7e7adbf001ba20145a95ddd0d36bb",
+      "subject": "docs: freeze final Preview qualification after complete short CI acceptance"
+    },
+    {
+      "sha": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+      "parents": [
+        "5e79b96d7ca28a233145358fa25c662681cf7863"
+      ],
+      "tree": "2688d434cdbc5ca93d643ca75576876bc369117f",
+      "subject": "docs: schedule final Preview qualification once on exact main"
+    },
+    {
+      "sha": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+      "parents": [
+        "e4e77c6cfb2c257c9250fa2e702616690a86ef33"
+      ],
+      "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+      "subject": "fix: always start Runtime workflow before source-impact evaluation"
+    },
+    {
+      "sha": "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae",
+      "parents": [
+        "f1597607f6bddfe51318ad7254309934ae9d2bc4"
+      ],
+      "tree": "af90cc3b02591d0323cf39bd1451a27811d28989",
+      "subject": "Web 0.3.6 Fit 4: dock Cloud controls outside the picture and pin the viewport and swipe fixes"
+    }
+  ],
+  "actualParentChains": {
+    "candidateToPR30": [
+      "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+      "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+      "5e79b96d7ca28a233145358fa25c662681cf7863",
+      "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+      "d61904ee6a928f52e8ac04b4c04e0cca1111b897",
+      "8beb1ed8f2c003043af1674ea9508ca7d5febd40",
+      "f5688dec01fa05047ce49574c5861eee0f20dca6",
+      "2cce642e63e3b0e9f16a351061d3214fdaa16509",
+      "99b10c5d4e863fd8a75af9d7474f0a52dbe3903f",
+      "c6d4b2c7aa85c9130e1710ab86ecefdd0d907cde",
+      "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "5a59c99a65cc324ccaf59f087c87226a4b52bdf1",
+      "35fd0a4e8513a183249908a76f101640f87c3180",
+      "f3f96403be0c5d1ab5c1bed5164801b5fa80cd2a",
+      "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+      "105db51fe507d05b743fea0592a535d40117c6e4",
+      "c46096156fb85a9b8e966fc07a6aca9bd739cecd",
+      "8b639dbc53eeeb9c9c3d715a2b2b88b394164051",
+      "0cd13b319153bbacadad12d43d07417df1ffd421",
+      "ea0b69f0aef8c770180c7d9278f3d259c02004e9",
+      "032e4eaf920100b079afeab580bc083d1aa27695",
+      "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+      "3509cbc8ce51ce30ec2872f2e318c17ccc45262e",
+      "b93b1f549f0a06bb4a44ea04a41175844926cea4",
+      "e7a59afcaba550d6e030ef28044087f086403d63",
+      "e0edf4b4379f15bb82728ad5dfe937ccf6fe438f",
+      "e8f1865254747eedafc91aae21e75458a8c97391",
+      "865d28e747c7f0c91fad96dbe70acec6c010ee0e",
+      "8620e2b2ab386df03d783b14994a0452175f39b3",
+      "71c6ab8fa11d4649892f8aac9184cf5d4f27c15d",
+      "701927a6880c274940fbf9e970e852d42b7aa3cf",
+      "4d6581bbf0449cf35f101f438b6a2b959983bfef",
+      "34632d163cc667b603d08205411579e9e3a92f0e",
+      "31b286ecab3d53f12433b9adcf075d7bba6da20a",
+      "d28edc302c7d2c486039e481ebd003c72c8eb9c6",
+      "0c75a7f581b9b5e3a5cd6084422961d798f681cd",
+      "40fba4e0d552fad8ba0ce88678445fbc1070c0cf",
+      "f402b08dc25e9c5882f659419a94687acf9b58ed",
+      "c3178b9ae6dd0218fd27deb1d5a545fadbaa625a",
+      "15739baca76d4ae68864294310c1309829907191",
+      "d42261b222699b71c847b5f56a9dbb59fe05efe5",
+      "1ee5a61a2238bb8b7faaab8db11ade72b13213ac",
+      "b01a456075b73aa58a0cfbe8f79c7be7be488643",
+      "dbd753d161f49410e6060d090004584b81f96ea2",
+      "1e2e20384d0cf37c08bb3623ec726ef0bee02436"
+    ],
+    "PR30ToPR29": [
+      "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+      "27cf27701c99b68c873a4796454883442ff792a9",
+      "3bfa8b5d5acb6eec906851eab1a3d7b6496cd547",
+      "e1dfdc1d5bc82ecb1e3d1c62f60d21f6f0109b27",
+      "ce4f1905152663758842257223f3e32d9503960a",
+      "990ea43b57c6b0e54f16902f25371e15d23b415a",
+      "5754209a47701358585878c4495988d96b523e66",
+      "07ff4ea48a4ebbe5123729046429490299fcd3bd",
+      "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae"
+    ],
+    "candidateToPR29": [
+      "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+      "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+      "5e79b96d7ca28a233145358fa25c662681cf7863",
+      "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+      "d61904ee6a928f52e8ac04b4c04e0cca1111b897",
+      "8beb1ed8f2c003043af1674ea9508ca7d5febd40",
+      "f5688dec01fa05047ce49574c5861eee0f20dca6",
+      "2cce642e63e3b0e9f16a351061d3214fdaa16509",
+      "99b10c5d4e863fd8a75af9d7474f0a52dbe3903f",
+      "c6d4b2c7aa85c9130e1710ab86ecefdd0d907cde",
+      "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "5a59c99a65cc324ccaf59f087c87226a4b52bdf1",
+      "35fd0a4e8513a183249908a76f101640f87c3180",
+      "f3f96403be0c5d1ab5c1bed5164801b5fa80cd2a",
+      "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+      "105db51fe507d05b743fea0592a535d40117c6e4",
+      "c46096156fb85a9b8e966fc07a6aca9bd739cecd",
+      "8b639dbc53eeeb9c9c3d715a2b2b88b394164051",
+      "0cd13b319153bbacadad12d43d07417df1ffd421",
+      "ea0b69f0aef8c770180c7d9278f3d259c02004e9",
+      "032e4eaf920100b079afeab580bc083d1aa27695",
+      "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+      "3509cbc8ce51ce30ec2872f2e318c17ccc45262e",
+      "b93b1f549f0a06bb4a44ea04a41175844926cea4",
+      "e7a59afcaba550d6e030ef28044087f086403d63",
+      "e0edf4b4379f15bb82728ad5dfe937ccf6fe438f",
+      "e8f1865254747eedafc91aae21e75458a8c97391",
+      "865d28e747c7f0c91fad96dbe70acec6c010ee0e",
+      "8620e2b2ab386df03d783b14994a0452175f39b3",
+      "71c6ab8fa11d4649892f8aac9184cf5d4f27c15d",
+      "701927a6880c274940fbf9e970e852d42b7aa3cf",
+      "4d6581bbf0449cf35f101f438b6a2b959983bfef",
+      "34632d163cc667b603d08205411579e9e3a92f0e",
+      "31b286ecab3d53f12433b9adcf075d7bba6da20a",
+      "d28edc302c7d2c486039e481ebd003c72c8eb9c6",
+      "0c75a7f581b9b5e3a5cd6084422961d798f681cd",
+      "40fba4e0d552fad8ba0ce88678445fbc1070c0cf",
+      "f402b08dc25e9c5882f659419a94687acf9b58ed",
+      "c3178b9ae6dd0218fd27deb1d5a545fadbaa625a",
+      "15739baca76d4ae68864294310c1309829907191",
+      "d42261b222699b71c847b5f56a9dbb59fe05efe5",
+      "1ee5a61a2238bb8b7faaab8db11ade72b13213ac",
+      "b01a456075b73aa58a0cfbe8f79c7be7be488643",
+      "dbd753d161f49410e6060d090004584b81f96ea2",
+      "1e2e20384d0cf37c08bb3623ec726ef0bee02436",
+      "27cf27701c99b68c873a4796454883442ff792a9",
+      "3bfa8b5d5acb6eec906851eab1a3d7b6496cd547",
+      "e1dfdc1d5bc82ecb1e3d1c62f60d21f6f0109b27",
+      "ce4f1905152663758842257223f3e32d9503960a",
+      "990ea43b57c6b0e54f16902f25371e15d23b415a",
+      "5754209a47701358585878c4495988d96b523e66",
+      "07ff4ea48a4ebbe5123729046429490299fcd3bd",
+      "39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae"
+    ]
+  },
+  "conclusion": "PR29 head is an ancestor of PR30 head, which is an ancestor of the current PR31 candidate. Both original committed histories are already included; no separate content merge is necessary. Subsequent candidate edits may change earlier file bytes.",
+  "limits": "The300-row compare file list is not a complete file-diff review and is not used for inclusion. Actual DAG paths and authoritative zero-behind merge-base metadata prove inclusion. Ahead counts count commits, not shortest-path edge lengths. Recheck heads if other branches advance before merge.",
+  "wrapperSetupNotes": [
+    "Passing the entire API response exceeded local exec argument size before any action; only complete relevant parent metadata is retained.",
+    "An initial assertion incorrectly equated ahead-commit counts with shortest ancestry-path edges; it was rejected. Actual DAG paths were then recomputed without assuming linear history."
+  ]
+}

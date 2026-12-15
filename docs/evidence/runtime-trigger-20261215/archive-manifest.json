@@ -1,0 +1,89 @@
+{
+  "archive": "e4-web-and-runtime-trigger-originals.zip",
+  "bytes": 609183,
+  "sha256": "bd6ee5ca0ac157d00477f7d6289cf78639797f3eaac74424139a09eec4907cfc",
+  "members": {
+    "initial-pr.json": {
+      "bytes": 53457,
+      "sha256": "7c4af9b974346d53a4470abc1849937bcc34787e93d85fb5e99db6d5f035b39c"
+    },
+    "initial-runs.json": {
+      "bytes": 36977,
+      "sha256": "c920dfa586c9f071d1b3e09d5e87eafb701f7f45546fa6bd2f5fcd454f91df9d"
+    },
+    "current-run.json": {
+      "bytes": 17437,
+      "sha256": "d0336cc473e9021fce8b7e271dad3a2a1083ba235976423af60ed72db44b25bd"
+    },
+    "current-jobs.json": {
+      "bytes": 8931,
+      "sha256": "bd5e4361eb9356c27ffc36df2b1da4972d1b6aa36c6d0496c0fed6815b9d142a"
+    },
+    "current-artifacts.json": {
+      "bytes": 940,
+      "sha256": "30abb7ab55d82db4d92f9f8181a0a94ecf259f8689ba10f389e0c955aacdacc9"
+    },
+    "original-run.json": {
+      "bytes": 17447,
+      "sha256": "6cc690bd0525a5b0d20a82b16a9241ae51cdd3a5e6fd96108441bb95ccdc251f"
+    },
+    "original-jobs.json": {
+      "bytes": 62769,
+      "sha256": "dbd5de797b4e549e29217d0eedbb22035f86ceac4be904756118842f6e6c6157"
+    },
+    "original-artifacts.json": {
+      "bytes": 8553,
+      "sha256": "90f75eab9d8a91f57908e541707313e165cac9da3f66aa4934a7a50882d97181"
+    },
+    "original-commit.json": {
+      "bytes": 2969,
+      "sha256": "0a813c390815b2d5d2108dcf3f7484bf0caf8af830d1bb4b40f2f9e8d2355406"
+    },
+    "original-tree.json": {
+      "bytes": 1016625,
+      "sha256": "d6e55c33fb6d3f28a61c6119ccfa8d6a18afb95ce4fe9622e97e8d05ac10c7fe"
+    },
+    "exact-ancestry.json": {
+      "bytes": 1448720,
+      "sha256": "9aad01a447bf75314acd99a08233386f78229bb34da987fd092b422fdd6ad308"
+    },
+    "base-compare.json": {
+      "bytes": 1710932,
+      "sha256": "87f23fe0b9ebbcbbf685254d17030e4f28d0cf79cb3ad0c99e86a06fc2c61b07"
+    },
+    "runtime-baseline-run.json": {
+      "bytes": 17477,
+      "sha256": "b59161a47bf8305c68f629e17a0fa0ed92fe8d5fff26bd072af93d791b0fc400"
+    },
+    "current-head-runs.json": {
+      "bytes": 36980,
+      "sha256": "4bf575dc900ad353806ff28e1de605ea8b52cbcbeab694fa4c8fca1abe864e17"
+    },
+    "original-16830716032.zip": {
+      "bytes": 3849,
+      "sha256": "a4ed43a0a3684122a89b41cbeb57d9139c644d4bb62d9620e19df148358471c4"
+    },
+    "source.json": {
+      "bytes": 8234,
+      "sha256": "66a6697debddcf35e7326155ab81fe37bcc45796ce176c10b8debbe2dc186fb7"
+    },
+    "web-evidence-job-152168232180.log.gz": {
+      "bytes": 4644,
+      "sha256": "4850854c718be06bb82052ae05ab124de529232c992c0ca0223e8aecfe985be7"
+    },
+    "verify-incremental-web.py": {
+      "bytes": 4845,
+      "sha256": "7beac229714a677e2ec824709aeffcdccaf84b20040138eb5c7e6c7412abc377"
+    },
+    "incremental-gate/verification.json": {
+      "bytes": 13346,
+      "sha256": "6fc87b22dd9f3cfd2862e6be8d13fe8069405563d842ef54e94de1ade54d6489"
+    },
+    "runtime-trigger-review.json": {
+      "bytes": 3516,
+      "sha256": "e93cadaa7f71ba5aa89f846ab2744ade4728367005fb82e194ba4bbb3ecf352a"
+    }
+  },
+  "excluded": "Temporary connector download URL transport is deliberately excluded. Expanded reproducible validation folders and already retained original8e4 ZIPs are not duplicated.",
+  "baselineArchives": "docs/evidence/web-runtime-8e4/archives in the earlier checkpoint; use the source-bound original-archives manifest to resolve the same nine original ZIPs."
+}

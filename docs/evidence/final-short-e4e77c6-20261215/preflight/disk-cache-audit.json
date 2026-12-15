@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-15T01:03:51.586245+00:00",
+  "scope": "Read-only cache recovery proposal; no deletion performed",
+  "diskBefore": {
+    "total": 20957446144,
+    "used": 18847272960,
+    "free": 1019654144
+  },
+  "duplicateDerivedInstallers": [
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/desktop-linux/wut-browser-0.2.1.deb",
+      "bytes": 127258488,
+      "sha256": "83556ccb2ff084702a82c2fdc6e63e0d8f08003f0ddaa0879bef9973f3542cdd",
+      "retainedZip": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16820174111.zip",
+      "member": "wut-browser-0.2.1.deb",
+      "byteIdentical": true,
+      "category": "duplicate-derived-installer",
+      "deletionAuthorized": false
+    },
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/desktop-linux/wut-browser-0.2.1.AppImage",
+      "bytes": 129311055,
+      "sha256": "7deab9431478230392dacc4b8a398541dfcf15ffad7058c682936c61aa909ead",
+      "retainedZip": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16820174111.zip",
+      "member": "wut-browser-0.2.1.AppImage",
+      "byteIdentical": true,
+      "category": "duplicate-derived-installer",
+      "deletionAuthorized": false
+    },
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/desktop-windows/wut-browser-0.2.1-portable.exe",
+      "bytes": 112742509,
+      "sha256": "f95a4a3f345348b1f0eb8e51f657f1d655c3a986e9b595902a60e4263e4aabef",
+      "retainedZip": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16823220942.zip",
+      "member": "wut-browser-0.2.1-portable.exe",
+      "byteIdentical": true,
+      "category": "duplicate-derived-installer",
+      "deletionAuthorized": false
+    },
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/desktop-windows/wut-browser-0.2.1-setup.exe",
+      "bytes": 124457187,
+      "sha256": "ada3851b081cbb3a360ea9d4d14b8e0480235be55208a2b49b24d629e9d91174",
+      "retainedZip": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16823220942.zip",
+      "member": "wut-browser-0.2.1-setup.exe",
+      "byteIdentical": true,
+      "category": "duplicate-derived-installer",
+      "deletionAuthorized": false
+    }
+  ],
+  "derivedRecoverableBytes": 493769239,
+  "providerRecoverableOriginalCaches": [
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16821188569.zip",
+      "bytes": 377805742,
+      "sha256": "9bfc520ce5c9ecf2b6deccc2f8f7139a0bb5b9ad7e6ed2dc157e4cd5132f0109",
+      "artifact": 16821188569,
+      "artifactName": "cloud-image-1",
+      "producerRun": 49418134247,
+      "expired": false,
+      "expiresAt": "2026-12-28T23:23:20Z",
+      "category": "re-downloadable-original-cache",
+      "retainOriginalProvider": true,
+      "deletionAuthorized": false
+    },
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16820174111.zip",
+      "bytes": 257316831,
+      "sha256": "bedf3396c25a288d26eb626dc43c82510f1b381bfaf16607cf46f28b5da28512",
+      "artifact": 16820174111,
+      "artifactName": "desktop-linux-1",
+      "producerRun": 49418134247,
+      "expired": false,
+      "expiresAt": "2027-01-13T23:22:47Z",
+      "category": "re-downloadable-original-cache",
+      "retainOriginalProvider": true,
+      "deletionAuthorized": false
+    },
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16823220942.zip",
+      "bytes": 237224457,
+      "sha256": "a85403ac08916d3cd7f46d7f7b61ab0825330a09b3f0f83d26b7fa5b26a88712",
+      "artifact": 16823220942,
+      "artifactName": "desktop-windows-1",
+      "producerRun": 49418134247,
+      "expired": false,
+      "expiresAt": "2027-01-13T23:26:32Z",
+      "category": "re-downloadable-original-cache",
+      "retainOriginalProvider": true,
+      "deletionAuthorized": false
+    }
+  ],
+  "providerRecoverableBytes": 872347030,
+  "durableReceipts": [
+    {
+      "ref": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+      "path": "docs/evidence/qualification-434f871-20261215/host-desktop-checkpoint.json",
+      "sha256": "e699a87fc6648dcfb29e7b90dc0915770d78b27ce6b1ef77a4a21e501f28c93c",
+      "bytes": 10498
+    },
+    {
+      "ref": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+      "path": "docs/evidence/qualification-434f871-20261215/desktop-linux-validation.json",
+      "sha256": "4fcdee42159f5d17e185845151a9b5945b14e8ef0a08b206b99f5dcd719ba1ca",
+      "bytes": 7461,
+      "localReceiptExactBytes": true
+    },
+    {
+      "ref": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+      "path": "docs/evidence/qualification-434f871-20261215/desktop-windows-validation.json",
+      "sha256": "b32611f7dd3ab20582e19a8f8466cc4a183f35ea18ca0319c34d8fb096926c79",
+      "bytes": 7434,
+      "localReceiptExactBytes": true
+    },
+    {
+      "ref": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+      "path": "docs/evidence/qualification-434f871-20261215/image-validation.json",
+      "sha256": "b133a9a3a6a9ab1479c6e89892cb5890773d79622f01a5042e870877128c1014",
+      "bytes": 636,
+      "localReceiptExactBytes": true
+    }
+  ],
+  "caveat": "Provider archives expire on the listed dates. Proposed original-cache removal does not establish indefinite original preservation; keep digest receipts and re-download before expiry if continued archive retention is required. Source, tests, SDK, Gradle caches, 8e4 originals, failure logs and all small evidence originals remain outside this proposal."
+}

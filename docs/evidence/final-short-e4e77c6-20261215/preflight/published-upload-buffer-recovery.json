@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-15T01:10:22.754486+00:00",
+  "authorization": "Root authorized ONLY audited generated base64 upload buffers whose exact source blobs are retained locally and verified published; payload metadata and regeneration receipts retained",
+  "auditSha256": "cbe1a5793b1a1b99e3aab0373ad2809c7770a02889a80502d8894a4fb25a7a71",
+  "removedCount": 515,
+  "removedLogicalBytes": 239840016,
+  "publishedRef": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+  "publishedTree": "2688d434cdbc5ca93d643ca75576876bc369117f",
+  "uniqueLocalAndPublishedSourceBlobs": 502,
+  "beforeFreeBytes": 1200734208,
+  "afterFreeBytes": 1441640448,
+  "observedFreeDelta": 240906240,
+  "onlyExactAuditedBufferPathsRemoved": true,
+  "originalArtifactsSourcesGitBlobsPayloadMetadataAndRegenerationReceiptsUntouched": true,
+  "regeneration": "For any audited row, read the exact durableRef:durablePath Git blob and base64 encode its unchanged bytes. The decoded and encoded SHA256 digests are retained in the audit."
+}

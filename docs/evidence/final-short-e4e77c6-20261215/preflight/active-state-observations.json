@@ -1,0 +1,15 @@
+{
+  "observedAt": "2026-12-15T01:09:57.414Z",
+  "inProgress": {
+    "total_count": 0,
+    "workflow_runs": []
+  },
+  "waiting": {
+    "total_count": 0,
+    "workflow_runs": []
+  },
+  "requested": {
+    "total_count": 0,
+    "workflow_runs": []
+  }
+}

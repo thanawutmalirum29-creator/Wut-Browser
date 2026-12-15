@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-15T01:04:14.912625+00:00",
+  "authorization": "Root authorized ONLY the four old434 agent-created derived installer copies after original ZIP/member audit; all original archives retained",
+  "auditSha256": "3556a8813593acacb60d77a9d6c77d6f742dffb8f6350bb9c27b1ae51e274594",
+  "removed": [
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/desktop-linux/wut-browser-0.2.1.deb",
+      "bytes": 127258488,
+      "sha256": "83556ccb2ff084702a82c2fdc6e63e0d8f08003f0ddaa0879bef9973f3542cdd",
+      "retainedZip": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16820174111.zip",
+      "member": "wut-browser-0.2.1.deb",
+      "byteIdentical": true,
+      "category": "duplicate-derived-installer",
+      "deletionAuthorized": false
+    },
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/desktop-linux/wut-browser-0.2.1.AppImage",
+      "bytes": 129311055,
+      "sha256": "7deab9431478230392dacc4b8a398541dfcf15ffad7058c682936c61aa909ead",
+      "retainedZip": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16820174111.zip",
+      "member": "wut-browser-0.2.1.AppImage",
+      "byteIdentical": true,
+      "category": "duplicate-derived-installer",
+      "deletionAuthorized": false
+    },
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/desktop-windows/wut-browser-0.2.1-portable.exe",
+      "bytes": 112742509,
+      "sha256": "f95a4a3f345348b1f0eb8e51f657f1d655c3a986e9b595902a60e4263e4aabef",
+      "retainedZip": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16823220942.zip",
+      "member": "wut-browser-0.2.1-portable.exe",
+      "byteIdentical": true,
+      "category": "duplicate-derived-installer",
+      "deletionAuthorized": false
+    },
+    {
+      "path": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/desktop-windows/wut-browser-0.2.1-setup.exe",
+      "bytes": 124457187,
+      "sha256": "ada3851b081cbb3a360ea9d4d14b8e0480235be55208a2b49b24d629e9d91174",
+      "retainedZip": "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16823220942.zip",
+      "member": "wut-browser-0.2.1-setup.exe",
+      "byteIdentical": true,
+      "category": "duplicate-derived-installer",
+      "deletionAuthorized": false
+    }
+  ],
+  "removedLogicalBytes": 493769239,
+  "beforeFreeBytes": 990240768,
+  "afterFreeBytes": 1484038144,
+  "observedFreeDelta": 493797376,
+  "originalArchivesRetained": [
+    "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16821188569.zip",
+    "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16820174111.zip",
+    "/workspace/scratch/a3dade00c754/evidence/qa/cloud434/original-16823220942.zip"
+  ],
+  "sourcesWorktreesReceiptsAndOriginalZipsUntouched": true
+}

@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "reviewer": "Agent3 / qa_security",
+  "observedAt": "2026-12-15T01:13:15.817190+00:00",
+  "head": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+  "source": "bf13d1eec3eb499d077d9f62700a5a355a4c11ff",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "run": 49435734990,
+  "attempt": 1,
+  "runStatus": "completed",
+  "runConclusion": "success",
+  "jobs": {
+    "successful": 4,
+    "skippedByExistingReusePolicy": 8
+  },
+  "originals": [
+    {
+      "name": "source-windows-1",
+      "id": 16831941139,
+      "digest": "sha256:9fff6e5661be9cfc7bc2810bad8b84153d43bb3ff9bc19664cecf3b5bb6618ec",
+      "bytes": 3420
+    },
+    {
+      "name": "source-linux-1",
+      "id": 16831740660,
+      "digest": "sha256:d3016bcb278d683897b0e128469262832d1b9b7b9a961e6e1159ec8d52fdb6d7",
+      "bytes": 3383
+    },
+    {
+      "name": "ci-verification-1",
+      "id": 16831737012,
+      "digest": "sha256:9f7098ee15c80c80b59fd12f91434d2c9ed493a7c80340cf33dc3dc449493cc8",
+      "bytes": 4646
+    },
+    {
+      "name": "source-1",
+      "id": 16829834990,
+      "digest": "sha256:8f1119b7366697dfdfce091650a30513e50fcdfb389b0d4479400d0489234d8d",
+      "bytes": 5274
+    }
+  ],
+  "sourceInputHashChecks": 31,
+  "documentationChangedPaths": 2726,
+  "sourceDiffOnlyApprovedDocumentation": false,
+  "remoteHeadContainsPreviousCandidate": true,
+  "oldPrimaryRunJobsAndArtifactsExactlyMatchPriorIndependentClosure": false,
+  "componentProofsRecomputedWithUnchangedPolicy": {
+    "host": {
+      "identity": "e5aabdecb8c9271ba3f0fe2d2e3ce359e798ae3024057bec782e4513f1876cd0",
+      "fingerprint": "6f94dcff2f4e7cced2169cd64be9213f7da05635a56493b5ffd8688425c17897",
+      "originWorkflowAttempt": 2,
+      "actualArtifactProducerAttempt": 1,
+      "artifacts": {
+        "source-1": {
+          "id": 16826723183,
+          "digest": "sha256:3c2babab609fac1b3e83171f7a12e2145702cb97a7d702678bedfb83c4b3ed3f"
+        },
+        "cloud-host-1": {
+          "id": 16826833569,
+          "digest": "sha256:259b76112493a9ea93ba5a6547d669b18f517d42342451d938415cff49aca4fc"
+        }
+      }
+    },
+    "cloud": {
+      "identity": "ce534059aff80b25277ddf7b2958f303aedca10e99b534c7f9e16a47fc6e941d",
+      "fingerprint": "0612bccb8e5f42f612642d4f0646d6980c25afda48760a4fb3edbe5b67a584de",
+      "originWorkflowAttempt": 2,
+      "actualArtifactProducerAttempt": 1,
+      "artifacts": {
+        "source-1": {
+          "id": 16826723183,
+          "digest": "sha256:3c2babab609fac1b3e83171f7a12e2145702cb97a7d702678bedfb83c4b3ed3f"
+        },
+        "cloud-streams-1-0-1": {
+          "id": 16827062644,
+          "digest": "sha256:450290b9d8f7bb06855f19d9c04b4bf1a95e03df3e6c34aebef3cfb34ccb549b"
+        },
+        "cloud-streams-2-0-1": {
+          "id": 16826818290,
+          "digest": "sha256:e3f80e36766da018d7781fc2d41a431da39411814798a1a19afb79845e0c59e5"
+        },
+        "cloud-streams-4-0-1": {
+          "id": 16826469703,
+          "digest": "sha256:56d73ccd084d1bdf5467476f349743b8dd5689d912ca2a6b94342c4004c395a6"
+        },
+        "cloud-streams-6-0-1": {
+          "id": 16826713208,
+          "digest": "sha256:9ca3e54615dbbdbde99e95753a852d3c643b3d9ef8b63488989067227319e3ec"
+        },
+        "cloud-streams-8-0-1": {
+          "id": 16825893089,
+          "digest": "sha256:bd4071a3287c36eae0d17b2e2b45829eab9aa0d81561cc7d9fd1dd2591f8ff9e"
+        }
+      }
+    },
+    "android": {
+      "identity": "06bea4d0ad0c29a4a5635ae72197552ca0a505e6b57a1ccc4020ac1692734c2b",
+      "fingerprint": "b34fa53f2142fdd695d98d265c33d07123eec25070435a0b2191536fb9c2e4e8",
+      "originWorkflowAttempt": 2,
+      "actualArtifactProducerAttempt": 1,
+      "artifacts": {
+        "source-1": {
+          "id": 16826723183,
+          "digest": "sha256:3c2babab609fac1b3e83171f7a12e2145702cb97a7d702678bedfb83c4b3ed3f"
+        },
+        "android-inputs-1": {
+          "id": 16827602018,
+          "digest": "sha256:53a17ff2f639368450da8d0fa38fce70b17dff671a7d449aa22c1e1976121fe1"
+        },
+        "build-reports-and-debug-apk-1": {
+          "id": 16828020109,
+          "digest": "sha256:8e1df6c3ba65b22b79bc59216009248451fe7bb7ca4df875b9ab8b8c6ec11708"
+        },
+        "android-device-test-evidence-1": {
+          "id": 16828876486,
+          "digest": "sha256:3296b16a5d4b043f882b6fd36d12e678fc5bdf7ca0ba233df6a3c4dd5130c374"
+        },
+        "android-api35-regression-evidence-1": {
+          "id": 16828156378,
+          "digest": "sha256:98281bbd0fe9acf9a37eb091f525fda8f73a3d6640952084f3e57909dd3a6cc1"
+        },
+        "shadow-browser-cloud-1": {
+          "id": 16827911569,
+          "digest": "sha256:140f4440e0b26a84f3d1abb476614a504d20e92a55a9651f52d6ee5c9bf4204c"
+        },
+        "shadow-isolation-1": {
+          "id": 16825724731,
+          "digest": "sha256:f298779680cf5108b7c74eb4616593f835a342f0adc204cc254f0911aa060275"
+        },
+        "shadow-localization-1": {
+          "id": 16827976507,
+          "digest": "sha256:7c798e6195005c3c1d86a7aee8707db8d189c119464f6f92fa4ec14b1aaf9741"
+        },
+        "shadow-network-profiles-1": {
+          "id": 16827104140,
+          "digest": "sha256:4d258ce9cdd21acea5cab37c5f8b636bee526e201b12d88814ca4ac51d8e6003"
+        },
+        "shadow-controls-1": {
+          "id": 16826848787,
+          "digest": "sha256:f167c7ff57e423726c4a48d31af4d01b8a5848c102f6811abe5d38626cbe7016"
+        },
+        "shadow-profile-upgrade-1": {
+          "id": 16827728235,
+          "digest": "sha256:8e5339882343b38c0f7b63e05e74203109b3d28f41c12eb7cedbca6bfa37843e"
+        },
+        "shadow-published-source-migration-1": {
+          "id": 16828315640,
+          "digest": "sha256:fb805f409cc8e8b5b7237cb55fb04484efbead18b99242caff571e83b681fce4"
+        },
+        "shadow-same-source-upgrade-1": {
+          "id": 16828455461,
+          "digest": "sha256:6f7c6d3ce8e48c61972bc98cca191440ed0a71e95e395ae60c510df027f060e9"
+        }
+      }
+    },
+    "linux": {
+      "identity": "a56a24801b85600ad5dc01d19ebe21d3248b6a6f36a64e08f9521b3279bdb57e",
+      "fingerprint": "fb0f839cf322460495faefb6c7b3cdf1d52a75811916cc0a680ce4582c21aea3",
+      "originWorkflowAttempt": 2,
+      "actualArtifactProducerAttempt": 1,
+      "artifacts": {
+        "source-linux-1": {
+          "id": 16827626462,
+          "digest": "sha256:33638c53e387d7025ce1c4a540af4c709e3ac7692e6029ebc03e15e3844720fb"
+        },
+        "desktop-linux-1": {
+          "id": 16825783647,
+          "digest": "sha256:391242de1678055aa62fa9b6217d8e0f0f96151aa63f5ad715de8c23c06cbeb1"
+        }
+      }
+    },
+    "windows": {
+      "identity": "2781fb1271ff2e98f4e6383517e0f10b9b2aa4c12abdd9f5968d0aeeeb29fbf7",
+      "fingerprint": "a2149f248fb377777477a06b68e9f31c64eb61084a3192ba1a44d2b884d18caf",
+      "originWorkflowAttempt": 2,
+      "actualArtifactProducerAttempt": 1,
+      "artifacts": {
+        "source-windows-1": {
+          "id": 16826524404,
+          "digest": "sha256:f77c28a4637fba40919b422912ca3b4c606ff39fa0595a39c4df2c95ec12986f"
+        },
+        "desktop-windows-1": {
+          "id": 16827227575,
+          "digest": "sha256:2f1a39d3ec45e42d733e02408b5924172686d451bdb6230caac7109e6df1689c"
+        }
+      }
+    }
+  },
+  "knownPriorProducerReceiptSha256": "7bc9e9bd06bf62f1b0fd281f8babc80c9790400bb518dbad5672e467689f80a9",
+  "oldAggregateIndependentReceiptSha256": "dd6ba073c798027ea6396a04a4faad3082cb31c5242bbe174bb818633c4c44c2",
+  "verifiedOriginalSha256": "6bb57e173b2bc54a87c36adefa099ca7f557ce7ffdeae70c893cf3fe6c2678d4",
+  "sameIndependentOriginalResults": [
+    "canonical68",
+    "API35selected42",
+    "all8shadowLanes",
+    "cloudSmoke1/2/4/6/8",
+    "CloudHost28",
+    "deviceDurations"
+  ],
+  "negativeControlNamesReportedByCI": [
+    "unmarked-stable",
+    "pr-as-stable",
+    "branch-as-main",
+    "stale-device-source",
+    "canonical-as-shadow",
+    "missing-artifact",
+    "incomplete-canonical-sequence",
+    "shadow-as-canonical",
+    "wrong-migration-baseline",
+    "duplicate-case",
+    "required-failure",
+    "required-skipped",
+    "missing-case",
+    "wrong-hash",
+    "stalled-frames",
+    "duplicate-tap",
+    "reversed-input",
+    "missing-duration"
+  ],
+  "channelRecomputedFromActualTitle": "smoke",
+  "minutesRecomputedFromUnchangedChannelPolicy": [],
+  "enduranceJobSkipped": true,
+  "productOrNativeTestsRerunLocally": false,
+  "releaseQualified": false,
+  "scope": "Exact trigger-repaired PR short main gate passed by existing checked reuse policy. Original components remain source a1db / actual artifact producer attempt1, with Cloud npm test successfully executed in attempt2. Related Web/Runtime checks are reviewed separately. Full final actual-main preview endurance, signing and publication remain required.",
+  "allPriorExecutionFieldsJobsAndArtifactMetadataExactlyMatch": true,
+  "mutableApiPrPointerChange": {
+    "field": "workflow_run.pull_requests[0].head.sha",
+    "previous": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "current": "d6f4434eee0ff04870ed79a8e4fa00e530828809",
+    "actualWorkflowExecutionHeadUnchanged": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+  },
+  "onlyAdditionalSourceChange": {
+    "path": ".github/workflows/web-experiments.yml",
+    "sha256": "4260c16a2d5abd59ad2a3d2f9c09952a7c638dc2676cefbee47bd017b29aa936",
+    "exactTwoPathsBlocksRemoved": true,
+    "independentReviewSha256": "4377e5c76c22e8571e646b601b784d4e74150aab48470431665a9e142fe9b4cb"
+  }
+}

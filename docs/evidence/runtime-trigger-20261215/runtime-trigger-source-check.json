@@ -1,0 +1,36 @@
+{
+  "base": "e4e77c6cfb2c257c9250fa2e702616690a86ef33",
+  "commit": "5b3bdba7af9092129c525e8e7fb851d8f0e12da7",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "workflowSha256": "4260c16a2d5abd59ad2a3d2f9c09952a7c638dc2676cefbee47bd017b29aa936",
+  "sourceFingerprintsEqual": {
+    "android": true,
+    "cloud": true,
+    "host": true,
+    "windows": true,
+    "linux": true,
+    "web": true,
+    "web-experiments": false
+  },
+  "changedGroups": [
+    "web-experiments"
+  ],
+  "changedFiles": [
+    ".github/workflows/web-experiments.yml"
+  ],
+  "insertions": 0,
+  "deletions": 10,
+  "policyTests": {
+    "test_impact.py": {
+      "tests": 14,
+      "passed": 14
+    },
+    "test_merge_evidence.py": {
+      "tests": 16,
+      "passed": 16
+    }
+  },
+  "actionlint": "passed",
+  "diffCheck": "passed",
+  "comparisonSetup": "Executed unchanged impact.compare_sources in the actual repository cwd; earlier no-cwd setup failed before comparison and changed no code."
+}

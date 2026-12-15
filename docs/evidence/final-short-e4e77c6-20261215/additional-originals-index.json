@@ -1,0 +1,22 @@
+[
+  {
+    "originalPath": "source-windows-1/source.json",
+    "storedPath": "source-windows-1/source.json.gz",
+    "originalBytes": 6728,
+    "originalSha256": "05d57491752a15649bb0b5a00a3016ce8b15c09c633c0fd59dbed0dd6da61414",
+    "storedBytes": 3459,
+    "storedSha256": "5888da7c38cf69cb3d5b0a294db97884aecf42e989d35f22f2e34cf585782c68",
+    "encoding": "gzip-lossless",
+    "reason": "Preserve original bytes including native CRLF and exact historical harness whitespace"
+  },
+  {
+    "originalPath": "review-short-reuse.py",
+    "storedPath": "review-short-reuse.py.gz",
+    "originalBytes": 9187,
+    "originalSha256": "86f9a56b7638704d91b69e5bc595523305c3db56727198da64fd7b75ba7ec955",
+    "storedBytes": 3644,
+    "storedSha256": "b9915d0dab1f0c21773798d1445a6c07fa21aac86855a6dfa87df235b80bf399",
+    "encoding": "gzip-lossless",
+    "reason": "Preserve original bytes including native CRLF and exact historical harness whitespace"
+  }
+]

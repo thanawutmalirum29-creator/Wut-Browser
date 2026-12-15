@@ -1,0 +1,92 @@
+[
+  {
+    "path": "preflight/tag-reference-observations.json",
+    "originalFile": "tag-reference-observations.json",
+    "originalBytes": 1644,
+    "originalSha256": "3cb389b36f9e3cb6ba24b61b869456b478cc3e076a956411c1df94aad50dd544",
+    "storedBytes": 1644,
+    "storedSha256": "3cb389b36f9e3cb6ba24b61b869456b478cc3e076a956411c1df94aad50dd544",
+    "encoding": "original-bytes"
+  },
+  {
+    "path": "preflight/disk-cache-audit.json",
+    "originalFile": "disk-cache-audit.json",
+    "originalBytes": 5492,
+    "originalSha256": "3556a8813593acacb60d77a9d6c77d6f742dffb8f6350bb9c27b1ae51e274594",
+    "storedBytes": 5492,
+    "storedSha256": "3556a8813593acacb60d77a9d6c77d6f742dffb8f6350bb9c27b1ae51e274594",
+    "encoding": "original-bytes"
+  },
+  {
+    "path": "preflight/primary-observations.json.gz",
+    "originalFile": "primary-observations.json",
+    "originalBytes": 2605741,
+    "originalSha256": "7161fbd9b4960f7d808abc419f7b2c144fbbfb15c110b5910b03fd7cee98fe1a",
+    "storedBytes": 141650,
+    "storedSha256": "511d6f5a1c3f021647487aabe544f3c3fd9c0fe98df31ff46ecc723877b4edb5",
+    "encoding": "gzip-lossless"
+  },
+  {
+    "path": "preflight/active-state-observations.json",
+    "originalFile": "active-state-observations.json",
+    "originalBytes": 250,
+    "originalSha256": "8e209d754deebdff6a7d2c837ef4422224ad6b2a04dfac07ff6a00e09666c2bc",
+    "storedBytes": 250,
+    "storedSha256": "8e209d754deebdff6a7d2c837ef4422224ad6b2a04dfac07ff6a00e09666c2bc",
+    "encoding": "original-bytes"
+  },
+  {
+    "path": "preflight/published-upload-buffer-audit.json",
+    "originalFile": "published-upload-buffer-audit.json",
+    "originalBytes": 309754,
+    "originalSha256": "cbe1a5793b1a1b99e3aab0373ad2809c7770a02889a80502d8894a4fb25a7a71",
+    "storedBytes": 309754,
+    "storedSha256": "cbe1a5793b1a1b99e3aab0373ad2809c7770a02889a80502d8894a4fb25a7a71",
+    "encoding": "original-bytes"
+  },
+  {
+    "path": "preflight/old434-native-derived-recovery.json",
+    "originalFile": "old434-native-derived-recovery.json",
+    "originalBytes": 6844,
+    "originalSha256": "ec95d50d312281138c449ac9a8b223cee8147859475bd219befa29020c949b63",
+    "storedBytes": 6844,
+    "storedSha256": "ec95d50d312281138c449ac9a8b223cee8147859475bd219befa29020c949b63",
+    "encoding": "original-bytes"
+  },
+  {
+    "path": "preflight/derived-installer-recovery.json",
+    "originalFile": "derived-installer-recovery.json",
+    "originalBytes": 2801,
+    "originalSha256": "482b22ac2710373d41398521ea2153982234e97b04e68c4f86a4505bab3f98ab",
+    "storedBytes": 2801,
+    "storedSha256": "482b22ac2710373d41398521ea2153982234e97b04e68c4f86a4505bab3f98ab",
+    "encoding": "original-bytes"
+  },
+  {
+    "path": "preflight/preflight-independent-review.json",
+    "originalFile": "preflight-independent-review.json",
+    "originalBytes": 2623,
+    "originalSha256": "540ba59f3984ad12adbc45058fe2cc4fc2dd6f864b39d976ebb68ff10ab2212d",
+    "storedBytes": 2623,
+    "storedSha256": "540ba59f3984ad12adbc45058fe2cc4fc2dd6f864b39d976ebb68ff10ab2212d",
+    "encoding": "original-bytes"
+  },
+  {
+    "path": "preflight/old434-native-derived-audit.json",
+    "originalFile": "old434-native-derived-audit.json",
+    "originalBytes": 6701,
+    "originalSha256": "70c380e0a7cef20c924742aeff89d4e5a52e67d951b6afef9177a4db27d6f67c",
+    "storedBytes": 6701,
+    "storedSha256": "70c380e0a7cef20c924742aeff89d4e5a52e67d951b6afef9177a4db27d6f67c",
+    "encoding": "original-bytes"
+  },
+  {
+    "path": "preflight/published-upload-buffer-recovery.json",
+    "originalFile": "published-upload-buffer-recovery.json",
+    "originalBytes": 1019,
+    "originalSha256": "0ff7befd6308369a8fb7beec22a6f7c895bcec3f7060485d956995e6c599e4c4",
+    "storedBytes": 1019,
+    "storedSha256": "0ff7befd6308369a8fb7beec22a6f7c895bcec3f7060485d956995e6c599e4c4",
+    "encoding": "original-bytes"
+  }
+]
