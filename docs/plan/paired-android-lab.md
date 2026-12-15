@@ -8,3 +8,21 @@ The lab runs only on `ci/039-paired-emulators`. It uses two disposable Android 3
 4. Checks include display off and on, a power saver request, connection loss and restoration, one continuous document, stable tab credentials and profile, and final revocation. Use the reported screen and power flags to interpret each phase.
 
 Results cover a virtual route with controlled latency. Real cellular connectivity, physical lock behavior, hardware encoders, battery drain and heat still need physical measurements. Never run the driver against existing personal devices.
+
+## Short JPEG runs
+
+Both runs opened the same private document once and successfully reconnected to its original tab. Each experiment finished with the sender revoking access. The receiver used JPEG because neither emulator could confirm a hardware encoder.
+
+| Auto mode, frames drawn per second | [test.3](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49619041467) | [test.4](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49622311972) |
+| --- | ---: | ---: |
+| Local bridge | 1.06 | 0.78 |
+| Additional 170 ms per response | 0.86 | 0.87 |
+| Sender display off | 0.94 | 1.23 |
+| Sender display on again | 1.06 | 1.16 |
+| Power saver enabled | 0.90 | 0.97 |
+
+The median gap between requests while the sender display was off fell from 988 to 478 ms. The median round trip in the same phase also changed from 511 to 65 ms. Different runners and short samples limit this comparison. These measurements do not establish a general speed increase.
+
+## Native video fixture
+
+The separate `[vp8-lab]` job exercises the native publisher and WebView inside one disposable emulator. A temporary debug build supplies a software VP8 encoder to the existing device test. The fixture requires both rate choices, counts video presentation callbacks, suspends the sender and resumes JPEG with the same tab and document. No fixture APK is distributed. This check cannot confirm hardware encoding or performance on two phones.
