@@ -197,23 +197,27 @@ def groups(workflow, platform):
     return (platform,) if platform else (("android", "cloud", "host") if workflow == "ci" else (workflow,))
 
 
-def suites(group, qualify=False):
+def suites(group, qualify=False, development=False):
     if group in ("web", "web-experiments"):
         from merge_evidence import web_inventory
         return tuple(web_inventory(group))
-    if group == "android" and qualify:
-        from android_versions import GROUPS, UPGRADES
-        return (*SUITES[group], *("device-api37-" + lane for lane in (*GROUPS, *UPGRADES)))
+    if group == "android" and (development or qualify):
+        from android_matrix import matrices
+        matrix = matrices(development, qualify)
+        if development:
+            return ("build", *("device-api35-" + g for g in matrix["api35"]),
+                    *("device-api37-" + name for name in matrix["lanes"]))
+        return (*SUITES[group], *("device-api37-" + name for name in matrix["lanes"] if name != "canonical"))
     return SUITES[group]
 
 
-def record_inputs(data, qualify=False):
+def record_inputs(data, qualify=False, development=False):
     entries, env = local_tree(), data["environment"]
     scope = groups(data["workflow"], data["platform"])
     data["schema"] = SCHEMA
     data["fingerprints"] = {g: fingerprint(entries, g, env) for g in scope}
     data["components"] = {name: fingerprint(entries, name, env) for name in DEPS}
-    data["suites"] = {g: {j: identity(data["fingerprints"][g], j) for j in suites(g, qualify)} for g in scope}
+    data["suites"] = {g: {j: identity(data["fingerprints"][g], j) for j in suites(g, qualify, development)} for g in scope}
 
 
 def request(event, data):
@@ -377,6 +381,10 @@ def successful_group(run, group, qualify):
         return False
     required = {"evidence", *suites(group, qualify)}
     other = {name for g in SUITES if g != group for name in suites(g, True)}
+    # A draft device failure is independent of a successful Cloud or desktop
+    # job. Never use draft names to satisfy Android or ignore verifier failures.
+    if group != "android":
+        other.update(suites("android", development=True))
     failed = {j["name"] for j in rows if j["conclusion"] == "failure"}
     return (bool(failed) and failed <= other and
             all(jobs.get(name, {}).get("conclusion") == "success" for name in required))
@@ -449,7 +457,12 @@ def decide(event, data):
     from concurrent.futures import ThreadPoolExecutor
     pr = request(event, data)
     qualify = pr["title"].startswith(("[qualify-shards] ", "[qualify-cloud-v0.3.8] ", "[qualify-preview-v0.3.8] "))
-    record_inputs(data, qualify)
+    development = False
+    if pr.get("draft") and data["workflow"] == "ci" and not data["platform"]:
+        from android_matrix import draft_android
+        from cloud_evidence import channel_for
+        development = draft_android("pull_request", event, channel_for("pull_request", event))
+    record_inputs(data, qualify, development)
     data["reused"], data["required"], data["schedule"] = {}, {}, {}
     runs = predecessors(pr, data)
     data["retire"] = retire_candidates(runs, pr, data)

@@ -164,6 +164,35 @@ class Scheduling(unittest.TestCase):
             rows.pop()
             self.assertFalse(ci.successful_group(failed, "android", True))
 
+    def test_draft_receipt_lists_only_the_jobs_actually_run(self):
+        pr = dict(self.pr, draft=True, title="Change a tab")
+        with patch.object(ci, "request", return_value=pr), patch.object(ci, "predecessors", return_value=[]):
+            ci.decide({"pull_request": pr}, self.plan)
+        self.assertEqual(set(self.plan["suites"]["android"]), set(ci.suites("android", development=True)))
+        self.assertIn("device-api35-languages", self.plan["suites"]["android"])
+        self.assertIn("device-api37-profile-upgrade", self.plan["suites"]["android"])
+
+    def test_failed_draft_device_keeps_only_independently_verified_siblings(self):
+        failed = dict(self.run, status="completed", conclusion="failure")
+        draft = ci.suites("android", development=True)
+        self.assertNotIn("device-tests", draft)
+        self.assertNotIn("device-tests-api35-regression", draft)
+        self.assertEqual(len(draft), len(set(draft)))
+        names = ["evidence", *draft, *ci.suites("cloud"), "cloud-host"]
+        rows = [dict(name=name, status="completed", conclusion="success", run_id=8,
+                     run_attempt=1, head_sha=self.prev) for name in names]
+        broken = rows[names.index("device-api35-languages")]
+        broken["conclusion"] = "failure"
+        with patch.object(ci, "api", return_value={"jobs": rows, "total_count": len(rows)}):
+            self.assertTrue(ci.successful_group(failed, "cloud", False))
+            self.assertTrue(ci.successful_group(failed, "host", False))
+            self.assertFalse(ci.successful_group(failed, "android", False))
+            with patch.dict(rows[-1], conclusion="failure"):
+                self.assertFalse(ci.successful_group(failed, "host", False))
+            for unknown in ("verify-development-evidence", "device-api35-unknown"):
+                with patch.dict(broken, name=unknown):
+                    self.assertFalse(ci.successful_group(failed, "cloud", False))
+
     def test_failed_or_cancelled_source_never_reused(self):
         for status in ("failure", "cancelled", "timed_out"):
             with patch.object(ci, "ancestor"), patch.object(ci, "api", return_value=dict(
