@@ -269,6 +269,8 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         val paused=tab.optBoolean("paused")
         Text(tab.optString("device")+" · "+tab.optString("title")+" · "+
             t("Quality setting: ","ค่าคุณภาพที่ตั้งไว้: ")+tab.optInt("height")+"p",fontSize=12.sp)
+        val sentRate = if (tab.has("sentFps")) "%.2f".format(tab.getDouble("sentFps")) else "—"
+        Text(t("Sent · last 5 s", "ส่งภาพ · 5 วิล่าสุด") + " · $sentRate FPS", fontSize = 12.sp)
         if (tab.has("encoderSize")) {
             val size = tab.getString("encoderSize")
             val format = tab.optString("encoderFormat")

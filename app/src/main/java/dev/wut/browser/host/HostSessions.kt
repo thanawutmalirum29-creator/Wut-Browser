@@ -52,8 +52,9 @@ internal class HostSessions(
     private val now: () -> Long,
     private val create: (profile: String, height: Int, url: String) -> HostPage,
 ) : AutoCloseable {
-    private class Tab(val page: HostPage, var seen: Long, val owner: String, val profile: String,
+    private inner class Tab(val page: HostPage, var seen: Long, val owner: String, val profile: String,
         val tabId: String, var height: Int, var viewport: HostViewport? = null) {
+        val sentFrames = SentFrames(now)
         var muted = false
         val queue = Mutex()
         val capture = Mutex()
@@ -122,6 +123,7 @@ internal class HostSessions(
             val mode = videoCapabilities.best(size)
             put(JSONObject().put("key",key).put("title",t.page.title.take(80))
                 .put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)
+                .put("sentFps",t.sentFrames.rate())
                 .put("encoderSize", "${size.width}×${size.height}")
                 .put("encoderFormat", mode?.format).put("encoderMaxTarget", mode?.fps))
         }
@@ -154,7 +156,8 @@ internal class HostSessions(
     }
 
     /** Private peer dispatch keeps the durable replay barrier ahead of every side effect. */
-    suspend fun executePeer(request: PeerGrants.Request, grants: PeerGrants, checkpoint: suspend () -> Unit): JSONObject {
+    suspend fun executePeer(request: PeerGrants.Request, grants: PeerGrants, receipt: FrameReceipt? = null,
+                            checkpoint: suspend () -> Unit): JSONObject {
         grants.authorize(request)
         require(!request.paired)
         val body = JSONObject(request.body.toString())
@@ -173,10 +176,10 @@ internal class HostSessions(
             // Owner revocation, pause or stop can occur while storage is writing.
             grants.authorize(request)
         }
-        return execute(body, owner).also { grants.authorize(request) }
+        return execute(body, owner, receipt).also { grants.authorize(request) }
     }
 
-    suspend fun execute(task: JSONObject, owner: String = ""): JSONObject {
+    suspend fun execute(task: JSONObject, owner: String = "", receipt: FrameReceipt? = null): JSONObject {
         val session = task.getString("session")
         require(session.matches(Regex("[0-9a-f]{64}")))
         val op = task.getString("op")
@@ -278,7 +281,14 @@ internal class HostSessions(
                 persist()
                 if (tabs[session] !== tab) throw HostRejection("gone")
             }
-            return metadata(reply, page.url, tab.seq).put("title", page.title.take(160))
+            val result = metadata(reply, page.url, tab.seq).put("title", page.title.take(160))
+            if (op == "frame") {
+                // Only the transport can count this image. A probe, a missed draw or
+                // an unchanged hash must never raise the measured send rate.
+                if (!reply.isNull("data") && reply.optString("data").isNotEmpty()) receipt?.counter = tab.sentFrames
+                result.put("sentFps", tab.sentFrames.rate())
+            }
+            return result
         } finally { tab.pending-- }
     }
 

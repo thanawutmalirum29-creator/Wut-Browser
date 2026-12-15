@@ -81,19 +81,19 @@ class PeerRecoveryTest {
         val device = pair()
         val tabs = sessions()
         val failure: suspend () -> Unit = { throw IOException("owned storage failure") }
-        assertTrue(runCatching { tabs.executePeer(grants.accept(packet(device.key, body("open"))), grants, failure) }
+        assertTrue(runCatching { tabs.executePeer(grants.accept(packet(device.key, body("open"))), grants, checkpoint = failure) }
             .exceptionOrNull() is IOException)
         assertTrue(pages.isEmpty())
         tabs.executePeer(grants.accept(packet(device.key, body("open"))), grants) {}
         assertTrue(runCatching {
-            tabs.executePeer(grants.accept(packet(device.key, body("navigate").put("url", "$site/next"))), grants, failure)
+            tabs.executePeer(grants.accept(packet(device.key, body("navigate").put("url", "$site/next"))), grants, checkpoint = failure)
         }.exceptionOrNull() is IOException)
         assertEquals(site, pages.single().url)
         val saved = tabs.snapshot()
         tabs.releaseForRestart()
         val dormant = sessions()
         dormant.restore(saved, grants.devices.keys)
-        assertTrue(runCatching { dormant.executePeer(grants.accept(packet(device.key, body("frame"))), grants, failure) }
+        assertTrue(runCatching { dormant.executePeer(grants.accept(packet(device.key, body("frame"))), grants, checkpoint = failure) }
             .exceptionOrNull() is IOException)
         assertEquals(1, pages.size)
         assertEquals(1, dormant.resting)
