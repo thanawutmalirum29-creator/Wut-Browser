@@ -1,0 +1,69 @@
+{
+  "reviewer": "Agent 2 / web_streaming",
+  "run": 49426996803,
+  "attempt": 1,
+  "job": 152142134708,
+  "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "originalLogSha256": "d49a7398f928d7b3fc86477b0c95ec71c84c1a58d343f4e0370491b88b1109b9",
+  "originalLogPath": "evidence/qa/cloud8e4/cloud-play-job-152142134708.log",
+  "status": "original full Cloud suite failed; startup precondition diagnosis only",
+  "actualCounts": {
+    "tests": 150,
+    "passed": 149,
+    "failed": 1,
+    "skipped": 0,
+    "cancelled": 0,
+    "durationMs": 82482.4139
+  },
+  "failure": {
+    "test": "real Snapshot holds survive negotiated keep and expire during a control-only outage with live frames",
+    "testDeclaration": "cloud/test/input-lease-native.test.mjs:225",
+    "failingCall": "nativeLease, first uiBrowser await, line28",
+    "error": "browserType.launch: Timeout 12000ms exceeded",
+    "testElapsedMs": 12011.735513,
+    "beforeAnyHostedBrowserServerHandlerOrPage": true,
+    "nativeLeaseAssertionsExecuted": false,
+    "launchExecutable": "/usr/bin/google-chrome",
+    "launchTimeoutMs": 12000,
+    "chromiumSandbox": true,
+    "browserPid": 2621
+  },
+  "observedCounterEvidence": {
+    "authenticatedAgentLease": "passed, 40864.774819ms; native keydown,mousedown,mouseup,keyup receipt and Chromium158.0.8127.88 recorded",
+    "snapshotOrbitCatch": "passed, 15086.757321ms; preceding existing Cloud Play Chromium startup timed out. Retrying once. log retained",
+    "correctedPeerRecoveryActualResult": "2026-12-15T00:15:09.9786935Z \u2714 authenticated recovery never replays keyboard input or unnumbered navigation (537.93671ms)"
+  },
+  "startupPathComparison": {
+    "testUiFixture": "Calls the original bound chromium.launch once; this is before the launch observer mock is installed.",
+    "productionSnapshot": "launchSnapshot calls existing host.mjs launchChromium, which retries TimeoutError once with unchanged launch options and abort signal after250ms; all other errors propagate.",
+    "testCaseDeadlineMs": 55000,
+    "npmTestCommand": "node --test --test-concurrency=3 test/*.test.mjs",
+    "ciNode": "24.24.0",
+    "ciImage": "ubuntu26 / 20261129.15.1",
+    "ciEnvironment": "WUT_CHROMIUM=/usr/bin/google-chrome; WUT_TEST_NO_SANDBOX=1 exists for other fixtures, but this exact test explicitly forces chromiumSandbox:true."
+  },
+  "sourceProof": {
+    "cloudTree": "5f7a70cfa75663446a500aa842d429c41ec78ae1",
+    "priorPassingScopedRun": 49421523766,
+    "priorPublishedSource": "5f006bbf345b52503273a9b317a197ee4500e2ce",
+    "equivalentPriorLocalSource": "078c32f115705ace6a25d89d7738ca5cf2521459",
+    "entireCloudTreeByteIdenticalToPrior150PassSource": true,
+    "selectedInputHashes": {
+      "cloud/test/input-lease-native.test.mjs": "27f1bd4beabe8bcdf638dc488b2dc107fc764306ea1f79a796844688d18c38e5",
+      "cloud/test/peer-session-recovery.test.mjs": "f5d6a94d50383be23b248ff46915cc379c569deb9d23deb76fcb8038f86b71c1",
+      "cloud/host.mjs": "bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac",
+      "cloud/snapshot.mjs": "9580829f3e00103f0d47b9593bb61e80da3052499106e776b4edaf7a41680b8f",
+      "cloud/package.json": "85ddd19b9f773f6a0dc6acbdb4e49afe49d33f61ae83dedf4afb8dfb56a537ac",
+      "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a"
+    }
+  },
+  "causeLimits": [
+    "The original browser launch log includes DBus connection warnings and Fontconfig unwritable-cache diagnostics. These alone do not prove the cause of the timeout.",
+    "No CPU, memory pressure, Chrome process readiness or browser handshake timing trace was recorded beyond the original launch log. Do not attribute the failure to contention or cache permissions without further evidence.",
+    "A passing different lease scenario and identical earlier source do not qualify the failed direct Snapshot scenario on this attempt.",
+    "The original149/150 result remains failed. No timeout, sandbox, concurrency, startup retry policy, test assertion or product source was changed.",
+    "No local or remote product tests rerun by this reviewer. Any unchanged-job retry must retain both attempts and follow the existing provenance rules."
+  ]
+}
