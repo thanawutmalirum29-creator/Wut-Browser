@@ -31,7 +31,7 @@ jobs:
           bash scripts/build-streaming-trial.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Wut-Browser-0.3.9-test.4
+          name: Wut-Browser-0.3.9-test.5
           path: app/build/streaming-trial/
           retention-days: 14
           if-no-files-found: error
