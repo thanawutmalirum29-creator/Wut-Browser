@@ -15,6 +15,25 @@ import desktop_evidence as desktop
 import release_assets
 
 
+class ArtifactSizeTests(unittest.TestCase):
+    def test_only_main_release_assembly_can_exceed_one_gib(self):
+        release = dict(path=".github/workflows/release.yml", head_branch="main", event="workflow_run")
+        name = "release-assemble"
+        for trigger in ("workflow_run", "workflow_dispatch"):
+            run = dict(release, event=trigger)
+            m.check_artifact_size(run, name, 1_124_026_995)  # size of the first 0.4.0 archive
+            m.check_artifact_size(run, name, 1280 * 1024**2)
+            for size in (0, 1280 * 1024**2 + 1):
+                with self.subTest(size=size, trigger=trigger), self.assertRaisesRegex(ValueError, "Invalid artifact size"):
+                    m.check_artifact_size(run, name, size)
+        for run, key in [(release, "release-sign"), (release, "release-validate"), (release, name + "-extra"),
+                         (dict(release, path=".github/workflows/ci.yml"), name), (dict(release, head_branch="dev"), name),
+                         (dict(release, event="pull_request"), name), ({}, name)]:
+            m.check_artifact_size(run, key, 1024**3)
+            with self.subTest(run=run, key=key), self.assertRaisesRegex(ValueError, "Invalid artifact size"):
+                m.check_artifact_size(run, key, 1024**3 + 1)
+
+
 class UpdateCenterTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

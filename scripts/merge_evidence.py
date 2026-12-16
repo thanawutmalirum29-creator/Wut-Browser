@@ -31,6 +31,15 @@ def check(value, reason):
         raise ValueError(reason)
 
 
+def check_artifact_size(run, name, size):
+    # Only the assembled distribution includes all four additional ABI ZIPs.
+    # Keep the default bound for CI, signing inputs and every other checkpoint.
+    assembled = (name == "release-assemble" and run.get("path") == ".github/workflows/release.yml"
+                 and run.get("head_branch") == "main" and run.get("event") in ("workflow_run", "workflow_dispatch"))
+    limit = (1280 if assembled else 1024) * 1024**2
+    check(0 < size <= limit, f"Invalid artifact size for {name}: {size} bytes (limit {limit})")
+
+
 def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 
@@ -200,15 +209,14 @@ class Evidence:
 
     def download(self, name, folder):
         item = self.artifact(name)
-        name = item["name"]
         with tempfile.TemporaryFile() as archive:
             subprocess.run(["gh", "api", f"repos/{REPO}/actions/artifacts/{item['id']}/zip"],
                            stdout=archive, stderr=subprocess.DEVNULL, check=True, timeout=300)
             archive.seek(0)
             check("sha256:" + hashlib.file_digest(archive, "sha256").hexdigest() == item["digest"],
-                  f"Corrupted artifact {name}")
+                  f"Corrupted artifact {item['name']}")
             with zipfile.ZipFile(archive) as z:
-                check(0 < sum(i.file_size for i in z.infolist()) <= 1024**3, "Invalid artifact size")
+                check_artifact_size(self.run, name, sum(i.file_size for i in z.infolist()))
                 for entry in z.infolist():
                     path = Path(entry.filename)
                     check(not path.anchor and ".." not in path.parts and path.parts and
@@ -219,7 +227,7 @@ class Evidence:
                     target.parent.mkdir(parents=True, exist_ok=True)
                     with z.open(entry) as src, target.open("xb") as dst:
                         shutil.copyfileobj(src, dst)
-        self.downloaded[name] = {"id": item["id"], "digest": item["digest"]}
+        self.downloaded[item["name"]] = {"id": item["id"], "digest": item["digest"]}
         return item
 
     def receipt(self, directory, platform=None, *, exact=True):
