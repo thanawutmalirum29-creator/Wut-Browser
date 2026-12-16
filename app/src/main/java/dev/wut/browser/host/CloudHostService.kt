@@ -19,11 +19,8 @@ import dev.wut.browser.data.SessionStore
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
-import android.webkit.WebView
 import androidx.core.content.ContextCompat
-import androidx.webkit.ProcessGlobalConfig
 import androidx.webkit.ProfileStore
-import androidx.webkit.WebViewFeature
 import dev.wut.browser.host.HostOwner.Companion.CHANNEL
 import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
@@ -41,9 +38,13 @@ class CloudHostService : Service() {
         const val BOOT = "dev.wut.browser.host.BOOT"
         const val STOP = "dev.wut.browser.host.STOP"
         private const val NOTICE = 1701
-        private var dataDirectoryReady = false
+        const val MODE = "hostMode"
     }
 
+    private var mode = HostMode.FULL
+    private var singleUsed = false
+    private val recoverable get() = Build.VERSION.SDK_INT >= 33 && mode == HostMode.FULL
+    private val restart get() = if (recoverable) START_STICKY else START_NOT_STICKY
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var tunnel: HostTunnel? = null
     private var sessions: HostSessions? = null
@@ -71,7 +72,8 @@ class CloudHostService : Service() {
             val value = intent.getStringExtra("value").orEmpty()
             if (terminating) return
             when (op) {
-                "boot", "wake" -> owner.option(op, value == "true")
+                "boot" -> if (recoverable) owner.option(op, value == "true")
+                "wake" -> owner.option(op, value == "true")
                 "stopTab", "pauseTab", "resumeTab" -> {
                     sessions?.manage(op,value)
                     scope.launch { runCatching { checkpoint() } }
@@ -110,10 +112,12 @@ class CloudHostService : Service() {
             return START_NOT_STICKY
         }
         // Older hosts start only with the owner's switch. Do not re-arm after eviction.
-        val restart = if (Build.VERSION.SDK_INT >= 33) START_STICKY else START_NOT_STICKY
         if (state != "off") return restart
         when (intent?.action) {
-            START -> runCatching { owner.start() }.getOrElse { stopSelf(); return START_NOT_STICKY }
+            START -> {
+                mode = HostMode.entries.firstOrNull { it.name == intent.getStringExtra(MODE) } ?: HostMode.FULL
+                runCatching { owner.start(recoverable) }.getOrElse { stopSelf(); return START_NOT_STICKY }
+            }
             BOOT, null -> if (!owner.automatic(intent?.action == BOOT)) {
                 stopSelf()
                 return START_NOT_STICKY
@@ -126,18 +130,10 @@ class CloudHostService : Service() {
         else startForeground(NOTICE, notice)
         report()
         try {
-            if (!dataDirectoryReady) {
-                // Never start the host against the browser's WebView data. Android 8
-                // needs the provider startup feature before any WebView initialization.
-                val suffix = "wut_cloud_host"
-                if (Build.VERSION.SDK_INT >= 28) WebView.setDataDirectorySuffix(suffix)
-                else {
-                    check(WebViewFeature.isStartupFeatureSupported(this, WebViewFeature.STARTUP_FEATURE_SET_DATA_DIRECTORY_SUFFIX))
-                    ProcessGlobalConfig.apply(ProcessGlobalConfig().setDataDirectorySuffix(this, suffix))
-                }
-                dataDirectoryReady = true
+            if (mode != HostMode.TEXT) {
+                HostDirectory.prepare(this, mode)
+                check(HostMode.detect(this) == mode)
             }
-            require(HostedWebView.missingFeature(this) == null)
             network.registerDefaultNetworkCallback(connectivity)
             observingNetwork = true
             scope.launch {
@@ -220,33 +216,50 @@ class CloudHostService : Service() {
         }
     }
 
-    private suspend fun startHost() {
+    private suspend fun applyHostProxy() {
         val filter = HostTunnel().also { tunnel = it }
         val config = ProxyConfig.Builder().addProxyRule(filter.proxy).removeImplicitRules().build()
         val applied = CompletableDeferred<Unit>()
         ProxyController.getInstance().setProxyOverride(config, ContextCompat.getMainExecutor(this)) { applied.complete(Unit) }
         withTimeout(10_000) { applied.await() }
+    }
+
+    private suspend fun startHost() {
+        if (mode != HostMode.TEXT) applyHostProxy()
         val activation = requireNotNull(owner.activation)
-        val saved = withContext(Dispatchers.IO) { store.hostCheckpoint(activation) }
+        val saved = if (!recoverable) null else withContext(Dispatchers.IO) { store.hostCheckpoint(activation) }
         val interrupted = owner.interrupted
         if (saved != null) grants.restore(saved.getJSONObject("authority"), interrupted)
-        val editor = assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
+        val editor = if (mode == HostMode.TEXT) "" else assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
         val tabs = HostSessions(SystemClock::elapsedRealtime) { profile, height, url ->
-            HostedWebView(this, profile, height, url, editor)
+            when (mode) {
+                HostMode.FULL -> HostedWebView(this, profile, height, url, editor)
+                HostMode.SINGLE -> {
+                    if (singleUsed) throw HostRejection("busy")
+                    singleUsed = true
+                    HostedWebView(this, profile, height, url, editor, guest = true)
+                }
+                HostMode.TEXT -> {
+                    if (sessions?.count != 0) throw HostRejection("busy")
+                    TextHostPage(height, url)
+                }
+            }
         }
         val retained = if (saved == null) emptySet() else tabs.restore(saved.getJSONArray("tabs"),
             grants.devices.filterValues { !it.paused }.keys)
         // A corrupt vault aborts startup before this point. Never recycle a
         // partition, or erase the partition of a known authorized session.
-        val profiles = ProfileStore.getInstance()
-        profiles.allProfileNames.filter { it.startsWith("host-") && it !in retained }
-            .forEach { runCatching { profiles.deleteProfile(it) } }
+        if (mode == HostMode.FULL) {
+            val profiles = ProfileStore.getInstance()
+            profiles.allProfileNames.filter { it.startsWith("host-") && it !in retained }
+                .forEach { runCatching { profiles.deleteProfile(it) } }
+        }
         sessions = tabs
-        scope.launch {
+        if (mode != HostMode.TEXT) scope.launch {
             val capabilities = withContext(Dispatchers.Default) { HostVideoCapabilities.discover() }
             if (sessions === tabs) tabs.videoCapabilities = capabilities
         }
-        tabs.allowRecovery = true
+        tabs.allowRecovery = mode == HostMode.FULL
         tabs.persist = { checkpoint() }
         checkpoint()
         interrupted.forEach { (id, op) -> owner.recorded(id, op) }
@@ -294,6 +307,7 @@ class CloudHostService : Service() {
             lastNotice = label
         }
         sendBroadcast(Intent(STATUS).setPackage(packageName).putExtra("state", state)
+            .putExtra(MODE, mode.name)
             .putExtra("sessions", sessions?.count ?: 0)
             .putExtra("details", peer?.report()?.put("boot",owner.boot)?.put("wake",owner.wake)
                 ?.put("saving",power.isPowerSaveMode)?.put("locked",wake?.isHeld == true)?.toString()))
@@ -307,7 +321,7 @@ class CloudHostService : Service() {
         scope.cancel()
         peer?.releaseForRestart()
         peer = null
-        if (Build.VERSION.SDK_INT < 33 && owner.activation != null) {
+        if (!recoverable && owner.activation != null) {
             owner.stop()
             runCatching { store.saveHostCheckpoint(null) }
         }
@@ -318,5 +332,6 @@ class CloudHostService : Service() {
         report()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
+        if (mode == HostMode.SINGLE) HostDirectory.finishGuest(this)
     }
 }

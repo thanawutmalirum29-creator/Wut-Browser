@@ -3,11 +3,12 @@ package dev.wut.browser.ui
 import android.Manifest
 import android.app.NotificationManager
 import android.provider.Settings
-import androidx.webkit.WebViewFeature
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.graphics.asImageBitmap
 import com.google.zxing.BarcodeFormat
@@ -32,12 +33,32 @@ import androidx.core.content.ContextCompat
 import dev.wut.browser.MainActivity
 import dev.wut.browser.engine.DirectHosts
 import dev.wut.browser.host.CloudHostService
-import dev.wut.browser.host.HostedWebView
+import dev.wut.browser.host.HostMode
 import dev.wut.browser.host.HostOwner
 import kotlinx.coroutines.delay
 
+/** A missing system renderer must not prevent an owner from managing or stopping a host. */
 @Composable
-internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
+internal fun HostOnlyScreen(activity: MainActivity, th: Boolean) {
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        Surface(Modifier.fillMaxSize()) {
+            Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text("Wut Browser", style = MaterialTheme.typography.headlineLarge)
+                Text(if (th) "เปิดโฮสต์ข้อความได้ทันที หากต้องการเล่นเกมหรือเปิดแท็บปกติ ให้เปิดใช้หรืออัปเดต Android System WebView แล้วเปิด Wut ใหม่"
+                    else "Text hosting is available now. For games and regular tabs, enable or update Android System WebView and reopen Wut.")
+                OutlinedButton(onClick = {
+                    runCatching { activity.startActivity(Intent(Settings.ACTION_APPLICATION_SETTINGS)) }
+                }) { Text(if (th) "เปิดการตั้งค่า Android" else "Open Android settings") }
+                HorizontalDivider()
+                CloudHostSwitch(activity, th, textOnly = true)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Boolean = false) {
     fun t(en: String, thai: String) = if (th) thai else en
     var state by remember { mutableStateOf("off") }
     var sessions by remember { mutableIntStateOf(0) }
@@ -54,20 +75,10 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
             .putExtra("op", op).putExtra("value", value))
     }
-    val missing = remember(activity) {
-        runCatching { HostedWebView.missingFeature(activity) }.getOrDefault("WebView")
-    }
-    val supported = missing == null
-    fun missingLabel() = when (missing) {
-        WebViewFeature.STARTUP_FEATURE_SET_DATA_DIRECTORY_SUFFIX -> t("separate host storage", "แยกพื้นที่เก็บข้อมูลโฮสต์")
-        WebViewFeature.MULTI_PROFILE -> t("isolated profiles", "แยกโปรไฟล์")
-        WebViewFeature.MUTE_AUDIO -> t("tab muting", "ปิดเสียงแยกแท็บ")
-        WebViewFeature.PROXY_OVERRIDE -> t("proxy controls", "ควบคุมพร็อกซี")
-        WebViewFeature.DOCUMENT_START_SCRIPT -> t("page startup controls", "ควบคุมการเริ่มหน้าเว็บ")
-        WebViewFeature.DELETE_BROWSING_DATA -> t("profile cleanup", "ล้างข้อมูลโปรไฟล์")
-        "WebView" -> t("WebView startup", "เริ่ม WebView")
-        else -> t("service worker controls", "ควบคุม Service Worker")
-    }
+    val offered = remember(activity, textOnly) { if (textOnly) HostMode.TEXT else HostMode.detect(activity) }
+    var activeMode by remember { mutableStateOf(offered) }
+    val mode = if (running) activeMode else offered
+    val recoverable = Build.VERSION.SDK_INT >= 33 && mode == HostMode.FULL
 
     DisposableEffect(activity) {
         val receiver = object : BroadcastReceiver() {
@@ -83,6 +94,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
                     if (image != null) previews[key] = image
                     return
                 }
+                activeMode = HostMode.entries.firstOrNull { it.name == intent.getStringExtra(CloudHostService.MODE) } ?: offered
                 state = intent.getStringExtra("state") ?: "off"
                 details = JSONObject(intent.getStringExtra("details") ?: "{}")
                 sessions = intent.getIntExtra("sessions", 0)
@@ -121,7 +133,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         show = true
         lastReport = SystemClock.elapsedRealtime()
         state = "connecting"
-        runCatching { ContextCompat.startForegroundService(activity, service.setAction(CloudHostService.START)) }.onFailure { state = "failed" }
+        runCatching { ContextCompat.startForegroundService(activity, service.setAction(CloudHostService.START).putExtra(CloudHostService.MODE, offered.name)) }.onFailure { state = "failed" }
     }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) start() else state = "permission"
@@ -129,18 +141,22 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text("Cloud Host")
+            if (mode != HostMode.FULL) Text(if (mode == HostMode.SINGLE) t("Single tab", "โหมดจอเดียว")
+                else t("Text only", "โหมดข้อความ"), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
             Text(when {
                 state == "ready" -> t("Listening · $sessions tabs", "รอการเชื่อมต่อ · $sessions แท็บ")
                 state == "connecting" -> t("Preparing private host…", "กำลังเตรียมโฮสต์ส่วนตัว…")
-                state == "failed" -> t("Cannot start. Check WebView and the network.", "เปิดไม่ได้ ตรวจ WebView และเครือข่าย")
+                state == "failed" -> t("Cannot start this host. Check the network and restart Wut.", "เปิดโฮสต์ไม่ได้ ตรวจเครือข่ายแล้วเปิด Wut ใหม่")
                 state == "permission" -> t("Allow notifications to show Stop.", "อนุญาตการแจ้งเตือนเพื่อแสดงปุ่มหยุด")
-                !supported -> t("Update Android System WebView or Chrome. Missing feature · ${missingLabel()}",
-                    "อัปเดต Android System WebView หรือ Chrome ฟังก์ชันที่ขาดคือ ${missingLabel()}")
+                mode == HostMode.SINGLE -> t("One isolated game tab per start. Stop and turn on again for another tab.",
+                    "โฮสต์เกมได้ครั้งละหนึ่งแท็บในพื้นที่แยก ปิดแล้วเปิดโฮสต์ใหม่เพื่อเปลี่ยนแท็บ")
+                mode == HostMode.TEXT -> t("No WebView required. One public HTTPS page in text mode. No scripts, games or sign-in.",
+                    "ไม่ใช้ WebView เปิดเว็บ HTTPS สาธารณะแบบข้อความได้หนึ่งหน้า ไม่รองรับสคริปต์ เกม หรือการเข้าสู่ระบบ")
                 else -> t("Only paired devices can use your IP, data and battery. Silent tab images or direct video. Stop revokes access.",
                     "เฉพาะเครื่องที่จับคู่จะใช้ IP อินเทอร์เน็ตและแบตเตอรี่ของคุณ ส่งภาพหรือวิดีโอจากแท็บโดยไม่มีเสียง กดหยุดเพื่อเพิกถอนสิทธิ์")
             }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = running, enabled = running || supported, onCheckedChange = { enabled ->
+        Switch(checked = running, onCheckedChange = { enabled ->
             if (!enabled) {
                 // Explicit owner stop invalidates the activation and stored grants.
                 runCatching { activity.startService(service.setAction(CloudHostService.STOP)) }
@@ -152,6 +168,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
             } else start()
         })
     }
+    if (!running && mode != HostMode.FULL) Text(t("Paired devices use your IP, data and battery. Stop revokes access.",
+        "เครื่องที่จับคู่จะใช้ IP อินเทอร์เน็ตและแบตเตอรี่ของคุณ กดหยุดเพื่อเพิกถอนสิทธิ์"),
+        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (state == "permission") {
         TextButton(onClick = {
             val manager = activity.getSystemService(NotificationManager::class.java)
@@ -183,7 +202,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
             confirmButton = { TextButton({ manage(op,value); confirm = null }) { Text(t("Confirm","ยืนยัน")) } },
             dismissButton = { TextButton({ confirm = null }) { Text(t("Cancel","ยกเลิก")) } })
     }
-    if (Build.VERSION.SDK_INT >= 33) Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+    if (recoverable) Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Text(t("Start after reboot and unlock","เริ่มหลังเปิดเครื่องและปลดล็อก"),Modifier.weight(1f))
         Switch(checked=details.optBoolean("boot"),onCheckedChange={ manage("boot",it.toString()) })
     }
@@ -193,7 +212,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         Text(t("Keep CPU awake for active tabs while locked","ให้ CPU ทำงานขณะล็อกจอและมีแท็บใช้งาน"),Modifier.weight(1f))
         Switch(checked=details.optBoolean("wake"),onCheckedChange={ manage("wake",it.toString()) })
     }
-    if (Build.VERSION.SDK_INT < 29) Text(t("Snapshot mode only on Android 8 and 9. Stop clears pairing.",
+    if (mode == HostMode.TEXT) Text(t("Text mode uses no WebView or video encoder. Stop clears pairing.",
+        "โหมดข้อความไม่ใช้ WebView หรือตัวเข้ารหัสวิดีโอ กดหยุดเพื่อล้างการจับคู่"), fontSize = 12.sp)
+    else if (Build.VERSION.SDK_INT < 29) Text(t("Snapshot mode only on Android 8 and 9. Stop clears pairing.",
         "Android 8 และ 9 ส่งภาพนิ่งเท่านั้น กดหยุดเพื่อล้างการจับคู่"), fontSize = 12.sp)
     else Text(t("Android may restrict background operation. Power saving or severe heat releases the wake lock. Stop clears pairing and recovery.",
         "Android อาจจำกัดงานเบื้องหลัง โหมดประหยัดพลังงานหรือความร้อนสูงจะปล่อย Wake Lock กดหยุดเพื่อล้างสิทธิ์และการกู้คืน"),

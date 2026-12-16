@@ -10,7 +10,7 @@ The grid, library, native profiles, session registry and runtime have no product
 
 ## Android and Desktop direct connections
 
-1. On Android 13+ with WebView profile and proxy support, open Cloud Host and enable it. On Windows or Linux use the Desktop Host control with a sandboxed Chromium installation. Keep the foreground notification enabled. Android can still restrict background processing and screen-off networking.
+1. In 0.4.2, enable Cloud Host on Android 8+. Full or isolated single-tab hosting supports games. The text-only fallback can read public HTTPS pages without WebView. On Windows or Linux use the Desktop Host control with a sandboxed Chromium installation. Keep the foreground notification enabled. Android can still restrict background processing and screen-off networking.
 2. The Host prepares a listener and a five-minute single-use WUT2 code. Share the QR or code privately with the intended device. A new code invalidates the old invitation. Each redeemed invitation creates a separate device grant. Stop the Host to invalidate the entire set. Android also supports pausing or revoking an individual device.
 3. In the receiving app choose the connection code or QR option, check the name and select the Host for the new tab. Retest after changing networks. Generate a new invitation if addresses have changed. Both devices need a reasonably accurate clock.
 4. The app tries concrete IPv4 and IPv6 candidates on TCP 49637. The receiver authenticates the response before showing a usable Host. Local addresses require an existing route. A global address can work across networks when inbound traffic is permitted. Listening alone cannot verify inbound routing. A firewall, carrier-grade NAT or two private networks can prevent the connection.

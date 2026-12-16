@@ -45,15 +45,16 @@ internal class HostOwner(context: Context) {
     fun recorded(id: String, op: String) {
         if (prefs.getString("deny:$id", null) == op) prefs.edit().remove("deny:$id").apply()
     }
-    fun start() {
+    fun start(recoverable: Boolean) {
         // A foreground start following an OS eviction can resume the same
         // activation. Explicit stop, revoked permissions or Force Stop cannot.
-        if (automatic(false)) return
+        if (recoverable && automatic(false)) return
         check(prefs.edit().putString("armed", java.util.UUID.randomUUID().toString())
+            .putBoolean("temporary", !recoverable)
             .putLong("started", System.currentTimeMillis()).putBoolean("boot",false).putBoolean("wake",false).commit())
     }
     fun stop() {
-        prefs.edit().remove("armed").remove("started").remove("boot").remove("wake").commit()
+        prefs.edit().remove("armed").remove("started").remove("temporary").remove("boot").remove("wake").commit()
     }
     fun option(name: String, enabled: Boolean) {
         require(name == "boot" || name == "wake")
@@ -61,7 +62,7 @@ internal class HostOwner(context: Context) {
         if (activation != null) prefs.edit().putBoolean(name, enabled).commit()
     }
     fun automatic(fromBoot: Boolean): Boolean {
-        if (Build.VERSION.SDK_INT < 33 || activation == null || fromBoot && !boot) return false
+        if (Build.VERSION.SDK_INT < 33 || activation == null || prefs.getBoolean("temporary", false) || fromBoot && !boot) return false
         val began = prefs.getLong("started", Long.MAX_VALUE)
         val stopped = runCatching {
             app.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null,0,16).any {
