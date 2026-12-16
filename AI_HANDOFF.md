@@ -1,6 +1,6 @@
 # Wut Browser 0.3.9
 
-Android code 15 upgrades the signed [0.3.8 APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.3.8) in place. Windows, Linux, Web and Cloud use 0.3.9. Follow the [release controls](docs/RELEASE_PIPELINE.md) for the full Stable qualification and check [the published files](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) for the live version.
+Android code 15 upgrades the signed [0.3.8 APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.3.8) in place. Windows, Linux, Web and Cloud use 0.3.9. Follow the [release controls](docs/RELEASE_PIPELINE.md) for the short Stable 0.3.9 qualification (five Cloud measurements, endurance recorded as `not_run`) and check [the published files](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) for the live version.
 
 The paired Android Host can negotiate silent WebRTC video for one private tab. Snapshot remains the default and the fallback. The [paired emulator checks](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49630609332) cover JPEG reconnect and revocation on two Android emulators and a separate software VP8 loopback. Hardware-encoded 15/30 FPS, battery, temperature, physical lock and real mobile network performance remain unmeasured. Track field tests in [#36](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/36).
 
