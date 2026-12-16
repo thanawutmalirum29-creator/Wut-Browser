@@ -9,7 +9,7 @@
         (u.origin === 'https://www.wolvesville.com' || u.origin === 'https://wolvesville.com')
     } catch { return false }
   }
-  if (window !== window.top || document.hidden || !['INVITE', 'START'].includes(command)) return null
+  if (window !== window.top || document.hidden || !['INVITE', 'START', 'CONTINUE', 'REPLAY'].includes(command)) return null
   if (cloud) {
     if (location.origin !== 'https://wut-cloud.invalid' || location.pathname !== '/receiver/unified.html') return null
     const info = window.wutTab?.info()
@@ -52,7 +52,11 @@
       }
       return null
     }
-    if (command === 'START') {
+    if (command === 'CONTINUE' || command === 'REPLAY') {
+      const text = command === 'CONTINUE' ? 'ดำเนินการต่อ' : 'เล่นกับเพื่อนอีกครั้ง'
+      const matches = controls.filter(el => label(el) === text)
+      if (matches.length) return matches.length === 1 ? candidate(matches[0], command) : null
+    } else if (command === 'START') {
       const starts = controls.filter(el => label(el) === 'เริ่มเกม')
       if (starts.length) {
         const room = controls.some(el => ['เชิญ','ปิดการเชิญจากทุกคน','เปิดการเชิญจากทุกคน'].includes(label(el)))

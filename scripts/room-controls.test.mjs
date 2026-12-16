@@ -12,6 +12,14 @@ try {
   await page.goto('https://www.wolvesville.com/?play')
   const room='<button>เชิญ</button><button>เริ่มเกม</button>'
   const join='<div role="dialog"><h2>คำเชิญใหม่</h2><button>ยกเลิก</button><button>เข้าร่วม</button></div>'
+  for (const [command, text] of [['CONTINUE','ดำเนินการต่อ'],['REPLAY','เล่นกับเพื่อนอีกครั้ง']]) {
+    await load('<button>'+text+'</button><button>เริ่มเล่น</button>')
+    assert.equal((await inspect(command))[0],command)
+    assert.equal(await inspect(command==='CONTINUE'?'REPLAY':'CONTINUE'),null)
+    assert.equal(await inspect('START'),null)
+    await load('<button disabled>'+text+'</button>')
+    assert.equal(await inspect(command),null)
+  }
   await load(room)
   assert.equal((await inspect('START'))[0],'START')
   assert.equal(await inspect('INVITE'),null)

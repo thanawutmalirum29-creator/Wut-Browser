@@ -5,8 +5,8 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 /** One gesture authorizes only one action per visible pane. No pending action survives the gesture. */
-enum class RoomCommand { INVITE, START }
-enum class RoomTarget { ENVELOPE, JOIN, START }
+enum class RoomCommand { INVITE, START, CONTINUE, REPLAY }
+enum class RoomTarget { ENVELOPE, JOIN, START, CONTINUE, REPLAY }
 data class RoomPoint(val target: RoomTarget, val x: Float, val y: Float) {
     fun agrees(other: RoomPoint?) = target == other?.target && abs(x - other.x) < .018f && abs(y - other.y) < .018f
 }
@@ -23,6 +23,8 @@ object RoomControls {
 
     fun accepts(command: RoomCommand, target: RoomTarget, opened: Boolean) = when {
         opened -> command == RoomCommand.INVITE && target == RoomTarget.JOIN
+        command == RoomCommand.CONTINUE -> target == RoomTarget.CONTINUE
+        command == RoomCommand.REPLAY -> target == RoomTarget.REPLAY
         command == RoomCommand.START -> target == RoomTarget.START
         else -> target == RoomTarget.ENVELOPE || target == RoomTarget.JOIN
     }
@@ -37,6 +39,8 @@ object RoomVision {
     private const val WHITE = 1
     private const val ROSE = 2
     private const val DARK = 3
+    private const val CONTINUE = "007300000195000000000000000000050000155134032368323230152053035500320250d6f48b78588a47b580e6d47d3d556cad0a9db9c404a8548a40b580a3f00858a8886f1c3fdac404a8a4ddd0ecd2b0f008505b6aaf4f1fd2a40482d493d0d3f3b0f00850894d2f0df8"
+    private const val REPLAY = "00000000000000000060000000000000000088000000000003300000031000000023000000003300000600000a9000003b80000000be000000009a0076b58281992807847595b48272b8288089388446934993b2d74a09b1ebb55b84915b3d95a69fa44eab8988e4964919b2f7b85b69c67b4994e69085adb94988e8864ed6a5d3b8d868d5ce3694a090939a"
     private const val START = "00009000000000000000000230000000000000000002878000000000000000083a893a384850a8a0690bb5fc70a4a5a72c5c52f0fd007d2dac5aa0f0a58f7fa20773c4d35a0d0a3da5f"
     private const val JOIN = "000000d5000000000000000003005503035401564255003000b39cd6d4b9f49fb348e91d57df48ff2f400e5aff8008c0b88fc805d4f300e500cb00aa3efcb6406ffa000a3006400874a59c"
     private const val INVITATION = "0000000000220000009a600000000062000001572000004c10000008a9b39c1b38b84aa8390c2b4b2c1fd9b3093d37993b3d390c1aad1c5f806206264599173894065638495a0000000000000008a10000000000"
@@ -115,6 +119,27 @@ object RoomVision {
                     abs(cancel.t-join.t) > join.h*.42f || cancel.w.toFloat() !in join.w*.52f..join.w*1.2f ||
                     !matches(heading, DARK, INVITATION, 28, .26) || !matches(join, ROSE, JOIN, 25, .28)) return null
                 return point(join, RoomTarget.JOIN)
+            }
+            if (command == RoomCommand.CONTINUE || command == RoomCommand.REPLAY) {
+                val replay = command == RoomCommand.REPLAY
+                val action = white.singleOrNull { button ->
+                    if (button.aspect !in 3.45f..4.8f || button.w < 74 || button.t < height*.43f ||
+                        button.w > width*.80f) return@singleOrNull false
+                    if (replay) {
+                        val label = bounds(button.part(.17f,.10f,.98f,.92f), DARK) ?: return@singleOrNull false
+                        val triangle = bounds(button.part(.01f,.10f,.16f,.90f), ROSE) ?: return@singleOrNull false
+                        button.b > height*.76f && triangle.h > button.h*.2f &&
+                            label.w.toFloat() in button.w*.63f..button.w*.86f &&
+                            matches(label, DARK, REPLAY, 40, .265)
+                    } else {
+                        val label = bounds(button.part(.05f,.08f,.95f,.92f), DARK) ?: return@singleOrNull false
+                        abs(button.l+button.r-width) < width*.16f &&
+                            label.w.toFloat() in button.w*.44f..button.w*.65f &&
+                            abs(label.l+label.r-button.l-button.r) < button.w*.12f &&
+                            matches(label, DARK, CONTINUE, 36, .26)
+                    }
+                } ?: return null
+                return point(action, if (replay) RoomTarget.REPLAY else RoomTarget.CONTINUE)
             }
             if (command == RoomCommand.START) {
                 val button = white.singleOrNull { box ->

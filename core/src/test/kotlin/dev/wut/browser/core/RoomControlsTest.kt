@@ -27,7 +27,7 @@ class RoomControlsTest {
     @Test fun inviteCanOnlyContinueToJoin() {
         for (cmd in RoomCommand.entries) for (target in RoomTarget.entries) {
             assertEquals(cmd == RoomCommand.INVITE && target == RoomTarget.JOIN, RoomControls.accepts(cmd,target,true))
-            assertEquals((cmd == RoomCommand.START) == (target == RoomTarget.START), RoomControls.accepts(cmd,target,false))
+            assertEquals((cmd.name == target.name || cmd == RoomCommand.INVITE && target in listOf(RoomTarget.ENVELOPE,RoomTarget.JOIN)), RoomControls.accepts(cmd,target,false))
         }
         val first = RoomPoint(RoomTarget.START,.5f,.6f)
         assertFalse(first.agrees(null))
@@ -49,11 +49,14 @@ class RoomControlsTest {
         assumeTrue(dir != null)
         val cases = mapOf("room" to RoomPoint(RoomTarget.START,.857f,.784f),
             "lobby" to RoomPoint(RoomTarget.ENVELOPE,.104f,.811f),
-            "invitation" to RoomPoint(RoomTarget.JOIN,.863f,.636f), "overlay" to null)
+            "invitation" to RoomPoint(RoomTarget.JOIN,.863f,.636f), "overlay" to null,
+            "continue" to RoomPoint(RoomTarget.CONTINUE,.5f,.619f),
+            "replay" to RoomPoint(RoomTarget.REPLAY,.567f,.95f))
         for (width in listOf(574,480,640,360)) for ((name,expected) in cases) {
             val source = ImageIO.read(File(dir,"$name.jpg"))
-            val h = 746*width/574
-            val data = IntArray(width*h) { i -> source.getRGB(i%width*574/width,129+i/width*746/h) }
+            val sourceHeight = if (name in listOf("continue","replay")) 966 else 746
+            val h = sourceHeight*width/574
+            val data = IntArray(width*h) { i -> source.getRGB(i%width*574/width,129+i/width*sourceHeight/h) }
             for (cmd in RoomCommand.entries) {
                 val target = expected?.takeIf { RoomControls.accepts(cmd,it.target,false) }
                 val actual = RoomVision.find(data,width,h,cmd)
