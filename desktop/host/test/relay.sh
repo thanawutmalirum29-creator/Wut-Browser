@@ -34,10 +34,17 @@ turnserver -n --listening-ip=127.0.0.1 --relay-ip=127.0.0.1 --listening-port=364
   --no-software-attribute --userdb="$work/test.db" --pidfile="$work/test.pid" \
   --log-file="$work/turn.log" --no-stdout-log > "$work/stdout" 2>&1 &
 pid=$!
+ready=no
 for attempt in {1..50}; do
   kill -0 "$pid"
-  [[ -s "$work/test.pid" ]] && break
+  # The pid file may exist before the TLS listener is accepting connections.
+  if [[ -s "$work/test.pid" ]] && timeout 2 openssl s_client -connect 127.0.0.1:36482 \
+      -servername relay.owned.invalid -verify_hostname relay.owned.invalid -verify_return_error \
+      -CAfile "$work/root.crt" </dev/null >"$work/handshake" 2>&1; then
+    ready=yes
+    break
+  fi
   sleep .1
 done
-test -s "$work/test.pid"
+test "$ready" = yes || { echo "TURN TLS listener unavailable" >&2; exit 1; }
 node "$(dirname "$0")/relay.mjs"

@@ -14,6 +14,7 @@ import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.Assert.*
@@ -92,8 +93,22 @@ class ProjectionDeviceTest {
             instrumentation.runOnMainSync { file = host.media }
             assertEquals(mode != Mode.APP_VIEW, file != null)
             proceed.click()
-            val chart = checkNotNull(device.wait(Until.findObject(By.text("A Wut Chart")), 20000)) { "Chart not offered" }
-            chart.click()
+            // Android redraws the recent-apps grid as thumbnails arrive. A replaced
+            // accessibility node must be looked up again, never tapped by stale coordinates.
+            val chart = By.text("A Wut Chart")
+            val deadline = SystemClock.elapsedRealtime() + 20_000
+            while (true) {
+                val left = deadline - SystemClock.elapsedRealtime()
+                check(left > 0) { "Chart picker did not settle" }
+                val item = checkNotNull(device.wait(Until.findObject(chart), left)) { "Chart not offered" }
+                try {
+                    item.click()
+                    break
+                } catch (_: StaleObjectException) {
+                    if (device.hasObject(By.pkg(fixture))) break
+                    SystemClock.sleep(100)
+                }
+            }
             check(device.wait(Until.hasObject(By.pkg(fixture)), 20000)) { "Chart not opened" }
             foregroundLab()
             await("grant delivered") { host.step == Step.CONFIRM }
