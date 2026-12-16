@@ -32,11 +32,12 @@ def check(value, reason):
 
 
 def check_artifact_size(run, name, size):
-    # Only the assembled distribution includes all four additional ABI ZIPs.
-    # Keep the default bound for CI, signing inputs and every other checkpoint.
-    assembled = (name == "release-assemble" and run.get("path") == ".github/workflows/release.yml"
-                 and run.get("head_branch") == "main" and run.get("event") in ("workflow_run", "workflow_dispatch"))
-    limit = (1280 if assembled else 1024) * 1024**2
+    # The signing checkpoint includes the individual APKs as well as their ZIPs and patches.
+    # The distribution includes the Android packages, desktop installers and host image.
+    release = (run.get("path") == ".github/workflows/release.yml" and run.get("head_branch") == "main"
+               and run.get("event") in ("workflow_run", "workflow_dispatch"))
+    limits = {"release-sign": 2048, "release-assemble": 2560} if release else {}
+    limit = limits.get(name, 1024) * 1024**2
     check(0 < size <= limit, f"Invalid artifact size for {name}: {size} bytes (limit {limit})")
 
 

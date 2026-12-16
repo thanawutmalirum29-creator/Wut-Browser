@@ -40,7 +40,7 @@ def inventory(directory, *, package_only=False):
         "production-network-security.json", "controlled-device-evidence.zip", "release-build-reports.zip",
     ])
     if package_only:
-        check(VERSION == "0.4.3", "Packaging exception is restricted to 0.4.3")
+        check(VERSION == "0.4.4", "Packaging exception is restricted to 0.4.4")
         expected -= {"signed-upgrade.json", "signed-upgrade-evidence.zip", "controlled-device-evidence.zip",
                      "release-build-reports.zip"}
     files = list(directory.iterdir())

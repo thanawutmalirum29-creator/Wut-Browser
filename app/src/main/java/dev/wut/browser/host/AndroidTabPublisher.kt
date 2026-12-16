@@ -14,22 +14,34 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import org.webrtc.DataChannel
-import org.webrtc.EglBase
-import org.webrtc.HardwareVideoEncoderFactory
-import org.webrtc.IceCandidate
-import org.webrtc.Logging
-import org.webrtc.MediaStream
-import org.webrtc.PeerConnection
-import org.webrtc.PeerConnectionFactory
-import org.webrtc.SdpObserver
-import org.webrtc.SessionDescription
-import org.webrtc.SurfaceTextureHelper
-import org.webrtc.VideoCodecInfo
-import org.webrtc.VideoEncoderFactory
-import org.webrtc.VideoFrame
-import org.webrtc.VideoSource
-import org.webrtc.VideoTrack
+import livekit.org.webrtc.DataChannel
+import livekit.org.webrtc.EglBase
+import livekit.org.webrtc.HardwareVideoEncoderFactory
+import livekit.org.webrtc.IceCandidate
+import livekit.org.webrtc.Logging
+import livekit.org.webrtc.MediaStream
+import livekit.org.webrtc.PeerConnection
+import livekit.org.webrtc.PeerConnectionFactory
+import livekit.org.webrtc.SdpObserver
+import livekit.org.webrtc.SessionDescription
+import livekit.org.webrtc.SurfaceTextureHelper
+import livekit.org.webrtc.VideoCodecInfo
+import livekit.org.webrtc.VideoEncoderFactory
+import livekit.org.webrtc.VideoFrame
+import livekit.org.webrtc.VideoSource
+import livekit.org.webrtc.VideoTrack
+
+internal object WebRtcRuntime {
+    private var initialized = false
+
+    @Synchronized fun initialize(context: Context) {
+        if (initialized) return
+        PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(context.applicationContext)
+            .setInjectableLogger({ _, _, _ -> }, Logging.Severity.LS_NONE)
+            .createInitializationOptions())
+        initialized = true
+    }
+}
 
 /** Outgoing video only. The sole producer is the existing tab's OWN_CONTENT_ONLY display.
  * No projection permission, audio track, camera, data channel or external ICE service.
@@ -43,7 +55,6 @@ internal class AndroidTabPublisher(
     companion object {
         // Serialize creation and native disposal, including across a quick tab switch.
         private val worker = Dispatchers.IO.limitedParallelism(1)
-        private var initialized = false
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -114,12 +125,7 @@ internal class AndroidTabPublisher(
         withContext(worker) {
             preparing = coroutineContext[Job]
             check(!closed)
-            if (!initialized) {
-                PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(context)
-                    .setInjectableLogger({ _, _, _ -> }, Logging.Severity.LS_NONE)
-                    .createInitializationOptions())
-                initialized = true
-            }
+            WebRtcRuntime.initialize(context)
             val root = EglBase.create().also { egl = it }
             val engine = PeerConnectionFactory.builder().setVideoEncoderFactory(encoders(root))
                 .createPeerConnectionFactory().also { factory = it }

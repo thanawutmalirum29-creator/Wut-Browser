@@ -1,5 +1,11 @@
 # การเผยแพร่ Wut Browser และการรันต่อเมื่อบางขั้นตอนไม่ผ่าน
 
+## 0.4.4 · Stable
+
+[PR #46](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/46) ใช้ผลทดสอบเฉพาะส่วนใหม่ในเครื่องตาม [บันทึกผล](MULTI_ENGINE.md) งานสร้างแพ็กเกจรุ่นนี้จำกัดไว้ที่ parent `aa7b02e0e931888010877276583b77e5eed5a4d3` และชื่อ commit `[publish-stable-v0.4.4] Ship multi-engine Android and synchronized packages (#46)`
+
+ตรวจไฟล์ต้นทางจากรุ่น 0.4.3 รหัส 19 ทั้งห้าแบบ ตัด assets/omni.ja ออกจากแพ็กเกจ x86 ก่อนจัดแนวและลงลายเซ็น ตรวจใบรับรองเดิมและเปรียบเทียบผลประกอบแพตช์กลับเป็น APK รุ่นใหม่ บันทึกการข้ามชุดทดสอบ GitHub และการติดตั้งทับไว้ใน ci-evidence.json ไม่มีการเลื่อนเวอร์ชันเว็บที่ใช้งานจริง
+
 ## 0.4.3 · Stable
 
 [PR #45](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/45) ใช้ผลตรวจคำสั่งห้องในเครื่องเท่านั้นตามที่เจ้าของกำหนด ทุก commit บนสาขาใส่ `[skip ci]` ตรวจว่า main ตรงกับ `21ba439cbc0a7c07db0c5b48964b4a0187bb06e3` ไม่มี tag หรือการออกรุ่นซ้อน แล้ว squash ด้วยหัวข้อ `[publish-stable-v0.4.3] Ship room controls with local checks only (#45)` ตาม [package_only.py](../scripts/package_only.py) ข้อยกเว้นนี้ใช้กับ commit เดียว

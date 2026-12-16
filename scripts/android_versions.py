@@ -1,8 +1,8 @@
 """Reviewed Android release pair. Keep debug, production and evidence consumers in lockstep."""
-BASELINE_SOURCE = "1b50b9fe498bf1d64dda55de599d4a484435399c"
-BASELINE_SHA256 = "1642582e19d638adea0bbdc49e2c4f64e3b7f3d2e3ab72ac7f1e8b5eef341ecb"
-BASELINE_VERSION, BASELINE_CODE = "0.4.2", 18
-VERSION, CODE = "0.4.3", 19
+BASELINE_SOURCE = "b1938e5e262f3fcb4fbf31bf0be842b9add16778"
+BASELINE_SHA256 = "9be0a6665e274497131326b295a7cfc58720c7be6464b7ad35ef7b90bdee14b2"
+BASELINE_VERSION, BASELINE_CODE = "0.4.3", 19
+VERSION, CODE = "0.4.4", 20
 NEXT_CODE = CODE + 1  # Disposable same-source upgrade only. Never a production APK.
 SEQUENCE = [
     f"full-suite-code{CODE}",

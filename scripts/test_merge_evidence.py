@@ -16,22 +16,21 @@ import release_assets
 
 
 class ArtifactSizeTests(unittest.TestCase):
-    def test_only_main_release_assembly_can_exceed_one_gib(self):
+    def test_only_signed_and_assembled_main_release_artifacts_get_larger_budgets(self):
         release = dict(path=".github/workflows/release.yml", head_branch="main", event="workflow_run")
-        name = "release-assemble"
-        for trigger in ("workflow_run", "workflow_dispatch"):
-            run = dict(release, event=trigger)
-            m.check_artifact_size(run, name, 1_124_026_995)  # size of the first 0.4.0 archive
-            m.check_artifact_size(run, name, 1280 * 1024**2)
-            for size in (0, 1280 * 1024**2 + 1):
-                with self.subTest(size=size, trigger=trigger), self.assertRaisesRegex(ValueError, "Invalid artifact size"):
-                    m.check_artifact_size(run, name, size)
-        for run, key in [(release, "release-sign"), (release, "release-validate"), (release, name + "-extra"),
-                         (dict(release, path=".github/workflows/ci.yml"), name), (dict(release, head_branch="dev"), name),
-                         (dict(release, event="pull_request"), name), ({}, name)]:
-            m.check_artifact_size(run, key, 1024**3)
-            with self.subTest(run=run, key=key), self.assertRaisesRegex(ValueError, "Invalid artifact size"):
-                m.check_artifact_size(run, key, 1024**3 + 1)
+        for name, limit in [("release-sign", 2048), ("release-assemble", 2560)]:
+            for trigger in ("workflow_run", "workflow_dispatch"):
+                run = dict(release, event=trigger)
+                m.check_artifact_size(run, name, limit * 1024**2)
+                for size in (0, limit * 1024**2 + 1):
+                    with self.subTest(name=name, size=size, trigger=trigger), self.assertRaisesRegex(ValueError, "Invalid artifact size"):
+                        m.check_artifact_size(run, name, size)
+            for run, key in [(release, "release-validate"), (release, name + "-extra"),
+                             (dict(release, path=".github/workflows/ci.yml"), name), (dict(release, head_branch="dev"), name),
+                             (dict(release, event="pull_request"), name), ({}, name)]:
+                m.check_artifact_size(run, key, 1024**3)
+                with self.subTest(run=run, key=key), self.assertRaisesRegex(ValueError, "Invalid artifact size"):
+                    m.check_artifact_size(run, key, 1024**3 + 1)
 
 
 class UpdateCenterTests(unittest.TestCase):
@@ -300,7 +299,7 @@ class MergeTests(unittest.TestCase):
         from unittest.mock import Mock
         for platform in m.DESKTOP:
             for publish, failed in ((False, False), (True, False), (False, True)):
-                message = "[publish-stable-v0.4.3] release" if publish else "fix"
+                message = "[publish-stable-v0.4.4] release" if publish else "fix"
                 (self.root / "event").write_text(json.dumps({"before": "base", "head_commit": {"message": message}}))
                 env = dict(GITHUB_EVENT_PATH="event", GITHUB_EVENT_NAME="push", GITHUB_SHA="main",
                            GITHUB_REPOSITORY=m.REPO, GITHUB_RUN_ID="5", GITHUB_RUN_ATTEMPT="1",

@@ -15,14 +15,17 @@ from android_versions import BASELINE_VERSION, BASELINE_CODE, BASELINE_SHA256, V
 from abi_packages import ABIS
 
 PINNED_ZIPS = {
-    "arm64-v8a": "2ffed17523d39d5705dd2f148e5b5a92c2f0ec7ef194cf0ba5dda8f3f7fe2bde",
-    "armeabi-v7a": "64a172f8fc44779d2690105f1c6d1370e71e73be854f55a0befc2252ca21c783",
-    "x86": "34c9be34b4f21af33e835d180cb7212221f63846e5146aa6cb78295cfe07589c",
-    "x86_64": "519464498c80a86ffc3e3e3bef94b5873037341ddd15ceea34c13190c381276f",
+    "arm64-v8a": "8936446392f1dfc27c83877aa29e6564b372266b80f77d84e642f2b8654eef56",
+    "armeabi-v7a": "907c5b59b38aa27f3d3f87e54d44041e80680b01bc55d26428906c77c28f617f",
+    "x86": "bfdec828afe544ed5de756e2f23be4696abe68f131380b94e7bad231cdcadf10",
+    "x86_64": "002c70f9cb843bb47075438302b97f3b5e1b5454083e9e4b8805d19f0f5b1806",
 }
 VARIANTS = ("universal", *ABIS)
 MANIFEST = "android-delta.json"
 MAX_BYTES = 150 * 1024**2
+# The offline packager also sees the combined Gecko libraries. The installed updater
+# still selects a device ZIP under its existing 150 MiB cap and can skip a large patch.
+MAX_UNIVERSAL_BYTES = 320 * 1024**2
 MAGIC = b"WUTD0001"
 INT = struct.Struct(">i")
 # Content-defined boundaries resynchronize after insertions, including shifts of ZIP entries.
@@ -67,8 +70,9 @@ def chunks(data):
         start = stop
 
 
-def encode(old, new):
-    check(0 < len(old) <= MAX_BYTES and 0 < len(new) <= MAX_BYTES, "Invalid APK size")
+def encode(old, new, *, universal=False):
+    limit = MAX_UNIVERSAL_BYTES if universal else MAX_BYTES
+    check(0 < len(old) <= limit and 0 < len(new) <= limit, "Invalid APK size")
     index = {memoryview(old)[a:b]: a for a, b in chunks(old)}
     commands = []
     for a, b in chunks(new):
@@ -94,8 +98,9 @@ def encode(old, new):
     return out.getvalue()
 
 
-def reconstruct(old, patch, size):
-    check(0 < size <= MAX_BYTES, "Invalid output size")
+def reconstruct(old, patch, size, *, universal=False):
+    limit = MAX_UNIVERSAL_BYTES if universal else MAX_BYTES
+    check(0 < size <= limit, "Invalid output size")
     output = bytearray()
     with gzip.GzipFile(fileobj=io.BytesIO(patch)) as stream:
         check(stream.read(len(MAGIC)) == MAGIC, "Unknown patch")
@@ -126,9 +131,9 @@ def manifest(inputs, checkpoint, create):
         path = dist / filename(abi)
         if create:
             with path.open("xb") as f:
-                f.write(encode(old, new))
+                f.write(encode(old, new, universal=abi == "universal"))
         patch = path.read_bytes()
-        check(reconstruct(old, patch, len(new)) == new, "Patch differs from signed APK")
+        check(reconstruct(old, patch, len(new), universal=abi == "universal") == new, "Patch differs from signed APK")
         entries.append(dict(abi=abi, baseSha256=sha(old), targetSha256=sha(new), targetSize=len(new),
                             patchSha256=sha(patch), patchSize=len(patch)))
         print(abi, len(old), "->", len(new), "patch", len(patch))

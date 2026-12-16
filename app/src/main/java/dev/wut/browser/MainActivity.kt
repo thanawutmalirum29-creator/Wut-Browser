@@ -38,16 +38,26 @@ import dev.wut.browser.core.ResourcePolicy
 import dev.wut.browser.core.PressureLevel
 import dev.wut.browser.core.NetworkSnapshot
 import dev.wut.browser.core.NetworkDiagnosticState
-import dev.wut.browser.data.SessionStore
 import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.engine.BrowserHost
 import dev.wut.browser.network.AndroidNetworkMonitor
 import dev.wut.browser.network.ManualNetworkDiagnostics
 import dev.wut.browser.ui.BrowserScreen
-import dev.wut.browser.ui.HostOnlyScreen
+import dev.wut.browser.runtime.*
+import dev.wut.browser.core.EngineChoice
+import dev.wut.browser.core.EngineRoute
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity(), BrowserHost {
+    internal lateinit var engines: BrowserEngineManager
+        private set
+    internal var gecko: GeckoViewEngine? = null
+        private set
+
     lateinit var engine: BrowserEngine; private set
     lateinit var diagnostics: DiagnosticsSampler; private set
     lateinit var networkDiagnostics: ManualNetworkDiagnostics; private set
@@ -104,7 +114,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (::engine.isInitialized) acceptExternalLink(intent)
+        acceptExternalLink(intent)
     }
 
     private val browserRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
@@ -122,19 +132,46 @@ class MainActivity : ComponentActivity(), BrowserHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // An installed WebView APK can still have no active Android provider. Engine
-        // construction probes WebView features, so handle this before opening a session.
-        if (runCatching { android.webkit.WebView.getCurrentWebViewPackage() }.getOrNull() == null) {
-            val thai = resources.configuration.locales[0].language == "th"
-            enableEdgeToEdge()
-            setContent { HostOnlyScreen(this, thai) }
-            return
-        }
         enableEdgeToEdge()
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            acceptExternalLink(intent)
+        }
+        setContent { NativeStartup() }
+        lifecycleScope.launch {
+            val report = withContext(Dispatchers.Default) { CompatibilityDiagnostics.inspect(applicationContext) }
+            if (isFinishing || isDestroyed) return@launch
+            engines = BrowserEngineManager(this@MainActivity, report)
+            val failed = engines.route == EngineRoute.SYSTEM
+            if (failed) {
+                try {
+                    openSystem(savedInstanceState)
+                    return@launch
+                } catch (_: RuntimeException) {
+                    // A provider can disappear between the feature query and initialization.
+                } catch (_: LinkageError) {
+                    // An installed provider may lack native libraries for this process ABI.
+                }
+            }
+            if (engines.route == EngineRoute.GECKO) {
+                gecko = GeckoViewEngine(this@MainActivity)
+                if (!lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) gecko?.foreground(false)
+            }
+            setContent { NativeAppShell(this@MainActivity, gecko, failed) }
+        }
+    }
+
+    internal fun selectEngine(choice: EngineChoice) {
+        if (::engine.isInitialized) engine.prepareForExternalNavigation { engines.confirm(choice) }
+        else if (gecko != null) gecko?.beforeSwitch {
+            if (!isFinishing && !isDestroyed) engines.confirm(choice)
+        } else engines.confirm(choice)
+    }
+
+    private fun openSystem(savedInstanceState: Bundle?) {
         gaming = savedInstanceState?.getBoolean("wutGaming", false) ?: false
         fullscreenTabs = savedInstanceState?.getBoolean("wutFullscreenTabs", false) ?: false
         floatingTabs = savedInstanceState?.getBoolean("wutFloatingTabs", false) ?: false
-        engine = BrowserEngine(this, SessionStore(this), resumeSelection = savedInstanceState?.getBoolean("wutHadSelection") == true)
+        engine = SystemWebViewEngine().open(this, resume = savedInstanceState?.getBoolean("wutHadSelection") == true)
         engine.host = this
         diagnostics = DiagnosticsSampler(this)
         networkDiagnostics = ManualNetworkDiagnostics(this, currentRoute = { engine.appliedNetworkRoute }) {
@@ -145,9 +182,8 @@ class MainActivity : ComponentActivity(), BrowserHost {
             networkSnapshot = snapshot
             engine.updateNetworkAvailability(snapshot.available && snapshot.blocked != true)
         }
-        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
-            acceptExternalLink(intent)
-        }
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) networkMonitor.start()
+        else engine.onStop()
         setContent { BrowserScreen(this, engine, diagnostics) }
     }
 
@@ -161,6 +197,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
 
     override fun onStart() {
         super.onStart()
+        gecko?.foreground(true)
         if (::engine.isInitialized) engine.onStart()
         if (::networkMonitor.isInitialized) networkMonitor.start()
         if (::diagnostics.isInitialized && monitorVisible) diagnostics.start()
@@ -168,6 +205,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
     override fun onStop() {
         if (::networkDiagnostics.isInitialized) networkDiagnostics.cancel("app_backgrounded")
         if (::networkMonitor.isInitialized) networkMonitor.stop()
+        gecko?.foreground(false)
         if (::engine.isInitialized) engine.onStop()
         if (::diagnostics.isInitialized) diagnostics.stop()
         super.onStop()
@@ -186,11 +224,13 @@ class MainActivity : ComponentActivity(), BrowserHost {
         if (::diagnostics.isInitialized) diagnostics.dispose()
         if (::networkDiagnostics.isInitialized) networkDiagnostics.dispose()
         if (::networkMonitor.isInitialized) networkMonitor.dispose()
+        gecko?.close()
         if (::engine.isInitialized) { engine.host = null; engine.dispose() }
         super.onDestroy()
     }
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        gecko?.trim(level)
         if (::engine.isInitialized) engine.onMemoryPressure(level)
     }
 
@@ -442,6 +482,8 @@ class MainActivity : ComponentActivity(), BrowserHost {
         if (uri.scheme != "https" || uri.host == null || uri.userInfo != null) null
         else "https://${uri.host!!.lowercase()}:${if (uri.port == -1) 443 else uri.port}"
     }.getOrNull()
-    private fun tr(en: String, th: String): String = if (engine.settings.language == "th" ||
-        (engine.settings.language == "system" && resources.configuration.locales[0].language == "th")) th else en
+    private fun tr(en: String, th: String): String {
+        val lang = if (::engine.isInitialized) engine.settings.language else "system"
+        return if (lang == "th" || (lang == "system" && resources.configuration.locales[0].language == "th")) th else en
+    }
 }

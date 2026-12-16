@@ -2,6 +2,7 @@ package dev.wut.browser.engine
 
 import android.util.Base64
 import dev.wut.browser.host.PeerWire
+import dev.wut.browser.runtime.NativeBinding
 import dev.wut.browser.core.CloudTarget
 import dev.wut.browser.data.SessionStore
 import kotlinx.coroutines.Dispatchers
@@ -45,12 +46,15 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
         val request = Request.Builder().url(row.getString("origin") + path)
         if (auth) request.header("Authorization", "Bearer " + row.getString("token"))
         if (body != null) request.post(body.toString().toRequestBody("application/json".toMediaType()))
-        return client.newCall(request.build()).execute().use { response ->
+        val session = path == "/v1/session"
+        val transport = if (session) client.newBuilder().callTimeout(if (body?.optString("op") == "open") 45L else 20L,
+            TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS).build() else client
+        return transport.newCall(request.build()).execute().use { response ->
             if (response.code == 403) throw DirectFailure(DirectIssue.DENIED)
             if (response.code == 429) throw DirectFailure(DirectIssue.RATE)
             require(response.code == 200)
             val source = requireNotNull(response.body).source()
-            require(!source.request(16385))
+            require(!source.request(if (session) 4_194_305L else 16_385L))
             JSONObject(source.readUtf8())
         }
     }
@@ -199,6 +203,21 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
     private fun checked(rows: List<JSONObject>) = rows.mapNotNull { runCatching { validate(it) }.getOrNull() }
 
     fun saved() = checked(store.directHosts().active())
+
+    // Do not copy a grant to the UI. Bind once to a proven, already paired device and recheck
+    // revocation on every request, including reconnect and shutdown. Never follow a new origin.
+    fun bindNative(id: String): NativeBinding {
+        val row = saved().single { it.getString("id") == id }
+        val peer = row.optString("protocol") == "wut-peer-v2"
+        check(describe(row).available)
+        return NativeBinding(id, peer) { body ->
+            val current = saved().single { it.getString("id") == id }
+            check(current.getString("token") == row.getString("token") &&
+                current.optString("origin") == row.optString("origin") &&
+                current.optString("protocol") == row.optString("protocol") && body.getString("host") == id)
+            if (peer) PeerWire.call(current, body, relay) else send(current, "/v1/session", body)
+        }
+    }
 
     fun candidates(): List<Pair<JSONObject?, JSONObject?>> {
         val rows = store.directHosts()

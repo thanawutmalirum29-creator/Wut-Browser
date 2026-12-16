@@ -9,6 +9,19 @@ import apk_delta as delta
 
 
 class AndroidDeltaTest(unittest.TestCase):
+    def test_multi_engine_budget_only_applies_to_universal(self):
+        from unittest.mock import patch
+        a, b = b"old", b"larger-combined-package"
+        with patch.object(delta, "MAX_BYTES", 8), patch.object(delta, "MAX_UNIVERSAL_BYTES", 24):
+            with self.assertRaises(ValueError):
+                delta.encode(a, b)
+            data = delta.encode(a, b, universal=True)
+            with self.assertRaises(ValueError):
+                delta.reconstruct(a, data, len(b))
+            self.assertEqual(delta.reconstruct(a, data, len(b), universal=True), b)
+            with self.assertRaises(ValueError):
+                delta.encode(a, b + b"oversized", universal=True)
+
     def test_reuses_shifted_blocks_and_reconstructs_exact_signed_bytes(self):
         data = random.Random(37).randbytes(500000)
         new = b"prefix" + data[250000:] + b"changed" + data[:250000] + b"signature"

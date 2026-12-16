@@ -85,6 +85,23 @@ class SessionStore(context: Context) {
         )
     }
 
+    // Keep Gecko state outside WebView's snapshot, database, and per-tab history files.
+    // Use the same authenticated, serialized storage and never overwrite after a failed read.
+    internal fun loadGecko(): String? = worker.call {
+        val file = File(directory, "gecko-tabs.bin")
+        if (exists(file)) readEncrypted(file).toString(Charsets.UTF_8) else null
+    }
+
+    internal fun saveGecko(value: String) = worker.write("gecko-tabs") {
+        try {
+            writeEncrypted(File(directory, "gecko-tabs.bin"), value.toByteArray())
+            worker.failedWrites.remove("gecko-tabs")
+        } catch (_: Exception) {
+            worker.failedWrites.add("gecko-tabs")
+            reportError("Could not save Gecko tabs / บันทึกแท็บ Gecko ไม่สำเร็จ")
+        }
+    }
+
     fun saveWebViewState(tabId: String, state: Bundle) {
         val file = stateFile(tabId)
         val owned = state.deepCopy()
@@ -181,9 +198,18 @@ class SessionStore(context: Context) {
     // Mirror only the latest committed snapshot while handing off to Android's installer.
     // Invalidate the old mirror before ANY session write (including profile retirement).
     private val updateMirror get() = File(directory, "install-backup.bin")
-    internal fun checkpointForUpdate() = worker.call {
+    internal fun checkpointForUpdate(nativeShell: Boolean = false) = worker.call {
         check(!worker.writesBlocked && worker.failedWrites.isEmpty())
-        val data = readEncrypted(File(directory, "session.bin"))
+        val session = File(directory, "session.bin")
+        if (nativeShell) {
+            // The worker serializes this read after every pending Gecko write. A native-only
+            // install can legitimately have no WebView state. Never replace an unreadable file.
+            check(worker.retirementsLoaded)
+            val gecko = File(directory, "gecko-tabs.bin")
+            if (exists(gecko)) readEncrypted(gecko)
+            if (!exists(session) && !exists(updateMirror)) return@call
+        }
+        val data = readEncrypted(session)
         writeEncrypted(updateMirror, data)
         check(readEncrypted(updateMirror).contentEquals(data))
         worker.installing = true
