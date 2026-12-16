@@ -61,7 +61,7 @@ internal fun ClockLabEntry(activity: MainActivity, th: Boolean) {
 }
 
 @SuppressLint("SetJavaScriptEnabled")
-private fun clockView(context: Context, th: Boolean, close: () -> Unit): WebView {
+internal fun clockView(context: Context, th: Boolean, close: () -> Unit): WebView {
     val types = mapOf("source.html" to "text/html", "viewer.html" to "text/html",
         "source.js" to "application/javascript", "viewer.js" to "application/javascript", "style.css" to "text/css")
     val domain = "clock.wut.invalid"
