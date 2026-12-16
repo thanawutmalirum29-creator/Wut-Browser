@@ -1,5 +1,9 @@
 # การเผยแพร่ Wut Browser และการรันต่อเมื่อบางขั้นตอนไม่ผ่าน
 
+## 0.4.5 · Stable
+
+ใช้ [ผลตรวจในเครื่อง](CLOUD_HOST_045.md) และสร้างแพ็กเกจบน main จาก parent `a1f1a8250e7745f365c0385dca1502f58e884739` โดยใช้หัวข้อ `[publish-stable-v0.4.5] Repair Android Cloud Host and paired screen sharing` เท่านั้น บันทึก tests, signedUpgrade และ cloudEndurance เป็น not_run ตรวจแฮชฐาน 0.4.4 (20) ทั้งห้าแบบ ใบรับรองเดิม และการประกอบแพตช์ก่อนเผยแพร่ เก็บ Web ZIP เป็นไฟล์ดาวน์โหลด ไม่เปลี่ยน production-web.json และไม่ Deploy Cloudflare
+
 ## 0.4.4 · Stable
 
 [PR #46](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/46) ใช้ผลทดสอบเฉพาะส่วนใหม่ในเครื่องตาม [บันทึกผล](MULTI_ENGINE.md) งานสร้างแพ็กเกจรุ่นนี้จำกัดไว้ที่ parent `aa7b02e0e931888010877276583b77e5eed5a4d3` และชื่อ commit `[publish-stable-v0.4.4] Ship multi-engine Android and synchronized packages (#46)`
