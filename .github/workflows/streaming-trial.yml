@@ -5,6 +5,7 @@ on:
       - 'app/**'
       - 'core/**'
       - 'scripts/build-streaming-trial.sh'
+      - 'scripts/test-clock-trial.sh'
       - '.github/workflows/streaming-trial.yml'
 permissions:
   contents: read
@@ -16,7 +17,7 @@ jobs:
     env:
       TRIAL: ${{ github.head_ref == 'feature/041-app-window' && 'clock' || 'streaming' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -33,9 +34,29 @@ jobs:
         run: |
           sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
           bash scripts/build-streaming-trial.sh "$TRIAL"
+      - name: Build test APK and prepare the disposable emulator
+        if: env.TRIAL == 'clock'
+        run: |
+          bash gradlew --console=plain -PwutClockTrial=true -PwutVersionName=0.4.1-lab.2 -PwutVersionCode=18 :app:assembleDebugAndroidTest
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Exercise the shipped launcher, live metrics, report export and deletion
+        if: env.TRIAL == 'clock'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: '35'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 4096M
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash scripts/test-clock-trial.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: ${{ env.TRIAL == 'clock' && 'Wut-Browser-0.4.1-lab.1' || 'Wut-Browser-0.3.9-test.5' }}
+          name: ${{ env.TRIAL == 'clock' && 'Wut-Browser-0.4.1-lab.2' || 'Wut-Browser-0.3.9-test.5' }}
           path: app/build/streaming-trial/
           retention-days: 14
           if-no-files-found: error

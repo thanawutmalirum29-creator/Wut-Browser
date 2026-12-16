@@ -15,7 +15,7 @@ if (embedded) {
   $('help').textContent = tr('Check the clock FPS, then share its chart below. Only this test app is supported. No sound or recording.',
     'ดู FPS ของนาฬิกา แล้วแชร์เฉพาะภาพทดสอบด้านล่าง รองรับเฉพาะแอปทดสอบนี้ ไม่มีเสียงหรือการบันทึก')
 }
-let sourceFrame
+let sourceFrame, clockInterval
 const canvas = document.querySelector('canvas')
 const context = canvas.getContext('bitmaprenderer')
 const idle = tr('No image', 'ไม่มีภาพ')
@@ -35,6 +35,7 @@ function stop() {
   queued?.bitmap.close()
   queued = null
   active = false
+  clockInterval = null
   port?.postMessage('stop')
   port?.close()
   port = null
@@ -128,6 +129,7 @@ function frame(data, channel) {
       latencies.sort((a,b) => a - b)
       const percentile = p => Math.round(latencies[Math.ceil(p * latencies.length) - 1])
       const drawn = Math.round(draws * 1000 / (now - since))
+      clockInterval = {fps, drawn, p50:percentile(.5), p95:percentile(.95), skipped}
       $('stats').textContent = '960 × 540 · ' + tr('Source / drawn ', 'ต้นทาง / วาดจริง ') +
         fps + ' / ' + drawn + ' FPS · p50 / p95 ' + percentile(.5) + ' / ' + percentile(.95) +
         ' ms · ' + tr('Skipped ', 'ข้ามสะสม ') + skipped

@@ -287,6 +287,12 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     })
                     else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
+                        if (activity.packageName == "dev.wut.browser.trial041") {
+                            MenuRow(Icons.Default.Speed, t("Game lab · Single app and reports", "ทดสอบเกม · แชร์แอปและส่งออกผล")) {
+                                panel = null
+                                activity.openGameLab(th)
+                            }
+                        }
                         MenuRow(Icons.Default.SportsEsports, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
                         MenuRow(Icons.Default.Cloud, t("Cloud Play", "เล่นบนคลาวด์")) {
                             panel = null

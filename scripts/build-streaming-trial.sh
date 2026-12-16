@@ -3,9 +3,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tools="${ANDROID_HOME:?Set ANDROID_HOME}/build-tools/36.0.0"
+args=()
 case "${1:-streaming}" in
   clock)
-    version=0.4.1-lab.1
+    version=0.4.1-lab.2
+    args+=(-PwutVersionCode=18)
     variant=wutClockTrial
     package=dev.wut.browser.trial041
     label="Wut Browser 0.4.1 Lab"
@@ -18,7 +20,7 @@ case "${1:-streaming}" in
     ;;
   *) echo "Unknown trial" >&2; exit 1 ;;
 esac
-bash gradlew --console=plain "-P$variant=true" -PwutVersionName="$version" \
+bash gradlew --console=plain "${args[@]}" "-P$variant=true" -PwutVersionName="$version" \
   :core:test :app:testDebugUnitTest :app:assembleDebug
 apk=app/build/outputs/apk/debug/app-debug.apk
 python3 scripts/verify-network-fixture-packaging.py "$apk" --expect-fixtures no
@@ -30,8 +32,10 @@ grep -F "versionName='$version'" <<<"$info"
 grep -F "application-label:'$label'" <<<"$info"
 if grep -q '^application-debuggable' <<<"$info"; then exit 1; fi
 if [[ "$variant" == wutClockTrial ]]; then
-  grep -F "versionCode='17'" <<<"$info"
-  if grep -q 'FOREGROUND_SERVICE_MEDIA_PROJECTION' <<<"$info"; then exit 1; fi
+  grep -F "versionCode='18'" <<<"$info"
+  grep -Fq 'android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION' <<<"$info"
+  grep -Fq 'android.permission.DETECT_SCREEN_RECORDING' <<<"$info"
+  if grep -q 'android.permission.QUERY_ALL_PACKAGES' <<<"$info"; then exit 1; fi
   for asset in source.html source.js viewer.html viewer.js style.css; do
     unzip -p "$apk" "assets/clock/$asset" | cmp - "app/src/main/assets/clock/$asset"
   done

@@ -2,6 +2,7 @@ package dev.wut.browser.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
@@ -29,8 +30,18 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.webkit.WebViewAssetLoader
 import dev.wut.browser.MainActivity
 
+internal fun MainActivity.openGameLab(th: Boolean) {
+    startActivity(Intent().setClassName(this, "dev.wut.browser.lab.GameLabActivity").putExtra("thai", th))
+}
+
 @Composable
 internal fun ClockLabEntry(activity: MainActivity, th: Boolean) {
+    if (activity.packageName == "dev.wut.browser.trial041") {
+        TextButton(onClick = { activity.openGameLab(th) }) {
+            Text(if (th) "ทดสอบเกม · แชร์แอปและส่งออกผล" else "Game lab · Single app and reports")
+        }
+        return
+    }
     // This consent must not be saved with the browser session.
     var open by remember { mutableStateOf(false) }
     TextButton(onClick = { open = true }) {
@@ -61,7 +72,7 @@ internal fun ClockLabEntry(activity: MainActivity, th: Boolean) {
 }
 
 @SuppressLint("SetJavaScriptEnabled")
-internal fun clockView(context: Context, th: Boolean, close: () -> Unit): WebView {
+internal fun clockView(context: Context, th: Boolean, direct: Boolean = false, close: () -> Unit): WebView {
     val types = mapOf("source.html" to "text/html", "viewer.html" to "text/html",
         "source.js" to "application/javascript", "viewer.js" to "application/javascript", "style.css" to "text/css")
     val domain = "clock.wut.invalid"
@@ -95,6 +106,7 @@ internal fun clockView(context: Context, th: Boolean, close: () -> Unit): WebVie
                 return true
             }
         }
-        loadUrl("https://$domain/viewer.html?lang=" + if (th) "th" else "en")
+        val page = if (direct) "source" else "viewer"
+        loadUrl("https://$domain/$page.html?lang=" + if (th) "th" else "en")
     }
 }

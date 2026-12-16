@@ -70,10 +70,12 @@ android {
     lint { abortOnError = true }
     if (clockTrial) {
         sourceSets.getByName("debug") {
+            manifest.srcFile("src/clockTrial/AndroidManifest.xml")
             java.srcDir("src/clockTrial/java")
             res.srcDir("src/clockTrial/res")
         }
         sourceSets.getByName("testDebug").java.srcDir("src/clockTrial/test")
+        sourceSets.getByName("androidTest").java.srcDir("src/clockTrial/androidTest")
     }
     if (streamingTrial) sourceSets.getByName("debug").res.srcDir("src/streamingTrial/res")
     if (networkFixtures) {
