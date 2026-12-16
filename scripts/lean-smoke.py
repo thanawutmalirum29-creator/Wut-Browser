@@ -27,6 +27,11 @@ class LabDevice(smoke.Device):
             timeout = 60
         return super().adb(*args, check=check, timeout=timeout)
 
+    def find(self, labels, *, scroll=False, timeout=35):
+        # The marker and read controls are below the fold. Allow enough time
+        # for several fresh captures and swipes even during WebView warm-up.
+        return super().find(labels, scroll=scroll, timeout=max(timeout, 150 if scroll else 75))
+
     def uncovered_marker(self, marker, deadline):
         return super().uncovered_marker(marker, max(deadline, time.monotonic()+75))
 
