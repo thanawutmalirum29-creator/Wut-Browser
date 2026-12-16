@@ -1,0 +1,106 @@
+{
+  "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49733105759/job/153203664510",
+  "commit": "75875555b52dee5b1a322b5abd337c2e09120d24",
+  "observations": {
+    "requests": [
+      [
+        "/video-17-x86_64.json",
+        null
+      ],
+      [
+        "/video-17-x86_64.json",
+        null
+      ],
+      [
+        "/video-17-x86_64.apk.gz",
+        null
+      ],
+      [
+        "/video-17-x86_64.apk.gz",
+        "bytes=262144-"
+      ],
+      [
+        "/video-17-x86_64.apk.gz",
+        null
+      ],
+      [
+        "/full-17-universal.json",
+        null
+      ],
+      [
+        "/full-17-universal.apk.gz",
+        null
+      ]
+    ],
+    "data": [
+      "control-seeded",
+      "control-restarted",
+      "core-offline",
+      "cancelled",
+      "with-split",
+      "core-again",
+      "full-fallback"
+    ]
+  },
+  "logExtract": [
+    "control universal 62743860",
+    "control arm64-v8a 26784556",
+    "control armeabi-v7a 21279536",
+    "control x86 27304736",
+    "control x86_64 30663462",
+    "core universal 2625418",
+    "core arm64-v8a 2576009",
+    "core armeabi-v7a 2571915",
+    "core x86 2571907",
+    "core x86_64 2576006",
+    "full universal 50852075",
+    "full arm64-v8a 14892771",
+    "full armeabi-v7a 9391847",
+    "full x86 15412951",
+    "full x86_64 18771677",
+    "Installed code 16 split False",
+    "Tap Menu",
+    "Tap Open local test lab",
+    "Restored tab, cookie, local storage, IndexedDB and Cache Storage control-restarted",
+    "Installed code 17 split False",
+    "Restored tab, cookie, local storage, IndexedDB and Cache Storage core-offline",
+    "Tap Menu",
+    "Tap Add Host video",
+    "Tap Cancel",
+    "Tap Add Host video",
+    "Tap Download video",
+    "GET /video-17-x86_64.json None",
+    "Installed code 17 split False",
+    "Tap Download video",
+    "GET /video-17-x86_64.json None",
+    "GET /video-17-x86_64.apk.gz None",
+    "Installed code 17 split False",
+    "Tap Download video",
+    "GET /video-17-x86_64.apk.gz bytes=262144-",
+    "Installed code 17 split False",
+    "Tap Download video",
+    "GET /video-17-x86_64.apk.gz None",
+    "Tap Cancel",
+    "Installed code 17 split False",
+    "Restored tab, cookie, local storage, IndexedDB and Cache Storage cancelled",
+    "Tap Menu",
+    "Tap Add Host video",
+    "Tap Download video",
+    "Tap Update",
+    "Installed code 17 split True",
+    "Restored tab, cookie, local storage, IndexedDB and Cache Storage with-split",
+    "Tap Menu",
+    "Signed split confirmed from cache while offline, Host remains unauthorized",
+    "Installed code 17 split False",
+    "Restored tab, cookie, local storage, IndexedDB and Cache Storage core-again",
+    "Tap Menu",
+    "Tap Add Host video",
+    "Tap Install full app",
+    "GET /full-17-universal.json None",
+    "GET /full-17-universal.apk.gz None",
+    "Tap Update",
+    "Installed code 18 split False",
+    "Restored tab, cookie, local storage, IndexedDB and Cache Storage full-fallback",
+    "Tap Menu"
+  ]
+}

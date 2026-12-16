@@ -2,6 +2,15 @@
 
 [แผนรวมจากเจ้าของ รวม Smart Streaming, Update Center, Universal Host และ Android Always-On](docs/MASTER_PLAN.md)
 
+## งานทดลองถัดไป
+
+- [ส่งมอบ Android Core และส่วนส่งวิดีโอเมื่อเลือกใช้](docs/LEAN_DELIVERY.md) วัดขนาดจริง ตรวจการติดตั้งทับ การกู้คืนและเปรียบเทียบภาพก่อนตัดสินใจนำเข้าแอปหลัก
+- [แผนเปิดแอปที่ติดตั้งอยู่แล้วและแสดงเฉพาะหน้าต่างที่เลือกใน Wut](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/42) เริ่มจากดูอย่างเดียว ให้ผู้ใช้เลือกสิทธิ์ส่งต่อและบันทึกแยกกัน สำรวจการแยกบัญชีผ่านโปรไฟล์ที่ระบบรองรับ แอปต้นทางยังต้องทำงานบนเครื่องที่สร้างภาพ
+
+## 0.4.0 · 16 ธันวาคม 2026
+
+[เผยแพร่ Stable ครบทุกแพลตฟอร์ม](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.4.0) พร้อม [เว็บจริง](https://wut-browser-web.pages.dev/) แล้ว ดู [ผลตรวจการเผยแพร่ ลายเซ็นและข้อมูลหลังอัปเดต](docs/VERIFICATION_040.md)
+
 ## 0.3.9 · ส่งภาพจากแท็บที่อนุญาตและกู้การเชื่อมต่อ
 
 [แผน Android Host และ WebRTC](docs/plan/05-android-streaming-039.md) · [ติดตามความคืบหน้าและผลทดสอบใน #36](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/36)

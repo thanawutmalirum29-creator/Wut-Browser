@@ -1,0 +1,109 @@
+{
+  "signer": "8936c44dd3cf44c35aafd7bc14f8e831c4a3f1f9cf824db6638392ebae2f93a9",
+  "package": "dev.wut.browser.leantrial",
+  "apk": {
+    "control": {
+      "universal": {
+        "bytes": 62743860,
+        "sha256": "1d2ff5209464df816db302c1555dcaf59074756032e9f68814524423190ebd0b"
+      },
+      "arm64-v8a": {
+        "bytes": 26784556,
+        "sha256": "7e06d9d499684a601cfd9cf86b3e1c7cc7f10121b6a229b180324c8d5b9cf6bf"
+      },
+      "armeabi-v7a": {
+        "bytes": 21279536,
+        "sha256": "eba2e6d51b5cea861bcc9d60547cb6eca91622e0d440bf128916432196df8f22"
+      },
+      "x86": {
+        "bytes": 27304736,
+        "sha256": "83f94637056a16ce7ab84664d5067255d01d3d4035488637d6749d8d8772a881"
+      },
+      "x86_64": {
+        "bytes": 30663462,
+        "sha256": "2a2506f06a0ae97f8d455c9f339de5260e1d20750666229ce4ccb27943587aaa"
+      }
+    },
+    "core": {
+      "universal": {
+        "bytes": 2658186,
+        "sha256": "720c9f3427e9d184d97aad74db8a67a7044ba51da9e0bab6eae0ffa9161e25fd"
+      },
+      "arm64-v8a": {
+        "bytes": 2608777,
+        "sha256": "9aa5c3bc1d9d3ff8eaa4063d94c8982fdb01241aaa049cb786ea859dbff32626"
+      },
+      "armeabi-v7a": {
+        "bytes": 2604683,
+        "sha256": "0e87eaea3d732fa2fe820fc8b825e3727e9e02b058ce05a5b89b64b67872fa76"
+      },
+      "x86": {
+        "bytes": 2604675,
+        "sha256": "a0ed5a81a301648d4a78d79c9a6579ca03bbe64bd7d3f5933879ab8efdb57660"
+      },
+      "x86_64": {
+        "bytes": 2608774,
+        "sha256": "ed41b8698ff625b282e7f4df3001edd384280353f1a6905d9d425a2aea7e5862"
+      }
+    },
+    "full": {
+      "universal": {
+        "bytes": 50884843,
+        "sha256": "eb49ca0544b19c791145c6407906dc70dfcadf883ddfd9445a362d6f3abbb6ac"
+      },
+      "arm64-v8a": {
+        "bytes": 14925539,
+        "sha256": "507add37bc91268a0b0ca0d29e4aa65156dd3ef60a06ba948fe202373c06b69b"
+      },
+      "armeabi-v7a": {
+        "bytes": 9424615,
+        "sha256": "6981f5094bf6622f90b033626eb09bf632fc6c81add86699ee739354ab5143cc"
+      },
+      "x86": {
+        "bytes": 15445719,
+        "sha256": "c6d5fe684e0a4a0fae6fa3cad90a4c9dd9611df70e09e130a410f891e68573f7"
+      },
+      "x86_64": {
+        "bytes": 18804445,
+        "sha256": "1295baab105701174c2f6f7f370cedf1ce774403ef9f8cfffb09f62079f93130"
+      }
+    }
+  },
+  "modules": {
+    "video-17-arm64-v8a": {
+      "receiptBytes": 880,
+      "wireBytes": 5934830,
+      "apkBytes": 12353966,
+      "sha256": "874901d0e69fd8f02c8d58fcd62e71e17873ecf4e2862eda0808e7b0005504b5",
+      "nativeSha256": "46f77ec9d0e624d38f88e9a7ff49e68aed9b5ebceb700876cc28944620e6efc5"
+    },
+    "video-17-armeabi-v7a": {
+      "receiptBytes": 880,
+      "wireBytes": 4186078,
+      "apkBytes": 6848944,
+      "sha256": "cb6609e8021ed47e1c3d0395cf504485f65dbe84e17523a404f4292a700e6efc",
+      "nativeSha256": "900ae2fc077f5238b744ece32a433eaef11d6a0653b365dd6d1a04003f96efc4"
+    },
+    "video-17-x86": {
+      "receiptBytes": 872,
+      "wireBytes": 5612753,
+      "apkBytes": 12874152,
+      "sha256": "278ee8d2853d86c167b297a085810a53191cff118ef088babcc94c1d1e70e5da",
+      "nativeSha256": "16077e2a56d681d527bab50ad0225f562ca70dc9d462738788ffebdb142d3f51"
+    },
+    "video-17-x86_64": {
+      "receiptBytes": 876,
+      "wireBytes": 6985680,
+      "apkBytes": 16232875,
+      "sha256": "b8400c838fa5b87bce532bbf15857572c6c04f0e7d280deefefbd171a5e21f46",
+      "nativeSha256": "ef2dc44b37e826464022965daf9c8bf1c4d25efa7d9f0b8d692c6c90fc9ea80b"
+    },
+    "full-17-universal": {
+      "receiptBytes": 880,
+      "wireBytes": 24993866,
+      "apkBytes": 50884843,
+      "sha256": "eb49ca0544b19c791145c6407906dc70dfcadf883ddfd9445a362d6f3abbb6ac"
+    }
+  },
+  "stableComparisonApkSha256": "65b9e49335d9515a58ec6b50f9be231b286ea517159fa1696834c3bc79754479"
+}

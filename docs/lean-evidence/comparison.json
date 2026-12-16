@@ -1,0 +1,158 @@
+{
+  "r8": {
+    "samples": 48,
+    "rows": [
+      {
+        "order": "ABBA",
+        "target": 15,
+        "samplesPerVariant": 6,
+        "controlFps": 6.66,
+        "coreFps": 6.875,
+        "changeFps": 0.215,
+        "controlChartDb": 50.472,
+        "coreChartDb": 50.395,
+        "lowerFps": false,
+        "lowerChartDb": true
+      },
+      {
+        "order": "ABBA",
+        "target": 30,
+        "samplesPerVariant": 6,
+        "controlFps": 7.533,
+        "coreFps": 7.28,
+        "changeFps": -0.253,
+        "controlChartDb": 50.322,
+        "coreChartDb": 50.472,
+        "lowerFps": true,
+        "lowerChartDb": false
+      },
+      {
+        "order": "BAAB",
+        "target": 15,
+        "samplesPerVariant": 6,
+        "controlFps": 5.894,
+        "coreFps": 5.987,
+        "changeFps": 0.093,
+        "controlChartDb": 50.472,
+        "coreChartDb": 50.472,
+        "lowerFps": false,
+        "lowerChartDb": false
+      },
+      {
+        "order": "BAAB",
+        "target": 30,
+        "samplesPerVariant": 6,
+        "controlFps": 6.213,
+        "coreFps": 5.979,
+        "changeFps": -0.234,
+        "controlChartDb": 50.322,
+        "coreChartDb": 50.472,
+        "lowerFps": true,
+        "lowerChartDb": false
+      },
+      {
+        "order": "combined",
+        "target": 15,
+        "samplesPerVariant": 12,
+        "controlFps": 6.171,
+        "coreFps": 6.595,
+        "changeFps": 0.424,
+        "controlChartDb": 50.472,
+        "coreChartDb": 50.472,
+        "lowerFps": false,
+        "lowerChartDb": false
+      },
+      {
+        "order": "combined",
+        "target": 30,
+        "samplesPerVariant": 12,
+        "controlFps": 6.964,
+        "coreFps": 6.716,
+        "changeFps": -0.248,
+        "controlChartDb": 50.322,
+        "coreChartDb": 50.472,
+        "lowerFps": true,
+        "lowerChartDb": false
+      }
+    ],
+    "lowerMedianObserved": true
+  },
+  "preserveHost": {
+    "samples": 48,
+    "rows": [
+      {
+        "order": "ABBA",
+        "target": 15,
+        "samplesPerVariant": 6,
+        "controlFps": 3.184,
+        "coreFps": 2.799,
+        "changeFps": -0.385,
+        "controlChartDb": 50.472,
+        "coreChartDb": 50.472,
+        "lowerFps": true,
+        "lowerChartDb": false
+      },
+      {
+        "order": "ABBA",
+        "target": 30,
+        "samplesPerVariant": 6,
+        "controlFps": 3.911,
+        "coreFps": 3.845,
+        "changeFps": -0.066,
+        "controlChartDb": 49.926,
+        "coreChartDb": 50.472,
+        "lowerFps": true,
+        "lowerChartDb": false
+      },
+      {
+        "order": "BAAB",
+        "target": 15,
+        "samplesPerVariant": 6,
+        "controlFps": 4.517,
+        "coreFps": 4.693,
+        "changeFps": 0.177,
+        "controlChartDb": 50.472,
+        "coreChartDb": 50.472,
+        "lowerFps": false,
+        "lowerChartDb": false
+      },
+      {
+        "order": "BAAB",
+        "target": 30,
+        "samplesPerVariant": 6,
+        "controlFps": 5.548,
+        "coreFps": 5.304,
+        "changeFps": -0.244,
+        "controlChartDb": 50.472,
+        "coreChartDb": 50.472,
+        "lowerFps": true,
+        "lowerChartDb": false
+      },
+      {
+        "order": "combined",
+        "target": 15,
+        "samplesPerVariant": 12,
+        "controlFps": 3.558,
+        "coreFps": 3.425,
+        "changeFps": -0.133,
+        "controlChartDb": 50.472,
+        "coreChartDb": 50.472,
+        "lowerFps": true,
+        "lowerChartDb": false
+      },
+      {
+        "order": "combined",
+        "target": 30,
+        "samplesPerVariant": 12,
+        "controlFps": 4.699,
+        "coreFps": 4.666,
+        "changeFps": -0.033,
+        "controlChartDb": 50.472,
+        "coreChartDb": 50.472,
+        "lowerFps": true,
+        "lowerChartDb": false
+      }
+    ],
+    "lowerMedianObserved": true
+  }
+}
