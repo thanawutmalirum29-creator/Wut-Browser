@@ -28,7 +28,8 @@
     return true
   }
   const visible = selector => Array.from(document.querySelectorAll(selector)).filter(shown)
-  if (visible('iframe,object,embed').length) return null
+  // Verification always belongs to the person using the enlarged pane.
+  if (visible('iframe,object,embed,.cf-turnstile,#challenge-form,#cf-challenge-running').length) return null
   if (!cloud) {
     const label = el => (el.innerText?.trim() || el.getAttribute('aria-label')?.trim() || el.alt || el.value || '').trim()
     const controls = visible('button,[role="button"],input[type="button"],a[href],[role="menuitem"],flt-semantics')
@@ -41,6 +42,12 @@
     }
     const dialogs = visible('dialog,[role="dialog"],[role="alertdialog"],[aria-modal="true"]')
     const joins = controls.filter(el => label(el) === 'เข้าร่วม')
+    const result = command === 'CONTINUE' || command === 'REPLAY'
+    if (result && !joins.length && dialogs.length <= 1) {
+      const text = command === 'CONTINUE' ? 'ดำเนินการต่อ' : 'เล่นกับเพื่อนอีกครั้ง'
+      const matches = controls.filter(el => label(el) === text && (!dialogs.length || dialogs[0].contains(el)))
+      if (matches.length) return matches.length === 1 ? candidate(matches[0], command) : null
+    }
     if (dialogs.length || joins.length) {
       if (command !== 'INVITE' || joins.length !== 1 || dialogs.length > 1) return null
       let box = dialogs[0] || joins[0].parentElement
@@ -52,17 +59,13 @@
       }
       return null
     }
-    if (command === 'CONTINUE' || command === 'REPLAY') {
-      const text = command === 'CONTINUE' ? 'ดำเนินการต่อ' : 'เล่นกับเพื่อนอีกครั้ง'
-      const matches = controls.filter(el => label(el) === text)
-      if (matches.length) return matches.length === 1 ? candidate(matches[0], command) : null
-    } else if (command === 'START') {
+    if (command === 'START') {
       const starts = controls.filter(el => label(el) === 'เริ่มเกม')
       if (starts.length) {
         const room = controls.some(el => ['เชิญ','ปิดการเชิญจากทุกคน','เปิดการเชิญจากทุกคน'].includes(label(el)))
         return room && starts.length === 1 ? candidate(starts[0], 'START') : null
       }
-    } else {
+    } else if (command === 'INVITE') {
       const letters = controls.filter(el => {
         const img = el.querySelector('img')
         return ['คำเชิญใหม่','คำเชิญเล่นเกม','Game invitation','New invitation'].includes(label(el)) ||

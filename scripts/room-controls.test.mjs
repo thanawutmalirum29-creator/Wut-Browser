@@ -13,13 +13,35 @@ try {
   const room='<button>เชิญ</button><button>เริ่มเกม</button>'
   const join='<div role="dialog"><h2>คำเชิญใหม่</h2><button>ยกเลิก</button><button>เข้าร่วม</button></div>'
   for (const [command, text] of [['CONTINUE','ดำเนินการต่อ'],['REPLAY','เล่นกับเพื่อนอีกครั้ง']]) {
-    await load('<button>'+text+'</button><button>เริ่มเล่น</button>')
+    const button = '<button>'+text+'</button>'
+    await load(button+'<button>เริ่มเล่น</button>')
     assert.equal((await inspect(command))[0],command)
     assert.equal(await inspect(command==='CONTINUE'?'REPLAY':'CONTINUE'),null)
     assert.equal(await inspect('START'),null)
-    await load('<button disabled>'+text+'</button>')
-    assert.equal(await inspect(command),null)
+    await load('<div role="dialog"><h2>แพ้</h2>'+button+'</div>')
+    assert.equal((await inspect(command))[0],command)
+    for (const html of [button+button, button+join, button+'<div role="dialog">อื่น ๆ</div>',
+      '<button disabled>'+text+'</button>', '<button hidden>'+text+'</button>',
+      '<button aria-disabled="true">'+text+'</button>', '<p>'+text+'</p>',
+      button+'<div style="position:fixed;inset:0"></div>']) {
+      await load(html)
+      assert.equal(await inspect(command),null,html)
+    }
   }
+  // Mixed panes must expose only the requested button. A probe does not press it.
+  const panes = [join, room, '<button>ดำเนินการต่อ</button>', '<button>เล่นกับเพื่อนอีกครั้ง</button>', '<p>แพ้</p>']
+  const commands = ['INVITE','START','CONTINUE','REPLAY']
+  await page.evaluate(()=>{ window.presses=0; document.addEventListener('click',()=>window.presses++) })
+  for (const [i, html] of panes.entries()) {
+    await load(html)
+    for (const cmd of commands) {
+      const hit = await inspect(cmd)
+      assert.equal(hit?.[0] ?? null, commands[i] === cmd ? (cmd === 'INVITE' ? 'JOIN' : cmd) : null)
+    }
+    await load(html+'<div class="cf-turnstile">Verify</div>')
+    for (const cmd of commands) assert.equal(await inspect(cmd), null)
+  }
+  assert.equal(await page.evaluate(()=>window.presses),0)
   await load(room)
   assert.equal((await inspect('START'))[0],'START')
   assert.equal(await inspect('INVITE'),null)
