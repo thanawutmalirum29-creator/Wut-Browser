@@ -25,7 +25,10 @@ internal data class StreamProfile(
             val verifier = Signature.getInstance("SHA256withRSA")
             verifier.initVerify(KeyFactory.getInstance("RSA").generatePublic(X509EncodedKeySpec(decoder.decode(key))))
             verifier.update(bytes)
-            require(verifier.verify(decoder.decode(json.getString("signature")))) { "Invalid profile signature" }
+            val signature = decoder.decode(json.getString("signature"))
+            // Providers may throw instead of returning false on a wrong-length signature.
+            val trusted = try { verifier.verify(signature) } catch (_: java.security.SignatureException) { false }
+            require(trusted) { "Invalid profile signature" }
             val profile = JSONObject(bytes.toString(Charsets.UTF_8))
             require(profile.getString("format") == "wut-delivery-v1")
             fun number(name: String, range: IntRange) = (profile.get(name) as Int).also { require(it in range) }
