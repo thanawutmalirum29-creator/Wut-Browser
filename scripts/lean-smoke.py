@@ -50,6 +50,10 @@ class Origin(BaseHTTPRequestHandler):
         self.send_response(206 if offset else 200)
         if offset:
             self.send_header("Content-Range", f"bytes {start}-{len(data)-1}/{len(data)}")
+        # This one-request fixture closes every HTTPS connection. Announce
+        # closure so the client will not reuse the receipt socket for the APK.
+        self.send_header("Connection", "close")
+        self.close_connection = True
         self.send_header("Content-Length", str(len(data) - start))
         self.end_headers()
         if video and self.path.endswith(".gz"):
@@ -58,6 +62,7 @@ class Origin(BaseHTTPRequestHandler):
             elif index == 1:
                 data = data[:-1] + bytes([data[-1] ^ 1])  # Correct range, wrong content.
         self.wfile.write(data[start:])
+        self.wfile.flush()
 
 
 THAI = {
@@ -181,7 +186,7 @@ def test():
     for expected in [1, 3, 4]:
         click("Download video")
         target(["Transfer stopped · retry"])
-        check(len(events) == expected, f"Unexpected requests in negative test {expected}")
+        check(len(events) == expected, f"Unexpected requests in negative test {expected}: {events}")
         version(17, False)
     check(events[-1][1] == "bytes=262144-", "Transfer did not resume from exact offset")
     click("Download video")
@@ -233,7 +238,9 @@ except Exception:
         print([(n.get("package"), d.text(n)[:80]) for n in d.tree().iter("node") if d.text(n) and d.visible(n)][:38])
     except Exception:
         pass
-    print(d.adb("logcat", "-d", "-s", "AndroidRuntime:E", "PackageInstaller:W", "LeanTrial:I")[-5000:])
+    diag = d.adb("logcat", "-d", "-s", "AndroidRuntime:E", "PackageInstaller:W", "LeanTrial:I")
+    print([line for line in diag.splitlines() if "LeanTrial" in line and "at " not in line][-18:])
+    print(diag[-2700:])
     print([line for line in d.adb("logcat", "-d", "-s", "PackageManager:W").splitlines() if PACKAGE in line][-8:])
     raise
 finally:
