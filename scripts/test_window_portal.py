@@ -65,3 +65,19 @@ class WindowPortalTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.client.choose()
         self.proxy.call_with_unix_fd_list_sync.assert_not_called()
+
+    def test_stop_during_first_link_never_waits_on_the_gstreamer_state_lock(self):
+        with patch.dict(vars(portal), GLib=Mock(), Gtk=Mock(), Gst=Mock()):
+            for linked in (False, True):
+                with self.subTest(linked=linked):
+                    viewer, pipeline = Mock(), Mock()
+                    if linked:
+                        pipeline.call_async.side_effect = lambda play: play(pipeline)
+                    portal.show(viewer, pipeline, False)
+                    pipeline.call_async.assert_called_once()
+                    viewer.loop.run.assert_called_once()
+                    pipeline.get_bus().remove_signal_watch.assert_called_once()
+                    if linked:
+                        pipeline.set_state.assert_called_with(portal.Gst.State.NULL)
+                    else:
+                        pipeline.set_state.assert_not_called()

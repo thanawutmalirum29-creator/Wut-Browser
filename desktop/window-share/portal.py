@@ -2,6 +2,7 @@
 import signal
 import sys
 import time
+from threading import Event
 from uuid import uuid4
 
 BUS = "org.freedesktop.portal.Desktop"
@@ -140,21 +141,36 @@ def show(portal, pipeline, thai):
     errors = []
 
     def failed(*_):
-        errors.append(True)
-        portal.stop()
+        if not portal.closed:
+            errors.append(True)
+            portal.stop()
 
     bus.connect("message::error", failed)
     GLib.timeout_add(250, check_frames)
+
+    started = Event()
+
+    def play(element, *_):
+        # pipewiresrc may block waiting for the compositor. Keep GTK and
+        # D-Bus dispatching Stop, revocation and parent disconnect meanwhile.
+        state = element.set_state(Gst.State.PLAYING)
+        started.set()
+        if state == Gst.StateChangeReturn.FAILURE:
+            GLib.idle_add(failed)
+
     try:
         window.show_all()
-        if pipeline.set_state(Gst.State.PLAYING) == Gst.StateChangeReturn.FAILURE:
-            raise RuntimeError("No video")
+        pipeline.call_async(play)
         portal.loop.run()
         if errors:
             raise RuntimeError("Video stream failed")
     finally:
         window.destroy()
-        pipeline.set_state(Gst.State.NULL)
+        # Never block teardown on the same Gst state lock as a pending
+        # first link. In that case the dedicated helper exits, closing its
+        # only PipeWire fd and the portal session in run() below.
+        if started.is_set():
+            pipeline.set_state(Gst.State.NULL)
         bus.remove_signal_watch()
 
 
