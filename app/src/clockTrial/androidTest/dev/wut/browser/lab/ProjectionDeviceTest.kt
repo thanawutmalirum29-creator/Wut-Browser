@@ -1,6 +1,7 @@
 package dev.wut.browser.lab
 
 import android.app.ActivityManager
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -24,11 +25,15 @@ import java.util.regex.Pattern
  * Never proceed through an entire-display consent prompt.
  */
 class ProjectionDeviceTest {
+    private enum class Exit { NORMAL, CANCEL, NOTIFICATION }
+
     @Test fun consentAndReceiveOnlyTheEmulatorChart() = exercise(Mode.APP_VIEW)
     @Test fun writeAndDecodePng() = exercise(Mode.APP_PNG)
     @Test fun writeAndDecodeSilentVideo() = exercise(Mode.APP_MP4)
+    @Test fun cancelAfterChoosingFileAndApp() = exercise(Mode.APP_PNG, Exit.CANCEL)
+    @Test fun stopFromNotificationWhileChartIsVisible() = exercise(Mode.APP_VIEW, Exit.NOTIFICATION)
 
-    private fun exercise(mode: Mode) {
+    private fun exercise(mode: Mode, exit: Exit = Exit.NORMAL) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         check(Build.VERSION.SDK_INT == 35 && Build.HARDWARE in listOf("ranchu", "goldfish"))
@@ -59,7 +64,16 @@ class ProjectionDeviceTest {
                 task.moveToFront()
                 await("Lab focus") { host.hasWindowFocus() }
             }
+            val notifications = context.getSystemService(NotificationManager::class.java)
+            fun labNote() = notifications.activeNotifications.firstOrNull {
+                it.notification.channelId == LabService.CHANNEL
+            }?.notification
+            fun awaitStopped() = await("no grant in use, output, preview or notification") {
+                host.step == Step.HOME && host.sessionId == null && host.capture == null &&
+                    host.media == null && !host.preview && host.lastDraw.isEmpty() && labNote() == null
+            }
             await("Lab ready") { host.hasWindowFocus() }
+            val started = System.currentTimeMillis()
             scenario.onActivity { it.chooseApp(mode) }
             if (mode != Mode.APP_VIEW) {
                 val save = checkNotNull(device.wait(Until.findObject(By.text(Pattern.compile("(?i)save"))), 20000)) {
@@ -83,6 +97,20 @@ class ProjectionDeviceTest {
             check(device.wait(Until.hasObject(By.pkg(fixture)), 20000)) { "Chart not opened" }
             foregroundLab()
             await("grant delivered") { host.step == Step.CONFIRM }
+            if (exit == Exit.CANCEL) {
+                checkNotNull(device.wait(Until.findObject(By.text("Cancel")), 10000)).click()
+                awaitStopped()
+                context.contentResolver.openInputStream(checkNotNull(file)).use {
+                    assertEquals("Cancelled PNG must stay empty", -1, checkNotNull(it).read())
+                }
+                // A new attempt must return to System UI, even after Android granted the first one.
+                scenario.onActivity { it.chooseApp(Mode.APP_VIEW) }
+                check(device.wait(Until.hasObject(single), 15000))
+                check(device.currentPackageName == "com.android.systemui")
+                check(device.pressBack())
+                awaitStopped()
+                return
+            }
             instrumentation.runOnMainSync { host.confirm() }
             await("only hidden chart accepted") { host.step == Step.SWITCH }
             instrumentation.runOnMainSync { host.startActivity(launch) }
@@ -112,13 +140,24 @@ class ProjectionDeviceTest {
                 return
             }
             await("live projection") { host.step == Step.RUN && (host.current?.received ?: 0.0) > 0.0 }
-            foregroundLab()
-            await("hidden frame cleared") { !host.preview }
-            instrumentation.runOnMainSync { host.finishRun(End.USER) }
+            if (exit == Exit.NOTIFICATION) {
+                await("foreground service stop action") { labNote()?.actions?.size == 1 && host.preview }
+                check(device.wait(Until.hasObject(By.pkg(fixture)), 10000))
+                val stop = checkNotNull(labNote()?.actions).single()
+                assertEquals("Stop sharing", stop.title.toString())
+                checkNotNull(stop.actionIntent).send()
+                awaitStopped()
+                foregroundLab()
+            } else {
+                foregroundLab()
+                await("hidden frame cleared") { !host.preview }
+                instrumentation.runOnMainSync { host.finishRun(End.USER) }
+                awaitStopped()
+            }
             await("release and local evidence") {
-                host.sessionId == null && host.capture == null && host.history.any {
-                    it.summary.mode == Mode.APP_VIEW && (it.summary.received ?: 0.0) > 0
-                }
+                host.history.firstOrNull()?.summary?.let {
+                    it.time >= started && it.mode == Mode.APP_VIEW && it.end == End.USER && (it.received ?: 0.0) > 0
+                } == true
             }
         }
     }

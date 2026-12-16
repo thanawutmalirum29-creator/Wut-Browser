@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
@@ -16,9 +17,16 @@ import java.lang.ref.WeakReference
 /** Trial only. No result Intent, output URI or projection token travels through service commands. */
 class LabService : Service() {
     companion object {
-        private const val CHANNEL = "wut-lab-view"
+        internal const val CHANNEL = "wut-lab-view"
         private const val STOP = "dev.wut.browser.lab.STOP"
         private var pending = WeakReference<GameLabActivity>(null)
+
+        // POST_NOTIFICATIONS can be granted while the Lab channel is muted entirely.
+        internal fun canShowStop(context: Context): Boolean {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            return manager.areNotificationsEnabled() &&
+                manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
+        }
 
         @RequiresApi(35)
         internal fun arm(host: GameLabActivity, id: String) {
@@ -54,6 +62,7 @@ class LabService : Service() {
         runCatching {
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(NotificationChannel(CHANNEL, "Wut Lab", NotificationManager.IMPORTANCE_LOW))
+            check(canShowStop(this))
             val stop = PendingIntent.getService(this, id.hashCode(), Intent(this, LabService::class.java)
                 .setAction(STOP).putExtra("id", id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT)
             val back = PendingIntent.getActivity(this, 1, Intent(this, GameLabActivity::class.java)

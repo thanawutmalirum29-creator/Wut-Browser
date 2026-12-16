@@ -13,7 +13,8 @@ grep -Fx 'OK (1 test)' /tmp/clock-lab-suite.log
 
 # Only notification permission is pre-granted. Projection goes through the Android picker.
 adb shell pm grant dev.wut.browser.trial041 android.permission.POST_NOTIFICATIONS
-for method in consentAndReceiveOnlyTheEmulatorChart writeAndDecodePng writeAndDecodeSilentVideo; do
+for method in cancelAfterChoosingFileAndApp consentAndReceiveOnlyTheEmulatorChart \
+  writeAndDecodePng writeAndDecodeSilentVideo stopFromNotificationWhileChartIsVisible; do
   echo "System single-app picker test $method"
   adb shell am force-stop dev.wut.chartfixture
   adb shell am instrument -w -e class "dev.wut.browser.lab.ProjectionDeviceTest#$method" -e wutFixture temporary-chart \

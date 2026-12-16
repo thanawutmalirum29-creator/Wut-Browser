@@ -225,7 +225,7 @@ class GameLabActivity : ComponentActivity() {
     }
 
     private fun selectOutput() {
-        if (Build.VERSION.SDK_INT < 35) return
+        if (Build.VERSION.SDK_INT < 35 || !checkStopAction()) return
         val name = "Wut-${System.currentTimeMillis()}"
         runCatching {
             when (mode) {
@@ -234,6 +234,13 @@ class GameLabActivity : ComponentActivity() {
                 else -> selectApp()
             }
         }.onFailure { finishRun(End.FAILED) }
+    }
+
+    private fun checkStopAction(): Boolean {
+        if (LabService.canShowStop(this)) return true
+        finishRun(End.USER, t("เปิดการแจ้งเตือนของแอปและช่อง Wut Lab เพื่อให้ใช้ปุ่มหยุดแชร์ได้",
+            "Enable app notifications and the Wut Lab channel to use Stop sharing."))
+        return false
     }
 
     private fun destination(uri: Uri?) {
@@ -253,7 +260,7 @@ class GameLabActivity : ComponentActivity() {
 
     @RequiresApi(35)
     internal fun confirm() {
-        if (step != Step.CONFIRM || !hasWindowFocus()) return
+        if (step != Step.CONFIRM || !hasWindowFocus() || !checkStopAction()) return
         val id = UUID.randomUUID().toString()
         sessionId = id
         step = Step.VERIFY
