@@ -1,5 +1,8 @@
 package dev.wut.browser.host
 
+import dev.wut.browser.engine.DirectFailure
+import dev.wut.browser.engine.DirectHosts
+import dev.wut.browser.engine.DirectIssue
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.net.InetAddress
@@ -35,8 +38,8 @@ internal object PeerWire {
     private val random = SecureRandom()
     private val relayUntil = ConcurrentHashMap<String, Long>()
     private val preferred = ConcurrentHashMap<String, String>()
-    private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
-        .retryOnConnectionFailure(false).callTimeout(20, java.util.concurrent.TimeUnit.SECONDS).build()
+    private val client = OkHttpClient.Builder().dns(DirectHosts.publicDns).followRedirects(false).followSslRedirects(false)
+        .retryOnConnectionFailure(false).readTimeout(19, TimeUnit.SECONDS).callTimeout(20, java.util.concurrent.TimeUnit.SECONDS).build()
     fun token() = ByteArray(32).also(random::nextBytes).toByteString().hex()
     fun hash(value: String) = value.encodeUtf8().sha256().hex()
     // The receiver can retain this grant before the single-use invitation is spent.
@@ -61,9 +64,33 @@ internal object PeerWire {
         return host
     }
 
-    fun candidates() = NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }
-        .flatMap { it.inetAddresses.toList() }.mapNotNull { it.hostAddress?.substringBefore('%') }
-        .distinct().filter { runCatching { address(it) }.isSuccess }
+    // Tethering can be a secondary interface. One disappearing adapter should not
+    // suppress all the others. Keep both IP families and leave room for the QR metadata.
+    fun candidates(): List<String> = prioritize(NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+        .flatMap { nic ->
+            runCatching {
+                if (!nic.isUp || nic.isLoopback) emptyList() else nic.inetAddresses.toList().mapNotNull {
+                    it.hostAddress?.substringBefore('%')?.let { ip -> nic.name.orEmpty() to ip }
+                }
+            }.getOrDefault(emptyList())
+        })
+
+    internal fun prioritize(interfaces: List<Pair<String, String>>): List<String> {
+        val local = Regex("^(ap|swlan|softap|wlan|wifi|eth|rndis|br|usb)")
+        val ordered = interfaces.mapNotNull { (name, ip) ->
+            val host = runCatching { address(ip) }.getOrNull() ?: return@mapNotNull null
+            val rank = when {
+                host.isSiteLocalAddress && local.containsMatchIn(name.lowercase()) -> 0
+                host.isSiteLocalAddress -> 1
+                local.containsMatchIn(name.lowercase()) -> 2
+                else -> 3
+            }
+            rank to ip
+        }.sortedWith(compareBy({ it.first }, { it.second })).map { it.second }.distinct()
+        val v4 = ordered.filterNot { ':' in it }
+        val v6 = ordered.filter { ':' in it }
+        return (v4.take(2) + v6.take(2) + ordered).distinct().take(10)
+    }
 
     fun validate(row: JSONObject): JSONObject {
         require(row.getString("protocol") == "wut-peer-v2" && row.getString("scope") == "tabs")
@@ -78,6 +105,11 @@ internal object PeerWire {
             .put("id", row.getString("id")).put("token", row.getString("token"))
             .put("addresses", array).put("relay", row.optBoolean("relay"))
             .also {
+                if (row.has("relayHash")) {
+                    val digest = row.getString("relayHash")
+                    require(row.optBoolean("relay") && hex.matches(digest))
+                    it.put("relayHash", digest)
+                }
                 if (row.has("expires")) it.put("expires", row.getLong("expires"))
                 if (row.opt("seededGrant") == true) it.put("seededGrant", true)
             }
@@ -119,8 +151,9 @@ internal object PeerWire {
     }
 
     /** One connected outbound exchange; authentication remains bound to the caller's packet. */
-    fun exchange(socket: Socket, packet: ByteArray, info: Boolean): ByteArray {
-        val timeoutMillis = if (info) 3500 else 18000
+    fun exchange(socket: Socket, packet: ByteArray, info: Boolean, remaining: Int = 18000): ByteArray {
+        require(remaining > 0)
+        val timeoutMillis = minOf(remaining, if (info) 3500 else 18000)
         socket.soTimeout = timeoutMillis
         val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis.toLong())
         // Okio's existing socket watchdog closes blocked native I/O. A progressing
@@ -137,45 +170,87 @@ internal object PeerWire {
         }
     }
 
-    /** Only the installed application chooses the relay. Invitation URLs are never followed. */
-    fun call(row: JSONObject, body: JSONObject, relay: String?): JSONObject {
+    fun lastRoute(id: String) = when {
+        relayUntil.containsKey(id) -> "Relay"
+        preferred[id]?.contains(':') == true -> "TCP IPv6"
+        else -> "TCP IPv4"
+    }
+
+    internal fun relayProblem(row: JSONObject, approved: String?): DirectIssue? = when {
+        !row.optBoolean("relay") -> DirectIssue.NO_ROUTE
+        approved == null || !DirectHosts.publicOrigin(approved) -> DirectIssue.NO_RELAY
+        row.has("relayHash") && row.getString("relayHash") != hash(approved) -> DirectIssue.MISMATCH
+        else -> null // Legacy hosts advertise only the relay flag. Still require independent approval.
+    }
+
+    /** Only the local receiver chooses the relay. Invitation URLs are never followed. */
+    fun call(row: JSONObject, body: JSONObject, relay: String?,
+             socketFor: (InetAddress) -> Socket = { Socket() }, relayClient: OkHttpClient = client): JSONObject {
         val id = row.getString("id")
         val token = row.getString("token")
         val packet = seal(id, token, JSONObject().put("at", System.currentTimeMillis()).put("body", body))
         require(packet.size <= REQUEST)
         val addresses = row.getJSONArray("addresses")
-        val endpoints = List(addresses.length()) { addresses.getString(it) }.sortedBy { it != preferred[id] }
-        fun direct() = endpoints.firstNotNullOfOrNull { ip ->
-            runCatching {
-                Socket().use { socket ->
-                    socket.tcpNoDelay = true
-                    socket.connect(InetSocketAddress(address(ip), PORT), 1400)
-                    open(id, token, exchange(socket, packet, body.optString("op") == "info"), packet)
-                        .also { preferred[id] = ip; relayUntil.remove(id) }
-                }
-            }.getOrNull()
+        val endpoints = List(addresses.length()) { addresses.getString(it) }.distinct().sortedBy { it != preferred[id] }
+        var connected = false
+        val problem = relayProblem(row, relay)
+        val preferRelay = problem == null && (relayUntil[id] ?: Long.MIN_VALUE) > System.nanoTime()
+        // The packaged WebView bridge expires after 24 s. A QR with several
+        // stale IPs must leave time for a real relay exchange within that window.
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(23)
+        fun remaining() = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime()).toInt()
+        fun direct(): JSONObject? {
+            val start = remaining()
+            val budget = if (problem == null) 3000 else 9000
+            for (ip in endpoints) {
+                val left = minOf(remaining(), budget - (start - remaining()))
+                if (left <= 0) break
+                try {
+                    val target = address(ip)
+                    socketFor(target).use { socket ->
+                        socket.tcpNoDelay = true
+                        socket.connect(InetSocketAddress(target, PORT), minOf(left, 900))
+                        connected = true
+                        val bytes = exchange(socket, packet, body.optString("op") == "info", remaining())
+                        return open(id, token, bytes, packet).also { preferred[id] = ip; relayUntil.remove(id) }
+                    }
+                } catch (_: Exception) { /* Try the same sealed packet on the next route. */ }
+            }
+            return null
         }
         fun viaRelay(): JSONObject {
-            require(row.optBoolean("relay") && relay != null) { "Direct route unavailable" }
+            if (problem != null) throw DirectFailure(if (connected) DirectIssue.UNVERIFIED else problem)
             val request = Request.Builder().url("$relay/route/$id")
                 .post(packet.toRequestBody("application/octet-stream".toMediaType())).build()
-            return client.newCall(request).execute().use { response ->
-                require(response.isSuccessful)
+            val call = relayClient.newCall(request)
+            call.timeout().deadlineNanoTime(deadline)
+            return call.execute().use { response ->
+                // A direct request may have consumed a ticket before its reply
+                // disappeared. A subsequent relay refusal must not discard that grant.
+                if (connected && !response.isSuccessful) throw DirectFailure(DirectIssue.UNVERIFIED)
+                if (!response.isSuccessful) throw DirectFailure(when (response.code) {
+                    403 -> DirectIssue.RELAY_DENIED
+                    429 -> DirectIssue.RATE
+                    else -> DirectIssue.RELAY
+                })
                 val source = requireNotNull(response.body).source()
                 require(!source.request(RESPONSE + 1L))
                 open(id, token, source.readByteArray(), packet)
             }
         }
+        fun relayCall() = try { viaRelay() }
+        catch (e: DirectFailure) { throw e }
+        catch (_: Exception) { throw DirectFailure(DirectIssue.RELAY) }
+
         // Do not pay every unreachable LAN address timeout on every frame.
         // Prefer a recently authenticated relay only while it is still enabled.
         // Use the identical sealed request on failover (including its nonce).
-        val result = if (row.optBoolean("relay") && relay != null &&
-            (relayUntil[id] ?: Long.MIN_VALUE) > System.nanoTime()) {
-            try { viaRelay() } catch (e: Exception) {
+        val result = if (preferRelay) {
+            try { relayCall() } catch (e: Exception) {
                 relayUntil.remove(id)
                 direct() ?: throw e
             }
-        } else direct() ?: viaRelay().also {
+        } else direct() ?: relayCall().also {
             relayUntil[id] = System.nanoTime() + TimeUnit.SECONDS.toNanos(60)
         }
         if (!result.getBoolean("ok")) throw HostRejection(result.optString("error", "denied"))
@@ -308,20 +383,32 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         request.device.mutations[nonce] = request.at + CLOCK_SKEW_MS
     }
 
-    fun invite(ips: List<String>, relay: Boolean): String {
-        val secret = PeerWire.token()
+    fun invite(ips: List<String>, relay: Boolean, relayHash: String? = null): String {
+        forgetInvite()
+        ticket = PeerWire.token()
         expires = now() + 300_000
+        return try { requireNotNull(refreshInvite(ips, relay, relayHash)) }
+        catch (e: Exception) { forgetInvite(); throw e }
+    }
+
+    // A changed address list may change the QR image, never its authority or expiry.
+    fun refreshInvite(ips: List<String>, relay: Boolean, relayHash: String? = null): String? {
+        val secret = ticket?.takeIf { now() < expires } ?: return null
+        if (ips.isEmpty() && !relay) return null
         val code = PeerWire.encode(JSONObject().put("protocol", "wut-peer-v2").put("scope", "tabs")
             .put("id", id).put("token", secret).put("expires", expires).put("seededGrant", true)
-            .put("addresses", JSONArray(ips)).put("relay", relay))
+            .put("addresses", JSONArray(ips)).put("relay", relay).put("relayHash", relayHash))
         require(code.length <= 1205)
         PeerWire.decode(code)
-        ticket = secret
         return code
     }
     fun forgetInvite() { ticket = null; expires = 0 }
     data class Request(val device: Device, val body: JSONObject, val key: String, val paired: Boolean,
         val at: Long, val nonce: String?)
+    // Only a valid AES-GCM packet under a current key may receive an encrypted
+    // time error. Never grant access, spend a ticket, or dispatch on a time failure.
+    class ClockRejected(val replyKey: String) : Exception()
+
     fun accept(packet: ByteArray): Request {
         require(packet.size in 60..PeerWire.REQUEST)
         val handle = packet.toByteString(0, 32).hex()
@@ -330,7 +417,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         val message = PeerWire.open(id, key, packet)
         val at = message.getLong("at")
         val time = now()
-        require(at in (time - CLOCK_SKEW_MS)..(time + CLOCK_SKEW_MS))
+        if (at !in (time - CLOCK_SKEW_MS)..(time + CLOCK_SKEW_MS)) throw ClockRejected(key)
         val body = message.getJSONObject("body")
         if (device == null) {
             require(body.getString("op") == "pair")

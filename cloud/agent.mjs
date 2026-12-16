@@ -32,7 +32,7 @@ export async function detect(config, env = process.env) {
     virtualization: process.platform === 'linux' && await access('/dev/kvm', constants.R_OK | constants.W_OK).then(() => true, () => false),
     protocols: ['https','snapshot'],
     display: env.WAYLAND_DISPLAY ? 'Wayland' : env.DISPLAY ? 'X11' : process.platform,
-    release: '0.4.4'
+    release: '0.4.5'
   } }
 }
 

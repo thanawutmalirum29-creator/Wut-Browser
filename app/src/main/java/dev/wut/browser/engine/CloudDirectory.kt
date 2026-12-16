@@ -4,8 +4,6 @@ import android.content.Context
 import dev.wut.browser.core.CloudTarget
 import dev.wut.browser.core.UrlPolicy
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import dev.wut.browser.data.SessionStore
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -13,11 +11,11 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 internal data class CloudMachine(val target: CloudTarget, val details: String, val available: Boolean, val direct: Boolean = false,
-                                 val issue: DirectIssue? = null, val canUpdate: Boolean = false)
+                                 val issue: DirectIssue? = null, val canUpdate: Boolean = false, val route: String = "")
 
 /** Read deployment origins from the installed APK only. Players never supply network credentials. */
 internal class CloudDirectory(context: Context) {
-    val direct by lazy { DirectHosts(SessionStore(context.applicationContext), dev.wut.browser.host.relayEndpoint(context)) }
+    val direct by lazy { DirectHosts(SessionStore(context.applicationContext), PeerSettings(context.applicationContext)) }
     val origins: List<String> = runCatching {
         val config = context.assets.open("cloud/network.json").bufferedReader().use { JSONObject(it.readText()) }
         listOf("gateway", "backup").map { config.optString(it) }
@@ -25,14 +23,7 @@ internal class CloudDirectory(context: Context) {
     }.getOrDefault(emptyList())
 
     suspend fun discover(): List<CloudMachine>? = withContext(Dispatchers.IO) {
-        val saved = runCatching { direct.candidates() }.getOrDefault(emptyList())
-        val privateHosts = saved.map { (active, pending) ->
-            async {
-                val recovered = pending?.let { direct.discover(it, pending = true) }
-                if (active != null && (recovered == null || recovered.issue != null)) direct.discover(active)
-                else requireNotNull(recovered)
-            }
-        }.awaitAll()
+        val privateHosts = direct.checkSaved()
         for (origin in origins) {
             val result = runCatching { listHosts(origin) }.getOrNull()
             if (result != null) return@withContext (privateHosts + result).distinctBy { it.target.id }

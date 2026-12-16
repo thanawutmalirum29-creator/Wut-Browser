@@ -87,6 +87,7 @@
         return data
       } catch { problem('invalid') }
     })
+    if (ticket.relayHash !== undefined && ticket.relayHash !== await sha(value.relay)) problem('invalid')
     if (ticket.relay!==true || ticket.seededGrant!==true) problem('native')
     if (ticket.expires<=Date.now() || ticket.expires>Date.now()+330000) problem('expired')
     const row={id:ticket.id,token:ticket.token,origin:value.relay,peer:true}
@@ -113,11 +114,11 @@
     return new Promise((resolve, reject) => {
       const request = crypto.randomUUID()
       const timer = setTimeout(() => finish({ status: 503 }), 24000)
-      function finish({ status, value, error }) {
+      function finish({ status, value, error, issue }) {
         pending.delete(request)
         clearTimeout(timer)
         if (value) resolve(value)
-        else reject(Object.assign(Error('Peer unavailable'), { status,
+        else reject(Object.assign(Error('Peer unavailable'), { status, issue,
           ...(error==='recovering' ? {error:'recovering'} : {}) }))
       }
       pending.set(request, finish)
@@ -478,7 +479,7 @@
       if (inspect) throw error
       const row = group.at(-1)
       return { id, name: row.alias || (row.peer ? 'Wut' : new URL(row.origin).host), status: 'Unreachable',
-        reason: error.status === 403 ? 'denied' : error.status === 429 ? 'rate' : error.reason,
+        issue: error.issue, reason: error.status === 403 ? 'denied' : error.status === 429 ? 'rate' : error.reason,
         device: (await sha(await sha(row.token))).slice(0, 16) }
     }))
     if (op === 'list') return results
@@ -489,6 +490,9 @@
     if (!candidates.length) return null
     const best = results.filter(r => r.status === 'Online' && (value !== 'auto' || r.unbounded || r.sessions < r.capacity))
       .sort((a, b) => (a.sessions / (a.capacity || 1) - b.sessions / (b.capacity || 1)) || a.ping - b.ping)[0]
+    if (!best && native && results[0]?.issue) throw Object.assign(Error('Peer unavailable'), {
+      issue: results[0].issue, reason: results[0].reason
+    })
     if (!best) problem(results[0]?.reason || 'busy')
     active = selected.get(best.id)
     verifiedAt = performance.now()

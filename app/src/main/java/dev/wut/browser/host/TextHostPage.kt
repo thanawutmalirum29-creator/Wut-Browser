@@ -29,7 +29,7 @@ internal class TextHostPage(private var height: Int, initial: String) : HostPage
         const val MAX_BYTES = 192 * 1024L
         val client = OkHttpClient.Builder().proxy(Proxy.NO_PROXY)
             .dns(object : Dns {
-                override fun lookup(hostname: String) = listOf(HostEgress.resolve("$hostname:443"))
+                override fun lookup(hostname: String) = HostEgress.resolve("$hostname:443")
             })
             .protocols(listOf(Protocol.HTTP_1_1))
             .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)

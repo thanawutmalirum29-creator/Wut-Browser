@@ -47,8 +47,9 @@ function validate(row) {
   check(row?.protocol === 'wut-peer-v2' && row.scope === 'tabs' && hex(row.id) && hex(row.token) &&
     Array.isArray(row.addresses) && JSON.stringify(row.addresses).length <= 600 &&
     (row.addresses.length || row.relay === true) && row.addresses.every(validAddress))
-  const { protocol, scope, id, token, expires, addresses, relay } = row
-  return { protocol, scope, id, token, expires, addresses, relay: relay === true, seededGrant: row.seededGrant === true }
+  const { protocol, scope, id, token, expires, addresses, relay, relayHash } = row
+  check(relayHash === undefined || (relay === true && hex(relayHash)))
+  return { protocol, scope, id, token, expires, addresses, relay: relay === true, ...(relayHash ? {relayHash} : {}), seededGrant: row.seededGrant === true }
 }
 
 function cipherKey(row, replyTo) {
@@ -207,11 +208,11 @@ export function authority({ pool, metrics, now = Date.now, saved, checkpoint = a
   }
   return {
     id, routeKey, processPacket,
-    issue(addresses, relay = false) {
+    issue(addresses, relay = false, relayHash) {
       check(!closed && authorized())
       ticket = token()
       expires = now() + 300000
-      const data = validate({ protocol: 'wut-peer-v2', scope: 'tabs', addresses, id, token: ticket, expires, relay, seededGrant: true })
+      const data = validate({ protocol: 'wut-peer-v2', scope: 'tabs', addresses, id, token: ticket, expires, relay, relayHash, seededGrant: true })
       const code = 'WUT2.' + Buffer.from(JSON.stringify(data)).toString('base64url')
       check(code.length <= 1205)
       return { code, expires }
@@ -278,7 +279,7 @@ export async function servePeers({ pool, metrics, owner, relay, report, store })
         const ips = [...new Set(Object.values(networkInterfaces()).flat().filter(n => n && !n.internal)
           .map(n => n.address).filter(validAddress))]
         try {
-          issued = host.issue(ips, !!relay)
+          issued = host.issue(ips.slice(0,10), !!relay, relay ? handle(relay) : undefined)
           owner.store.write('invite', { ...issued, revision: owner.revision })
         } catch { report('Unreachable') }
       }
@@ -362,6 +363,8 @@ export async function call(row, body, relay) {
     finally { clearTimeout(timer); clearTimeout(responseTimer); socket.destroy() }
   }
   if (!reply && row.relay && relay && /^https:\/\/[a-z0-9.-]+$/.test(relay)) {
+    // The installed relay must match the invitation when the host supplies a digest.
+    check(!row.relayHash || row.relayHash === handle(relay))
     const response = await fetch(relay + '/route/' + row.id, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20000), body: packet
     })

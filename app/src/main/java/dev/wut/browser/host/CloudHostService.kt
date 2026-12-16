@@ -50,6 +50,7 @@ class CloudHostService : Service() {
     private var sessions: HostSessions? = null
     private var peer: PrivateHost? = null
     private var state = "off"
+    private var listenFailed = false
     private val owner by lazy { HostOwner(this) }
     private val store by lazy { SessionStore(applicationContext) }
     private val power by lazy { getSystemService(PowerManager::class.java) }
@@ -279,12 +280,16 @@ class CloudHostService : Service() {
                     host.start()
                     state = "ready"
                     failures = 0
+                    listenFailed = false
                 } catch (e: CancellationException) { throw e }
                 catch (_: Exception) {
+                    listenFailed = true
+                    report()
                     delay(HostBackoff.delayMs(failures++))
                     continue
                 }
             }
+            peer?.refreshAddresses()
             tabs.health()
             tabs.sweep()
             checkpoint()
@@ -308,6 +313,7 @@ class CloudHostService : Service() {
         }
         sendBroadcast(Intent(STATUS).setPackage(packageName).putExtra("state", state)
             .putExtra(MODE, mode.name)
+            .putExtra("listenFailed", listenFailed)
             .putExtra("sessions", sessions?.count ?: 0)
             .putExtra("details", peer?.report()?.put("boot",owner.boot)?.put("wake",owner.wake)
                 ?.put("saving",power.isPowerSaveMode)?.put("locked",wake?.isHeld == true)?.toString()))

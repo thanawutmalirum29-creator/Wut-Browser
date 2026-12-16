@@ -1,3 +1,9 @@
+# Wut Browser 0.4.5 · Stable
+
+Cloud Host and Android pairing corrections are documented in [the local report](docs/CLOUD_HOST_045.md). Android dev.wut.browser code 21 uses the existing production signer and five signed 0.4.4 (20) patch bases. Keep production Web on its existing v0.4.3 pin. No Cloudflare deployment. The owner authorized the exact packaging-only main commit for this version. No GitHub test suites or signed installation test. Check [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) for publication status.
+
+## Previous release
+
 # Wut Browser 0.4.4 · Stable
 
 [PR #46](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/46) adds native startup, an optional bundled GeckoView runtime on supported chips, native cloud reception, a provider-independent update center and persistent split panes. Android uses dev.wut.browser, code 20, the existing production signer and five 0.4.3 (19) patch bases. Keep the live Web pin at v0.4.3. The 0.4.4 static archive is a downloadable asset.

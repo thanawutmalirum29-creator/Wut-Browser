@@ -63,7 +63,7 @@
   async function fit() {
     const view = paneSize()
     if (!view || closed || retired || !connected || !autoFit || fitting || sameSize(fitted, view)) return
-    if (direct?.peer && !navigator.onLine) return
+    if (direct?.peer && !canPoll()) return
     if (applying) return resize()
     if (direct?.peer && session.fps > 1) return quality()
     releasePointer()
@@ -79,7 +79,7 @@
       invalidate(true)
       if (!sameSize(view, paneSize())) resize()
     } catch {
-      if (!closed && navigator.onLine) fitTimer = setTimeout(fit, 3000)
+      if (!closed && canPoll()) fitTimer = setTimeout(fit, 3000)
     } finally {
       fitting = false
       // Keep resize and quality requests serialized across gateway failover.
@@ -135,7 +135,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = ['Web 0.4.4 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = ['Web 0.4.5 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -383,6 +383,10 @@
     $('#retry').hidden = $('#alternative').hidden = true
   }
   let direct
+  // Android can still reach a peer on a local-only hotspot when the WebView
+  // reports no internet. Let the native authenticated probe decide reachability.
+  const nativePeer = () => location.hostname === 'wut-cloud.invalid' && !!window.WutPeer
+  const canPoll = () => navigator.onLine || (nativePeer() && (!direct || direct.peer))
   async function request(path, body, safeRetry = true, observation) {
     const started = inputEpoch
     if (direct) {
@@ -396,7 +400,7 @@
       try { result = await send() }
       catch (error) {
         if (body.op !== 'control' || started !== inputEpoch || !safeRetry || error.error === 'recovering' ||
-            error.status < 500 || closed || !navigator.onLine) throw error
+            error.status < 500 || closed || !canPoll()) throw error
         result = await send() // Same sequence, grant and tab only.
       }
       const received = encoder.encode(JSON.stringify(result)).length
@@ -476,7 +480,19 @@
     if (gone) retired = true
     if (streaming?.videoId) streaming.fallback?.({ transportFailed:true })
     failures++
-    const reason = gone ? tr('Session ended. A new tab cannot transfer live game state.', 'เซสชันสิ้นสุดแล้ว แท็บใหม่จะไม่ย้ายสถานะเกมที่กำลังเล่น')
+    const peerReason = nativePeer() && ({
+      CLOCK: tr('Check time on both devices', 'เวลาสองเครื่องไม่ตรงกัน เปิดเวลาอัตโนมัติทั้งคู่'),
+      MISMATCH: tr('Relay does not match', 'Relay ไม่ตรงกับโฮสต์'),
+      NO_ROUTE: tr('Host IP unreachable, no relay', 'ติดต่อ IP โฮสต์ไม่ได้ ไม่มี Relay ตรวจ Wi-Fi หรือฮอตสปอต'),
+      NO_RELAY: tr('Approve the same relay', 'ยังไม่มี Relay ที่อนุญาตตรงกัน'),
+      RELAY: tr('Relay unavailable', 'Relay ไม่พร้อมใช้งาน'),
+      RELAY_DENIED: tr('Relay denied this route', 'Relay ปฏิเสธเส้นทาง'),
+      STORAGE: tr('Cannot load device access', 'อ่านข้อมูลจับคู่ไม่ได้'),
+      OPEN: tr('Paired but cannot open the tab', 'จับคู่แล้วแต่เปิดแท็บไม่ได้'),
+      SENDER: tr('Host capture failed', 'ตัวส่งภาพจับภาพไม่ได้'),
+      UNVERIFIED: tr('No authenticated reply', 'ไม่ได้รับคำตอบที่ยืนยันสิทธิ์ได้')
+    })[error?.issue]
+    const reason = peerReason || (gone ? tr('Session ended. A new tab cannot transfer live game state.', 'เซสชันสิ้นสุดแล้ว แท็บใหม่จะไม่ย้ายสถานะเกมที่กำลังเล่น')
       : direct && error?.error === 'recovering' ? tr('Host is restoring this tab. Retrying the same session…', 'Host กำลังกู้คืนแท็บนี้ กำลังลองเซสชันเดิมอีกครั้ง…')
       : error?.status === 429 ? tr('Connection busy. Retrying the same tab…', 'การเชื่อมต่อไม่ว่าง กำลังลองแท็บเดิมอีกครั้ง…')
       : [401,403].includes(error?.status) ? tr('Connection refused. Check access on the Host. Keeping this tab…', 'การเชื่อมต่อถูกปฏิเสธ ตรวจสิทธิ์ที่ Host โดยยังเก็บแท็บนี้ไว้…')
@@ -484,7 +500,7 @@
       : error?.reason === 'decode' ? tr('Could not read the Host picture. Retrying the same tab…', 'อ่านภาพจาก Host ไม่ได้ กำลังลองแท็บเดิมอีกครั้ง…')
       : error?.status || ['peer','network','timeout','http','wss'].includes(error?.reason)
         ? tr('Connection unavailable. Retrying the same tab; the Host has not confirmed its state yet…', 'ยังเชื่อมต่อไม่ได้ กำลังลองแท็บเดิม โดย Host ยังไม่ได้ยืนยันสถานะเซสชัน…')
-        : error?.reason || tr('Waiting for the same host…', 'กำลังรอเครื่องเดิม…')
+        : error?.reason || tr('Waiting for the same host…', 'กำลังรอเครื่องเดิม…'))
     status(gone || failures >= 3 ? 'Unreachable' : !session ? 'Offline' : 'Recovering', reason)
     if (state === 'Unreachable') {
       try {
@@ -493,11 +509,11 @@
         $('#alternative').hidden = !alternate || state !== 'Unreachable'
       } catch {}
     }
-    if (!gone && navigator.onLine) schedule(Math.min(30000, 1000 * 2 ** Math.min(5, failures - 1)))
+    if (!gone && canPoll()) schedule(Math.min(30000, 1000 * 2 ** Math.min(5, failures - 1)))
   }
   async function poll() {
     if (closed || retired || joining || polling || applying || fitting || pendingActions) return
-    if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
+    if (!canPoll()) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
     if (!connected) return join()
     const hidden = !visible()
     const at = performance.now()
@@ -511,7 +527,7 @@
     nextPoll = false
     let permit,metadataOnly=true,charged=false
     const ownsIntent = () => !closed && session===owner && intent===intentEpoch
-    const currentSnapshot = () => ownsIntent() && connected && navigator.onLine && video.hidden && session.fps===1
+    const currentSnapshot = () => ownsIntent() && connected && canPoll() && video.hidden && session.fps===1
     const retryAfterFit = () => {
       if (version!==epoch && currentSnapshot() && visible()) smart.retry(permit)
     }
@@ -558,6 +574,10 @@
         [1,2].includes(result.snapshotLoad) ? result.snapshotLoad : 0
       hostSentFps = result.snapshotV2 === true && Number.isFinite(result.sentFps) &&
         result.sentFps >= 0 && result.sentFps <= 120 ? result.sentFps : undefined
+      if (result.paused === true) {
+        status('Recovering', tr('Paused by host', 'โฮสต์พักการส่งภาพ'))
+        return schedule(1000)
+      }
       if (pending) {
         // The authenticated session is alive. Do not issue an open, reset
         // control ownership or blank a playable image over a missed draw.
@@ -581,7 +601,10 @@
           decoded.src = next
           try {
             try { await decoded.decode() }
-            catch { throw Object.assign(Error('Invalid image'), { reason: 'decode' }) }
+            catch {
+              if (nativePeer()) window.WutLocation?.postMessage(JSON.stringify({ issue: 'RECEIVER' }))
+              throw Object.assign(Error('Invalid image'), { reason: 'decode' })
+            }
             if (closed || version !== epoch || !visible() || !video.hidden) {
               retryAfterFit()
               return schedule(0)
@@ -614,7 +637,7 @@
       if (connectedAt != null && state !== 'Online') network.reconnects++
       connectedAt ??= at
       failures = 0
-      if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
+      if (!canPoll()) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
       if (state !== 'Online') status('Online')
       else if (inputPaused && !pointerCleanup && (touchScroll || remoteKeys.size || pendingCleanup)) releaseInterruptedHolds()
       emit(result)
@@ -965,7 +988,7 @@
       window.WutKeyboard?.hide()
       if (docked) void toggleDetails(false)
     }
-    else if (connected && navigator.onLine && session.fps > 1 && !streaming && !applying) void quality()
+    else if (connected && canPoll() && session.fps > 1 && !streaming && !applying) void quality()
     // One outstanding request, with priority on return to a visible pane.
     network.resetMotion()
     if (active && network.response < 350 && !network.slow) lastSnapshot = -Infinity
@@ -1032,11 +1055,11 @@
       }
       if (closed) return
       if (fps !== 1) {
-        if (!visible() || !navigator.onLine || !smart.canVideo(fps)) throw Error('Video suspended')
+        if (!visible() || !canPoll() || !smart.canVideo(fps)) throw Error('Video suspended')
         const pc = streaming = new RTCPeerConnection({ iceServers: [] })
         pc.videoId = videoId
         const check = () => {
-          if (streaming !== pc || closed || !visible() || !navigator.onLine || !smart.canVideo(fps)) {
+          if (streaming !== pc || closed || !visible() || !canPoll() || !smart.canVideo(fps)) {
             throw Error('Video suspended')
           }
         }
@@ -1090,8 +1113,8 @@
           // A failed metadata request already has a retry policy. Never
           // bypass its backoff or poll a retired session after a 410.
           if (transportFailed) return
-          if (navigator.onLine) rpc('quality', { height: hostHeight, fps: 1 }).catch(() => {})
-          if (state === 'Online' && navigator.onLine) invalidate()
+          if (canPoll()) rpc('quality', { height: hostHeight, fps: 1 }).catch(() => {})
+          if (state === 'Online' && canPoll()) invalidate()
         }
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'failed') fallback()
@@ -1111,7 +1134,7 @@
       $('#notice').textContent = tr('Streaming unavailable · Snapshot','ส่งวิดีโอไม่ได้ · ใช้ Snapshot')
       $('#rate').value = '1'
       session.fps = 1
-      if (navigator.onLine) await rpc('quality', { height: session.hostHeight, fps: 1 }).catch(() => {})
+      if (canPoll()) await rpc('quality', { height: session.hostHeight, fps: 1 }).catch(() => {})
     } finally {
       applying = false
       resize()
@@ -1320,6 +1343,7 @@
   window.addEventListener('pageshow', e => { if (e.persisted) invalidate() })
   navigator.connection?.addEventListener('change', invalidate)
   window.addEventListener('offline', () => {
+    if (canPoll() && nativePeer()) { invalidate(); return }
     if (direct?.peer) stopVideo()
     advance()
     clearTimeout(timer)

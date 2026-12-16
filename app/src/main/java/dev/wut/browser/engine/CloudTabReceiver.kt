@@ -43,10 +43,9 @@ internal class CloudTabReceiver(
     private val lost: (WebView, RenderProcessGoneDetail) -> Unit,
     private val sample: (JSONObject) -> Unit = {},
 ) : WebViewClient() {
-    private val paired = DirectHosts(dev.wut.browser.data.SessionStore(context.applicationContext))
+    private val paired = CloudDirectory(context.applicationContext).direct
     @Volatile private var grants: List<JSONObject> = emptyList()
     private val permitted get() = origins + grants.filter { it.optString("protocol") != "wut-peer-v2" && it.has("origin") }.map { it.getString("origin") }
-    private val relay by lazy { dev.wut.browser.host.relayEndpoint(context) }
     private val peerScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
     private val mime = mapOf(
         "direct-client.js" to "application/javascript", "direct-worker.js" to "application/javascript",
@@ -90,6 +89,10 @@ internal class CloudTabReceiver(
             if (!main || origin.toString().trimEnd('/') != ORIGIN) return@addWebMessageListener
             val data = msg.data?.takeIf { it.length <= 32768 } ?: return@addWebMessageListener
             val info = runCatching { JSONObject(data) }.getOrNull() ?: return@addWebMessageListener
+            if (info.optString("issue") == "RECEIVER") {
+                CloudDiagnostics.record(DirectIssue.RECEIVER)
+                return@addWebMessageListener
+            }
             if (info.has("sample")) {
                 info.optJSONObject("sample")?.let(sample)
                 return@addWebMessageListener
@@ -117,9 +120,15 @@ internal class CloudTabReceiver(
                     val row = paired.saved().single { it.optString("protocol") == "wut-peer-v2" && it.getString("id") == id }
                     val body = request.getJSONObject("body")
                     require(body.getString("op") == "info" || (body.getString("id") == tab.id && body.getString("host") == id))
-                    response.put("value", dev.wut.browser.host.PeerWire.call(row, body, relay))
+                    response.put("value", dev.wut.browser.host.PeerWire.call(row, body, paired.settings.relay, paired.settings::socketFor))
                 } catch (e: Exception) {
-                    response.peerFailure(e)
+                    val fallback = when (request.optJSONObject("body")?.optString("op")) {
+                        "open" -> DirectIssue.OPEN
+                        "control" -> DirectIssue.CONTROL
+                        "frame" -> DirectIssue.SENDER
+                        else -> DirectIssue.OFFLINE
+                    }
+                    response.peerFailure(e).put("issue", CloudDiagnostics.record(e.directIssue(fallback)).name)
                 }
                 val text = response.toString()
                 view.post { runCatching { reply.postMessage(text) } }

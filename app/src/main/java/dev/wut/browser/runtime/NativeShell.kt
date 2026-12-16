@@ -150,7 +150,8 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
                         updateButton()
                         EngineSettings(activity, th)
                         HorizontalDivider()
-                        CloudHostSwitch(activity, th, textOnly = true)
+                        CloudHostSwitch(activity, th, textOnly = systemFailed || allowed != true ||
+                            !activity.engines.report.capabilities.system)
                     }
                 } else GeckoBrowser(activity, engine, th)
             }
@@ -162,7 +163,8 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
                         updateButton()
                         EngineSettings(activity, th)
                         HorizontalDivider()
-                        CloudHostSwitch(activity, th, textOnly = true)
+                        CloudHostSwitch(activity, th, textOnly = systemFailed || allowed != true ||
+                            !activity.engines.report.capabilities.system)
                         TextButton({ settings = false }) { Text(t("Done", "เสร็จ")) }
                     }
                 }

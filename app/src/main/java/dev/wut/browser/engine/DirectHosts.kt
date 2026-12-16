@@ -6,6 +6,8 @@ import dev.wut.browser.runtime.NativeBinding
 import dev.wut.browser.core.CloudTarget
 import dev.wut.browser.data.SessionStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
 import okhttp3.Dns
 import okhttp3.MediaType.Companion.toMediaType
@@ -23,9 +25,6 @@ import java.security.SecureRandom
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
-internal enum class DirectIssue { INVALID, EXPIRED, DENIED, WSS, RATE, STORAGE, OFFLINE }
-internal class DirectFailure(val issue: DirectIssue) : Exception(issue.name)
-
 /** Only the authenticated peer result may request an idempotent session reopen. */
 internal fun JSONObject.peerFailure(cause: Exception): JSONObject {
     val code = (cause as? dev.wut.browser.host.HostRejection)?.code
@@ -36,7 +35,8 @@ internal fun JSONObject.peerFailure(cause: Exception): JSONObject {
 }
 
 /** Only Wut's tab protocol can consume a grant. Never send credentials on a redirect. */
-internal class DirectHosts(private val store: SessionStore, private val relay: String? = null) {
+internal class DirectHosts(private val store: SessionStore, val settings: PeerSettings) {
+    private val relay get() = settings.relay
     private val client = OkHttpClient.Builder()
         .dns(publicDns)
         .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
@@ -92,10 +92,12 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
 
     private fun describe(row: JSONObject): CloudMachine {
         if (row.optString("protocol") == "wut-peer-v2") {
-            val h = PeerWire.call(row, JSONObject().put("op", "info"), relay)
+            val h = PeerWire.call(row, JSONObject().put("op", "info"), relay, settings::socketFor)
             require(h.getString("id") == row.getString("id") && h.getString("status") == "Online")
-            return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { h.getString("name") }),
-                "Peer · " + h.getInt("sessions") + "/∞ · " + PeerWire.hash(row.getString("token")).take(10), true, true)
+            val route = PeerWire.lastRoute(h.getString("id"))
+            return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { hostName(h) }),
+                "$route · " + h.getInt("sessions") + "/∞ · " + PeerWire.hash(row.getString("token")).take(10),
+                true, true, route = route)
         }
         prove(row)
         val hosts = send(row, "/v1/hosts").getJSONArray("hosts")
@@ -104,11 +106,11 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
         val sessions = h.getInt("sessions")
         val capacity = if (h.optBoolean("unbounded")) null else h.getInt("capacity")
         require(sessions >= 0 && (capacity == null || capacity >= 0))
-        return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { h.getString("name") }),
+        return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { hostName(h) }),
             listOf("Direct", "$sessions/${capacity ?: "∞"}", device(row), h.optString("version"),
                 h.optString("updateState")).filter { it.isNotBlank() }.joinToString(" · "),
             (capacity == null || sessions < capacity) && h.optString("updateState") != "pending", true,
-            canUpdate = sessions == 0 && h.optBoolean("updateAllowed") && h.optString("updateState") != "pending")
+            route = "HTTPS + WSS", canUpdate = sessions == 0 && h.optBoolean("updateAllowed") && h.optString("updateState") != "pending")
     }
 
     private fun persist(edit: dev.wut.browser.data.DirectGrants.() -> Unit) {
@@ -123,18 +125,24 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
         val id = candidate.getString("id")
         persist { stage(candidate) }
         val response = try { request() } catch (error: Exception) {
-            if (!seeded || error is DirectFailure) {
+            val ambiguous = error !is dev.wut.browser.host.HostRejection &&
+                (error !is DirectFailure || error.issue in setOf(DirectIssue.UNVERIFIED, DirectIssue.RELAY))
+            if (!seeded || !ambiguous) {
                 persist { discard(id, expected) }
                 throw error
             }
             // The server may have spent the ticket. Ask with the new key only.
-            return discover(candidate, pending = true)
+            val recovered = discover(candidate, pending = true)
+            // Do not present an unproved provisional row as a successful pairing.
+            if (recovered.issue != null) throw DirectFailure(
+                if (recovered.issue == DirectIssue.STORAGE) recovered.issue else error.directIssue())
+            return recovered
         }
         val token = response.getString("grant")
         require(response.getString("id") == id && hex.matches(token) && (!seeded || token == expected))
         candidate.put("token", token)
         if (!candidate.has("alias") && response.has("name")) {
-            candidate.put("alias", CloudTarget(id, response.getString("name")).name)
+            candidate.put("alias", hostName(response))
         }
         persist { confirm(candidate, expected) }
         return discover(candidate)
@@ -147,7 +155,11 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
                 PeerWire.decode(code)
             } catch (_: Exception) { throw DirectFailure(DirectIssue.INVALID) }
             val now = System.currentTimeMillis()
-            if (peer.optLong("expires") !in (now + 1)..(now + 660000)) throw DirectFailure(DirectIssue.EXPIRED)
+            if (peer.optLong("expires") <= now) throw DirectFailure(DirectIssue.EXPIRED)
+            if (peer.optLong("expires") > now + 660000) throw DirectFailure(DirectIssue.CLOCK)
+            if (peer.getJSONArray("addresses").length() == 0) {
+                PeerWire.relayProblem(peer, relay)?.let { throw DirectFailure(it) }
+            }
             val id = peer.getString("id")
             val seed = PeerWire.token()
             val seeded = peer.optBoolean("seededGrant")
@@ -160,7 +172,7 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
             return@withContext redeem(candidate, seeded) {
                 val body = JSONObject().put("op", "pair").put("name", android.os.Build.MODEL)
                 if (seeded) body.put("seed", seed)
-                PeerWire.call(peer, body, relay)
+                PeerWire.call(peer, body, relay, settings::socketFor)
             }
         }
         val row = try {
@@ -202,7 +214,20 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
 
     private fun checked(rows: List<JSONObject>) = rows.mapNotNull { runCatching { validate(it) }.getOrNull() }
 
-    fun saved() = checked(store.directHosts().active())
+    private fun readGrants() = try { store.directHosts() }
+        catch (_: Exception) { throw DirectFailure(DirectIssue.STORAGE) }
+
+    fun saved() = checked(readGrants().active())
+
+    suspend fun checkSaved(): List<CloudMachine> = withContext(Dispatchers.IO) {
+        candidates().map { (active, pending) ->
+            async {
+                val recovered = pending?.let { discover(it, pending = true) }
+                if (active != null && (recovered == null || recovered.issue != null)) discover(active)
+                else requireNotNull(recovered)
+            }
+        }.awaitAll()
+    }
 
     // Do not copy a grant to the UI. Bind once to a proven, already paired device and recheck
     // revocation on every request, including reconnect and shutdown. Never follow a new origin.
@@ -215,12 +240,12 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
             check(current.getString("token") == row.getString("token") &&
                 current.optString("origin") == row.optString("origin") &&
                 current.optString("protocol") == row.optString("protocol") && body.getString("host") == id)
-            if (peer) PeerWire.call(current, body, relay) else send(current, "/v1/session", body)
+            if (peer) PeerWire.call(current, body, relay, settings::socketFor) else send(current, "/v1/session", body)
         }
     }
 
     fun candidates(): List<Pair<JSONObject?, JSONObject?>> {
-        val rows = store.directHosts()
+        val rows = readGrants()
         val active = checked(rows.active()).associateBy { it.getString("id") }
         val pending = checked(rows.pending()).associateBy { it.getString("id") }
         return (active.keys + pending.keys).map { active[it] to pending[it] }
@@ -228,17 +253,24 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
 
     fun discover(row: JSONObject, pending: Boolean = false) = runCatching {
         val machine = describe(row)
-        if (pending) persist { confirm(row, row.getString("token")) }
+        if (pending) {
+            if (row.optString("alias").isBlank()) row.put("alias", machine.target.name)
+            persist { confirm(row, row.getString("token")) }
+        }
         machine
     }.getOrElse {
+        CloudDiagnostics.record(it.directIssue())
         val label = row.optString("alias").ifBlank { row.optString("origin").removePrefix("https://").take(48) }
         val target = runCatching { CloudTarget(row.getString("id"), label.ifBlank { "Peer" }) }
             .getOrElse { CloudTarget(row.getString("id"), "Wut") }
         CloudMachine(target, if (row.optString("protocol") == "wut-peer-v2") PeerWire.hash(row.getString("token")).take(10)
-            else device(row), false, true, (it as? DirectFailure)?.issue ?: DirectIssue.OFFLINE)
+            else device(row), false, true, it.directIssue())
     }
 
     companion object {
+        internal fun hostName(reply: JSONObject) = reply.optString("name")
+            .filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }.trim().take(48).ifBlank { "Wut" }
+
         internal fun directGrant(row: JSONObject, seed: String): JSONObject {
             val origin = row.getString("origin")
             val id = row.getString("id")

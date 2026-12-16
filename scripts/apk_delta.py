@@ -15,10 +15,10 @@ from android_versions import BASELINE_VERSION, BASELINE_CODE, BASELINE_SHA256, V
 from abi_packages import ABIS
 
 PINNED_ZIPS = {
-    "arm64-v8a": "8936446392f1dfc27c83877aa29e6564b372266b80f77d84e642f2b8654eef56",
-    "armeabi-v7a": "907c5b59b38aa27f3d3f87e54d44041e80680b01bc55d26428906c77c28f617f",
-    "x86": "bfdec828afe544ed5de756e2f23be4696abe68f131380b94e7bad231cdcadf10",
-    "x86_64": "002c70f9cb843bb47075438302b97f3b5e1b5454083e9e4b8805d19f0f5b1806",
+    "arm64-v8a": "57567485af6b6146d05c8acf7065be247e82063460c85ce86da28b17d8543f74",
+    "armeabi-v7a": "770e173b9b691779cb43a0bbe23b7ba9f9de843ac8d2cd40fb381f772ca303a6",
+    "x86": "7bb730fec31f93ab57de7691910f7163d90a85fa79f44c38cf6da0f4eed5da4d",
+    "x86_64": "8d2c1a2d3133056d48426809b1273cc42a11f655b229cfa9b17eef5e8fa9993d",
 }
 VARIANTS = ("universal", *ABIS)
 MANIFEST = "android-delta.json"

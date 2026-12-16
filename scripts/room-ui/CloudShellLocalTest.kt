@@ -38,6 +38,12 @@ class CloudShellLocalTest {
         ui.waitForIdle()
         ui.onNodeWithText("เชื่อมต่อ").assertIsNotEnabled()
         ui.onNodeWithText("จับคู่โฮสต์").assertIsNotEnabled()
+        ui.onNodeWithText("สแกนรูป QR").assertIsEnabled()
+        ui.onNodeWithText("ส่งออกบันทึกข้อผิดพลาด").assertIsEnabled()
+        ui.onNodeWithText("ตรวจสอบการเชื่อมต่อ").performScrollTo().performClick()
+        ui.waitUntil(timeoutMillis = 10000) {
+            ui.onAllNodes(hasText("ไม่มีเครื่องที่บันทึกไว้", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
         ui.onNodeWithText("ตัดการเชื่อมต่อ").performClick()
         ui.onNodeWithText("เชื่อมต่อ").assertDoesNotExist()
         ui.runOnIdle {
