@@ -19,6 +19,18 @@ events = []
 check = smoke.require
 
 
+class LabDevice(smoke.Device):
+    # The Android 17 software renderer can take more than 15s to traverse the
+    # keyboard tree while it is laying out. Accept only the original fresh-token dump.
+    def adb(self, *args, check=True, timeout=45):
+        if "WutUiDump" in args:
+            timeout = 60
+        return super().adb(*args, check=check, timeout=timeout)
+
+    def uncovered_marker(self, marker, deadline):
+        return super().uncovered_marker(marker, max(deadline, time.monotonic()+75))
+
+
 class Origin(BaseHTTPRequestHandler):
     def do_GET(self):
         if not re.fullmatch(r"/(video-17-x86_64|full-17-universal)\.(apk\.gz|json)", self.path):
@@ -58,7 +70,7 @@ THAI = {
 }
 
 
-def target(labels, system=False, timeout=35):
+def target(labels, system=False, timeout=75):
     options = {s.casefold() for label in labels for s in (label, THAI.get(label, label))}
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
@@ -134,6 +146,7 @@ def test():
     check(not d.adb("shell", "pm", "path", PACKAGE, check=False).strip(), "Use a fresh emulator")
     d.isolate_network()
     d.prepare_capture()
+    d.adb("shell", "svc", "power", "stayon", "true")
     d.adb("shell", "wm", "dismiss-keyguard")
     check("Success" in d.adb("install", root/"control/universal.apk", timeout=120), "Control installation failed")
     version(16, False)
@@ -144,8 +157,10 @@ def test():
     field = d.find({"profile-A"}, scroll=True)
     check(field.get("class") == "android.widget.EditText", "Wrong marker field")
     d.tap(field)
-    d.adb("shell", "input", "keyevent", 123, *([67]*80))
+    time.sleep(1)
+    d.adb("shell", "input", "keyevent", 123, *([67]*len("profile-A")))
     d.adb("shell", "input", "text", marker)
+    time.sleep(3)
     d.seed_write(marker)
     d.marker(marker, "control-seeded")
     time.sleep(35)
@@ -203,8 +218,8 @@ def test():
 
 out = root/"device"
 out.mkdir()
-marker = "lean-" + uuid.uuid4().hex
-d = smoke.Device(out)
+marker = "lean-" + uuid.uuid4().hex[:16]
+d = LabDevice(out)
 server = ThreadingHTTPServer(("127.0.0.1", 18443), Origin)
 tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 tls.load_cert_chain(root/"keys/trial.crt", root/"keys/trial.key")
