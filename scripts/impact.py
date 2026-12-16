@@ -41,9 +41,11 @@ DEPS = {
     "release": ("android", "cloud", "host", "windows", "linux", "web", "packaging"),
 }
 SCHEMA = 2
+ANDROID_BUILD = ("build", "android-core", "android-app", "android-lint")
+CLOUD_PLAY = tuple(f"cloud-play-{n}" for n in range(1, 5))
 SUITES = {
-    "android": ("build", "device-tests", "device-tests-api35-regression"),
-    "cloud": ("cloud-play", "cloud-smoke-1", "cloud-smoke-2", "cloud-smoke-4", "cloud-smoke-6", "cloud-smoke-8"),
+    "android": (*ANDROID_BUILD, "device-tests", "device-tests-api35-regression"),
+    "cloud": (*CLOUD_PLAY, "cloud-smoke-1", "cloud-smoke-2", "cloud-smoke-4", "cloud-smoke-6", "cloud-smoke-8"),
     "host": ("cloud-host",), "windows": ("desktop-windows",), "linux": ("desktop-linux",),
 }
 
@@ -207,7 +209,7 @@ def suites(group, qualify=False, development=False):
         from android_matrix import matrices
         matrix = matrices(development, qualify)
         if development:
-            return ("build", *("device-api35-" + g for g in matrix["api35"]),
+            return (*ANDROID_BUILD, *("device-api35-" + g for g in matrix["api35"]),
                     *("device-api37-" + name for name in matrix["lanes"]))
         return (*SUITES[group], *("device-api37-" + name for name in matrix["lanes"] if name != "canonical"))
     return SUITES[group]

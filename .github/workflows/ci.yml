@@ -42,7 +42,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: 'Cloud measurements (smoke for 0.4.1)'
+        description: 'Cloud measurements (smoke skips 30/60/120 minutes)'
         type: choice
         options: [smoke, stable]
         default: smoke
@@ -346,6 +346,11 @@ jobs:
           if-no-files-found: error
 
   cloud-play:
+    name: cloud-play-${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     needs: evidence
     if: needs.evidence.outputs.cloud == 'test'
     runs-on: ubuntu-latest
@@ -368,7 +373,7 @@ jobs:
         env:
           WUT_CHROMIUM: /usr/bin/google-chrome
           WUT_TEST_NO_SANDBOX: '1'
-        run: npm test
+        run: node --test --test-concurrency=3 --test-shard=${{ matrix.shard }}/4 test/*.test.mjs
 
   cloud-smoke:
     needs: evidence
@@ -378,7 +383,6 @@ jobs:
     timeout-minutes: 10
     strategy:
       fail-fast: false
-      max-parallel: 3
       matrix:
         streams: [8, 6, 4, 2, 1]
     steps:
@@ -413,6 +417,57 @@ jobs:
           minutes: ${{ matrix.minutes }}
           channel: ${{ needs.evidence.outputs.channel }}
 
+  android-checks:
+    needs: evidence
+    if: needs.evidence.outputs.android == 'test'
+    name: android-${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: core
+            task: :core:test
+            module: core
+          - check: app
+            task: :app:testDebugUnitTest
+            module: app
+          - check: lint
+            task: :app:lintDebug
+            module: app
+    steps:
+      - *checkRunner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - &javaAndroid
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - &sdkAndroid
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: platform-tools
+      - &gradleAndroid
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - &platformAndroid
+        name: Install pinned Android platform
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Run Android check
+        run: bash gradlew --console=plain ${{ matrix.task }}
+      - name: Upload Android reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-${{ matrix.check }}-${{ github.run_attempt }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            ${{ matrix.module }}/build/reports/
+            ${{ matrix.module }}/build/test-results/
+
   build:
     needs: evidence
     if: needs.evidence.outputs.android == 'test'
@@ -432,31 +487,22 @@ jobs:
           persist-credentials: false
       - name: Restore executable permissions after browser upload
         run: chmod +x gradlew scripts/*.sh
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: '21.0.13'
-      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
-        with:
-          packages: platform-tools
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
-      - name: Install pinned Android platform
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - *javaAndroid
+      - *sdkAndroid
+      - *gradleAndroid
+      - *platformAndroid
       - name: Build and verify
         run: |
-          ./gradlew --console=plain :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+          ./gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
           python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures no --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-      - name: Upload build reports and test-installable APK
-        if: always()
+      - name: Upload test-installable APKs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: build-reports-and-debug-apk-${{ github.run_attempt }}
+          name: debug-apks-${{ github.run_attempt }}
           retention-days: 14
+          if-no-files-found: error
+          compression-level: 0
           path: |
-            core/build/reports/
-            core/build/test-results/
-            app/build/reports/
-            app/build/test-results/
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/androidTest/debug/*.apk
 
@@ -495,7 +541,7 @@ jobs:
     name: ${{ matrix.lane == 'canonical' && 'device-tests' || format('device-api37-{0}', matrix.lane) }}
     strategy:
       fail-fast: false
-      max-parallel: ${{ fromJSON(vars.WUT_ANDROID_PARALLEL || '6') }}
+      max-parallel: ${{ fromJSON(vars.WUT_ANDROID_PARALLEL || '10') }}
       matrix:
         lane: ${{ fromJSON(needs.build.outputs.lanes || '["canonical"]') }}
     if: needs.evidence.outputs.android == 'test'
@@ -562,7 +608,6 @@ jobs:
     name: ${{ matrix.group == 'all' && 'device-tests-api35-regression' || format('device-api35-{0}', matrix.group) }}
     strategy:
       fail-fast: false
-      max-parallel: 4
       matrix:
         group: ${{ fromJSON(needs.build.outputs.api35 || '["all"]') }}
     env:
@@ -625,7 +670,7 @@ jobs:
 
   verify-complete-evidence:
     name: ${{ needs.build.outputs.development == 'true' && 'verify-development-evidence' || 'verify-complete-evidence' }}
-    needs: [evidence, cloud-play, cloud-host, cloud-smoke, cloud-endurance, build, device-tests, device-tests-api35-regression]
+    needs: [evidence, cloud-play, cloud-host, cloud-smoke, cloud-endurance, android-checks, build, device-tests, device-tests-api35-regression]
     if: >-
       ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) &&
           needs.evidence.result == 'success' && needs.evidence.outputs.mode != 'reuse' &&
@@ -634,7 +679,8 @@ jobs:
              (needs.evidence.outputs.minutes == '[]' || needs.cloud-endurance.result == 'success'))) &&
           (needs.evidence.outputs.host == 'reuse' || needs.cloud-host.result == 'success') &&
           (needs.evidence.outputs.android == 'reuse' ||
-            (needs.build.result == 'success' && needs.device-tests.result == 'success' &&
+            (needs.android-checks.result == 'success' && needs.build.result == 'success' &&
+             needs.device-tests.result == 'success' &&
              needs.device-tests-api35-regression.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

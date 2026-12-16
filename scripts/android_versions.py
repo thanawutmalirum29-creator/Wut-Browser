@@ -16,8 +16,8 @@ SHARDS = dict(zip(("full-suite", "profile-upgrade", "published-source-migration"
 
 # Keep each clause together. Weights are TestRunner durations from PR 17.
 GROUPS = {
-    "browser-cloud": ("BrowserDeviceTest", "CloudPlayerDeviceTest", "AndroidHostDeviceTest",
-                      "UnifiedCloudDeviceTest", "SessionStoreDeviceTest", "UpgradeDeviceTest",
+    "cloud-sessions": ("CloudPlayerDeviceTest", "AndroidHostDeviceTest", "UnifiedCloudDeviceTest"),
+    "browser-cloud": ("BrowserDeviceTest", "SessionStoreDeviceTest", "UpgradeDeviceTest",
                       "ProfileUpgradeDeviceTest", "OfficialGameSmokeDeviceTest"),
     "isolation": ("IndependentSessionDeviceTest", "ProfileOperationDeviceTest"),
     "localization": ("LocalizationDeviceTest",),

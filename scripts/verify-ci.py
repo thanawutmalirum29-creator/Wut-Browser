@@ -29,9 +29,13 @@ spec.loader.exec_module(gate)
 def component(evidence, sha, tree, reports, group, *, endurance=False, qualify=False, development=False):
     folders = {}
 
-    def fetch(job, name, marker=None):
+    def producer(job):
         origin = evidence.for_job(job)
         origin.require_jobs([job], check_image=True)
+        return origin
+
+    def fetch(job, name, marker=None):
+        origin = producer(job)
         folder = reports / name
         item = origin.download(name, folder)
         if marker:
@@ -42,7 +46,9 @@ def component(evidence, sha, tree, reports, group, *, endurance=False, qualify=F
         return origin, item, folder
 
     if group == "cloud":
-        evidence.for_job("cloud-play").require_jobs(["cloud-play"], check_image=True)
+        from impact import CLOUD_PLAY
+        for shard in CLOUD_PLAY:
+            producer(shard)
         for count, minutes in workloads(endurance):
             job = f"cloud-endurance-{minutes}" if minutes else f"cloud-smoke-{count}"
             fetch(job, f"cloud-streams-{count}-{minutes}")
@@ -58,8 +64,7 @@ def component(evidence, sha, tree, reports, group, *, endurance=False, qualify=F
     build, archive, directory = fetch("build", "android-inputs")
     build.require_steps("build", ["Build and verify", "Prepare immutable device inputs", "Upload device inputs"])
     bundle = verify_bundle(directory, archive, sha, tree, evidence.run["id"], build.attempt)
-    _, _, units = fetch("build", "build-reports-and-debug-apk")
-    gate.validate_units(units, Path.cwd())
+    gate.fetch_checks(producer, reports / "checks", Path.cwd())
     if development:
         older, isolated = {}, {}
         for group_name in android_regression.GROUPS:

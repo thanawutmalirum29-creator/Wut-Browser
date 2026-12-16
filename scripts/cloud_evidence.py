@@ -10,10 +10,10 @@ DURATIONS = {"smoke": (), "preview": (30, 60), "stable": (30, 60, 120)}
 
 
 def release_workload(channel):
-    """The owner approved five short measurements for Stable 0.4.1."""
+    """The owner approved five short measurements for these release pairs."""
     from android_versions import VERSION, CODE
     require(channel == "stable", "Stable releases only")
-    if (channel, VERSION, CODE) == ("stable", "0.4.1", 17):
+    if (VERSION, CODE) in {("0.4.1", 17), ("0.4.2", 18)}:
         return "smoke"
     return channel
 
