@@ -1,3 +1,9 @@
+# Wut Browser 0.4.0
+
+Android versionCode 16 upgrades the signed 0.3.9 APK in place. Windows, Linux, Web and Cloud use 0.4.0. See [Update Center](docs/UPDATE_CENTER.md) for platform-specific installation, recovery and trust boundaries. The owner approved Stable publication after qualification with only the three continuous Cloud runs waived. See [release controls](docs/RELEASE_PIPELINE.md) and [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) for actual publication status.
+
+## Previous release
+
 # Wut Browser 0.3.9
 
 Android code 15 upgrades the signed [0.3.8 APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.3.8) in place. Windows, Linux, Web and Cloud use 0.3.9. Follow the [release controls](docs/RELEASE_PIPELINE.md) for the short Stable 0.3.9 qualification (five Cloud measurements, endurance recorded as `not_run`) and check [the published files](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) for the live version.

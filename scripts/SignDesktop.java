@@ -17,6 +17,34 @@ class SignDesktop {
             throw new SecurityException("Wrong release certificate");
         var key = (PrivateKey) store.getKey(alias, env.get("WUT_KEY_PASSWORD").toCharArray());
         signInstallers(key, cert);
+        signDelivery(key, cert);
+    }
+
+    // Sign a fixed data profile and the exact CI-tested Cloud Host export.
+    static void signDelivery(PrivateKey key, Certificate cert) throws Exception {
+        var image = Path.of("distribution/wut-cloud-host-0.4.0.docker.tar.gz");
+        var size = Files.size(image);
+        if (size < 1_000_000 || size > 1024L * 1024 * 1024)
+            throw new SecurityException("Invalid host image size");
+        var digest = MessageDigest.getInstance("SHA-256");
+        try (var in = Files.newInputStream(image, LinkOption.NOFOLLOW_LINKS)) {
+            in.transferTo(new DigestOutputStream(java.io.OutputStream.nullOutputStream(), digest));
+        }
+        var body = ("{\"format\":\"wut-delivery-v1\",\"version\":\"0.4.0\",\"imageSha256\":\"" +
+                    HexFormat.of().formatHex(digest.digest()) + "\",\"imageSize\":" + size +
+                    ",\"revision\":1,\"rttMs\":210,\"lowFps\":10,\"loadPercent\":86}")
+                    .getBytes(StandardCharsets.UTF_8);
+        var signature = Signature.getInstance("SHA256withRSA");
+        signature.initSign(key);
+        signature.update(body);
+        var signed = signature.sign();
+        signature.initVerify(cert);
+        signature.update(body);
+        if (!signature.verify(signed)) throw new SecurityException("Delivery signature mismatch");
+        var encoder = Base64.getEncoder();
+        Files.writeString(Path.of("distribution/wut-update.json"),
+            "{\"payload\":\"" + encoder.encodeToString(body) +
+            "\",\"signature\":\"" + encoder.encodeToString(signed) + "\"}\n", StandardOpenOption.CREATE_NEW);
     }
 
     static void signInstallers(PrivateKey key, Certificate cert) throws Exception {
@@ -25,7 +53,7 @@ class SignDesktop {
         var signature = Signature.getInstance("SHA256with" + (key.getAlgorithm().equals("EC") ? "ECDSA" : "RSA"));
         var files = new StringJoiner(",");
         for (var suffix : List.of("-setup.exe", "-portable.exe", ".AppImage", ".deb")) {
-            var file = "wut-browser-0.3.9" + suffix;
+            var file = "wut-browser-0.4.0" + suffix;
             var path = Path.of("distribution", file);
             if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) ||
                     Files.size(path) < 1_000_000 || Files.size(path) > 512L * 1024 * 1024)
@@ -40,7 +68,7 @@ class SignDesktop {
             }
             files.add("\"" + file + "\":\"" + hex.formatHex(digest.digest()) + "\"");
         }
-        var body = ("{\"format\":\"wut-desktop-v1\",\"version\":\"0.3.9\",\"files\":{" + files + "}}")
+        var body = ("{\"format\":\"wut-desktop-v1\",\"version\":\"0.4.0\",\"files\":{" + files + "}}")
                    .getBytes(StandardCharsets.UTF_8);
         signature.initSign(key);
         signature.update(body);

@@ -1,4 +1,5 @@
 import { connectionReport, explanation, type Step } from './direct-diagnostics';
+import { diagnosticParameters } from './update-center';
 import { scanCamera } from './direct-camera';
 import { validateUrl } from './model';
 import type { CopyKey } from './i18n';
@@ -36,6 +37,8 @@ interface Desktop {
   hostStatus(): Promise<HostState>;
   checkUpdates(): Promise<Update>;
   downloadUpdate(): Promise<void>;
+  installUpdate(): Promise<boolean>;
+  streamProfile(): Promise<{payload:string; signature:string}>;
 }
 type RemoteState = { url: string; title: string; host: string; status: string };
 interface Receiver {
@@ -67,7 +70,7 @@ const validHost = (value: unknown): value is string =>
   typeof value === 'string' && (value === 'auto' || /^[a-f0-9]{64}$/.test(value));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type Host = { peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
+type Host = { updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
   version?: string; swapMiB?: number; freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
@@ -368,7 +371,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       label.textContent = [h.name.slice(0, 60), ready].join(' · ');
       if (h.device) {
         const details = document.createElement('small');
-        details.textContent = [h.peer && 'WUT2', h.device, online && h.sessions + '/' + (h.unbounded ? '∞' : h.capacity),
+        details.textContent = [h.peer && 'WUT2', h.device, h.version, h.updateState, online && h.sessions + '/' + (h.unbounded ? '∞' : h.capacity),
           h.persistent === false && hooks.text('peerTemporary')].filter(Boolean).join(' · ');
         label.append(details);
       }
@@ -386,6 +389,22 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         get<HTMLDetailsElement>('#cloud-play').open = false;
       };
       row.append(label, use, test, edit, remove);
+      if (online && h.updateAllowed === true && !h.peer) {
+        const th = document.documentElement.lang === 'th';
+        const update = document.createElement('button');
+        update.type = 'button';
+        update.textContent = th ? 'อัปเดต Cloud Host' : 'Update Cloud Host';
+        update.disabled = h.sessions !== 0 || h.updateState === 'pending';
+        if (h.updateState === 'pending') use.disabled = true;
+        update.onclick = async () => {
+          if (!confirm(th ? 'ตรวจ Stable และรีสตาร์ตเครื่องนี้หากมีอัปเดตที่ตรวจสอบแล้วหรือไม่' :
+            'Check Stable and restart this host if a verified update is available?')) return;
+          update.disabled = true;
+          try { await direct('update', h.id); await refresh(); }
+          catch { update.textContent = th ? 'เครื่องไม่ว่าง · ลองอีกครั้ง' : 'Host unavailable · Retry'; update.disabled = false; }
+        };
+        row.append(update);
+      }
       return row;
     }));
     discovery = !navigator.onLine ? 'networkOffline' : !paired.length && origins?.length === 0 ? 'gatewayMissing'
@@ -558,7 +577,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       pane.dataset.kind = 'cloud';
       cloud.set(id, { id, launcherId, target, url });
       if (!restored) save();
-      frame.src = network + 'unified.html#' + new URLSearchParams({ host: target, url, id, toolbar: 'pane', lang: document.documentElement.lang });
+      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(), host: target, url, id, toolbar: 'pane', lang: document.documentElement.lang });
       frame.addEventListener('load', () => {
         const win = frame.contentWindow;
         if (!win?.wutTab) { failed(); return; }
@@ -703,8 +722,26 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
         download.textContent = hooks.text('verifiedDownload') + ' · ' + update.version;
         download.onclick = async () => {
           download.disabled = true;
-          try { await bridge.downloadUpdate(); result.textContent = hooks.text('installerReady'); }
-          catch { result.textContent = hooks.text('updateFailed'); }
+          const th = document.documentElement.lang === 'th';
+          try {
+            download.textContent = th ? 'กำลังดาวน์โหลด…' : 'Downloading…';
+            await bridge.downloadUpdate();
+            result.textContent = hooks.text('installerReady');
+            const install = document.createElement('button');
+            install.textContent = th ? 'เปิดไฟล์ที่ตรวจแล้ว' : 'Open verified update';
+            install.onclick = async () => {
+              install.disabled = true;
+              try { await bridge.installUpdate(); }
+              catch { result.textContent = hooks.text('updateFailed'); }
+              finally { install.disabled = false; }
+            };
+            result.append(' ', install);
+          }
+          catch {
+            download.textContent = th ? 'ดาวน์โหลดต่อ' : 'Retry or resume';
+            result.textContent = hooks.text('updateFailed');
+            result.append(' ', download);
+          }
           finally { download.disabled = false; }
         };
         result.append(' ', download);

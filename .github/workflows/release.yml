@@ -30,9 +30,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && (startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.3.9] ') && 'v0.3.9' || 'v0.3.9-preview') || inputs.tag }}
+  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && (startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.0] ') && 'v0.4.0' || 'v0.4.0-preview') || inputs.tag }}
   RELEASE_CHANNEL: >-
-    ${{ ((github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.3.9] ')) ||
+    ${{ ((github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.0] ')) ||
          (github.event_name == 'workflow_dispatch' && inputs.prerelease == false)) && 'stable' || 'preview' }}
   EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
 
@@ -49,8 +49,8 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_sha == github.sha &&
-       (startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.3.9] ') ||
-        startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.3.9] '))))
+       (startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.4.0] ') ||
+        startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.0] '))))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -136,9 +136,14 @@ jobs:
       - name: Lint and build the unsigned production APK
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --console=plain :app:lintRelease :app:assembleRelease
+          ./gradlew --no-daemon --console=plain -PwutReleaseSlices=true :app:lintRelease :app:assembleRelease
           cp app/build/outputs/apk/release/output-metadata.json checkpoint/
-          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk checkpoint/app-release-unsigned.apk
+          for abi in universal arm64-v8a armeabi-v7a x86 x86_64; do
+            name=app-$abi-release-unsigned.apk
+            dest="$name"
+            if [[ "$abi" == universal ]]; then dest=app-release-unsigned.apk; fi
+            "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 4 "app/build/outputs/apk/release/$name" "checkpoint/$dest"
+          done
           python3 scripts/verify-network-fixture-packaging.py checkpoint/app-release-unsigned.apk --expect-fixtures no
           zip -rq checkpoint/release-build-reports.zip app/build/reports
       - *seal
@@ -207,6 +212,12 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$WUT_KEYSTORE_PATH" --ks-key-alias "$WUT_KEY_ALIAS" \
             --ks-pass env:WUT_KEYSTORE_PASSWORD --key-pass env:WUT_KEY_PASSWORD --v4-signing-enabled false \
             --out "checkpoint/distribution/$APK" inputs/build/app-release-unsigned.apk
+          mkdir checkpoint/abis
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$WUT_KEYSTORE_PATH" --ks-key-alias "$WUT_KEY_ALIAS" \
+              --ks-pass env:WUT_KEYSTORE_PASSWORD --key-pass env:WUT_KEY_PASSWORD --v4-signing-enabled false \
+              --out "checkpoint/abis/$abi.apk" "inputs/build/app-$abi-release-unsigned.apk"
+          done
           java scripts/SignDesktop.java
       - name: Remove temporary signing material
         if: always()
@@ -214,7 +225,8 @@ jobs:
       - name: Verify the APK, certificate continuity and shipped Desktop updater
         run: |
           node desktop/scripts/verify-update.cjs
-          mv distribution/desktop-update.json checkpoint/distribution/
+          python3 -B scripts/abi_packages.py "$ANDROID_HOME/build-tools/36.0.0" checkpoint
+          mv distribution/{desktop-update,wut-update}.json checkpoint/distribution/
           cp "inputs/package/$BASELINE" checkpoint/
           tools="$ANDROID_HOME/build-tools/36.0.0"
           candidate="checkpoint/distribution/$APK"

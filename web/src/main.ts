@@ -2,6 +2,7 @@ import '../../app/src/main/assets/cloud/editor.js';
 import '../../app/src/main/assets/cloud/direct-client.js';
 import '../../app/src/main/assets/cloud/keyboard.js';
 import './style.css';
+import { setupDelivery } from './update-center';
 import './library/navigation.css';
 import './runtime-launcher.css';
 import { bindCloudPlay } from './cloud-play';
@@ -229,6 +230,13 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       </div><div class="workspace"><p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
       <section data-views="settings" hidden>
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
+        <div class="panel" id="delivery-settings">
+          <div class="install-heading"><h3>Wut Update Center</h3><small class="install-version"></small></div>
+          <label class="row"><input type="checkbox"><span></span></label>
+          <p class="hint"></p>
+          <div class="row"><button id="profile-update"></button><button id="profile-restore" class="quiet" hidden></button></div>
+          <output role="status"></output>
+        </div>
         <details class="panel fold" id="desktop-quality" hidden></details>
         <div class="panel" id="desktop-settings" hidden>
           <h3>Wut Desktop · ${esc(__DESKTOP_VERSION__)}</h3>
@@ -1064,6 +1072,7 @@ if (desktop) {
   desktop.onFullscreen(updateFullscreen);
   void desktop.fullscreen('get').then(updateFullscreen).catch(() => toast(t('fullscreenFailed')));
 }
+setupDelivery(() => panes.size === 0 && !document.fullscreenElement && !nativeFullscreen && !document.hidden);
 $('#update-later').addEventListener('click',()=>{dismissedUpdate=true;renderPwa();});
 $('#check-update').addEventListener('click',async()=>{toast(t('checkingUpdate'));try{await pwa.checkForUpdate();dismissedUpdate=false;renderPwa();toast(t(pwa.state.updateAvailable?'updateReady':'noUpdate'));}catch{toast(t('updateFailed'));}});
 $('#diagnostics-link').addEventListener('click', async () => {

@@ -65,7 +65,7 @@ test('Java receipt verifies in the shipped Node updater and production rejects t
     const bytes = Buffer.alloc(1000000)
     bytes.write(magic)
     bytes.write(suffix, 128)
-    writeFileSync(join(directory, 'wut-browser-0.3.9' + suffix), bytes)
+    writeFileSync(join(directory, 'wut-browser-0.4.0' + suffix), bytes)
   }
   const key = join(cwd, 'fixture.p12')
   const env = {...process.env, WUT_KEYSTORE_PATH:key, WUT_KEYSTORE_PASSWORD:'ephemeral',
@@ -82,17 +82,50 @@ test('Java receipt verifies in the shipped Node updater and production rejects t
         var password = "ephemeral".toCharArray();
         var store = KeyStore.getInstance(new java.io.File("fixture.p12"), password);
         SignDesktop.signInstallers((PrivateKey) store.getKey("test", password), store.getCertificate("test"));
+        SignDesktop.signDelivery((PrivateKey) store.getKey("test", password), store.getCertificate("test"));
       }
     }`)
   run('java', ['-m', 'jdk.compiler/com.sun.tools.javac.Main', '-d', cwd,
     join(__dirname, '../../scripts/SignDesktop.java'), 'ReceiptTest.java'])
   assert.throws(() => run('java', ['-cp', cwd, 'SignDesktop']), /Wrong release certificate/)
   assert(!existsSync(join(directory, 'desktop-update.json')))
+  const image = Buffer.alloc(1000000, 7)
+  writeFileSync(join(directory,'wut-cloud-host-0.4.0.docker.tar.gz'), image)
   run('java', ['-cp', cwd, 'ReceiptTest'])
   const cert = run('keytool', ['-exportcert', '-alias', 'test', '-keystore', key, '-storepass', 'ephemeral'])
   const pin = createHash('sha256').update(cert).digest('hex')
+  const receipt = JSON.parse(readFileSync(join(directory,'wut-update.json')))
+  const crypto = require('node:crypto'), payload = Buffer.from(receipt.payload, 'base64')
+  assert(crypto.verify('sha256', payload, new crypto.X509Certificate(cert).publicKey, Buffer.from(receipt.signature, 'base64')))
+  assert.equal(JSON.parse(payload).imageSha256, createHash('sha256').update(image).digest('hex'))
   await assert.rejects(verify(directory), /signature/)
   assert.equal(Object.keys(await verify(directory, pin)).length, 4)
-  writeFileSync(join(directory, 'wut-browser-0.3.9.deb'), 'different bytes')
+  writeFileSync(join(directory, 'wut-browser-0.4.0.deb'), 'different bytes')
   await assert.rejects(verify(directory, pin), /digest mismatch/)
+})
+
+test('resume requires the exact range and verifies old bytes before promotion', async t => {
+  const {resumeVerified, intact} = require('../updates.cjs')
+  const directory = mkdtempSync(join(tmpdir(), 'wut-resume-'))
+  t.after(() => rmSync(directory, {recursive:true, force:true}))
+  const file = join(directory,'browser.deb')
+  const update = {size:6, digest:createHash('sha256').update('abcdef').digest('hex')}
+  await assert.rejects(resumeVerified(update, file, () => new Response('abc')), /Incomplete/)
+  assert(!existsSync(file))
+  const piece = (start, value) => new Response(value, {status:206, headers:{'content-range':'bytes ' + start + '-5/6'}})
+  await assert.rejects(resumeVerified(update, file, () => piece(2, 'def')), /range/)
+  assert.equal(await resumeVerified(update, file, (_, options) => {
+    assert.equal(options.headers.range, 'bytes=3-')
+    return piece(3, 'def')
+  }), file)
+  assert.equal(readFileSync(file,'utf8'), 'abcdef')
+  writeFileSync(file, 'alter!')
+  assert(!await intact(file, update))
+  writeFileSync(file + '.part', 'bad')
+  await assert.rejects(resumeVerified(update, file, () => piece(3, 'def')), /integrity/)
+  assert(!existsSync(file))
+  assert(!existsSync(file + '.part'))
+  writeFileSync(file + '.part','old')
+  await resumeVerified(update, file, () => new Response('abcdef'))
+  assert(await intact(file, update))
 })

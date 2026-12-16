@@ -101,7 +101,10 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
         val capacity = if (h.optBoolean("unbounded")) null else h.getInt("capacity")
         require(sessions >= 0 && (capacity == null || capacity >= 0))
         return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { h.getString("name") }),
-            "Direct · $sessions/${capacity ?: "∞"} · ${device(row)}", capacity == null || sessions < capacity, true)
+            listOf("Direct", "$sessions/${capacity ?: "∞"}", device(row), h.optString("version"),
+                h.optString("updateState")).filter { it.isNotBlank() }.joinToString(" · "),
+            (capacity == null || sessions < capacity) && h.optString("updateState") != "pending", true,
+            canUpdate = sessions == 0 && h.optBoolean("updateAllowed") && h.optString("updateState") != "pending")
     }
 
     private fun persist(edit: dev.wut.browser.data.DirectGrants.() -> Unit) {
@@ -183,6 +186,12 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
         val target = CloudTarget(id, alias.trim())
         persist { rename(id, target.name) }
         target
+    }
+
+    suspend fun requestUpdate(id: String) = withContext(Dispatchers.IO) {
+        val row = saved().single { it.getString("id") == id && it.optString("protocol") != "wut-peer-v2" }
+        require(describe(row).canUpdate)
+        require(send(row, "/v1/direct/update", JSONObject().put("id", id).put("action", "update")).optBoolean("queued"))
     }
 
     suspend fun forget(id: String) = withContext(Dispatchers.IO) { persist { forget(id) } }

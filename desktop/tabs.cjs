@@ -21,8 +21,14 @@ class TabStore {
     this.rows = new Map()
     this.instances = new Map()
     this.quality = new Map()
-    if (!fs.existsSync(this.file)) return
-    const data = JSON.parse(fs.readFileSync(this.file, 'utf8'))
+    const backup = this.file + '.backup'
+    if (!fs.existsSync(this.file) && !fs.existsSync(backup)) return
+    let data
+    try { data = JSON.parse(fs.readFileSync(this.file, 'utf8')) }
+    catch (error) {
+      if (!fs.existsSync(backup) || !(error instanceof SyntaxError || error.code === 'ENOENT')) throw error
+      data = JSON.parse(fs.readFileSync(backup, 'utf8'))
+    }
     if (data.version !== 1 || !Array.isArray(data.tabs)) throw Error('Unsupported tab store')
     const profiles = new Set()
     const sessions = new Set()
@@ -75,6 +81,8 @@ class TabStore {
   save() {
     const temp = this.file + '.tmp'
     fs.writeFileSync(temp, JSON.stringify({version:1, instances:[...this.instances], tabs:[...this.rows.values()], quality:[...this.quality]}), {mode:0o600, flush:true})
+    // Never restore a closed tab from an older installer checkpoint.
+    fs.rmSync(this.file + '.backup', {force:true})
     fs.renameSync(temp, this.file)
   }
 }

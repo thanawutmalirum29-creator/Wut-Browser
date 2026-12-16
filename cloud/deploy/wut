@@ -25,6 +25,17 @@ case "${1:-help}" in
       docker restart --time 20 "$id" >/dev/null
     done
     echo 'Restarted. Check with wut status in a few seconds.' ;;
+  devices) exec bash install-direct.sh devices ;;
+  allow-updates)
+    [[ ${2:-} =~ ^[a-f0-9]{16}$ ]] || { echo 'Select one local device from wut devices.' >&2; exit 1; }
+    command -v openssl >/dev/null
+    install -m 0644 deploy/wut-update.service deploy/wut-update.timer /etc/systemd/system/
+    systemctl daemon-reload
+    systemctl enable --now wut-update.timer
+    "${compose[@]}" exec -T host node deploy/container.cjs delegate "$2" ;;
+  deny-updates)
+    "${compose[@]}" exec -T host node deploy/container.cjs delegate off
+    systemctl disable --now wut-update.timer ;;
   update)
     # Read the release pin from this Web channel, never execute a mutable branch.
     temp=$(mktemp -d)
@@ -39,5 +50,5 @@ case "${1:-help}" in
     printf '%s  %s\n' "$hash" "$temp/setup" | sha256sum --check --status ||
       { echo 'Update integrity check failed. Keeping the running version.' >&2; exit 1; }
     bash "$temp/setup" "$revision" "$player" ;;
-  *) echo 'wut qr | wut status | wut restart | wut update' ;;
+  *) echo 'wut qr | wut status | wut restart | wut update | wut devices | wut allow-updates DEVICE | wut deny-updates' ;;
 esac

@@ -74,19 +74,47 @@ async function start() {
   })
 
   const release = {version:app.getVersion(), platform:process.platform, arch:process.arch}
-  let pendingDownload, offered
+  const updates = require('./updates.cjs')
+  let pendingDownload, offered, staged, installing = false
   async function download() {
     const expected = offered
     if (!expected?.verified) throw Error('Check for an update first')
-    const folder = await fs.promises.mkdtemp(path.join(app.getPath('temp'), 'wut-update-'))
+    const folder = path.join(userData, 'updates', expected.digest)
+    const file = await updates.downloadUpdate({...release, folder, expected})
+    if (file !== path.join(folder, expected.file)) throw Error('Invalid installer')
+    staged = { file, expected }
+    return true
+  }
+  async function install() {
+    if (installing || !staged || pendingDownload) throw Error('Update not ready')
+    installing = true
     try {
-      const verified = await require('./updates.cjs').downloadUpdate({...release, folder, expected})
-      if (typeof verified !== 'string' || path.dirname(verified) !== folder) throw Error('Invalid installer')
-      shell.showItemInFolder(verified)
-    } catch (error) {
-      await fs.promises.rm(folder, {recursive:true, force:true})
-      throw error
-    }
+      const { file, expected } = staged
+      const portable = /(-portable\.exe|\.AppImage)$/.test(expected.file)
+      const {response} = await require('electron').dialog.showMessageBox(window, {
+        type:'question', title:'Wut Update Center', defaultId:0, cancelId:0,
+        message:'Wut Browser ' + expected.version + ' · ' + expected.file,
+        detail:portable
+          ? 'Keep this copy for recovery. Show the verified portable app to open after closing Wut Browser?\nเก็บรุ่นเดิมไว้กู้คืน เปิดโฟลเดอร์รุ่นใหม่เพื่อใช้งานหลังปิดแอปหรือไม่'
+          : 'Finish games before opening the system installer.\nกรุณาจบเกมก่อนเปิดตัวติดตั้งของระบบ',
+        buttons:['Cancel / ยกเลิก', portable ? 'Show file / แสดงไฟล์' : 'Open installer / เปิดตัวติดตั้ง']
+      })
+      if (response !== 1) return false
+      if (!await updates.intact(file, expected)) { staged = null; throw Error('Installer changed') }
+      await wc.session.flushStorageData()
+      await wc.session.cookies.flushStore()
+      // The browser owns partition data. Only mirror committed tab metadata.
+      await fs.promises.mkdir(path.join(userData, 'updates'), {recursive:true, mode:0o700})
+      const tabFile = path.join(userData, 'desktop-tabs.json')
+      if (fs.existsSync(tabFile)) {
+        const data = await fs.promises.readFile(tabFile)
+        if (JSON.parse(data).version !== 1) throw Error('Invalid tabs')
+        await fs.promises.writeFile(tabFile + '.backup', data, {mode:0o600, flush:true})
+      }
+      if (portable) shell.showItemInFolder(file)
+      else if (await shell.openPath(file)) { shell.showItemInFolder(file); throw Error('No system installer') }
+      return true
+    } finally { installing = false }
   }
   const actions = {
     ...createTabs(window, userData, fullscreen),
@@ -99,6 +127,8 @@ async function start() {
       offered = await require('./updates.cjs').checkUpdates(release)
       return offered
     },
+    streamProfile: updates.profile,
+    installUpdate: install,
     downloadUpdate: () => pendingDownload ??= download().finally(() => { pendingDownload = null })
   }
   for (const [name, action] of Object.entries(actions)) {

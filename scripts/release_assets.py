@@ -31,7 +31,8 @@ def verify_draft(releases, sha, expected):
 
 def inventory(directory):
     expected = set(package_names("windows") + package_names("linux") + [
-        "desktop-update.json", "ci-evidence.json", "SHA256SUMS", WEB_ARCHIVE, f"wut-browser-{VERSION}.apk",
+        *(f"wut-browser-{VERSION}-{abi}.apk.zip" for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64")),
+        "wut-update.json", "desktop-update.json", "ci-evidence.json", "SHA256SUMS", WEB_ARCHIVE, f"wut-browser-{VERSION}.apk",
         f"wut-cloud-{VERSION}.zip", f"wut-cloud-host-{VERSION}.docker.tar.gz", "RELEASE_NOTES.md",
         "signed-upgrade.json", "signed-upgrade-evidence.zip", "apk-signature.txt", "version-and-signer-continuity.json",
         "production-network-security.json", "controlled-device-evidence.zip", "release-build-reports.zip",

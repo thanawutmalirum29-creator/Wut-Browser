@@ -7,6 +7,14 @@
   document.documentElement.lang = (params.get('lang') || navigator.language).startsWith('th') ? 'th' : 'en'
   const th = document.documentElement.lang === 'th'
   const tr = (en, thai) => th ? thai : en
+  const limit = (name, min, max, fallback) => {
+    const n = Number(params.get(name))
+    return Number.isInteger(n) && min <= n && n <= max ? n : fallback
+  }
+  const highRtt = limit('rttMs',100,1500,250)
+  const lowFps = limit('lowFps',3,30,8)
+  const highLoad = limit('loadPercent',60,100,90)
+  let fallbackReason = ''
   const id = params.get('id'), requested = params.get('host')
   const docked = window.parent !== window && params.get('toolbar') === 'pane'
   if (docked) document.documentElement.classList.add('wut-docked')
@@ -127,7 +135,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = ['Web 0.3.9 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = ['Web 0.4.0 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -283,7 +291,21 @@
     }
     metrics.push(tr('JSON sent ', 'ส่ง JSON ') + size(outbound) + tr(' · received ', ' · รับ ') + size(inbound))
     if (rtcBytes) metrics.push(tr('RTP video received ', 'รับภาพ RTP ') + size(rtcBytes))
-    if ((snapshotLoad && now-sentAt < sampleWindow) || host?.cpuPercent >= 85 || host?.gpuPercent >= 85 || host?.totalMiB > 0 && host.freeMiB != null && host.freeMiB < host.totalMiB * .1) {
+    const pressure = (snapshotLoad && now-sentAt < sampleWindow) || host?.cpuPercent >= highLoad ||
+      host?.gpuPercent >= highLoad || (host?.totalMiB > 0 && host.freeMiB != null && host.freeMiB < host.totalMiB * .1)
+    if (fallbackReason && video.hidden) metrics.push('WebRTC → JPEG · ' + fallbackReason)
+    const rate = video.hidden ? painted : videoRate
+    const target = video.hidden ? session?.snapshotRate : session?.fps
+    if (live && elapsed >= 5 && rate != null && rate < Math.min(lowFps, target * .8)) {
+      const signals = []
+      if (pressure) signals.push(tr('high host load', 'โฮสต์ทำงานหนัก'))
+      if (rtt >= highRtt) signals.push(tr('high latency', 'เครือข่ายหน่วง'))
+      if (rtpJitter >= .03) signals.push(tr('uneven packet arrival', 'แพ็กเก็ตมาถึงไม่สม่ำเสมอ'))
+      if (sent != null && sent >= 1 && rate < sent * .75) signals.push(tr('paint rate below incoming rate', 'วาดภาพช้ากว่าโฮสต์ส่ง'))
+      if (!signals.length) signals.push(tr('no clear cause · static scenes can send fewer frames', 'ยังระบุสาเหตุไม่ได้ ภาพนิ่งอาจส่งเฟรมน้อย'))
+      metrics.push(tr('Low FPS · ', 'FPS ต่ำ · ') + signals.join(' · '))
+    }
+    if (pressure) {
       summary.unshift(tr('⚠ High host resource use', '⚠ เครื่องปลายทางใช้ทรัพยากรสูง'))
     }
     $('#summary').textContent = summary.join(' · ')
@@ -520,7 +542,7 @@
         // a fresh draw at the producer before treating decoder silence as a stall.
         const stalled = result.videoMoving === true && streaming.lastDecode != null &&
           performance.now() - streaming.lastDecode > 7000
-        if (result.videoActive !== true || stalled) return streaming.fallback()
+        if (result.videoActive !== true || stalled) return streaming.fallback({ reason: stalled ? tr('frames stopped','ภาพหยุดส่ง') : tr('sender stopped video','โฮสต์หยุดส่งวิดีโอ') })
       }
       capability(result)
       // Only current replies can replace measurements. The sender reports
@@ -1043,8 +1065,9 @@
         if (answer?.type !== 'answer') throw new Error('No video')
         await pc.setRemoteDescription(answer)
         check()
-        const fallback = pc.fallback = ({ transportFailed = false } = {}) => {
+        const fallback = pc.fallback = ({ transportFailed = false, reason } = {}) => {
           if (streaming !== pc) return
+          fallbackReason = reason || (transportFailed ? tr('session request failed','ติดต่อเซสชันไม่ได้') : tr('connection failed','เชื่อมต่อไม่สำเร็จ'))
           stopVideo()
           $('#rate').value = '1'
           $('#notice').textContent = tr('WebRTC disconnected · Snapshot','วิดีโอขาดการเชื่อมต่อ · ใช้ Snapshot')
@@ -1061,16 +1084,18 @@
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'failed') fallback()
           if (pc.connectionState === 'disconnected') setTimeout(() => {
-            if (pc.connectionState === 'disconnected') fallback()
+            if (pc.connectionState === 'disconnected') fallback({ reason: tr('disconnected for 8 s','ขาดการเชื่อมต่อ 8 วินาที') })
           }, 8000)
         }
-        pc.deadline = setTimeout(() => { if (video.hidden || !video.videoWidth) fallback() }, peer ? 6000 : 12000)
+        pc.deadline = setTimeout(() => { if (video.hidden || !video.videoWidth) fallback({ reason: tr('first frame timed out','รอภาพแรกเกินกำหนด') }) }, peer ? 6000 : 12000)
         pc.monitor = setInterval(() => { if (streaming === pc && visible()) void sampleVideo(pc) }, 1000)
       }
+      fallbackReason = target > 1 && fps === 1 ? tr('video rate unsupported','ไม่รองรับอัตราวิดีโอนี้') : ''
       Object.assign(session, { height:requestedHeight, fps, snapshotRate })
     } catch {
       if (closed) return
       stopVideo()
+      fallbackReason = tr('stream setup failed','ตั้งค่าสตรีมไม่สำเร็จ')
       $('#notice').textContent = tr('Streaming unavailable · Snapshot','ส่งวิดีโอไม่ได้ · ใช้ Snapshot')
       $('#rate').value = '1'
       session.fps = 1

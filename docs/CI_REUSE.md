@@ -15,7 +15,7 @@ Mark the PR ready for review to start the continuous API 35 and API 37 jobs on t
 
 ## Channel policy since 0.2.0
 
-For Stable 0.3.9 (Android code 15) the owner approved the five short Cloud measurements at 1, 2, 4, 6 and 8 streams. This release records `cloudEndurance=not_run`. Android review and signed upgrade tests are still required. Explicit Cloud qualification requests continue to run the full durations.
+For Stable 0.4.0 (Android code 16) the owner approved the five short Cloud measurements at 1, 2, 4, 6 and 8 streams. This release records `cloudEndurance=not_run`. Android review and signed upgrade tests are still required. Explicit Cloud qualification requests continue to run the full durations.
 
 Under the default policy, Preview requires independent continuous 30 and 60 minute samples. Stable requires 30, 60 and 120 minutes. Smoke alone cannot authorize publication. A fully validated Preview PR can supply the shorter measurements to a matching Stable merge. The planner schedules just the missing 120 minutes. The release verifier checks both runs and every raw sample again. See [release instructions](RELEASE_PIPELINE.md) for title markers, retry scope, and the public web pin.
 

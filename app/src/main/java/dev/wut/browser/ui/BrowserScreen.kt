@@ -66,9 +66,6 @@ import dev.wut.browser.engine.DirectFailure
 import dev.wut.browser.engine.DirectInvitation
 import dev.wut.browser.engine.DirectIssue
 import kotlinx.coroutines.delay
-import dev.wut.browser.update.ReleaseInfo
-import dev.wut.browser.update.ReleaseUpdater
-import dev.wut.browser.update.VerifiedApk
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -810,6 +807,26 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
             }
             source(host.target, "☁ " + host.target.name, available && host.available,
                 listOf(status, host.details).filter { it.isNotBlank() }.joinToString(" · "))
+            if (host.canUpdate) {
+                var confirm by remember(host.target.id) { mutableStateOf(false) }
+                var requestFailed by remember(host.target.id) { mutableStateOf(false) }
+                TextButton(enabled = available, onClick = { confirm = true }) {
+                    Text(t("Update Cloud Host", "อัปเดต Cloud Host"))
+                }
+                if (requestFailed) Text(t("Host busy or unavailable. Refresh to retry.", "เครื่องไม่ว่างหรือออฟไลน์ โปรดรีเฟรชแล้วลองอีกครั้ง"))
+                if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+                    title = { Text(host.target.name) },
+                    text = { Text(t("Check Stable and restart this host if a verified update is available?",
+                        "ตรวจรุ่น Stable และรีสตาร์ตเครื่องนี้หากมีอัปเดตที่ตรวจสอบแล้วหรือไม่")) },
+                    confirmButton = { TextButton(onClick = {
+                        confirm = false
+                        scope.launch {
+                            requestFailed = runCatching { engine.cloudDirectory.direct.requestUpdate(host.target.id) }.isFailure
+                            refresh++
+                        }
+                    }) { Text(t("Update", "อัปเดต")) } },
+                    dismissButton = { TextButton(onClick = { confirm = false }) { Text(t("Cancel", "ยกเลิก")) } })
+            }
             if (host.direct && renaming == host.target.id) {
                 WutTextField(th, alias, { alias = it.take(48) }, label = { Text(t("Host name", "ชื่อเครื่อง")) })
                 Row {
@@ -1183,13 +1200,6 @@ private fun resourceReason(reason: String, th: Boolean): String {
 @Composable private fun SettingsPanel(activity:MainActivity,engine:BrowserEngine,th:Boolean){
     fun t(en:String,thai:String)=if(th)thai else en
     val s=engine.settings
-    val scope=rememberCoroutineScope()
-    val updater=remember(s.network){ReleaseUpdater(activity,s.network)}
-    DisposableEffect(updater) { onDispose { updater.close() } }
-    var status by remember{mutableStateOf("")}
-    var busy by remember{mutableStateOf(false)}
-    var release by remember{mutableStateOf<ReleaseInfo?>(null)}
-    var apk by remember{mutableStateOf<VerifiedApk?>(null)}
     Column(Modifier.verticalScroll(rememberScrollState())){
         Text("Wut Browser ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)
         TextButton(onClick = activity::requestDefaultBrowser) {
@@ -1223,35 +1233,7 @@ private fun resourceReason(reason: String, th: Boolean): String {
         Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("auto" to t("Auto","อัตโนมัติ"),"portrait" to t("Portrait","แนวตั้ง"),"landscape" to t("Landscape","แนวนอน")).forEach{(key,label)->FilterChip(s.orientation==key,{engine.updateSettings(s.copy(orientation=key))},label={Text(label)})}}
         Text(t("Large-screen Android versions may ignore orientation locks.","Android บางรุ่นบนจอใหญ่อาจไม่ใช้การล็อกทิศทาง"),fontSize=11.sp)
         HorizontalDivider(Modifier.padding(vertical=14.dp))
-        Text(t("Updates from GitHub Releases","อัปเดตจาก GitHub Releases"),fontWeight=FontWeight.SemiBold)
-        Text(t("Checks and downloads happen only when requested. Installation requires a matching package, checksum, signing certificate and newer version code.","ตรวจและดาวน์โหลดเมื่อคุณสั่งเท่านั้น การติดตั้งต้องผ่านการตรวจแพ็กเกจ checksum ใบรับรองลายเซ็น และหมายเลขรุ่นที่ใหม่กว่า"),fontSize=11.sp)
-        Text(if(s.network.mode==NetworkMode.MANUAL_PROXY)t("Update downloads use the selected proxy with normal HTTPS verification.","ดาวน์โหลดอัปเดตผ่าน Proxy ที่เลือก พร้อมตรวจ HTTPS ตามปกติ")else t("Updates follow Android's network and proxy settings.","อัปเดตผ่านเครือข่ายและ Proxy ตามการตั้งค่าของ Android"),fontSize=11.sp)
-        Button(onClick={busy=true;status=t("Checking…","กำลังตรวจ…");scope.launch{try{val check=updater.checkForUpdate();release=check.latest.takeIf{check.updateAvailable};status=if(check.updateAvailable)t("Available: ${check.latest?.tag}","มีรุ่นใหม่: ${check.latest?.tag}")else t("No newer release is available.","ยังไม่มีรุ่นที่ใหม่กว่า")}catch(e:Exception){status=e.message?:"Update check failed"}finally{busy=false}}},enabled=!busy&&engine.networkReady,modifier=Modifier.padding(top=8.dp)){Text(t("Check for updates","ตรวจสอบอัปเดต"))}
-        if(status.isNotBlank())Text(status,fontSize=12.sp,modifier=Modifier.padding(vertical=8.dp))
-        release?.let{r->OutlinedButton(onClick={busy=true;status=t("Downloading and verifying…","กำลังดาวน์โหลดและตรวจสอบ…");scope.launch{try{apk=updater.downloadAndVerify(r);status=t("Verified. Ready to install.","ตรวจสอบผ่าน พร้อมติดตั้ง")}catch(e:Exception){status=e.message?:"Verification failed"}finally{busy=false}}},enabled=!busy&&engine.networkReady){Text(t("Download ${r.tag}","ดาวน์โหลด ${r.tag}"))}}
-        apk?.let { verified ->
-            Button(onClick = {
-                scope.launch {
-                    try {
-                        val install = updater.installIntent(verified)
-                        engine.prepareForExternalNavigation(
-                            onSaved = {
-                                try {
-                                    if (!activity.isFinishing && !activity.isDestroyed) activity.startActivity(install)
-                                } catch (e: Exception) {
-                                    status = e.message ?: t("Installer unavailable", "ไม่สามารถเปิดตัวติดตั้งได้")
-                                }
-                            },
-                            onFailure = { status = t("Could not save the session before installation. Please try again.", "บันทึกสถานะก่อนติดตั้งไม่สำเร็จ โปรดลองอีกครั้ง") }
-                        )
-                    } catch (e: Exception) {
-                        status = e.message ?: t("Installer unavailable", "ไม่สามารถเปิดตัวติดตั้งได้")
-                    }
-                }
-            }, enabled = !busy && !engine.savingForExternal) {
-                Text(t("Install verified update", "ติดตั้งอัปเดตที่ตรวจสอบแล้ว"))
-            }
-        }
+        UpdateCenter(activity, engine, th)
         MenuRow(Icons.Default.OpenInNew,t("Open release page","เปิดหน้า Release")){activity.openExternal("https://github.com/thanawutmalirum29-creator/Wut-Browser/releases")}
         Text(t("Keyboard: Ctrl+Tab / Ctrl+Shift+Tab switch · Ctrl+T new · Ctrl+W close · F11 Gaming mode. Swipe the bottom handle in plain mode. In floating mode, tap the number for the next tab, drag to move or hold to exit.","คีย์บอร์ด: Ctrl+Tab / Ctrl+Shift+Tab สลับแท็บ · Ctrl+T เพิ่ม · Ctrl+W ปิด · F11 โหมดเกม ปัดแถบล่างในโหมดปกติ ในโหมดลอยแตะเลขเพื่อสลับแท็บ ลากเพื่อย้าย หรือกดค้างเพื่อออก"),fontSize=11.sp)
     }

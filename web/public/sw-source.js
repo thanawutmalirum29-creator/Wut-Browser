@@ -198,10 +198,21 @@ async function choose(client,data) {
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    // Keep verified files in this build's isolated cache after a dropped
+    // connection. A retry downloads only missing or corrupted files.
     const cache = await caches.open(CACHE);
-    await cache.addAll(SHELL.assets.map(asset => new Request(new URL(asset.path, self.location.origin), {
-      cache: 'reload', credentials: 'same-origin', redirect: 'error', integrity: asset.integrity,
-    })));
+    const queue = [...previewAssets.entries()];
+    async function fetchFiles() {
+      while (queue.length) {
+        const [url, asset] = queue.shift();
+        const staged = await cache.match(url);
+        if (staged?.ok && await verified(await staged.arrayBuffer(), asset.integrity)) continue;
+        await cache.add(new Request(url, {
+          cache:'reload', credentials:'same-origin', redirect:'error', integrity:asset.integrity,
+        }));
+      }
+    }
+    await Promise.all(Array.from({length:6}, fetchFiles));
     if (await selected()) await installStable();
   })());
   // Updates stay waiting. Activation is requested only by the launcher's explicit UI action.

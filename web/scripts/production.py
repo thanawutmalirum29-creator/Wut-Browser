@@ -29,4 +29,21 @@ with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         if path.is_absolute() or ".." in path.parts or "\\" in entry.filename:
             raise ValueError("Invalid entry")
     archive.extractall(out)
+# Detached, signed data can advance without replacing the installed shell.
+if tuple(map(int, tag[1:].split("."))) >= (0, 4, 0):
+    receipt = subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location",
+        "--proto", "=https", "--proto-redir", "=https", "--retry", "3", "--max-filesize", "32768",
+        "--max-time", "60", url.rsplit("/", 1)[0] + "/wut-update.json"])
+    import base64
+    import tempfile
+    envelope = json.loads(receipt)
+    payload = base64.b64decode(envelope["payload"], validate=True)
+    with tempfile.NamedTemporaryFile() as sig:
+        sig.write(base64.b64decode(envelope["signature"], validate=True))
+        sig.flush()
+        subprocess.run(["openssl", "dgst", "-sha256", "-verify", root / "public/wut-release.pub",
+                        "-signature", sig.name], input=payload, check=True)
+    if json.loads(payload)["version"] != tag[1:] or json.loads(payload)["format"] != "wut-delivery-v1":
+        raise ValueError("Wrong delivery receipt")
+    (out / "wut-update.json").write_bytes(receipt)
 print("Serving verified release", tag, name, pin["digest"])

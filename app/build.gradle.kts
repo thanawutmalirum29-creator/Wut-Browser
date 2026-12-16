@@ -18,9 +18,20 @@ android {
         applicationId = "dev.wut.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 15
-        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.3.9"
+        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 16
+        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    // Keep instrumentation and older clients on the universal package.
+    if (providers.gradleProperty("wutReleaseSlices").orNull == "true") {
+        splits {
+            abi {
+                isEnable = true
+                reset()
+                include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+                isUniversalApk = true
+            }
+        }
     }
     signingConfigs {
         create("release") {

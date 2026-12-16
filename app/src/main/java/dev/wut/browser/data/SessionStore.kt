@@ -177,10 +177,30 @@ class SessionStore(context: Context) {
         }
     }
 
+    // Mirror only the latest committed snapshot while handing off to Android's installer.
+    // Invalidate the old mirror before ANY session write (including profile retirement).
+    private val updateMirror get() = File(directory, "install-backup.bin")
+    internal fun checkpointForUpdate() = worker.call {
+        check(!worker.writesBlocked && worker.failedWrites.isEmpty())
+        val data = readEncrypted(File(directory, "session.bin"))
+        writeEncrypted(updateMirror, data)
+        check(readEncrypted(updateMirror).contentEquals(data))
+        worker.installing = true
+    }
+
+    private fun readForUpdate(file: File): ByteArray? {
+        if (!exists(updateMirror)) return if (exists(file)) readEncrypted(file) else null
+        return try { readEncrypted(file) } catch (_: Exception) {
+            // A separately authenticated snapshot can recover a torn write. An incompatible
+            // schema or invalid profile operation still blocks the load normally.
+            readEncrypted(updateMirror)
+        }
+    }
+
     private fun readSnapshot(): BrowserSnapshot {
         val file = File(directory, "session.bin")
         return try {
-            val json = if (exists(file)) JSONObject(readEncrypted(file).toString(Charsets.UTF_8)) else null
+            val json = readForUpdate(file)?.let { JSONObject(it.toString(Charsets.UTF_8)) }
             val saved = json?.let(::decodeSnapshot) ?: BrowserSnapshot()
             val legacyFile = File(directory, "profile-deletions.bin")
             val hasLegacy = exists(legacyFile)
@@ -300,10 +320,16 @@ class SessionStore(context: Context) {
         cipher.updateAAD(file.name.toByteArray(Charsets.UTF_8))
         require(cipher.iv.size == 12)
         val encrypted = byteArrayOf(1) + cipher.iv + cipher.doFinal(plain)
+        val snapshot = file.name == "session.bin"
+        if (snapshot && exists(updateMirror)) {
+            AtomicFile(updateMirror).delete()
+            check(!exists(updateMirror))
+        }
         val atomic = AtomicFile(file)
         val stream = atomic.startWrite()
         try { stream.write(encrypted); atomic.finishWrite(stream) }
         catch (error: Exception) { atomic.failWrite(stream); throw error }
+        if (snapshot && worker.installing) writeEncrypted(updateMirror, plain)
     }
 
     private fun encodeCloud(target: CloudTarget) = JSONObject().put("id", target.id).put("name", target.name)
@@ -533,6 +559,7 @@ class SessionStore(context: Context) {
 
     /** One serialized queue per app storage directory, without retaining an Activity/Context. */
     private class StorageWorker {
+        var installing = false
         val retirements = ProfileRetirementLedger()
         @Volatile var retirementsLoaded = false // Set only after this worker authenticates its disk snapshot.
         @Volatile var storageError: String? = null

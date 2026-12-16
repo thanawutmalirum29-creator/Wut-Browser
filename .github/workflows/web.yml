@@ -17,9 +17,9 @@ permissions:
 # build is Stable only when the owner explicitly requests publication.
 env:
   WUT_WEB_CHANNEL: >-
-    ${{ (startsWith(github.event.head_commit.message, '[publish-stable-v0.3.9] ') ||
+    ${{ (startsWith(github.event.head_commit.message, '[publish-stable-v0.4.0] ') ||
          startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-         startsWith(github.event.pull_request.title, '[qualify-cloud-v0.3.9] ')) && 'stable' || 'preview' }}
+         startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.0] ')) && 'stable' || 'preview' }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
