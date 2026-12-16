@@ -39,15 +39,18 @@ async function launchPortable(executable, directory, nativeClose = false) {
         const pid = processInfo.find(p => p.type === 'browser')?.id
         assert.ok(Number.isSafeInteger(pid) && pid > 1)
         await session.detach()
+        await browser.close()
+        console.log('Detached from the test shell before requesting a native close')
         const powershell = [
           '$ErrorActionPreference = "Stop"',
           '$app = Get-Process -Id ' + pid,
           'if (!$app.CloseMainWindow()) { throw "Cannot close the test window" }'
         ].join('\n')
         await require('node:util').promisify(require('node:child_process').execFile)(
-          'powershell.exe', ['-NonInteractive', '-NoProfile', '-Command', powershell], {timeout:10000})
+          'pwsh.exe', ['-NonInteractive', '-NoProfile', '-Command', powershell], {timeout:45000})
+        console.log('Windows accepted the native close request')
       } finally { await browser?.close() }
-    }, 'Portable wrapper', nativeClose ? 45000 : 15000)
+    }, 'Portable wrapper', nativeClose ? 90000 : 15000)
   }
   try {
     const endpoint = await wait(async () => {

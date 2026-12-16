@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [setup, portable]
+        variant: [portable, setup]
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
