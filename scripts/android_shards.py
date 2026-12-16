@@ -99,23 +99,21 @@ def verify_inputs(root, lane, bundle):
             reparse(root, phase, phase)
 
 
-def compare(source, roots, canonical, bundle):
+def validate_isolated(source, roots, bundle, reference_root, reference):
     check(set(roots) == set(GROUPS) | set(UPGRADES), "Missing or extra device lane")
-    reference = gate.validate_device(canonical, source, "canonical")
-    expected = reparse(canonical)
     actual, devices = {}, {}
     for lane, root in roots.items():
         device = devices[lane] = gate.validate_device(root, source, lane)
         verify_inputs(root, lane, bundle)
         check(all(device[k] == reference[k] for k in ("androidApi", "abi", "sdkFull", "systemImagePackage",
-              "systemImageRevision", "systemImageMetadataSha256")) and provider(root) == provider(canonical)
-              and (root / "device-fingerprint.txt").read_bytes() == (canonical / "device-fingerprint.txt").read_bytes(),
+              "systemImageRevision", "systemImageMetadataSha256")) and provider(root) == provider(reference_root)
+              and (root / "device-fingerprint.txt").read_bytes() == (reference_root / "device-fingerprint.txt").read_bytes(),
               f"Device environment drift on {lane}")
         if lane in GROUPS:
             found = inventory(root, lane)
             check(actual.keys().isdisjoint(found), "Repeated instrumentation")
             actual.update(found)
-    check(actual == expected, "Shard results differ from canonical")
+    check(set(actual) == gate.source_cases(Path.cwd()), "Incomplete API 37 source coverage")
     gate.validate_required_cases(actual)
     gate.validate_localization(roots["localization"], actual)
     network = gate.read_json(roots["network-profiles"] / "network-test-evidence.json")
@@ -131,6 +129,22 @@ def compare(source, roots, canonical, bundle):
     migration = roots["published-source-migration"]
     gate.validate_migration(migration, source, gate.candidate_hashes(migration))
     gate.validate_same_source(roots["same-source-upgrade"])
+    return actual, devices
+
+
+def development(source, roots, bundle):
+    """Run all isolated checks. Never issue a canonical comparison receipt."""
+    reference = roots["browser-cloud"]
+    device = gate.validate_device(reference, source, "browser-cloud")
+    actual, _ = validate_isolated(source, roots, bundle, reference, device)
+    return dict(tests=len(actual), passed=sum(actual.values()), skipped=len(actual)-sum(actual.values()))
+
+
+def compare(source, roots, canonical, bundle):
+    reference = gate.validate_device(canonical, source, "canonical")
+    expected = reparse(canonical)
+    actual, devices = validate_isolated(source, roots, bundle, canonical, reference)
+    check(actual == expected, "Shard results differ from canonical")
     return dict(cases=len(actual), passed=sum(actual.values()), devices=devices,
                 canonicalDevice=reference, equivalentInventory=True, releaseEvidence=False)
 

@@ -1,8 +1,23 @@
 # Verified merge evidence
 
+## Android checks during development
+
+Open a draft PR from this repository to `main` to run the smoke checks in parallel. Each draft commit builds the APKs once and starts the following groups on fresh emulators. Runner capacity limits how many start together.
+
+| Android | Groups | Maximum concurrent emulators |
+| --- | --- | --- |
+| API 35 | controls, display, languages, profiles | 4 |
+| API 37 | browser-cloud, isolation, localization, network-profiles, controls, profile-upgrade, published-source-migration, same-source-upgrade | 6 |
+
+Open a device job's instrumentation log for the count completed, percentage of cases, passes, skips and failures. The percentage describes the current test group. Emulator setup and upgrades take additional time. After all groups finish, `verify-development-evidence` checks source coverage, device metadata, APKs and raw reports. Its `draft-verification-*` artifact has `releaseEvidence` set to false.
+
+Mark the PR ready for review to start the continuous API 35 and API 37 jobs on the same commit. The existing `[qualify-shards] ` title prefix also runs the eight isolated API 37 jobs for comparison at this stage. Pushes to main, manual runs, forks and endurance channels retain their regular verification rules. Only full verification produces `ci-verification-*`.
+
 ## Channel policy since 0.2.0
 
-Preview requires independent continuous 30 and 60 minute samples. Stable requires 30, 60 and 120 minutes. Smoke alone cannot authorize publication. A fully validated Preview PR can supply the shorter measurements to a matching Stable merge. The planner schedules just the missing 120 minutes. The release verifier checks both runs and every raw sample again. See [release instructions](RELEASE_PIPELINE.md) for title markers, retry scope, and the public web pin.
+For Stable 0.3.9 (Android code 15) the owner approved the five short Cloud measurements at 1, 2, 4, 6 and 8 streams. This release records `cloudEndurance=not_run`. Android review and signed upgrade tests are still required. Explicit Cloud qualification requests continue to run the full durations.
+
+Under the default policy, Preview requires independent continuous 30 and 60 minute samples. Stable requires 30, 60 and 120 minutes. Smoke alone cannot authorize publication. A fully validated Preview PR can supply the shorter measurements to a matching Stable merge. The planner schedules just the missing 120 minutes. The release verifier checks both runs and every raw sample again. See [release instructions](RELEASE_PIPELINE.md) for title markers, retry scope, and the public web pin.
 
 The first job in Android/Cloud, Web and Web runtime CI writes a source receipt for the current attempt. PRs run the applicable suites. Dispatch always requests fresh work. The normal path filters keep Web, extensions and prototype checks scoped to their inputs.
 

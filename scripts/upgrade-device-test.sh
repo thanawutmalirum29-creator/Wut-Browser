@@ -6,6 +6,7 @@ adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 
 run_phase() {
   local phase="$1"
+  echo "Same-source upgrade · starting $phase"
   local method="$2"
   local output="evidence/upgrade-${phase}.txt"
   local runner_args=()
@@ -19,7 +20,6 @@ run_phase() {
   # mandatory. This tests settled data, not crash durability of a just-completed write.
   if [[ "$phase" == seed ]]; then runner_args=(-e delay_msec 30000); fi
   adb shell am instrument -w -r "${runner_args[@]}" -e class "dev.wut.browser.UpgradeDeviceTest#${method}" -e upgradePhase "$phase" dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$output"
-  cat "$output"
   python3 scripts/parse-instrumentation.py "$output" "evidence/upgrade-${phase}.xml"
   python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["passed"] == 1 and r["skipped"] == 0, r' "evidence/upgrade-${phase}.json"
 }
