@@ -29,7 +29,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -61,6 +60,7 @@ import dev.wut.browser.MainActivity
 import dev.wut.browser.core.*
 import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.engine.RoomActions
 import dev.wut.browser.engine.CloudMachine
 import dev.wut.browser.engine.DirectFailure
 import dev.wut.browser.engine.DirectInvitation
@@ -140,6 +140,35 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val visible = engine.visibleIds.filter { engine.tab(it) != null }
+    val roomActions = remember(activity, engine) { RoomActions(activity, engine) }
+    var focusOrigin by remember(visible, full) { mutableStateOf<String?>(null) }
+    val reviewing = focusOrigin != null && selected != null && selected.id in visible && !full
+    fun leaveReview() {
+        focusOrigin?.let(engine::focusVisiblePane)
+        focusOrigin = null
+    }
+    var roomBusy by remember { mutableStateOf(false) }
+    DisposableEffect(visible, full, panel, cloudPlay, newTab, tabMenu, splitPicker, confirm, chooserSlot) {
+        onDispose { engine.cancelRoomGesture() }
+    }
+    fun roomCommand(command: RoomCommand, all: Boolean) {
+        if (roomBusy || reviewing) return
+        val ids = RoomControls.targets(visible, selected?.id, all)
+        if (ids.isEmpty()) return
+        roomBusy = true
+        scope.launch {
+            val sent = try { roomActions.send(command, ids) } finally { roomBusy = false }
+            val result = when {
+                sent == 0 -> t("No matching button. Check the pane or tap it manually.",
+                    "ไม่พบปุ่มที่ตรงกัน ลองตรวจหน้าจอหรือแตะปุ่มในเกมเอง")
+                command == RoomCommand.INVITE -> t("Join sent to $sent of ${ids.size} panes",
+                    "ส่งคำสั่งเข้าร่วม $sent จาก ${ids.size} จอ")
+                else -> t("Start sent to $sent of ${ids.size} panes", "ส่งคำสั่งเริ่มเกม $sent จาก ${ids.size} จอ")
+            }
+            snackbar.currentSnackbarData?.dismiss()
+            snackbar.showSnackbar(result)
+        }
+    }
     fun openIndependent(url: String, isGame: Boolean) {
         if (engine.multiProfileSupported) engine.addTab(url, isGame = isGame)
         else { newTabUrl = url; newTabGame = isGame; newTab = true }
@@ -170,6 +199,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     BackHandler {
         when {
             activity.customView != null -> activity.onHideCustomView()
+            reviewing -> leaveReview()
             popup != null -> engine.back(popup.id)
             activity.gaming -> activity.leaveFullscreen()
             panel != null -> panel = null
@@ -186,10 +216,11 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         onLongPress = { tabMenu = it },
                         onAdd = { newTabUrl = ""; newTabGame = false; newTab = true },
                         onExit = if (showTabs) activity::leaveFullscreen else null)
-                    @Composable fun tools() = AddressBar(engine, th, onLibrary = { panel = "games" }, onMenu = { panel = "menu" },
+                    @Composable fun tools() = AddressBar(engine, th, roomBusy, ::roomCommand,
+                        onFocusPanes = { focusOrigin = engine.selectedId }, onMenu = { panel = "menu" },
                         onGaming = activity::requestFullscreen, onSplit = { splitPicker = true })
-                    if (showTabs || (!full && tablet)) tabs()
-                    if (!full && tablet) tools()
+                    if (!reviewing && (showTabs || (!full && tablet))) tabs()
+                    if (!reviewing && !full && tablet) tools()
                     if (!engine.networkAvailable && !full) Text(t("Offline · existing games may disconnect", "ออฟไลน์ · เกมอาจขาดการเชื่อมต่อ"), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(6.dp), fontSize = 12.sp)
                     if (!engine.networkReady && !full) Text(t("Network configuration is not ready · tap to review", "การตั้งค่าเครือข่ายยังไม่พร้อม · แตะเพื่อตรวจสอบ"),
                         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).clickable { panel = "network" }.padding(8.dp), fontSize = 12.sp)
@@ -205,7 +236,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         }
                     }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        SplitContent(engine, visible, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                        SplitContent(engine, if (reviewing) listOfNotNull(selected?.id) else visible, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                         if (activity.gaming && !showTabs && popup == null) {
                             val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
                             val receiver = engine.selectedReceiver()
@@ -236,7 +267,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         // Overlay only the page without changing the WebView's measured size.
                         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                     }
-                    if (!full && !tablet) {
+                    if (reviewing) {
+                        PaneFocusBar(visible, requireNotNull(selected).id, th, engine::focusVisiblePane, ::leaveReview)
+                    } else if (!full && !tablet) {
                         tabs()
                         tools()
                     }
@@ -299,7 +332,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                             panel = null
                             activity.openGameLab(th)
                         }
-                        MenuRow(Icons.Default.SportsEsports, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
+                        MenuRow(Icons.Default.Star, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
                         MenuRow(Icons.Default.Cloud, t("Cloud Play", "เล่นบนคลาวด์")) {
                             panel = null
                             cloudPlay = true
@@ -351,7 +384,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     MenuRow(Icons.Default.Edit, t("Rename tab", "ตั้งชื่อแท็บ")) { tabName = tab.userTitle.orEmpty(); renamingTab = id; tabMenu = null }
                     MenuRow(Icons.Default.ContentCopy, t("Duplicate into a new profile", "ทำสำเนาในโปรไฟล์ใหม่"), enabled = engine.multiProfileSupported) { engine.duplicateTab(id); tabMenu = null }
                     MenuRow(Icons.Default.PushPin, if (tab.pinned) t("Unpin", "เลิกปักหมุด") else t("Pin tab", "ปักหมุด")) { engine.togglePin(id); tabMenu = null }
-                    MenuRow(Icons.Default.SportsEsports, if (tab.isGame) t("Game session protected", "ป้องกันเซสชันเกมอยู่") else t("Protect as a game tab", "ตั้งเป็นแท็บเกม")) {
+                    MenuRow(Icons.Default.VerifiedUser, if (tab.isGame) t("Game session protected", "ป้องกันเซสชันเกมอยู่") else t("Protect as a game tab", "ตั้งเป็นแท็บเกม")) {
                         tabMenu = null
                         if (tab.isGame) confirm = t("Allow automatic management of this tab? It may be suspended or unloaded when resources are scarce.", "อนุญาตให้จัดการแท็บนี้อัตโนมัติหรือไม่? ระบบอาจพักหรือคืนหน่วยความจำเมื่อทรัพยากรไม่พอ") to { engine.toggleGame(id) }
                         else engine.toggleGame(id)
@@ -445,7 +478,7 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
                         if (reducedEffects) Text("${tab.progress}%", fontSize = 9.sp, modifier = Modifier.padding(start = 4.dp))
                         else CircularProgressIndicator(Modifier.padding(start = 5.dp).size(12.dp), strokeWidth = 1.5.dp)
                     }
-                    if (tab.isGame) Icon(Icons.Default.SportsEsports, if (th) "ป้องกันเซสชันเกม" else "Protected game session", Modifier.padding(start = 3.dp).size(12.dp))
+                    if (tab.isGame) Icon(Icons.Default.VerifiedUser, if (th) "ป้องกันเซสชันเกม" else "Protected game session", Modifier.padding(start = 3.dp).size(12.dp))
                     if (tab.muted && engine.muteSupported) Icon(Icons.Default.VolumeOff, if (th) "ปิดเสียง" else "Muted", Modifier.padding(start = 4.dp).size(13.dp))
                     if (tab.state == TabLifecycle.Disconnected) Icon(Icons.Default.ErrorOutline, if (th) "มีปัญหา" else "Disconnected", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
                     if (tab.keepAlive) Icon(Icons.Default.Bolt, if (th) "คงการทำงาน" else "Keep running", Modifier.size(12.dp), tint = MaterialTheme.colorScheme.secondary)
@@ -459,40 +492,6 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
     }
 }
 
-@Composable
-private fun AddressBar(engine: BrowserEngine, th: Boolean, onLibrary: () -> Unit, onMenu: () -> Unit, onGaming: () -> Unit, onSplit: () -> Unit) {
-    val tab = engine.tab(engine.selectedId)
-    var address by remember(tab?.id, tab?.url) { mutableStateOf(tab?.url?.takeUnless { it == BLANK_PAGE }.orEmpty()) }
-    val focus = LocalFocusManager.current
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val secure = tab?.cloud == null && tab?.url?.startsWith("https://") == true && tab.error == null && tab.progress == 100
-            Icon(if (secure) Icons.Default.Lock else Icons.Default.Public, if (secure) "HTTPS" else if (th) "สถานะเว็บไซต์" else "Website status", Modifier.size(14.dp), tint = if (secure) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
-            key(tab?.id) {
-                WutTextField(th, address, { address = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-                    onGo = {
-                        if (tab == null) engine.addTab(address) else engine.navigate(tab.id, address)
-                        focus.clearFocus()
-                    })
-            }
-            if (tab?.cloud != null) IconButton(onClick = { engine.cloudKeyboard(tab.id) }, Modifier.size(36.dp)) {
-                Icon(Icons.Default.Keyboard, if (th) "แป้นพิมพ์ Wut" else "Wut keyboard", Modifier.size(20.dp))
-            }
-            IconButton(onClick = { tab?.id?.let { engine.reload(it) } }, Modifier.size(40.dp)) { Icon(Icons.Default.Refresh, if (th) "โหลดใหม่" else "Reload", Modifier.size(20.dp)) }
-        }
-        Row(Modifier.fillMaxWidth().height(42.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            Tool(Icons.AutoMirrored.Filled.ArrowBack, if (th) "ย้อนกลับ" else "Back") { tab?.id?.let { engine.back(it) } }
-            Tool(Icons.AutoMirrored.Filled.ArrowForward, if (th) "ถัดไป" else "Forward") { tab?.id?.let { engine.forward(it) } }
-            Tool(Icons.Default.SportsEsports, if (th) "เกม" else "Games", onLibrary)
-            Tool(Icons.Default.VerticalSplit, if (th) "แบ่งจอ" else "Split", onSplit)
-            Tool(Icons.Default.Fullscreen, if (th) "โหมดเกม" else "Gaming mode", onGaming)
-            Tool(Icons.Default.Menu, if (th) "เมนู" else "Menu", onMenu)
-        }
-    }
-}
-
-@Composable private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit) { IconButton(onClick, Modifier.size(40.dp)) { Icon(icon, label, Modifier.size(21.dp)) } }
 @Composable private fun MenuRow(icon: ImageVector, title: String, enabled: Boolean = true, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = enabled, onClick = onClick).padding(vertical = 12.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(22.dp), tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = .3f))
@@ -573,7 +572,13 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
                     (view.parent as? ViewGroup)?.removeView(view)
                     frame.removeAllViews()
                     frame.addView(view, FrameLayout.LayoutParams(-1, -1))
-                    view.setOnTouchListener { _, event -> if (event.actionMasked == MotionEvent.ACTION_DOWN && engine.selectedId != id) engine.selectTab(id); false }
+                    view.setOnTouchListener { _, event ->
+                        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                            engine.cancelRoomGesture()
+                            if (engine.selectedId != id) engine.selectTab(id)
+                        }
+                        false
+                    }
                 } else if (view == null) frame.removeAllViews()
             }, onRelease = { frame -> frame.removeAllViews() })
             if (operation != null) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {

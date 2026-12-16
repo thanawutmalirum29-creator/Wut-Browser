@@ -169,6 +169,40 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     internal fun selectedWebsite(): WebsiteView? = views[selectedId] as? WebsiteView
     internal fun selectedReceiver(): ReceiverView? = views[selectedId] as? ReceiverView
 
+    internal var roomEpoch = 0L
+        private set
+
+    internal fun cancelRoomGesture() { roomEpoch++ }
+    private val roomDocuments = mutableMapOf<String, Long>()
+    internal fun roomDocument(id: String) = roomDocuments[id] ?: 0L
+
+    /** Focus only. Keep the pane set, split fractions and resident WebViews unchanged. */
+    internal fun focusVisiblePane(id: String) {
+        if (!usable() || id !in visibleIds || tab(id) == null) return
+        selectedId = id
+        syncLifecycle()
+    }
+
+    /** Never create or reconnect a tab to service a room button. */
+    internal fun roomView(id: String): WebView? {
+        if (!usable() || !foreground || !networkReady || id !in visibleIds || isPopup(id) ||
+            id in pendingTabIds || id in restoringTabIds || id in pendingMainFrameUrls ||
+            customViewTabId != null || savingForExternal) return null
+        val record = tab(id) ?: return null
+        if (record.state != TabLifecycle.Active || record.progress != 100 || record.error != null ||
+            !dev.wut.browser.core.RoomControls.allowed(record.url)) return null
+        val view = views[id] ?: return null
+        if (!view.isShown || !view.isAttachedToWindow || !view.hasWindowFocus() ||
+            view.width < 1 || view.height < 1) return null
+        return when (view) {
+            is WebsiteView -> view.takeIf { record.cloud == null && !it.sharing &&
+                dev.wut.browser.core.RoomControls.allowed(it.url) && it.progress == 100 }
+            is ReceiverView -> view.takeIf { record.cloud != null && it.deckPixels == 0 &&
+                it.url?.substringBefore('#') == "https://wut-cloud.invalid/receiver/unified.html" }
+            else -> null
+        }
+    }
+
     private val views = linkedMapOf<String, WebView>()
     private val popupOpeners = mutableStateMapOf<String, String>()
     private var approvedResidents = 0
@@ -718,6 +752,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         store.deleteWebViewState(id)
         deferredTabs.remove(id)
         policySuspendedIds.remove(id)
+        roomDocuments.remove(id)
         viewGenerations.remove(id)
         tabs.removeAll { it.id == id }
         val opener = popupOpeners.remove(id)
@@ -1308,6 +1343,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
     }
     fun onStop() {
+        roomEpoch++
         if (foreground) fpsReport.lifecycle(false)
         foreground = false
         refreshLocalQuality()
@@ -1607,6 +1643,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             if (views[id] !== view) return
+            roomDocuments[id] = roomDocument(id) + 1
             pageQuality.remove(id)?.reset()
             (view as? WebsiteView)?.dismissKeys()
             val canonical = canonicalMainUrl(url)
