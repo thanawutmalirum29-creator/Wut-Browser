@@ -2,7 +2,7 @@
 
 [แผนรวมจากเจ้าของ รวม Smart Streaming, Update Center, Universal Host และ Android Always-On](docs/MASTER_PLAN.md)
 
-## 0.3.9 · กำลังพัฒนา
+## 0.3.9 · ส่งภาพจากแท็บที่อนุญาตและกู้การเชื่อมต่อ
 
 [แผน Android Host และ WebRTC](docs/plan/05-android-streaming-039.md) · [ติดตามความคืบหน้าและผลทดสอบใน #36](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/36)
 

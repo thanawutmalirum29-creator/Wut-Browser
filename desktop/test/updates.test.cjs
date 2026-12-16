@@ -65,7 +65,7 @@ test('Java receipt verifies in the shipped Node updater and production rejects t
     const bytes = Buffer.alloc(1000000)
     bytes.write(magic)
     bytes.write(suffix, 128)
-    writeFileSync(join(directory, 'wut-browser-0.3.8' + suffix), bytes)
+    writeFileSync(join(directory, 'wut-browser-0.3.9' + suffix), bytes)
   }
   const key = join(cwd, 'fixture.p12')
   const env = {...process.env, WUT_KEYSTORE_PATH:key, WUT_KEYSTORE_PASSWORD:'ephemeral',
@@ -93,6 +93,6 @@ test('Java receipt verifies in the shipped Node updater and production rejects t
   const pin = createHash('sha256').update(cert).digest('hex')
   await assert.rejects(verify(directory), /signature/)
   assert.equal(Object.keys(await verify(directory, pin)).length, 4)
-  writeFileSync(join(directory, 'wut-browser-0.3.8.deb'), 'different bytes')
+  writeFileSync(join(directory, 'wut-browser-0.3.9.deb'), 'different bytes')
   await assert.rejects(verify(directory, pin), /digest mismatch/)
 })

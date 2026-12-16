@@ -1,6 +1,10 @@
-# Android streaming development for 0.3.9
+# Wut Browser 0.3.9
 
-Follow [#36](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/36) and the [device acceptance plan](docs/plan/05-android-streaming-039.md). The paired Android Host can negotiate silent, send-only WebRTC video for one private tab at a time. Snapshot remains the default and the fallback. The receiver uses separate measurements for JPEG paints and video presentation. See the [trial and field checks](docs/plan/05-android-streaming-039.md#trial-039) for the build, network limitations and outstanding device measurements. Stable remains 0.3.8.
+Android code 15 upgrades the signed [0.3.8 APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.3.8) in place. Windows, Linux, Web and Cloud use 0.3.9. Follow the [release controls](docs/RELEASE_PIPELINE.md) for the full Stable qualification and check [the published files](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) for the live version.
+
+The paired Android Host can negotiate silent WebRTC video for one private tab. Snapshot remains the default and the fallback. The [paired emulator checks](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49630609332) cover JPEG reconnect and revocation on two Android emulators and a separate software VP8 loopback. Hardware-encoded 15/30 FPS, battery, temperature, physical lock and real mobile network performance remain unmeasured. Track field tests in [#36](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/36).
+
+## Previous release
 
 # Wut Browser 0.3.8 Stable
 
