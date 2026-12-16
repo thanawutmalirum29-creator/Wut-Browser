@@ -105,10 +105,15 @@ class ProjectionDeviceTest {
                 }
                 // A new attempt must return to System UI, even after Android granted the first one.
                 scenario.onActivity { it.chooseApp(Mode.APP_VIEW) }
-                check(device.wait(Until.hasObject(single), 15000))
-                check(device.currentPackageName == "com.android.systemui")
-                check(device.pressBack())
+                check(device.wait(Until.hasObject(single), 15000)) { "Missing fresh single-app prompt" }
+                val cancel = checkNotNull(device.wait(Until.findObject(By.text(Pattern.compile("(?i)cancel"))), 8000)) {
+                    "Missing Cancel in the system prompt"
+                }
+                check(device.currentPackageName == "com.android.systemui" && device.hasObject(single))
+                cancel.click()
+                check(device.wait(Until.gone(single), 10000)) { "Android consent prompt still open" }
                 awaitStopped()
+                await("Lab focused after Android cancellation") { host.hasWindowFocus() && host.message == "Cancelled" }
                 return
             }
             instrumentation.runOnMainSync { host.confirm() }
