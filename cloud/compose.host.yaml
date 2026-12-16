@@ -6,7 +6,7 @@ services:
       context: ..
       dockerfile: cloud/Dockerfile
       target: host
-    image: wut-cloud-host:0.4.0
+    image: wut-cloud-host:0.4.1
     restart: unless-stopped
     stop_grace_period: 20s
     read_only: true

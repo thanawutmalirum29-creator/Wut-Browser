@@ -1,0 +1,29 @@
+:root { color-scheme:dark; font: 15px/1.45 system-ui,sans-serif; background:#101622; color:#f4f7ff }
+body { margin:0 }
+main { max-width:1024px; margin:auto; padding:clamp(16px, 3vw, 32px) }
+header,.row,footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px }
+header { color:#81ead2; margin-bottom:16px }
+h1 { font-size:clamp(18px, 4vw, 26px); margin:0 }
+p,.row,output { color:#b6c4d9; font-variant-numeric:tabular-nums }
+p { margin:8px 0 16px }
+.row { margin-top:12px }
+#status { color:#fff }
+#stats { font-size:14px; min-height:1.5em }
+.screen { display:grid; place-items:center; aspect-ratio:16 / 9; width:100%; background:#080e18; border-radius:12px; overflow:hidden }
+canvas { width:100% }
+footer { justify-content:start }
+button { border:0; border-radius:10px; background:#81ead2; color:#0b2224; padding:10px 18px; font:inherit; font-weight:600; cursor:pointer }
+.secondary { background:#25334a; color:#e2e8f3 }
+.stop { color:#431622; background:#ffb4b8 }
+button:hover:enabled { filter:brightness(1.1) }
+button:disabled { opacity:0.45; cursor:default }
+button:focus-visible { outline:3px solid white; outline-offset:3px }
+.mobile.opened #help,.mobile.opened h1,.mobile.opened #open { display:none }
+.mobile iframe { display:block; border:0; width:100%; height:calc(56.25vw + 150px); max-height:460px }
+.mobile #stats { margin-bottom:0 }
+@media (max-width:560px) {
+  main { padding:10px }
+  button { padding:9px 12px; font-size:14px }
+  header,footer,.row { gap:6px; margin-bottom:8px }
+  body { font-size:14px }
+}

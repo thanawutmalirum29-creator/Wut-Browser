@@ -14,6 +14,8 @@ type HostState = { code?: string; qr?: string; enabled: boolean; status: string;
 type Update = { available: boolean; verified: boolean; version: string; url?: string; reason?: string };
 type FullscreenState = { window: boolean; website: boolean };
 interface Desktop {
+  linuxWindowPicker: boolean;
+  windowShare(mode: 'sample' | 'linux', language: string): Promise<void>;
   quality: QualityBridge;
   load(): Promise<LocalTab[]>;
   saveCloudTabs(rows: CloudTab[]): Promise<boolean>;
@@ -668,6 +670,20 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {
+  const windows = document.querySelector<HTMLElement>('#window-sharing')!;
+  windows.hidden = !bridge.windowShare;
+  const message = windows.querySelector('output')!;
+  for (const mode of ['sample', 'linux'] as const) {
+    const open = windows.querySelector<HTMLButtonElement>('#share-' + mode)!;
+    open.hidden = mode === 'linux' && !bridge.linuxWindowPicker;
+    open.onclick = async () => {
+      message.textContent = '';
+      open.disabled = true;
+      try { await bridge.windowShare(mode, document.documentElement.lang); }
+      catch { message.textContent = hooks.text(mode === 'linux' ? 'windowUnsupported' : 'windowUnavailable'); }
+      finally { open.disabled = false; }
+    };
+  }
   document.querySelector<HTMLElement>('#desktop-settings')!.hidden = false;
   document.querySelector<HTMLElement>('#install-panel')!.hidden = true;
   const sharing = document.querySelector<HTMLInputElement>('#share-host')!;

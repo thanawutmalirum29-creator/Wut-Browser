@@ -1,5 +1,9 @@
 export const copy = {
   th: {
+    windowSharing: 'แชร์เฉพาะแอป · ทดลอง', windowSample: 'เปิดห้องทดลองนาฬิกา', windowLinux: 'เลือกหน้าต่าง Linux',
+    windowSharingHint: 'ดูภาพในเครื่องนี้เท่านั้น ไม่มีเสียง การบันทึก หรือการควบคุม แอปต้นทางต้องเปิดและวาดภาพอยู่',
+    windowUnavailable: 'เปิดห้องทดลองไม่ได้ กรุณาลองใหม่',
+    windowUnsupported: 'เปิดการแชร์ไม่ได้ ต้องใช้ตัวเลือกหน้าต่างของระบบ (Portal), PipeWire, Python 3, GTK และ GStreamer ไม่มีการเปลี่ยนไปจับทั้งจอ',
     hostUpgrade: 'ติดตั้งแล้วแต่ยังเป็นภาพแนวนอน ให้บันทึกเกมแล้วอัปเดต Host บน VPS เดิมด้วย', hostInstall: 'ติดตั้ง Cloud Host',
     hostInstallInfo: 'วางครั้งเดียวใน Terminal ของ Ubuntu 24.04 หรือ Debian 13 แบบ x86-64 ที่มี IPv4 สาธารณะและเปิดพอร์ต 80, 443 คำสั่งนี้ติดตั้ง Docker ด้วยสิทธิ์ผู้ดูแล เครื่อง RAM 1–2 GB อาจเพิ่ม Swap 2 GB แล้วแสดง QR ส่วนตัว',
     copyInstall: 'คัดลอกคำสั่ง',
@@ -140,6 +144,10 @@ export const copy = {
     footer: 'Wut Browser Web · ประมวลผลบนอุปกรณ์', footerScope: 'เลือกใช้คลาวด์ได้',
   },
   en: {
+    windowSharing: 'Share one app · Experimental', windowSample: 'Open clock lab', windowLinux: 'Choose a Linux window',
+    windowSharingHint: 'Local view only. No audio, recording or control. The source app must stay open and keep drawing.',
+    windowUnavailable: 'Could not open the clock lab. Try again.',
+    windowUnsupported: 'Cannot share. Requires a window picker (Portal), PipeWire, Python 3, GTK and GStreamer. No full-screen fallback.',
     hostUpgrade: 'Already installed but still seeing a landscape image? Save your game, then run this on the existing Host', hostInstall: 'Install Cloud Host',
     hostInstallInfo: 'Paste once on an x86-64 Ubuntu 24.04 or Debian 13 VPS with public IPv4 and TCP 80 and 443 open. Runs as administrator, installs Docker, may add 2 GiB of swap on 1–2 GiB hosts and prints a private QR.',
     copyInstall: 'Copy command',

@@ -8,7 +8,9 @@ plugins {
 // Release builds and ordinary debug APKs never include the fixture manifest, CA or keys.
 val networkFixtures = providers.gradleProperty("wutNetworkFixtures").orNull == "true"
 val streamingTrial = providers.gradleProperty("wutStreamingTrial").orNull == "true"
-require(!streamingTrial || !networkFixtures) { "The side-by-side trial cannot use test certificate trust" }
+val clockTrial = providers.gradleProperty("wutClockTrial").orNull == "true"
+require(!streamingTrial || !clockTrial) { "Choose only one side-by-side trial" }
+require(!(streamingTrial || clockTrial) || !networkFixtures) { "The side-by-side trial cannot use test certificate trust" }
 val networkFixtureOutput = layout.buildDirectory.dir("generated/networkFixtures")
 
 android {
@@ -18,8 +20,8 @@ android {
         applicationId = "dev.wut.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 16
-        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.4.0"
+        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 17
+        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.4.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Keep instrumentation and older clients on the universal package.
@@ -46,7 +48,8 @@ android {
     }
     buildTypes {
         debug {
-            isDebuggable = !streamingTrial
+            isDebuggable = !streamingTrial && !clockTrial
+            if (clockTrial) applicationIdSuffix = ".trial041"
             if (streamingTrial) applicationIdSuffix = ".trial039"
             buildConfigField("boolean", "WUT_NETWORK_FIXTURES", networkFixtures.toString())
         }
@@ -65,6 +68,7 @@ android {
     kotlinOptions { jvmTarget = "21" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     lint { abortOnError = true }
+    if (clockTrial) sourceSets.getByName("debug").res.srcDir("src/clockTrial/res")
     if (streamingTrial) sourceSets.getByName("debug").res.srcDir("src/streamingTrial/res")
     if (networkFixtures) {
         sourceSets.getByName("debug") {

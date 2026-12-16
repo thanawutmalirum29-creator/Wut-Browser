@@ -1234,6 +1234,7 @@ private fun resourceReason(reason: String, th: Boolean): String {
         Text(t("Large-screen Android versions may ignore orientation locks.","Android บางรุ่นบนจอใหญ่อาจไม่ใช้การล็อกทิศทาง"),fontSize=11.sp)
         HorizontalDivider(Modifier.padding(vertical=14.dp))
         UpdateCenter(activity, engine, th)
+        ClockLabEntry(activity, th)
         MenuRow(Icons.Default.OpenInNew,t("Open release page","เปิดหน้า Release")){activity.openExternal("https://github.com/thanawutmalirum29-creator/Wut-Browser/releases")}
         Text(t("Keyboard: Ctrl+Tab / Ctrl+Shift+Tab switch · Ctrl+T new · Ctrl+W close · F11 Gaming mode. Swipe the bottom handle in plain mode. In floating mode, tap the number for the next tab, drag to move or hold to exit.","คีย์บอร์ด: Ctrl+Tab / Ctrl+Shift+Tab สลับแท็บ · Ctrl+T เพิ่ม · Ctrl+W ปิด · F11 โหมดเกม ปัดแถบล่างในโหมดปกติ ในโหมดลอยแตะเลขเพื่อสลับแท็บ ลากเพื่อย้าย หรือกดค้างเพื่อออก"),fontSize=11.sp)
     }

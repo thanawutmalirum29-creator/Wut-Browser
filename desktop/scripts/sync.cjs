@@ -9,6 +9,9 @@ if (!fs.existsSync(path.join(web, 'index.html'))) throw Error('Build web/dist wi
 if (!fs.readFileSync(network).equals(fs.readFileSync(path.join(web, 'network/network.json')))) {
   throw Error('Web bundle and host must use the same gateway configuration')
 }
+const clock = path.join(desktop, 'clock')
+fs.rmSync(clock, {recursive:true, force:true})
+fs.cpSync(path.join(root, 'app/src/main/assets/clock'), clock, {recursive:true})
 const ui = path.join(desktop, 'app-ui')
 fs.rmSync(ui, { recursive: true, force: true })
 fs.cpSync(web, ui, { recursive: true })

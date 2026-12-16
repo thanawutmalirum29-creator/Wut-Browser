@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wut · Clock Lab</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="viewer.js"></script>
+<main>
+  <header><strong>Wut &nbsp; / &nbsp; Clock Lab</strong><span id="scope"></span></header>
+  <h1 id="heading"></h1>
+  <p id="help"></p>
+  <div class="screen">
+    <canvas width="0" height="0" hidden></canvas>
+    <output id="empty"></output>
+  </div>
+  <div class="row"><strong id="status" role="status"></strong><span id="last"></span></div>
+  <p id="stats"></p>
+  <footer><button id="open"></button><button class="stop" id="stop" disabled></button></footer>
+</main>
+</html>

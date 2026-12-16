@@ -1,7 +1,8 @@
 'use strict'
 const { contextBridge, ipcRenderer } = require('electron')
 if (process.isMainFrame && location.href === 'wut://app/') {
-  const api = {}
+  const api = {linuxWindowPicker: process.platform === 'linux'}
+  api.windowShare = (mode, language) => ipcRenderer.invoke('wut:windowShare', mode, language)
   api.floating = box => ipcRenderer.invoke('wut:floating', box)
   api.onGesture = callback => {
     const listener = (_event, type, x, y) => callback(type, x, y)

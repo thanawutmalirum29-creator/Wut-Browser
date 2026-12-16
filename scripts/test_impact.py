@@ -33,6 +33,7 @@ class Scheduling(unittest.TestCase):
                                                        (*self.diff, "web", "web-experiments")).items() if not same}
         self.assertEqual(impacted("app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt"), {"android"})
         self.assertEqual(impacted("web/src/main.ts"), {"host", "web", "windows", "linux"})
+        self.assertEqual(impacted("app/src/main/assets/clock/source.js"), {"android", "host", "web", "windows", "linux"})
         self.assertEqual(impacted("desktop/installer.nsh"), {"windows"})
         self.assertEqual(impacted("scripts/api35-regression-tests.sh"), {"android"})
         self.assertEqual(impacted("cloud/deploy/Direct.Caddyfile"), {"host", "web"})

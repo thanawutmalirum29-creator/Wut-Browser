@@ -17,7 +17,7 @@ from merge_evidence import Evidence, REPO, api, check, git, verify_web
 # below adds cross-component edges. Unknown root inputs affect every job.
 DEPS = {
     "native": ("core", "android-host", "android-ui", "android-network", "android-perf", "android-keyboard"),
-    "core": (), "android-ui": (), "android-network": (), "android-perf": (), "android-keyboard": (),
+    "clock": (), "core": (), "android-ui": ("clock",), "android-network": (), "android-perf": (), "android-keyboard": (),
     "android-host": ("protocol", "receiver"),
     "receiver": ("protocol", "direct-client", "keyboard", "network"),
     "network": (), "keyboard": (), "direct-client": (), "protocol": (),
@@ -26,7 +26,7 @@ DEPS = {
     "web-runtime": (), "web-deps": (), "web-ui": (), "web-perf": (),
     "web-experiments": ("experiments-source", "web-deps", "prototype-ci"), "experiments-source": (),
     "windows": ("desktop", "ci"), "linux": ("desktop", "ci"),
-    "desktop": ("web-app", "supervisor", "gateway", "desktop-packaging"),
+    "desktop": ("clock", "web-app", "supervisor", "gateway", "desktop-packaging"),
     "desktop-packaging": (),
     "gateway": ("protocol", "cloud-runtime", "direct-host"),
     "direct-host": ("direct-client",), "cloud-runtime": ("protocol", "receiver", "web-runtime"),
@@ -49,6 +49,8 @@ SUITES = {
 
 
 def category(path):
+    if path.startswith("app/src/main/assets/clock/"):
+        return "clock"
     if path == "app/src/main/assets/cloud" or path.startswith("app/src/main/assets/cloud/"):
         name = path.rsplit("/", 1)[1]
         if name.startswith("direct-"):
