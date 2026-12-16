@@ -44,6 +44,9 @@ function health(ready) {
 switch (process.argv[2]) {
   case 'verify':
   case 'code':
+  case 'delegate':
+  case 'pending':
+  case 'finish':
   case 'devices':
   case 'revoke':
     process.umask(0o077)

@@ -2,7 +2,8 @@
 // Authenticate the desktop manifest against the project's pinned production
 // certificate. A GitHub release, a matching filename or a checksum alone is insufficient.
 const { createHash, verify, X509Certificate } = require('node:crypto')
-const { link, mkdtemp, open, rm } = require('node:fs/promises')
+const { link, mkdtemp, open, rm, mkdir, lstat } = require('node:fs/promises')
+const { createReadStream } = require('node:fs')
 const { join } = require('node:path')
 const { tmpdir } = require('node:os')
 const repo = 'thanawutmalirum29-creator/Wut-Browser'
@@ -94,14 +95,72 @@ async function downloadUpdate(options) {
   if (!update.available || !update.verified || update.digest !== options.expected?.digest ||
       update.file !== options.expected.file) throw new Error('No matching verified update')
   const directory = options.folder || await mkdtemp(join(tmpdir(), 'wut-update-'))
-  const path = join(directory, update.file)
+  await mkdir(directory, { recursive:true, mode:0o700 })
+  return resumeVerified(update, join(directory, update.file))
+}
+
+async function sizeOf(file) {
   try {
-    const response = await fetch(update.url, { signal: AbortSignal.timeout(300000), credentials: 'omit' })
-    if (!response.ok) throw new Error('Update unavailable')
-    return await saveVerified(response.body, path, update.digest, update.size)
+    const state = await lstat(file)
+    if (!state.isFile()) throw Error('Unsafe staging file')
+    return state.size
   } catch (error) {
-    if (!options.folder) await rm(directory, { recursive: true, force: true })
+    if (error.code === 'ENOENT') return -1
     throw error
   }
 }
-module.exports = { checkUpdates, downloadUpdate, newer, authenticate, saveVerified }
+
+async function intact(path, update) {
+  if (await sizeOf(path) !== update.size) return false
+  const hash = createHash('sha256')
+  for await (const bytes of createReadStream(path)) hash.update(bytes)
+  return hash.digest('hex') === update.digest
+}
+
+// One private, digest-specific folder per release. A network failure leaves
+// only a non-executable partial. Every retry re-authenticates the signed offer.
+async function resumeVerified(update, path, request = fetch) {
+  const { size, digest } = update
+  if (!Number.isSafeInteger(size) || size < 1 || size > maxInstallerSize || !/^[a-f0-9]{64}$/.test(digest)) {
+    throw Error('Invalid release')
+  }
+  if (await intact(path, update)) return path
+  if (await sizeOf(path) >= 0) await rm(path)
+  const part = path + '.part'
+  let offset = Math.max(0, await sizeOf(part))
+  if (offset > size) { await rm(part); offset = 0 }
+  if (offset < size) {
+    const headers = {'accept-encoding':'identity'}
+    if (offset) headers.range = 'bytes=' + offset + '-'
+    const response = await request(update.url, { headers, signal:AbortSignal.timeout(600000), credentials:'omit' })
+    if (response.status === 200) offset = 0
+    else if (response.status !== 206 || !offset || response.headers.get('content-range') !==
+             'bytes ' + offset + '-' + (size - 1) + '/' + size) {
+      await response.body?.cancel?.()
+      throw Error('Invalid update range')
+    }
+    const handle = await open(part, offset ? 'a' : 'w', 0o600)
+    try {
+      for await (const bytes of response.body) {
+        if ((offset += bytes.length) > size) throw Error('Overlong update')
+        await handle.writeFile(bytes)
+      }
+      await handle.sync()
+      if (offset !== size) throw Error('Incomplete transfer')
+    } finally { await handle.close() }
+  }
+  if (!await intact(part, update)) {
+    await rm(part)
+    throw Error('Installer integrity failure')
+  }
+  await link(part, path)
+  await rm(part)
+  if (path.endsWith('.AppImage')) await require('node:fs/promises').chmod(path, 0o700)
+  return path
+}
+
+function profile() {
+  return readJson('https://github.com/' + repo + '/releases/latest/download/wut-update.json')
+}
+
+module.exports = { checkUpdates, downloadUpdate, newer, authenticate, saveVerified, resumeVerified, intact, profile }

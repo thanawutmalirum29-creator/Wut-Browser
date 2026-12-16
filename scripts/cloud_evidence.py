@@ -10,10 +10,10 @@ DURATIONS = {"smoke": (), "preview": (30, 60), "stable": (30, 60, 120)}
 
 
 def release_workload(channel):
-    """The owner approved five short measurements for Stable 0.3.9 only."""
+    """The owner approved five short measurements for Stable 0.4.0 only."""
     from android_versions import VERSION, CODE
     require(channel in ("preview", "stable"), "Invalid release channel")
-    if (channel, VERSION, CODE) == ("stable", "0.3.9", 15):
+    if (channel, VERSION, CODE) == ("stable", "0.4.0", 16):
         return "smoke"
     return channel
 
@@ -162,7 +162,7 @@ def stage_image(evidence, main, output):
     import re
     from merge_evidence import digest, git
 
-    name = "wut-cloud-host-0.3.9.docker.tar.gz"
+    name = "wut-cloud-host-0.4.0.docker.tar.gz"
     require(evidence.run["head_sha"] == main and evidence.run["head_branch"] == "main" and
             evidence.run["event"] in ("push", "workflow_dispatch"), "Only a main image may be published")
     # Validate the export and restart from the same latest Host job.

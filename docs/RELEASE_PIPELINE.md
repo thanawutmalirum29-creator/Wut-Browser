@@ -1,12 +1,12 @@
 # การเผยแพร่ Wut Browser และการรันต่อเมื่อบางขั้นตอนไม่ผ่าน
 
-## Stable 0.3.9
+## Stable 0.4.0
 
-Android ใช้ versionCode 15 และชื่อรุ่นเดียวกับ Windows, Linux, Web และ Cloud ตรวจติดตั้งทับจาก Stable 0.3.8 (14) ด้วยแพ็กเกจ dev.wut.browser และลายเซ็นเดิม รุ่น Preview 0.2.1 (12) ยังดาวน์โหลดแยกได้
+Android ใช้ versionCode 16 และชื่อรุ่นเดียวกับ Windows, Linux, Web และ Cloud ตรวจติดตั้งทับจาก Stable 0.3.9 (15) ด้วยแพ็กเกจ dev.wut.browser และลายเซ็นเดิม รุ่น Preview 0.2.1 (12) ยังดาวน์โหลดแยกได้
 
 1. ตรวจ PR ด้วยหัวข้อ `[qualify-shards]` ให้ผ่านก่อนรวมซอร์ส เก็บผล Windows, Linux, Web, Cloud Host, Cloud Play รวม Android API 35, API 37 ชุดหลัก ชุดแยก และการติดตั้งทับ ตรวจว่าไม่มีการเผยแพร่หรือกู้รุ่นซ้อนกัน
-2. สำหรับ Stable 0.3.9 (15) เจ้าของอนุมัติให้ตรวจ Cloud Play ระยะสั้นครบ 1, 2, 4, 6 และ 8 สตรีม และข้ามชุดต่อเนื่อง 30, 60 และ 120 นาที รายงานต้องระบุ `baseChannel=smoke`, `cloudEndurance=not_run` และ `releaseChannel=stable` การสั่งทดสอบระยะยาวแยกยังใช้ได้ตามเดิม
-3. ใช้หัว commit `[publish-stable-v0.3.9] ` บน main เฉพาะเมื่อได้รับอนุมัติเผยแพร่แล้ว คง SHA ของ main ระหว่างตรวจและเผยแพร่ ใช้หลักฐานจาก PR เฉพาะเมื่อระบบตรวจซอร์สและผู้สร้างหลักฐานได้ตามกฎเดิม สร้างไฟล์เผยแพร่จาก main เสมอ
+2. สำหรับ Stable 0.4.0 (16) เจ้าของอนุมัติให้ตรวจ Cloud Play ระยะสั้นครบ 1, 2, 4, 6 และ 8 สตรีม และข้ามชุดต่อเนื่อง 30, 60 และ 120 นาที รายงานต้องระบุ `baseChannel=smoke`, `cloudEndurance=not_run` และ `releaseChannel=stable` การสั่งทดสอบระยะยาวแยกยังใช้ได้ตามเดิม
+3. ใช้หัว commit `[publish-stable-v0.4.0] ` บน main เฉพาะเมื่อได้รับอนุมัติเผยแพร่แล้ว คง SHA ของ main ระหว่างตรวจและเผยแพร่ ใช้หลักฐานจาก PR เฉพาะเมื่อระบบตรวจซอร์สและผู้สร้างหลักฐานได้ตามกฎเดิม สร้างไฟล์เผยแพร่จาก main เสมอ
 4. เมื่อ CI ผ่าน ระบบจึงตรวจไฟล์ ลงนาม ตรวจการติดตั้งทับจริง ตรวจหน้าเปล่าก่อนเลือกแท็บทดสอบเดิม อัปโหลด Draft แล้วตรวจรายการและแฮชก่อนตั้งเป็น Latest ตรวจไฟล์ดาวน์โหลดสาธารณะครบก่อนอัปเดต `web/production-web.json` ใช้ Web ZIP จาก release เดียวกัน ห้ามใส่ key ใน artifact หรือ workflow input
 5. การรัน Stable ด้วยตนเองยังต้องอ้างอิง CI ที่สำเร็จจาก push บน main พร้อม marker ที่ถูกต้อง ดู [Signed Wut Browser release](../.github/workflows/release.yml) และ [การใช้หลักฐาน CI](CI_REUSE.md)
 
@@ -20,7 +20,7 @@ Android ใช้ versionCode 15 และชื่อรุ่นเดีย�
 | validate | source | หลักฐาน Android, Web, Cloud และ Desktop, สถานะ endurance, ไฟล์ติดตั้ง, Web archive, container, รายงานอุปกรณ์และ CI |
 | build | source | lint, APK release ที่ยังไม่ลงนามและจัด alignment แล้ว, metadata, รายงาน Gradle |
 | package | source | ZIP Cloud จากไฟล์ใน commit และ SHA-256 ของ APK รุ่นก่อนจาก GitHub |
-| sign | validate, build, package | ใช้ environment `release` อ่าน key เฉพาะตอนลงนาม APK กับ hash ของไฟล์ Desktop สี่ไฟล์ ตรวจ package, versionCode, certificate เดิม, fixture, updater และสถานะ debug |
+| sign | validate, build, package | ใช้ environment `release` อ่าน key เฉพาะตอนลงนาม APK ทั้งห้าไฟล์, hash ของไฟล์ Desktop สี่ไฟล์ และ wut-update.json ที่ผูกกับ Docker image ตรวจ package, versionCode, certificate เดิม, fixture, updater และสถานะ debug |
 | upgrade | sign | API 35 เครื่องจำลองใหม่ ใช้ APK สองรุ่นจาก checkpoint เดียวกัน เก็บผลติดตั้ง ภาพหน้าจอ และ XML ทุกช่วงที่กำหนด |
 | assemble | validate, build, package, sign, upgrade | เทียบ assets ใน APK, ประกอบไฟล์ทั้งชุด, รายงาน, release notes และ SHA256SUMS |
 | verify | assemble | ตรวจรายการไฟล์ ขนาด แฮช และ Desktop updater อีกครั้ง |

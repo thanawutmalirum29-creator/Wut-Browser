@@ -44,7 +44,11 @@ def main():
     require(args.version == VERSION, f"This release gate is scoped to reviewed v{VERSION}/code {CODE}")
     metadata = json.loads(args.metadata.read_text())
     elements = metadata.get("elements", [])
-    require(len(elements) == 1, "Expected one universal APK")
+    require(len(elements) == 5 and sum(not e["filters"] for e in elements) == 1 and
+            {f["value"] for e in elements for f in e["filters"] if f["filterType"] == "ABI"} ==
+            {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}, "Missing universal or ABI APK")
+    require(all(e["versionCode"] == CODE and e["versionName"] == VERSION for e in elements),
+            "ABI version mismatch")
     require(metadata.get("applicationId") == PACKAGE, "Wrong metadata applicationId")
     require(elements[0].get("versionName") == args.version, "Tag and metadata versionName differ")
     require(elements[0].get("versionCode") == CODE, f"v{VERSION} must use versionCode {CODE}")

@@ -28,7 +28,7 @@
 
 {$WUT_DIRECT_LISTEN} {
 	import {$WUT_DIRECT_MODE}
-	@tabs path /v1/direct/probe /v1/direct/pair /v1/hosts /v1/session
+	@tabs path /v1/direct/probe /v1/direct/pair /v1/direct/update /v1/hosts /v1/session
 	handle @tabs {
 		reverse_proxy unix//run/wut/direct.sock {
 			# The local Unix transport needs origin-form paths, including on

@@ -364,6 +364,15 @@
       try { return await rows(['saved', 'list', 'inspect', 'retry', 'select'].includes(op)) }
       catch { problem('storage') }
     })
+    if (op === 'update' && !native && hex(value)) {
+      const row = saved.find(r => r.id === value && !r.pending && !r.peer)
+      check(row)
+      const host = await directory(row)
+      check(host.updateAllowed === true && host.sessions === 0 && host.updateState !== 'pending')
+      const receipt = await request(row, '/v1/direct/update', { id:row.id, action:'update' })
+      check(receipt?.queued === true)
+      return true
+    }
     if (op === 'saved' && !native) {
       return Promise.all(saved.filter(r => !r.pending || !saved.some(h => !h.pending && h.id === r.id)).map(async row => ({
         id: row.id, name: row.alias || (row.peer ? "Wut" : new URL(row.origin).host), status: 'Unreachable',

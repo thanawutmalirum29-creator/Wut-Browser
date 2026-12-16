@@ -331,6 +331,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         onComplete: (Boolean) -> Unit = {},
     ): Boolean {
         durableNetworkConfiguration = false
+        dev.wut.browser.update.UpdateJobs.routeChanging()
         networkConfigurationPending = true
         val generation = ++networkApplicationGeneration
         return WebViewNetworkController.apply(value) { acknowledged ->

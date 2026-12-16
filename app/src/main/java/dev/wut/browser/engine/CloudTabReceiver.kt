@@ -125,7 +125,11 @@ internal class CloudTabReceiver(
                 view.post { runCatching { reply.postMessage(text) } }
             }
         }
-        val params = Uri.Builder().appendQueryParameter("host", target.id)
+        val profile = dev.wut.browser.update.StreamProfile.active(context)
+        val params = Uri.Builder().appendQueryParameter("rttMs", profile.rttMs.toString())
+            .appendQueryParameter("lowFps", profile.lowFps.toString())
+            .appendQueryParameter("loadPercent", profile.loadPercent.toString())
+            .appendQueryParameter("host", target.id)
             .appendQueryParameter("url", tab.url).appendQueryParameter("id", tab.id)
             .appendQueryParameter("lang", if (th) "th" else "en").build().encodedQuery
         view.loadUrl("$DOCUMENT#$params")

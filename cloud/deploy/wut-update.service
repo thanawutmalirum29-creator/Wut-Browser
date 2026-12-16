@@ -1,0 +1,11 @@
+[Unit]
+Description=Apply verified Wut Cloud Host updates requested by the designated device
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/wut-direct/current/cloud
+ExecStart=/usr/bin/flock -n /run/wut-direct-install.lock /usr/bin/python3 -I deploy/update_host.py
+TimeoutStartSec=13min
+UMask=0077
+PrivateTmp=true

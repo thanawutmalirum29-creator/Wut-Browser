@@ -1,5 +1,5 @@
 // The direct listener lives in the supervised host. Only Caddy can reach the
-// Unix socket. There is no registration, discovery broadcast or owner API.
+// Unix socket. Only the local operator can assign update rights.
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { createServer } from 'node:http'
 import { isIP } from 'node:net'
@@ -49,7 +49,52 @@ export function pairing({ state, origin, id, revision, now = Date.now }) {
     const row = state.read('direct-' + handle)
     if (valid(row) && equal(digest(row.key), handle)) return row
   }
+  // A tab grant alone never confers maintenance rights. The grant must
+  // still be live, including after a local revoke or a consent change.
+  function owner(handle) {
+    const grant = lookup(handle)
+    return !!grant && !grant.invite && state.read('update-owner')?.handle === handle
+  }
+  function pending() {
+    const row = state.read('update-request')
+    return row && hex(row.nonce) && hex(row.handle) && row.expires > now() &&
+      row.expires <= now() + 900000 && owner(row.handle) ? row : null
+  }
   return {
+    owner, pending,
+    delegate(device) {
+      if (device === 'off') {
+        state.write('update-owner', {})
+        state.write('update-request', {})
+        return
+      }
+      if (!/^[a-f0-9]{16}$/.test(device)) throw Error('Expected a local device fingerprint')
+      const matches = readdirSync(state.directory).flatMap(file => {
+        const handle = /^direct-([a-f0-9]{64})\.json$/.exec(file)?.[1]
+        const grant = handle?.startsWith(device) && lookup(handle)
+        return grant && !grant.invite ? [handle] : []
+      })
+      if (matches.length !== 1) throw Error('Unknown device')
+      state.write('update-request', {})
+      state.write('update-owner', {handle:matches[0]})
+    },
+    requestUpdate(handle) {
+      if (!owner(handle) || pending()) return false
+      state.write('update-request', {handle, nonce:random(), expires:now()+900000})
+      return true
+    },
+    finishUpdate(nonce, status) {
+      if (!hex(nonce) || state.read('update-request')?.nonce !== nonce ||
+          !['current','failed','restored','installed'].includes(status)) return false
+      state.write('update-request', {status})
+      return true
+    },
+    updateStatus(handle) {
+      if (!owner(handle)) return {}
+      const status = state.read('update-request')?.status
+      return {updateAllowed:true,updateState:pending() ? 'pending' :
+        ['current','failed','restored','installed'].includes(status) ? status : 'ready'}
+    },
     probe() {
       if (!live()) throw Error('Host disabled')
       const secret = random()
@@ -139,6 +184,7 @@ export function directServer({ origin, id, pairs, pool, metrics, report, playerO
     for (const key of map.keys()) if (!fresh(map, key, ttl)) map.delete(key)
   }
   const active = new Map()
+  let opening = 0
   const address = req => {
     const h = req.headers
     if (h.host !== new URL(origin).host || h.forwarded || h['x-forwarded-proto'] !== 'https' ||
@@ -200,8 +246,16 @@ export function directServer({ origin, id, pairs, pool, metrics, report, playerO
         const host = telemetry(await metrics())
         if (!host || !pairs.active(handle)) return reply(503)
         verified.set(handle, connected.get(handle))
-        return reply(200, { hosts: [{ ...host, id, version: pkg.version, status: 'Online' }],
+        return reply(200, { hosts: [{ ...host, id, version: pkg.version, status: 'Online', ...pairs.updateStatus?.(handle) }],
           recommended: host.unbounded || host.sessions < host.capacity ? id : null })
+      }
+      if (post && req.url === '/v1/direct/update') {
+        if (!fresh(connected, handle, 45000) || !pairs.owner?.(handle)) return reply(403)
+        const body = await read(req)
+        if (body?.id !== id || body.action !== 'update' || Object.keys(body).length !== 2) return reply(400)
+        const host = telemetry(await metrics())
+        if (!host || host.sessions || active.size || opening || !pairs.requestUpdate(handle)) return reply(409)
+        return reply(200, { queued: true })
       }
       if (!post || req.url !== '/v1/session') return reply(404)
       const body = await read(req)
@@ -211,6 +265,10 @@ export function directServer({ origin, id, pairs, pool, metrics, report, playerO
       if (cmd.op !== 'close') {
         if (!fresh(connected, handle, 45000)) return reply(503)
         verified.set(handle, connected.get(handle))
+      }
+      if (cmd.op === 'open') {
+        if (pairs.pending?.()) return reply(409)
+        opening++
       }
       const session = digest([id, handle, body.id, body.token].join(':'))
       try {
@@ -226,6 +284,7 @@ export function directServer({ origin, id, pairs, pool, metrics, report, playerO
       } catch (e) {
         return reply(({ busy: 429, gone: 410, invalid: 400, recovering: 503 })[e.message] || 502)
       }
+      finally { if (cmd.op === 'open') opening-- }
     } catch { reply(400) }
   })
   server.maxConnections = 512

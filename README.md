@@ -1,5 +1,11 @@
 # Wut Browser
 
+## 0.4.0 · Wut Update Center
+
+เปิด **การตั้งค่า → Wut Update Center** เพื่อเลือกเวลาตรวจและติดตั้ง ดาวน์โหลดต่อเมื่อเน็ตหลุด หรืออัปเดตเกณฑ์วิเคราะห์ Cloud ที่ลงลายเซ็นโดยไม่ต้องเปลี่ยนแอป Android versionCode 16 ติดตั้งทับ 0.3.9 ได้ เลือก APK รวม หรือแตกไฟล์ APK ZIP ให้ตรง CPU โค้ด ทรัพยากร และไลบรารีของ CPU ที่เลือกผ่านการเทียบกับ APK รวมระหว่างจัดแพ็กเกจ
+
+[ดาวน์โหลดรุ่นล่าสุด](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) · [เว็บและ PWA](https://wut-browser-web.pages.dev/) · [วิธีอัปเดตและกู้คืน](docs/UPDATE_CENTER.md) · [รายละเอียด 0.4.0](docs/RELEASE_NOTES.md)
+
 ## 0.3.9 · การส่งภาพและกู้การเชื่อมต่อของ Android Host
 
 Android 8 ขึ้นไป (versionCode 15), Windows x64, Linux x64, Web และ Cloud ใช้เลขรุ่น 0.3.9 ร่วมกัน

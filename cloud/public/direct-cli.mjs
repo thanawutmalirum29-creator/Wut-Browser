@@ -43,6 +43,12 @@ export async function administer(state, operation, device) {
   const { hostState } = await import('../host/state.mjs')
   const { id } = await hostState(join(state.directory, 'machine'))
   const pairs = pairing({ state, origin, id, revision })
+  if (operation === 'delegate') return pairs.delegate(device)
+  if (operation === 'pending') return console.log(JSON.stringify({nonce:pairs.pending()?.nonce ?? null}))
+  if (operation === 'finish') {
+    if (!pairs.finishUpdate(...device.split(':'))) throw Error('Stale update receipt')
+    return
+  }
   if (operation === 'revoke') return pairs.revoke(device)
   if (operation === 'devices') return console.log(JSON.stringify(pairs.devices()))
   if (!['code', 'verify'].includes(operation)) throw Error('Invalid operation')
