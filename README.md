@@ -1,10 +1,16 @@
 # Wut Browser
 
+## 0.4.1 · รุ่นพัฒนาสำหรับทดลองแชร์เฉพาะแอป
+
+เปิด **การตั้งค่า → แชร์เฉพาะแอป** เพื่อทดลองนาฬิกาใน Android และ Desktop หรือใช้ตัวเลือกหน้าต่างบน Linux ที่รองรับ ดูภาพเฉพาะในเครื่อง เปิดใช้ด้วยตนเองทุกครั้ง ยังไม่เปิด MediaProjection หรือการส่งภาพแอปภายนอกข้ามเครื่อง
+
+[วิธีทดสอบและระบบที่รองรับ](docs/plan/06-app-window-041.md) · [ติดตาม #42](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/42) · [รุ่นที่เผยแพร่จริง](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest)
+
 ## 0.4.0 · Wut Update Center
 
 เปิด **การตั้งค่า → Wut Update Center** เพื่อเลือกเวลาตรวจและติดตั้ง ดาวน์โหลดต่อเมื่อเน็ตหลุด หรืออัปเดตเกณฑ์วิเคราะห์ Cloud ที่ลงลายเซ็นโดยไม่ต้องเปลี่ยนแอป Android versionCode 16 ติดตั้งทับ 0.3.9 ได้ เลือก APK รวม หรือแตกไฟล์ APK ZIP ให้ตรง CPU โค้ด ทรัพยากร และไลบรารีของ CPU ที่เลือกผ่านการเทียบกับ APK รวมระหว่างจัดแพ็กเกจ
 
-[ดาวน์โหลดรุ่นล่าสุด](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) · [เว็บและ PWA](https://wut-browser-web.pages.dev/) · [วิธีอัปเดตและกู้คืน](docs/UPDATE_CENTER.md) · [รายละเอียด 0.4.0](docs/RELEASE_NOTES.md)
+[ดาวน์โหลดรุ่นล่าสุด](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) · [เว็บและ PWA](https://wut-browser-web.pages.dev/) · [วิธีอัปเดตและกู้คืน](docs/UPDATE_CENTER.md) · [รายละเอียด 0.4.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.4.0)
 
 ## 0.3.9 · การส่งภาพและกู้การเชื่อมต่อของ Android Host
 

@@ -1,5 +1,9 @@
 # Wut Browser — Roadmap และเกณฑ์เผยแพร่
 
+## 0.4.1 · แชร์เฉพาะแอปตามสิทธิ์
+
+[แผนการทดลองและหลักฐาน](docs/plan/06-app-window-041.md) · [ติดตาม #42](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/42) เริ่มจากดูภาพทดสอบในเครื่องและตรวจสิทธิ์หน้าต่าง Linux ก่อนขยายไปยังแอปอื่นและผู้รับที่จับคู่แล้ว
+
 [แผนรวมจากเจ้าของ รวม Smart Streaming, Update Center, Universal Host และ Android Always-On](docs/MASTER_PLAN.md)
 
 ## 0.3.9 · ส่งภาพจากแท็บที่อนุญาตและกู้การเชื่อมต่อ

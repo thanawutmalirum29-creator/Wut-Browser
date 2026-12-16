@@ -1,6 +1,6 @@
 export const copy = {
   th: {
-    windowSharing: 'แชร์เฉพาะแอป · ทดลอง', windowSample: 'เปิดห้องทดลองนาฬิกา', windowLinux: 'เลือกหน้าต่าง Linux',
+    windowSharing: 'แชร์เฉพาะแอป · ทดลอง', windowSample: 'เปิดห้องทดลองนาฬิกา', windowLinux: 'เลือกหน้าต่าง Linux', windowStop: 'หยุดแชร์หน้าต่าง',
     windowSharingHint: 'ดูภาพในเครื่องนี้เท่านั้น ไม่มีเสียง การบันทึก หรือการควบคุม แอปต้นทางต้องเปิดและวาดภาพอยู่',
     windowUnavailable: 'เปิดห้องทดลองไม่ได้ กรุณาลองใหม่',
     windowUnsupported: 'เปิดการแชร์ไม่ได้ ต้องใช้ตัวเลือกหน้าต่างของระบบ (Portal), PipeWire, Python 3, GTK และ GStreamer ไม่มีการเปลี่ยนไปจับทั้งจอ',
@@ -144,7 +144,7 @@ export const copy = {
     footer: 'Wut Browser Web · ประมวลผลบนอุปกรณ์', footerScope: 'เลือกใช้คลาวด์ได้',
   },
   en: {
-    windowSharing: 'Share one app · Experimental', windowSample: 'Open clock lab', windowLinux: 'Choose a Linux window',
+    windowSharing: 'Share one app · Experimental', windowSample: 'Open clock lab', windowLinux: 'Choose a Linux window', windowStop: 'Stop window sharing',
     windowSharingHint: 'Local view only. No audio, recording or control. The source app must stay open and keep drawing.',
     windowUnavailable: 'Could not open the clock lab. Try again.',
     windowUnsupported: 'Cannot share. Requires a window picker (Portal), PipeWire, Python 3, GTK and GStreamer. No full-screen fallback.',

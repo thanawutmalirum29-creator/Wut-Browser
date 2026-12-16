@@ -137,13 +137,21 @@ def show(portal, pipeline, thai):
     bus = pipeline.get_bus()
     bus.add_signal_watch()
     bus.connect("message::eos", portal.stop)
-    bus.connect("message::error", portal.stop)
+    errors = []
+
+    def failed(*_):
+        errors.append(True)
+        portal.stop()
+
+    bus.connect("message::error", failed)
     GLib.timeout_add(250, check_frames)
     try:
         window.show_all()
         if pipeline.set_state(Gst.State.PLAYING) == Gst.StateChangeReturn.FAILURE:
             raise RuntimeError("No video")
         portal.loop.run()
+        if errors:
+            raise RuntimeError("Video stream failed")
     finally:
         window.destroy()
         pipeline.set_state(Gst.State.NULL)

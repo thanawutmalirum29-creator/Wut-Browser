@@ -15,7 +15,7 @@ type Update = { available: boolean; verified: boolean; version: string; url?: st
 type FullscreenState = { window: boolean; website: boolean };
 interface Desktop {
   linuxWindowPicker: boolean;
-  windowShare(mode: 'sample' | 'linux', language: string): Promise<void>;
+  windowShare(mode: 'sample' | 'linux' | 'stop-linux', language: string): Promise<void>;
   quality: QualityBridge;
   load(): Promise<LocalTab[]>;
   saveCloudTabs(rows: CloudTab[]): Promise<boolean>;
@@ -673,15 +673,22 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
   const windows = document.querySelector<HTMLElement>('#window-sharing')!;
   windows.hidden = !bridge.windowShare;
   const message = windows.querySelector('output')!;
+  const stop = windows.querySelector<HTMLButtonElement>('#stop-linux')!;
+  stop.onclick = () => void bridge.windowShare('stop-linux', document.documentElement.lang)
+    .catch(() => { message.textContent = hooks.text('windowUnavailable'); });
   for (const mode of ['sample', 'linux'] as const) {
     const open = windows.querySelector<HTMLButtonElement>('#share-' + mode)!;
     open.hidden = mode === 'linux' && !bridge.linuxWindowPicker;
     open.onclick = async () => {
       message.textContent = '';
       open.disabled = true;
+      if (mode === 'linux') stop.hidden = false;
       try { await bridge.windowShare(mode, document.documentElement.lang); }
       catch { message.textContent = hooks.text(mode === 'linux' ? 'windowUnsupported' : 'windowUnavailable'); }
-      finally { open.disabled = false; }
+      finally {
+        open.disabled = false;
+        if (mode === 'linux') stop.hidden = true;
+      }
     };
   }
   document.querySelector<HTMLElement>('#desktop-settings')!.hidden = false;

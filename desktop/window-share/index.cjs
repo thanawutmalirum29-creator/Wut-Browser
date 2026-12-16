@@ -1,5 +1,5 @@
 'use strict'
-const {BrowserWindow, session, powerMonitor} = require('electron')
+const {BrowserWindow, session, powerMonitor, screen} = require('electron')
 const {spawn} = require('node:child_process')
 const {readFile} = require('node:fs/promises')
 const {join} = require('node:path')
@@ -59,6 +59,10 @@ function create(owner) {
 
   return async (mode, language) => {
     const lang = language === 'th' ? 'th' : 'en'
+    if (mode === 'stop-linux') {
+      portal?.kill()
+      return
+    }
     if (mode === 'linux' && process.platform === 'linux') {
       if (portal) throw Error('Picker already active')
       // No shell, window IDs, arguments from sites or reusable portal tokens.
@@ -96,6 +100,14 @@ function create(owner) {
     viewer.webContents.on('did-create-window', win => {
       source = win
       lock(win, page('source'))
+      const area = screen.getDisplayMatching(viewer.getBounds()).workArea
+      const gap = 12
+      const total = viewer.getSize()[0] + gap + win.getSize()[0]
+      if (total <= area.width && viewer.isNormal()) {
+        const x = area.x + Math.floor((area.width - total) / 2)
+        viewer.setPosition(x, viewer.getPosition()[1])
+        win.setPosition(x + viewer.getSize()[0] + gap, viewer.getPosition()[1])
+      }
       win.once('closed', () => { source = null })
     })
     viewer.once('closed', () => {
