@@ -68,7 +68,13 @@ android {
     kotlinOptions { jvmTarget = "21" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     lint { abortOnError = true }
-    if (clockTrial) sourceSets.getByName("debug").res.srcDir("src/clockTrial/res")
+    if (clockTrial) {
+        sourceSets.getByName("debug") {
+            java.srcDir("src/clockTrial/java")
+            res.srcDir("src/clockTrial/res")
+        }
+        sourceSets.getByName("testDebug").java.srcDir("src/clockTrial/test")
+    }
     if (streamingTrial) sourceSets.getByName("debug").res.srcDir("src/streamingTrial/res")
     if (networkFixtures) {
         sourceSets.getByName("debug") {
