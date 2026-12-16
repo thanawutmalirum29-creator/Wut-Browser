@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'aa7b02e0e931888010877276583b77e5eed5a4d3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.4] Ship multi-engine Android and synchronized packages (#46)')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'a1f1a8250e7745f365c0385dca1502f58e884739' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.5] Repair Android Cloud Host and paired screen sharing')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:
