@@ -182,9 +182,10 @@ class Scheduling(unittest.TestCase):
                     plan = deepcopy(self.plan)
                     with patch.object(ci, "request", return_value=pr), patch.object(ci, "predecessors", return_value=[]):
                         ci.decide({"pull_request": pr}, plan)
-                    expected = ci.suites("android", qualify=not development, development=development)
+                    draft_only = development or marker == "preview"
+                    expected = ci.suites("android", qualify=not draft_only, development=draft_only)
                     self.assertEqual(set(plan["suites"]["android"]), set(expected))
-                    self.assertEqual("device-tests" in expected, not development)
+                    self.assertEqual("device-tests" in expected, not draft_only)
 
     def test_failed_draft_device_keeps_only_independently_verified_siblings(self):
         failed = dict(self.run, status="completed", conclusion="failure")

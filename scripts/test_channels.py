@@ -63,7 +63,7 @@ class Channels(unittest.TestCase):
                 require_release_measurements(report)
 
     def test_only_designated_sources(self):
-        for marker, expected in [("preview", "preview"), ("cloud", "stable")]:
+        for marker, expected in [("preview", "smoke"), ("cloud", "stable")]:
             pr = {"title": "[qualify-" + marker + "-v0.4.1] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
@@ -72,5 +72,7 @@ class Channels(unittest.TestCase):
             policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.4.1] ship"}})
             self.assertEqual(policy, "smoke")
             self.assertEqual(remaining(policy), [])
-            self.assertEqual(channel_for("workflow_dispatch", {"inputs": {"channel": tier}}), tier)
+        with self.assertRaises(SystemExit):
+            channel_for("workflow_dispatch", {"inputs": {"channel": "preview"}})
+        self.assertEqual(channel_for("workflow_dispatch", {"inputs": {"channel": "stable"}}), "stable")
         self.assertEqual(channel_for("workflow_dispatch", {"inputs": {"channel": "stable", "migration_only": "true"}}), "smoke")

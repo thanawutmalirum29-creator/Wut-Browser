@@ -20,7 +20,6 @@ import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.URI
-import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -46,6 +45,7 @@ data class UpdateCheck(
     val updateAvailable: Boolean,
 )
 
+@ConsistentCopyVisibility
 data class VerifiedApk internal constructor(
     val file: File,
     val sha256: String,
@@ -132,8 +132,10 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
             staged()?.takeIf { it.versionName == release.tag.drop(1) }?.let { return@withLock it }
             val part = File(updateDirectory, "$expectedHash.part")
             val unpacked = File(updateDirectory, "$expectedHash.unpack")
-            updateDirectory.listFiles()?.filter { it != part && it.extension in setOf("part", "unpack") }
-                ?.forEach { it.delete() }
+            // A background patch must not discard a user-confirmed full download (or the reverse).
+            val resumable = setOfNotNull(release.full.sha256, release.delta?.asset?.sha256)
+            updateDirectory.listFiles()?.filter { it.extension == "unpack" ||
+                (it.extension == "part" && it.nameWithoutExtension !in resumable) }?.forEach { it.delete() }
             if (part.length() > asset.size) require(part.delete())
             val required = asset.size - part.length() + (delta?.targetSize ?: 0L)
             if (updateDirectory.usableSpace < required) throw InsufficientStorage()
@@ -165,8 +167,8 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
                     require(received == asset.size) { "Incomplete download. Tap to resume." }
                 } finally { releaseConnection(connection) }
             }
+            val job = currentCoroutineContext()
             try {
-                val job = currentCoroutineContext()
                 val source = if (delta != null) {
                     delta.applyTo(File(app.applicationInfo.sourceDir), part, unpacked) {
                         job.ensureActive()
@@ -191,10 +193,12 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
                 val verified = VerifiedApk(destination, digest, checkNotNull(info.versionName), versionCode(info))
                 UpdateJobs.preferences(app).edit().putString("apk", digest).putString("channel", "stable")
                     .putString("version", verified.versionName).putLong("code", verified.versionCode).apply()
-                updateDirectory.listFiles()?.filter { it.extension == "apk" && it != destination }?.forEach { it.delete() }
+                updateDirectory.listFiles()?.filter { it.extension in setOf("apk", "part") && it != destination }
+                    ?.forEach { it.delete() }
                 verified
             } finally {
-                part.delete()
+                // Keep a complete transfer if leaving the screen interrupted local assembly.
+                if (!closed.get() && job[kotlinx.coroutines.Job]?.isActive != false) part.delete()
                 unpacked.delete()
             }
         }
@@ -332,7 +336,7 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
             require(uri.scheme == "https" && uri.userInfo == null && uri.port in listOf(-1, 443)) { "Unsafe update URL" }
             val allowed = if (api) uri.host == "api.github.com" else uri.host in ASSET_HOSTS
             require(allowed) { "Update redirect host is not allowed" }
-            val url = URL(current)
+            val url = uri.toURL()
             val connection = (if (selectedProxy == null) url.openConnection() else url.openConnection(selectedProxy)) as HttpURLConnection
             track(connection)
             try {
@@ -369,9 +373,12 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
     companion object {
         private val DOWNLOAD = Mutex()
 
+        internal fun isNewerStable(tag: String, current: String) =
+            STABLE.matches(tag) && compareVersions(tag, current) > 0
+
         internal fun stableTag(release: JSONObject): String? {
             if (release.optBoolean("draft", true) || release.optBoolean("prerelease", true)) return null
-            return release.optString("tag_name").takeIf { it.matches(Regex("""v[0-9]+\.[0-9]+\.[0-9]+""")) }
+            return release.optString("tag_name").takeIf { STABLE.matches(it) }
         }
 
         internal fun selectAsset(assets: JSONArray, tag: String, abis: List<String>): UpdateAsset? {

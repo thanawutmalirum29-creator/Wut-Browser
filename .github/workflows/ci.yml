@@ -42,9 +42,9 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: 'Continuous eight-stream tests. Preview 30/60, Stable 30/60/120'
+        description: 'Cloud measurements (smoke for 0.4.1)'
         type: choice
-        options: [smoke, preview, stable]
+        options: [smoke, stable]
         default: smoke
       qualify_shards:
         description: 'Compare isolated API 37 phases with the canonical suite on the same source'
@@ -66,13 +66,9 @@ permissions:
   actions: read
   pull-requests: read
 
-# Exercise the Stable distribution on qualification PRs. A main
-# build is Stable only when the owner explicitly requests publication.
+# Exercise the same Stable channel used by the published archive.
 env:
-  WUT_WEB_CHANNEL: >-
-    ${{ (startsWith(github.event.head_commit.message, '[publish-stable-v0.4.1] ') ||
-         startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-         startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.1] ')) && 'stable' || 'preview' }}
+  WUT_WEB_CHANNEL: stable
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
@@ -525,9 +521,8 @@ jobs:
             ${{ (github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
                  (startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.1] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-preview-v0.4.1] '))) ||
-                (github.event_name == 'push' && (startsWith(github.event.head_commit.message, '[publish-stable-v0.4.1] ') || startsWith(github.event.head_commit.message, '[publish-preview-v0.4.1] '))) }}
+                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.1] '))) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.1] ')) }}
         run: |
           bash scripts/prepare-device-inputs.sh
           echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -752,9 +747,8 @@ jobs:
             ${{ contains(needs.build.outputs.lanes, 'controls') ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
                  (startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.1] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-preview-v0.4.1] '))) ||
-                (github.event_name == 'push' && (startsWith(github.event.head_commit.message, '[publish-stable-v0.4.1] ') || startsWith(github.event.head_commit.message, '[publish-preview-v0.4.1] '))) }}
+                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.1] '))) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.1] ')) }}
         run: python3 scripts/verify-ci.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

@@ -11,7 +11,7 @@ import org.json.JSONObject
 
 internal const val MAX_APK_BYTES = 150L * 1024 * 1024
 private val SHA = Regex("[0-9a-f]{64}")
-private val STABLE = Regex("v[0-9]+\\.[0-9]+\\.[0-9]+")
+internal val STABLE = Regex("v[0-9]+\\.[0-9]+\\.[0-9]+")
 private val ABIS = setOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64", "universal")
 
 data class UpdateAsset(val name: String, val url: String, val size: Long, val sha256: String) {

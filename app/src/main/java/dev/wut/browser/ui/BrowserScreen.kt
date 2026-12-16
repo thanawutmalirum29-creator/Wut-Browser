@@ -160,6 +160,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     }
     LaunchedEffect(activity.gaming, lightweight, engine.settings.keepScreenOn, engine.settings.orientation, engine.settings.prefer60HzDisplay, pressure, activity.customView) { activity.applyWindowPreferences() }
     LaunchedEffect(engine.notice) { engine.notice?.let { snackbar.showSnackbar(it); engine.clearNotice() } }
+    UpdateNotice(activity, th, snackbar, visible = !full && !cloudPlay && panel == null && !newTab) {
+        panel = "updates"
+    }
     LaunchedEffect(engine.appliedNetworkRoute) { activity.networkDiagnostics.cancel("route_changed") }
     DisposableEffect(panel == "network") {
         onDispose { activity.networkDiagnostics.cancel("panel_closed") }
@@ -273,10 +276,13 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         if (panel != null) ModalBottomSheet(onDismissRequest = { panel = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().heightIn(max = (config.screenHeightDp * .86f).dp).padding(horizontal = 20.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(when (panel) { "settings" -> t("Settings", "ตั้งค่า"); "network" -> t("Network", "เครือข่าย"); "profiles" -> t("Profiles", "โปรไฟล์"); "performance" -> t("Performance", "ประสิทธิภาพ"); "games" -> t("Your games", "เกมของคุณ"); else -> "WUT BROWSER" }, fontWeight = FontWeight.Bold, fontSize = 23.sp, modifier = Modifier.weight(1f))
+                    Text(when (panel) { "updates" -> t("App update", "อัปเดตแอป"); "settings" -> t("Settings", "ตั้งค่า"); "network" -> t("Network", "เครือข่าย"); "profiles" -> t("Profiles", "โปรไฟล์"); "performance" -> t("Performance", "ประสิทธิภาพ"); "games" -> t("Your games", "เกมของคุณ"); else -> "WUT BROWSER" }, fontWeight = FontWeight.Bold, fontSize = 23.sp, modifier = Modifier.weight(1f))
                     IconButton(onClick = { panel = null }) { Icon(Icons.Default.Close, t("Close", "ปิด")) }
                 }
                 when (panel) {
+                    "updates" -> Column(Modifier.verticalScroll(rememberScrollState())) {
+                        UpdateCenter(activity, engine, th)
+                    }
                     "settings" -> SettingsPanel(activity, engine, th)
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
                     "performance" -> PerformancePanel(activity, engine, diagnostics, th)

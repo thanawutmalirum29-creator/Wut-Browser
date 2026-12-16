@@ -37,15 +37,13 @@ def channel_for(event, payload):
         if str(args.get("migration_only")).lower() == "true":
             return "smoke"
         name = args.get("channel", "smoke")
-        require(name in DURATIONS, "Unknown qualification channel")
+        require(name in ("smoke", "stable"), "Unknown qualification channel")
         return name
     if event == "pull_request":
         pr = payload["pull_request"]
         if pr["head"]["repo"]["full_name"] == REPO:
             if pr["title"].startswith(f"[qualify-cloud-v{VERSION}] "):
                 return "stable"
-            if pr["title"].startswith(f"[qualify-preview-v{VERSION}] "):
-                return "preview"
     if event == "push":
         if (payload.get("head_commit") or {}).get("message", "").startswith(f"[publish-stable-v{VERSION}] "):
             return release_workload("stable")

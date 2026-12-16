@@ -81,6 +81,33 @@ class SessionStoreDeviceTest {
         assertNull(restored.readWebViewState("test-tab"))
     }
 
+    @Test fun updateCheckpointRecoversLatestEncryptedSessionWithoutDuplicateTabsOrProfiles() {
+        val store = SessionStore(context)
+        val tab = BrowserTab(id = "keep", url = TEST_URL, profileId = "game-profile")
+        val initial = BrowserSnapshot(tabs = listOf(tab), selectedTabId = tab.id,
+            profiles = listOf(BrowserProfile(), BrowserProfile("game-profile", "Saved game", 0xFF55AA88)))
+        store.save(initial)
+        assertTrue(store.awaitIdle())
+        store.checkpointForUpdate()
+        val mirror = sessionFile("install-backup.bin")
+        assertTrue(mirror.isFile)
+        assertFalse(sessionFile().readBytes().contentEquals(mirror.readBytes()))
+        // Android can trigger another save while the confirmation sheet is open.
+        val latest = initial.copy(favorites = listOf(Favorite("new-favorite", "Saved game", TEST_URL)))
+        store.save(latest)
+        assertTrue(store.awaitIdle())
+        assertFalse(mirror.readBytes().toString(Charsets.UTF_8).contains("new-favorite"))
+        sessionFile().writeBytes(byteArrayOf(1, 2))
+        val reopened = SessionStore(context)
+        val saved = reopened.load()
+        assertTrue(reopened.snapshotReadable)
+        assertEquals(latest.profiles, saved.profiles)
+        assertEquals(latest.favorites, saved.favorites)
+        assertEquals(tab.id, saved.selectedTabId)
+        assertEquals(tab.profileId, saved.tabs.single().profileId)
+        assertEquals(tab.url, saved.tabs.single().url)
+    }
+
     @Test fun mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings() {
         val target = CloudTarget("host-1", "Private fixture host")
         val profiles = listOf(BrowserProfile()) + List(2) { BrowserProfile("cloud-$it", "Tab $it", lastUrl = TEST_URL, cloud = target) }

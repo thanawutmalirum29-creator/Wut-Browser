@@ -460,7 +460,7 @@ def decide(event, data):
     from cloud_evidence import channel_for
     pr = request(event, data)
     channel = channel_for("pull_request", {"pull_request": pr})
-    qualify = pr["title"].startswith("[qualify-shards] ") or channel in ("stable", "preview")
+    qualify = pr["title"].startswith("[qualify-shards] ") or channel == "stable"
     development = False
     if pr.get("draft") and data["workflow"] == "ci" and not data["platform"]:
         from android_matrix import draft_android
@@ -480,7 +480,7 @@ def decide(event, data):
             if group == "android":
                 check(not pr.get("draft") and event.get("action") != "ready_for_review", "Fresh Android matrix required")
             check(runs, "First run on branch")
-            check(not (group == "cloud" and pr["title"].startswith(("[qualify-cloud-", "[qualify-preview-"))), "Endurance requested")
+            check(not (group == "cloud" and pr["title"].startswith("[qualify-cloud-")), "Endurance requested")
             # Do not look past a newer failure, different base or unverified receipt.
             record["run"] = candidate(runs, group, local_tree())
             record["impact"] = "Not Affected"

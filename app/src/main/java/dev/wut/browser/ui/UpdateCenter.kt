@@ -1,5 +1,6 @@
 package dev.wut.browser.ui
 
+import android.content.SharedPreferences
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -7,12 +8,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.wut.browser.BuildConfig
 import dev.wut.browser.MainActivity
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.update.*
 import kotlinx.coroutines.*
 import java.util.Locale
+
+/** An optional idle check may announce a version, but must never open an installer or interrupt a game. */
+@Composable
+internal fun UpdateNotice(
+    activity: MainActivity, th: Boolean, snackbar: SnackbarHostState, visible: Boolean, onReview: () -> Unit,
+) {
+    val prefs = remember(activity) { UpdateJobs.preferences(activity) }
+    fun pending(): String? {
+        if (!prefs.getBoolean("automatic", false)) return null
+        val tag = prefs.getString("available", null) ?: return null
+        if (tag == prefs.getString("announced", null)) return null
+        return tag.takeIf { ReleaseUpdater.isNewerStable(it, BuildConfig.VERSION_NAME) }
+    }
+    var version by remember(prefs) { mutableStateOf(pending()) }
+    DisposableEffect(prefs) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> version = pending() }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    LaunchedEffect(visible, version) {
+        val tag = version ?: return@LaunchedEffect
+        if (!visible) return@LaunchedEffect
+        val result = snackbar.showSnackbar(
+            message = if (th) "Wut Browser $tag พร้อมให้อัปเดต" else "Wut Browser $tag is available",
+            actionLabel = if (th) "ดูอัปเดต" else "Review", duration = SnackbarDuration.Long)
+        prefs.edit().putString("announced", tag).apply()
+        if (result == SnackbarResult.ActionPerformed) onReview()
+    }
+}
 
 @Composable
 internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine, th: Boolean) {
@@ -79,7 +110,7 @@ internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine, th: Boo
     Text("Wut Update Center", fontWeight = FontWeight.Bold, fontSize = 18.sp)
     Text(t("GitHub Releases · Uses your network and proxy settings. You decide when to install.",
         "GitHub Releases · ใช้เครือข่ายและพร็อกซีที่ตั้งไว้ คุณเลือกเวลาติดตั้งเอง"), fontSize = 12.sp)
-    Text("Stable · ${dev.wut.browser.BuildConfig.VERSION_NAME}")
+    Text("Stable · ${BuildConfig.VERSION_NAME}")
     Toggle(t("Check twice daily when idle", "ตรวจวันละ 2 ครั้งเมื่อไม่ได้ใช้งาน"), automatic) { automatic = it; configure() }
     if (automatic) {
         Toggle(t("Download smaller patches in background", "โหลดเฉพาะแพตช์ที่เล็กกว่าในเบื้องหลัง"), download) { download = it; configure() }
@@ -92,7 +123,8 @@ internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine, th: Boo
             val result = updater.checkForUpdate()
             apk = updater.staged()
             release = result.latest?.takeIf { result.updateAvailable && it.tag.drop(1) != apk?.versionName }
-            prefs.edit().putString("available", release?.tag).putBoolean("failed", false).apply()
+            prefs.edit().putString("available", release?.tag).putString("announced", release?.tag)
+                .putBoolean("failed", false).apply()
             if (apk != null && release == null) t("Ready to install.", "พร้อมติดตั้งแล้ว")
             else if (release == null) t("No newer release is available.", "ยังไม่มีรุ่นที่ใหม่กว่า")
             else t("New version available", "มีรุ่นใหม่ให้ดาวน์โหลด")

@@ -14,6 +14,9 @@ class ApkDeltaTest {
     @Test fun onlyStableCanBeSelectedEvenWithLegacyPreferences() {
         val json = JSONObject().put("tag_name", "v0.4.2").put("draft", false).put("prerelease", false)
         assertEquals("v0.4.2", ReleaseUpdater.stableTag(json))
+        assertTrue(ReleaseUpdater.isNewerStable("v0.4.2", "0.4.1"))
+        assertFalse(ReleaseUpdater.isNewerStable("v0.4.1", "0.4.1"))
+        assertFalse(ReleaseUpdater.isNewerStable("v0.4.2-preview", "0.4.1"))
         assertNull(ReleaseUpdater.stableTag(json.put("draft", true)))
         assertNull(ReleaseUpdater.stableTag(json.put("draft", false).put("prerelease", true)))
         json.put("prerelease", false)
