@@ -166,8 +166,9 @@ internal class HostGateway(
 
     private suspend fun respond(socket: WebSocket, task: JSONObject) {
         val reply = JSONObject().put("op", "result").put("request", task.optString("request").take(64))
+        val receipt = if (task.optString("op") == "frame") FrameReceipt() else null
         try {
-            val data = withTimeout(15_000) { sessions.execute(task) }
+            val data = withTimeout(15_000) { sessions.execute(task, receipt = receipt) }
             reply.put("ok", true).put("value", data)
         } catch (e: HostRejection) {
             reply.put("ok", false).put("error", e.code)
@@ -177,6 +178,7 @@ internal class HostGateway(
         catch (_: Exception) { reply.put("ok", false).put("error", "invalid") }
         val text = withContext(Dispatchers.Default) { reply.toString() }
         if (socket.queueSize() > 4L * 1024 * 1024 || !socket.send(text)) socket.cancel()
+        else if (reply.optBoolean("ok")) receipt?.sent()
     }
 
     override fun close() {

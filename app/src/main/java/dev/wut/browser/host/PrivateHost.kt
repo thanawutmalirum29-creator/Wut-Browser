@@ -139,16 +139,17 @@ internal class PrivateHost(
         .put("sessions", tabs.count).put("unbounded", true).put("capacity", JSONObject.NULL).put("rtc", false)
         .put("platform", "Android").put("cores", Runtime.getRuntime().availableProcessors())
 
-    private class Reply(val bytes: ByteArray, val frame: Boolean)
+    private class Reply(val bytes: ByteArray, val receipt: FrameReceipt?)
     private fun sent(reply: Reply) {
         sent.addAndGet(reply.bytes.size.toLong())
-        if (reply.frame) frames.incrementAndGet()
+        if (reply.receipt?.sent() == true) frames.incrementAndGet()
     }
 
     private suspend fun handle(input: ByteArray): Reply? {
         received.addAndGet(input.size.toLong())
         val req = runCatching { withContext(Dispatchers.Main) { grants.accept(input) } }.getOrNull() ?: return null
         val result = JSONObject()
+        val receipt = if (req.body.optString("op") == "frame") FrameReceipt() else null
         try {
             val value = withContext(Dispatchers.Main) {
                 val device = req.device
@@ -162,15 +163,14 @@ internal class PrivateHost(
                         info().put("grant", device.key)
                     }
                     body.getString("op") == "info" -> info()
-                    else -> withTimeout(16000) { tabs.executePeer(req, grants, persist) }
+                    else -> withTimeout(16000) { tabs.executePeer(req, grants, receipt, persist) }
                 }
             }
             result.put("ok", true).put("value", value)
         } catch (e: Exception) {
             result.put("ok", false).put("error", (e as? HostRejection)?.code ?: "denied")
         }
-        val frame = req.body.optString("op") == "frame" && result.optJSONObject("value")?.isNull("data") == false
-        return Reply(PeerWire.seal(grants.id, req.key, result, input), frame)
+        return Reply(PeerWire.seal(grants.id, req.key, result, input), receipt.takeIf { result.optBoolean("ok") })
     }
 
     private fun issue() {
@@ -231,6 +231,8 @@ internal class PrivateHost(
         }
         val memory = ActivityManager.MemoryInfo().also { context.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
         val thermal = if (android.os.Build.VERSION.SDK_INT >= 29) context.getSystemService(PowerManager::class.java).currentThermalStatus else 0
+        tabs.load.update(elapsed, cpu, memory.availMem, memory.totalMem, memory.lowMemory, thermal)
+        tabs.checkVideo()
         val devices = JSONArray()
         grants.devices.values.forEach { device ->
             devices.put(JSONObject().put("id", device.handle).put("name", device.name)

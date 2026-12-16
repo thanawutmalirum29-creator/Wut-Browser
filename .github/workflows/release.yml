@@ -30,9 +30,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && (startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.3.8] ') && 'v0.3.8' || 'v0.3.8-preview') || inputs.tag }}
+  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && (startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.3.9] ') && 'v0.3.9' || 'v0.3.9-preview') || inputs.tag }}
   RELEASE_CHANNEL: >-
-    ${{ ((github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.3.8] ')) ||
+    ${{ ((github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.3.9] ')) ||
          (github.event_name == 'workflow_dispatch' && inputs.prerelease == false)) && 'stable' || 'preview' }}
   EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
 
@@ -49,8 +49,8 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_sha == github.sha &&
-       (startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.3.8] ') ||
-        startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.3.8] '))))
+       (startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.3.9] ') ||
+        startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.3.9] '))))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

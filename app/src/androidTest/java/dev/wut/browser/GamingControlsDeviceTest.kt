@@ -28,6 +28,7 @@ import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.fixtures.LocalProfileFixture
 import dev.wut.browser.fixtures.SystemFullscreenNotice
+import dev.wut.browser.fixtures.swipePanel
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -258,7 +259,9 @@ class GamingControlsDeviceTest {
 
             assertEquals("Only the public origin is offered to the external browser", "${fixture.baseUrl}/", main { engine.signInStart(opener) })
             tap(By.desc("Menu"), "open the native menu")
-            tap(By.text("Open game for Google sign-in"), "request the external sign-in explanation")
+            val signIn = "Open game for Google sign-in"
+            revealSignIn(signIn)
+            tap(By.text(signIn), "request the external sign-in explanation", expectedLabel = signIn)
             requireControl(By.text("Sign in with Google"), "external sign-in explanation title", actionable = false)
             val explanation = "Open the game in your browser, then tap Google there and continue playing in that window. Close it to return to the original tab. Browser sign-in stays separate from Wut profiles. Your browser uses its own network settings; Wut's proxy setting does not apply there. To play inside Wut, use another sign-in method supported by the game."
             requireControl(By.textContains(explanation), "separate external-browser session explanation", actionable = false)
@@ -431,6 +434,22 @@ class GamingControlsDeviceTest {
                 if (staleCount >= 5 || SystemClock.elapsedRealtime() - requireNotNull(firstStaleAt) >= 5_000) throw stale
             }
         }
+    }
+
+    // The Host notice can wrap onto an extra line. The last menu action
+    // then sits below the viewport and is absent from the accessibility tree.
+    private fun revealSignIn(label: String) {
+        requireControl(By.text("Games & favorites"), "native menu content")
+        device.waitForIdle()
+        if (observed(By.text(label), label, actionable = true) != null) return
+        val menu = By.pkg(context.packageName).scrollable(true).hasDescendant(By.text("Cloud Play"))
+        val bounds = requireControl(menu, "scrollable native menu", actionable = false).bounds
+        val gesture = JSONObject().put("target", label).put("panel", bounds.flattenToString())
+        current.put("menuScroll", gesture)
+        assertTrue("Scroll inside the menu once", swipePanel(bounds.centerX(),
+            bounds.bottom - bounds.height() / 4, bounds.top + bounds.height() / 4, gesture))
+        device.waitForIdle()
+        // The caller reacquires the exact enabled control before the only tap.
     }
 
     private fun requireControl(selector: BySelector, description: String, actionable: Boolean = true): Control {

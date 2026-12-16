@@ -14,7 +14,7 @@ export async function qualifyInitialRetry({ name, host, candidate, closure, eq, 
     context = await engines[name].launchPersistentContext(profile, { headless: true, viewport: { width: 1320, height: 1000 }, ignoreHTTPSErrors: false, ...(executablePath ? { executablePath } : {}) }); result.browser = context.browser().version();
     await observe(context, host.origin, result); const page = await context.newPage();
     page.on('response', response => { if (new URL(response.url()).pathname === '/' + closure.entry) result.responses.push({ url: response.url(), status: response.status(), fromServiceWorker: response.fromServiceWorker() }); });
-    await page.goto(host.origin); await appReady(page, '0.3.8'); await shellReady(page, candidate.manifest.build); await page.reload(); await appReady(page, '0.3.8');
+    await page.goto(host.origin); await appReady(page, '0.3.9'); await shellReady(page, candidate.manifest.build); await page.reload(); await appReady(page, '0.3.9');
     await page.locator('[data-nav="settings"]').click(); await page.locator('#language').selectOption('en'); await page.locator('[data-nav="home"]').click(); await page.locator('#open-owned-runtime').click();
     await wait(() => page.frames().some(frame => framePath(frame) === '/runtime/'), 'real Orbit before HTTP failure'); const orbit = page.frames().find(frame => framePath(frame) === '/runtime/');
     await orbit.locator('#add-game').click(); await wait(async () => (await orbit.locator('.game .status').innerText()).includes('65,536'), 'Orbit real WASM before retry'); await orbit.locator('.pause-game').click();
@@ -107,7 +107,7 @@ export async function qualifyShellRecovery({ name, candidate, closure, eq, check
     await observe(context, host.origin, result, false);
     const page = await context.newPage();
     page.on('response', response => result.responses.push({path:new URL(response.url()).pathname,status:response.status(),fromServiceWorker:response.fromServiceWorker(),csp:response.headers()['content-security-policy'] || ''}));
-    await page.goto(host.origin); await appReady(page,'0.3.8'); await shellReady(page,configuration.build); await page.reload(); await appReady(page,'0.3.8');
+    await page.goto(host.origin); await appReady(page,'0.3.9'); await shellReady(page,configuration.build); await page.reload(); await appReady(page,'0.3.9');
     eq(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL), host.origin + '/sw.js', 'recovery uses actual root controller');
     const document = await page.evaluateHandle(() => window.document);
     const controller = await page.evaluateHandle(() => navigator.serviceWorker.controller);
@@ -229,7 +229,13 @@ export async function qualifyShellRecovery({ name, candidate, closure, eq, check
     await step('wrong-preview-policy-build-fails-closed',async () => {
       await evict(previewCache,'/'); await evict(previewCache,'/network/direct-worker.js');
       const payload = JSON.parse(await readFile(file(stable.path),'utf8'));
-      const wrong = Buffer.from(payload['/'],'base64'); check(hash(wrong) !== digest(expected(configuration.assets,'/')),'real Stable root differs from pinned Preview policy source');
+      // Receiver-only patches can share the exact launcher with the latest
+      // release. Supply a different, genuine released HTML response in that case.
+      const expectedRoot = digest(expected(configuration.assets,'/'));
+      const path = digest(expected(stable.assets,'/')) === expectedRoot ? '/lab/' : '/';
+      const wrong = Buffer.from(payload[path],'base64');
+      eq(hash(wrong),digest(expected(stable.assets,path)),'wrong response comes from the pinned release');
+      check(hash(wrong) !== expectedRoot,'wrong HTML differs from the pinned Preview policy source');
       faults.set('/',{kind:'body',bytes:wrong}); const start = host.requests.length;
       eq(await read('/lab/'),[{failed:true}],'wrong-build200 cannot become the policy source');
       eq(pathsSince(start),[stable.path,'/'],'wrong policy source is downloaded and rejected before any asset fallback');

@@ -301,6 +301,14 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                                 chooseAgent = true
                             }
                         }
+                        if (selected?.cloud != null || engine.fpsReport.hasSamples()) {
+                            MenuRow(Icons.Default.Share, t("Save & share FPS report", "บันทึกและแชร์รายงาน FPS")) {
+                                engine.fpsReport.share(activity, th)
+                            }
+                            Text(t("Last 5 min on this receiver · no sites, codes or screenshots",
+                                "ย้อนหลัง 5 นาทีในเครื่องรับ · ไม่มีชื่อเว็บ รหัส หรือภาพหน้าจอ"),
+                                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         CloudHostSwitch(activity, th)
                         MenuRow(Icons.Default.Person, t("Browser profiles", "โปรไฟล์เบราว์เซอร์")) { panel = "profiles" }
                         MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }

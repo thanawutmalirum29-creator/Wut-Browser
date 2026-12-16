@@ -30,6 +30,9 @@
   let url = https(params.get('url')), title = '', state = 'Offline'
   let host, alternate, endpoints = [], session, seq = 0, known, latency
   let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve(), pendingActions = 0
+  // A 410 ends automatic retries, including wakes from layout and visibility.
+  // Only the explicit Retry action can probe this same capability again.
+  let retired = false
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
   // CSS pixels, not device pixels. Keep the full aspect ratio when a large
@@ -51,8 +54,10 @@
   }
   async function fit() {
     const view = paneSize()
-    if (!view || closed || !connected || !autoFit || fitting || sameSize(fitted, view)) return
+    if (!view || closed || retired || !connected || !autoFit || fitting || sameSize(fitted, view)) return
+    if (direct?.peer && !navigator.onLine) return
     if (applying) return resize()
+    if (direct?.peer && session.fps > 1) return quality()
     releasePointer()
     fitting = true
     advance(true)
@@ -85,7 +90,10 @@
     if (session) { session.swipe = $('#swipe').checked; void persist() }
   }
   function capability(result, view) {
-    smart.capabilities(result,host?.rtc)
+    const rates = direct?.peer === true
+      ? [15,30].filter(fps => Array.isArray(result.videoRates) && result.videoRates.includes(fps))
+      : undefined
+    smart.capabilities(result,host?.rtc,rates)
     touchScroll = result.touchScroll === true
     $('#touch-mode').hidden = !touchScroll
     $('#swipe').checked = session.swipe !== false
@@ -103,7 +111,10 @@
     const w = video.hidden ? image.width : video.videoWidth
     const h = video.hidden ? image.height : video.videoHeight
     const mismatch = view && w && h && Math.abs(w * view.height - h * view.width) > 2 * Math.max(view.height, view.width)
-    if (autoFit && mismatch && !fitting && sameSize(fitted, view) && !sameSize(retriedSize, view)) {
+    // While video starts the visible canvas is the previous JPEG. Its
+    // aspect ratio cannot tell us whether the new video size was applied.
+    const waitingForVideo = direct?.peer && video.hidden && (applying || streaming || session?.fps > 1)
+    if (!waitingForVideo && autoFit && mismatch && !fitting && sameSize(fitted, view) && !sameSize(retriedSize, view)) {
       // An idempotent open can refer to a previous viewport. Retry once
       // per size rather than inferring success from the request alone.
       retriedSize = view
@@ -116,7 +127,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = ['Web 0.3.8 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = ['Web 0.3.9 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -127,11 +138,36 @@
   let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, intentEpoch = 0, connectedAt
   const network = new WutNetwork()
   let rtpJitter, rtpLost, inputDelay
-  let pendingFrames = 0
+  let pendingFrames = 0, snapshotLoad = 0
+  let snapshotSample
+  let hostSentFps, sentAt = -Infinity, latencyAt = -Infinity, metricsAt = -Infinity, metricsTimer
+  // Sample only the installed Android receiver. No new host requests or image reads.
+  let reportTimer
+  function reportVisibility() {
+    clearInterval(reportTimer)
+    if (!window.WutLocation || !visible() || closed) return
+    reportTimer = setInterval(() => {
+      if (!visible() || closed) return
+      const now = performance.now()
+      const live = state === 'Online'
+      const fresh = live && video.hidden && now - sentAt < sampleWindow
+      const painted = live && connectedAt != null ? recentFps(now) : undefined
+      const rate = painted && painted !== '—' ? Number(painted) : undefined
+      const sample = { state, mode: video.hidden ? 'snapshot' : 'rtc', reconnects: network.reconnects,
+        sent: fresh ? hostSentFps : undefined, painted: video.hidden ? rate : undefined,
+        presented: !video.hidden && streaming?.began != null ? rate : undefined,
+        rtt: live && now - latencyAt < sampleWindow ? latency : undefined,
+        height: live ? (video.hidden ? image.height : video.videoHeight) : undefined,
+        load: fresh && hostSentFps != null ? snapshotLoad : undefined,
+        ...(fresh && snapshotSample) }
+      window.WutLocation.postMessage(JSON.stringify({ sample }))
+    }, 1000)
+  }
+  const sampleWindow = 5000
   const recentPaints = []
   function recentFps(now) {
-    while (recentPaints.length && recentPaints[0] <= now-5000) recentPaints.shift()
-    const elapsed = Math.min(5000,now-connectedAt)
+    while (recentPaints.length && recentPaints[0] <= now-sampleWindow) recentPaints.shift()
+    const elapsed = Math.min(sampleWindow,now-(streaming?.began ?? connectedAt))
     return elapsed >= 1000 ? (recentPaints.length*1000/elapsed).toFixed(2) : '—'
   }
   const plan = () => {
@@ -140,7 +176,7 @@
       result.period = 1000 / session.snapshotRate
     }
     const adaptive = session.fps === 1 && session.mode === 'auto' && !session.fixedRate && session.snapshotRate === 1
-    return smart.adjust(result, adaptive ? network.snapshotPeriod(performance.now(),host) : 0)
+    return smart.adjust(result, adaptive ? network.snapshotPeriod(performance.now(),host,snapshotLoad) : 0,snapshotLoad)
   }
   const diagnostic = (stage, start, error) => {
     if (!direct) return
@@ -214,6 +250,11 @@
     geometry()
     const now = performance.now()
     const elapsed = connectedAt == null ? 0 : (now - connectedAt) / 1000
+    metricsAt = now
+    const live = state === 'Online' && visible()
+    const sent = live && video.hidden && now-sentAt < sampleWindow ? hostSentFps : undefined
+    const painted = video.hidden && live && elapsed >= 1 ? recentFps(now) : undefined
+    const rtt = live && now-latencyAt < sampleWindow ? latency : undefined
     const metrics = [tr('Receiver · current visit', 'เครื่องนี้ · รอบปัจจุบัน')]
     const summary = [detail.host, label(state)]
     if (autoFit && fitted) metrics.push('Auto Fit · ' + fitted.width + ' × ' + fitted.height + ' CSS px')
@@ -229,15 +270,20 @@
     if (network.goodput != null) metrics.push(tr('Last image payload ', 'ข้อมูลภาพล่าสุด ') + Math.round(network.goodput) + ' kbps')
     if (rtpJitter != null) metrics.push('RTP jitter ' + Math.round(rtpJitter * 1000) + ' ms')
     if (rtpLost != null) metrics.push(tr('RTP packets lost ', 'แพ็กเก็ต RTP ที่สูญหาย ') + rtpLost)
-    if (latency != null) metrics.push(tr('Session RTT ', 'เวลาไปกลับ ') + latency + ' ms')
+    if (video.hidden && connectedAt != null) {
+      metrics.push(tr('This tab · last 5 s', 'แท็บนี้ · 5 วิล่าสุด'))
+      metrics.push(tr('Host sent ', 'โฮสต์ส่ง ') + (sent?.toFixed(2) ?? '—') + ' FPS' +
+        tr(' · painted ', ' · วาดจริง ') + (painted ?? '—') + ' FPS')
+    }
+    metrics.push(tr('Session RTT ', 'เวลาไปกลับ ') + (rtt ?? '—') + ' ms')
     const height = video.hidden ? image.height : video.videoHeight
     if (height) {
-      const mode = video.hidden ? 'Snapshot' + (elapsed >= 1 ? ' · ' + recentFps(now) + ' FPS' : '') : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
+      const mode = video.hidden ? 'Snapshot' + (painted != null ? ' · ' + painted + ' FPS' : '') : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
       summary.push(mode + ' · ' + height + 'p')
     }
     metrics.push(tr('JSON sent ', 'ส่ง JSON ') + size(outbound) + tr(' · received ', ' · รับ ') + size(inbound))
     if (rtcBytes) metrics.push(tr('RTP video received ', 'รับภาพ RTP ') + size(rtcBytes))
-    if (host?.cpuPercent >= 85 || host?.gpuPercent >= 85 || host?.totalMiB > 0 && host.freeMiB != null && host.freeMiB < host.totalMiB * .1) {
+    if ((snapshotLoad && now-sentAt < sampleWindow) || host?.cpuPercent >= 85 || host?.gpuPercent >= 85 || host?.totalMiB > 0 && host.freeMiB != null && host.freeMiB < host.totalMiB * .1) {
       summary.unshift(tr('⚠ High host resource use', '⚠ เครื่องปลายทางใช้ทรัพยากรสูง'))
     }
     $('#summary').textContent = summary.join(' · ')
@@ -250,7 +296,8 @@
     if (host?.swapMiB != null) metrics.push('Swap · ' + Math.round(host.swapMiB) + ' MiB')
     if (host?.sessions != null) metrics.push(host.sessions + '/' + (host.unbounded ? '∞' : host.capacity) + tr(' sessions', ' เซสชัน'))
     const output = $('output')
-    Object.assign(output.dataset, { inbound, outbound, rtc: rtcBytes, rtt: latency ?? '' })
+    Object.assign(output.dataset, { inbound, outbound, rtc: rtcBytes, rtt: rtt ?? '',
+      sentFps: sent?.toFixed(2) ?? '', paintedFps: painted ?? '' })
     output.textContent = metrics.join('\n')
     smart.metrics()
   }
@@ -266,6 +313,8 @@
         if (entry.type !== 'inbound-rtp' || entry.kind !== 'video') return
         bytes += entry.bytesReceived || 0
         videoRate = entry.framesPerSecond
+        if (entry.framesDecoded > (pc.decoded || 0)) pc.lastDecode = performance.now()
+        pc.decoded = entry.framesDecoded
         rtpJitter = entry.jitter
         rtpLost = entry.packetsLost
       })
@@ -332,7 +381,8 @@
       inbound += received
       if (observation) observation.bytes += received
       if (closed) throw Error('Closed')
-      latency = Math.round(performance.now() - at)
+      latencyAt = performance.now()
+      latency = Math.round(latencyAt - at)
       return result
     }
     let error
@@ -356,7 +406,10 @@
         if (!response.ok) throw Object.assign(new Error('Gateway unavailable'), { status: response.status })
         const result = JSON.parse(decoder.decode(bytes))
         if (closed && body?.op !== 'close') throw new Error('Closed')
-        if (body) latency = Math.round(performance.now() - at)
+        if (body) {
+          latencyAt = performance.now()
+          latency = Math.round(latencyAt - at)
+        }
         endpoints = [origin, ...endpoints.filter(other => other !== origin)]
         return result
       } catch (e) {
@@ -371,7 +424,7 @@
     { ...args, op, host: session.host, token: session.token, id }, retry, observation)
   function schedule(delay) {
     clearTimeout(timer)
-    if (closed) return
+    if (closed || retired) return
     if (!delay && polling) nextPoll = true
     timer = setTimeout(poll, delay)
   }
@@ -379,6 +432,16 @@
     const pc = streaming
     streaming = null
     videoRate = rtpJitter = rtpLost = undefined
+    if (pc) {
+      clearTimeout(pc.deadline)
+      clearInterval(pc.monitor)
+      if (pc.callback != null) video.cancelVideoFrameCallback?.(pc.callback)
+      video.onplaying = null
+      recentPaints.length = 0
+      sentAt = -Infinity
+      snapshotSample = undefined
+      known = undefined
+    }
     pc?.close()
     video.srcObject = null
     video.hidden = true
@@ -386,8 +449,10 @@
   }
   async function unavailable(error) {
     if (closed) return
-    failures++
     const gone = error?.status === 410
+    if (gone) retired = true
+    if (streaming?.videoId) streaming.fallback?.({ transportFailed:true })
+    failures++
     const reason = gone ? tr('Session ended. A new tab cannot transfer live game state.', 'เซสชันสิ้นสุดแล้ว แท็บใหม่จะไม่ย้ายสถานะเกมที่กำลังเล่น')
       : direct && error?.error === 'recovering' ? tr('Host is restoring this tab. Retrying the same session…', 'Host กำลังกู้คืนแท็บนี้ กำลังลองเซสชันเดิมอีกครั้ง…')
       : error?.status === 429 ? tr('Connection busy. Retrying the same tab…', 'การเชื่อมต่อไม่ว่าง กำลังลองแท็บเดิมอีกครั้ง…')
@@ -408,7 +473,7 @@
     if (!gone && navigator.onLine) schedule(Math.min(30000, 1000 * 2 ** Math.min(5, failures - 1)))
   }
   async function poll() {
-    if (closed || joining || polling || applying || fitting || pendingActions) return
+    if (closed || retired || joining || polling || applying || fitting || pendingActions) return
     if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
     if (!connected) return join()
     const hidden = !visible()
@@ -431,7 +496,7 @@
     try {
       // Periodic metadata keeps the session alive even at 0 FPS and during
       // very long byte-debt intervals. Input never queues behind this permit.
-      permit = await smart.permit(hidden,!video.hidden,at,lastSnapshot,period,wait,ownsIntent)
+      permit = await smart.permit(hidden,!!streaming,at,lastSnapshot,period,wait,ownsIntent)
       // Reconcile lost controls even when images are frozen or throttled.
       if (permit.sleep && state !== 'Online') permit = {metadata:true,wait:1}
       if (permit.sleep) return schedule(nextPoll ? 0 : permit.sleep)
@@ -439,7 +504,8 @@
       metadataOnly = !!permit.metadata
       if (!metadataOnly) lastSnapshot = at
       const fps = kbps ? 1 : [1,2,5,10].find(rate => rate >= 1000 / period) || 10
-      const result = await rpc('frame', metadataOnly ? { metadataOnly, suspend: hidden } :
+      const videoId = streaming?.videoId
+      const result = await rpc('frame', metadataOnly ? { metadataOnly, suspend: hidden, videoId } :
         permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps} }, true, observation)
       const bytesIn = metadataOnly ? 0 : observation.bytes
       if (!metadataOnly && kbps) { network.charge(mode,at,bytesIn); charged=true }
@@ -449,7 +515,26 @@
       // A response begun before a switch, change of mode or input must not
       // replace the newer display or acknowledge a sequence after recovery.
       if (closed || version !== epoch) { retryAfterFit(); return schedule(0) }
+      if (videoId && streaming?.videoId === videoId) {
+        // An unchanged board can legitimately have no RTP payload. Require
+        // a fresh draw at the producer before treating decoder silence as a stall.
+        const stalled = result.videoMoving === true && streaming.lastDecode != null &&
+          performance.now() - streaming.lastDecode > 7000
+        if (result.videoActive !== true || stalled) return streaming.fallback()
+      }
       capability(result)
+      // Only current replies can replace measurements. The sender reports
+      // successful previous sends, never the requested rate of this capture.
+      sentAt = performance.now()
+      snapshotSample = metadataOnly || permit.probe ? undefined : {
+        requestedFps: fps, replyBytes: bytesIn,
+        frame: pending ? 'pending' : result.data ? 'image' : result.hash ? 'unchanged' : 'empty',
+        captureMs: result.captureMs, encodeMs: result.encodeMs
+      }
+      snapshotLoad = result.snapshotV2 === true && result.adaptiveFps === 10 &&
+        [1,2].includes(result.snapshotLoad) ? result.snapshotLoad : 0
+      hostSentFps = result.snapshotV2 === true && Number.isFinite(result.sentFps) &&
+        result.sentFps >= 0 && result.sentFps <= 120 ? result.sentFps : undefined
       if (pending) {
         // The authenticated session is alive. Do not issue an open, reset
         // control ownership or blank a playable image over a missed draw.
@@ -497,7 +582,9 @@
           }
         }
         // Count a corrupt frame as a failure only, and ignore stale decodes.
-        network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host })
+        network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host,
+          androidAuto: result.snapshotV2 === true && result.adaptiveFps === 10 &&
+            mode === 'auto' && session.fps === 1 && session.snapshotRate === 1 && !session.fixedRate })
       }
       if (!metadataOnly && image.width && state === 'Recovering') diagnostic('frame', at)
       acknowledge(result.seq)
@@ -508,6 +595,9 @@
       if (state !== 'Online') status('Online')
       else if (inputPaused && !pointerCleanup && (touchScroll || remoteKeys.size || pendingCleanup)) releaseInterruptedHolds()
       emit(result)
+      // A retained WUT2 session has no fresh per-tab rates until this first
+      // authenticated response. Keep its saved choice through a receiver reload.
+      if (direct?.peer && session.fps > 1 && visible() && !streaming && !applying) return void quality()
       void sampleVideo(streaming)
       const delay = metadataOnly ? permit.wait : smart.forced() ? 0 :
         Math.max(0, Math.min(20000,plan().period - (performance.now()-at)))
@@ -631,7 +721,7 @@
       await smart.join()
       connected = true
       schedule(0)
-      if (session.fps > 1 && visible()) void quality()
+      if (session.fps > 1 && visible() && !direct?.peer) void quality()
     } catch (e) { await unavailable(e) }
     finally { joining = false }
   }
@@ -812,6 +902,8 @@
     closed = true
     clearTimeout(timer)
     clearTimeout(fitTimer)
+    clearInterval(metricsTimer)
+    clearInterval(reportTimer)
     observer.disconnect()
     smart.leave()
     stopVideo()
@@ -836,33 +928,41 @@
     const active = visible()
     if (active === wasVisible) return
     wasVisible = active
+    reportVisibility()
+    recentPaints.length = 0
+    sentAt = latencyAt = -Infinity
     advance()
     smart.visibility()
     if (active) resize()
     if (!active) {
+      if (direct?.peer) stopVideo()
       releasePointer()
       releaseKeys()
       focusEpoch++
       window.WutKeyboard?.hide()
       if (docked) void toggleDetails(false)
     }
-    else if (connected && session.fps > 1 && !streaming && !applying) void quality()
+    else if (connected && navigator.onLine && session.fps > 1 && !streaming && !applying) void quality()
     // One outstanding request, with priority on return to a visible pane.
     network.resetMotion()
     if (active && network.response < 350 && !network.slow) lastSnapshot = -Infinity
     if (connected) schedule(0)
   }
-  window.addEventListener('pagehide', event => { if (!event.persisted) smart.leave() })
+  window.addEventListener('pagehide', event => {
+    if (direct?.peer) stopVideo()
+    if (!event.persisted) smart.leave()
+  })
   function setVisible(value) {
     if (typeof value !== 'boolean' || shown === value) return
     shown = value
     visibilityChange()
   }
+  reportVisibility()
   window.wutTab = { info, close, keyboard, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality(change = {},deferred = false) {
-    if (closed || applying || !connected) return
+    if (closed || retired || applying || !connected) return
     if (!deferred) cancelIntent()
     if (fitting) {
       pendingQuality = {...pendingQuality,...change}
@@ -873,8 +973,10 @@
     $('#height').disabled = $('#rate').disabled = true
     const requestedHeight = change.height ?? session.height
     const snapshotRate = change.snapshotRate ?? session.snapshotRate
-    const fps = smart.canVideo() ? change.fps ?? session.fps : 1
-    const height = fps===1 ? smart.captureHeight(requestedHeight) : requestedHeight
+    const target = change.fps ?? session.fps
+    const fps = smart.canVideo(target) ? target : 1
+    const peer = direct?.peer === true
+    const height = fps===1 || peer ? smart.captureHeight(requestedHeight) : requestedHeight
     $('#notice').textContent = ''
     stopVideo()
     try {
@@ -882,21 +984,51 @@
       const hostHeight = autoFit ? height : session.hostHeight
       // Snapshot-only changes already travel on capture. Do not resize
       // an old Host, or race a pending Auto Fit by changing its viewport.
+      let videoId
       if (fps !== 1 || session.fps !== 1) {
-        await rpc('quality', { height: hostHeight, fps, view })
+        const result = await rpc('quality', peer && fps !== 1
+          ? { height:hostHeight, fps:1, view, prepareVideo:fps }
+          : { height:hostHeight, fps, view })
+        if (peer && fps !== 1) {
+          videoId = result.videoId
+          if (!validHost(videoId)) throw Error('Video not available')
+        }
         session.hostHeight = hostHeight
         if (view) fitted = view
       }
       if (closed) return
       if (fps !== 1) {
-        if (!host.rtc) throw new Error("Relay unavailable")
+        if (!visible() || !navigator.onLine || !smart.canVideo(fps)) throw Error('Video suspended')
         const pc = streaming = new RTCPeerConnection({ iceServers: [] })
+        pc.videoId = videoId
+        const check = () => {
+          if (streaming !== pc || closed || !visible() || !navigator.onLine || !smart.canVideo(fps)) {
+            throw Error('Video suspended')
+          }
+        }
         pc.addTransceiver('video', { direction: 'recvonly' })
         pc.ontrack = ({ track }) => {
-          if (streaming !== pc) return
+          if (streaming !== pc || track.kind !== 'video') return
+          track.onended = () => pc.fallback?.()
           video.srcObject = new MediaStream([track])
           video.onplaying = () => {
-            if (streaming === pc) { video.hidden = false; image.hidden = true; emit(); schedule(0) }
+            if (streaming !== pc || !video.hidden) return
+            video.hidden = false
+            image.hidden = true
+            recentPaints.length = 0
+            sentAt = -Infinity
+            if (video.requestVideoFrameCallback) {
+              pc.began = performance.now()
+              const presented = now => {
+                if (pc !== streaming) return
+                recentPaints.push(now)
+                recentFps(now)
+                pc.callback = video.requestVideoFrameCallback(presented)
+              }
+              pc.callback = video.requestVideoFrameCallback(presented)
+            }
+            emit()
+            schedule(0)
           }
           video.play().catch(() => {})
         }
@@ -905,20 +1037,26 @@
           pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') resolve() }
           setTimeout(resolve, 3000)
         })
-        const { answer } = await rpc('rtc', { offer: pc.localDescription.toJSON() }, false)
+        check()
+        const { answer } = await rpc('rtc', { offer: pc.localDescription.toJSON(), videoId }, false)
+        check()
         if (answer?.type !== 'answer') throw new Error('No video')
         await pc.setRemoteDescription(answer)
-        const fallback = () => {
+        check()
+        const fallback = pc.fallback = ({ transportFailed = false } = {}) => {
           if (streaming !== pc) return
           stopVideo()
           $('#rate').value = '1'
-          $('#notice').textContent = 'WebRTC disconnected · Snapshot'
+          $('#notice').textContent = tr('WebRTC disconnected · Snapshot','วิดีโอขาดการเชื่อมต่อ · ใช้ Snapshot')
           $('#mode').disabled = false
           session.fps = 1
           smart.refresh()
           persist()
-          rpc('quality', { height: hostHeight, fps: 1 }).catch(() => {})
-          schedule(0)
+          // A failed metadata request already has a retry policy. Never
+          // bypass its backoff or poll a retired session after a 410.
+          if (transportFailed) return
+          if (navigator.onLine) rpc('quality', { height: hostHeight, fps: 1 }).catch(() => {})
+          if (state === 'Online' && navigator.onLine) invalidate()
         }
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'failed') fallback()
@@ -926,16 +1064,17 @@
             if (pc.connectionState === 'disconnected') fallback()
           }, 8000)
         }
-        setTimeout(() => { if (video.hidden) fallback() }, 12000)
+        pc.deadline = setTimeout(() => { if (video.hidden || !video.videoWidth) fallback() }, peer ? 6000 : 12000)
+        pc.monitor = setInterval(() => { if (streaming === pc && visible()) void sampleVideo(pc) }, 1000)
       }
       Object.assign(session, { height:requestedHeight, fps, snapshotRate })
     } catch {
       if (closed) return
       stopVideo()
-      $('#notice').textContent = 'Streaming unavailable · Snapshot'
+      $('#notice').textContent = tr('Streaming unavailable · Snapshot','ส่งวิดีโอไม่ได้ · ใช้ Snapshot')
       $('#rate').value = '1'
       session.fps = 1
-      await rpc('quality', { height: session.hostHeight, fps: 1 }).catch(() => {})
+      if (navigator.onLine) await rpc('quality', { height: session.hostHeight, fps: 1 }).catch(() => {})
     } finally {
       applying = false
       resize()
@@ -985,13 +1124,19 @@
     void quality(rate.startsWith('s') ? {fps:1,snapshotRate:Number(rate.slice(1))} :
       rate==='1' ? {fps:1,snapshotRate:1} : {fps:Number(rate)})
   }
-  $('#retry').onclick = () => { failures = 0; schedule(0) }
+  $('#retry').onclick = () => { retired = false; failures = 0; schedule(0) }
   $('#alternative').onclick = () => {
     if (alternate) window.dispatchEvent(new CustomEvent('wut-alternative', { detail: { host: alternate.id, url } }))
   }
   async function toggleDetails(open = $('#details').hidden) {
     if (open === !$('#details').hidden) return
     $('#details').hidden = !open
+    clearInterval(metricsTimer)
+    // A frozen or very slow tab may receive no new replies for 20 s. Age
+    // the open panel locally without issuing probes or waking a hidden tab.
+    if (open && !closed) metricsTimer = setInterval(() => {
+      if (!closed && visible() && performance.now()-metricsAt >= 950) emit()
+    }, 1000)
     $('#signal').setAttribute('aria-expanded', String(open))
     if (docked) {
       if (open) {
@@ -1130,10 +1275,15 @@
       visibilityChange()
     }
   }).observe(stage)
-  window.addEventListener('online', () => { resize(); invalidate() })
+  window.addEventListener('online', () => {
+    if (direct?.peer && connected && !streaming && session.fps > 1 && visible()) void quality()
+    resize()
+    invalidate()
+  })
   window.addEventListener('pageshow', e => { if (e.persisted) invalidate() })
   navigator.connection?.addEventListener('change', invalidate)
   window.addEventListener('offline', () => {
+    if (direct?.peer) stopVideo()
     advance()
     clearTimeout(timer)
     status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
