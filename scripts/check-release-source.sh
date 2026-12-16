@@ -5,7 +5,7 @@ test "$GITHUB_REPOSITORY" = thanawutmalirum29-creator/Wut-Browser
 test "$GITHUB_REF" = refs/heads/main
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 read -r _ _ _ version _ _ < <(python3 scripts/android_versions.py)
-test "$version" = 0.4.2
+test "$version" = 0.4.3
 test "$RELEASE_CHANNEL" = stable
 test "$RELEASE_TAG" = "v$version"
 refs=$(git ls-remote --refs origin refs/heads/main "refs/tags/v$version")

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="650" viewBox="0 0 840 650" role="img" aria-labelledby="t">
+<title id="t">Wut Browser 0.4.3 · แบบร่างลูกบอลคำสั่ง</title>
+<defs>
+ <g id="mail"><rect x="-16" y="-11" width="32" height="23" rx="4"/><path d="M-15-9 0 2 15-9"/><circle cx="15" cy="-10" r="6" fill="#73edcf" stroke="#26283a"/></g>
+ <g id="play"><path fill="currentColor" stroke="none" d="M-9-15 15 0-9 15Z"/></g>
+ <g id="skip"><use href="#play"/><path d="M16-13V13"/></g>
+ <g id="again"><path d="M-12-8A14 14 0 1 1-13 7M-12-17V-6H-2"/></g>
+ <g id="row"><use href="#mail" x="122"/><use href="#play" x="221"/><use href="#skip" x="320"/><use href="#again" x="419"/></g>
+</defs>
+<rect width="840" height="650" fill="#10121c" rx="28"/>
+<g font-family="Noto Sans Thai,Tahoma,sans-serif" fill="#edf0fd">
+<text x="40" y="53" font-size="28" font-weight="bold">Wut Browser 0.4.3</text><text x="798" y="53" text-anchor="end" font-size="22" fill="#8ee5d3">แบบร่าง · ลูกบอลคำสั่ง</text>
+<rect x="39" y="85" width="461" height="519" fill="#1b1e2e" rx="30" stroke="#43455c"/>
+<text x="70" y="136" font-size="25" font-weight="bold">คำสั่งด่วน</text><text x="454" y="136" font-size="30" fill="#c0c5dd">×</text>
+<path stroke="#393d53" d="M65 155H475M65 304H475M65 448H475"/>
+<g font-size="20" fill="#b5b0fb"><text x="70" y="193">จอนี้</text><text x="70" y="339">ทุกจอที่พร้อม</text><text x="70" y="485">จัดหน้าจอ</text></g>
+<g fill="#2b2e45"><rect x="70" y="211" width="399" height="72" rx="22"/><rect x="70" y="357" width="399" height="72" rx="22"/><rect x="70" y="503" width="399" height="72" rx="22"/></g>
+<g stroke="currentColor" color="#dddafa" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" fill="none">
+<use href="#row" y="247"/><use href="#row" y="393" color="#83e0cf"/>
+<path d="M122 521l15 6v10q0 11-15 20-15-9-15-20v-10z"/><rect x="204" y="525" width="34" height="28" rx="4"/><path d="M221 526v26M305 535v-10h10m10 0h10v10m0 8v10h-10m-10 0h-10v-10M404 529h30m-30 10h30m-30 10h30"/>
+</g>
+<circle cx="663" cy="167" r="53" fill="#9786fa"/><g fill="#201539"><circle cx="651" cy="155" r="7"/><circle cx="675" cy="155" r="7"/><circle cx="651" cy="179" r="7"/><circle cx="675" cy="179" r="7"/></g>
+<text x="663" y="261" text-anchor="middle" font-size="21" fill="#dfdbff">แตะเพื่อเปิด · ลากเพื่อย้าย</text>
+<g stroke="currentColor" color="#9bede0" stroke-linejoin="round" stroke-linecap="round" stroke-width="3" fill="none"><use href="#mail" x="558" y="336"/><use href="#play" x="558" y="398"/><use href="#skip" x="558" y="460"/><use href="#again" x="558" y="522"/></g>
+<g font-size="21"><text x="598" y="344">รับคำเชิญ</text><text x="598" y="406">เริ่มเกม</text><text x="598" y="468">ดำเนินการต่อ</text><text x="598" y="530">เล่นกับเพื่อนอีกครั้ง</text></g>
+</g></svg>
