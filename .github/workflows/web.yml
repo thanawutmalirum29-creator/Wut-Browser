@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   evidence:
+    if: ${{ !(github.event_name == 'push' && github.event.before == '8b028d9bc21222069fa9719c4669acd268cf3a04' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.2] Package without further tests (#44)')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

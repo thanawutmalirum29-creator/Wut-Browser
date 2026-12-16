@@ -7,6 +7,9 @@ test "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 35
 adb install -t app/build/clock-fixture/chart.apk
 adb install -t app/build/outputs/apk/debug/app-debug.apk
 adb install -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+# A cold emulator can still be showing the lock screen after installation.
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
 logs=app/build/clock-tests
 mkdir -p "$logs"
 adb shell am instrument -w -e class dev.wut.browser.lab.LabDeviceTest \

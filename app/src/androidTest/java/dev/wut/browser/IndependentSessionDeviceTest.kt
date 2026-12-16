@@ -126,6 +126,25 @@ class IndependentSessionDeviceTest {
                             .put("measuredPaneBudget", budget).put("expansionGated", gated))
                     }
                 }
+                if (mode == "independent" && count == 2) main {
+                    engine.setVisibleTabs(ids.reversed())
+                    if (engine.tabWarning != null) engine.respondToTabWarning(true)
+                    engine.selectTab(ids.first())
+                    engine.splitRatio = .35f
+                    assertTrue(engine.saveWorkspace("Two accounts"))
+                    val layout = engine.workspaces.single { it.name == "Two accounts" }
+                    engine.setVisibleTabs(ids)
+                    engine.selectTab(ids.last())
+                    engine.splitRatio = .5f
+                    engine.openWorkspace(layout)
+                    if (engine.tabWarning != null) engine.respondToTabWarning(true)
+                    assertEquals(ids.reversed(), engine.visibleIds.toList())
+                    assertEquals(ids.first(), engine.selectedId)
+                    assertEquals(.35f, engine.splitRatio, 0f)
+                    assertEquals(count, engine.webViewCount)
+                    engine.removeWorkspace(layout)
+                    engine.setVisibleTabs(ids.take(1))
+                }
                 val readings = JSONArray()
                 ids.forEach { id ->
                     assertSame(views[id], main { engine.webView(id) })

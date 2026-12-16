@@ -81,6 +81,15 @@ def cases(path):
     return found
 
 
+def fetch_checks(job, directory, source_root):
+    """Bind each report to the successful producer, even after partial reruns."""
+    for name in ("core", "app", "lint"):
+        producer = job("android-" + name)
+        producer.require_steps("android-" + name, ["Run Android check", "Upload Android reports"])
+        producer.download("android-" + name, directory / name)
+    validate_units(directory, source_root)
+
+
 def validate_units(directory, source_root):
     """Require all Kotlin unit tests, including backtick names, across both modules."""
     for component in ("app", "core"):
@@ -388,10 +397,10 @@ def validate_evidence(evidence, source_sha, source_root):
 
 
 def require_endurance(channel, run):
-    require(channel == "stable" and (VERSION, CODE) == ("0.4.1", 17)
+    require(channel == "stable" and (VERSION, CODE) == ("0.4.2", 18)
             and run.get("event") == "push" and run.get("head_branch") == "main"
             and (run.get("head_commit") or {}).get("message", "").startswith(f"[publish-stable-v{VERSION}] "),
-            "Stable publication requires the designated v0.4.1/code 17 main push")
+            "Stable publication requires the designated v0.4.2/code 18 main push")
     return release_workload(channel)
 
 
@@ -492,8 +501,7 @@ def validate_run(evidence, tested, root, endurance, channel):
     bundle = verify_bundle(root / "inputs", item, tested, tree, run["id"], build.attempt)
     import shutil
     shutil.rmtree(root / "inputs")
-    build.download("build-reports-and-debug-apk", root / "build")
-    validate_units(root / "build", source_root)
+    fetch_checks(job, root / "build", source_root)
     artifact = job("device-tests").download("android-device-test-evidence", root / "canonical")
     roots = [path.parent for path in (root / "canonical").rglob("android-tests.json")]
     require(len(roots) == 1, "Full controlled-suite artifact is absent or ambiguous (migration-only is insufficient)")
@@ -520,7 +528,9 @@ def validate_run(evidence, tested, root, endurance, channel):
             lanes[lane] = paths[0].parent
         require(compare(tested, lanes, roots[0], bundle) == verification["shadowComparison"],
                 "Qualification no longer matches raw evidence")
-    job("cloud-play")
+    from impact import CLOUD_PLAY
+    for shard in CLOUD_PLAY:
+        job(shard)
     for count, minutes in workloads(endurance):
         name = f"cloud-streams-{count}-{minutes}"
         job(f"cloud-endurance-{minutes}" if minutes else f"cloud-smoke-{count}").download(name, root / "cloud" / name)

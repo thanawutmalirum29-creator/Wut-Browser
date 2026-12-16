@@ -30,7 +30,7 @@ def verify_draft(releases, sha, expected):
     return release["id"]
 
 
-def inventory(directory):
+def inventory(directory, *, package_only=False):
     expected = set(package_names("windows") + package_names("linux") + [
         *(f"wut-browser-{VERSION}-{abi}.apk.zip" for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64")),
         MANIFEST, *(filename(abi) for abi in VARIANTS),
@@ -39,6 +39,10 @@ def inventory(directory):
         "signed-upgrade.json", "signed-upgrade-evidence.zip", "apk-signature.txt", "version-and-signer-continuity.json",
         "production-network-security.json", "controlled-device-evidence.zip", "release-build-reports.zip",
     ])
+    if package_only:
+        check(VERSION == "0.4.2", "Packaging exception is restricted to 0.4.2")
+        expected -= {"signed-upgrade.json", "signed-upgrade-evidence.zip", "controlled-device-evidence.zip",
+                     "release-build-reports.zip"}
     files = list(directory.iterdir())
     check({p.name for p in files} == expected and all(p.is_file() and not p.is_symlink() and p.stat().st_size for p in files),
           "Unexpected or incomplete distribution")

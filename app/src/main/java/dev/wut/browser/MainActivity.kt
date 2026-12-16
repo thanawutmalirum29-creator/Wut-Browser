@@ -45,6 +45,7 @@ import dev.wut.browser.engine.BrowserHost
 import dev.wut.browser.network.AndroidNetworkMonitor
 import dev.wut.browser.network.ManualNetworkDiagnostics
 import dev.wut.browser.ui.BrowserScreen
+import dev.wut.browser.ui.HostOnlyScreen
 
 class MainActivity : ComponentActivity(), BrowserHost {
     lateinit var engine: BrowserEngine; private set
@@ -125,16 +126,8 @@ class MainActivity : ComponentActivity(), BrowserHost {
         // construction probes WebView features, so handle this before opening a session.
         if (runCatching { android.webkit.WebView.getCurrentWebViewPackage() }.getOrNull() == null) {
             val thai = resources.configuration.locales[0].language == "th"
-            AlertDialog.Builder(this)
-                .setTitle("Wut Browser")
-                .setMessage(if (thai) "โปรดเปิดใช้หรืออัปเดต Android System WebView ในการตั้งค่า Android แล้วเปิด Wut Browser อีกครั้ง"
-                    else "Enable or update Android System WebView in Android settings, then reopen Wut Browser.")
-                .setPositiveButton(if (thai) "เปิดการตั้งค่า" else "Open settings") { _, _ ->
-                    runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_SETTINGS)) }
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .setOnDismissListener { finish() }
-                .show()
+            enableEdgeToEdge()
+            setContent { HostOnlyScreen(this, thai) }
             return
         }
         enableEdgeToEdge()

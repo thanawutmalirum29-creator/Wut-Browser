@@ -276,13 +276,15 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         if (panel != null) ModalBottomSheet(onDismissRequest = { panel = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().heightIn(max = (config.screenHeightDp * .86f).dp).padding(horizontal = 20.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(when (panel) { "updates" -> t("App update", "อัปเดตแอป"); "settings" -> t("Settings", "ตั้งค่า"); "network" -> t("Network", "เครือข่าย"); "profiles" -> t("Profiles", "โปรไฟล์"); "performance" -> t("Performance", "ประสิทธิภาพ"); "games" -> t("Your games", "เกมของคุณ"); else -> "WUT BROWSER" }, fontWeight = FontWeight.Bold, fontSize = 23.sp, modifier = Modifier.weight(1f))
+                    Text(when (panel) { "updates" -> t("App update", "อัปเดตแอป"); "settings" -> t("Settings", "ตั้งค่า"); "network" -> t("Network", "เครือข่าย"); "profiles" -> t("Profiles", "โปรไฟล์"); "performance" -> t("Performance", "ประสิทธิภาพ"); "games" -> t("Your games", "เกมของคุณ"); "workspace" -> "Workspace"; else -> "WUT BROWSER" }, fontWeight = FontWeight.Bold, fontSize = 23.sp, modifier = Modifier.weight(1f))
                     IconButton(onClick = { panel = null }) { Icon(Icons.Default.Close, t("Close", "ปิด")) }
                 }
                 when (panel) {
                     "updates" -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         UpdateCenter(activity, engine, th)
                     }
+                    "workspace" -> WorkspacePanel(engine, th, onDismiss = { panel = null },
+                        onConfirm = { text, action -> confirm = text to action })
                     "settings" -> SettingsPanel(activity, engine, th)
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
                     "performance" -> PerformancePanel(activity, engine, diagnostics, th)
@@ -323,6 +325,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         MenuRow(Icons.Default.Wifi, t("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ")) { panel = "network" }
                         MenuRow(Icons.Default.Settings, t("Settings & updates", "ตั้งค่าและอัปเดต")) { panel = "settings" }
                         MenuRow(Icons.Default.Science, t("Open local test lab", "เปิดเว็บทดสอบในเครื่อง")) { openIndependent(TEST_URL, isGame = false); panel = null }
+                        MenuRow(Icons.Default.Dashboard, "Workspace · Smart Multi-Screen") { panel = "workspace" }
                         selected?.let { current ->
                             engine.signInStart(current.id)?.takeIf { current.openerTabId == null }?.let { start ->
                                 MenuRow(Icons.Default.OpenInBrowser, t("Open game for Google sign-in", "เปิดเกมเพื่อล็อกอิน Google")) {
@@ -390,7 +393,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 confirmButton = { TextButton(onClick = { if (engine.renameTab(id, tabName)) renamingTab = null }) { Text(t("Save", "บันทึก")) } },
                 dismissButton = { TextButton(onClick = { renamingTab = null }) { Text(t("Cancel", "ยกเลิก")) } })
         }
-        if (splitPicker) SplitPicker(engine, th, onDismiss = { splitPicker = false })
+        if (splitPicker) SplitPicker(engine, th, onDismiss = { splitPicker = false },
+            onWorkspace = { splitPicker = false; panel = "workspace" })
         chooserSlot?.let { slot ->
             AlertDialog(onDismissRequest = { chooserSlot = null }, title = { Text(t("Choose a tab", "เลือกแท็บ")) }, text = {
                 LazyColumn { items(engine.tabs, key = { it.id }) { tab ->
@@ -442,7 +446,7 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
                         else CircularProgressIndicator(Modifier.padding(start = 5.dp).size(12.dp), strokeWidth = 1.5.dp)
                     }
                     if (tab.isGame) Icon(Icons.Default.SportsEsports, if (th) "ป้องกันเซสชันเกม" else "Protected game session", Modifier.padding(start = 3.dp).size(12.dp))
-                    if (tab.muted) Icon(Icons.Default.VolumeOff, if (th) "ปิดเสียง" else "Muted", Modifier.padding(start = 4.dp).size(13.dp))
+                    if (tab.muted && engine.muteSupported) Icon(Icons.Default.VolumeOff, if (th) "ปิดเสียง" else "Muted", Modifier.padding(start = 4.dp).size(13.dp))
                     if (tab.state == TabLifecycle.Disconnected) Icon(Icons.Default.ErrorOutline, if (th) "มีปัญหา" else "Disconnected", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
                     if (tab.keepAlive) Icon(Icons.Default.Bolt, if (th) "คงการทำงาน" else "Keep running", Modifier.size(12.dp), tint = MaterialTheme.colorScheme.secondary)
                 }
@@ -498,8 +502,8 @@ private fun AddressBar(engine: BrowserEngine, th: Boolean, onLibrary: () -> Unit
 
 @Composable
 private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, gaming: Boolean, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
-    var ratio by rememberSaveable { mutableFloatStateOf(.5f) }
-    var rowRatio by rememberSaveable { mutableFloatStateOf(.5f) }
+    var ratio by engine::splitRatio
+    var rowRatio by engine::rowRatio
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = maxWidth > maxHeight
         val widthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
@@ -562,7 +566,8 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
         }
         if (tab.progress in 1..99) LinearProgressIndicator(progress = { tab.progress / 100f }, Modifier.fillMaxWidth().height(2.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            AndroidView(factory = { FrameLayout(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
+            AndroidView(factory = { PaneFrame(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
+                frame.split = engine.visibleIds.size > 1
                 val view = engine.webView(id)
                 if (view != null && view.parent !== frame) {
                     (view.parent as? ViewGroup)?.removeView(view)
@@ -891,7 +896,72 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
     }, dismissButton = { TextButton(onClick = onDismiss) { Text(t("Cancel", "ยกเลิก")) } })
 }
 
-@Composable private fun SplitPicker(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit) {
+@Composable
+private fun WorkspacePanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit,
+                           onConfirm: (String, () -> Unit) -> Unit) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    var label by remember { mutableStateOf("") }
+    var invalid by remember { mutableStateOf(false) }
+    val name = label.trim()
+    val replace = engine.workspaces.any { it.name == name }
+    val settings = engine.settings
+    fun describe(ids: List<String>, focus: Int) = ids.mapIndexed { index, id ->
+        val profile = engine.profiles.find { it.id == id }
+        val mode = if (profile?.cloud != null) "Cloud" else "Local"
+        val mark = if (index == focus) "● " else ""
+        "$mark${index + 1}. ${profile?.name ?: "?"} · $mode"
+    }.joinToString("\n")
+    fun save() {
+        invalid = !engine.saveWorkspace(name)
+        if (!invalid) label = ""
+    }
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (settings.smartResources) {
+            Toggle("Smart Multi-Screen", settings.smartMultiScreen) {
+                engine.updateSettings(settings.copy(smartMultiScreen = it))
+            }
+            Text(t("Tap a pane to prioritize it. Other panes can use less detail in Local Auto and Cloud Auto snapshots.",
+                "แตะจอที่ต้องการควบคุมเพื่อให้ได้ทรัพยากรก่อน จออื่นจะปรับลดความละเอียดเมื่อใช้ Local Auto หรือภาพนิ่ง Cloud Auto"), fontSize = 13.sp)
+        } else Text(t("Turn on Smart resource management in Settings to use Smart Multi-Screen.",
+            "เปิดการจัดการทรัพยากรอัตโนมัติในตั้งค่าเพื่อใช้ Smart Multi-Screen"))
+        HorizontalDivider()
+        Text(t("Current layout", "ชุดจอปัจจุบัน"), fontWeight = FontWeight.SemiBold)
+        if (engine.visibleIds.isEmpty()) Text(t("Open a tab to save a layout.", "เปิดแท็บก่อนบันทึกชุดจอ"))
+        else Text(describe(engine.visibleIds.mapNotNull { engine.tab(it)?.profileId },
+            engine.visibleIds.indexOf(engine.selectedId)), fontSize = 14.sp)
+        if (engine.visibleIds.isNotEmpty()) Text(t("● Controlled pane. Reuses open tabs. Closed tabs reopen at the profile’s last page. Cloud may start a new session.",
+            "● จอที่ควบคุมอยู่ ใช้แท็บเดิมถ้ายังเปิดอยู่ แท็บที่ปิดจะเปิดหน้าล่าสุดของโปรไฟล์ คลาวด์อาจเริ่มเซสชันใหม่"), fontSize = 12.sp)
+        OutlinedTextField(value = label, onValueChange = {
+            label = it.filterNot(Char::isISOControl).take(60)
+            invalid = false
+        }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text(t("Workspace name", "ชื่อชุดจอ")) })
+        Button(enabled = name.isNotEmpty() && engine.visibleIds.isNotEmpty(), onClick = {
+            if (replace) onConfirm(t("Replace “$name” with the current layout?", "บันทึกชุดจอปัจจุบันทับ “$name” หรือไม่"), ::save)
+            else save()
+        }) { Text(if (replace) t("Replace layout", "บันทึกทับ") else t("Save workspace", "บันทึกชุดจอ")) }
+        if (invalid) Text(t("Use one saved main tab per profile. Popups cannot be saved.",
+            "ใช้แท็บหลักที่บันทึกแล้วหนึ่งแท็บต่อโปรไฟล์ ไม่รวมป๊อปอัป"), color = MaterialTheme.colorScheme.error)
+        if (engine.workspaces.isNotEmpty()) Text(t("Saved workspaces", "ชุดจอที่บันทึกไว้"), fontWeight = FontWeight.SemiBold)
+        engine.workspaces.forEach { space ->
+            ElevatedCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(space.name, fontWeight = FontWeight.SemiBold)
+                        Text(describe(space.profiles, space.focus), fontSize = 12.sp)
+                    }
+                    TextButton(onClick = { onDismiss(); engine.openWorkspace(space) }) { Text(t("Open", "เปิด")) }
+                    IconButton(onClick = {
+                        onConfirm(t("Remove “${space.name}”? Tabs and profiles will stay.",
+                            "ลบชุดจอ “${space.name}” หรือไม่ แท็บและโปรไฟล์จะยังอยู่")) { engine.removeWorkspace(space) }
+                    }) { Icon(Icons.Default.DeleteOutline, t("Remove workspace", "ลบชุดจอ")) }
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun SplitPicker(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit, onWorkspace: () -> Unit) {
     val limit = engine.resourceGuidance.maxVisiblePanes
     var chosen by remember { mutableStateOf(engine.visibleIds.toList()) }
     AlertDialog(onDismissRequest=onDismiss,title={Text(if(th) "แบ่งพื้นที่เล่น" else "Split your play space")},text={Column {
@@ -903,7 +973,12 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
         LazyColumn(Modifier.heightIn(max=280.dp)) {items(engine.tabs,key={it.id}) {tab -> Row(Modifier.fillMaxWidth().clickable {chosen=if(tab.id in chosen)chosen-tab.id else chosen+tab.id},verticalAlignment=Alignment.CenterVertically) {
             Checkbox(tab.id in chosen,{chosen=if(tab.id in chosen)chosen-tab.id else chosen+tab.id});Text(tab.displayTitle,maxLines=1,overflow=TextOverflow.Ellipsis)
         } } }
-    }},confirmButton={TextButton(onClick={engine.setVisibleTabs(chosen);onDismiss()},enabled=chosen.isNotEmpty()) {Text(if(th) "แสดง" else "Show")}},dismissButton={TextButton(onClick=onDismiss){Text(if(th) "ยกเลิก" else "Cancel")}})
+    }},confirmButton={TextButton(onClick={engine.setVisibleTabs(chosen);onDismiss()},enabled=chosen.isNotEmpty()) {Text(if(th) "แสดง" else "Show")}}, dismissButton = {
+        Row {
+            TextButton(onClick = onWorkspace) { Text("Workspace") }
+            TextButton(onClick = onDismiss) { Text(if (th) "ยกเลิก" else "Cancel") }
+        }
+    })
 }
 
 @Composable
@@ -1229,8 +1304,8 @@ private fun resourceReason(reason: String, th: Boolean): String {
             Metric(t("Resident WebView budget","งบจำนวน WebView"), s.customResidentCap.toString())
             Slider(value = s.customResidentCap.toFloat(), onValueChange = { engine.updateSettings(s.copy(customResidentCap = it.roundToInt().coerceIn(1, 16))) }, valueRange = 1f..16f, steps = 14)
         }
-        Text(t("Save resources recommends one live tab, requests 60 Hz and pauses idle ordinary tabs after 15 seconds. Automatic uses these settings on low-RAM phones.",
-            "โหมดประหยัดแนะนำให้โหลดทีละแท็บ ขอใช้จอ 60 Hz และพักแท็บทั่วไปที่ไม่ได้ใช้งานหลัง 15 วินาที โหมดอัตโนมัติใช้การตั้งค่านี้บนเครื่อง RAM น้อย"), fontSize = 11.sp)
+        Text(t("Save resources recommends one live tab, requests 60 Hz and pauses idle ordinary tabs after 15 seconds. Automatic uses these settings on low-RAM phones. Otherwise, while a game is visible, Automatic pauses idle ordinary tabs after 60 seconds or 30 seconds under pressure.",
+            "โหมดประหยัดแนะนำให้โหลดทีละแท็บ ขอใช้จอ 60 Hz และพักแท็บทั่วไปที่ไม่ได้ใช้งานหลัง 15 วินาที โหมดอัตโนมัติใช้การตั้งค่านี้บนเครื่อง RAM น้อย ส่วนเครื่องอื่นเมื่อแสดงเกมจะพักแท็บทั่วไปที่ไม่ได้ใช้หลัง 60 วินาที หรือ 30 วินาทีเมื่อเครื่องมีภาระสูง"), fontSize = 11.sp)
         Text(t("Full screen", "เต็มจอ"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
         FullscreenOptions(th, s.fullscreenMode) { engine.updateSettings(s.copy(fullscreenMode = it)) }
         Toggle(t("Reduce browser effects","ลดเอฟเฟกต์ของเบราว์เซอร์"),s.reduceBrowserEffects){engine.updateSettings(s.copy(reduceBrowserEffects=it))}

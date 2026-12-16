@@ -11,7 +11,8 @@ object ProfileRetirements {
 
     private fun validateReferences(snapshot: BrowserSnapshot, ids: Set<String>) {
         validateIds(ids)
-        require(snapshot.profiles.none { it.id in ids } && snapshot.tabs.none { it.profileId in ids }) {
+        require(snapshot.profiles.none { it.id in ids } && snapshot.tabs.none { it.profileId in ids } &&
+            snapshot.workspaces.none { space -> space.profiles.any { it in ids } }) {
             "Retired profile still has active references"
         }
         require(snapshot.profileOperations.none { it.profileId in ids && it.kind != ProfileOperationKind.DELETE }) {
@@ -66,6 +67,7 @@ object ProfileRetirements {
         val remainingTabs = snapshot.tabs.filter { it.profileId !in retired }
         val migrated = snapshot.copy(tabs = remainingTabs,
             profiles = snapshot.profiles.filter { it.id !in retired },
+            workspaces = snapshot.workspaces.filter { space -> space.profiles.none { it in retired } },
             selectedTabId = snapshot.selectedTabId?.takeIf { id -> remainingTabs.any { it.id == id } }
                 ?: remainingTabs.firstOrNull()?.id,
             profileOperations = operations, retiredProfileIds = retired)

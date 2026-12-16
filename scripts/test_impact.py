@@ -69,9 +69,10 @@ class Scheduling(unittest.TestCase):
     def test_suite_hashes_pin_environment_configuration_and_artifact_digest(self):
         old = deepcopy(self.plan)
         ci.record_inputs(old, True)
-        self.assertEqual(len(old["suites"]["android"]), 11)
+        self.assertEqual(len(old["suites"]["android"]), 15)
         ci.record_inputs(self.plan)
-        self.assertEqual(len(self.plan["suites"]["android"]), 3)
+        self.assertEqual(set(self.plan["suites"]["android"]), {"build", "android-app", "android-core",
+                         "android-lint", "device-tests", "device-tests-api35-regression"})
         self.plan["environment"]["ImageVersion"] = "2"
         ci.record_inputs(self.plan, True)
         self.assertNotEqual(old["suites"]["host"], self.plan["suites"]["host"])
@@ -186,6 +187,21 @@ class Scheduling(unittest.TestCase):
                     expected = ci.suites("android", qualify=not draft_only, development=draft_only)
                     self.assertEqual(set(plan["suites"]["android"]), set(expected))
                     self.assertEqual("device-tests" in expected, not draft_only)
+
+    def test_incomplete_parallel_jobs_cannot_satisfy_a_suite(self):
+        failed = dict(self.run, status="completed", conclusion="failure")
+        for group, required in (("cloud", {"cloud-play-1", "cloud-play-2", "cloud-play-3", "cloud-play-4"}),
+                                ("android", {"android-app", "android-core", "android-lint", "build"})):
+            names = ("evidence", *ci.suites(group), "cloud-host")
+            self.assertTrue(required.issubset(names))
+            rows = [dict(name=name, status="completed", conclusion="success", run_id=8, run_attempt=1,
+                         head_sha=self.prev) for name in names]
+            rows[-1]["conclusion"] = "failure"
+            with patch.object(ci, "api", return_value={"jobs": rows, "total_count": len(rows)}):
+                self.assertTrue(ci.successful_group(failed, group, False))
+                for name in required:
+                    with self.subTest(name=name), patch.dict(rows[names.index(name)], conclusion="skipped"):
+                        self.assertFalse(ci.successful_group(failed, group, False))
 
     def test_failed_draft_device_keeps_only_independently_verified_siblings(self):
         failed = dict(self.run, status="completed", conclusion="failure")

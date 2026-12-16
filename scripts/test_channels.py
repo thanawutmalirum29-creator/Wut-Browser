@@ -59,17 +59,24 @@ class Channels(unittest.TestCase):
                 require_release_measurements(dict(report, **bad))
         from unittest.mock import patch
         with patch("android_versions.VERSION", "0.4.2"), patch("android_versions.CODE", 18):
+            require_release_measurements(report)
+            for event, payload in [
+                ("pull_request", {"pull_request": {"title": "[qualify-shards] 0.4.2", "head": {"repo": {"full_name": REPO}}}}),
+                ("push", {"head_commit": {"message": "[publish-stable-v0.4.2] ship"}}),
+            ]:
+                self.assertEqual(remaining(channel_for(event, payload)), [])
+        with patch("android_versions.VERSION", "0.4.3"), patch("android_versions.CODE", 19):
             with self.assertRaises(SystemExit):
                 require_release_measurements(report)
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "smoke"), ("cloud", "stable")]:
-            pr = {"title": "[qualify-" + marker + "-v0.4.1] candidate", "head": {"repo": {"full_name": REPO}}}
+            pr = {"title": "[qualify-" + marker + "-v0.4.2] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")
         for tier in ("preview", "stable"):
-            policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.4.1] ship"}})
+            policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.4.2] ship"}})
             self.assertEqual(policy, "smoke")
             self.assertEqual(remaining(policy), [])
         with self.assertRaises(SystemExit):

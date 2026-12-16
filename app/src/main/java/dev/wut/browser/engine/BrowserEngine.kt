@@ -56,6 +56,7 @@ import dev.wut.browser.BuildConfig
 import dev.wut.browser.core.BrowserProfile
 import dev.wut.browser.core.BrowserSettings
 import dev.wut.browser.core.BrowserSnapshot
+import dev.wut.browser.core.Workspace
 import dev.wut.browser.core.BrowserTab
 import dev.wut.browser.core.AppliedNetworkRoute
 import dev.wut.browser.core.AdaptivePerformanceState
@@ -115,7 +116,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     val networkIssues = mutableStateListOf<WebViewNetworkIssue>()
     var settings by mutableStateOf(BrowserSettings()); private set
     var selectedId by mutableStateOf<String?>(null); private set
-    var visibleIds by mutableStateOf<Set<String>>(emptySet()); private set
+    // Set equality ignores order, but restoring the same panes in another order must redraw.
+    var visibleIds by mutableStateOf<Set<String>>(emptySet(), androidx.compose.runtime.referentialEqualityPolicy()); private set
+    val workspaces = mutableStateListOf<Workspace>()
+    var splitRatio by mutableStateOf(.5f)
+    var rowRatio by mutableStateOf(.5f)
     var networkAvailable by mutableStateOf(true); private set
     var webViewCount by mutableStateOf(0); private set
     var notice by mutableStateOf<String?>(null); private set
@@ -267,20 +272,20 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     if (profiles.none { it.id == DEFAULT_PROFILE }) profiles.add(0, BrowserProfile())
                     snapshot.profileOperations.forEach(::putProfileOperation)
                     favorites.addAll(snapshot.favorites)
+                    workspaces.addAll(snapshot.workspaces)
                     tabs.addAll(snapshot.tabs.map { tab ->
                         val unavailable = profiles.none { it.id == tab.profileId } || (tab.profileId != DEFAULT_PROFILE && !multiProfileSupported)
-                        tab.copy(state = if (unavailable) TabLifecycle.Disconnected else TabLifecycle.Unloaded, progress = 0,
+                        tab.copy(muted = !resumeSelection || tab.muted, state = if (unavailable) TabLifecycle.Disconnected else TabLifecycle.Unloaded, progress = 0,
                             error = if (unavailable) "The saved profile is unavailable. Its ID was preserved; no replacement session was opened. / โปรไฟล์ที่บันทึกไว้ไม่พร้อมใช้งาน คงรหัสเดิมไว้และไม่ได้เปิดเซสชันอื่นแทน" else null)
                     })
                     tabs.forEach { tab -> tab.openerTabId?.let { popupOpeners[tab.id] = it } }
                     sessionReady = true
                     reconcileRetiredProfiles()
-                    val bootstrap = ensureTabRecord()
-                    // A fresh launch restores the list only. Recreating the same Activity
-                    // keeps its selection, including a blank workspace with no selected tab.
-                    selectedId = bootstrap?.id ?: if (resumeSelection) {
-                        snapshot.selectedTabId?.takeIf { id -> tabs.any { it.id == id } }
-                    } else tabs.firstOrNull { it.url == BLANK_PAGE && it.openerTabId == null && it.cloud == null }?.id
+                    // A cold launch restores metadata only. No implicit tab or independent
+                    // profile is created until the user explicitly opens one.
+                    selectedId = if (resumeSelection) snapshot.selectedTabId?.takeIf { id ->
+                        tabs.any { it.id == id }
+                    } else null
                     visibleIds = setOfNotNull(selectedId)
                     tabs.filter { it.id != selectedId }.forEach {
                         deferredTabs[it.id] = "Restored tab metadata. Select this tab to load it. / คืนรายการแท็บแล้ว เลือกแท็บเพื่อโหลด"
@@ -288,7 +293,6 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     // Migration has already checkpointed the combined journal and removed
                     // retired references. Resolve only exact recorded IDs before any view loads.
                     profileOperationStates.values.toList().forEach { checkpointProfileOperation(it) }
-                    if (bootstrap != null) checkpointTab(bootstrap.id, requestLoad = true)
                     applyNetworkConfiguration(settings.network, saveAfterAcknowledgement = false)
                     if (foreground) adaptiveManager.start()
                     store.storageError?.let { message(it) }
@@ -422,18 +426,6 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private fun nextSessionName(): String = if (settings.language == "th") "เซสชัน ${profiles.count { it.id != DEFAULT_PROFILE } + 1}"
         else "Session ${profiles.count { it.id != DEFAULT_PROFILE } + 1}"
 
-    /** Even the first/last-tab bootstrap must never substitute a shared Default profile. */
-    private fun ensureTabRecord(): BrowserTab? {
-        if (tabs.isNotEmpty()) return null
-        val profile = reserveProfile(nextSessionName())
-        val record = BrowserTab(profileId = profile.id)
-        tabs.add(record)
-        pendingTabIds = pendingTabIds + record.id
-        rememberProfileLocation(record)
-        if (!multiProfileSupported) independentProfileUnavailable()
-        return record
-    }
-
     private fun checkpointTab(id: String, requestLoad: Boolean, selectAfterSave: Boolean = false) {
         val record = tab(id) ?: return
         val token = UUID.randomUUID().toString()
@@ -549,11 +541,92 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val expansion = if (valid.size > visibleIds.size) valid.size else 0
         requestCapacity(additional, panes = expansion) { accepted ->
             if (!accepted || valid.any { tab(it) == null }) return@requestCapacity
-            visibleIds = valid.toSet()
-            if (selectedId !in visibleIds) selectedId = valid.first()
-            syncLifecycle()
-            valid.forEach { loadTab(it, userRequested = true, approved = true) }
-            persistSoon()
+            displayPanes(valid, selectedId)
+        }
+    }
+
+    private fun displayPanes(ids: List<String>, focus: String?) {
+        visibleIds = ids.toSet()
+        selectedId = focus?.takeIf { it in visibleIds } ?: ids.first()
+        syncLifecycle()
+        ids.forEach { loadTab(it, userRequested = true, approved = true) }
+        persistSoon()
+    }
+
+    fun saveWorkspace(label: String): Boolean {
+        val name = label.trim()
+        if (!usable() || name.isEmpty() || name.length > 60 || name.any(Char::isISOControl)) return false
+        val panes = visibleIds.map { tab(it) ?: return false }
+        val ids = panes.map { it.profileId }
+        val focus = panes.indexOfFirst { it.id == selectedId }
+        if (focus < 0 || ids.distinct().size != ids.size ||
+            panes.any { it.openerTabId != null || it.id in pendingTabIds || !canUseProfile(it.profileId) } ||
+            ids.any { id -> tabs.count { it.profileId == id && it.openerTabId == null } != 1 }) {
+            message("Choose one saved top-level tab per profile. / เลือกแท็บหลักที่บันทึกแล้วหนึ่งแท็บต่อโปรไฟล์")
+            return false
+        }
+        val saved = Workspace(name, ids, focus, splitRatio, rowRatio)
+        val index = workspaces.indexOfFirst { it.name == name }
+        if (index < 0) workspaces.add(saved) else workspaces[index] = saved
+        persistNow()
+        return true
+    }
+
+    fun removeWorkspace(space: Workspace) {
+        if (usable() && workspaces.remove(space)) persistNow()
+    }
+
+    fun openWorkspace(space: Workspace) {
+        if (!usable() || !foreground || space !in workspaces) return
+        if (!networkReady) { message(networkState.message); return }
+        fun resolve(): List<BrowserTab>? {
+            if (!space.profiles.all(::canUseProfile)) return null
+            return space.resolve(tabs, profiles)?.takeIf { panes ->
+                panes.all { it.id !in pendingTabIds && tabUrl(it.url, it.cloud) != null &&
+                    (it.cloud == null || cloudSupported) }
+            }
+        }
+        fun unavailable() = message("Workspace unavailable. Check profiles and Cloud access. / เปิดชุดจอไม่ได้ ตรวจโปรไฟล์และการเชื่อมต่อคลาวด์")
+        val panes = resolve() ?: return unavailable()
+        fun cost(records: List<BrowserTab>) = records.count {
+            it.id !in views && it.url != BLANK_PAGE && it.state != TabLifecycle.Disconnected
+        }
+        val additional = cost(panes)
+        val projected = views.size + additional
+        requestCapacity(additional, panes = panes.size) { accepted ->
+            if (!accepted || space !in workspaces) return@requestCapacity
+            // Recheck ownership after the warning. A missing profile never falls back to Default.
+            val current = resolve()
+            if (current == null || views.size + cost(current) > projected) {
+                unavailable()
+                return@requestCapacity
+            }
+            val missing = current.filter { tab(it.id) == null }
+            val ids = current.map { it.id }
+            val previous = visibleIds
+            val previousFocus = selectedId
+            fun show() {
+                if (!usable() || !foreground || !networkReady || space !in workspaces ||
+                    visibleIds !== previous || previousFocus != selectedId) return
+                val checked = resolve()
+                if (checked == null || checked.map { it.id } != ids || views.size + cost(checked) > projected) {
+                    unavailable()
+                    return
+                }
+                splitRatio = space.split
+                rowRatio = space.rows
+                displayPanes(ids, ids[space.focus])
+                if (settings.smartResources && projected > resourceGuidance.residentCap)
+                    approvedResidents = maxOf(approvedResidents, views.size)
+            }
+            if (missing.isEmpty()) show() else {
+                // Reserve only metadata. Wait for the same durable tab/profile checkpoints
+                // as a single reopened tab before any new WebView can be allocated.
+                missing.forEach { addTabRecord(it, select = false) }
+                store.flushAsync(5_000) { saved ->
+                    if (saved) show() else if (usable()) unavailable()
+                }
+            }
         }
     }
 
@@ -626,11 +699,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val record = tab(id) ?: return false
         if (!confirmed && (settings.protectTabs || record.pinned || record.keepAlive)) return false
         removeTabRecord(id)
-        val replacement = ensureTabRecord()
         if (selectedId == null) selectedId = tabs.firstOrNull()?.id
         if (visibleIds.isEmpty()) visibleIds = setOfNotNull(selectedId)
         syncLifecycle()
-        if (replacement != null) checkpointTab(replacement.id, requestLoad = true) else persistNow()
+        persistNow()
         return true
     }
 
@@ -850,7 +922,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         persistSoon()
     }
 
-    private fun refreshLocalQuality() = views.forEach { (id, view) -> applyLocalQuality(id, view) }
+    private fun paneBudget(id: String) = ResourcePolicy.paneBudget(settings, id == selectedId,
+        visibleIds.size, adaptiveState.pressure)
+
+    private fun refreshLocalQuality() = views.forEach { (id, view) ->
+        if (view is ReceiverView) view.setPaneBudget(paneBudget(id)) else applyLocalQuality(id, view)
+    }
 
     private fun applyLocalQuality(id: String, view: WebView) {
         if (view !is WebsiteView) return
@@ -863,7 +940,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val priority = ResourcePolicy.priority(!hidden && selectedId == id, !hidden, record.keepAlive,
             record.pinned || record.isGame || inPopupSession(id))
         val pressure = if (!settings.smartResources) PressureLevel.NORMAL
-            else if (q.preset == LocalPreset.AUTO) ResourcePolicy.drawingPressure(adaptiveState.pressure, priority)
+            else if (q.preset == LocalPreset.AUTO) when {
+                priority != dev.wut.browser.core.TabPriority.VISIBLE -> ResourcePolicy.drawingPressure(adaptiveState.pressure, priority)
+                paneBudget(id) == 2 -> maxOf(adaptiveState.pressure, PressureLevel.CONSTRAINED)
+                paneBudget(id) == 1 -> maxOf(adaptiveState.pressure, PressureLevel.ELEVATED)
+                else -> adaptiveState.pressure
+            }
             else adaptiveState.pressure
         pageQuality[id]?.request(view, q.resolve(pressure, hidden, record.keepAlive))
     }
@@ -871,10 +953,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     fun toggleMute(id: String): Boolean {
         if (!usable()) return false
         if (!muteSupported) { message("Per-tab audio mute is unavailable in this WebView. / WebView นี้ไม่รองรับการปิดเสียงรายแท็บ"); return false }
-        val view = webView(id) ?: return false
-        val muted = !(tab(id)?.muted ?: false)
+        val muted = !(tab(id) ?: return false).muted
         update(id) { it.copy(muted = muted) }
-        if (view is WebsiteView) applyLocalQuality(id, view) else WebViewCompat.setAudioMuted(view, muted)
+        views[id]?.let { view ->
+            if (view is WebsiteView) applyLocalQuality(id, view) else WebViewCompat.setAudioMuted(view, muted)
+        }
         persistSoon()
         return true
     }
@@ -1015,14 +1098,15 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         detachServiceWorker(id)
         knownCookieManagers.remove(id)
         profiles.removeAll { it.id == id }
-        val replacement = ensureTabRecord()
+        val remaining = workspaces.mapNotNull { it.without(id) }
+        workspaces.clear()
+        workspaces.addAll(remaining)
         if (selectedId == null) selectedId = tabs.firstOrNull()?.id
         if (visibleIds.isEmpty()) visibleIds = setOfNotNull(selectedId)
         syncLifecycle()
-        // This checkpoint atomically contains the retirement, removed references and replacement.
+        // This checkpoint atomically contains the retirement and removed references.
         // A native deletion is never attempted merely because a profile is absent from the UI.
         checkpointProfileOperation(operation)
-        if (replacement != null) checkpointTab(replacement.id, requestLoad = true)
         return true
     }
 
@@ -1337,7 +1421,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (!usable()) return
         handler.removeCallbacks(saveRunnable)
         store.save(BrowserSnapshot(tabs.toList(), profiles.toList(), favorites.toList(), settings, selectedId,
-            profileOperations = operationJournal.values.toList(), retiredProfileIds = retiredProfileIds.toSet()))
+            profileOperations = operationJournal.values.toList(), retiredProfileIds = retiredProfileIds.toSet(),
+            workspaces = workspaces.toList()))
         store.storageError?.let { if (notice != it) message(it) }
     }
 
@@ -1457,6 +1542,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     }
                 }
             }).load(view, record, settings.language == "th")
+            view.setPaneBudget(paneBudget(id))
             view.setPaneVisible(foreground && id in visibleIds)
             handler.postDelayed({ if (views[id] === view) cloudRestarts.remove(id) }, 60_000)
             view
@@ -1723,8 +1809,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         views.forEach { (id, view) ->
             val record = tab(id) ?: return@forEach
             if (record.state == TabLifecycle.Disconnected) return@forEach
-            if (view is ReceiverView) view.setPaneVisible(foreground && id in visibleIds)
-            else applyLocalQuality(id, view)
+            if (view is ReceiverView) {
+                view.setPaneBudget(paneBudget(id))
+                view.setPaneVisible(foreground && id in visibleIds)
+            } else applyLocalQuality(id, view)
             if (foreground && id in visibleIds) {
                 if (record.state != TabLifecycle.Active) view.onResume()
                 policySuspendedIds.remove(id)
@@ -1762,11 +1850,14 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private fun applyAdaptiveDecision(state: AdaptivePerformanceState, instrumentation: Boolean) {
         if (!settings.smartResources) return
         if (state.pressure != PressureLevel.NORMAL && !instrumentation) approvedResidents = 0
+        if (views.isEmpty()) return
         // Never overwrite encrypted history with a blank view awaiting its restore callback.
         val protectedIds = visibleIds + popupOpeners.keys + popupOpeners.values +
             restoringTabIds + pendingTabIds + pendingPopups.keys + pendingPopups.values.map { it.openerId }
+        if (views.keys.all { it in protectedIds }) return
+        // The synchronous planner never retains or mutates the live view sets.
         val decisions = ResourcePolicy.planAdaptive(tabs.toList(), protectedIds, settings, state,
-            System.currentTimeMillis(), residentIds = views.keys.toSet(), resumableIds = policySuspendedIds.toSet(),
+            System.currentTimeMillis(), residentIds = views.keys, resumableIds = policySuspendedIds,
             approvedResidents = approvedResidents)
         val decision = decisions.firstOrNull() ?: return
         val record = tab(decision.tabId) ?: return

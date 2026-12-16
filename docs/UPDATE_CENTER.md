@@ -4,7 +4,7 @@ Open Settings and find **Wut Update Center**. Finish games and save site data be
 
 ## Android
 
-Android 0.4.0 can bootstrap 0.4.1 through Settings → Wut Update Center using the full matching ABI ZIP or universal APK once. Keep the main app installed. Earlier Lab builds have separate storage and signing identities.
+Android 0.4.2 (18) uses the five published 0.4.1 (17) APKs as exact patch bases. Android 0.4.0 can bootstrap the latest version through Settings → Wut Update Center using the full matching ABI ZIP or universal APK once. Keep the main app installed. Earlier Lab builds have separate storage and signing identities.
 
 From 0.4.1 the client requests only the latest Stable release. It checks a bounded RSA-signed android-delta.json against the embedded public key and GitHub digest. Version, code, device ABI and SHA-256 of the installed sourceDir must match. Only patches smaller than the selected full download qualify. A skipped version, changed APK, absent base or unavailable patch requires explicit full-download confirmation. No full download runs in the background.
 

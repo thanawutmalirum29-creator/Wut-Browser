@@ -26,6 +26,13 @@ object ResourcePolicy {
             TabPriority.ESSENTIAL, TabPriority.IDLE -> PressureLevel.CONSTRAINED
         })
 
+    /** 0 = unrestricted primary, 1 = secondary, 2 = compact secondary. */
+    fun paneBudget(settings: BrowserSettings, controlled: Boolean, count: Int, pressure: PressureLevel): Int = when {
+        !settings.smartResources || !settings.smartMultiScreen || controlled || count < 2 -> 0
+        count >= 3 || pressure >= PressureLevel.ELEVATED -> 2
+        else -> 1
+    }
+
     fun lightweight(settings: BrowserSettings, state: AdaptivePerformanceState): Boolean =
         settings.performanceMode == PerformanceMode.ECO ||
             (settings.performanceMode == PerformanceMode.AUTO && PressureTracker.baseResidentCap(state.metrics) == 1)
@@ -75,24 +82,38 @@ object ResourcePolicy {
         val resident = residentIds ?: tabs.filter {
             it.state in setOf(TabLifecycle.Active, TabLifecycle.Background, TabLifecycle.Suspended)
         }.map { it.id }.toSet()
+        if (resident.isEmpty()) return emptyList()
         val critical = state.pressure == PressureLevel.CRITICAL
         // Extra live tabs were explicitly requested. Revisit that choice under pressure.
         val cap = maxOf(residentCap(settings, state), if (state.pressure == PressureLevel.NORMAL) approvedResidents else 0)
         // The view registry caps real work. Never sort a potentially large saved tab list
         // on the UI thread, and never consider a remote session or either end of a popup.
-        val openers = tabs.mapNotNullTo(mutableSetOf()) { it.openerTabId }
-        val ordinary = tabs.asSequence().filter {
-            it.id in resident && it.id !in visibleIds && !it.isGame && it.cloud == null &&
-                it.openerTabId == null && it.id !in openers &&
-                (it.state == TabLifecycle.Background || it.state == TabLifecycle.Suspended ||
-                    it.state == TabLifecycle.Disconnected)
+        // Scan saved metadata once, then work only on actual resident candidates.
+        // Even a deferred popup must protect its opener.
+        val openers = mutableSetOf<String>()
+        val candidates = mutableListOf<BrowserTab>()
+        var gameVisible = false
+        for (tab in tabs) {
+            tab.openerTabId?.let { openers.add(it) }
+            if (tab.id !in resident) continue
+            if (tab.isGame || tab.cloud != null) {
+                if (tab.state == TabLifecycle.Active && tab.id in visibleIds) gameVisible = true
+                continue
+            }
+            if (tab.id !in visibleIds && tab.openerTabId == null &&
+                (tab.state == TabLifecycle.Background || tab.state == TabLifecycle.Suspended ||
+                    tab.state == TabLifecycle.Disconnected)) candidates.add(tab)
         }
+        if (candidates.isEmpty()) return emptyList()
+        val ordinary = candidates.asSequence().filterNot { it.id in openers }
+        val gameFocus = gameVisible && settings.performanceMode == PerformanceMode.AUTO
         fun backgroundPriority(tab: BrowserTab) = priority(false, false, tab.keepAlive, tab.pinned)
         fun idle(tab: BrowserTab) = (nowMillis - tab.lastSelectedAt).coerceAtLeast(0)
         val evictAfter = when (state.pressure) {
             PressureLevel.CRITICAL -> 5_000L
             PressureLevel.CONSTRAINED -> 10_000L
-            else -> 20_000L
+            PressureLevel.ELEVATED -> if (gameFocus) 10_000L else 20_000L
+            PressureLevel.NORMAL -> 20_000L
         }
         if (resident.size > cap || critical) {
             val victim = ordinary.filter { (critical || (!it.keepAlive && !it.pinned)) && idle(it) >= evictAfter }
@@ -108,6 +129,7 @@ object ResourcePolicy {
         }
         val pauseAfter = when {
             lightweight(settings, state) -> 15_000L
+            gameFocus -> if (state.pressure == PressureLevel.NORMAL) 60_000L else 30_000L
             settings.performanceMode == PerformanceMode.BALANCED || settings.performanceMode == PerformanceMode.AUTO -> 300_000L
             else -> Long.MAX_VALUE
         }

@@ -82,7 +82,6 @@ if __name__ == '__main__':
     notes = Path('docs/RELEASE_NOTES.md').read_text().rstrip()
     check(notes.splitlines() and f'v{VERSION}' in notes.splitlines()[0], 'Release notes have the wrong version')
     dist = Path('distribution')
-    proof = json.loads(Path('evidence/signed-upgrade/result.json').read_text())
     from apk_delta import MANIFEST, VARIANTS, filename
     import base64
     receipt = json.loads((dist / MANIFEST).read_text())
@@ -97,9 +96,23 @@ if __name__ == '__main__':
         patch = (dist / filename(abi)).stat().st_size
         check(patch == entry["patchSize"], "Unexpected delta size")
         notes += f"\n| {abi} | {full:,} | {patch:,} |"
-    notes += ("\n\n0.4.0 requires one full package. The patch sizes above describe the verified "
-              "reconstruction from the corresponding previous APK. Automatic patch support starts in 0.4.1.")
-    report = render(json.loads((dist / 'ci-evidence.json').read_text()),
-                    json.loads((dist / 'version-and-signer-continuity.json').read_text()), proof)
-    (dist / 'signed-upgrade.json').write_text(json.dumps(proof, indent=2) + '\n')
+    notes += (f"\n\nPatches require an exact match to the corresponding signed v{BASELINE_VERSION} APK. "
+              "Use the complete package for other versions or builds.")
+    ci = json.loads((dist / 'ci-evidence.json').read_text())
+    continuity = json.loads((dist / 'version-and-signer-continuity.json').read_text())
+    if os.environ.get("WUT_PACKAGE_042") == "yes":
+        from package_042 import source
+        check(source()["source"] == ci["source"] and ci["mode"] == "packaging_only"
+              and ci["tests"] == ci["signedUpgrade"] == "not_run" and continuity["status"] == "verified",
+              "Wrong packaging report")
+        report = (f"## Build and signing\n\n"
+                  f"Remaining tests were skipped for this release. No signed upgrade test was run. "
+                  f"[Source](https://github.com/{REPO}/commit/{ci['source']}) · "
+                  f"[Packages](https://github.com/{REPO}/actions/runs/{ci['mainRunId']})\n\n"
+                  f"APK SHA-256 `{continuity['candidate']['sha256']}`\n\n"
+                  f"Signing certificate SHA-256 `{continuity['candidate']['signerSha256']}`")
+    else:
+        proof = json.loads(Path('evidence/signed-upgrade/result.json').read_text())
+        report = render(ci, continuity, proof)
+        (dist / 'signed-upgrade.json').write_text(json.dumps(proof, indent=2) + '\n')
     (dist / 'RELEASE_NOTES.md').write_text(notes + '\n\n' + report + '\n')

@@ -10,9 +10,11 @@ from merge_evidence import check, digest
 ACTIVITY = ("dev.wut.browser.BrowserDeviceTest", "metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings")
 GROUPS = {
     "controls": ("GamingControlsDeviceTest",),
-    "display": ("AdaptiveDeviceTest", "NetworkDeviceTest", "CloudPlayerDeviceTest", "UnifiedCloudDeviceTest"),
+    "display": ("AdaptiveDeviceTest", "NetworkDeviceTest"),
+    "cloud-sessions": ("CloudPlayerDeviceTest", "UnifiedCloudDeviceTest"),
     "languages": ("LocalizationDeviceTest", "ProfileLocalizationDeviceTest"),
-    "profiles": ("BrowserDeviceTest", "SessionStoreDeviceTest", "IndependentSessionDeviceTest", "ProfileOperationDeviceTest"),
+    "profiles": ("IndependentSessionDeviceTest", "ProfileOperationDeviceTest"),
+    "browser-store": ("BrowserDeviceTest", "SessionStoreDeviceTest"),
 }
 
 

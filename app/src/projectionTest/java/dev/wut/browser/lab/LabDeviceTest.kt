@@ -6,6 +6,7 @@ import androidx.core.content.FileProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.json.JSONObject
@@ -25,8 +26,20 @@ class LabDeviceTest {
     }
 
     private fun tap(name: String) {
-        val control = requireNotNull(device.wait(Until.findObject(By.text(name)), 15000)) { "Missing $name" }
-        control.click()
+        // The launcher query can replace a Compose node between lookup and click.
+        // Reacquire only a stale node and keep the same overall deadline.
+        val deadline = SystemClock.elapsedRealtime() + 15_000
+        do {
+            val remaining = (deadline - SystemClock.elapsedRealtime()).coerceAtLeast(1)
+            val control = requireNotNull(device.wait(Until.findObject(By.text(name)), remaining)) { "Missing $name" }
+            try {
+                control.click()
+                return
+            } catch (_: StaleObjectException) {
+                // The same named action must still be on screen.
+            }
+        } while (SystemClock.elapsedRealtime() < deadline)
+        fail("Unstable control $name")
     }
 
     private fun ActivityScenario<GameLabActivity>.waitFor(description: String, state: (GameLabActivity) -> Boolean) {

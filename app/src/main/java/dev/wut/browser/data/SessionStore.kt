@@ -51,6 +51,7 @@ class SessionStore(context: Context) {
     fun save(snapshot: BrowserSnapshot) {
         val owned = try {
             snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(),
+                workspaces = snapshot.workspaces.map { it.copy(profiles = it.profiles.toList()) },
                 favorites = snapshot.favorites.toList(), profileOperations = snapshot.profileOperations.map { it.copy(affectedTabIds = it.affectedTabIds.toList()) },
                 retiredProfileIds = snapshot.retiredProfileIds.toSet()).also { ProfileRetirements.recordedIds(it) }
         } catch (_: Exception) {
@@ -368,6 +369,7 @@ class SessionStore(context: Context) {
         // Shared with pre-queue capture: malformed operations must never become authority.
         put("retiredProfileIds", encodeRetiredProfileIds(snapshot))
         put("selected", snapshot.selectedTabId)
+        put("workspaces", encodeWorkspaces(snapshot.workspaces))
         put("tabs", JSONArray().apply { snapshot.tabs.forEach { tab -> put(JSONObject().apply {
             put("id", tab.id); put("url", tab.url); put("title", tab.title); put("profileId", tab.profileId)
             put("pinned", tab.pinned); put("keepAlive", tab.keepAlive); put("muted", tab.muted)
@@ -405,6 +407,7 @@ class SessionStore(context: Context) {
             put("localDefault", encodeQuality(snapshot.settings.localDefault))
             put("keepScreenOn", snapshot.settings.keepScreenOn); put("orientation", snapshot.settings.orientation)
             put("smartResources", snapshot.settings.smartResources)
+            put("smartMultiScreen", snapshot.settings.smartMultiScreen)
             put("protectTabs", snapshot.settings.protectTabs); put("thirdPartyCookies", snapshot.settings.thirdPartyCookies)
             put("customResidentCap", snapshot.settings.customResidentCap.coerceIn(1, 16))
             put("reduceBrowserEffects", snapshot.settings.reduceBrowserEffects)
@@ -485,7 +488,7 @@ class SessionStore(context: Context) {
             if (!UrlPolicy.isAllowedNavigation(url) && !(url == BLANK_PAGE && target == null)) null
             else BrowserTab(id = id, url = url, title = it.optString("title", "Tab"), profileId = profile, cloud = target,
                 localOverride = if (target == null) decodeQuality(it.optJSONObject("localQuality")) else null,
-                pinned = it.optBoolean("pinned"), keepAlive = it.optBoolean("keepAlive"), muted = it.optBoolean("muted"),
+                pinned = it.optBoolean("pinned"), keepAlive = it.optBoolean("keepAlive"), muted = it.optBoolean("muted", true),
                 lastSelectedAt = it.optLong("lastSelectedAt", 0), state = TabLifecycle.Unloaded,
                 isGame = it.optBoolean("isGame", isKnownGameUrl(url)), openerTabId = opener,
                 userTitle = optionalString(it, "userTitle")?.trim()?.take(160)?.takeIf(String::isNotEmpty))
@@ -526,7 +529,19 @@ class SessionStore(context: Context) {
                 proxyPort = savedPort ?: 0,
             )
         }
-        val snapshot = BrowserSnapshot(tabs = parsedTabs, profiles = parsedProfiles,
+        // Older builds opened an unused first tab on their own. Hide only the
+        // untouched legacy placeholder. Retain its profile and all site data.
+        val restored = if (json.has("workspaces")) parsedTabs else parsedTabs.filterNot { tab ->
+            tab.url == BLANK_PAGE && tab.title == "New tab" && tab.userTitle == null && tab.cloud == null &&
+                tab.openerTabId == null && !tab.isGame && !tab.keepAlive && !tab.pinned && tab.localOverride == null &&
+                !tab.muted && parsedTabs.none { it.openerTabId == tab.id } &&
+                parsedProfiles.any { profile -> profile.id == tab.profileId &&
+                    profile.id.matches(Regex("wut_[0-9a-f]{32}")) && profile.name in setOf("Session 1", "เซสชัน 1") &&
+                    profile.lastUrl == BLANK_PAGE && profile.lastUserTitle == null && profile.gameId == null &&
+                    profile.cloud == null && profile.siteQuality.isEmpty() }
+        }
+        val snapshot = BrowserSnapshot(tabs = restored, profiles = parsedProfiles,
+            workspaces = decodeWorkspaces(json.optJSONArray("workspaces"), parsedProfiles.map { it.id }.toSet()),
             favorites = (0 until favorites.length()).mapNotNull { index -> favorites.getJSONObject(index).let {
                 val url = UrlPolicy.normalize(it.getString("url"))
                 url?.let { safeUrl -> Favorite(it.getString("id"), it.getString("name"), safeUrl,
@@ -539,6 +554,7 @@ class SessionStore(context: Context) {
                 performanceMode = mode, keepScreenOn = settings.optBoolean("keepScreenOn"),
                 orientation = settings.optString("orientation", "auto").takeIf { it in setOf("auto", "portrait", "landscape") } ?: "auto",
                 smartResources = settings.optBoolean("smartResources", true),
+                smartMultiScreen = settings.optBoolean("smartMultiScreen", true),
                 protectTabs = settings.optBoolean("protectTabs", true), thirdPartyCookies = settings.optBoolean("thirdPartyCookies"),
                 customResidentCap = settings.optInt("customResidentCap", 4).coerceIn(1, 16),
                 reduceBrowserEffects = settings.optBoolean("reduceBrowserEffects"),
@@ -546,8 +562,8 @@ class SessionStore(context: Context) {
                 fullscreenMode = FullscreenMode.entries.firstOrNull { it.name == settings.optString("fullscreenMode") }
                     ?: FullscreenMode.ASK,
                 network = network),
-            selectedTabId = json.optString("selected").takeIf { selected -> parsedTabs.any { it.id == selected } }
-                ?: parsedTabs.firstOrNull()?.id, profileOperations = parsedOperations, retiredProfileIds = retired)
+            selectedTabId = json.optString("selected").takeIf { selected -> restored.any { it.id == selected } }
+                ?: restored.firstOrNull()?.id, profileOperations = parsedOperations, retiredProfileIds = retired)
         if (schema >= 3) ProfileRetirements.recordedIds(snapshot)
         return snapshot
     }

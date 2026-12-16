@@ -25,7 +25,6 @@ import androidx.core.graphics.createBitmap
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebStorageCompat
 import androidx.webkit.WebViewCompat
-import androidx.webkit.WebViewFeature
 import dev.wut.browser.ui.RemoteViewInput
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -47,18 +46,12 @@ internal class HostedWebView(
     private var height: Int,
     private var location: String,
     editor: String,
+    private val guest: Boolean = false,
     private val mainResponse: ((String) -> WebResourceResponse?)? = null,
 ) : HostPage {
     companion object {
         private val WIDTH = HostViewport.display.width
         private val HEIGHT = HostViewport.display.height
-        fun supported() = listOf(
-            WebViewFeature.MULTI_PROFILE, WebViewFeature.MUTE_AUDIO, WebViewFeature.PROXY_OVERRIDE,
-            WebViewFeature.DOCUMENT_START_SCRIPT, WebViewFeature.DELETE_BROWSING_DATA,
-            WebViewFeature.SERVICE_WORKER_BASIC_USAGE, WebViewFeature.SERVICE_WORKER_FILE_ACCESS,
-            WebViewFeature.SERVICE_WORKER_CONTENT_ACCESS, WebViewFeature.SERVICE_WORKER_BLOCK_NETWORK_LOADS
-        ).all { WebViewFeature.isFeatureSupported(it) }
-
         private val guards = """
             ;(() => {
               // WebRTC and WebTransport are outside the scope of an HTTP proxy.
@@ -136,14 +129,25 @@ internal class HostedWebView(
             override fun onCreateInputConnection(outAttrs: EditorInfo) = null
         }
         view = page
-        WebViewCompat.setProfile(page, profile)
-        val partition = WebViewCompat.getProfile(page)
-        check(partition.name == profile)
-        partition.cookieManager.setAcceptThirdPartyCookies(page, false)
-        partition.serviceWorkerController.serviceWorkerWebSettings.apply {
-            allowFileAccess = false
-            allowContentAccess = false
-            blockNetworkLoads = true
+        // A guest is the only tab ever opened in its one-use host directory.
+        // Never fall back to another profile after a failed profile attachment.
+        if (guest) {
+            CookieManager.getInstance().setAcceptThirdPartyCookies(page, false)
+            ServiceWorkerController.getInstance().serviceWorkerWebSettings.apply {
+                allowFileAccess = false
+                allowContentAccess = false
+                blockNetworkLoads = true
+            }
+        } else {
+            WebViewCompat.setProfile(page, profile)
+            val partition = WebViewCompat.getProfile(page)
+            check(partition.name == profile)
+            partition.cookieManager.setAcceptThirdPartyCookies(page, false)
+            partition.serviceWorkerController.serviceWorkerWebSettings.apply {
+                allowFileAccess = false
+                allowContentAccess = false
+                blockNetworkLoads = true
+            }
         }
         WebViewCompat.setAudioMuted(page, true)
         page.settings.apply {
@@ -429,6 +433,7 @@ internal class HostedWebView(
     override fun close() {
         if (closed) return
         preserve()
+        if (guest) return
         // A provider can defer profile deletion until process restart. Names are never recycled.
         runCatching {
             val store = ProfileStore.getInstance()

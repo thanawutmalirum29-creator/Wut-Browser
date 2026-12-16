@@ -36,11 +36,21 @@ internal fun LabScreen(host: GameLabActivity) = with(host) {
                 Step.PICK -> LauncherList(host)
                 Step.CHOOSE -> Text(t("รอการเลือกจาก Android", "Waiting for the Android picker"))
                 Step.CONFIRM -> if (Build.VERSION.SDK_INT >= 35) {
-                    Text(t("ยืนยันขอบเขตที่เลือก", "Confirm what you selected"), style = MaterialTheme.typography.titleMedium)
-                    Text(t("กดต่อเฉพาะเมื่อเลือกแอปเดียวในหน้าของ Android เท่านั้น ถ้าเลือกทั้งจอ หรือไม่แน่ใจ ให้ยกเลิก ขณะตรวจให้เปิด Wut Browser เต็มหน้าต่างและปลดล็อกไว้",
-                        "Continue only if you selected a single app in Android. Cancel if you chose the entire display or are unsure. Keep Wut Browser full-screen and unlocked for the check."))
-                    Text(t("เมื่อเห็นข้อความให้สลับกลับไปเกม ให้เปิดแอปเดิมจากหน้าล่าสุด", "When prompted, switch back to the same app via Recents."))
-                    Button(onClick = { confirm() }) { Text(t("เลือกแอปเดียวแล้ว · ตรวจและเริ่ม", "I chose one app · Check and start")) }
+                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(t("ยืนยันขอบเขตที่เลือก", "Confirm what you selected"), style = MaterialTheme.typography.titleMedium)
+                        Text(t("กดต่อเฉพาะเมื่อเลือกแอปเดียวในหน้าของ Android เท่านั้น ถ้าเลือกทั้งจอ หรือไม่แน่ใจ ให้ยกเลิก ขณะตรวจให้เปิด Wut Browser เต็มหน้าต่างและปลดล็อกไว้",
+                            "Continue only if you selected a single app in Android. Cancel if you chose the entire display or are unsure. Keep Wut Browser full-screen and unlocked for the check."))
+                        Text(t("เมื่อเห็นข้อความให้สลับกลับไปเกม ให้เปิดแอปเดิมจากหน้าล่าสุด", "When prompted, switch back to the same app via Recents."))
+                        val reference = baseline?.summary
+                        if (reference != null) {
+                            Text(t("ตรวจว่าเป็นเกมและการตั้งค่าเดียวกับรอบเปิดตรง", "Check the game and settings match the direct run") +
+                                " · ${runTime(reference)} · ${reference.target} " + t("นาที", "min"))
+                        }
+                        Button(onClick = { confirm() }) {
+                            Text(if (reference == null) t("เลือกแอปเดียวแล้ว · ตรวจและเริ่ม", "I chose one app · Check and start")
+                                else t("เลือกแอปเดียวและตั้งค่าเดิมแล้ว · เริ่มเทียบ", "Same single app and settings · Compare"))
+                        }
+                    }
                 }
                 Step.VERIFY -> Text(t("กำลังตรวจขอบเขต กรุณาอยู่หน้านี้", "Checking the selected scope. Stay here."))
                 Step.SWITCH -> Text(t("กลับไปเกมที่เลือกภายใน 60 วินาที ใช้หน้าล่าสุดหรือแบ่งหน้าจอเพื่อเห็นทั้งสองแอป กดหยุดจากการแจ้งเตือนได้",
@@ -107,19 +117,24 @@ private fun Home(a: GameLabActivity) = with(a) {
                 val rows = history.filter { it.summary.batch == batch }
                 if (rows.isEmpty()) Text(t("ยังไม่มีผลในชุดนี้", "No reports in this group."))
                 Text(t("CPU และ RAM เป็นของ Wut อุณหภูมิเป็นของแบตเตอรี่ เครื่องหมาย — คือไม่มีข้อมูล", "CPU and RAM refer to Wut. Temperature refers to the battery. A dash means unavailable."), style = MaterialTheme.typography.bodySmall)
-                Comparison(a, rows, Mode.CLOCK, Mode.CLOCK_SHARE)
-                Comparison(a, rows, Mode.GAME, Mode.APP_VIEW)
+                Comparison(a, rows, Mode.CLOCK_SHARE)
+                Comparison(a, rows, Mode.APP_VIEW)
                 rows.forEach { entry ->
                     val s = entry.summary
                     OutlinedCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp)) {
                             Text(s.mode.label(a) + " · " + s.end.name, fontWeight = FontWeight.Bold)
-                            Text(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(s.time)) +
+                            Text(runTime(s) +
                                 " · ${s.duration/1000}s / ${s.target}m · ${s.count} " + t("ตัวอย่าง", "samples"))
                             Text("Wut CPU ${s.cpu ?: "—"}% · RAM ${s.memory ?: "—"} MiB")
                             Text(t("แบตลด", "Battery used") + " ${s.batteryUsed ?: "—"}% · ${s.temperature ?: "—"} °C")
                             if (s.source != null) Text(t("ต้นทาง / วาด", "Source / drawn") + " ${s.source} / ${s.drawn ?: "—"} FPS")
                             if (s.received != null) Text(t("ภาพรับเข้า", "Received") + " ${s.received} FPS")
+                            if (Build.VERSION.SDK_INT >= 35 && s.mode == Mode.GAME && s.complete) {
+                                OutlinedButton(onClick = { chooseApp(Mode.APP_VIEW, entry) }) {
+                                    Text(t("แชร์เกมเดิมเพื่อเทียบกับรอบนี้", "Share the same game to compare with this run"))
+                                }
+                            }
                             Row {
                                 TextButton(onClick = { export(entry, false) }) { Text("JSON") }
                                 TextButton(onClick = { export(entry, true) }) { Text("CSV") }
@@ -138,13 +153,12 @@ private fun Home(a: GameLabActivity) = with(a) {
         dismissButton = { TextButton(onClick = { remove = null }) { Text(t("ยกเลิก", "Cancel")) } })
 }
 
+private fun runTime(s: Summary) =
+    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(s.time))
+
 @Composable
-private fun Comparison(a: GameLabActivity, entries: List<HistoryEntry>, direct: Mode, shared: Mode) {
-    val full = entries.map { it.summary }.filter { it.end == End.TIMER && it.count > 0 }
-    val after = full.firstOrNull { run ->
-        run.mode == shared && full.any { it.mode == direct && it.target == run.target }
-    } ?: return
-    val before = full.first { it.mode == direct && it.target == after.target }
+private fun Comparison(a: GameLabActivity, entries: List<HistoryEntry>, shared: Mode) {
+    val (before, after) = latestComparison(entries, shared) ?: return
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             Text(a.t("เปิดตรง → แชร์", "Direct → Shared") + " · " + shared.label(a) + " · ${after.target}m",
@@ -152,9 +166,10 @@ private fun Comparison(a: GameLabActivity, entries: List<HistoryEntry>, direct: 
             Text("Wut CPU ${before.cpu ?: "—"} → ${after.cpu ?: "—"} %")
             Text("RAM ${before.memory ?: "—"} → ${after.memory ?: "—"} MiB")
             Text(a.t("แบตลด", "Battery used") + " ${before.batteryUsed ?: "—"} → ${after.batteryUsed ?: "—"} %")
-            if (direct == Mode.CLOCK) Text("FPS ${before.source ?: "—"} → ${after.drawn ?: "—"}")
-            Text(a.t("คู่ล่าสุดที่ครบเวลาในชุดนี้ ตรวจว่าใช้เกมและการตั้งค่าเดียวกัน",
-                "Latest complete pair of the same length. Verify that the game and settings match."), style = MaterialTheme.typography.bodySmall)
+            Text(a.t("อุณหภูมิแบตสูงสุด", "Peak battery temperature") +
+                " ${before.temperature ?: "—"} → ${after.temperature ?: "—"} °C")
+            if (before.mode == Mode.CLOCK) Text("FPS ${before.source ?: "—"} → ${after.drawn ?: "—"}")
+            Text("${runTime(before)} → ${runTime(after)}", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
