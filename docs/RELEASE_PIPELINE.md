@@ -1,5 +1,11 @@
 # การเผยแพร่ Wut Browser และการรันต่อเมื่อบางขั้นตอนไม่ผ่าน
 
+## 0.4.3 · Stable
+
+[PR #45](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/45) ใช้ผลตรวจคำสั่งห้องในเครื่องเท่านั้นตามที่เจ้าของกำหนด ทุก commit บนสาขาใส่ `[skip ci]` ตรวจว่า main ตรงกับ `21ba439cbc0a7c07db0c5b48964b4a0187bb06e3` ไม่มี tag หรือการออกรุ่นซ้อน แล้ว squash ด้วยหัวข้อ `[publish-stable-v0.4.3] Ship room controls with local checks only (#45)` ตาม [package_only.py](../scripts/package_only.py) ข้อยกเว้นนี้ใช้กับ commit เดียว
+
+บน GitHub รันเฉพาะการสร้างแพ็กเกจ การลงนาม การตรวจไฟล์และการเผยแพร่ บันทึก `tests`, `signedUpgrade` และ `cloudEndurance` เป็น `not_run` ใน ci-evidence.json ใช้แฮช APK รวมและ ZIP สี่แบบจาก Stable 0.4.2 (18) ตรวจแพ็กเกจและใบรับรองเดิมของ 0.4.3 (19) และตรวจการประกอบแพตช์ทั้งห้าคู่ก่อนตั้ง Latest คง main ไว้จนงาน post ตรวจไฟล์ดาวน์โหลดและเปลี่ยน Web ไปยังชุดเดียวกัน
+
 ## 0.4.2 · Stable
 
 เจ้าของอนุมัติให้ข้ามการทดสอบที่เหลือในการออก 0.4.2 รวมถึงการติดตั้งทับด้วย APK ที่ลงนามแล้ว [ผลก่อนรวมโค้ด](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49818117488) มีเพียงบางส่วน ไม่ใช้ยืนยันว่าทดสอบครบ ทุกแพ็กเกจสร้างใหม่จาก main
