@@ -48,7 +48,18 @@ class Origin(BaseHTTPRequestHandler):
         self.wfile.write(data[start:])
 
 
+THAI = {
+    "Menu": "เมนู", "Open local test lab": "เปิดเว็บทดสอบในเครื่อง",
+    "Add Host video": "เพิ่มวิดีโอ Host", "Download video": "ดาวน์โหลดวิดีโอ",
+    "Transfer stopped · retry": "ดาวน์โหลดหยุด · ลองอีกครั้ง",
+    "Video module installed": "ติดตั้งส่วนวิดีโอแล้ว", "Install full app": "ติดตั้งแอปเต็ม",
+    "Cancel": "ยกเลิก", "Install": "ติดตั้ง", "Update": "อัปเดต",
+    "Use snapshots only": "ใช้ภาพนิ่งเท่านั้น",
+}
+
+
 def target(labels, system=False, timeout=35):
+    options = {s.casefold() for label in labels for s in (label, THAI.get(label, label))}
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         tree = d.tree()
@@ -57,7 +68,7 @@ def target(labels, system=False, timeout=35):
             ok = (pkg in ("com.google.android.packageinstaller", "com.android.packageinstaller",
                           "com.android.permissioncontroller", "com.google.android.permissioncontroller", "android")
                   if system else pkg == PACKAGE)
-            if (ok and d.text(node).casefold() in [label.casefold() for label in labels]
+            if (ok and d.text(node).casefold() in options
                     and d.visible(node) and node.get("enabled") != "false"):
                 return node
         if labels[0] == "Open local test lab":
@@ -147,6 +158,8 @@ def test():
     click("Add Host video")
     click("Cancel")
     check(not events, "Fetched before consent")
+    check("POST_NOTIFICATIONS: granted=true" not in d.adb("shell", "dumpsys", "package", PACKAGE),
+          "Unexpected Host permission before video offer")
     d.adb("shell", "appops", "set", PACKAGE, "REQUEST_INSTALL_PACKAGES", "allow")
     d.adb("reverse", "tcp:18443", "tcp:18443")
     click("Add Host video")
@@ -169,7 +182,9 @@ def test():
     click("Menu")
     target(["Video module installed"])
     check(len(events) == 5, "Unexpected additional transfer")
-    print("Signed split confirmed from cache while offline", flush=True)
+    check("POST_NOTIFICATIONS: granted=true" not in d.adb("shell", "dumpsys", "package", PACKAGE),
+          "Installing video unexpectedly authorized the Host")
+    print("Signed split confirmed from cache while offline, Host remains unauthorized", flush=True)
     # Replace just the installation with the same signed Core, retaining all data.
     install_app("core", 17)
     restore("core-again")
@@ -203,7 +218,8 @@ except Exception:
         print([(n.get("package"), d.text(n)[:80]) for n in d.tree().iter("node") if d.text(n) and d.visible(n)][:38])
     except Exception:
         pass
-    print(d.adb("logcat", "-d", "-s", "AndroidRuntime:E", "PackageInstaller:W", "PackageManager:W", "LeanTrial:W")[-3500:])
+    print(d.adb("logcat", "-d", "-s", "AndroidRuntime:E", "PackageInstaller:W", "LeanTrial:I")[-5000:])
+    print([line for line in d.adb("logcat", "-d", "-s", "PackageManager:W").splitlines() if PACKAGE in line][-8:])
     raise
 finally:
     d.close()
