@@ -1,0 +1,64 @@
+name: Public Android upgrade to ABI package and back
+on:
+  push:
+    branches: ['verify/040-platform-upgrades']
+    paths: ['.github/workflows/abi-040-check.yml', 'scripts/verify-040-abi.py']
+permissions:
+  contents: read
+jobs:
+  device:
+    if: github.repository == 'thanawutmalirum29-creator/Wut-Browser' && github.ref == 'refs/heads/verify/040-platform-upgrades'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - name: Prepare a disposable device
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify actual public downloads and the pinned release identity
+        run: |
+          set -euo pipefail
+          url='https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download'
+          fetch() {
+            curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' --max-filesize 70000000 --max-time 180 -sS -o "$2" "$url/$1"
+          }
+          fetch v0.3.9/wut-browser-0.3.9.apk old.apk
+          fetch v0.4.0/wut-browser-0.4.0.apk universal.apk
+          fetch v0.4.0/wut-browser-0.4.0-x86_64.apk.zip abi.zip
+          echo '5e123132364660e467e7e034f06e4058b27fd97b6c8aeee7a5b1c9a9dd1b5f7c  abi.zip' | sha256sum -c -
+          unzip -p abi.zip wut-browser-0.4.0-x86_64.apk > slice.apk
+          echo '073bf5e46673095d8cce72c084876a441dc399690c5ebf9a0e2e1388358d292e  old.apk' | sha256sum -c -
+          echo '65b9e49335d9515a58ec6b50f9be231b286ea517159fa1696834c3bc79754479  universal.apk' | sha256sum -c -
+          echo '9607df82e864a37fa3643c0a4884c2b610a73f769f023a768061c4db41fa5f3c  slice.apk' | sha256sum -c -
+          for file in old.apk universal.apk slice.apk; do
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$file" | tee signer.txt
+            grep -Fx 'Signer #1 certificate SHA-256 digest: ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71' signer.txt
+          done
+      - name: Retain real storage from 0.3.9 through the smaller APK and back to universal
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: '37.0'
+          system-image-api-level: '37.0'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          ram-size: 4096M
+          heap-size: 512M
+          emulator-boot-timeout: 350
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            python3 scripts/signed-upgrade-smoke.py --baseline old.apk --candidate slice.apk --output abi-results
+            python3 scripts/verify-040-abi.py
