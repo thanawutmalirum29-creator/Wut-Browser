@@ -178,6 +178,13 @@ internal class ReceiverView(context: Context) : WebView(context) {
     override fun onCreateInputConnection(outAttrs: EditorInfo) =
         if (manual || !scopedMessages) super.onCreateInputConnection(outAttrs) else null
 
+    private var budget = 0
+    fun setPaneBudget(value: Int, force: Boolean = false) {
+        if (!force && value == budget) return
+        budget = value
+        evaluateJavascript("window.wutTab?.paneBudget?.($value)", null)
+    }
+
     private var paneVisible = true
     fun setPaneVisible(value: Boolean, force: Boolean = false) {
         if (!force && paneVisible == value) return
@@ -194,6 +201,7 @@ internal class ReceiverView(context: Context) : WebView(context) {
     }
     private fun applyFloatingMode() = evaluateJavascript("document.documentElement.classList.toggle('wut-floating', $floating)", null)
     fun receiverReady() {
+        setPaneBudget(budget, force = true)
         setPaneVisible(paneVisible, force = true)
     }
 

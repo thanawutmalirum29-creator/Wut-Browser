@@ -26,6 +26,13 @@ object ResourcePolicy {
             TabPriority.ESSENTIAL, TabPriority.IDLE -> PressureLevel.CONSTRAINED
         })
 
+    /** 0 = unrestricted primary, 1 = secondary, 2 = compact secondary. */
+    fun paneBudget(settings: BrowserSettings, controlled: Boolean, count: Int, pressure: PressureLevel): Int = when {
+        !settings.smartResources || !settings.smartMultiScreen || controlled || count < 2 -> 0
+        count >= 3 || pressure >= PressureLevel.ELEVATED -> 2
+        else -> 1
+    }
+
     fun lightweight(settings: BrowserSettings, state: AdaptivePerformanceState): Boolean =
         settings.performanceMode == PerformanceMode.ECO ||
             (settings.performanceMode == PerformanceMode.AUTO && PressureTracker.baseResidentCap(state.metrics) == 1)

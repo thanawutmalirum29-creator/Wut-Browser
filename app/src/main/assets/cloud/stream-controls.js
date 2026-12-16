@@ -256,7 +256,7 @@
       latest = demand = true
       sharp = hd
     }
-    function adjust(plan, autoPeriod, load = 0) {
+    function adjust(plan, autoPeriod, load = 0, paneBudget = 0) {
       if (!joined) return plan
       const c = shared.budget.config
       const main = shared.budget.focus === id
@@ -278,6 +278,15 @@
           target.jpeg = Math.min(target.jpeg,load === 2 ? 38 : 48)
           target.period = Math.max(target.period,autoPeriod)
         }
+      }
+      // Native split view hints apply to automatic snapshots only. Keep manual
+      // image controls, input-driven refreshes and the shared ledger authoritative.
+      if (paneBudget && active() && !latest && !sharp && !view.limit && c.preferActive &&
+          c.focus==='touch' && delivery()==='adaptive' && session().mode==='auto') {
+        const compact = paneBudget === 2
+        target.period = Math.max(target.period,compact ? 1000 : 500)
+        target.height = Math.min(target.height,compact ? 240 : 360)
+        target.jpeg = Math.min(target.jpeg,compact ? 42 : 52)
       }
       if (view.seconds && view.delivery === 'interval') target.period = interval(view.seconds)*1000
       if (view.height) target.height = view.height

@@ -89,6 +89,7 @@ data class BrowserSettings(
     val orientation: String = "auto",
     val protectTabs: Boolean = true,
     val smartResources: Boolean = true,
+    val smartMultiScreen: Boolean = true,
     val thirdPartyCookies: Boolean = false,
     val customResidentCap: Int = 4,
     val reduceBrowserEffects: Boolean = false,
@@ -107,6 +108,7 @@ data class BrowserSnapshot(
     val profileOperations: List<ProfileOperation> = emptyList(),
     /** Exact authorized deletions remain reserved after UI completion; native persistence has no durable ACK. */
     val retiredProfileIds: Set<String> = emptySet(),
+    val workspaces: List<Workspace> = emptyList(),
 )
 
 data class RendererEvent(val tabId: String, val timestamp: Long, val crashed: Boolean, val detail: String)

@@ -135,7 +135,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = ['Web 0.4.1 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = ['Web 0.4.2 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -178,13 +178,14 @@
     const elapsed = Math.min(sampleWindow,now-(streaming?.began ?? connectedAt))
     return elapsed >= 1000 ? (recentPaints.length*1000/elapsed).toFixed(2) : '—'
   }
+  let paneBudget = 0
   const plan = () => {
     const result = network.plan(performance.now(), session, host)
     if (!result.kbps && session.fps === 1 && [2, 5, 10].includes(session.snapshotRate)) {
       result.period = 1000 / session.snapshotRate
     }
     const adaptive = session.fps === 1 && session.mode === 'auto' && !session.fixedRate && session.snapshotRate === 1
-    return smart.adjust(result, adaptive ? network.snapshotPeriod(performance.now(),host,snapshotLoad) : 0,snapshotLoad)
+    return smart.adjust(result, adaptive ? network.snapshotPeriod(performance.now(),host,snapshotLoad) : 0,snapshotLoad,adaptive ? paneBudget : 0)
   }
   const diagnostic = (stage, start, error) => {
     if (!direct) return
@@ -980,7 +981,18 @@
     visibilityChange()
   }
   reportVisibility()
-  window.wutTab = { info, close, keyboard, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
+  function setPaneBudget(value) {
+    if (![0,1,2].includes(value) || value === paneBudget) return
+    const promoted = !value
+    paneBudget = value
+    if (promoted && connected && !closed && visible() && session.fps === 1 &&
+        session.mode === 'auto' && !session.fixedRate && session.snapshotRate === 1) {
+      lastSnapshot = -Infinity
+      schedule(0)
+    }
+  }
+
+  window.wutTab = { info, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality(change = {},deferred = false) {

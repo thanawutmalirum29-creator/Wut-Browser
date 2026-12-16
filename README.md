@@ -1,6 +1,8 @@
 # Wut Browser
 
-## 0.4.1 · Stable และการอัปเดตเฉพาะส่วนที่เปลี่ยน
+## 0.4.2 · Smart Multi-Screen และ Workspace
+
+บน Android เลือกแท็บใน **แบ่งหน้าจอ** แล้วแตะจอที่ต้องการควบคุม เปิด **เมนู → Workspace · Smart Multi-Screen** เพื่อจำชุดโปรไฟล์ ลำดับ สัดส่วนตัวแบ่ง และจอที่เลือก ดู[วิธีใช้และข้อจำกัด](docs/PERFORMANCE_042.md) รวมถึงการเทียบผลเกมและการกลับเข้า Cloud Play เมื่อเน็ตหลุด
 
 [ดาวน์โหลดรุ่นหลักล่าสุด](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) · [วิธีอัปเดต](docs/UPDATE_CENTER.md) · [รายละเอียดรุ่น](docs/RELEASE_NOTES.md)
 

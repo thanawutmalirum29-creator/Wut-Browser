@@ -97,8 +97,8 @@ if __name__ == '__main__':
         patch = (dist / filename(abi)).stat().st_size
         check(patch == entry["patchSize"], "Unexpected delta size")
         notes += f"\n| {abi} | {full:,} | {patch:,} |"
-    notes += ("\n\n0.4.0 requires one full package. The patch sizes above describe the verified "
-              "reconstruction from the corresponding previous APK. Automatic patch support starts in 0.4.1.")
+    notes += (f"\n\nPatches require an exact match to the corresponding signed v{BASELINE_VERSION} APK. "
+              "Use the complete package for other versions or builds.")
     report = render(json.loads((dist / 'ci-evidence.json').read_text()),
                     json.loads((dist / 'version-and-signer-continuity.json').read_text()), proof)
     (dist / 'signed-upgrade.json').write_text(json.dumps(proof, indent=2) + '\n')
