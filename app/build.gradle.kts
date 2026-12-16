@@ -7,10 +7,6 @@ plugins {
 // Local certificate trust exists only in explicitly opted-in disposable test builds.
 // Release builds and ordinary debug APKs never include the fixture manifest, CA or keys.
 val networkFixtures = providers.gradleProperty("wutNetworkFixtures").orNull == "true"
-val streamingTrial = providers.gradleProperty("wutStreamingTrial").orNull == "true"
-val clockTrial = providers.gradleProperty("wutClockTrial").orNull == "true"
-require(!streamingTrial || !clockTrial) { "Choose only one side-by-side trial" }
-require(!(streamingTrial || clockTrial) || !networkFixtures) { "The side-by-side trial cannot use test certificate trust" }
 val networkFixtureOutput = layout.buildDirectory.dir("generated/networkFixtures")
 
 android {
@@ -48,9 +44,6 @@ android {
     }
     buildTypes {
         debug {
-            isDebuggable = !streamingTrial && !clockTrial
-            if (clockTrial) applicationIdSuffix = ".trial041"
-            if (streamingTrial) applicationIdSuffix = ".trial039"
             buildConfigField("boolean", "WUT_NETWORK_FIXTURES", networkFixtures.toString())
         }
         release {
@@ -68,16 +61,10 @@ android {
     kotlinOptions { jvmTarget = "21" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     lint { abortOnError = true }
-    if (clockTrial) {
-        sourceSets.getByName("debug") {
-            manifest.srcFile("src/clockTrial/AndroidManifest.xml")
-            java.srcDir("src/clockTrial/java")
-            res.srcDir("src/clockTrial/res")
-        }
-        sourceSets.getByName("testDebug").java.srcDir("src/clockTrial/test")
-        sourceSets.getByName("androidTest").java.srcDir("src/clockTrial/androidTest")
+    // System picker tests require the separate chart fixture on a disposable API 35 emulator.
+    if (providers.gradleProperty("wutProjectionTests").orNull == "true") {
+        sourceSets.getByName("androidTest").java.srcDir("src/projectionTest/java")
     }
-    if (streamingTrial) sourceSets.getByName("debug").res.srcDir("src/streamingTrial/res")
     if (networkFixtures) {
         sourceSets.getByName("debug") {
             manifest.srcFile("src/networkFixtures/AndroidManifest.xml")

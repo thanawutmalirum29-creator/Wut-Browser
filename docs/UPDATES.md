@@ -28,9 +28,9 @@ The selected owned fixture and all four Cookies/localStorage/IndexedDB/CacheStor
 
 ## App flow
 
-1. Read `GET /repos/thanawutmalirum29-creator/Wut-Browser/releases/latest` over HTTPS. Preview builds also inspect the first 20 published releases because GitHub's latest endpoint omits prereleases.
+1. Read `GET /repos/thanawutmalirum29-creator/Wut-Browser/releases/latest` over HTTPS. Only Stable is supported from 0.4.1. Reject drafts, prereleases and suffixed tags.
 2. Compare semantic versions numerically. Ignore drafts and release tags that do not match the app's semantic version format.
-3. Choose an APK attached to this exact repository. A release APK takes precedence over an APK whose name includes `debug`.
+3. Use the matching [signed patch or confirmed full package](UPDATE_CENTER.md) from this repository.
 4. Download into private app cache on an IO dispatcher, with a 150 MiB limit, timeouts, explicit HTTPS redirect host validation and no browser cookies. Only GitHub's known release delivery hosts are accepted.
 5. Require the asset's `sha256:` digest from GitHub. A missing digest is reported as unsupported for automatic installation. Verify the entire file and exact advertised length.
 6. Parse the APK with Android PackageManager. Require package name `dev.wut.browser`, a versionCode greater than the installed app, and exactly the same current signing certificate set as the installed app.

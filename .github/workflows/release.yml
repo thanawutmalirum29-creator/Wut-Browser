@@ -11,10 +11,6 @@ on:
         description: Reviewed version tag for this exact main commit
         type: string
         required: true
-      prerelease:
-        description: Mark this release as an experimental preview
-        type: boolean
-        default: true
       evidence_run_id:
         description: Successful main CI for the exact source and release-specific Cloud measurements
         type: string
@@ -30,10 +26,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && (startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.1] ') && 'v0.4.1' || 'v0.4.1-preview') || inputs.tag }}
-  RELEASE_CHANNEL: >-
-    ${{ ((github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.1] ')) ||
-         (github.event_name == 'workflow_dispatch' && inputs.prerelease == false)) && 'stable' || 'preview' }}
+  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.4.1' || inputs.tag }}
+  RELEASE_CHANNEL: stable
   EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
 
 # Use "Re-run failed jobs" on the same run. The restore step checks each producer's
@@ -49,8 +43,7 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_sha == github.sha &&
-       (startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.4.1] ') ||
-        startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.1] '))))
+       startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.1] ')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -163,7 +156,7 @@ jobs:
         run: |
           bash scripts/package-cloud.sh
           mv distribution checkpoint/
-          gh release download "v$BASELINE_VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$BASELINE" --dir checkpoint
+          gh release download "v$BASELINE_VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$BASELINE" --pattern "wut-browser-$BASELINE_VERSION-*.apk.zip" --dir checkpoint
           python3 - <<'PY'
           import hashlib, os
           from pathlib import Path
@@ -218,6 +211,7 @@ jobs:
               --ks-pass env:WUT_KEYSTORE_PASSWORD --key-pass env:WUT_KEY_PASSWORD --v4-signing-enabled false \
               --out "checkpoint/abis/$abi.apk" "inputs/build/app-$abi-release-unsigned.apk"
           done
+          env -i PATH="$PATH" python3 -B scripts/apk_delta.py build
           java scripts/SignDesktop.java
       - name: Remove temporary signing material
         if: always()
@@ -225,6 +219,7 @@ jobs:
       - name: Verify the APK, certificate continuity and shipped Desktop updater
         run: |
           node desktop/scripts/verify-update.cjs
+          python3 -B scripts/apk_delta.py verify
           python3 -B scripts/abi_packages.py "$ANDROID_HOME/build-tools/36.0.0" checkpoint
           mv distribution/{desktop-update,wut-update}.json checkpoint/distribution/
           cp "inputs/package/$BASELINE" checkpoint/
@@ -234,7 +229,7 @@ jobs:
           python3 scripts/verify-network-fixture-packaging.py "$candidate" --expect-fixtures no \
             > checkpoint/distribution/production-network-security.json
           version="${RELEASE_TAG#v}"
-          python3 scripts/verify-release-version.py "${version%-preview}" inputs/build/output-metadata.json \
+          python3 scripts/verify-release-version.py "$version" inputs/build/output-metadata.json \
             --apk "$candidate" --baseline-apk "checkpoint/$BASELINE" --build-tools "$tools" \
             > checkpoint/distribution/version-and-signer-continuity.json
       - *seal

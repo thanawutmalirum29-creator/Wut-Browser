@@ -30,14 +30,15 @@ class UpdateJobs : JobService() {
                         if (generation != routeGeneration) return@withContext
                         background = updater
                         if (generation != routeGeneration || !wifiAllowed(applicationContext)) return@withContext
-                        val result = updater.checkForUpdate(prefs.getBoolean("preview", false))
+                        val result = updater.checkForUpdate()
                         val candidate = result.latest?.takeIf { result.updateAvailable }
                         prefs.edit().putString("available", candidate?.tag).putBoolean("failed", false)
                             .putLong("checked", System.currentTimeMillis()).apply()
-                        if (candidate != null && prefs.getBoolean("download", false) &&
-                            updater.staged()?.versionName != candidate.tag.removePrefix("v").removeSuffix("-preview")) {
+                        if (candidate?.delta != null && prefs.getBoolean("download", false) &&
+                            updater.staged()?.versionName != candidate.tag.drop(1)) {
                             updater.downloadAndVerify(candidate) { _, _ ->
-                                check(prefs.getBoolean("automatic", false) && prefs.getBoolean("download", false))
+                                check(prefs.getBoolean("automatic", false) && prefs.getBoolean("download", false) &&
+                                    wifiAllowed(applicationContext))
                             }
                         }
                     } finally {

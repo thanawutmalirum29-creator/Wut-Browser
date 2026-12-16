@@ -27,7 +27,7 @@ import androidx.annotation.RequiresApi
 import java.util.function.Consumer
 import kotlin.math.roundToInt
 
-/** Only packaged in the clock trial. All state transitions run on the main looper.
+/** All state transitions run on the main looper.
  * Android does not expose the chosen task name or a public "task only" result bit.
  * Require independent signals while the user is looking at the Lab, before reading
  * a single frame. Never derive the scope from aspect ratio, dimensions or private extras.
@@ -86,7 +86,7 @@ internal class GameProjection(
                 // shown, written or recycled into the actual output queue.
                 val probe = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
                 sink = probe
-                display = checkNotNull(mp.createVirtualDisplay("Wut single app trial", width, height, density,
+                display = checkNotNull(mp.createVirtualDisplay("Wut single app", width, height, density,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, probe.surface, null, handler))
             }.onFailure { refuse() }
         }, 350)
@@ -97,8 +97,8 @@ internal class GameProjection(
 
     private fun refuse() {
         if (closed) return
-        host.finishRun(End.FAILED, host.t("ยืนยันแอปเดียวไม่ได้ ปิดการแชร์แล้ว เลือกเฉพาะแอปและกลับมาที่ Lab แบบเต็มหน้าต่าง",
-            "Single app could not be verified. Choose one app and return to the full Lab window."))
+        host.finishRun(End.FAILED, host.t("ยืนยันแอปเดียวไม่ได้ ปิดการแชร์แล้ว เลือกเฉพาะแอปและกลับมาที่ Wut Browser แบบเต็มหน้าต่าง",
+            "Single app could not be verified. Choose one app and return to the full Wut Browser window."))
     }
 
     override fun onCapturedContentVisibilityChanged(isVisible: Boolean) {

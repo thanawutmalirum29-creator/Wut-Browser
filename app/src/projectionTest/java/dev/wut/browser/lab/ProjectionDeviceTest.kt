@@ -37,7 +37,7 @@ class ProjectionDeviceTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         check(Build.VERSION.SDK_INT == 35 && Build.HARDWARE in listOf("ranchu", "goldfish"))
-        check(context.packageName == "dev.wut.browser.trial041")
+        check(context.packageName == "dev.wut.browser")
         check(InstrumentationRegistry.getArguments().getString("wutFixture") == "temporary-chart")
         val device = UiDevice.getInstance(instrumentation)
         val fixture = "dev.wut.chartfixture"

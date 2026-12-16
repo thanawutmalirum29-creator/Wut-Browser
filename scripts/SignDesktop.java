@@ -18,6 +18,7 @@ class SignDesktop {
         var key = (PrivateKey) store.getKey(alias, env.get("WUT_KEY_PASSWORD").toCharArray());
         signInstallers(key, cert);
         signDelivery(key, cert);
+        signAndroid(key, cert);
     }
 
     // Sign a fixed data profile and the exact CI-tested Cloud Host export.
@@ -34,6 +35,18 @@ class SignDesktop {
                     HexFormat.of().formatHex(digest.digest()) + "\",\"imageSize\":" + size +
                     ",\"revision\":1,\"rttMs\":210,\"lowFps\":10,\"loadPercent\":86}")
                     .getBytes(StandardCharsets.UTF_8);
+        writeSigned(key, cert, body, Path.of("distribution/wut-update.json"));
+    }
+
+    static void signAndroid(PrivateKey key, Certificate cert) throws Exception {
+        var body = Files.readAllBytes(Path.of("delta-payload.json"));
+        if (body.length > 16_384 || !new String(body, StandardCharsets.UTF_8)
+                .startsWith("{\"format\":\"wut-apk-delta-v1\",\"package\":\"dev.wut.browser\",\"version\":\"0.4.1\",\"code\":17,"))
+            throw new SecurityException("Unexpected Android delta payload");
+        writeSigned(key, cert, body, Path.of("checkpoint/distribution/android-delta.json"));
+    }
+
+    static void writeSigned(PrivateKey key, Certificate cert, byte[] body, Path destination) throws Exception {
         var signature = Signature.getInstance("SHA256withRSA");
         signature.initSign(key);
         signature.update(body);
@@ -42,7 +55,7 @@ class SignDesktop {
         signature.update(body);
         if (!signature.verify(signed)) throw new SecurityException("Delivery signature mismatch");
         var encoder = Base64.getEncoder();
-        Files.writeString(Path.of("distribution/wut-update.json"),
+        Files.writeString(destination,
             "{\"payload\":\"" + encoder.encodeToString(body) +
             "\",\"signature\":\"" + encoder.encodeToString(signed) + "\"}\n", StandardOpenOption.CREATE_NEW);
     }

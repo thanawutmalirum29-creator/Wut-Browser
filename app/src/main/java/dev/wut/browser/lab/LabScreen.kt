@@ -25,7 +25,7 @@ internal fun LabScreen(host: GameLabActivity) = with(host) {
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(t("ทดสอบเกม", "Game lab"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(t("ทดสอบเกม", "Game performance"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 if (step == Step.HOME) TextButton(onClick = { finish() }) { Text(t("ปิด", "Close")) }
                 else Button(onClick = { finishRun(End.USER) }) {
                     Text(if (step == Step.RUN || step == Step.SWITCH) t("หยุด", "Stop") else t("ยกเลิก", "Cancel"))
@@ -37,8 +37,8 @@ internal fun LabScreen(host: GameLabActivity) = with(host) {
                 Step.CHOOSE -> Text(t("รอการเลือกจาก Android", "Waiting for the Android picker"))
                 Step.CONFIRM -> if (Build.VERSION.SDK_INT >= 35) {
                     Text(t("ยืนยันขอบเขตที่เลือก", "Confirm what you selected"), style = MaterialTheme.typography.titleMedium)
-                    Text(t("กดต่อเฉพาะเมื่อเลือกแอปเดียวในหน้าของ Android เท่านั้น ถ้าเลือกทั้งจอ หรือไม่แน่ใจ ให้ยกเลิก ขณะตรวจให้เปิด Lab เต็มหน้าต่างและปลดล็อกไว้",
-                        "Continue only if you selected a single app in Android. Cancel if you chose the entire display or are unsure. Keep Lab full-screen and unlocked for the check."))
+                    Text(t("กดต่อเฉพาะเมื่อเลือกแอปเดียวในหน้าของ Android เท่านั้น ถ้าเลือกทั้งจอ หรือไม่แน่ใจ ให้ยกเลิก ขณะตรวจให้เปิด Wut Browser เต็มหน้าต่างและปลดล็อกไว้",
+                        "Continue only if you selected a single app in Android. Cancel if you chose the entire display or are unsure. Keep Wut Browser full-screen and unlocked for the check."))
                     Text(t("เมื่อเห็นข้อความให้สลับกลับไปเกม ให้เปิดแอปเดิมจากหน้าล่าสุด", "When prompted, switch back to the same app via Recents."))
                     Button(onClick = { confirm() }) { Text(t("เลือกแอปเดียวแล้ว · ตรวจและเริ่ม", "I chose one app · Check and start")) }
                 }
@@ -82,8 +82,8 @@ private fun Home(a: GameLabActivity) = with(a) {
                 HorizontalDivider()
                 Text(t("แชร์เฉพาะแอปในเครื่อง", "View one app locally"), style = MaterialTheme.typography.titleMedium)
                 if (Build.VERSION.SDK_INT >= 35) {
-                    Text(t("เปิดเกมก่อน แล้วกลับมาที่นี่ เลือกแอปเดียวในหน้าต่าง Android และแตะเกม หากระบบพาไปเกม ให้กลับมาที่ Lab เพื่อยืนยัน ใช้การแบ่งหน้าจอเพื่อดูภาพขณะเกมกำลังวาด",
-                        "Open the game first. Return here, choose a single app in Android and tap the game. Come back to Lab to confirm. Use split screen for a live preview."))
+                    Text(t("เปิดเกมก่อน แล้วกลับมาที่นี่ เลือกแอปเดียวในหน้าต่าง Android และแตะเกม หากระบบพาไปเกม ให้กลับมาที่ Wut Browser เพื่อยืนยัน ใช้การแบ่งหน้าจอเพื่อดูภาพขณะเกมกำลังวาด",
+                        "Open the game first. Return here, choose a single app in Android and tap the game. Come back to Wut Browser to confirm. Use split screen for a live preview."))
                     OutlinedButton(onClick = { chooseApp(Mode.APP_VIEW) }, modifier = Modifier.fillMaxWidth()) {
                         Text(t("เลือกแอปเดียว · ดูและวัดผล", "Choose one app · View and test"))
                     }
@@ -99,7 +99,7 @@ private fun Home(a: GameLabActivity) = with(a) {
             }
             1 -> {
                 Button(onClick = { openClock(false) }, modifier = Modifier.fillMaxWidth()) { Text(t("นาฬิกา · เปิดโดยตรง", "Clock · Direct")) }
-                OutlinedButton(onClick = { openClock(true) }, modifier = Modifier.fillMaxWidth()) { Text(t("นาฬิกา · ทดลองแชร์", "Clock · Share")) }
+                OutlinedButton(onClick = { openClock(true) }, modifier = Modifier.fillMaxWidth()) { Text(t("นาฬิกา · แชร์", "Clock · Share")) }
                 Text(t("ใช้ภาพทดสอบเดียวกันขนาด 960 × 540 เมื่อแชร์ ให้กดเปิดนาฬิกาแล้วอนุญาตในหน้าต้นทาง เวลาเริ่มเมื่อภาพทำงาน",
                     "The chart is 960 × 540 in both modes. For sharing, open the clock and approve at the source. Timing begins once the image is live."))
             }

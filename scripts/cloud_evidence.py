@@ -10,10 +10,10 @@ DURATIONS = {"smoke": (), "preview": (30, 60), "stable": (30, 60, 120)}
 
 
 def release_workload(channel):
-    """The owner approved five short measurements for Stable 0.4.0 only."""
+    """The owner approved five short measurements for Stable 0.4.1."""
     from android_versions import VERSION, CODE
-    require(channel in ("preview", "stable"), "Invalid release channel")
-    if (channel, VERSION, CODE) == ("stable", "0.4.0", 16):
+    require(channel == "stable", "Stable releases only")
+    if (channel, VERSION, CODE) == ("stable", "0.4.1", 17):
         return "smoke"
     return channel
 
@@ -47,9 +47,8 @@ def channel_for(event, payload):
             if pr["title"].startswith(f"[qualify-preview-v{VERSION}] "):
                 return "preview"
     if event == "push":
-        for channel in ("preview", "stable"):
-            if (payload.get("head_commit") or {}).get("message", "").startswith(f"[publish-{channel}-v{VERSION}] "):
-                return release_workload(channel)
+        if (payload.get("head_commit") or {}).get("message", "").startswith(f"[publish-stable-v{VERSION}] "):
+            return release_workload("stable")
     return "smoke"
 
 

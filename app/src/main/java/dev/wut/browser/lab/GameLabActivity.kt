@@ -238,8 +238,8 @@ class GameLabActivity : ComponentActivity() {
 
     private fun checkStopAction(): Boolean {
         if (LabService.canShowStop(this)) return true
-        finishRun(End.USER, t("เปิดการแจ้งเตือนของแอปและช่อง Wut Lab เพื่อให้ใช้ปุ่มหยุดแชร์ได้",
-            "Enable app notifications and the Wut Lab channel to use Stop sharing."))
+        finishRun(End.USER, t("เปิดการแจ้งเตือนของแอปและช่อง Wut Game Sharing เพื่อให้ใช้ปุ่มหยุดแชร์ได้",
+            "Enable app notifications and the Wut Game Sharing channel to use Stop sharing."))
         return false
     }
 

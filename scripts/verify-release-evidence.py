@@ -388,8 +388,6 @@ def validate_evidence(evidence, source_sha, source_root):
 
 
 def require_endurance(channel, run):
-    if channel == "preview":
-        return channel
     require(channel == "stable" and (VERSION, CODE) == ("0.4.1", 17)
             and run.get("event") == "push" and run.get("head_branch") == "main"
             and (run.get("head_commit") or {}).get("message", "").startswith(f"[publish-stable-v{VERSION}] "),
@@ -399,7 +397,7 @@ def require_endurance(channel, run):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--channel", choices=("preview", "stable"), default="preview")
+    parser.add_argument("--channel", choices=("stable",), default="stable")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--run-attempt", type=int)

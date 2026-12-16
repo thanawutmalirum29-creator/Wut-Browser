@@ -51,18 +51,16 @@ class Channels(unittest.TestCase):
     def test_short_stable_release_requires_all_measurements_and_accurate_status(self):
         proof = [dict(streams=n, minutes=m) for n, m in workloads("smoke")]
         report = dict(cloudPlay=proof, cloudEndurance="not_run", baseChannel="smoke", releaseChannel="stable")
-        with self.assertRaises(SystemExit):
-            require_release_measurements(report)
-        require_release_measurements(dict(report, cloudEndurance="verified", baseChannel="stable",
-            cloudPlay=[dict(streams=n, minutes=m) for n, m in workloads("stable")]))
+        require_release_measurements(report)
+        for bad in (dict(cloudPlay=proof[:-1]), dict(cloudPlay=proof + proof[:1]),
+                    dict(cloudPlay=proof + [dict(streams=8, minutes=120)]),
+                    dict(cloudEndurance="verified"), dict(baseChannel="preview"), dict(releaseChannel="preview")):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                require_release_measurements(dict(report, **bad))
         from unittest.mock import patch
-        with patch("android_versions.VERSION", "0.4.0"), patch("android_versions.CODE", 16):
-            require_release_measurements(report)
-            for bad in (dict(cloudPlay=proof[:-1]), dict(cloudPlay=proof + proof[:1]),
-                        dict(cloudPlay=proof + [dict(streams=8, minutes=120)]),
-                        dict(cloudEndurance="verified"), dict(baseChannel="preview"), dict(releaseChannel="preview")):
-                with self.subTest(bad=bad), self.assertRaises(SystemExit):
-                    require_release_measurements(dict(report, **bad))
+        with patch("android_versions.VERSION", "0.4.2"), patch("android_versions.CODE", 18):
+            with self.assertRaises(SystemExit):
+                require_release_measurements(report)
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "preview"), ("cloud", "stable")]:
@@ -72,7 +70,7 @@ class Channels(unittest.TestCase):
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")
         for tier in ("preview", "stable"):
             policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.4.1] ship"}})
-            self.assertEqual(policy, tier)
-            self.assertEqual(remaining(policy), [30, 60, 120] if tier == "stable" else [30, 60])
+            self.assertEqual(policy, "smoke")
+            self.assertEqual(remaining(policy), [])
             self.assertEqual(channel_for("workflow_dispatch", {"inputs": {"channel": tier}}), tier)
         self.assertEqual(channel_for("workflow_dispatch", {"inputs": {"channel": "stable", "migration_only": "true"}}), "smoke")

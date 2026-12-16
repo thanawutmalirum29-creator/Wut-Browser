@@ -9,65 +9,21 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.webkit.WebViewAssetLoader
 import dev.wut.browser.MainActivity
+import dev.wut.browser.lab.GameLabActivity
 
 internal fun MainActivity.openGameLab(th: Boolean) {
-    startActivity(Intent().setClassName(this, "dev.wut.browser.lab.GameLabActivity").putExtra("thai", th))
+    startActivity(Intent(this, GameLabActivity::class.java).putExtra("thai", th))
 }
 
 @Composable
-internal fun ClockLabEntry(activity: MainActivity, th: Boolean) {
-    if (activity.packageName == "dev.wut.browser.trial041") {
-        TextButton(onClick = { activity.openGameLab(th) }) {
-            Text(if (th) "ทดสอบเกม · แชร์แอปและส่งออกผล" else "Game lab · Single app and reports")
-        }
-        return
-    }
-    // This consent must not be saved with the browser session.
-    var open by remember { mutableStateOf(false) }
-    TextButton(onClick = { open = true }) {
-        Text(if (th) "แชร์เฉพาะแอป · ทดลองด้วยนาฬิกา" else "Share one app · Clock lab")
-    }
-    if (!open) return
-    DisposableEffect(activity) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_PAUSE) open = false
-        }
-        activity.lifecycle.addObserver(observer)
-        onDispose { activity.lifecycle.removeObserver(observer) }
-    }
-    Dialog(onDismissRequest = { open = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.safeDrawingPadding()) {
-                TextButton(onClick = { open = false }) {
-                    Text(if (th) "ปิดและหยุดแชร์" else "Close and stop sharing")
-                }
-                AndroidView(
-                    factory = { context -> clockView(context, th) { open = false } },
-                    modifier = Modifier.weight(1f),
-                    onRelease = { it.destroy() }
-                )
-            }
-        }
+internal fun GamePerformanceEntry(activity: MainActivity, th: Boolean) {
+    TextButton(onClick = { activity.openGameLab(th) }) {
+        Text(if (th) "วัดผลเกม · แชร์แอปและส่งออกผล" else "Game performance · Single app and reports")
     }
 }
 

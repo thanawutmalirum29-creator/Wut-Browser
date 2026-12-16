@@ -1,8 +1,8 @@
 # Wut Browser — Roadmap และเกณฑ์เผยแพร่
 
-## 0.4.1 · แชร์เฉพาะแอปตามสิทธิ์
+## 0.4.1 · อัปเดตเฉพาะส่วนที่เปลี่ยนและแชร์แอปตามสิทธิ์
 
-[แผนการทดลองและหลักฐาน](docs/plan/06-app-window-041.md) · [ติดตาม #42](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/42) เริ่มจากดูภาพทดสอบในเครื่องและตรวจสิทธิ์หน้าต่าง Linux ตามด้วย [Android Lab 2](docs/plan/07-android-game-lab.md) เลือกเกม จับเวลา ส่งออกผล และตรวจการขอสิทธิ์สำหรับดูหรือบันทึกแอปเดียวก่อนขยายไปยังเครื่องรับที่จับคู่แล้ว
+เผยแพร่เฉพาะ Stable ในแอปหลักตั้งแต่รุ่นนี้ เปิด [Update Center](docs/UPDATE_CENTER.md) เพื่อใช้แพตช์จาก APK เดิม รวมเมนูวัดผลเกม ดูแอปเดียว บันทึกในเครื่อง และส่งออกรายงานในแพ็กเกจเดิม ติดตามงานข้ามเครื่องใน [#42](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/42)
 
 [แผนรวมจากเจ้าของ รวม Smart Streaming, Update Center, Universal Host และ Android Always-On](docs/MASTER_PLAN.md)
 

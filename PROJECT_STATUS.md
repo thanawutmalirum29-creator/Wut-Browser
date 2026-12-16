@@ -1,6 +1,6 @@
-# Wut Browser 0.4.1 · development
+# Wut Browser 0.4.1 · Stable only
 
-Android code 17 targets an in-place upgrade from [0.4.0 (16)](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.4.0). The isolated clock experiment and initial Linux picker are tracked in [#42](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/42) and the [test plan](docs/plan/06-app-window-041.md). The [Android Game Lab 2 APK](docs/plan/07-android-game-lab.md) uses a disposable key, separate application ID and code 18. Its launcher queries, projection permissions, private activity and foreground service only ship in the clock trial. Do not use Lab results as proof of Stable upgrades. Keep 0.4.0 as the production baseline until a signed release passes [qualification](docs/RELEASE_PIPELINE.md). The previous endurance exception was specific to 0.4.0.
+The owner authorized Stable 0.4.1 with all five Cloud smoke measurements, no physical-device requirement and the 30/60/120 minute tests recorded as not run. Future releases must use the main app and Stable only. No Lab, trial APK or Preview publication. Keep the [signing and emulator upgrade checks](docs/RELEASE_PIPELINE.md). Android code 17 upgrades 0.4.0 (16) in place. Game performance and consent-based single-app capture are part of the main package. See [Update Center](docs/UPDATE_CENTER.md) for delta selection and bootstrap. Verify live status on [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest).
 
 ## Previous release
 

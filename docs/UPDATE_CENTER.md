@@ -4,7 +4,11 @@ Open Settings and find **Wut Update Center**. Finish games and save site data be
 
 ## Android
 
-Use the universal APK for an in-place upgrade from earlier builds. The new updater checks the platform ABI order first. Older clients can still identify the sole .apk asset. The four ZIPs contain independent full APKs, each with the same ID, version and signer. The gate checks every code, resource and matching native library digest against the universal APK. No transcoding or lower graphics settings are involved.
+Android 0.4.0 can bootstrap 0.4.1 through Settings → Wut Update Center using the full matching ABI ZIP or universal APK once. Keep the main app installed. Earlier Lab builds have separate storage and signing identities.
+
+From 0.4.1 the client requests only the latest Stable release. It checks a bounded RSA-signed android-delta.json against the embedded public key and GitHub digest. Version, code, device ABI and SHA-256 of the installed sourceDir must match. Only patches smaller than the selected full download qualify. A skipped version, changed APK, absent base or unavailable patch requires explicit full-download confirmation. No full download runs in the background.
+
+The generator in scripts/apk_delta.py compares the pinned universal and four ABI baselines with their corresponding newly signed APKs. Gzip streams start with WUTD0001. A positive signed big-endian 32-bit length copies from the following nonnegative 32-bit offset, a negative length introduces literal bytes. Zero is invalid. The app streams into a new private file with a 150 MiB output cap, bounded command count, exact EOF and SHA-256. Android checks the rebuilt package, signer and increasing version code. No code is loaded from the patch. The release gate reconstructs all five signed files before publication. Update the previous ZIP hashes along with the version pair for each release.
 
 Background checks default to off. When enabled Android schedules a periodic idle job, normally twice per day, with battery and network constraints. Optional background downloads default to unmetered Wi-Fi. The scheduler can defer a run. A manual download uses the current network. The app keeps partial data in private cache and can resume if Android retains the file. A changed digest starts a separate download. Only the system package installer can finish an update.
 

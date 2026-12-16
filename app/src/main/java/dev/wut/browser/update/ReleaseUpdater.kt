@@ -36,11 +36,8 @@ data class ReleaseInfo(
     val tag: String,
     val releaseUrl: String,
     val notes: String,
-    val prerelease: Boolean,
-    val apkName: String,
-    val apkUrl: String,
-    val sizeBytes: Long,
-    val sha256: String?,
+    val full: UpdateAsset,
+    val delta: ApkDelta?,
 )
 
 data class UpdateCheck(
@@ -101,58 +98,54 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
         runCatching { connection.disconnect() }
     }
 
-    suspend fun checkForUpdate(includePrereleases: Boolean = false): UpdateCheck = withContext(Dispatchers.IO) {
+    suspend fun checkForUpdate(): UpdateCheck = withContext(Dispatchers.IO) {
         ensureOpen()
-        val candidates = mutableListOf<ReleaseInfo>()
-        try {
-            parseRelease(JSONObject(fetchJson("$API/releases/latest")))?.let(candidates::add)
+        val latest = try {
+            parseRelease(JSONObject(fetchJson("$API/releases/latest")))
         } catch (e: HttpFailure) {
             if (e.status != 404) throw e
-        }
-        // Stable builds use /latest. Only an explicit opt-in also checks prereleases.
-        if (includePrereleases) {
-            ensureOpen()
-            val list = JSONArray(fetchJson("$API/releases?per_page=20"))
-            for (index in 0 until list.length()) {
-                parseRelease(list.getJSONObject(index))?.let(candidates::add)
-            }
-        }
-        val latest = candidates.distinctBy { it.tag }.maxWithOrNull { a, b ->
-            compareVersions(a.tag, b.tag)
+            null
         }
         ensureOpen()
         UpdateCheck(BuildConfig.VERSION_NAME, latest,
             latest != null && compareVersions(latest.tag, BuildConfig.VERSION_NAME) > 0)
     }
 
+    /** Show what remains after a disconnect. The server can still require a restart. */
+    fun cachedBytes(asset: UpdateAsset): Long =
+        File(updateDirectory, "${asset.sha256}.part").length().takeIf { it in 1..asset.size } ?: 0
+
     suspend fun downloadAndVerify(
         release: ReleaseInfo,
+        fullConfirmed: Boolean = false,
         onProgress: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
     ): VerifiedApk = withContext(Dispatchers.IO) {
         ensureOpen()
-        require(release.sizeBytes in 1..MAX_APK_BYTES) { "Invalid APK size in release metadata" }
-        val expectedHash = requireNotNull(release.sha256) {
-            "This release has no SHA-256 digest. Automatic installation is unavailable."
-        }
-        require(expectedHash.matches(Regex("[0-9a-fA-F]{64}"))) { "Invalid release digest" }
-        require(isRepositoryAssetUrl(release.apkUrl)) { "APK is not an asset of the Wut-Browser repository" }
+        val delta = if (fullConfirmed) null else requireNotNull(release.delta) { "Confirm full download first" }
+        val asset = delta?.asset ?: release.full
+        val expectedHash = asset.sha256
+        require(asset.size in 1..MAX_APK_BYTES && expectedHash.matches(Regex("[0-9a-f]{64}")))
+        require(isRepositoryAssetUrl(asset.url))
         updateDirectory.mkdirs()
         DOWNLOAD.withLock {
             ensureOpen()
+            staged()?.takeIf { it.versionName == release.tag.drop(1) }?.let { return@withLock it }
             val part = File(updateDirectory, "$expectedHash.part")
             val unpacked = File(updateDirectory, "$expectedHash.unpack")
             updateDirectory.listFiles()?.filter { it != part && it.extension in setOf("part", "unpack") }
                 ?.forEach { it.delete() }
-            if (part.length() > release.sizeBytes) require(part.delete())
-            if (part.length() < release.sizeBytes) {
+            if (part.length() > asset.size) require(part.delete())
+            val required = asset.size - part.length() + (delta?.targetSize ?: 0L)
+            if (updateDirectory.usableSpace < required) throw InsufficientStorage()
+            if (part.length() < asset.size) {
                 val offset = part.length()
-                val connection = openConnection(release.apkUrl, api = false, offset = offset)
+                val connection = openConnection(asset.url, api = false, offset = offset)
                 try {
                     val append = resume(connection.responseCode, connection.getHeaderField("Content-Range"),
-                        offset, release.sizeBytes)
+                        offset, asset.size)
                     var received = if (append) offset else 0L
                     val length = connection.contentLengthLong
-                    require(length < 0 || length == release.sizeBytes - received) { "Unexpected download size" }
+                    require(length < 0 || length == asset.size - received) { "Unexpected download size" }
                     connection.inputStream.use { input ->
                         FileOutputStream(part, append).use { out ->
                             val buffer = ByteArray(65536)
@@ -162,31 +155,41 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
                                 val n = input.read(buffer)
                                 if (n < 0) break
                                 received += n
-                                require(received <= release.sizeBytes) { "Overlong download" }
+                                require(received <= asset.size) { "Overlong download" }
                                 out.write(buffer, 0, n)
-                                onProgress(received, release.sizeBytes)
+                                onProgress(received, asset.size)
                             }
                             out.fd.sync()
                         }
                     }
-                    require(received == release.sizeBytes) { "Incomplete download. Tap to resume." }
+                    require(received == asset.size) { "Incomplete download. Tap to resume." }
                 } finally { releaseConnection(connection) }
             }
             try {
-                require(hashFile(part).equals(expectedHash, ignoreCase = true)) { "Download checksum mismatch" }
-                val source = if (release.apkName.endsWith(".apk.zip")) {
-                    extractSingle(part, unpacked, release.apkName.removeSuffix(".zip"))
+                val job = currentCoroutineContext()
+                val source = if (delta != null) {
+                    delta.applyTo(File(app.applicationInfo.sourceDir), part, unpacked) {
+                        job.ensureActive()
+                        ensureOpen()
+                    }
                     unpacked
-                } else part
+                } else {
+                    require(hashFile(part) == expectedHash) { "Download checksum mismatch" }
+                    if (asset.name.endsWith(".apk.zip")) {
+                        extractSingle(part, unpacked, asset.name.removeSuffix(".zip"))
+                        unpacked
+                    } else part
+                }
                 ensureOpen()
                 val info = verifyPackage(source)
-                require(info.versionName == release.tag.removePrefix("v").removeSuffix("-preview") ||
-                    info.versionName == release.tag.removePrefix("v")) { "Unexpected package version" }
+                require(info.versionName == release.tag.drop(1)) { "Unexpected package version" }
+                require(delta == null || versionCode(info) == delta.targetCode)
                 val digest = hashFile(source)
+                require(delta == null || digest == delta.targetSha256)
                 val destination = File(updateDirectory, "$digest.apk")
                 require(source.renameTo(destination)) { "Cannot retain verified APK" }
                 val verified = VerifiedApk(destination, digest, checkNotNull(info.versionName), versionCode(info))
-                UpdateJobs.preferences(app).edit().putString("apk", digest)
+                UpdateJobs.preferences(app).edit().putString("apk", digest).putString("channel", "stable")
                     .putString("version", verified.versionName).putLong("code", verified.versionCode).apply()
                 updateDirectory.listFiles()?.filter { it.extension == "apk" && it != destination }?.forEach { it.delete() }
                 verified
@@ -203,12 +206,13 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
             ?: return@withContext null
         val file = File(updateDirectory, "$hash.apk")
         val code = prefs.getLong("code", -1)
-        if (code <= BuildConfig.VERSION_CODE) {
+        if (code <= BuildConfig.VERSION_CODE || prefs.getString("channel", null) != "stable") {
             file.delete()
             return@withContext null
         }
         if (!file.isFile || hashFile(file) != hash) return@withContext null
         val info = runCatching { verifyPackage(file) }.getOrNull() ?: return@withContext null
+        if (versionCode(info) != code || info.versionName != prefs.getString("version", null)) return@withContext null
         VerifiedApk(file, hash, info.versionName.orEmpty(), versionCode(info))
     }
 
@@ -221,17 +225,7 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
         } finally { releaseConnection(conn) }
     }
 
-    private fun hashFile(file: File): String = file.inputStream().use { input ->
-        val hash = MessageDigest.getInstance("SHA-256")
-        val buffer = ByteArray(65536)
-        while (true) {
-            ensureOpen()
-            val n = input.read(buffer)
-            if (n < 0) break
-            hash.update(buffer, 0, n)
-        }
-        hash.digest().hex()
-    }
+    private fun hashFile(file: File) = digestFile(file, ::ensureOpen)
 
     /** Recheck cached content before exposing its URI to the platform installer. */
     suspend fun installIntent(apk: VerifiedApk): Intent = withContext(Dispatchers.IO) {
@@ -275,25 +269,39 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
     private fun versionCode(info: PackageInfo): Long = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
 
     private fun parseRelease(json: JSONObject): ReleaseInfo? {
-        if (json.optBoolean("draft")) return null
-        val tag = json.optString("tag_name")
-        if (!VERSION_PATTERN.matches(tag)) return null
+        val tag = stableTag(json) ?: return null
         val assets = json.optJSONArray("assets") ?: return null
-        val apks = (0 until assets.length()).map { assets.getJSONObject(it) }.filter {
-            val name = it.optString("name")
-            name.endsWith(".apk", ignoreCase = true) && !name.contains("androidTest", ignoreCase = true)
-        }
-        // Signed release file takes precedence over an explicitly labelled debug preview.
-        val universal = apks.sortedBy { it.optString("name").contains("debug", ignoreCase = true) }.firstOrNull() ?: return null
-        val apk = selectAsset(assets, universal, tag, Build.SUPPORTED_ABIS.toList())
-        val url = apk.optString("browser_download_url")
-        if (!isRepositoryAssetUrl(url)) return null
-        val rawDigest = apk.optString("digest")
-        val hash = rawDigest.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
-        val page = json.optString("html_url")
-        if (!page.startsWith("https://github.com/$REPOSITORY/releases/")) return null
-        return ReleaseInfo(tag, page, json.optString("body"), json.optBoolean("prerelease"),
-            apk.optString("name"), url, apk.optLong("size"), hash)
+        val abis = Build.SUPPORTED_ABIS.toList()
+        val full = selectAsset(assets, tag, abis) ?: return null
+        val page = "https://github.com/$REPOSITORY/releases/tag/$tag"
+        if (json.optString("html_url") != page) return null
+        val delta = if (compareVersions(tag, BuildConfig.VERSION_NAME) > 0) {
+            try {
+                findDelta(tag, assets, full, abis)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // The full asset remains a separate, user-confirmed option. Never fetch it here.
+                ensureOpen()
+                null
+            }
+        } else null
+        return ReleaseInfo(tag, page, json.optString("body"), full, delta)
+    }
+
+    private fun findDelta(tag: String, assets: JSONArray, full: UpdateAsset, abis: List<String>): ApkDelta? {
+        val receipt = UpdateAsset.find(assets, tag, "android-delta.json") ?: return null
+        require(receipt.size <= 32768)
+        val connection = openConnection(receipt.url, api = false)
+        val bytes = try {
+            require(connection.responseCode == 200)
+            connection.inputStream.use { it.readBytesBounded(32768, ::ensureOpen) }
+        } finally { releaseConnection(connection) }
+        require(bytes.size.toLong() == receipt.size &&
+            MessageDigest.getInstance("SHA-256").digest(bytes).hex() == receipt.sha256)
+        val manifest = StreamProfile.verifiedPayload(bytes.toString(Charsets.UTF_8))
+        return ApkDelta.select(manifest, assets, tag, full.size, abis,
+            BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE) { hashFile(File(app.applicationInfo.sourceDir)) }
     }
 
     private fun fetchJson(url: String): String {
@@ -361,20 +369,15 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
     companion object {
         private val DOWNLOAD = Mutex()
 
-        internal fun selectAsset(assets: JSONArray, universal: JSONObject, tag: String, abis: List<String>): JSONObject {
-            val base = "wut-browser-" + tag.removePrefix("v").removeSuffix("-preview")
-            if (universal.optString("name") != "$base.apk") return universal
-            for (abi in abis) {
-                val name = "$base-$abi.apk.zip"
-                for (i in 0 until assets.length()) {
-                    val item = assets.getJSONObject(i)
-                    if (item.optString("name") == name &&
-                        item.optString("browser_download_url") == "https://github.com/$REPOSITORY/releases/download/$tag/$name" &&
-                        item.optString("digest").matches(Regex("sha256:[0-9a-f]{64}")) &&
-                        item.optLong("size") in 1..MAX_APK_BYTES) return item
-                }
-            }
-            return universal
+        internal fun stableTag(release: JSONObject): String? {
+            if (release.optBoolean("draft", true) || release.optBoolean("prerelease", true)) return null
+            return release.optString("tag_name").takeIf { it.matches(Regex("""v[0-9]+\.[0-9]+\.[0-9]+""")) }
+        }
+
+        internal fun selectAsset(assets: JSONArray, tag: String, abis: List<String>): UpdateAsset? {
+            val base = "wut-browser-${tag.drop(1)}"
+            return abis.firstNotNullOfOrNull { UpdateAsset.find(assets, tag, "$base-$it.apk.zip") }
+                ?: UpdateAsset.find(assets, tag, "$base.apk")
         }
 
         internal fun resume(status: Int, range: String?, offset: Long, size: Long): Boolean {
@@ -410,7 +413,6 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
         const val REPOSITORY = "thanawutmalirum29-creator/Wut-Browser"
         const val PACKAGE_NAME = "dev.wut.browser"
         private const val API = "https://api.github.com/repos/$REPOSITORY"
-        private const val MAX_APK_BYTES = 150L * 1024 * 1024
         private const val MAX_JSON_BYTES = 2 * 1024 * 1024
         private val ASSET_HOSTS = setOf("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
         private val VERSION_PATTERN = Regex("^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)(?:-([0-9A-Za-z.-]+))?$")
@@ -453,7 +455,7 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
     }
 }
 
-private fun ByteArray.hex(): String = joinToString("") { "%02x".format(it) }
+internal class InsufficientStorage : IOException("Insufficient space for the update")
 
 private fun java.io.InputStream.readBytesBounded(maximum: Int, checkOpen: () -> Unit): ByteArray {
     val output = java.io.ByteArrayOutputStream()

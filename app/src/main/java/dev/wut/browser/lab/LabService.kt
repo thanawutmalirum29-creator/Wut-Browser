@@ -14,14 +14,14 @@ import androidx.annotation.RequiresApi
 import dev.wut.browser.R
 import java.lang.ref.WeakReference
 
-/** Trial only. No result Intent, output URI or projection token travels through service commands. */
+/** No result Intent, output URI or projection token travels through service commands. */
 class LabService : Service() {
     companion object {
         internal const val CHANNEL = "wut-lab-view"
         private const val STOP = "dev.wut.browser.lab.STOP"
         private var pending = WeakReference<GameLabActivity>(null)
 
-        // POST_NOTIFICATIONS can be granted while the Lab channel is muted entirely.
+        // POST_NOTIFICATIONS can be granted while the Wut Browser channel is muted entirely.
         internal fun canShowStop(context: Context): Boolean {
             val manager = context.getSystemService(NotificationManager::class.java)
             return manager.areNotificationsEnabled() &&
@@ -61,7 +61,7 @@ class LabService : Service() {
         session = id
         runCatching {
             val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(NotificationChannel(CHANNEL, "Wut Lab", NotificationManager.IMPORTANCE_LOW))
+            manager.createNotificationChannel(NotificationChannel(CHANNEL, "Wut Game Sharing", NotificationManager.IMPORTANCE_LOW))
             check(canShowStop(this))
             val stop = PendingIntent.getService(this, id.hashCode(), Intent(this, LabService::class.java)
                 .setAction(STOP).putExtra("id", id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT)
@@ -70,7 +70,7 @@ class LabService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val note = Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher)
-                .setContentTitle("Wut Browser · Lab")
+                .setContentTitle("Wut Browser · Game sharing")
                 .setContentText(host.t("แชร์แอปเดียว · แตะเพื่อกลับไปหยุด", "Single app · Tap to return and stop"))
                 .setContentIntent(back).setOngoing(true)
                 .addAction(Notification.Action.Builder(null, host.t("หยุดแชร์", "Stop sharing"), stop).build())

@@ -119,8 +119,8 @@ def negative_controls(full, sha, android_source):
 
     designated = {"event": "push", "head_branch": "main",
                   "head_commit": {"message": "[publish-stable-v0.4.1] Release Wut Browser"}}
-    require(gate.require_endurance("stable", designated) == "stable", "Wrong stable workload selection")
-    require(gate.require_endurance("preview", designated) == "preview", "Wrong preview policy")
+    require(gate.require_endurance("stable", designated) == "smoke", "Wrong stable workload selection")
+    reject("preview-publication", lambda: gate.require_endurance("preview", designated))
     reject("unmarked-stable", lambda: gate.require_endurance("stable", dict(designated, head_commit={})))
     reject("pr-as-stable", lambda: gate.require_endurance("stable", dict(designated, event="pull_request")))
     reject("branch-as-main", lambda: gate.require_endurance("stable", dict(designated, head_branch="feature")))

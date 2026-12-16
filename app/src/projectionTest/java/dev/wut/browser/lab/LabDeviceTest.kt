@@ -19,7 +19,7 @@ class LabDeviceTest {
     private val device get() = UiDevice.getInstance(instrumentation)
 
     private fun launch(): ActivityScenario<GameLabActivity> {
-        check(env.packageName == "dev.wut.browser.trial041")
+        check(env.packageName == "dev.wut.browser")
         return ActivityScenario.launch(Intent(env, GameLabActivity::class.java)
             .putExtra("thai", false).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
