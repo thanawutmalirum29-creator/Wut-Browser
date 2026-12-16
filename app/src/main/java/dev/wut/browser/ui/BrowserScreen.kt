@@ -40,6 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +58,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import dev.wut.browser.runtime.EngineSettings
+import dev.wut.browser.runtime.NativeCloudPanel
 import dev.wut.browser.BuildConfig
 import dev.wut.browser.MainActivity
 import dev.wut.browser.core.*
@@ -116,8 +121,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         }
         return
     }
+    var dismissedFailure by remember { mutableStateOf(false) }
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
     var chooseAgent by remember { mutableStateOf(false) }
+    var nativeCloud by remember { mutableStateOf(false) }
     var cloudPlay by remember { mutableStateOf(false) }
     var tabMenu by remember { mutableStateOf<String?>(null) }
     var newTab by activity::newTabRequested
@@ -153,7 +160,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         focusOrigin = null
     }
     var roomBusy by remember { mutableStateOf(false) }
-    DisposableEffect(visible, selected?.id, full, panel, cloudPlay, newTab, tabMenu, splitPicker, confirm,
+    DisposableEffect(visible, selected?.id, full, panel, nativeCloud, cloudPlay, newTab, tabMenu, splitPicker, confirm,
         chooserSlot, activity.fullscreenPicker, activity.customView, reviewing) {
         onDispose { engine.cancelRoomGesture() }
     }
@@ -237,7 +244,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         }
                     }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        SplitContent(engine, if (reviewing) listOfNotNull(selected?.id) else visible, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                        SplitContent(engine, visible, if (reviewing) selected?.id else null, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                         val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
                         val receiver = engine.selectedReceiver()
                         val keyboardHeight = maxOf(localHeight, receiver?.deckPixels ?: 0)
@@ -304,6 +311,19 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
             }
         }
 
+        if (engine.rendererFailed && !dismissedFailure && activity.engines.report.capabilities.gecko &&
+            !nativeCloud && !cloudPlay && panel == null && !full) {
+            AlertDialog(onDismissRequest = { dismissedFailure = true },
+                title = { Text(t("WebView stopped", "WebView หยุดทำงาน")) },
+                text = { Text(t("You can retry the tab or choose GeckoView. Switching closes active games.",
+                    "ลองโหลดแท็บใหม่ หรือเลือก GeckoView ในการตั้งค่า การสลับจะปิดเกมที่กำลังเล่น")) },
+                confirmButton = { TextButton({ dismissedFailure = true; panel = "settings" }) {
+                    Text(t("Engine settings", "ตั้งค่าเอนจิน"))
+                } }, dismissButton = { TextButton({ dismissedFailure = true }) { Text(t("Stay", "ใช้ต่อ")) } })
+        }
+        if (nativeCloud) NativeCloudPanel(activity, th, engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) {
+            nativeCloud = false
+        }
         if (cloudPlay) CloudPlay(activity, th, engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) {
             cloudPlay = false
         }
@@ -350,6 +370,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                             activity.openGameLab(th)
                         }
                         MenuRow(Icons.Default.Star, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
+                        MenuRow(Icons.Default.Cast, "Native Cloud", engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) {
+                            panel = null
+                            nativeCloud = true
+                        }
                         MenuRow(Icons.Default.Cloud, t("Cloud Play", "เล่นบนคลาวด์")) {
                             panel = null
                             cloudPlay = true
@@ -517,42 +541,60 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
 }
 
 @Composable
-private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, gaming: Boolean, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
-    var ratio by engine::splitRatio
-    var rowRatio by engine::rowRatio
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val landscape = maxWidth > maxHeight
-        val widthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
-        val heightPx = constraints.maxHeight.toFloat().coerceAtLeast(1f)
-        @Composable fun pane(index: Int, modifier: Modifier) { ids.getOrNull(index)?.let { id -> key(id) { WebPane(engine, id, th, !gaming && ids.size > 1, modifier, { onChoose(index) }, { onExpand(id) }) } } }
-        when {
-            ids.size <= 1 -> pane(0, Modifier.fillMaxSize())
-            ids.size == 2 && landscape -> Row(Modifier.fillMaxSize()) {
-                pane(0, Modifier.weight(ratio).fillMaxHeight())
-                SplitHandle(true) { ratio = (ratio + it / widthPx).coerceIn(.2f, .8f) }
-                pane(1, Modifier.weight(1 - ratio).fillMaxHeight())
+private fun SplitContent(engine: BrowserEngine, ids: List<String>, review: String?, th: Boolean, gaming: Boolean, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
+    PaneGrid(ids, review, engine.splitRatio, engine.rowRatio, { engine.splitRatio = it }, { engine.rowRatio = it }) { id ->
+        WebPane(engine, id, th, !gaming && ids.size > 1 && review != id, Modifier.fillMaxSize(),
+            { onChoose(ids.indexOf(id)) }, { onExpand(id) })
+    }
+}
+
+/** Change placement, not the AndroidView parent. Keep the other panes measured during manual review. */
+@Composable
+internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio: Float,
+    setRatio: (Float) -> Unit, setRows: (Float) -> Unit, pane: @Composable (String) -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
+        val w = constraints.maxWidth
+        val h = constraints.maxHeight
+        val n = ids.size
+        val landscape = w > h
+        val vertical = n == 4 || n == 2 && landscape
+        val horizontal = n == 4 || n == 2 && !landscape
+        val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
+        val dx = if (vertical) minOf(w, gap) else 0
+        val dy = if (horizontal) minOf(h, gap) else 0
+        val x = ((w - dx) * ratio).roundToInt()
+        val y = ((h - dy) * (if (n == 4) rowRatio else ratio)).roundToInt()
+        val columns = if (n == 4) 2 else if (n == 2) (if (landscape) 2 else 1)
+            else kotlin.math.ceil(kotlin.math.sqrt(n * if (landscape) 1.5 else 0.7)).toInt().coerceAtLeast(1)
+        val rows = (n + columns - 1) / columns
+        val reviewing = review in ids
+        Layout(modifier = Modifier.fillMaxSize(), content = {
+            ids.forEach { id -> key(id) { Box(Modifier.clipToBounds()) { pane(id) } } }
+            if (!reviewing && vertical) SplitHandle(true) { setRatio((ratio + it / (w - dx).coerceAtLeast(1)).coerceIn(.2f,.8f)) }
+            if (!reviewing && horizontal) SplitHandle(false) {
+                val delta = it / (h - dy).coerceAtLeast(1)
+                if (n == 4) setRows((rowRatio + delta).coerceIn(.2f,.8f))
+                else setRatio((ratio + delta).coerceIn(.2f,.8f))
             }
-            ids.size == 2 -> Column(Modifier.fillMaxSize()) {
-                pane(0, Modifier.weight(ratio).fillMaxWidth())
-                SplitHandle(false) { ratio = (ratio + it / heightPx).coerceIn(.2f, .8f) }
-                pane(1, Modifier.weight(1 - ratio).fillMaxWidth())
+        }) { children, _ ->
+            val positions = ids.mapIndexed { i, id ->
+                val c = i % columns
+                val r = i / columns
+                val count = minOf(n - r * columns, columns)
+                val left = if (vertical && c > 0) x + dx else w * c / count
+                val top = if (horizontal && r > 0) y + dy else h * r / rows
+                val right = if (vertical && c == 0) x else w * (c + 1) / count
+                val bottom = if (horizontal && r == 0) y else h * (r + 1) / rows
+                // Only the chosen pane is enlarged. Its standard split viewport is unchanged.
+                if (id == review) Triple(children[i].measure(Constraints.fixed(w, h)), 0, 0)
+                else Triple(children[i].measure(Constraints.fixed(right - left, bottom - top)), if (reviewing) w else left, top)
             }
-            ids.size != 4 -> Column(Modifier.fillMaxSize()) {
-                val columns = kotlin.math.ceil(kotlin.math.sqrt(ids.size * if (landscape) 1.5 else 0.7)).toInt()
-                ids.indices.chunked(columns).forEach { row ->
-                    Row(Modifier.weight(1f).fillMaxWidth()) {
-                        row.forEach { pane(it, Modifier.weight(1f).fillMaxHeight()) }
-                    }
-                }
-            }
-            else -> Column(Modifier.fillMaxSize()) {
-                Row(Modifier.weight(rowRatio).fillMaxWidth()) {
-                    pane(0, Modifier.weight(ratio).fillMaxHeight()); SplitHandle(true) { ratio = (ratio + it / widthPx).coerceIn(.2f,.8f) }; pane(1, Modifier.weight(1-ratio).fillMaxHeight())
-                }
-                SplitHandle(false) { rowRatio = (rowRatio + it / heightPx).coerceIn(.2f,.8f) }
-                Row(Modifier.weight(1-rowRatio).fillMaxWidth()) {
-                    pane(2, Modifier.weight(ratio).fillMaxHeight()); SplitHandle(true) { ratio = (ratio + it / widthPx).coerceIn(.2f,.8f) }; pane(3, Modifier.weight(1-ratio).fillMaxHeight())
-                }
+            val vx = if (vertical && !reviewing) children[n].measure(Constraints.fixed(dx,h)) else null
+            val hy = if (horizontal && !reviewing) children.last().measure(Constraints.fixed(w,dy)) else null
+            layout(w,h) {
+                positions.forEach { (view, l, t) -> view.place(l, t) }
+                vx?.place(x,0)
+                hy?.place(0,y)
             }
         }
     }
@@ -563,6 +605,29 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
     Box((if (vertical) Modifier.width(12.dp).fillMaxHeight() else Modifier.height(12.dp).fillMaxWidth())
         .background(MaterialTheme.colorScheme.surfaceVariant).pointerInput(vertical) { detectDragGestures { change, delta -> change.consume(); latest(if (vertical) delta.x else delta.y) } }, contentAlignment = Alignment.Center) {
         Box((if (vertical) Modifier.width(3.dp).height(28.dp) else Modifier.height(3.dp).width(28.dp)).background(MaterialTheme.colorScheme.primary, CircleShape))
+    }
+}
+
+/** Keep loading chrome out of the measured viewport, including on a single screen. */
+@Composable
+internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.Context) -> android.view.View?,
+    onDown: () -> Unit) {
+    val down by rememberUpdatedState(onDown)
+    Box(Modifier.fillMaxSize()) {
+        AndroidView(factory = { PaneFrame(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
+            frame.split = split
+            val view = page(frame.context)
+            if (view != null && view.parent !== frame) {
+                (view.parent as? ViewGroup)?.removeView(view)
+                frame.removeAllViews()
+                frame.addView(view, FrameLayout.LayoutParams(-1, -1))
+                view.setOnTouchListener { _, event ->
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) down()
+                    false
+                }
+            } else if (view == null && frame.childCount > 0) frame.removeAllViews()
+        }, onRelease = { frame -> frame.removeAllViews() })
+        if (progress in 1..99) LinearProgressIndicator(progress = { progress / 100f }, Modifier.fillMaxWidth().height(2.dp))
     }
 }
 
@@ -580,24 +645,11 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
             IconButton(onClick = onChoose, Modifier.size(30.dp)) { Icon(Icons.Default.SwapHoriz, if (th) "เลือกแท็บ" else "Choose tab", Modifier.size(17.dp)) }
             IconButton(onClick = onExpand, Modifier.size(30.dp)) { Icon(Icons.Default.OpenInFull, if (th) "ขยาย" else "Expand", Modifier.size(16.dp)) }
         }
-        if (tab.progress in 1..99) LinearProgressIndicator(progress = { tab.progress / 100f }, Modifier.fillMaxWidth().height(2.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            AndroidView(factory = { PaneFrame(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
-                frame.split = engine.visibleIds.size > 1
-                val view = engine.webView(id)
-                if (view != null && view.parent !== frame) {
-                    (view.parent as? ViewGroup)?.removeView(view)
-                    frame.removeAllViews()
-                    frame.addView(view, FrameLayout.LayoutParams(-1, -1))
-                    view.setOnTouchListener { _, event ->
-                        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                            engine.cancelRoomGesture()
-                            if (engine.selectedId != id) engine.selectTab(id)
-                        }
-                        false
-                    }
-                } else if (view == null) frame.removeAllViews()
-            }, onRelease = { frame -> frame.removeAllViews() })
+            PaneSurface(engine.visibleIds.size > 1, tab.progress, { engine.webView(id) }) {
+                engine.cancelRoomGesture()
+                if (engine.selectedId != id) engine.selectTab(id)
+            }
             if (operation != null) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(20.dp)) {
                     Text(operation.profileName, fontWeight = FontWeight.SemiBold)
@@ -1309,6 +1361,7 @@ private fun resourceReason(reason: String, th: Boolean): String {
     val s=engine.settings
     Column(Modifier.verticalScroll(rememberScrollState())){
         Text("Wut Browser ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)
+        EngineSettings(activity, th)
         TextButton(onClick = activity::requestDefaultBrowser) {
             Text(t("Set default browser", "ตั้งเบราว์เซอร์เริ่มต้น"))
         }

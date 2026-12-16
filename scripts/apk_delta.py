@@ -23,6 +23,9 @@ PINNED_ZIPS = {
 VARIANTS = ("universal", *ABIS)
 MANIFEST = "android-delta.json"
 MAX_BYTES = 150 * 1024**2
+# The offline packager also sees the combined Gecko libraries. The installed updater
+# still selects a device ZIP under its existing 150 MiB cap and can skip a large patch.
+MAX_UNIVERSAL_BYTES = 320 * 1024**2
 MAGIC = b"WUTD0001"
 INT = struct.Struct(">i")
 # Content-defined boundaries resynchronize after insertions, including shifts of ZIP entries.
@@ -67,8 +70,9 @@ def chunks(data):
         start = stop
 
 
-def encode(old, new):
-    check(0 < len(old) <= MAX_BYTES and 0 < len(new) <= MAX_BYTES, "Invalid APK size")
+def encode(old, new, *, universal=False):
+    limit = MAX_UNIVERSAL_BYTES if universal else MAX_BYTES
+    check(0 < len(old) <= limit and 0 < len(new) <= limit, "Invalid APK size")
     index = {memoryview(old)[a:b]: a for a, b in chunks(old)}
     commands = []
     for a, b in chunks(new):
@@ -94,8 +98,9 @@ def encode(old, new):
     return out.getvalue()
 
 
-def reconstruct(old, patch, size):
-    check(0 < size <= MAX_BYTES, "Invalid output size")
+def reconstruct(old, patch, size, *, universal=False):
+    limit = MAX_UNIVERSAL_BYTES if universal else MAX_BYTES
+    check(0 < size <= limit, "Invalid output size")
     output = bytearray()
     with gzip.GzipFile(fileobj=io.BytesIO(patch)) as stream:
         check(stream.read(len(MAGIC)) == MAGIC, "Unknown patch")
@@ -126,9 +131,9 @@ def manifest(inputs, checkpoint, create):
         path = dist / filename(abi)
         if create:
             with path.open("xb") as f:
-                f.write(encode(old, new))
+                f.write(encode(old, new, universal=abi == "universal"))
         patch = path.read_bytes()
-        check(reconstruct(old, patch, len(new)) == new, "Patch differs from signed APK")
+        check(reconstruct(old, patch, len(new), universal=abi == "universal") == new, "Patch differs from signed APK")
         entries.append(dict(abi=abi, baseSha256=sha(old), targetSha256=sha(new), targetSize=len(new),
                             patchSha256=sha(patch), patchSize=len(patch)))
         print(abi, len(old), "->", len(new), "patch", len(patch))

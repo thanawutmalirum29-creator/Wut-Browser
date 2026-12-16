@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -11,7 +10,7 @@ val networkFixtureOutput = layout.buildDirectory.dir("generated/networkFixtures"
 
 android {
     namespace = "dev.wut.browser"
-    compileSdk = 36
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         applicationId = "dev.wut.browser"
         minSdk = 26
@@ -58,8 +57,11 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
-    kotlinOptions { jvmTarget = "21" }
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    packaging {
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        // Extract on installation. Compressed per-ABI packages stay inside the existing updater budget.
+        jniLibs.useLegacyPackaging = true
+    }
     lint { abortOnError = true }
     // System picker tests require the separate chart fixture on a disposable API 35 emulator.
     if (providers.gradleProperty("wutProjectionTests").orNull == "true") {
@@ -90,6 +92,7 @@ if (networkFixtures) {
 
 dependencies {
     implementation(project(":core"))
+    implementation("org.mozilla.geckoview:geckoview:162.0.20261214154921")
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.fragment:fragment:1.8.9")
@@ -100,7 +103,8 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.webkit:webkit:1.14.0")
-    implementation("io.github.webrtc-sdk:android:150.7871.10")
+    // Gecko also ships org.webrtc. Use matching prefixed Java and JNI binaries for native calls.
+    implementation("io.github.webrtc-sdk:android-prefixed:150.7871.10")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")

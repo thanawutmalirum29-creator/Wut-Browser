@@ -37,26 +37,6 @@ import dev.wut.browser.host.HostMode
 import dev.wut.browser.host.HostOwner
 import kotlinx.coroutines.delay
 
-/** A missing system renderer must not prevent an owner from managing or stopping a host. */
-@Composable
-internal fun HostOnlyScreen(activity: MainActivity, th: Boolean) {
-    MaterialTheme(colorScheme = darkColorScheme()) {
-        Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("Wut Browser", style = MaterialTheme.typography.headlineLarge)
-                Text(if (th) "เปิดโฮสต์ข้อความได้ทันที หากต้องการเล่นเกมหรือเปิดแท็บปกติ ให้เปิดใช้หรืออัปเดต Android System WebView แล้วเปิด Wut ใหม่"
-                    else "Text hosting is available now. For games and regular tabs, enable or update Android System WebView and reopen Wut.")
-                OutlinedButton(onClick = {
-                    runCatching { activity.startActivity(Intent(Settings.ACTION_APPLICATION_SETTINGS)) }
-                }) { Text(if (th) "เปิดการตั้งค่า Android" else "Open Android settings") }
-                HorizontalDivider()
-                CloudHostSwitch(activity, th, textOnly = true)
-            }
-        }
-    }
-}
-
 @Composable
 internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Boolean = false) {
     fun t(en: String, thai: String) = if (th) thai else en
@@ -80,6 +60,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
     val mode = if (running) activeMode else offered
     val recoverable = Build.VERSION.SDK_INT >= 33 && mode == HostMode.FULL
 
+    var canMonitor by remember(activity) { mutableStateOf(true) }
     DisposableEffect(activity) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
@@ -101,9 +82,21 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
                 lastReport = SystemClock.elapsedRealtime()
             }
         }
-        ContextCompat.registerReceiver(activity, receiver, IntentFilter(CloudHostService.STATUS).apply { addAction(CloudHostService.PREVIEW) },
-            ContextCompat.RECEIVER_NOT_EXPORTED)
-        onDispose { activity.unregisterReceiver(receiver) }
+        // Android 8–12 require the app-private signature permission. Fail closed if a
+        // vendor or an incomplete installation cannot provide it. Never export this receiver.
+        val registered = try {
+            ContextCompat.registerReceiver(activity, receiver, IntentFilter(CloudHostService.STATUS).apply {
+                addAction(CloudHostService.PREVIEW)
+            }, ContextCompat.RECEIVER_NOT_EXPORTED)
+            true
+        } catch (_: RuntimeException) { false }
+        canMonitor = registered
+        onDispose { if (registered) activity.unregisterReceiver(receiver) }
+    }
+    if (!canMonitor) {
+        Text(t("Cloud Host status unavailable. Use its notification to stop a running host.",
+            "อ่านสถานะ Cloud Host ไม่ได้ หากเปิดอยู่ให้หยุดผ่านการแจ้งเตือน"))
+        return
     }
     val dashboard = details.optJSONArray("dashboard")
     val keys = List(dashboard?.length() ?: 0) { dashboard!!.getJSONObject(it).getString("key") }

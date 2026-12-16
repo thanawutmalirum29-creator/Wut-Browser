@@ -3,7 +3,7 @@ gradle.beforeProject { project ->
     if (project.path != ':app') return
     project.plugins.withId('com.android.application') {
         project.android.testOptions.unitTests.includeAndroidResources = true
-        project.android.sourceSets.test.java.srcDir(project.rootProject.file('scripts/room-ui'))
+        project.android.sourceSets.test.kotlin.srcDir(project.rootProject.file('scripts/room-ui'))
         project.dependencies.add('testImplementation', 'org.robolectric:robolectric:4.16.1')
         project.dependencies.add('testImplementation', 'androidx.compose.ui:ui-test-junit4')
     }

@@ -125,6 +125,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     var webViewCount by mutableStateOf(0); private set
     var notice by mutableStateOf<String?>(null); private set
     var sessionReady by mutableStateOf(false); private set
+    internal var rendererFailed by mutableStateOf(false); private set
     var startupFailureReason by mutableStateOf<String?>(null); private set
     var networkState by mutableStateOf(WebViewNetworkState()); private set
     private var networkConfigurationPending by mutableStateOf(true)
@@ -1521,6 +1522,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             }
             view
         }.getOrElse {
+            rendererFailed = true
             if (views[record.id] == null) runCatching { created?.destroy() }
             destroyView(record.id, saveState = false)
             update(record.id) { tab -> tab.copy(state = TabLifecycle.Disconnected, error = "WebView could not start: ${it.javaClass.simpleName}") }
@@ -1751,6 +1753,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                 webViewCount = views.size
                 view.destroy()
             }
+            if (tab(id)?.cloud == null) rendererFailed = true
             val event = RendererEvent(id, System.currentTimeMillis(), detail.didCrash(), "Renderer ${if (detail.didCrash()) "crashed" else "was reclaimed by Android"}; priority=${detail.rendererPriorityAtExit()}")
             rendererEvents.add(0, event)
             if (rendererEvents.size > 30) rendererEvents.removeAt(rendererEvents.lastIndex)

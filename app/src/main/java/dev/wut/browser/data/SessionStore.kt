@@ -85,6 +85,23 @@ class SessionStore(context: Context) {
         )
     }
 
+    // Keep Gecko state outside WebView's snapshot, database, and per-tab history files.
+    // Use the same authenticated, serialized storage and never overwrite after a failed read.
+    internal fun loadGecko(): String? = worker.call {
+        val file = File(directory, "gecko-tabs.bin")
+        if (exists(file)) readEncrypted(file).toString(Charsets.UTF_8) else null
+    }
+
+    internal fun saveGecko(value: String) = worker.write("gecko-tabs") {
+        try {
+            writeEncrypted(File(directory, "gecko-tabs.bin"), value.toByteArray())
+            worker.failedWrites.remove("gecko-tabs")
+        } catch (_: Exception) {
+            worker.failedWrites.add("gecko-tabs")
+            reportError("Could not save Gecko tabs / บันทึกแท็บ Gecko ไม่สำเร็จ")
+        }
+    }
+
     fun saveWebViewState(tabId: String, state: Bundle) {
         val file = stateFile(tabId)
         val owned = state.deepCopy()
