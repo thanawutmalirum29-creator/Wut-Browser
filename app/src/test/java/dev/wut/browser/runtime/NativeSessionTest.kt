@@ -11,6 +11,19 @@ import java.io.IOException
 class NativeSessionTest {
     private val url = "https://game.example/play"
 
+    @Test fun peerWithoutVideoRatesOnlyOffersSnapshots() {
+        val calls = mutableListOf<String>()
+        val session = NativeSession(NativeBinding("f".repeat(64), true) { request ->
+            calls += request.getString("op")
+            JSONObject().put("seq", 0).put("videoRates", JSONArray())
+        }, url)
+        session.open()
+        assertEquals(0, session.rate)
+        assertThrows(IllegalArgumentException::class.java) { session.quality(360, true) }
+        session.quality(360, false)
+        assertEquals(listOf("open", "quality"), calls)
+    }
+
     @Test fun wut2RealPacketAndSessionGateWithOfflinePage() {
         val now = 1800000000000L
         val grants = PeerGrants { now }

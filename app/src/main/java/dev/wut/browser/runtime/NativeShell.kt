@@ -29,6 +29,7 @@ import dev.wut.browser.data.SessionStore
 import dev.wut.browser.ui.CloudHostSwitch
 import dev.wut.browser.ui.PaneGrid
 import dev.wut.browser.ui.WutTextField
+import dev.wut.browser.ui.UpdateCenter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -61,6 +62,7 @@ internal fun EngineSettings(activity: MainActivity, th: Boolean) {
     Text(if (th) "เอนจินเบราว์เซอร์" else "Browser engine", style = MaterialTheme.typography.titleMedium)
     EngineChoice.entries.forEach { c ->
         val available = c == EngineChoice.AUTO || caps.route(c) != EngineRoute.NATIVE
+        if (!available && manager.choice != c) return@forEach
         Row(Modifier.fillMaxWidth().clickable(enabled = available && c != manager.choice) { pending = c },
             verticalAlignment = Alignment.CenterVertically) {
             RadioButton(selected = manager.choice == c, onClick = null, enabled = available,
@@ -92,6 +94,10 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
     var allowed by remember { mutableStateOf<Boolean?>(null) }
     var settings by remember { mutableStateOf(false) }
     var cloud by remember { mutableStateOf(false) }
+    var updates by remember { mutableStateOf(false) }
+    @Composable fun updateButton() {
+        if (allowed == true) OutlinedButton({ updates = true }) { Text("Wut Update Center") }
+    }
     val full = engine?.full != null
     fun t(en: String, thai: String) = if (th) thai else en
     LaunchedEffect(engine) {
@@ -141,6 +147,7 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (engine == null) Text(if (systemFailed) t("WebView could not start.", "เปิด WebView ไม่สำเร็จ")
                             else t("No active browser engine. Native Cloud is available independently.", "ไม่มีเอนจินที่พร้อมใช้ เปิด Native Cloud แยกได้"))
+                        updateButton()
                         EngineSettings(activity, th)
                         HorizontalDivider()
                         CloudHostSwitch(activity, th, textOnly = true)
@@ -152,10 +159,20 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
                 Surface(shape = MaterialTheme.shapes.large) {
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        updateButton()
                         EngineSettings(activity, th)
                         HorizontalDivider()
                         CloudHostSwitch(activity, th, textOnly = true)
                         TextButton({ settings = false }) { Text(t("Done", "เสร็จ")) }
+                    }
+                }
+            }
+            if (updates && allowed == true) Dialog(onDismissRequest = { updates = false }) {
+                Surface(shape = MaterialTheme.shapes.large) {
+                    Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton({ updates = false }) { Text(t("Close", "ปิด")) }
+                        UpdateCenter(activity, null, th, nativeSystemRoute = true)
                     }
                 }
             }

@@ -100,13 +100,13 @@ if __name__ == '__main__':
               "Use the complete package for other versions or builds.")
     ci = json.loads((dist / 'ci-evidence.json').read_text())
     continuity = json.loads((dist / 'version-and-signer-continuity.json').read_text())
-    if os.environ.get("WUT_PACKAGE_043") == "yes":
+    if os.environ.get("WUT_PACKAGE_044") == "yes":
         from package_only import source
         check(source()["source"] == ci["source"] and ci["mode"] == "packaging_only"
               and ci["tests"] == ci["signedUpgrade"] == "not_run" and continuity["status"] == "verified",
               "Wrong packaging report")
         report = (f"## Build and signing\n\n"
-                  f"Only new room controls were checked locally. GitHub test suites and the signed upgrade test were skipped. "
+                  f"Focused checks of the new Android features and packaging ran locally. GitHub test suites and the signed upgrade test were skipped. "
                   f"[Source](https://github.com/{REPO}/commit/{ci['source']}) · "
                   f"[Packages](https://github.com/{REPO}/actions/runs/{ci['mainRunId']})\n\n"
                   f"APK SHA-256 `{continuity['candidate']['sha256']}`\n\n"

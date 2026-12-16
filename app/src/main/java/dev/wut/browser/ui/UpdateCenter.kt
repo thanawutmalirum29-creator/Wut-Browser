@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.wut.browser.BuildConfig
 import dev.wut.browser.MainActivity
+import dev.wut.browser.core.NetworkSettings
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.update.*
@@ -46,11 +47,21 @@ internal fun UpdateNotice(
 }
 
 @Composable
-internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine, th: Boolean) {
+internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine?, th: Boolean, nativeSystemRoute: Boolean = false) {
+    // Only the native shell can opt into a direct connection, after reading the saved route.
+    val networkReady = engine?.networkReady ?: nativeSystemRoute
+    val network = engine?.settings?.network ?: NetworkSettings()
+    fun saveBeforeInstall(onSaved: () -> Unit, onFailure: () -> Unit) {
+        if (engine != null) engine.prepareForExternalNavigation(onSaved, onFailure)
+        else if (nativeSystemRoute) {
+            activity.gecko?.checkpoint()
+            onSaved()
+        } else onFailure()
+    }
     fun t(en: String, thai: String) = if (th) thai else en
     val scope = rememberCoroutineScope()
     val prefs = remember { UpdateJobs.preferences(activity) }
-    val updater = remember(engine.settings.network, engine.networkReady) { ReleaseUpdater(activity, engine.settings.network) }
+    val updater = remember(network, networkReady) { ReleaseUpdater(activity, network) }
     DisposableEffect(updater) { onDispose { updater.close() } }
     var automatic by remember { mutableStateOf(prefs.getBoolean("automatic", false)) }
     var download by remember { mutableStateOf(prefs.getBoolean("download", false)) }
@@ -118,7 +129,7 @@ internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine, th: Boo
         if (prefs.getBoolean("failed", false)) Text(t("Last check failed. Retry below.", "ตรวจครั้งล่าสุดไม่สำเร็จ ลองใหม่ด้านล่าง"))
         else prefs.getString("available", null)?.let { Text(t("Last check found $it", "ตรวจล่าสุดพบ $it")) }
     }
-    Button(enabled = !busy && engine.networkReady, onClick = {
+    Button(enabled = !busy && networkReady, onClick = {
         runUpdate {
             val result = updater.checkForUpdate()
             apk = updater.staged()
@@ -147,10 +158,10 @@ internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine, th: Boo
             t(" · Remaining if resumable ", " · ถ้าโหลดต่อได้จะเหลือ ") + size(asset.size - saved))
         if (r.notes.isNotBlank()) Text(r.notes.take(500), fontSize = 12.sp)
         if (busy && progress > 0) LinearProgressIndicator(progress = { progress / 100f }, modifier = Modifier.fillMaxWidth())
-        if (patch != null) Button(enabled = !busy && engine.networkReady, onClick = { downloadRelease(r, false) }) {
+        if (patch != null) Button(enabled = !busy && networkReady, onClick = { downloadRelease(r, false) }) {
             Text(t("Download or resume patch", "โหลดแพตช์หรือทำต่อ") + if (busy && progress > 0) " $progress%" else "")
         }
-        OutlinedButton(enabled = !busy && engine.networkReady, onClick = { confirmFull = r }) {
+        OutlinedButton(enabled = !busy && networkReady, onClick = { confirmFull = r }) {
             Text(t("Full download · ", "โหลดไฟล์เต็ม · ") + size(r.full.size))
         }
     }
@@ -161,7 +172,7 @@ internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine, th: Boo
                 t("Uses the current network. You can keep using this version and update later.",
                     "ใช้เครือข่ายปัจจุบัน ใช้รุ่นเดิมต่อแล้วค่อยอัปเดตภายหลังได้")) },
             dismissButton = { TextButton(onClick = { confirmFull = null }) { Text(t("Later", "ไว้ภายหลัง")) } },
-            confirmButton = { Button(enabled = !busy && engine.networkReady, onClick = {
+            confirmButton = { Button(enabled = !busy && networkReady, onClick = {
                 confirmFull = null
                 downloadRelease(r, true)
             }) { Text(t("Download", "ดาวน์โหลด")) } })
@@ -169,10 +180,10 @@ internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine, th: Boo
     apk?.let { verified ->
         Text(verified.versionName + " · " + t("Saves tabs before opening Android installer. Finish your game first.",
             "บันทึกแท็บก่อนเปิดตัวติดตั้ง Android กรุณาจบเกมก่อน"), fontSize = 12.sp)
-        Button(enabled = !busy && !engine.savingForExternal, onClick = {
-            engine.prepareForExternalNavigation(onSaved = {
+        Button(enabled = !busy && engine?.savingForExternal != true && (engine != null || nativeSystemRoute), onClick = {
+            saveBeforeInstall(onSaved = {
                 runUpdate {
-                    withContext(Dispatchers.IO) { SessionStore(activity).checkpointForUpdate() }
+                    withContext(Dispatchers.IO) { SessionStore(activity).checkpointForUpdate(nativeShell = engine == null) }
                     val intent = updater.installIntent(verified)
                     if (!activity.isFinishing && !activity.isDestroyed) activity.startActivity(intent)
                     t("Waiting for Android confirmation", "รอการยืนยันจาก Android")
@@ -185,7 +196,7 @@ internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine, th: Boo
         fontWeight = FontWeight.SemiBold)
     Text(t("Signed data for new streams. No restart required. Manage eligible hosts in the Cloud machine list.",
         "อัปเดตค่าที่ลงลายเซ็นสำหรับสตรีมใหม่ได้ทันที อัปเดตเครื่องที่ได้รับสิทธิ์ในรายชื่อเครื่อง Cloud"), fontSize = 12.sp)
-    OutlinedButton(enabled = !busy && engine.networkReady, onClick = {
+    OutlinedButton(enabled = !busy && networkReady, onClick = {
         runUpdate {
             profile = updater.updateProfile()
             t("Signed settings ready for new streams.", "ค่าที่ตรวจสอบแล้วพร้อมใช้กับสตรีมใหม่")

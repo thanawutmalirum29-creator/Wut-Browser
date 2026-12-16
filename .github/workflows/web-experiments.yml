@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '21ba439cbc0a7c07db0c5b48964b4a0187bb06e3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.3] Ship room controls with local checks only (#45)')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'aa7b02e0e931888010877276583b77e5eed5a4d3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.4] Ship multi-engine Android and synchronized packages (#46)')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

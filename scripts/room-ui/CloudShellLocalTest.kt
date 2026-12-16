@@ -15,6 +15,21 @@ import org.robolectric.annotation.Config
 class CloudShellLocalTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
+    @Test fun updatesOpenWithoutAnyBrowserEngine() {
+        ui.waitUntil(timeoutMillis = 10000) {
+            ui.onAllNodes(hasText("Wut Update Center") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+        }
+        ui.onNodeWithText("Wut Update Center").performScrollTo().performClick()
+        ui.onNodeWithText("Stable · ${dev.wut.browser.BuildConfig.VERSION_NAME}").assertExists()
+        ui.onNodeWithText("ตรวจสอบอัปเดต").assertIsEnabled()
+        ui.onNodeWithText("ปิด").performClick()
+        ui.onNodeWithText("ตรวจสอบอัปเดต").assertDoesNotExist()
+        ui.runOnIdle {
+            assertNull(ui.activity.gecko)
+            assertTrue(runCatching { ui.activity.engine }.isFailure)
+        }
+    }
+
     @Test fun openAndCloseNativeCloudWithoutPairingOrProvider() {
         ui.waitUntil(timeoutMillis = 10000) {
             ui.onAllNodes(hasText("Native Cloud") and isEnabled()).fetchSemanticsNodes().isNotEmpty()

@@ -26,9 +26,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.4.3' || inputs.tag }}
+  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.4.4' || inputs.tag }}
   RELEASE_CHANNEL: stable
-  WUT_PACKAGE_043: ${{ github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.3] Ship room controls with local checks only (#45)') && 'yes' || 'no' }}
+  WUT_PACKAGE_044: ${{ github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.4] Ship multi-engine Android and synchronized packages (#46)') && 'yes' || 'no' }}
   EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
 
 # Use "Re-run failed jobs" on the same run. The restore step checks each producer's
@@ -44,7 +44,7 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_sha == github.sha &&
-       startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.3] ')))
+       startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.4] ')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -91,7 +91,7 @@ jobs:
       - *checkout
       - *prepare
       - name: Stage only fresh packages from the approved main commit
-        if: env.WUT_PACKAGE_043 == 'yes'
+        if: env.WUT_PACKAGE_044 == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
           EVIDENCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
@@ -99,7 +99,7 @@ jobs:
           python3 scripts/package_only.py stage
           mv distribution checkpoint/
       - name: Verify Android, Cloud, Web and Desktop evidence and stage packages
-        if: env.WUT_PACKAGE_043 != 'yes'
+        if: env.WUT_PACKAGE_044 != 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
           EVIDENCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
@@ -134,23 +134,30 @@ jobs:
           packages: platform-tools
       - &platform
         name: Install pinned platform
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0' 'platforms;android-36'
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
       - name: Build the unsigned production APK
         run: |
           chmod +x gradlew
           tasks=(:app:lintRelease :app:assembleRelease)
-          if [[ "$WUT_PACKAGE_043" == yes ]]; then tasks=(:app:assembleRelease -x :app:lintVitalRelease); fi
+          if [[ "$WUT_PACKAGE_044" == yes ]]; then tasks=(:app:assembleRelease -x :app:lintVitalRelease); fi
           ./gradlew --no-daemon --console=plain -PwutReleaseSlices=true "${tasks[@]}"
           cp app/build/outputs/apk/release/output-metadata.json checkpoint/
           for abi in universal arm64-v8a armeabi-v7a x86 x86_64; do
             name=app-$abi-release-unsigned.apk
             dest="$name"
             if [[ "$abi" == universal ]]; then dest=app-release-unsigned.apk; fi
-            "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 4 "app/build/outputs/apk/release/$name" "checkpoint/$dest"
+            input="app/build/outputs/apk/release/$name"
+            # Mozilla supplies no 32-bit x86 runtime. Omit its payload before alignment and signing.
+            if [[ "$abi" == x86 ]]; then
+              cp "$input" "$RUNNER_TEMP/wut-x86.apk"
+              input="$RUNNER_TEMP/wut-x86.apk"
+              zip -qd "$input" assets/omni.ja
+            fi
+            "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 4 "$input" "checkpoint/$dest"
           done
           python3 scripts/verify-network-fixture-packaging.py checkpoint/app-release-unsigned.apk --expect-fixtures no
-          if [[ "$WUT_PACKAGE_043" != yes ]]; then zip -rq checkpoint/release-build-reports.zip app/build/reports; fi
+          if [[ "$WUT_PACKAGE_044" != yes ]]; then zip -rq checkpoint/release-build-reports.zip app/build/reports; fi
       - *seal
       - *failure
       - *upload
@@ -184,7 +191,7 @@ jobs:
     needs: [validate, build, package]
     environment: release
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - *checkout
       - *prepare
@@ -249,7 +256,7 @@ jobs:
       - *upload
 
   upgrade:
-    if: ${{ !(github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.3] Ship room controls with local checks only (#45)')) }}
+    if: ${{ !(github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.4] Ship multi-engine Android and synchronized packages (#46)')) }}
     needs: [sign]
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -287,7 +294,7 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.sign.result == 'success' &&
           (needs.upgrade.result == 'success' ||
-           (needs.upgrade.result == 'skipped' && github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.3] Ship room controls with local checks only (#45)'))) }}
+           (needs.upgrade.result == 'skipped' && github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.4] Ship multi-engine Android and synchronized packages (#46)'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -297,7 +304,7 @@ jobs:
         run: |
           set -euo pipefail
           mv inputs/validate/distribution distribution
-          if [[ "$WUT_PACKAGE_043" != yes ]]; then
+          if [[ "$WUT_PACKAGE_044" != yes ]]; then
             mv inputs/upgrade/evidence evidence
             cp inputs/build/release-build-reports.zip distribution/
             zip -rq distribution/signed-upgrade-evidence.zip evidence/signed-upgrade
@@ -372,7 +379,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/release_pipeline.py post
       - name: Promote the verified production Web archive
-        if: env.RELEASE_CHANNEL == 'stable'
+        if: env.RELEASE_CHANNEL == 'stable' && env.RELEASE_TAG != 'v0.4.4'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/release_pipeline.py promote-web

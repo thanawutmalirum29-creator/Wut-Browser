@@ -77,9 +77,9 @@ concurrency:
 jobs:
   # Owner-approved packaging for a single squash commit. Use fresh main builds
   # without credentials and keep app tests out of this one release.
-  package-043:
-    if: github.event_name == 'push' && github.event.before == '21ba439cbc0a7c07db0c5b48964b4a0187bb06e3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.3] Ship room controls with local checks only (#45)')
-    name: package-043-${{ matrix.platform }}
+  package-044:
+    if: github.event_name == 'push' && github.event.before == 'aa7b02e0e931888010877276583b77e5eed5a4d3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.4] Ship multi-engine Android and synchronized packages (#46)')
+    name: package-044-${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -133,20 +133,20 @@ jobs:
         if: matrix.platform == 'cloud'
         run: |
           mkdir packaged
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.4.3 .
-          docker save wut-cloud-host:0.4.3 | gzip -1 > packaged/wut-cloud-host-0.4.3.docker.tar.gz
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.4.4 .
+          docker save wut-cloud-host:0.4.4 | gzip -1 > packaged/wut-cloud-host-0.4.4.docker.tar.gz
       - name: Bind packages to exact main
         run: python scripts/package_only.py "$PLATFORM"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: package-043-${{ matrix.platform }}-${{ github.run_attempt }}
+          name: package-044-${{ matrix.platform }}-${{ github.run_attempt }}
           path: packaged/
           retention-days: 14
           if-no-files-found: error
           compression-level: 0
 
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '21ba439cbc0a7c07db0c5b48964b4a0187bb06e3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.3] Ship room controls with local checks only (#45)')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'aa7b02e0e931888010877276583b77e5eed5a4d3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.4] Ship multi-engine Android and synchronized packages (#46)')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -181,7 +181,7 @@ jobs:
 
   desktop:
     name: desktop-${{ matrix.platform }}
-    if: ${{ !(github.event_name == 'push' && github.event.before == '21ba439cbc0a7c07db0c5b48964b4a0187bb06e3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.3] Ship room controls with local checks only (#45)')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'aa7b02e0e931888010877276583b77e5eed5a4d3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.4] Ship multi-engine Android and synchronized packages (#46)')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     strategy:
@@ -384,9 +384,9 @@ jobs:
             node cloud/public/test/direct-e2e.mjs | tee evidence/host/direct.log
       - name: Build and restart the container host
         run: |
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.4.3 .
-          docker image inspect --format '{{.Id}}' wut-cloud-host:0.4.3 > evidence/host/image.txt
-          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.4.3 | tee evidence/host/container.log
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.4.4 .
+          docker image inspect --format '{{.Id}}' wut-cloud-host:0.4.4 > evidence/host/image.txt
+          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.4.4 | tee evidence/host/container.log
           bash cloud/deploy/direct-smoke.sh | tee evidence/host/caddy.log
       - name: Check Cloud Host evidence
         if: needs.evidence.outputs.host == 'test'
@@ -405,9 +405,9 @@ jobs:
       - name: Export the tested Docker image
         run: |
           mkdir -p evidence/image
-          docker save wut-cloud-host:0.4.3 | gzip -1 > evidence/image/wut-cloud-host-0.4.3.docker.tar.gz
+          docker save wut-cloud-host:0.4.4 | gzip -1 > evidence/image/wut-cloud-host-0.4.4.docker.tar.gz
           cp evidence/host/{source.txt,image.txt,container.log} evidence/image/
-          (cd evidence/image && sha256sum wut-cloud-host-0.4.3.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+          (cd evidence/image && sha256sum wut-cloud-host-0.4.4.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cloud-image-${{ github.run_attempt }}
@@ -525,7 +525,7 @@ jobs:
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
       - &platformAndroid
         name: Install pinned Android platform
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0' 'platforms;android-36'
       - name: Run Android check
         run: bash gradlew --console=plain ${{ matrix.task }}
       - name: Upload Android reports
@@ -585,8 +585,8 @@ jobs:
             ${{ (github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
                  (startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.3] '))) ||
-                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.3] ')) }}
+                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.4] '))) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.4] ')) }}
         run: |
           bash scripts/prepare-device-inputs.sh
           echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -769,8 +769,8 @@ jobs:
             ${{ contains(needs.build.outputs.lanes, 'controls') ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
                  (startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.3] '))) ||
-                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.3] ')) }}
+                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.4] '))) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.4] ')) }}
         run: python3 scripts/verify-ci.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

@@ -1,3 +1,11 @@
+# Wut Browser 0.4.4 · Stable
+
+[PR #46](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/46) adds native startup, an optional bundled GeckoView runtime on supported chips, native cloud reception, a provider-independent update center and persistent split panes. Android uses dev.wut.browser, code 20, the existing production signer and five 0.4.3 (19) patch bases. Keep the live Web pin at v0.4.3. The 0.4.4 static archive is a downloadable asset.
+
+See [local results and device work](docs/MULTI_ENGINE.md). Only this exact main packaging commit uses the scoped skip for GitHub suites and on-device upgrade checks. Signing and distribution verification remain required.
+
+## Previous release
+
 # Wut Browser 0.4.3 · Stable
 
 Android code 19 uses the existing application ID and production signing key. Its five patch bases come from 0.4.2 (18). The draggable menu applies each game command once to all visible panes with a matching button. Cloudflare confirmation stays manual. See [room controls and local checks](docs/HANDOFF_043.md).

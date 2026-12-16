@@ -43,7 +43,7 @@ internal class NativeSession(private val binding: NativeBinding, private val url
         highest = last
         seq = last
         val rates = reply.optJSONArray("videoRates")
-        if (peer && rates != null) rate = (0 until rates.length()).map { rates.getInt(it) }
+        rate = if (!peer) 15 else (0 until (rates?.length() ?: 0)).map { rates!!.optInt(it) }
             .filter { it in 5..30 }.minByOrNull { kotlin.math.abs(it - 15) } ?: 0
     }
 

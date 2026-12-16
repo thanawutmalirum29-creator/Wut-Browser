@@ -198,9 +198,18 @@ class SessionStore(context: Context) {
     // Mirror only the latest committed snapshot while handing off to Android's installer.
     // Invalidate the old mirror before ANY session write (including profile retirement).
     private val updateMirror get() = File(directory, "install-backup.bin")
-    internal fun checkpointForUpdate() = worker.call {
+    internal fun checkpointForUpdate(nativeShell: Boolean = false) = worker.call {
         check(!worker.writesBlocked && worker.failedWrites.isEmpty())
-        val data = readEncrypted(File(directory, "session.bin"))
+        val session = File(directory, "session.bin")
+        if (nativeShell) {
+            // The worker serializes this read after every pending Gecko write. A native-only
+            // install can legitimately have no WebView state. Never replace an unreadable file.
+            check(worker.retirementsLoaded)
+            val gecko = File(directory, "gecko-tabs.bin")
+            if (exists(gecko)) readEncrypted(gecko)
+            if (!exists(session) && !exists(updateMirror)) return@call
+        }
+        val data = readEncrypted(session)
         writeEncrypted(updateMirror, data)
         check(readEncrypted(updateMirror).contentEquals(data))
         worker.installing = true

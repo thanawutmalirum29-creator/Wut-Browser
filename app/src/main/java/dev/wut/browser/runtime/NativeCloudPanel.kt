@@ -217,6 +217,7 @@ private fun ColumnScope.NativePlayer(activity: MainActivity, session: NativeSess
     var frame by remember { mutableStateOf<Bitmap?>(null) }
     var quality by remember { mutableIntStateOf(360) }
     var wantVideo by remember { mutableStateOf(false) }
+    var canStream by remember { mutableStateOf(false) }
     var retry by remember { mutableIntStateOf(0) }
     var active by remember { mutableStateOf<NativeVideo?>(null) }
     var surface by remember { mutableStateOf<SurfaceViewRenderer?>(null) }
@@ -241,6 +242,8 @@ private fun ColumnScope.NativePlayer(activity: MainActivity, session: NativeSess
                             if (release) session.input(listOf(RemoteInput.game("release")))
                         }
                         release = false
+                        canStream = session.rate > 0
+                        if (!canStream) wantVideo = false
                         coroutineScope {
                             val reader = launch { input.pump() }
                             try {
@@ -323,7 +326,7 @@ private fun ColumnScope.NativePlayer(activity: MainActivity, session: NativeSess
     Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
         Text(status, Modifier.padding(6.dp))
         TextButton({ retry++ }) { Text(t("Retry","เชื่อมต่อใหม่")) }
-        TextButton({ wantVideo = !wantVideo }, enabled = controls != null) { Text(if (wantVideo) "JPEG" else "WebRTC") }
+        if (canStream) TextButton({ wantVideo = !wantVideo }, enabled = controls != null) { Text(if (wantVideo) "JPEG" else "WebRTC") }
         if (audioAvailable) TextButton({ sound = !sound; active?.unmute(sound) }) {
             Text(if (sound) t("Mute","ปิดเสียง") else t("Unmute","เปิดเสียง"))
         }

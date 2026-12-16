@@ -22,7 +22,14 @@ def contents(path):
 def compare(base, path, abi):
     expected = {name: value for name, value in base.items()
                 if not name.startswith("lib/") or name.startswith(f"lib/{abi}/")}
-    android.require(any(name.startswith("lib/") for name in expected) and contents(path) == expected,
+    # The GeckoView artifact omits 32-bit x86. Keep the WebRTC library on every chip.
+    android.require(f"lib/{abi}/liblkjingle_peerconnection_so.so" in expected, f"Missing WebRTC for {abi}")
+    for library in ("libxul.so", "libmozglue.so"):
+        android.require((f"lib/{abi}/{library}" in expected) == (abi != "x86"), f"Unexpected {library} for {abi}")
+    android.require("assets/omni.ja" in expected, "Universal Gecko payload missing")
+    if abi == "x86":
+        del expected["assets/omni.ja"]
+    android.require(path.stat().st_size <= 150 * 1024**2 and contents(path) == expected,
                     f"Unexpected contents for {abi}")
 
 
