@@ -275,18 +275,17 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     workspaces.addAll(snapshot.workspaces)
                     tabs.addAll(snapshot.tabs.map { tab ->
                         val unavailable = profiles.none { it.id == tab.profileId } || (tab.profileId != DEFAULT_PROFILE && !multiProfileSupported)
-                        tab.copy(state = if (unavailable) TabLifecycle.Disconnected else TabLifecycle.Unloaded, progress = 0,
+                        tab.copy(muted = !resumeSelection || tab.muted, state = if (unavailable) TabLifecycle.Disconnected else TabLifecycle.Unloaded, progress = 0,
                             error = if (unavailable) "The saved profile is unavailable. Its ID was preserved; no replacement session was opened. / โปรไฟล์ที่บันทึกไว้ไม่พร้อมใช้งาน คงรหัสเดิมไว้และไม่ได้เปิดเซสชันอื่นแทน" else null)
                     })
                     tabs.forEach { tab -> tab.openerTabId?.let { popupOpeners[tab.id] = it } }
                     sessionReady = true
                     reconcileRetiredProfiles()
-                    val bootstrap = ensureTabRecord()
-                    // A fresh launch restores the list only. Recreating the same Activity
-                    // keeps its selection, including a blank workspace with no selected tab.
-                    selectedId = bootstrap?.id ?: if (resumeSelection) {
-                        snapshot.selectedTabId?.takeIf { id -> tabs.any { it.id == id } }
-                    } else tabs.firstOrNull { it.url == BLANK_PAGE && it.openerTabId == null && it.cloud == null }?.id
+                    // A cold launch restores metadata only. No implicit tab or independent
+                    // profile is created until the user explicitly opens one.
+                    selectedId = if (resumeSelection) snapshot.selectedTabId?.takeIf { id ->
+                        tabs.any { it.id == id }
+                    } else null
                     visibleIds = setOfNotNull(selectedId)
                     tabs.filter { it.id != selectedId }.forEach {
                         deferredTabs[it.id] = "Restored tab metadata. Select this tab to load it. / คืนรายการแท็บแล้ว เลือกแท็บเพื่อโหลด"
@@ -294,7 +293,6 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     // Migration has already checkpointed the combined journal and removed
                     // retired references. Resolve only exact recorded IDs before any view loads.
                     profileOperationStates.values.toList().forEach { checkpointProfileOperation(it) }
-                    if (bootstrap != null) checkpointTab(bootstrap.id, requestLoad = true)
                     applyNetworkConfiguration(settings.network, saveAfterAcknowledgement = false)
                     if (foreground) adaptiveManager.start()
                     store.storageError?.let { message(it) }
@@ -427,18 +425,6 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     private fun nextSessionName(): String = if (settings.language == "th") "เซสชัน ${profiles.count { it.id != DEFAULT_PROFILE } + 1}"
         else "Session ${profiles.count { it.id != DEFAULT_PROFILE } + 1}"
-
-    /** Even the first/last-tab bootstrap must never substitute a shared Default profile. */
-    private fun ensureTabRecord(): BrowserTab? {
-        if (tabs.isNotEmpty()) return null
-        val profile = reserveProfile(nextSessionName())
-        val record = BrowserTab(profileId = profile.id)
-        tabs.add(record)
-        pendingTabIds = pendingTabIds + record.id
-        rememberProfileLocation(record)
-        if (!multiProfileSupported) independentProfileUnavailable()
-        return record
-    }
 
     private fun checkpointTab(id: String, requestLoad: Boolean, selectAfterSave: Boolean = false) {
         val record = tab(id) ?: return
@@ -713,11 +699,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val record = tab(id) ?: return false
         if (!confirmed && (settings.protectTabs || record.pinned || record.keepAlive)) return false
         removeTabRecord(id)
-        val replacement = ensureTabRecord()
         if (selectedId == null) selectedId = tabs.firstOrNull()?.id
         if (visibleIds.isEmpty()) visibleIds = setOfNotNull(selectedId)
         syncLifecycle()
-        if (replacement != null) checkpointTab(replacement.id, requestLoad = true) else persistNow()
+        persistNow()
         return true
     }
 
@@ -968,10 +953,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     fun toggleMute(id: String): Boolean {
         if (!usable()) return false
         if (!muteSupported) { message("Per-tab audio mute is unavailable in this WebView. / WebView นี้ไม่รองรับการปิดเสียงรายแท็บ"); return false }
-        val view = webView(id) ?: return false
-        val muted = !(tab(id)?.muted ?: false)
+        val muted = !(tab(id) ?: return false).muted
         update(id) { it.copy(muted = muted) }
-        if (view is WebsiteView) applyLocalQuality(id, view) else WebViewCompat.setAudioMuted(view, muted)
+        views[id]?.let { view ->
+            if (view is WebsiteView) applyLocalQuality(id, view) else WebViewCompat.setAudioMuted(view, muted)
+        }
         persistSoon()
         return true
     }
@@ -1115,14 +1101,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val remaining = workspaces.mapNotNull { it.without(id) }
         workspaces.clear()
         workspaces.addAll(remaining)
-        val replacement = ensureTabRecord()
         if (selectedId == null) selectedId = tabs.firstOrNull()?.id
         if (visibleIds.isEmpty()) visibleIds = setOfNotNull(selectedId)
         syncLifecycle()
-        // This checkpoint atomically contains the retirement, removed references and replacement.
+        // This checkpoint atomically contains the retirement and removed references.
         // A native deletion is never attempted merely because a profile is absent from the UI.
         checkpointProfileOperation(operation)
-        if (replacement != null) checkpointTab(replacement.id, requestLoad = true)
         return true
     }
 

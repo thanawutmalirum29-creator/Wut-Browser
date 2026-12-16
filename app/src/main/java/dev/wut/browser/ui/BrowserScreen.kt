@@ -446,7 +446,7 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
                         else CircularProgressIndicator(Modifier.padding(start = 5.dp).size(12.dp), strokeWidth = 1.5.dp)
                     }
                     if (tab.isGame) Icon(Icons.Default.SportsEsports, if (th) "ป้องกันเซสชันเกม" else "Protected game session", Modifier.padding(start = 3.dp).size(12.dp))
-                    if (tab.muted) Icon(Icons.Default.VolumeOff, if (th) "ปิดเสียง" else "Muted", Modifier.padding(start = 4.dp).size(13.dp))
+                    if (tab.muted && engine.muteSupported) Icon(Icons.Default.VolumeOff, if (th) "ปิดเสียง" else "Muted", Modifier.padding(start = 4.dp).size(13.dp))
                     if (tab.state == TabLifecycle.Disconnected) Icon(Icons.Default.ErrorOutline, if (th) "มีปัญหา" else "Disconnected", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
                     if (tab.keepAlive) Icon(Icons.Default.Bolt, if (th) "คงการทำงาน" else "Keep running", Modifier.size(12.dp), tint = MaterialTheme.colorScheme.secondary)
                 }
@@ -566,7 +566,8 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
         }
         if (tab.progress in 1..99) LinearProgressIndicator(progress = { tab.progress / 100f }, Modifier.fillMaxWidth().height(2.dp))
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            AndroidView(factory = { FrameLayout(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
+            AndroidView(factory = { PaneFrame(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
+                frame.split = engine.visibleIds.size > 1
                 val view = engine.webView(id)
                 if (view != null && view.parent !== frame) {
                     (view.parent as? ViewGroup)?.removeView(view)
@@ -926,15 +927,16 @@ private fun WorkspacePanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> 
             "เปิดการจัดการทรัพยากรอัตโนมัติในตั้งค่าเพื่อใช้ Smart Multi-Screen"))
         HorizontalDivider()
         Text(t("Current layout", "ชุดจอปัจจุบัน"), fontWeight = FontWeight.SemiBold)
-        Text(describe(engine.visibleIds.mapNotNull { engine.tab(it)?.profileId },
+        if (engine.visibleIds.isEmpty()) Text(t("Open a tab to save a layout.", "เปิดแท็บก่อนบันทึกชุดจอ"))
+        else Text(describe(engine.visibleIds.mapNotNull { engine.tab(it)?.profileId },
             engine.visibleIds.indexOf(engine.selectedId)), fontSize = 14.sp)
-        Text(t("● Controlled pane. Reuses open tabs. Closed tabs reopen at the profile’s last page. Cloud may start a new session.",
+        if (engine.visibleIds.isNotEmpty()) Text(t("● Controlled pane. Reuses open tabs. Closed tabs reopen at the profile’s last page. Cloud may start a new session.",
             "● จอที่ควบคุมอยู่ ใช้แท็บเดิมถ้ายังเปิดอยู่ แท็บที่ปิดจะเปิดหน้าล่าสุดของโปรไฟล์ คลาวด์อาจเริ่มเซสชันใหม่"), fontSize = 12.sp)
         OutlinedTextField(value = label, onValueChange = {
             label = it.filterNot(Char::isISOControl).take(60)
             invalid = false
         }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text(t("Workspace name", "ชื่อชุดจอ")) })
-        Button(enabled = name.isNotEmpty(), onClick = {
+        Button(enabled = name.isNotEmpty() && engine.visibleIds.isNotEmpty(), onClick = {
             if (replace) onConfirm(t("Replace “$name” with the current layout?", "บันทึกชุดจอปัจจุบันทับ “$name” หรือไม่"), ::save)
             else save()
         }) { Text(if (replace) t("Replace layout", "บันทึกทับ") else t("Save workspace", "บันทึกชุดจอ")) }

@@ -30,7 +30,7 @@ data class BrowserTab(
     val keepAlive: Boolean = false,
     val state: TabLifecycle = TabLifecycle.Unloaded,
     val progress: Int = 0,
-    val muted: Boolean = false,
+    val muted: Boolean = true,
     val lastSelectedAt: Long = System.currentTimeMillis(),
     val error: String? = null,
     val isGame: Boolean = isKnownGameUrl(url),

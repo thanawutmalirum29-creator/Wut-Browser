@@ -488,7 +488,7 @@ class SessionStore(context: Context) {
             if (!UrlPolicy.isAllowedNavigation(url) && !(url == BLANK_PAGE && target == null)) null
             else BrowserTab(id = id, url = url, title = it.optString("title", "Tab"), profileId = profile, cloud = target,
                 localOverride = if (target == null) decodeQuality(it.optJSONObject("localQuality")) else null,
-                pinned = it.optBoolean("pinned"), keepAlive = it.optBoolean("keepAlive"), muted = it.optBoolean("muted"),
+                pinned = it.optBoolean("pinned"), keepAlive = it.optBoolean("keepAlive"), muted = it.optBoolean("muted", true),
                 lastSelectedAt = it.optLong("lastSelectedAt", 0), state = TabLifecycle.Unloaded,
                 isGame = it.optBoolean("isGame", isKnownGameUrl(url)), openerTabId = opener,
                 userTitle = optionalString(it, "userTitle")?.trim()?.take(160)?.takeIf(String::isNotEmpty))
@@ -529,7 +529,18 @@ class SessionStore(context: Context) {
                 proxyPort = savedPort ?: 0,
             )
         }
-        val snapshot = BrowserSnapshot(tabs = parsedTabs, profiles = parsedProfiles,
+        // Older builds opened an unused first tab on their own. Hide only the
+        // untouched legacy placeholder. Retain its profile and all site data.
+        val restored = if (json.has("workspaces")) parsedTabs else parsedTabs.filterNot { tab ->
+            tab.url == BLANK_PAGE && tab.title == "New tab" && tab.userTitle == null && tab.cloud == null &&
+                tab.openerTabId == null && !tab.isGame && !tab.keepAlive && !tab.pinned && tab.localOverride == null &&
+                !tab.muted && parsedTabs.none { it.openerTabId == tab.id } &&
+                parsedProfiles.any { profile -> profile.id == tab.profileId &&
+                    profile.id.matches(Regex("wut_[0-9a-f]{32}")) && profile.name in setOf("Session 1", "เซสชัน 1") &&
+                    profile.lastUrl == BLANK_PAGE && profile.lastUserTitle == null && profile.gameId == null &&
+                    profile.cloud == null && profile.siteQuality.isEmpty() }
+        }
+        val snapshot = BrowserSnapshot(tabs = restored, profiles = parsedProfiles,
             workspaces = decodeWorkspaces(json.optJSONArray("workspaces"), parsedProfiles.map { it.id }.toSet()),
             favorites = (0 until favorites.length()).mapNotNull { index -> favorites.getJSONObject(index).let {
                 val url = UrlPolicy.normalize(it.getString("url"))
@@ -551,8 +562,8 @@ class SessionStore(context: Context) {
                 fullscreenMode = FullscreenMode.entries.firstOrNull { it.name == settings.optString("fullscreenMode") }
                     ?: FullscreenMode.ASK,
                 network = network),
-            selectedTabId = json.optString("selected").takeIf { selected -> parsedTabs.any { it.id == selected } }
-                ?: parsedTabs.firstOrNull()?.id, profileOperations = parsedOperations, retiredProfileIds = retired)
+            selectedTabId = json.optString("selected").takeIf { selected -> restored.any { it.id == selected } }
+                ?: restored.firstOrNull()?.id, profileOperations = parsedOperations, retiredProfileIds = retired)
         if (schema >= 3) ProfileRetirements.recordedIds(snapshot)
         return snapshot
     }

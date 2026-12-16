@@ -80,7 +80,11 @@ class BrowserDeviceTest {
         assumeTrue(main { engine.multiProfileSupported })
         val first = main {
             assertTrue(engine.closeTab(seed, confirmed = true))
-            engine.tabs.single().id
+            assertTrue(engine.tabs.isEmpty())
+            assertTrue(engine.visibleIds.isEmpty())
+            assertNull(engine.selectedId)
+            assertEquals(listOf(DEFAULT_PROFILE), engine.profiles.map { it.id })
+            engine.addTab()
         }
         val second = main { engine.addTab() }
         waitFor("Blank tab mappings saved") { main { engine.pendingTabIds.isEmpty() } }
@@ -89,7 +93,7 @@ class BrowserDeviceTest {
         assertEquals(setOf(first, second), store.load().tabs.map { it.id }.toSet())
         main {
             assertEquals(0, engine.webViewCount)
-            assertTrue(engine.tabs.all { it.url == "about:blank" && !it.isGame && it.cloud == null })
+            assertTrue(engine.tabs.all { it.url == "about:blank" && !it.isGame && it.cloud == null && it.muted })
             assertTrue(engine.navigate(second, TEST_URL))
         }
         ready(second)
