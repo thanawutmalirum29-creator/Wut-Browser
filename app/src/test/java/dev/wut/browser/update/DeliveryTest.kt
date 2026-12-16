@@ -21,17 +21,19 @@ class DeliveryTest {
     }
 
     @Test fun architectureMustMatchDeviceAndTagWithUniversalFallback() {
-        val original = JSONObject().put("name", "wut-browser-0.4.0.apk")
+        val original = JSONObject().put("name", "wut-browser-0.4.0.apk").put("size", 3000)
+            .put("digest", "sha256:" + "a".repeat(64)).put("browser_download_url",
+                "https://github.com/" + ReleaseUpdater.REPOSITORY + "/releases/download/v0.4.0/wut-browser-0.4.0.apk")
         val list = JSONArray().put(original)
         for (abi in listOf("armeabi-v7a", "arm64-v8a")) {
             val name = "wut-browser-0.4.0-$abi.apk.zip"
             list.put(JSONObject().put("name", name).put("size", 1000).put("digest", "sha256:" + "b".repeat(64))
                 .put("browser_download_url", "https://github.com/" + ReleaseUpdater.REPOSITORY + "/releases/download/v0.4.0/" + name))
         }
-        assertSame(list[2], ReleaseUpdater.selectAsset(list, original, "v0.4.0", listOf("arm64-v8a", "armeabi-v7a")))
-        assertSame(original, ReleaseUpdater.selectAsset(list, original, "v0.4.0", listOf("x86")))
+        assertEquals("wut-browser-0.4.0-arm64-v8a.apk.zip", ReleaseUpdater.selectAsset(list, "v0.4.0", listOf("arm64-v8a", "armeabi-v7a"))?.name)
+        assertEquals(original.getString("name"), ReleaseUpdater.selectAsset(list, "v0.4.0", listOf("x86"))?.name)
         list.getJSONObject(2).remove("digest")
-        assertSame(original, ReleaseUpdater.selectAsset(list, original, "v0.4.0", listOf("arm64-v8a")))
+        assertEquals(original.getString("name"), ReleaseUpdater.selectAsset(list, "v0.4.0", listOf("arm64-v8a"))?.name)
     }
 
     @Test fun onlyOneNamedApkCanBeExtracted() {

@@ -42,9 +42,9 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: 'Continuous eight-stream tests. Preview 30/60, Stable 30/60/120'
+        description: 'Cloud measurements (smoke for 0.4.1)'
         type: choice
-        options: [smoke, preview, stable]
+        options: [smoke, stable]
         default: smoke
       qualify_shards:
         description: 'Compare isolated API 37 phases with the canonical suite on the same source'
@@ -66,13 +66,9 @@ permissions:
   actions: read
   pull-requests: read
 
-# Exercise the Stable distribution on qualification PRs. A main
-# build is Stable only when the owner explicitly requests publication.
+# Exercise the same Stable channel used by the published archive.
 env:
-  WUT_WEB_CHANNEL: >-
-    ${{ (startsWith(github.event.head_commit.message, '[publish-stable-v0.4.0] ') ||
-         startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-         startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.0] ')) && 'stable' || 'preview' }}
+  WUT_WEB_CHANNEL: stable
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
@@ -261,17 +257,20 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Compare runner with evidence job
-        id: runner
+      # Fail on the producer so "Re-run failed jobs" can repeat just this
+      # workload during hosted runner rollouts. The aggregate checks this step too.
+      - &checkRunner
+        name: Matching runner image
+        shell: bash
+        working-directory: .
         env:
           EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
         run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
+          echo "Runner image $ImageVersion"
+          if [[ -z "$EXPECTED_IMAGE" || "$EXPECTED_IMAGE" != "$ImageVersion" ]]; then
+            echo "::error::Expected runner $EXPECTED_IMAGE, got $ImageVersion. Retry failed jobs on the same run."
+            exit 1
           fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        run: echo "Runner image $ImageVersion"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -314,9 +313,9 @@ jobs:
             node cloud/public/test/direct-e2e.mjs | tee evidence/host/direct.log
       - name: Build and restart the container host
         run: |
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.4.0 .
-          docker image inspect --format '{{.Id}}' wut-cloud-host:0.4.0 > evidence/host/image.txt
-          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.4.0 | tee evidence/host/container.log
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.4.1 .
+          docker image inspect --format '{{.Id}}' wut-cloud-host:0.4.1 > evidence/host/image.txt
+          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.4.1 | tee evidence/host/container.log
           bash cloud/deploy/direct-smoke.sh | tee evidence/host/caddy.log
       - name: Check Cloud Host evidence
         if: needs.evidence.outputs.host == 'test'
@@ -335,9 +334,9 @@ jobs:
       - name: Export the tested Docker image
         run: |
           mkdir -p evidence/image
-          docker save wut-cloud-host:0.4.0 | gzip -1 > evidence/image/wut-cloud-host-0.4.0.docker.tar.gz
+          docker save wut-cloud-host:0.4.1 | gzip -1 > evidence/image/wut-cloud-host-0.4.1.docker.tar.gz
           cp evidence/host/{source.txt,image.txt,container.log} evidence/image/
-          (cd evidence/image && sha256sum wut-cloud-host-0.4.0.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+          (cd evidence/image && sha256sum wut-cloud-host-0.4.1.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cloud-image-${{ github.run_attempt }}
@@ -355,21 +354,7 @@ jobs:
       run:
         working-directory: cloud
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -397,21 +382,7 @@ jobs:
       matrix:
         streams: [8, 6, 4, 2, 1]
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -432,21 +403,7 @@ jobs:
       matrix:
         minutes: ${{ fromJSON(needs.evidence.outputs.minutes) }}
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -468,21 +425,7 @@ jobs:
       api35: ${{ steps.inputs.outputs.api35 }}
       development: ${{ steps.inputs.outputs.development }}
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
@@ -525,9 +468,8 @@ jobs:
             ${{ (github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
                  (startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.0] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-preview-v0.4.0] '))) ||
-                (github.event_name == 'push' && (startsWith(github.event.head_commit.message, '[publish-stable-v0.4.0] ') || startsWith(github.event.head_commit.message, '[publish-preview-v0.4.0] '))) }}
+                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.1] '))) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.1] ')) }}
         run: |
           bash scripts/prepare-device-inputs.sh
           echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -560,21 +502,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -645,21 +573,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -725,21 +639,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -752,9 +652,8 @@ jobs:
             ${{ contains(needs.build.outputs.lanes, 'controls') ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
                  (startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.0] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-preview-v0.4.0] '))) ||
-                (github.event_name == 'push' && (startsWith(github.event.head_commit.message, '[publish-stable-v0.4.0] ') || startsWith(github.event.head_commit.message, '[publish-preview-v0.4.0] '))) }}
+                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.1] '))) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.1] ')) }}
         run: python3 scripts/verify-ci.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

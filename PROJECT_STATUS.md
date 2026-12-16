@@ -1,3 +1,9 @@
+# Wut Browser 0.4.1 · Stable only
+
+The owner authorized Stable 0.4.1 with all five Cloud smoke measurements, no physical-device requirement and the 30/60/120 minute tests recorded as not run. Future releases must use the main app and Stable only. No Lab, trial APK or Preview publication. Keep the [signing and emulator upgrade checks](docs/RELEASE_PIPELINE.md). Android code 17 upgrades 0.4.0 (16) in place. Game performance and consent-based single-app capture are part of the main package. See [Update Center](docs/UPDATE_CENTER.md) for delta selection and bootstrap. Verify live status on [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest).
+
+## Previous release
+
 # Wut Browser 0.4.0
 
 Android versionCode 16 upgrades the signed 0.3.9 APK in place. Windows, Linux, Web and Cloud use 0.4.0. See [Update Center](docs/UPDATE_CENTER.md) for platform-specific installation, recovery and trust boundaries. The owner approved Stable publication after qualification with only the three continuous Cloud runs waived. See [release controls](docs/RELEASE_PIPELINE.md) and [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) for actual publication status.

@@ -2,6 +2,7 @@ package dev.wut.browser
 
 import android.net.Uri
 import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.webkit.WebView
@@ -14,6 +15,7 @@ import dev.wut.browser.core.BrowserSnapshot
 import dev.wut.browser.core.BrowserTab
 import dev.wut.browser.core.TEST_URL
 import dev.wut.browser.data.SessionStore
+import dev.wut.browser.ui.clockView
 import dev.wut.browser.ui.cloudApiAllowed
 import dev.wut.browser.ui.cloudPlayer
 import java.util.concurrent.CountDownLatch
@@ -156,6 +158,83 @@ class CloudPlayerDeviceTest {
             }
         }
         assertTrue(store.awaitIdle())
+    }
+
+    @Test fun clockPreviewNeedsConsentAndClearsOnStop() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            await("Browser ready before opening the local viewer") {
+                var ready = false
+                scenario.onActivity { ready = it.engine.sessionReady && it.engine.networkReady }
+                ready
+            }
+            lateinit var view: WebView
+            val lost = AtomicBoolean()
+            scenario.onActivity { activity ->
+                view = clockView(activity, th = true) { lost.set(true) }
+                activity.addContentView(view, FrameLayout.LayoutParams(-1, -1))
+                assertTrue(view.settings.blockNetworkLoads)
+                assertFalse(view.settings.allowContentAccess || view.settings.allowFileAccess || view.isSaveEnabled)
+            }
+            try {
+                fun state(name: String) = await("Clock viewer reaches $name") {
+                    assertFalse("Clock renderer was lost", lost.get())
+                    js(view, "document.querySelector('#status')?.dataset.state === '$name'") == "true"
+                }
+                state("idle")
+                js(view, "document.querySelector('#open').click()")
+                assertEquals("false", js(view, "!!document.querySelector('iframe')"))
+                tapClock(view, "open")
+                state("waiting")
+                await("The separate clock is ready to give consent") {
+                    js(view, "document.querySelector('iframe')?.contentDocument?.querySelector('#share')?.hidden === false") == "true"
+                }
+                assertEquals("0", js(view, "document.querySelector('canvas').width"))
+                tapClock(view, "share", inSource = true)
+                state("live")
+                assertEquals("[960,540]", js(view, "Array.from(document.querySelectorAll('canvas')).flatMap(c => [c.width,c.height])"))
+                tapClock(view, "pause", inSource = true)
+                state("stalled")
+                assertEquals("true", js(view, "!!document.querySelector('#last').textContent && document.querySelector('canvas').hidden"))
+                tapClock(view, "pause", inSource = true)
+                state("live")
+                tapClock(view, "stop")
+                state("idle")
+                assertEquals("true", js(view, """!document.querySelector('iframe') &&
+                    !document.querySelector('canvas').width && !document.querySelector('#last').textContent"""))
+            } finally {
+                scenario.onActivity {
+                    (view.parent as? ViewGroup)?.removeView(view)
+                    view.destroy()
+                }
+            }
+        }
+    }
+
+    // Route Android touch events to the packaged controls. A script-generated
+    // click cannot authorize the sender. Coordinates are local to this WebView.
+    @Suppress("DEPRECATION")
+    private fun tapClock(view: WebView, id: String, inSource: Boolean = false) {
+        js(view, """(() => {
+            const frame = $inSource ? document.querySelector('iframe') : null
+            const button = (frame?.contentDocument || document).getElementById('$id')
+            window.clockPoint = null
+            button.scrollIntoView({block:'center', behavior:'instant'})
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                const r = button.getBoundingClientRect(), f = frame?.getBoundingClientRect()
+                window.clockPoint = [(f?.left || 0) + r.left + r.width/2, (f?.top || 0) + r.top + r.height/2]
+            }))
+        })()""")
+        await("Clock button is laid out") { js(view, "!!window.clockPoint") == "true" }
+        val point = org.json.JSONArray(js(view, "window.clockPoint"))
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val x = point.getDouble(0).toFloat() * view.scale
+            val y = point.getDouble(1).toFloat() * view.scale
+            val down = SystemClock.uptimeMillis()
+            for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+                try { view.dispatchTouchEvent(event) } finally { event.recycle() }
+            }
+        }
     }
 
     private fun js(view: WebView, script: String): String {

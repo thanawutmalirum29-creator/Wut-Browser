@@ -160,6 +160,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     }
     LaunchedEffect(activity.gaming, lightweight, engine.settings.keepScreenOn, engine.settings.orientation, engine.settings.prefer60HzDisplay, pressure, activity.customView) { activity.applyWindowPreferences() }
     LaunchedEffect(engine.notice) { engine.notice?.let { snackbar.showSnackbar(it); engine.clearNotice() } }
+    UpdateNotice(activity, th, snackbar, visible = !full && !cloudPlay && panel == null && !newTab) {
+        panel = "updates"
+    }
     LaunchedEffect(engine.appliedNetworkRoute) { activity.networkDiagnostics.cancel("route_changed") }
     DisposableEffect(panel == "network") {
         onDispose { activity.networkDiagnostics.cancel("panel_closed") }
@@ -273,10 +276,13 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         if (panel != null) ModalBottomSheet(onDismissRequest = { panel = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().heightIn(max = (config.screenHeightDp * .86f).dp).padding(horizontal = 20.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(when (panel) { "settings" -> t("Settings", "ตั้งค่า"); "network" -> t("Network", "เครือข่าย"); "profiles" -> t("Profiles", "โปรไฟล์"); "performance" -> t("Performance", "ประสิทธิภาพ"); "games" -> t("Your games", "เกมของคุณ"); else -> "WUT BROWSER" }, fontWeight = FontWeight.Bold, fontSize = 23.sp, modifier = Modifier.weight(1f))
+                    Text(when (panel) { "updates" -> t("App update", "อัปเดตแอป"); "settings" -> t("Settings", "ตั้งค่า"); "network" -> t("Network", "เครือข่าย"); "profiles" -> t("Profiles", "โปรไฟล์"); "performance" -> t("Performance", "ประสิทธิภาพ"); "games" -> t("Your games", "เกมของคุณ"); else -> "WUT BROWSER" }, fontWeight = FontWeight.Bold, fontSize = 23.sp, modifier = Modifier.weight(1f))
                     IconButton(onClick = { panel = null }) { Icon(Icons.Default.Close, t("Close", "ปิด")) }
                 }
                 when (panel) {
+                    "updates" -> Column(Modifier.verticalScroll(rememberScrollState())) {
+                        UpdateCenter(activity, engine, th)
+                    }
                     "settings" -> SettingsPanel(activity, engine, th)
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
                     "performance" -> PerformancePanel(activity, engine, diagnostics, th)
@@ -287,6 +293,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     })
                     else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
+                        MenuRow(Icons.Default.Speed, t("Game performance · Single app and reports", "วัดผลเกม · แชร์แอปและส่งออกผล")) {
+                            panel = null
+                            activity.openGameLab(th)
+                        }
                         MenuRow(Icons.Default.SportsEsports, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
                         MenuRow(Icons.Default.Cloud, t("Cloud Play", "เล่นบนคลาวด์")) {
                             panel = null
@@ -1234,6 +1244,7 @@ private fun resourceReason(reason: String, th: Boolean): String {
         Text(t("Large-screen Android versions may ignore orientation locks.","Android บางรุ่นบนจอใหญ่อาจไม่ใช้การล็อกทิศทาง"),fontSize=11.sp)
         HorizontalDivider(Modifier.padding(vertical=14.dp))
         UpdateCenter(activity, engine, th)
+        GamePerformanceEntry(activity, th)
         MenuRow(Icons.Default.OpenInNew,t("Open release page","เปิดหน้า Release")){activity.openExternal("https://github.com/thanawutmalirum29-creator/Wut-Browser/releases")}
         Text(t("Keyboard: Ctrl+Tab / Ctrl+Shift+Tab switch · Ctrl+T new · Ctrl+W close · F11 Gaming mode. Swipe the bottom handle in plain mode. In floating mode, tap the number for the next tab, drag to move or hold to exit.","คีย์บอร์ด: Ctrl+Tab / Ctrl+Shift+Tab สลับแท็บ · Ctrl+T เพิ่ม · Ctrl+W ปิด · F11 โหมดเกม ปัดแถบล่างในโหมดปกติ ในโหมดลอยแตะเลขเพื่อสลับแท็บ ลากเพื่อย้าย หรือกดค้างเพื่อออก"),fontSize=11.sp)
     }

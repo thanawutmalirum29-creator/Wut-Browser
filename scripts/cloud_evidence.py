@@ -10,10 +10,10 @@ DURATIONS = {"smoke": (), "preview": (30, 60), "stable": (30, 60, 120)}
 
 
 def release_workload(channel):
-    """The owner approved five short measurements for Stable 0.4.0 only."""
+    """The owner approved five short measurements for Stable 0.4.1."""
     from android_versions import VERSION, CODE
-    require(channel in ("preview", "stable"), "Invalid release channel")
-    if (channel, VERSION, CODE) == ("stable", "0.4.0", 16):
+    require(channel == "stable", "Stable releases only")
+    if (channel, VERSION, CODE) == ("stable", "0.4.1", 17):
         return "smoke"
     return channel
 
@@ -37,19 +37,16 @@ def channel_for(event, payload):
         if str(args.get("migration_only")).lower() == "true":
             return "smoke"
         name = args.get("channel", "smoke")
-        require(name in DURATIONS, "Unknown qualification channel")
+        require(name in ("smoke", "stable"), "Unknown qualification channel")
         return name
     if event == "pull_request":
         pr = payload["pull_request"]
         if pr["head"]["repo"]["full_name"] == REPO:
             if pr["title"].startswith(f"[qualify-cloud-v{VERSION}] "):
                 return "stable"
-            if pr["title"].startswith(f"[qualify-preview-v{VERSION}] "):
-                return "preview"
     if event == "push":
-        for channel in ("preview", "stable"):
-            if (payload.get("head_commit") or {}).get("message", "").startswith(f"[publish-{channel}-v{VERSION}] "):
-                return release_workload(channel)
+        if (payload.get("head_commit") or {}).get("message", "").startswith(f"[publish-stable-v{VERSION}] "):
+            return release_workload("stable")
     return "smoke"
 
 
@@ -162,7 +159,7 @@ def stage_image(evidence, main, output):
     import re
     from merge_evidence import digest, git
 
-    name = "wut-cloud-host-0.4.0.docker.tar.gz"
+    name = "wut-cloud-host-0.4.1.docker.tar.gz"
     require(evidence.run["head_sha"] == main and evidence.run["head_branch"] == "main" and
             evidence.run["event"] in ("push", "workflow_dispatch"), "Only a main image may be published")
     # Validate the export and restart from the same latest Host job.

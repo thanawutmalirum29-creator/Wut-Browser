@@ -1,5 +1,9 @@
 # Wut Browser — Roadmap และเกณฑ์เผยแพร่
 
+## 0.4.1 · อัปเดตเฉพาะส่วนที่เปลี่ยนและแชร์แอปตามสิทธิ์
+
+เผยแพร่เฉพาะ Stable ในแอปหลักตั้งแต่รุ่นนี้ เปิด [Update Center](docs/UPDATE_CENTER.md) เพื่อใช้แพตช์จาก APK เดิม รวมเมนูวัดผลเกม ดูแอปเดียว บันทึกในเครื่อง และส่งออกรายงานในแพ็กเกจเดิม ติดตามงานข้ามเครื่องใน [#42](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/42)
+
 [แผนรวมจากเจ้าของ รวม Smart Streaming, Update Center, Universal Host และ Android Always-On](docs/MASTER_PLAN.md)
 
 ## 0.3.9 · ส่งภาพจากแท็บที่อนุญาตและกู้การเชื่อมต่อ

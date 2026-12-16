@@ -138,7 +138,7 @@ class PackagingAttempts(unittest.TestCase):
             image = 'sha256:' + 'a'*64
             (root/'image.txt').write_text(image)
             (root/'container.log').write_text('Wut container smoke passed ' + image)
-            file = root/'wut-cloud-host-0.4.0.docker.tar.gz'
+            file = root/'wut-cloud-host-0.4.1.docker.tar.gz'
             file.write_bytes(b'offline staging control')
             (root/'SHA256SUMS').write_text(f'{digest(file)}  {file.name}')
             owner.downloaded['cloud-image-1'] = {'id': 1}

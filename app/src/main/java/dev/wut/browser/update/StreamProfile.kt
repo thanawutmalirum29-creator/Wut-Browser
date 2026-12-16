@@ -17,7 +17,7 @@ internal data class StreamProfile(
     companion object {
         private const val PUBLIC_KEY = "MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAijXzGQ5e+o6CUUX9XuSxcwId57+VcmTdQFW2pRciUaK0oR2/0ZWKHllh1LynG9qOnmI6qcBgFSjr4LKIRQUsPGww3Yy86a/kN/9d2Urf4TAXMDGtO2R468HUd7k1iMD04lSSpFJuP7sny3OfI6xqQ6LV/qc8GFmXTpK3K+DCLkx7/p/eAu+wJA+D1jzcfDr/r4zmBd4GQAQvVzu2ocbwBIQgMdlFS0OGgmioSWgA0JZQgE8tsE/JVluaPX1jLlXtmKH7UwARrueQ7VrAM4ywWgC3Iuz2n3XEOp+vZXQuVeiP558xhQONVw83BU3k8Hor2Oy3tSSTk2jyY0Hq72AaTcaBrFEhT1G9DHs6RwCHiq8MkSnoq2uU/gn+MoHoqo1BtWjyCk2o+nByF3s60ZLmE+I5117CfVPpsLvcoDsAC4J/hwjIdgRtUXsJ7i9kdRa3yT0+Nk4UAXzIick+xuA7/LdlsIqzc1rnb8ognWLOaPQw5/MQ9+2XFD1PhOhNfLOWsJDYIsEirxuWYsQdcmZdRYom0ABpF3Dlt7CBH62twMgtqzq7HD21fZjhS+KIaRXiLxIJUDsrTP+IVxIh0xt+9fSrNY+cuhd1GKW3ekpWrRFAXrbgteH0Za5UYrLZO2+F1Mcf5k3kRDabKw39pXogn6VJ7/V9V9jtAdg7syqUX6ECAwEAAQ=="
 
-        internal fun verify(text: String, key: String = PUBLIC_KEY): StreamProfile {
+        internal fun verifiedPayload(text: String, key: String = PUBLIC_KEY): JSONObject {
             require(text.length <= 32768)
             val json = JSONObject(text)
             val decoder = Base64.getDecoder()
@@ -28,8 +28,12 @@ internal data class StreamProfile(
             val signature = decoder.decode(json.getString("signature"))
             // Providers may throw instead of returning false on a wrong-length signature.
             val trusted = try { verifier.verify(signature) } catch (_: java.security.SignatureException) { false }
-            require(trusted) { "Invalid profile signature" }
-            val profile = JSONObject(bytes.toString(Charsets.UTF_8))
+            require(trusted) { "Invalid release signature" }
+            return JSONObject(bytes.toString(Charsets.UTF_8))
+        }
+
+        internal fun verify(text: String, key: String = PUBLIC_KEY): StreamProfile {
+            val profile = verifiedPayload(text, key)
             require(profile.getString("format") == "wut-delivery-v1")
             fun number(name: String, range: IntRange) = (profile.get(name) as Int).also { require(it in range) }
             return StreamProfile(number("revision", 1..Int.MAX_VALUE), number("rttMs", 100..1500),

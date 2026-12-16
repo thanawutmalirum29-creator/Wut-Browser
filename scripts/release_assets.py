@@ -6,10 +6,11 @@ import subprocess
 import sys
 
 from android_versions import VERSION
+from apk_delta import MANIFEST, VARIANTS, filename
 from desktop_evidence import WEB_ARCHIVE, package_names
 from merge_evidence import REPO, check, digest, one
 
-TAG = "v" + VERSION + ("-preview" if os.environ.get("RELEASE_CHANNEL") == "preview" else "")
+TAG = "v" + VERSION
 
 
 def drafts_and_releases():
@@ -32,6 +33,7 @@ def verify_draft(releases, sha, expected):
 def inventory(directory):
     expected = set(package_names("windows") + package_names("linux") + [
         *(f"wut-browser-{VERSION}-{abi}.apk.zip" for abi in ("arm64-v8a", "armeabi-v7a", "x86", "x86_64")),
+        MANIFEST, *(filename(abi) for abi in VARIANTS),
         "wut-update.json", "desktop-update.json", "ci-evidence.json", "SHA256SUMS", WEB_ARCHIVE, f"wut-browser-{VERSION}.apk",
         f"wut-cloud-{VERSION}.zip", f"wut-cloud-host-{VERSION}.docker.tar.gz", "RELEASE_NOTES.md",
         "signed-upgrade.json", "signed-upgrade-evidence.zip", "apk-signature.txt", "version-and-signer-continuity.json",

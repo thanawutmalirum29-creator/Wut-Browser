@@ -54,7 +54,7 @@ def files(folder):
 def context():
     env = os.environ
     check(env["GITHUB_REPOSITORY"] == REPO and env["GITHUB_REF"] == "refs/heads/main"
-          and env["RELEASE_TAG"] == TAG and env["RELEASE_CHANNEL"] in ("stable", "preview")
+          and env["RELEASE_TAG"] == TAG and env["RELEASE_CHANNEL"] == "stable"
           and git("rev-parse", "HEAD") == env["GITHUB_SHA"], "Wrong release source, tag or channel")
     check(re.fullmatch("[1-9][0-9]*", env["EVIDENCE_RUN_ID"]), "Invalid CI run ID")
     runner = {k: env[k] for k in ("ImageOS", "ImageVersion", "RUNNER_ARCH", "RUNNER_OS")}
@@ -285,7 +285,7 @@ def missing_assets(assets, expected):
 
 def published(release, ctx, expected, notes):
     release_identity(release, ctx, notes)
-    check(release["draft"] is False and release["prerelease"] is (ctx["channel"] == "preview")
+    check(release["draft"] is False and ctx["channel"] == "stable" and release["prerelease"] is False
           and not missing_assets(release["assets"], expected), "Wrong published channel or asset inventory")
     ref = f"refs/tags/{TAG}"
     check(git("ls-remote", "--refs", "origin", ref) == ctx["source"] + "\t" + ref, "Wrong release tag")
@@ -333,10 +333,10 @@ def publish():
         check(release_id == release["id"], "Draft ID changed during upload")
         require_current(read(Path("provenance.json"))["tested"])
         subprocess.run(["bash", "scripts/check-release-source.sh"], check=True)
-        stable = ctx["channel"] == "stable"
+        check(ctx["channel"] == "stable", "Stable releases only")
         subprocess.run(["gh", "api", "--method", "PATCH", f"repos/{REPO}/releases/{release_id}",
-                        "-F", "draft=false", "-F", f"prerelease={str(not stable).lower()}",
-                        "-f", f"make_latest={str(stable).lower()}", "--jq", ".html_url"], check=True)
+                        "-F", "draft=false", "-F", "prerelease=false",
+                        "-f", "make_latest=true", "--jq", ".html_url"], check=True)
     # If the response was lost after PATCH, a retry can only read back the identical publication.
     for retry in range(12):
         if retry:

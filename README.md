@@ -1,10 +1,18 @@
 # Wut Browser
 
+## 0.4.1 · Stable และการอัปเดตเฉพาะส่วนที่เปลี่ยน
+
+[ดาวน์โหลดรุ่นหลักล่าสุด](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) · [วิธีอัปเดต](docs/UPDATE_CENTER.md) · [รายละเอียดรุ่น](docs/RELEASE_NOTES.md)
+
+ใช้ **การตั้งค่า → Wut Update Center** เพื่อติดตั้งทับโดยเก็บข้อมูลเดิมไว้ 0.4.0 ยังต้องโหลดแพ็กเกจสำหรับชิปของเครื่องหนึ่งครั้ง ตั้งแต่ 0.4.1 ระบบเลือกแพตช์ที่เล็กกว่าเมื่อ APK ต้นทางตรงกัน และขอคำยืนยันก่อนโหลดไฟล์เต็ม
+
+เปิด **เมนู → วัดผลเกม · แชร์แอปและส่งออกผล** ในแอปหลักเพื่อเลือกเกม จับเวลา ดูประวัติและบันทึก JSON/CSV การดูแอปเดียวหรือบันทึก PNG/MP4 ต้องขอสิทธิ์รายครั้งบน Android 15 ขึ้นไปที่รองรับ ยังไม่มีการส่งภาพแอปภายนอกข้ามเครื่อง
+
 ## 0.4.0 · Wut Update Center
 
 เปิด **การตั้งค่า → Wut Update Center** เพื่อเลือกเวลาตรวจและติดตั้ง ดาวน์โหลดต่อเมื่อเน็ตหลุด หรืออัปเดตเกณฑ์วิเคราะห์ Cloud ที่ลงลายเซ็นโดยไม่ต้องเปลี่ยนแอป Android versionCode 16 ติดตั้งทับ 0.3.9 ได้ เลือก APK รวม หรือแตกไฟล์ APK ZIP ให้ตรง CPU โค้ด ทรัพยากร และไลบรารีของ CPU ที่เลือกผ่านการเทียบกับ APK รวมระหว่างจัดแพ็กเกจ
 
-[ดาวน์โหลดรุ่นล่าสุด](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) · [เว็บและ PWA](https://wut-browser-web.pages.dev/) · [วิธีอัปเดตและกู้คืน](docs/UPDATE_CENTER.md) · [รายละเอียด 0.4.0](docs/RELEASE_NOTES.md)
+[ดาวน์โหลดรุ่นล่าสุด](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) · [เว็บและ PWA](https://wut-browser-web.pages.dev/) · [วิธีอัปเดตและกู้คืน](docs/UPDATE_CENTER.md) · [รายละเอียด 0.4.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.4.0)
 
 ## 0.3.9 · การส่งภาพและกู้การเชื่อมต่อของ Android Host
 

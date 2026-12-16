@@ -1,18 +1,19 @@
-name: Android streaming trial
+name: Android single-app checks
 on:
   pull_request:
     paths:
       - 'app/**'
       - 'core/**'
-      - 'scripts/build-streaming-trial.sh'
+      - 'scripts/test-projection.sh'
+      - 'scripts/clock-fixture/**'
       - '.github/workflows/streaming-trial.yml'
 permissions:
   contents: read
 jobs:
-  trial:
-    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/039-android-streaming'
+  projection:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,13 +26,23 @@ jobs:
         with:
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-      - name: Build and verify the isolated test package
+      - name: Prepare main app, test runner and chart for the emulator
         run: |
           sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-          bash scripts/build-streaming-trial.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+          bash scripts/clock-fixture/build.sh
+          bash gradlew --console=plain -PwutProjectionTests=true :app:assembleDebug :app:assembleDebugAndroidTest
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Check game launcher, exports and single-app projection on the test chart
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
-          name: Wut-Browser-0.3.9-test.5
-          path: app/build/streaming-trial/
-          retention-days: 14
-          if-no-files-found: error
+          api-level: '35'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 4096M
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash scripts/test-projection.sh

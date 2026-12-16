@@ -33,6 +33,7 @@ class Scheduling(unittest.TestCase):
                                                        (*self.diff, "web", "web-experiments")).items() if not same}
         self.assertEqual(impacted("app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt"), {"android"})
         self.assertEqual(impacted("web/src/main.ts"), {"host", "web", "windows", "linux"})
+        self.assertEqual(impacted("app/src/main/assets/clock/source.js"), {"android", "host", "web", "windows", "linux"})
         self.assertEqual(impacted("desktop/installer.nsh"), {"windows"})
         self.assertEqual(impacted("scripts/api35-regression-tests.sh"), {"android"})
         self.assertEqual(impacted("cloud/deploy/Direct.Caddyfile"), {"host", "web"})
@@ -181,9 +182,10 @@ class Scheduling(unittest.TestCase):
                     plan = deepcopy(self.plan)
                     with patch.object(ci, "request", return_value=pr), patch.object(ci, "predecessors", return_value=[]):
                         ci.decide({"pull_request": pr}, plan)
-                    expected = ci.suites("android", qualify=not development, development=development)
+                    draft_only = development or marker == "preview"
+                    expected = ci.suites("android", qualify=not draft_only, development=draft_only)
                     self.assertEqual(set(plan["suites"]["android"]), set(expected))
-                    self.assertEqual("device-tests" in expected, not development)
+                    self.assertEqual("device-tests" in expected, not draft_only)
 
     def test_failed_draft_device_keeps_only_independently_verified_siblings(self):
         failed = dict(self.run, status="completed", conclusion="failure")

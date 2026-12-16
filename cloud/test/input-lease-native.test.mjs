@@ -25,7 +25,9 @@ async function nativeLease(t, viaAgent = false) {
     const executablePath = process.env.WUT_CHROMIUM || '/usr/bin/chromium'
     const key = randomBytes(32).toString('base64url')
     const launch = chromium.launch.bind(chromium)
-    const uiBrowser = await launch({ executablePath, chromiumSandbox: true, timeout: 12000 })
+    // The independent test UI may cold-start alongside other Chromium workers.
+    // Keep the real host startup, input lease and overall test deadlines unchanged.
+    const uiBrowser = await launch({ executablePath, chromiumSandbox: true, timeout: 30000 })
     const hosted = [], controls = [], frames = [], pageErrors = []
     let hostPage, blocked = false, host, runtime
     const agentStop = new AbortController(), agentTasks = [], agentPolls = []

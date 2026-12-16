@@ -83,6 +83,22 @@ if __name__ == '__main__':
     check(notes.splitlines() and f'v{VERSION}' in notes.splitlines()[0], 'Release notes have the wrong version')
     dist = Path('distribution')
     proof = json.loads(Path('evidence/signed-upgrade/result.json').read_text())
+    from apk_delta import MANIFEST, VARIANTS, filename
+    import base64
+    receipt = json.loads((dist / MANIFEST).read_text())
+    plan = json.loads(base64.b64decode(receipt["payload"], validate=True))
+    check(plan["version"] == VERSION and plan["baseVersion"] == BASELINE_VERSION and
+          [entry["abi"] for entry in plan["entries"]] == list(VARIANTS), "Wrong delta inventory")
+    notes += "\n\n## Android downloads (bytes)\n\n| APK | Full download | Patch |\n| --- | ---: | ---: |"
+    for entry in plan["entries"]:
+        abi = entry["abi"]
+        suffix = ".apk" if abi == "universal" else f"-{abi}.apk.zip"
+        full = (dist / f"wut-browser-{VERSION}{suffix}").stat().st_size
+        patch = (dist / filename(abi)).stat().st_size
+        check(patch == entry["patchSize"], "Unexpected delta size")
+        notes += f"\n| {abi} | {full:,} | {patch:,} |"
+    notes += ("\n\n0.4.0 requires one full package. The patch sizes above describe the verified "
+              "reconstruction from the corresponding previous APK. Automatic patch support starts in 0.4.1.")
     report = render(json.loads((dist / 'ci-evidence.json').read_text()),
                     json.loads((dist / 'version-and-signer-continuity.json').read_text()), proof)
     (dist / 'signed-upgrade.json').write_text(json.dumps(proof, indent=2) + '\n')

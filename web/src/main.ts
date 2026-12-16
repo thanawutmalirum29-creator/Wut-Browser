@@ -238,6 +238,13 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           <output role="status"></output>
         </div>
         <details class="panel fold" id="desktop-quality" hidden></details>
+        <div class="panel" id="window-sharing" hidden>
+          ${text('windowSharing', 'h3')}${text('windowSharingHint', 'p', 'class="hint"')}
+          <div class="row"><button id="share-sample">${text('windowSample')}</button>
+            <button class="quiet" id="share-linux" hidden>${text('windowLinux')}</button>
+            <button id="stop-linux" hidden>${text('windowStop')}</button></div>
+          <output role="status"></output>
+        </div>
         <div class="panel" id="desktop-settings" hidden>
           <h3>Wut Desktop · ${esc(__DESKTOP_VERSION__)}</h3>
           <label class="row"><input type="checkbox" id="share-host" role="switch">Cloud Host <output id="host-status"></output></label>

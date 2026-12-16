@@ -116,7 +116,12 @@ async function start() {
       return true
     } finally { installing = false }
   }
+  let sharing
   const actions = {
+    windowShare: (mode, language) => {
+      sharing ??= require('./window-share/index.cjs').create(window)
+      return sharing(mode, language)
+    },
     ...createTabs(window, userData, fullscreen),
     fullscreen:fullscreen.command,
     ...supervisor,

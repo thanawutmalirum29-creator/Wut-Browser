@@ -1,6 +1,6 @@
 {
   "name": "wut-browser",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Wut Browser with independent local and cloud tabs",
   "productName": "Wut Browser",
   "private": true,
@@ -23,7 +23,7 @@
     "sync": "node scripts/sync.cjs",
     "start": "npm run sync && electron .",
     "test": "node --test test/*.test.cjs supervisor/test/*.test.cjs",
-    "test:app": "npm run sync && node test/desktop-smoke.cjs && node test/lazy-restore.cjs",
+    "test:app": "npm run sync && node test/desktop-smoke.cjs && node test/lazy-restore.cjs && node test/window-share.cjs && node test/clock-embedded.cjs",
     "test:network": "npm run sync && node test/network-smoke.mjs",
     "dist:linux": "umask 022 && npm run sync && electron-builder --linux AppImage deb --x64 --publish never",
     "dist:windows": "npm run sync && electron-builder --win nsis portable --x64 --publish never",

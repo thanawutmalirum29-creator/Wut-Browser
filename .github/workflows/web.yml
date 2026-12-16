@@ -13,13 +13,9 @@ permissions:
   actions: read
   pull-requests: read
 
-# Exercise the Stable distribution on qualification PRs. A main
-# build is Stable only when the owner explicitly requests publication.
+# Exercise the same Stable channel used by the published archive.
 env:
-  WUT_WEB_CHANNEL: >-
-    ${{ (startsWith(github.event.head_commit.message, '[publish-stable-v0.4.0] ') ||
-         startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-         startsWith(github.event.pull_request.title, '[qualify-cloud-v0.4.0] ')) && 'stable' || 'preview' }}
+  WUT_WEB_CHANNEL: stable
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}

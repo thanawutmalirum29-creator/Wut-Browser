@@ -7,8 +7,6 @@ plugins {
 // Local certificate trust exists only in explicitly opted-in disposable test builds.
 // Release builds and ordinary debug APKs never include the fixture manifest, CA or keys.
 val networkFixtures = providers.gradleProperty("wutNetworkFixtures").orNull == "true"
-val streamingTrial = providers.gradleProperty("wutStreamingTrial").orNull == "true"
-require(!streamingTrial || !networkFixtures) { "The side-by-side trial cannot use test certificate trust" }
 val networkFixtureOutput = layout.buildDirectory.dir("generated/networkFixtures")
 
 android {
@@ -18,8 +16,8 @@ android {
         applicationId = "dev.wut.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 16
-        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.4.0"
+        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 17
+        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.4.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Keep instrumentation and older clients on the universal package.
@@ -46,8 +44,6 @@ android {
     }
     buildTypes {
         debug {
-            isDebuggable = !streamingTrial
-            if (streamingTrial) applicationIdSuffix = ".trial039"
             buildConfigField("boolean", "WUT_NETWORK_FIXTURES", networkFixtures.toString())
         }
         release {
@@ -65,7 +61,10 @@ android {
     kotlinOptions { jvmTarget = "21" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     lint { abortOnError = true }
-    if (streamingTrial) sourceSets.getByName("debug").res.srcDir("src/streamingTrial/res")
+    // System picker tests require the separate chart fixture on a disposable API 35 emulator.
+    if (providers.gradleProperty("wutProjectionTests").orNull == "true") {
+        sourceSets.getByName("androidTest").java.srcDir("src/projectionTest/java")
+    }
     if (networkFixtures) {
         sourceSets.getByName("debug") {
             manifest.srcFile("src/networkFixtures/AndroidManifest.xml")
