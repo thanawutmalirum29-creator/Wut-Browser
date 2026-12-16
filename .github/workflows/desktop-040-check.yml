@@ -1,0 +1,27 @@
+name: Public Windows upgrade 0.3.9 to 0.4.0
+on:
+  push:
+    branches: ['verify/040-platform-upgrades']
+    paths: ['desktop/test/upgrade-040.cjs', '.github/workflows/desktop-040-check.yml']
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    if: github.repository == 'thanawutmalirum29-creator/Wut-Browser' && github.ref == 'refs/heads/verify/040-platform-upgrades'
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [setup, portable]
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.24.0'
+      - name: Install pinned Playwright
+        run: npm --prefix desktop ci --omit=dev --ignore-scripts
+      - name: Check both signed receipts, seed two profiles, restart, upgrade, and reopen
+        run: node desktop/test/upgrade-040.cjs ${{ matrix.variant }}
