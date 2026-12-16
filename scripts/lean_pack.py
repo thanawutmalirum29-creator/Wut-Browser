@@ -39,11 +39,23 @@ def check_apk(path, cert, code, split=False):
 
 
 def verify_jni(z):
-    # Both base APKs must already provide these Java bindings before a native split can work.
-    dex = b"".join(z.read(name) for name in z.namelist() if name.endswith(".dex"))
-    for symbol in (b"Lorg/jni_zero/JniZero;", b"setJniClassLoader", b"Lorg/webrtc/PeerConnectionFactory;"):
-        if symbol not in dex:
-            raise ValueError(f"Missing WebRTC binding in {z.filename}: {symbol!r}")
+    # Verify the actual method in the class, not just a string constant in DEX.
+    current = method = b""
+    found = set()
+    with subprocess.Popen([TOOLS/"dexdump", z.filename], stdout=subprocess.PIPE) as proc:
+        for line in proc.stdout:
+            if line.startswith(b"  Class descriptor"):
+                current = line.split(b"'")[1]
+                method = b""
+                if current == b"Lorg/webrtc/PeerConnectionFactory;":
+                    found.add("factory")
+            elif current == b"Lorg/jni_zero/JniZero;":
+                if line.startswith(b"      name "):
+                    method = line.split(b"'")[1]
+                if line.startswith(b"      type ") and method == b"init" and b"'()[Ljava/lang/Object;'" in line:
+                    found.add("init")
+        if proc.wait() or found != {"init", "factory"}:
+            raise ValueError(f"Missing WebRTC bootstrap in {z.filename}: {found}")
 
 
 def sign(source, target, keys):
