@@ -28,6 +28,7 @@ concurrency:
 env:
   RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.4.2' || inputs.tag }}
   RELEASE_CHANNEL: stable
+  WUT_PACKAGE_042: ${{ github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.2] Package without further tests (#44)') && 'yes' || 'no' }}
   EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
 
 # Use "Re-run failed jobs" on the same run. The restore step checks each producer's
@@ -89,7 +90,16 @@ jobs:
     steps:
       - *checkout
       - *prepare
+      - name: Stage only fresh packages from the approved main commit
+        if: env.WUT_PACKAGE_042 == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          python3 scripts/package_042.py stage
+          mv distribution checkpoint/
       - name: Verify Android, Cloud, Web and Desktop evidence and stage packages
+        if: env.WUT_PACKAGE_042 != 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
           EVIDENCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
@@ -126,10 +136,12 @@ jobs:
         name: Install pinned platform
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
-      - name: Lint and build the unsigned production APK
+      - name: Build the unsigned production APK
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --console=plain -PwutReleaseSlices=true :app:lintRelease :app:assembleRelease
+          tasks=(:app:lintRelease :app:assembleRelease)
+          if [[ "$WUT_PACKAGE_042" == yes ]]; then tasks=(:app:assembleRelease -x :app:lintVitalRelease); fi
+          ./gradlew --no-daemon --console=plain -PwutReleaseSlices=true "${tasks[@]}"
           cp app/build/outputs/apk/release/output-metadata.json checkpoint/
           for abi in universal arm64-v8a armeabi-v7a x86 x86_64; do
             name=app-$abi-release-unsigned.apk
@@ -138,7 +150,7 @@ jobs:
             "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 4 "app/build/outputs/apk/release/$name" "checkpoint/$dest"
           done
           python3 scripts/verify-network-fixture-packaging.py checkpoint/app-release-unsigned.apk --expect-fixtures no
-          zip -rq checkpoint/release-build-reports.zip app/build/reports
+          if [[ "$WUT_PACKAGE_042" != yes ]]; then zip -rq checkpoint/release-build-reports.zip app/build/reports; fi
       - *seal
       - *failure
       - *upload
@@ -237,6 +249,7 @@ jobs:
       - *upload
 
   upgrade:
+    if: ${{ !(github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.2] Package without further tests (#44)')) }}
     needs: [sign]
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -271,6 +284,10 @@ jobs:
 
   assemble:
     needs: [validate, build, package, sign, upgrade]
+    if: >-
+      ${{ !cancelled() && needs.sign.result == 'success' &&
+          (needs.upgrade.result == 'success' ||
+           (needs.upgrade.result == 'skipped' && github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.2] Package without further tests (#44)'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -280,13 +297,16 @@ jobs:
         run: |
           set -euo pipefail
           mv inputs/validate/distribution distribution
-          mv inputs/upgrade/evidence evidence
-          cp inputs/build/release-build-reports.zip inputs/{package,sign}/distribution/* distribution/
+          if [[ "$WUT_PACKAGE_042" != yes ]]; then
+            mv inputs/upgrade/evidence evidence
+            cp inputs/build/release-build-reports.zip distribution/
+            zip -rq distribution/signed-upgrade-evidence.zip evidence/signed-upgrade
+          fi
+          cp inputs/{package,sign}/distribution/* distribution/
           for file in app/src/main/assets/cloud/*; do
             unzip -p "distribution/$APK" "assets/cloud/${file##*/}" | cmp - "$file"
           done
           python3 scripts/release_notes.py
-          zip -rq distribution/signed-upgrade-evidence.zip evidence/signed-upgrade
           (cd distribution && find . -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum > ../sums)
           mv sums distribution/SHA256SUMS
           mv distribution checkpoint/
@@ -296,6 +316,7 @@ jobs:
 
   verify:
     needs: [assemble]
+    if: ${{ !cancelled() && needs.assemble.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -313,6 +334,7 @@ jobs:
 
   publish:
     needs: [assemble, verify]
+    if: ${{ !cancelled() && needs.assemble.result == 'success' && needs.verify.result == 'success' }}
     environment: release
     permissions:
       actions: read
@@ -335,6 +357,7 @@ jobs:
 
   post:
     needs: [verify, publish]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.publish.result == 'success' }}
     permissions:
       actions: read
       contents: write

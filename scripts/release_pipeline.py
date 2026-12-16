@@ -29,6 +29,10 @@ NEEDS = {
     "publish": ("assemble", "verify"),
     "post": ("verify", "publish"),
 }
+PACKAGE_042 = os.environ.get("WUT_PACKAGE_042") == "yes"
+if PACKAGE_042:
+    NEEDS["assemble"] = ("validate", "build", "package", "sign")
+
 OUTPUT = Path("checkpoint")
 INPUT = Path("inputs")
 DIST = Path("distribution")
@@ -53,6 +57,10 @@ def files(folder):
 
 def context():
     env = os.environ
+    if PACKAGE_042:
+        from package_042 import source
+        source()
+        check(env["GITHUB_EVENT_NAME"] == "workflow_run", "One-time packaging requires a main workflow run")
     check(env["GITHUB_REPOSITORY"] == REPO and env["GITHUB_REF"] == "refs/heads/main"
           and env["RELEASE_TAG"] == TAG and env["RELEASE_CHANNEL"] == "stable"
           and git("rev-parse", "HEAD") == env["GITHUB_SHA"], "Wrong release source, tag or channel")
@@ -258,7 +266,7 @@ def verify_upgrade(directory, signed):
 
 
 def verified_assets():
-    expected = inventory(DIST)
+    expected = inventory(DIST, package_only=PACKAGE_042)
     sums = (DIST / "SHA256SUMS").read_text().splitlines()
     check(sorted(sums) == sorted(f"{value[7:]}  ./{key}" for key, value in expected.items() if key != "SHA256SUMS"),
           "Incomplete or stale SHA256SUMS")

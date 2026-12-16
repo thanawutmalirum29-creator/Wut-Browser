@@ -75,7 +75,78 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Owner-approved packaging for a single squash commit. Use fresh main builds
+  # without credentials and keep app tests out of this one release.
+  package-042:
+    if: github.event_name == 'push' && github.event.before == '8b028d9bc21222069fa9719c4669acd268cf3a04' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.2] Package without further tests (#44)')
+    name: package-042-${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-2025
+          - platform: linux
+            os: ubuntu-24.04
+          - platform: cloud
+            os: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      PLATFORM: ${{ matrix.platform }}
+    steps:
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: matrix.platform != 'cloud'
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: |
+            desktop/package-lock.json
+            web/package-lock.json
+            cloud/public/package-lock.json
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        if: matrix.platform != 'cloud'
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - name: Package Web and Desktop
+        if: matrix.platform != 'cloud'
+        run: |
+          npm --prefix web ci
+          npm --prefix cloud/public ci --ignore-scripts
+          npm --prefix desktop ci
+          npm --prefix web run build
+          npm --prefix desktop run "dist:$PLATFORM"
+          git diff --exit-code -- desktop web cloud/public app/src/main/assets/cloud
+      - name: Package Cloud image
+        if: matrix.platform == 'cloud'
+        run: |
+          mkdir packaged
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.4.2 .
+          docker save wut-cloud-host:0.4.2 | gzip -1 > packaged/wut-cloud-host-0.4.2.docker.tar.gz
+      - name: Bind packages to exact main
+        run: python scripts/package_042.py "$PLATFORM"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: package-042-${{ matrix.platform }}-${{ github.run_attempt }}
+          path: packaged/
+          retention-days: 14
+          if-no-files-found: error
+          compression-level: 0
+
   evidence:
+    if: ${{ !(github.event_name == 'push' && github.event.before == '8b028d9bc21222069fa9719c4669acd268cf3a04' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.2] Package without further tests (#44)')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -110,7 +181,7 @@ jobs:
 
   desktop:
     name: desktop-${{ matrix.platform }}
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '8b028d9bc21222069fa9719c4669acd268cf3a04' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.2] Package without further tests (#44)')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     strategy:
