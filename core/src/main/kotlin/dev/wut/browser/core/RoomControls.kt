@@ -1,0 +1,181 @@
+package dev.wut.browser.core
+
+import java.net.URI
+import kotlin.math.abs
+import kotlin.math.sqrt
+
+/** One gesture authorizes only one action per visible pane. No pending action survives the gesture. */
+enum class RoomCommand { INVITE, START }
+enum class RoomTarget { ENVELOPE, JOIN, START }
+data class RoomPoint(val target: RoomTarget, val x: Float, val y: Float) {
+    fun agrees(other: RoomPoint?) = target == other?.target && abs(x - other.x) < .018f && abs(y - other.y) < .018f
+}
+
+object RoomControls {
+    fun allowed(url: String?): Boolean = runCatching {
+        val uri = URI(requireNotNull(url))
+        uri.scheme.equals("https", true) && uri.rawUserInfo == null && uri.port in setOf(-1, 443) &&
+            uri.host?.lowercase() in setOf("wolvesville.com", "www.wolvesville.com")
+    }.getOrDefault(false)
+
+    fun targets(visible: List<String>, selected: String?, all: Boolean): List<String> =
+        visible.distinct().filter { all || it == selected }
+
+    fun accepts(command: RoomCommand, target: RoomTarget, opened: Boolean) = when {
+        opened -> command == RoomCommand.INVITE && target == RoomTarget.JOIN
+        command == RoomCommand.START -> target == RoomTarget.START
+        else -> target == RoomTarget.ENVELOPE || target == RoomTarget.JOIN
+    }
+}
+
+/**
+ * Offline visual fallback for a game canvas or a Cloud frame. Coordinates are always
+ * relative to this one frame. Only compact ink-density descriptors are bundled.
+ * A different language, ambiguous button, dimmed screen or new layout can yield no hit.
+ */
+object RoomVision {
+    private const val WHITE = 1
+    private const val ROSE = 2
+    private const val DARK = 3
+    private const val START = "00009000000000000000000230000000000000000002878000000000000000083a893a384850a8a0690bb5fc70a4a5a72c5c52f0fd007d2dac5aa0f0a58f7fa20773c4d35a0d0a3da5f"
+    private const val JOIN = "000000d5000000000000000003005503035401564255003000b39cd6d4b9f49fb348e91d57df48ff2f400e5aff8008c0b88fc805d4f300e500cb00aa3efcb6406ffa000a3006400874a59c"
+    private const val INVITATION = "0000000000220000009a600000000062000001572000004c10000008a9b39c1b38b84aa8390c2b4b2c1fd9b3093d37993b3d390c1aad1c5f806206264599173894065638495a0000000000000008a10000000000"
+    private const val SEAL = "5bbbbefffbbba48ffffffffffffa8fffff744ffffacffffd0008fffdbffff60000dfffbfff600000dfff7ffe544204fff905fffffeafff50003affffffa10000007ecbf70000"
+
+    private data class Box(val l: Int, val t: Int, val r: Int, val b: Int) {
+        val w get() = r - l + 1
+        val h get() = b - t + 1
+        val aspect get() = w.toFloat() / h
+        fun part(x: Float, y: Float, xx: Float, yy: Float) =
+            Box(l + (w*x).toInt(), t + (h*y).toInt(), l + (w*xx).toInt(), t + (h*yy).toInt())
+    }
+
+    fun find(pixels: IntArray, width: Int, height: Int, command: RoomCommand): RoomPoint? {
+        if (width !in 160..1440 || height !in 160..1440 || width*height != pixels.size) return null
+        val ink = ByteArray(pixels.size)
+        for (i in pixels.indices) {
+            val p = pixels[i]
+            val r = p ushr 16 and 255
+            val g = p ushr 8 and 255
+            val b = p and 255
+            ink[i] = when {
+                p ushr 24 < 200 -> 0
+                minOf(r,g,b) > 224 -> WHITE
+                r >= 157 && r-g > 51 && b-g > 9 && r-b > 25 -> ROSE
+                maxOf(r,g,b) < 145 -> DARK
+                else -> 0
+            }.toByte()
+        }
+        return Frame(ink, width, height).locate(command)
+    }
+
+    private class Frame(val ink: ByteArray, val width: Int, val height: Int) {
+        fun locate(command: RoomCommand): RoomPoint? {
+            val white = mutableListOf<Box>()
+            val pink = mutableListOf<Box>()
+            val seen = BooleanArray(ink.size)
+            val queue = IntArray(ink.size)
+            // Flood fill only the two foreground colors. Never guess a fixed touch position.
+            for (i in ink.indices) {
+                val color = ink[i].toInt()
+                if (seen[i] || color != WHITE && color != ROSE) continue
+                var n = 1
+                var head = 0
+                queue[0] = i
+                seen[i] = true
+                var l = i % width
+                var r = l
+                val t = i / width
+                var b = t
+                while (head < n) {
+                    val k = queue[head++]
+                    val x = k % width
+                    l = minOf(x,l)
+                    r = maxOf(x,r)
+                    b = maxOf(k / width,b)
+                    if (x > 0 && !seen[k-1] && ink[k-1] == ink[i]) { seen[k-1] = true; queue[n++] = k-1 }
+                    if (x+1 < width && !seen[k+1] && ink[k+1] == ink[i]) { seen[k+1] = true; queue[n++] = k+1 }
+                    if (k >= width && !seen[k-width] && ink[k-width] == ink[i]) { seen[k-width] = true; queue[n++] = k-width }
+                    if (k+width < ink.size && !seen[k+width] && ink[k+width] == ink[i]) { seen[k+width] = true; queue[n++] = k+width }
+                }
+                if (r-l < 13 || b-t < 9 || n < 60) continue
+                val box = Box(l,t,r,b)
+                if (color == WHITE && n > box.w*box.h*.57f) white.add(box)
+                if (color == ROSE) pink.add(box)
+                if (white.size + pink.size > 160) return null
+            }
+            val dialogs = white.filter { it.w > width*.53 && it.h > height*.105 && it.t < height*.72 && it.b > height*.25 }
+            if (dialogs.isNotEmpty()) {
+                val card = dialogs.singleOrNull() ?: return null
+                if (command != RoomCommand.INVITE || card.aspect !in 1.5f..4.4f) return null
+                val heading = bounds(card.part(.018f,.04f,.60f,.31f), DARK) ?: return null
+                val join = bounds(card.part(.745f,.68f,.992f,.99f), ROSE) ?: return null
+                val cancel = bounds(card.part(.35f,.68f,.734f,.99f), ROSE) ?: return null
+                if (heading.aspect !in 3.6f..6.4f || join.aspect !in 3.55f..5.3f ||
+                    abs(cancel.t-join.t) > join.h*.42f || cancel.w.toFloat() !in join.w*.52f..join.w*1.2f ||
+                    !matches(heading, DARK, INVITATION, 28, .26) || !matches(join, ROSE, JOIN, 25, .28)) return null
+                return point(join, RoomTarget.JOIN)
+            }
+            if (command == RoomCommand.START) {
+                val button = white.singleOrNull { box ->
+                    if (box.aspect !in 1.58f..2.25f || box.l < width*.50f || box.t < height*.42f ||
+                        box.w < 39 || box.w > width*.36f) return@singleOrNull false
+                    val label = bounds(box.part(.065f,.13f,.935f,.87f), DARK) ?: return@singleOrNull false
+                    label.aspect in 2.34f..3.5f && label.w.toFloat() in box.w*.43f..box.w*.70f &&
+                        abs(label.l+label.r-box.l-box.r) < box.w*.14f &&
+                        pink.any { it.r < box.l && it.aspect in 1.08f..2.1f &&
+                            abs(it.t-box.t) < box.h*.27 && abs(it.h-box.h) < box.h*.30 } &&
+                        matches(label, DARK, START, 21, .26)
+                } ?: return null
+                return point(button, RoomTarget.START)
+            }
+            val envelope = pink.singleOrNull { seal ->
+                seal.w >= 18 && seal.w < width*.24f && seal.aspect in 1.17f..1.66f &&
+                    seal.l < width*.27f && seal.t > height*.27f &&
+                    fill(seal.part(-.05f,1.03f,1.05f,1.42f), WHITE) > .75f &&
+                    fill(seal.part(.31f,.22f,.73f,.75f), DARK) > .40f &&
+                    matches(seal, ROSE, SEAL, 14, .24)
+            } ?: return null
+            return point(envelope, RoomTarget.ENVELOPE)
+        }
+
+        private fun point(box: Box, target: RoomTarget) =
+            RoomPoint(target,(box.l+box.r+1)*.5f/width,(box.t+box.b+1)*.5f/height)
+
+        private fun bounds(region: Box, color: Int): Box? {
+            var l = width
+            var r = -1
+            var t = height
+            var b = -1
+            for (y in region.t..region.b) for (x in region.l..region.r) {
+                if (ink[y*width+x].toInt() == color) {
+                    l = minOf(x,l); r = maxOf(x,r); t = minOf(y,t); b = maxOf(y,b)
+                }
+            }
+            return if (r < l) null else Box(l,t,r,b)
+        }
+
+        private fun fill(box: Box, color: Int): Float {
+            if (box.l < 0 || box.t < 0 || box.r >= width || box.b >= height) return 0f
+            var n = 0
+            for (y in box.t..box.b) for (x in box.l..box.r) if (ink[y*width+x].toInt() == color) n++
+            return n.toFloat() / (box.w*box.h)
+        }
+
+        private fun matches(box: Box, color: Int, template: String, cols: Int, limit: Double): Boolean {
+            val rows = template.length / cols
+            if (box.w < cols || box.h < rows) return false
+            var diff = 0.0
+            for (k in template.indices) {
+                val x = k % cols
+                val y = k / cols
+                fun edge(index: Int, span: Int, cells: Int) = (index*span+cells-1)/cells
+                val area = Box(box.l+edge(x,box.w,cols),box.t+edge(y,box.h,rows),
+                    box.l+edge(x+1,box.w,cols)-1,box.t+edge(y+1,box.h,rows)-1)
+                val d = fill(area,color) - template[k].digitToInt(16)/15.0
+                diff += d*d
+            }
+            return sqrt(diff/template.length) < limit
+        }
+    }
+}
