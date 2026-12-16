@@ -30,10 +30,14 @@ internal class HostVideoCapabilities(
     }
 
     companion object {
+        fun installed(): Boolean = dev.wut.browser.BuildConfig.WUT_HOST_VIDEO ||
+            (HostVideoCapabilities::class.java.classLoader as? dalvik.system.BaseDexClassLoader)
+                ?.findLibrary("jingle_peerconnection_so") != null
+
         /** Query once off the UI thread. No encoder, image, screen capture or network access. */
         fun discover(): HostVideoCapabilities {
             // Older Android versions cannot attest hardware acceleration. Avoid name heuristics.
-            if (!dev.wut.browser.BuildConfig.WUT_HOST_VIDEO || Build.VERSION.SDK_INT < 29) return HostVideoCapabilities()
+            if (!installed() || Build.VERSION.SDK_INT < 29) return HostVideoCapabilities()
             val devices = runCatching { MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos }
                 .getOrNull() ?: return HostVideoCapabilities()
             val candidates = mutableListOf<Candidate>()

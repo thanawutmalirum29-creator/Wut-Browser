@@ -16,6 +16,10 @@ import kotlinx.coroutines.*
 @Composable
 internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine, th: Boolean) {
     fun t(en: String, thai: String) = if (th) thai else en
+    if (dev.wut.browser.BuildConfig.WUT_LEAN_TRIAL) {
+        Text(t("Separate lab package · stable updates disabled", "แอปทดลองแยกต่างหาก · ปิดอัปเดตรุ่นจริง"))
+        return
+    }
     val scope = rememberCoroutineScope()
     val prefs = remember { UpdateJobs.preferences(activity) }
     val updater = remember(engine.settings.network, engine.networkReady) { ReleaseUpdater(activity, engine.settings.network) }

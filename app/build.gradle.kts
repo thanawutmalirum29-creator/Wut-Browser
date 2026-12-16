@@ -8,10 +8,13 @@ plugins {
 // Release builds and ordinary debug APKs never include the fixture manifest, CA or keys.
 // Local measurement only. Never sign a reduced prototype as a production build.
 val coreOnly = providers.gradleProperty("wutCoreOnly").orNull == "true"
-val leanTrial = coreOnly || providers.gradleProperty("wutLeanTrial").orNull == "true"
+val leanControl = providers.gradleProperty("wutLeanControl").orNull == "true"
+val leanTrial = leanControl || coreOnly || providers.gradleProperty("wutLeanTrial").orNull == "true"
 require(!leanTrial || System.getenv("WUT_KEYSTORE_PATH").isNullOrBlank())
 val networkFixtures = providers.gradleProperty("wutNetworkFixtures").orNull == "true"
 val streamingTrial = providers.gradleProperty("wutStreamingTrial").orNull == "true"
+require(!leanTrial || (!streamingTrial && !networkFixtures))
+require(!(leanControl && coreOnly))
 require(!streamingTrial || !networkFixtures) { "The side-by-side trial cannot use test certificate trust" }
 val networkFixtureOutput = layout.buildDirectory.dir("generated/networkFixtures")
 
@@ -22,6 +25,7 @@ android {
         applicationId = "dev.wut.browser"
         minSdk = 26
         buildConfigField("boolean", "WUT_HOST_VIDEO", (!coreOnly).toString())
+        buildConfigField("boolean", "WUT_LEAN_TRIAL", leanTrial.toString())
         if (leanTrial) applicationIdSuffix = ".leantrial"
         targetSdk = 36
         versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 16
@@ -58,8 +62,8 @@ android {
         }
         release {
             buildConfigField("boolean", "WUT_NETWORK_FIXTURES", "false")
-            isMinifyEnabled = leanTrial
-            isShrinkResources = leanTrial
+            isMinifyEnabled = leanTrial && !leanControl
+            isShrinkResources = leanTrial && !leanControl
             // CI builds an unsigned release. Only the protected signing job has the key.
             if (!System.getenv("WUT_KEYSTORE_PATH").isNullOrBlank()) {
                 signingConfig = signingConfigs.getByName("release")
@@ -73,6 +77,13 @@ android {
     if (coreOnly) packaging.jniLibs.excludes += "**/libjingle_peerconnection_so.so"
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     lint { abortOnError = true }
+    sourceSets.getByName("main").java.srcDir(if (coreOnly) "src/leanTrial/java" else "src/bundled/java")
+    if (leanTrial) listOf("debug", "release").forEach { variant ->
+        sourceSets.getByName(variant) {
+            res.srcDir("src/leanTrial/res")
+            if (coreOnly) manifest.srcFile("src/leanTrial/AndroidManifest.xml")
+        }
+    }
     if (streamingTrial) sourceSets.getByName("debug").res.srcDir("src/streamingTrial/res")
     if (networkFixtures) {
         sourceSets.getByName("debug") {

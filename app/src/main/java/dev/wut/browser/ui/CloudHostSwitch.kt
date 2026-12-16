@@ -108,6 +108,16 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) start() else state = "permission"
     }
+    var offer by remember { mutableStateOf(false) }
+    val installed = remember { dev.wut.browser.host.HostVideoCapabilities.installed() }
+    fun requestHost() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            show = true
+            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    if (offer) dev.wut.browser.delivery.VideoOffer(activity, th, onDismiss = { offer = false },
+        onSnapshots = { offer = false; requestHost() })
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text("Cloud Host")
@@ -128,11 +138,12 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
                     .onFailure { state = "failed"; return@Switch }
                 state = "off"
                 show = false
-            } else if (Build.VERSION.SDK_INT >= 33) {
-                show = true
-                notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
+            } else if (!installed) offer = true else requestHost()
         })
+    }
+    if (dev.wut.browser.BuildConfig.WUT_LEAN_TRIAL && !running) {
+        if (installed) Text(t("Video module installed", "ติดตั้งส่วนวิดีโอแล้ว"))
+        else if (supported) TextButton({ offer = true }) { Text(t("Add Host video", "เพิ่มวิดีโอ Host")) }
     }
     if (state != "ready") return
     OutlinedButton({ show = !show }, Modifier.fillMaxWidth()) {
