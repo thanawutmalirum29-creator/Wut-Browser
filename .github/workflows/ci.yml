@@ -257,17 +257,20 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Compare runner with evidence job
-        id: runner
+      # Fail on the producer so "Re-run failed jobs" can repeat just this
+      # workload during hosted runner rollouts. The aggregate checks this step too.
+      - &checkRunner
+        name: Matching runner image
+        shell: bash
+        working-directory: .
         env:
           EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
         run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
+          echo "Runner image $ImageVersion"
+          if [[ -z "$EXPECTED_IMAGE" || "$EXPECTED_IMAGE" != "$ImageVersion" ]]; then
+            echo "::error::Expected runner $EXPECTED_IMAGE, got $ImageVersion. Retry failed jobs on the same run."
+            exit 1
           fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        run: echo "Runner image $ImageVersion"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -351,21 +354,7 @@ jobs:
       run:
         working-directory: cloud
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -393,21 +382,7 @@ jobs:
       matrix:
         streams: [8, 6, 4, 2, 1]
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -428,21 +403,7 @@ jobs:
       matrix:
         minutes: ${{ fromJSON(needs.evidence.outputs.minutes) }}
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -464,21 +425,7 @@ jobs:
       api35: ${{ steps.inputs.outputs.api35 }}
       development: ${{ steps.inputs.outputs.development }}
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
@@ -555,21 +502,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -640,21 +573,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -720,21 +639,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Compare runner with evidence job
-        id: runner
-        shell: bash
-        working-directory: .
-        env:
-          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
-        run: |
-          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
-            echo 'matched=true' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Matching runner image
-        if: steps.runner.outputs.matched == 'true'
-        shell: bash
-        working-directory: .
-        run: echo "Runner image $ImageVersion"
+      - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false

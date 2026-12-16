@@ -1,5 +1,8 @@
 # Verified merge evidence
 
+During a hosted image rollout, Android and Cloud producers compare ImageVersion to the evidence job before checkout. A mismatch fails that producer immediately. Re-run failed jobs in the same run to retry the affected workloads. The verifier still requires a successful matching-image step and the exact source, attempt and artifact hashes for each producer.
+
+
 ## Android checks during development
 
 Open a draft PR from this repository to `main` to run the smoke checks in parallel. Each draft commit builds the APKs once and starts the following groups on fresh emulators. Runner capacity limits how many start together.
