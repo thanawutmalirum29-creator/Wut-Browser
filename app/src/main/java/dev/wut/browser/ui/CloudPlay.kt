@@ -2,6 +2,7 @@ package dev.wut.browser.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.ClipboardManager
 import android.content.ClipData
 import androidx.webkit.WebViewCompat
@@ -175,6 +176,31 @@ internal class ReceiverView(context: Context) : WebView(context) {
     var deckPixels by mutableIntStateOf(0)
     private val scopedMessages = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
     private var manual = false
+    private val keyboardPrefs = KeyboardPrefs.store(context)
+    private val keyboardListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == KeyboardPrefs.LANGUAGE || key == KeyboardPrefs.SYSTEM) applyKeyboardChoice()
+    }
+
+    // Only the packaged player receives these two local choices. Never inject text or site data.
+    fun applyKeyboardChoice() {
+        if (url?.substringBefore('?')?.substringBefore('#') !in setOf(
+                "https://$PLAYER_HOST/receiver/index.html", "https://$PLAYER_HOST/receiver/unified.html")) return
+        val language = KeyboardPrefs.language(keyboardPrefs).orEmpty()
+        val system = keyboardPrefs.getBoolean(KeyboardPrefs.SYSTEM, false)
+        evaluateJavascript("window.WutKeyboard?.configure?.($system,'$language')", null)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        keyboardPrefs.registerOnSharedPreferenceChangeListener(keyboardListener)
+        applyKeyboardChoice()
+    }
+
+    override fun onDetachedFromWindow() {
+        keyboardPrefs.unregisterOnSharedPreferenceChangeListener(keyboardListener)
+        super.onDetachedFromWindow()
+    }
+
     override fun onCreateInputConnection(outAttrs: EditorInfo) =
         if (manual || !scopedMessages) super.onCreateInputConnection(outAttrs) else null
 
@@ -201,6 +227,7 @@ internal class ReceiverView(context: Context) : WebView(context) {
     }
     private fun applyFloatingMode() = evaluateJavascript("document.documentElement.classList.toggle('wut-floating', $floating)", null)
     fun receiverReady() {
+        applyKeyboardChoice()
         setPaneBudget(budget, force = true)
         setPaneVisible(paneVisible, force = true)
     }
@@ -253,6 +280,10 @@ internal fun cloudPlayer(
             }
         }
         webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+                (view as? ReceiverView)?.applyKeyboardChoice()
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
@@ -285,8 +316,13 @@ internal fun ReceiverView.installReceiverInput() {
             }
         }
         WebViewCompat.addWebMessageListener(this, "WutIme", setOf("https://$PLAYER_HOST")) {
-            _, message, source, mainFrame, _ ->
-            if (mainFrame && source.host == PLAYER_HOST) systemInput(message.data == "show")
+            view, message, source, mainFrame, _ ->
+            if (mainFrame && source.host == PLAYER_HOST) when (val action = message.data) {
+                "show", "hide" -> systemInput(action == "show")
+                "th", "en" -> if (view.isShown && view.hasWindowFocus()) {
+                    KeyboardPrefs.choose(KeyboardPrefs.store(context), action)
+                }
+            }
         }
         WebViewCompat.addWebMessageListener(this, "WutClipboard", setOf("https://$PLAYER_HOST")) {
             view, message, source, mainFrame, reply ->

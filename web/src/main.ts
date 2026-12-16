@@ -142,17 +142,19 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
               <button type="button" id="direct-qr">${text('directQR')}</button>
             </div>
             <video id="camera-view" muted playsinline hidden></video>
+            <input type="file" hidden id="direct-image" accept="image/png,image/jpeg,image/webp">
+            ${text('hostWarning','p','class="hint"')}
+            <details id="manual-pair">
+              <summary>${text('directAdd')}</summary>
+              <div class="cloud-controls">
+                <input id="direct-code" aria-label="WUT1 / WUT2" type="password" autocomplete="off" autocapitalize="off" maxlength="1205" spellcheck="false" placeholder="WUT1.… / WUT2.…" dir="ltr">
+                <button type="button" class="primary" id="direct-connect">${text('directConnect')}</button>
+              </div>
+            </details>
             ${desktop ? '' : `<details id="peer-settings"><summary>${text('relayAdvanced')}</summary>
               <label for="peer-relay">${text('relayTrusted')}</label>
               <input id="peer-relay" type="url" spellcheck="false" autocomplete="off" maxlength="261" placeholder="https://relay.example.org">
               <p class="hint">${text('relayScope')}</p></details>`}
-            <label for="direct-code">${text('directAdd')}</label>
-            <div class="cloud-controls">
-              <input id="direct-code" type="password" autocomplete="off" autocapitalize="off" maxlength="1205" spellcheck="false" placeholder="WUT1.… / WUT2.…" dir="ltr">
-              <input type="file" hidden id="direct-image" accept="image/png,image/jpeg,image/webp">
-              <button type="button" class="primary" id="direct-connect">${text('directConnect')}</button>
-            </div>
-            ${text('hostWarning','p','class="hint"')}
             <section id="direct-report" hidden>
               <button type="button" id="show-report" aria-expanded="false" aria-controls="report-body">${text('diagnoseHost')}</button>
               <div id="report-body" hidden><small></small>

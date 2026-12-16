@@ -26,6 +26,10 @@ import dev.wut.browser.core.EngineChoice
 import dev.wut.browser.core.EngineRoute
 import dev.wut.browser.core.NetworkMode
 import dev.wut.browser.data.SessionStore
+import dev.wut.browser.ui.BrowserMenuSheet
+import dev.wut.browser.ui.KeyboardSettings
+import dev.wut.browser.ui.SettingsGroup
+import dev.wut.browser.ui.SettingsScroll
 import dev.wut.browser.ui.CloudHostSwitch
 import dev.wut.browser.ui.PaneGrid
 import dev.wut.browser.ui.WutTextField
@@ -136,14 +140,14 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
                 if (!full) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (engine == null) "Wut Browser" else "GeckoView", Modifier.weight(1f), maxLines = 1)
                     TextButton({ cloud = true }, enabled = allowed == true) { Text("Native Cloud") }
-                    if (engine != null && allowed == true) TextButton({ settings = true }) {
+                    TextButton({ settings = true }) {
                         Text(t("Settings","ตั้งค่า"))
                     }
                 }
                 if (!full && allowed == false) Text(t("Network settings unavailable or using a WebView proxy. Direct connections are locked.",
                     "อ่านค่าเครือข่ายไม่ได้หรือเปิดพร็อกซี WebView อยู่ จึงปิดการเชื่อมต่อตรง"), Modifier.padding(12.dp))
                 if (engine == null || allowed != true) {
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState(), overscrollEffect = null).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (engine == null) Text(if (systemFailed) t("WebView could not start.", "เปิด WebView ไม่สำเร็จ")
                             else t("No active browser engine. Native Cloud is available independently.", "ไม่มีเอนจินที่พร้อมใช้ เปิด Native Cloud แยกได้"))
@@ -156,22 +160,25 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
                 } else GeckoBrowser(activity, engine, th)
             }
             // Opening settings must not detach a live Gecko display or reset a draft URL.
-            if (settings) Dialog(onDismissRequest = { settings = false }) {
-                Surface(shape = MaterialTheme.shapes.large) {
-                    Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        updateButton()
-                        EngineSettings(activity, th)
-                        HorizontalDivider()
-                        CloudHostSwitch(activity, th, textOnly = systemFailed || allowed != true ||
+            if (settings) BrowserMenuSheet(t("Settings", "ตั้งค่า"), th, nested = false,
+                back = { settings = false }, close = { settings = false }) {
+                SettingsScroll {
+                    SettingsGroup {
+                        KeyboardSettings(th)
+                        if (engine != null) Text(t("Web pages in GeckoView use the Android keyboard.",
+                            "หน้าเว็บใน GeckoView ใช้แป้นพิมพ์ของ Android"), style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (allowed == true) SettingsGroup { updateButton() }
+                    SettingsGroup { EngineSettings(activity, th) }
+                    if (engine != null && allowed == true) SettingsGroup {
+                        CloudHostSwitch(activity, th, textOnly = systemFailed ||
                             !activity.engines.report.capabilities.system)
-                        TextButton({ settings = false }) { Text(t("Done", "เสร็จ")) }
                     }
                 }
             }
             if (updates && allowed == true) Dialog(onDismissRequest = { updates = false }) {
                 Surface(shape = MaterialTheme.shapes.large) {
-                    Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+                    Column(Modifier.verticalScroll(rememberScrollState(), overscrollEffect = null).padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton({ updates = false }) { Text(t("Close", "ปิด")) }
                         UpdateCenter(activity, null, th, nativeSystemRoute = true)

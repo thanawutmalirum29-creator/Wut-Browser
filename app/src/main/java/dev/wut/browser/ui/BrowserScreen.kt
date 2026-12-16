@@ -6,6 +6,10 @@ import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -339,12 +343,19 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 dismissButton = { TextButton(onClick = { engine.respondToTabWarning(false) }) { Text(t("Cancel", "ยกเลิก")) } })
         }
 
-        if (panel != null) ModalBottomSheet(onDismissRequest = { panel = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-            Column(Modifier.fillMaxWidth().heightIn(max = (config.screenHeightDp * .86f).dp).padding(horizontal = 20.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(when (panel) { "updates" -> t("App update", "อัปเดตแอป"); "settings" -> t("Settings", "ตั้งค่า"); "network" -> t("Network", "เครือข่าย"); "profiles" -> t("Profiles", "โปรไฟล์"); "performance" -> t("Performance", "ประสิทธิภาพ"); "games" -> t("Your games", "เกมของคุณ"); "workspace" -> "Workspace"; else -> "WUT BROWSER" }, fontWeight = FontWeight.Bold, fontSize = 23.sp, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { panel = null }) { Icon(Icons.Default.Close, t("Close", "ปิด")) }
-                }
+        if (panel != null) {
+            val menuScroll = rememberScrollState()
+            val title = when (panel) {
+                "updates" -> t("App update", "อัปเดตแอป")
+                "settings" -> t("Settings", "ตั้งค่า")
+                "network" -> t("Network", "เครือข่าย")
+                "profiles" -> t("Profiles", "โปรไฟล์")
+                "performance" -> t("Performance", "ประสิทธิภาพ")
+                "games" -> t("Your games", "เกมของคุณ")
+                "workspace" -> "Workspace"
+                else -> "WUT BROWSER"
+            }
+            BrowserMenuSheet(title, th, panel != "menu", back = { panel = "menu" }, close = { panel = null }) {
                 when (panel) {
                     "updates" -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         UpdateCenter(activity, engine, th)
@@ -359,13 +370,21 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         libraryGame = game
                         newTabUrl = game.url; newTabGame = true; newTab = true; panel = null
                     })
-                    else -> Column(Modifier.verticalScroll(rememberScrollState())) {
-                        Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
+                    else -> Column(Modifier.fillMaxWidth().verticalScroll(menuScroll).padding(bottom = 20.dp)) {
+                        Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"),
+                            Modifier.padding(start = 4.dp, top = 12.dp), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        MenuRow(Icons.Default.Settings, t("Settings & updates", "ตั้งค่าและอัปเดต")) { panel = "settings" }
+                        MenuRow(Icons.Default.Person, t("Browser profiles", "โปรไฟล์เบราว์เซอร์")) { panel = "profiles" }
+                        MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }
+                        MenuRow(Icons.Default.Dashboard, "Workspace · Smart Multi-Screen") { panel = "workspace" }
+                        MenuHeading(t("Games", "เกม"))
                         MenuRow(Icons.Default.Speed, t("Game performance · Single app and reports", "วัดผลเกม · แชร์แอปและส่งออกผล")) {
                             panel = null
                             activity.openGameLab(th)
                         }
                         MenuRow(Icons.Default.Star, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
+                        MenuHeading(t("Cloud & sharing", "คลาวด์และการแชร์"))
                         MenuRow(Icons.Default.Cast, "Native Cloud", engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) {
                             panel = null
                             nativeCloud = true
@@ -389,13 +408,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         CloudHostSwitch(activity, th)
-                        MenuRow(Icons.Default.Person, t("Browser profiles", "โปรไฟล์เบราว์เซอร์")) { panel = "profiles" }
-                        MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }
+                        MenuHeading(t("Diagnostics", "การตรวจสอบ"))
                         MenuRow(Icons.Default.Speed, t("Performance monitor", "ตรวจประสิทธิภาพ")) { panel = "performance" }
                         MenuRow(Icons.Default.Wifi, t("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ")) { panel = "network" }
-                        MenuRow(Icons.Default.Settings, t("Settings & updates", "ตั้งค่าและอัปเดต")) { panel = "settings" }
                         MenuRow(Icons.Default.Science, t("Open local test lab", "เปิดเว็บทดสอบในเครื่อง")) { openIndependent(TEST_URL, isGame = false); panel = null }
-                        MenuRow(Icons.Default.Dashboard, "Workspace · Smart Multi-Screen") { panel = "workspace" }
                         selected?.let { current ->
                             engine.signInStart(current.id)?.takeIf { current.openerTabId == null }?.let { start ->
                                 MenuRow(Icons.Default.OpenInBrowser, t("Open game for Google sign-in", "เปิดเกมเพื่อล็อกอิน Google")) {
@@ -407,7 +423,6 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         Text("v${BuildConfig.VERSION_NAME} · Android WebView", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
                     }
                 }
-                Spacer(Modifier.height(24.dp))
             }
         }
 
@@ -529,8 +544,46 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
     }
 }
 
+// A stable viewport keeps menu navigation and changes in content height from moving
+// the sheet. Only the content scrolls. The browser behind the sheet keeps its bounds.
+@Composable
+internal fun BrowserMenuSheet(
+    title: String, th: Boolean, nested: Boolean, back: () -> Unit, close: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = close,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetGesturesEnabled = false, dragHandle = null,
+        containerColor = MaterialTheme.colorScheme.surface) {
+        BackHandler(enabled = nested, onBack = back)
+        Column(Modifier.fillMaxWidth().fillMaxHeight(.92f)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                if (nested) IconButton(onClick = back) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, if (th) "กลับไปเมนู" else "Back to menu")
+                }
+                Text(title, Modifier.weight(1f).padding(start = if (nested) 0.dp else 12.dp),
+                    fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                IconButton(onClick = close) { Icon(Icons.Default.Close, if (th) "ปิด" else "Close") }
+            }
+            HorizontalDivider()
+            // Disable Android edge stretch here only, including the scrollable subpanels.
+            CompositionLocalProvider(LocalOverscrollFactory provides null) {
+                Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) { content() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuHeading(text: String) {
+    Text(text, Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp),
+        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+}
+
 @Composable private fun MenuRow(icon: ImageVector, title: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = enabled, onClick = onClick).padding(vertical = 12.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, onClick = onClick).padding(vertical = 10.dp, horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(22.dp), tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = .3f))
         Spacer(Modifier.width(14.dp)); Text(title, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .4f))
     }
@@ -1292,47 +1345,117 @@ private fun resourceReason(reason: String, th: Boolean): String {
 }
 @Composable private fun Metric(name:String,value:String){Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){Text(name,Modifier.weight(1f),fontSize=12.sp);Text(value,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)}}
 
-@Composable private fun SettingsPanel(activity:MainActivity,engine:BrowserEngine,th:Boolean){
-    fun t(en:String,thai:String)=if(th)thai else en
-    val s=engine.settings
-    Column(Modifier.verticalScroll(rememberScrollState())){
-        Text("Wut Browser ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)
-        EngineSettings(activity, th)
-        TextButton(onClick = activity::requestDefaultBrowser) {
-            Text(t("Set default browser", "ตั้งเบราว์เซอร์เริ่มต้น"))
-        }
-        Text(t("Appearance","รูปแบบ"),Modifier.padding(top=16.dp),fontWeight=FontWeight.SemiBold)
-        Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("dark" to t("Dark","มืด"),"light" to t("Light","สว่าง"),"system" to t("System","ระบบ")).forEach{(key,label)->FilterChip(s.theme==key,{engine.updateSettings(s.copy(theme=key))},label={Text(label)})}}
-        Text(t("Language","ภาษา"),fontWeight=FontWeight.SemiBold)
-        Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("th" to "ไทย","en" to "English","system" to t("System","ระบบ")).forEach{(key,label)->FilterChip(s.language==key,{engine.updateSettings(s.copy(language=key))},label={Text(label)})}}
-        Text(t("Resource mode","โหมดทรัพยากร"),fontWeight=FontWeight.SemiBold)
-        Toggle(t("Smart resource management", "จัดการทรัพยากรอัตโนมัติ"), s.smartResources) {
-            engine.updateSettings(s.copy(smartResources = it))
-        }
-        if (s.smartResources) PerformanceMode.entries.forEach{mode->Row(Modifier.fillMaxWidth().clickable{engine.updateSettings(s.copy(performanceMode=mode))},verticalAlignment=Alignment.CenterVertically){RadioButton(s.performanceMode==mode,{engine.updateSettings(s.copy(performanceMode=mode))});Text(when(mode){PerformanceMode.AUTO->t("Automatic · recommended","อัตโนมัติ · แนะนำ");PerformanceMode.ECO->t("Save resources","ประหยัดทรัพยากร");PerformanceMode.BALANCED->t("Balanced","สมดุล");PerformanceMode.PERFORMANCE->t("High performance","ประสิทธิภาพสูง");PerformanceMode.CUSTOM->t("Custom","กำหนดเอง")})}}
-        if (s.smartResources) Text(t("Every mode responds to critical heat or low memory. Visible tabs and protected game tabs stay active; pinned or Keep running ordinary tabs can be reclaimed in a crisis.","ทุกโหมดมีการรับมือความร้อนและ RAM วิกฤต แท็บที่แสดงกับแท็บเกมได้รับการป้องกัน ส่วนแท็บทั่วไปที่ปักหมุดหรือคงการทำงานอาจถูกคืนหน่วยความจำในภาวะวิกฤต"),fontSize=11.sp)
-        if (s.performanceMode == PerformanceMode.CUSTOM) {
-            Metric(t("Resident WebView budget","งบจำนวน WebView"), s.customResidentCap.toString())
-            Slider(value = s.customResidentCap.toFloat(), onValueChange = { engine.updateSettings(s.copy(customResidentCap = it.roundToInt().coerceIn(1, 16))) }, valueRange = 1f..16f, steps = 14)
-        }
-        Text(t("Save resources recommends one live tab, requests 60 Hz and pauses idle ordinary tabs after 15 seconds. Automatic uses these settings on low-RAM phones. Otherwise, while a game is visible, Automatic pauses idle ordinary tabs after 60 seconds or 30 seconds under pressure.",
-            "โหมดประหยัดแนะนำให้โหลดทีละแท็บ ขอใช้จอ 60 Hz และพักแท็บทั่วไปที่ไม่ได้ใช้งานหลัง 15 วินาที โหมดอัตโนมัติใช้การตั้งค่านี้บนเครื่อง RAM น้อย ส่วนเครื่องอื่นเมื่อแสดงเกมจะพักแท็บทั่วไปที่ไม่ได้ใช้หลัง 60 วินาที หรือ 30 วินาทีเมื่อเครื่องมีภาระสูง"), fontSize = 11.sp)
-        Text(t("Full screen", "เต็มจอ"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
-        FullscreenOptions(th, s.fullscreenMode) { engine.updateSettings(s.copy(fullscreenMode = it)) }
-        Toggle(t("Reduce browser effects","ลดเอฟเฟกต์ของเบราว์เซอร์"),s.reduceBrowserEffects){engine.updateSettings(s.copy(reduceBrowserEffects=it))}
-        Toggle(t("Prefer a 60 Hz display mode","ขอใช้หน้าจอ 60 Hz เพื่อประหยัดพลังงาน"),s.prefer60HzDisplay){engine.updateSettings(s.copy(prefer60HzDisplay=it))}
-        Text(t("Constrained resource states also request 60 Hz. Display rate is a request to Android and may be ignored. It does not set game FPS or graphics quality. Use the game's own graphics settings when available.","เมื่อจำกัดทรัพยากร แอปจะขอ 60 Hz เช่นกัน อัตราจอเป็นคำขอไปยัง Android ซึ่งอาจไม่ทำตาม ไม่ได้ตั้ง FPS หรือคุณภาพภาพภายในเกม ให้ปรับคุณภาพผ่านเมนูของเกมเมื่อรองรับ"),fontSize=11.sp)
-        Toggle(t("Keep screen awake in Gaming mode","ไม่ให้จอดับในโหมดเกม"),s.keepScreenOn){engine.updateSettings(s.copy(keepScreenOn=it))}
-        Toggle(t("Confirm before closing tabs","ยืนยันก่อนปิดแท็บ"),s.protectTabs){engine.updateSettings(s.copy(protectTabs=it))}
-        Toggle(t("Allow third-party cookies","อนุญาตคุกกี้ของบุคคลที่สาม"),s.thirdPartyCookies){engine.updateSettings(s.copy(thirdPartyCookies=it))}
-        Text(t("Orientation","ทิศทางหน้าจอ"),fontWeight=FontWeight.SemiBold)
-        Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("auto" to t("Auto","อัตโนมัติ"),"portrait" to t("Portrait","แนวตั้ง"),"landscape" to t("Landscape","แนวนอน")).forEach{(key,label)->FilterChip(s.orientation==key,{engine.updateSettings(s.copy(orientation=key))},label={Text(label)})}}
-        Text(t("Large-screen Android versions may ignore orientation locks.","Android บางรุ่นบนจอใหญ่อาจไม่ใช้การล็อกทิศทาง"),fontSize=11.sp)
-        HorizontalDivider(Modifier.padding(vertical=14.dp))
-        UpdateCenter(activity, engine, th)
-        GamePerformanceEntry(activity, th)
-        MenuRow(Icons.Default.OpenInNew,t("Open release page","เปิดหน้า Release")){activity.openExternal("https://github.com/thanawutmalirum29-creator/Wut-Browser/releases")}
-        Text(t("Keyboard: Ctrl+Tab / Ctrl+Shift+Tab switch · Ctrl+T new · Ctrl+W close · F11 Gaming mode. Swipe the bottom handle in plain mode. In floating mode, tap the number for the next tab, drag to move or hold to exit.","คีย์บอร์ด: Ctrl+Tab / Ctrl+Shift+Tab สลับแท็บ · Ctrl+T เพิ่ม · Ctrl+W ปิด · F11 โหมดเกม ปัดแถบล่างในโหมดปกติ ในโหมดลอยแตะเลขเพื่อสลับแท็บ ลากเพื่อย้าย หรือกดค้างเพื่อออก"),fontSize=11.sp)
+@Composable
+internal fun SettingsScroll(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+}
+
+@Composable
+internal fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
     }
 }
-@Composable internal fun Toggle(title:String,checked:Boolean,onChange:(Boolean)->Unit){Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically){Text(title,Modifier.weight(1f),fontSize=13.sp);Switch(checked,onChange)}}
+
+@Composable
+private fun ChoiceChips(selected: String, choices: List<Pair<String, String>>, choose: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        choices.forEach { (value, label) ->
+            FilterChip(selected == value, { choose(value) }, label = { Text(label) })
+        }
+    }
+}
+
+@Composable
+private fun SettingsPanel(activity: MainActivity, engine: BrowserEngine, th: Boolean) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    val s = engine.settings
+    SettingsScroll {
+        SettingsGroup { KeyboardSettings(th) }
+        SettingsGroup {
+            Text("Wut Browser ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)
+            EngineSettings(activity, th)
+            TextButton(onClick = activity::requestDefaultBrowser) {
+                Text(t("Set default browser", "ตั้งเบราว์เซอร์เริ่มต้น"))
+            }
+        }
+        SettingsGroup {
+            Text(t("Appearance","รูปแบบ"), style = MaterialTheme.typography.titleMedium)
+            ChoiceChips(s.theme, listOf("dark" to t("Dark", "มืด"), "light" to t("Light", "สว่าง"), "system" to t("System", "ระบบ"))) {
+                engine.updateSettings(s.copy(theme = it))
+            }
+            Text(t("App language","ภาษาเมนู"), style = MaterialTheme.typography.titleMedium)
+            ChoiceChips(s.language, listOf("th" to "ไทย", "en" to "English", "system" to t("System", "ระบบ"))) {
+                engine.updateSettings(s.copy(language = it))
+            }
+        }
+        SettingsGroup {
+            Text(t("Resource mode","โหมดทรัพยากร"), style = MaterialTheme.typography.titleMedium)
+            Toggle(t("Smart resource management", "จัดการทรัพยากรอัตโนมัติ"), s.smartResources) {
+                engine.updateSettings(s.copy(smartResources = it))
+            }
+            if (s.smartResources) Column(Modifier.selectableGroup()) {
+                PerformanceMode.entries.forEach { mode ->
+                    val selected = s.performanceMode == mode
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected,
+                        role = Role.RadioButton, onClick = { engine.updateSettings(s.copy(performanceMode = mode)) }),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected, onClick = null, modifier = Modifier.padding(horizontal = 12.dp))
+                        Text(when (mode) {
+                            PerformanceMode.AUTO -> t("Automatic · recommended", "อัตโนมัติ · แนะนำ")
+                            PerformanceMode.ECO -> t("Save resources", "ประหยัดทรัพยากร")
+                            PerformanceMode.BALANCED -> t("Balanced", "สมดุล")
+                            PerformanceMode.PERFORMANCE -> t("High performance", "ประสิทธิภาพสูง")
+                            PerformanceMode.CUSTOM -> t("Custom", "กำหนดเอง")
+                        })
+                    }
+                }
+            }
+            if (s.smartResources) Text(t("Every mode responds to critical heat or low memory. Visible tabs and protected game tabs stay active; pinned or Keep running ordinary tabs can be reclaimed in a crisis.","ทุกโหมดมีการรับมือความร้อนและ RAM วิกฤต แท็บที่แสดงกับแท็บเกมได้รับการป้องกัน ส่วนแท็บทั่วไปที่ปักหมุดหรือคงการทำงานอาจถูกคืนหน่วยความจำในภาวะวิกฤต"),fontSize=11.sp)
+            if (s.performanceMode == PerformanceMode.CUSTOM) {
+                Metric(t("Resident WebView budget","งบจำนวน WebView"), s.customResidentCap.toString())
+                Slider(value = s.customResidentCap.toFloat(), onValueChange = { engine.updateSettings(s.copy(customResidentCap = it.roundToInt().coerceIn(1, 16))) }, valueRange = 1f..16f, steps = 14)
+            }
+            Text(t("Save resources recommends one live tab, requests 60 Hz and pauses idle ordinary tabs after 15 seconds. Automatic uses these settings on low-RAM phones. Otherwise, while a game is visible, Automatic pauses idle ordinary tabs after 60 seconds or 30 seconds under pressure.",
+                "โหมดประหยัดแนะนำให้โหลดทีละแท็บ ขอใช้จอ 60 Hz และพักแท็บทั่วไปที่ไม่ได้ใช้งานหลัง 15 วินาที โหมดอัตโนมัติใช้การตั้งค่านี้บนเครื่อง RAM น้อย ส่วนเครื่องอื่นเมื่อแสดงเกมจะพักแท็บทั่วไปที่ไม่ได้ใช้หลัง 60 วินาที หรือ 30 วินาทีเมื่อเครื่องมีภาระสูง"), fontSize = 11.sp)
+        }
+        SettingsGroup {
+            Text(t("Full screen", "เต็มจอ"), style = MaterialTheme.typography.titleMedium)
+            FullscreenOptions(th, s.fullscreenMode) { engine.updateSettings(s.copy(fullscreenMode = it)) }
+            Toggle(t("Reduce browser effects","ลดเอฟเฟกต์ของเบราว์เซอร์"),s.reduceBrowserEffects){engine.updateSettings(s.copy(reduceBrowserEffects=it))}
+            Toggle(t("Prefer a 60 Hz display mode","ขอใช้หน้าจอ 60 Hz เพื่อประหยัดพลังงาน"),s.prefer60HzDisplay){engine.updateSettings(s.copy(prefer60HzDisplay=it))}
+            Text(t("Constrained resource states also request 60 Hz. Display rate is a request to Android and may be ignored. It does not set game FPS or graphics quality. Use the game's own graphics settings when available.","เมื่อจำกัดทรัพยากร แอปจะขอ 60 Hz เช่นกัน อัตราจอเป็นคำขอไปยัง Android ซึ่งอาจไม่ทำตาม ไม่ได้ตั้ง FPS หรือคุณภาพภาพภายในเกม ให้ปรับคุณภาพผ่านเมนูของเกมเมื่อรองรับ"),fontSize=11.sp)
+            Toggle(t("Keep screen awake in Gaming mode","ไม่ให้จอดับในโหมดเกม"),s.keepScreenOn){engine.updateSettings(s.copy(keepScreenOn=it))}
+            Text(t("Orientation","ทิศทางหน้าจอ"),fontWeight=FontWeight.SemiBold)
+            ChoiceChips(s.orientation, listOf("auto" to t("Auto", "อัตโนมัติ"), "portrait" to t("Portrait", "แนวตั้ง"), "landscape" to t("Landscape", "แนวนอน"))) {
+                engine.updateSettings(s.copy(orientation = it))
+            }
+            Text(t("Large-screen Android versions may ignore orientation locks.","Android บางรุ่นบนจอใหญ่อาจไม่ใช้การล็อกทิศทาง"),fontSize=11.sp)
+        }
+        SettingsGroup {
+            Text(t("Tabs & privacy","แท็บและความเป็นส่วนตัว"), style = MaterialTheme.typography.titleMedium)
+            Toggle(t("Confirm before closing tabs","ยืนยันก่อนปิดแท็บ"),s.protectTabs){engine.updateSettings(s.copy(protectTabs=it))}
+            Toggle(t("Allow third-party cookies","อนุญาตคุกกี้ของบุคคลที่สาม"),s.thirdPartyCookies){engine.updateSettings(s.copy(thirdPartyCookies=it))}
+        }
+        SettingsGroup {
+            UpdateCenter(activity, engine, th)
+        }
+        SettingsGroup {
+            GamePerformanceEntry(activity, th)
+            MenuRow(Icons.Default.OpenInNew,t("Open release page","เปิดหน้า Release")){activity.openExternal("https://github.com/thanawutmalirum29-creator/Wut-Browser/releases")}
+            Text(t("Keyboard: Ctrl+Tab / Ctrl+Shift+Tab switch · Ctrl+T new · Ctrl+W close · F11 Gaming mode. Swipe the bottom handle in plain mode. In floating mode, tap the number for the next tab, drag to move or hold to exit.","คีย์บอร์ด: Ctrl+Tab / Ctrl+Shift+Tab สลับแท็บ · Ctrl+T เพิ่ม · Ctrl+W ปิด · F11 โหมดเกม ปัดแถบล่างในโหมดปกติ ในโหมดลอยแตะเลขเพื่อสลับแท็บ ลากเพื่อย้าย หรือกดค้างเพื่อออก"),fontSize=11.sp)
+        }
+    }
+}
+
+@Composable
+internal fun Toggle(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
+        .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f).padding(end = 10.dp), style = MaterialTheme.typography.bodyMedium)
+        Switch(checked, onCheckedChange = null)
+    }
+}

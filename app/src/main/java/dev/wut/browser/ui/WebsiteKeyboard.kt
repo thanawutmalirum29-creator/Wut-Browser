@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -54,7 +53,10 @@ import org.json.JSONTokener
 // One Compose overlay at the selected pane's parent. Website JavaScript has
 // neither a native message handler nor a clipboard bridge.
 internal class WebsiteView(context: Context) : WebView(context) {
-    var sharing = false
+    var sharing by mutableStateOf(false)
+    private var retired = false
+    private var systemDefault = false
+    private var systemScript: androidx.webkit.ScriptHandler? = null
     var preview by mutableStateOf<InputPreview?>(null)
         private set
     var kind by mutableStateOf("")
@@ -72,13 +74,35 @@ internal class WebsiteView(context: Context) : WebView(context) {
 
     fun loaded(source: String) {
         if (!atStart) evaluateJavascript(source, null)
+        if (systemDefault) evaluateJavascript("window.WutEditor?.preferSystem?.(true)", null)
+    }
+
+    override fun destroy() {
+        retired = true
+        generation++
+        systemScript = null
+        super.destroy()
+    }
+
+    fun useSystemDefault(enabled: Boolean) {
+        if (retired) return
+        val allow = enabled && !sharing
+        if (allow == systemDefault) return
+        dismissKeys()
+        systemDefault = allow
+        systemScript?.remove()
+        val script = "window.WutEditor?.preferSystem?.($allow)"
+        // Registered after the editor so the same mode applies on subsequent navigations.
+        systemScript = if (allow && atStart) WebViewCompat.addDocumentStartJavaScript(this, script, setOf("*")) else null
+        evaluateJavascript(script, null)
+        if (isAttachedToWindow && hasFocus()) ime.restartInput(this)
     }
 
     // Input mode is set before the document focuses. Withhold the native
     // connection as well, including on WebView builds that ignore inputmode.
     override fun onCreateInputConnection(outAttrs: EditorInfo) =
-        if (!manual) null else super.onCreateInputConnection(outAttrs).also {
-            if (kind == "pin" || kind == "password") {
+        if (sharing || (!systemDefault && !manual)) null else super.onCreateInputConnection(outAttrs).also {
+            if (systemDefault || kind == "pin" || kind == "password") {
                 outAttrs.imeOptions = outAttrs.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
             }
         }
@@ -87,7 +111,7 @@ internal class WebsiteView(context: Context) : WebView(context) {
     // Calling performClick here as well would turn scroll gestures into clicks.
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (sharing) return super.onTouchEvent(event)
+        if (sharing || systemDefault) return super.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) dismissKeys()
         val result = super.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_UP) {
@@ -110,7 +134,7 @@ internal class WebsiteView(context: Context) : WebView(context) {
         generation++
         kind = ""
         preview = null
-        if (manual) systemKeyboard(false)
+        if (manual && !retired) systemKeyboard(false)
     }
 
     private fun refreshPreview(ticket: Int) {
@@ -222,8 +246,15 @@ private fun PreviewBar(preview: InputPreview?, th: Boolean, colors: KeyColors) {
 @Composable
 internal fun WebsiteKeyboard(view: WebsiteView?, th: Boolean, modifier: Modifier) {
     if (view == null) return
-    DisposableEffect(view) { onDispose { view.dismissKeys() } }
-    if (view.kind.isEmpty()) return
+    val system = preferSystemKeyboard()
+    DisposableEffect(view, system, view.sharing) {
+        view.useSystemDefault(system)
+        onDispose {
+            view.dismissKeys()
+            view.useSystemDefault(false)
+        }
+    }
+    if (system || view.kind.isEmpty()) return
     val shown = WindowInsets.isImeVisible
     if (view.manual) {
         var wasShown by remember(view) { mutableStateOf(false) }
@@ -325,16 +356,14 @@ internal fun WutKeyboardLayout(
 ) {
     val currentEdit by rememberUpdatedState(onEdit)
     val host = LocalView.current
-    val context = LocalContext.current
-    // Preferences contain only presentation choices. No input, clipboard, or site data.
-    val prefs = remember(context) { context.getSharedPreferences("wut_keyboard", Context.MODE_PRIVATE) }
+    val prefs = keyboardStore()
     var theme by remember { mutableIntStateOf(prefs.getInt("theme", 0)) }
     var size by remember { mutableIntStateOf(prefs.getInt("size", 1)) }
     var sound by remember { mutableStateOf(prefs.getBoolean("sound", false)) }
     var haptics by remember { mutableStateOf(prefs.getBoolean("haptics", false)) }
     var settings by remember(owner, kind) { mutableStateOf(false) }
     var alternatives by remember(owner, kind) { mutableStateOf("") }
-    var thai by remember { mutableStateOf(th) }
+    val thai = keyboardThai(th)
     var compact by remember(owner, kind) { mutableStateOf(false) }
     var digits by remember(owner, kind) { mutableStateOf(kind == "number" || kind == "pin") }
     var symbols by remember(owner, kind) { mutableStateOf(false) }
@@ -546,7 +575,7 @@ internal fun WutKeyboardLayout(
                                 toggleLayout(!digits)
                             }
                             control(Icons.Default.Language, "Language", tool = true) {
-                                thai = !thai
+                                KeyboardPrefs.choose(prefs, if (thai) "en" else "th")
                                 toggleLayout(false)
                             }
                             character(',')

@@ -208,6 +208,11 @@ export function authority({ pool, metrics, now = Date.now, saved, checkpoint = a
   }
   return {
     id, routeKey, processPacket,
+    relayHandles() {
+      const handles = [...devices.keys()]
+      if (ticket && expires > now()) handles.push(handle(ticket))
+      return handles.map(handle).join(',')
+    },
     issue(addresses, relay = false, relayHash) {
       check(!closed && authorized())
       ticket = token()
@@ -251,16 +256,28 @@ export async function servePeers({ pool, metrics, owner, relay, report, store })
   })
   server.listen(port)
   await once(server, 'listening')
-  let stopped = false, ws, reconnect
+  let stopped = false, ws, reconnect, filterSocket, sentFilter
+  function syncRelay() {
+    if (!filterSocket || filterSocket !== ws || ws.readyState !== WebSocket.OPEN) return
+    const next = host.relayHandles()
+    if (sentFilter !== next) { ws.send(next); sentFilter = next }
+  }
   function register() {
     if (stopped || !relay || !/^https:\/\/[a-z0-9.-]+$/.test(relay)) return
     ws = new WebSocket(relay.replace('https:', 'wss:') + '/host/' + host.id, 'wut2.' + host.routeKey)
     ws.binaryType = 'arraybuffer'
     ws.onmessage = async ({ data }) => {
+      if (data === 'WUT2/handles') {
+        filterSocket = ws
+        sentFilter = undefined
+        syncRelay()
+        return
+      }
       if (!(data instanceof ArrayBuffer) || data.byteLength > maxRequest + 16) return
       const packet = Buffer.from(data)
       try {
         const out = await host.processPacket(packet.subarray(16))
+        syncRelay()
         if (!stopped && ws.readyState === WebSocket.OPEN) ws.send(Buffer.concat([packet.subarray(0,16), out]))
       } catch { /* Unauthenticated. */ }
     }
@@ -286,7 +303,7 @@ export async function servePeers({ pool, metrics, owner, relay, report, store })
     }
   }
   report('Listening')
-  const timer = setInterval(refresh, 1000)
+  const timer = setInterval(() => { refresh(); syncRelay() }, 1000)
   return ({ forget = true } = {}) => {
     stopped = true
     clearInterval(timer)

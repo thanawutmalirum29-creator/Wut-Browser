@@ -271,7 +271,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       } catch (error) {
         if (profile !== hooks.profile()) return;
         const failure = error as { status?: number; reason?: string };
-        if (['invalid','qr','worker','native'].includes(failure.reason ?? '')) report.update({ stage: 'code', state: 'FAIL', reason: failure.reason });
+        if (['invalid','qr','worker'].includes(failure.reason ?? '')) report.update({ stage: 'code', state: 'FAIL', reason: failure.reason });
         status.textContent = directIssue(failure);
         if (get('#report-body').hidden) toggle.click();
         panel.scrollTop = 0;

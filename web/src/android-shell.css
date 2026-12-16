@@ -113,6 +113,10 @@
 #cloud-play[open] .cloud-body p { font-size: 13px; margin-bottom: 8px; }
 #cloud-play[open] .cloud-body button { font-size: 14px; padding: 7px 12px; }
 #cloud-play[open] .cloud-body small { display: block; }
+#cloud-play[open] .cloud-body :is(#manual-pair,#peer-settings) > summary {
+  min-height: 44px; padding: 10px 0; font-size: 14px; cursor: pointer; color: var(--muted);
+}
+#cloud-play[open] .cloud-body #peer-relay { width: 100%; margin-block: 8px; }
 
 #direct-saved > div { gap: 5px; }
 #direct-saved span { flex-basis: 100%; }

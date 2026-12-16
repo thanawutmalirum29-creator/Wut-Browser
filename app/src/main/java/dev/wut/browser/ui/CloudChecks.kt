@@ -1,6 +1,13 @@
 package dev.wut.browser.ui
 
+import android.content.ContentResolver
+import android.content.ContentValues
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -12,26 +19,70 @@ import androidx.compose.ui.text.input.KeyboardType
 import dev.wut.browser.engine.*
 import kotlinx.coroutines.*
 
+// ACTION_CREATE_DOCUMENT returns a fresh URI. Some document providers only accept
+// the basic write mode. Never append to an old report or include a provider error.
+internal fun writeCloudLog(resolver: ContentResolver, uri: Uri) {
+    checkNotNull(resolver.openOutputStream(uri, "w")).bufferedWriter().use {
+        it.write(CloudDiagnostics.report())
+    }
+}
+
+@RequiresApi(29)
+private fun saveLogInDownloads(resolver: ContentResolver) {
+    val entry = checkNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, ContentValues().apply {
+        put(MediaStore.MediaColumns.DISPLAY_NAME, "wut-cloud-${System.currentTimeMillis()}.txt")
+        put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+        put(MediaStore.MediaColumns.IS_PENDING, 1)
+    }))
+    try {
+        writeCloudLog(resolver, entry)
+        check(resolver.update(entry, ContentValues().apply {
+            put(MediaStore.MediaColumns.IS_PENDING, 0)
+        }, null, null) == 1)
+    } catch (error: Exception) {
+        resolver.delete(entry, null, null)
+        throw error
+    }
+}
+
+private enum class ExportStatus { IDLE, SAVING, SAVED, FAILED }
+
 @Composable
 internal fun ExportCloudLog(th: Boolean) {
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
-    var failed by remember { mutableStateOf(false) }
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-        if (uri != null) scope.launch {
-            failed = withContext(Dispatchers.IO) {
-                runCatching {
-                    checkNotNull(resolver.openOutputStream(uri, "wt")).bufferedWriter().use {
-                        it.write(CloudDiagnostics.report())
-                    }
-                }.isFailure
+    var status by remember { mutableStateOf(ExportStatus.IDLE) }
+    fun write(action: () -> Unit) {
+        if (status == ExportStatus.SAVING) return
+        status = ExportStatus.SAVING
+        scope.launch {
+            status = withContext(Dispatchers.IO) {
+                runCatching { action() }.fold({ ExportStatus.SAVED }, { ExportStatus.FAILED })
             }
         }
     }
-    TextButton({ runCatching { save.launch("wut-cloud.txt") }.onFailure { failed = true } }) {
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) write { writeCloudLog(resolver, uri) }
+    }
+    TextButton({
+        runCatching { save.launch("wut-cloud.txt") }.onFailure { status = ExportStatus.FAILED }
+    }, enabled = status != ExportStatus.SAVING) {
         Text(if (th) "ส่งออกบันทึกข้อผิดพลาด" else "Export connection log")
     }
-    if (failed) Text(if (th) "บันทึกไฟล์ไม่ได้" else "Could not save log")
+    when (status) {
+        ExportStatus.FAILED -> {
+            Text(if (th) "เขียนไฟล์ที่เลือกไม่ได้ ลองเลือกตำแหน่งอื่นหรือคัดลอกบันทึกด้านล่าง"
+                else "Cannot write to that location. Try another folder or select the log below to copy it.")
+            if (Build.VERSION.SDK_INT >= 29) OutlinedButton({ write { saveLogInDownloads(resolver) } }) {
+                Text(if (th) "บันทึกในดาวน์โหลด" else "Save in Downloads")
+            }
+            val report = remember { CloudDiagnostics.report() }
+            SelectionContainer { Text(report, style = MaterialTheme.typography.bodySmall) }
+        }
+        ExportStatus.SAVED -> Text(if (th) "บันทึกไฟล์แล้ว" else "Log saved")
+        ExportStatus.SAVING -> LinearProgressIndicator()
+        ExportStatus.IDLE -> Unit
+    }
 }
 
 @Composable
@@ -73,7 +124,7 @@ internal fun DirectPairing(direct: DirectHosts, th: Boolean, available: Boolean,
         if (uri != null) pair("", uri)
     }
     TextButton({ edit = !edit }, enabled = enabled) {
-        Text(t("Receiver relay", "Relay ฝั่งรับ") + " · " + approved.ifBlank { t("Off", "ปิด") })
+        Text(t("Advanced network settings", "เครือข่ายขั้นสูงสำหรับผู้ดูแล"))
     }
     if (edit) {
         Text(t("Use the same trusted public HTTPS origin as the host. The operator sees routing metadata. This applies to relay-enabled WUT2 hosts.",

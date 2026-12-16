@@ -34,8 +34,26 @@
     const data = JSON.parse(event.data)
     pending.get(data.request)?.(data)
   }
-  // Web clients cannot open a TCP socket. The owner enters a distinct HTTPS
-  // relay origin; neither addresses nor URLs supplied by the QR are used.
+  // Browser workers cannot open TCP. Only the distribution or an explicit
+  // owner override can authorize a relay. Never fetch an origin from the QR.
+  async function approvedRelay(ticket, override) {
+    if (ticket.relay!==true || ticket.seededGrant!==true) problem('native')
+    let origin = override
+    try {
+      if (!origin) {
+        const config = await fetch(new URL('network.json',self.location.href),{
+          ...options,mode:'same-origin',signal:AbortSignal.timeout(4000)
+        })
+        if (!config.ok) problem('relay')
+        const text = await config.text()
+        check(text.length <= 4096)
+        origin = JSON.parse(text).relay
+      }
+      check(publicOrigin(origin))
+    } catch { problem('relay') }
+    if (ticket.relayHash !== undefined && ticket.relayHash !== await sha(origin)) problem('mismatch')
+    return origin
+  }
   const unhex = s => Uint8Array.from(s.match(/../g), byte=>parseInt(byte,16))
   async function webPeer(row,body) {
     check(!native && hex(row.id) && hex(row.token) && publicOrigin(row.origin) && row.peer===true)
@@ -54,7 +72,7 @@
     const response = await fetch(row.origin+'/route/'+row.id,{...options,method:'POST',
       headers:{'Content-Type':'application/octet-stream'},body:packet,signal:AbortSignal.timeout(22000)})
     if (!response.ok) throw Object.assign(Error('Relay unavailable'),{status:response.status,reason:'peer'})
-    const size=Number(response.headers.get('content-length'))
+    const size=Number(response.headers.get('content-length') ?? response.headers.get('x-wut-length'))
     if (!Number.isSafeInteger(size) || size<28 || size>4194304 || !response.body) problem('response')
     const answer = new Uint8Array(size)
     let pos=0
@@ -72,6 +90,7 @@
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:answer.subarray(0,12),
       additionalData:await crypto.subtle.digest('SHA-256',packet)},await key('response'),answer.subarray(12))
     const result=JSON.parse(new TextDecoder().decode(plain))
+    if (result.ok===false && result.error==='clock') problem('skew')
     if (result.ok!==true || !result.value) throw Object.assign(Error('Host declined'),{
       status:({busy:429,gone:410,recovering:503})[result.error] || 403,reason:'peer',
       ...(result.ok===false && result.error==='recovering' ? {error:'recovering'} : {})})
@@ -80,17 +99,19 @@
   async function webPair(value,saved,trace) {
     const ticket = await measure(trace,'code',()=>{
       try {
-        check(!native && publicOrigin(value.relay) && /^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(value.peerCode))
+        check(!native && /^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(value.peerCode))
         const data=JSON.parse(atob(value.peerCode.slice(5).replace(/-/g,'+').replace(/_/g,'/')))
         check(data.protocol==='wut-peer-v2' && data.scope==='tabs' && hex(data.id) && hex(data.token))
-        check(Number.isSafeInteger(data.expires))
+        check(Number.isSafeInteger(data.expires) && (data.relayHash === undefined || hex(data.relayHash)))
         return data
       } catch { problem('invalid') }
     })
-    if (ticket.relayHash !== undefined && ticket.relayHash !== await sha(value.relay)) problem('invalid')
-    if (ticket.relay!==true || ticket.seededGrant!==true) problem('native')
-    if (ticket.expires<=Date.now() || ticket.expires>Date.now()+330000) problem('expired')
-    const row={id:ticket.id,token:ticket.token,origin:value.relay,peer:true}
+    await measure(trace,'clock',()=>{
+      if (ticket.expires<=Date.now() || ticket.expires>Date.now()+330000) problem('expired')
+    })
+    const origin=await measure(trace,'endpoint',()=>approvedRelay(ticket,value.relay))
+    if (ticket.expires<=Date.now()) await measure(trace,'clock',()=>problem('expired'))
+    const row={id:ticket.id,token:ticket.token,origin,peer:true}
     const seed=toHex(crypto.getRandomValues(new Uint8Array(32)))
     const grant={...row,token:await sha(['wut-peer-v2','grant',row.id,row.token,seed].join('|')),
       alias:saved.find(h=>h.id===row.id)?.alias}

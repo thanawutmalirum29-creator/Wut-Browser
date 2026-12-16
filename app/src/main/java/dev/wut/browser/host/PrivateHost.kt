@@ -50,7 +50,12 @@ internal class PrivateHost(
     private val handshakes = Semaphore(32)
     private val received = AtomicLong()
     private val sent = AtomicLong()
-    private var relay = settings.getString("relay",relayEndpoint(context))?.takeIf { DirectHosts.publicOrigin(it) }
+    private val installedRelay = relayEndpoint(context)
+    private var relay = settings.getString("relay",installedRelay)?.takeIf { DirectHosts.publicOrigin(it) }
+    private var filteredSocket: WebSocket? = null
+    private fun syncRelay() {
+        filteredSocket?.let { if (!it.send(grants.relayHandles())) it.cancel() }
+    }
     private var routeChange: Job? = null
     private var relayReady = false
     private var invitation: String? = null
@@ -125,6 +130,15 @@ internal class PrivateHost(
                 override fun onOpen(webSocket: WebSocket, response: Response) {
                     scope.launch { if (connection.isActive && !ended.isCompleted && relay == origin) relayReady = true }
                 }
+                override fun onMessage(webSocket: WebSocket, text: String) {
+                    if (text != "WUT2/handles" || origin != installedRelay) return
+                    scope.launch {
+                        if (connection.isActive && !ended.isCompleted && relay == origin) {
+                            filteredSocket = webSocket
+                            syncRelay()
+                        }
+                    }
+                }
                 override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
                     if (!connection.isActive || ended.isCompleted || bytes.size !in 76..(PeerWire.REQUEST + 16) || !handshakes.tryAcquire()) return
                     scope.launch(Dispatchers.IO) {
@@ -137,7 +151,7 @@ internal class PrivateHost(
                 override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { ended.complete(Unit) }
                 override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { ended.complete(Unit) }
             })
-            try { ended.await() } finally { relayReady = false; ws.cancel() }
+            try { ended.await() } finally { filteredSocket = null; relayReady = false; ws.cancel() }
             if (SystemClock.elapsedRealtime() - started >= 60000) failed = 0
             delay(HostBackoff.delayMs(failed++))
         }
@@ -171,6 +185,7 @@ internal class PrivateHost(
                 when {
                     req.paired -> {
                         invitation = null
+                        syncRelay()
                         persist()
                         require(grants.devices[device.handle] === device && !device.paused)
                         info().put("grant", device.key)
@@ -194,6 +209,7 @@ internal class PrivateHost(
 
     private fun issue() {
         invitation = runCatching { grants.invite(addresses, relay != null, relay?.let(PeerWire::hash)) }.getOrNull()
+        syncRelay()
     }
 
     fun manage(action: String?, value: String, done: () -> Unit) {
@@ -233,6 +249,7 @@ internal class PrivateHost(
                 device.paused = action != "resume"
                 if (device.paused) tabs.disconnect(value)
                 if (action == "revoke") grants.devices.remove(value)
+                syncRelay()
                 scope.launch { runCatching { persist() }.onSuccess { done() } }
             }
         }

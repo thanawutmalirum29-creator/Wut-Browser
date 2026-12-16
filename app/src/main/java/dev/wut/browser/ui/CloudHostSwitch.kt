@@ -37,7 +37,9 @@ import dev.wut.browser.engine.DirectHosts
 import dev.wut.browser.host.CloudHostService
 import dev.wut.browser.host.HostMode
 import dev.wut.browser.host.HostOwner
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Boolean = false) {
@@ -213,6 +215,10 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
             confirmButton = { TextButton({ manage(op,value); confirm = null }) { Text(t("Confirm","ยืนยัน")) } },
             dismissButton = { TextButton({ confirm = null }) { Text(t("Cancel","ยกเลิก")) } })
     }
+    Text(t("Pair a device", "จับคู่อุปกรณ์"), style = MaterialTheme.typography.titleMedium)
+    HostInvitation(th, details.optString("code"), details.optBoolean("relay"))
+    Button({ manage("invite") }, Modifier.fillMaxWidth()) { Text(t("New code and QR", "สร้างรหัสและ QR ใหม่")) }
+    HorizontalDivider(Modifier.padding(vertical = 8.dp))
     if (recoverable) Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Text(t("Start after reboot and unlock","เริ่มหลังเปิดเครื่องและปลดล็อก"),Modifier.weight(1f))
         Switch(checked=details.optBoolean("boot"),onCheckedChange={ manage("boot",it.toString()) })
@@ -231,12 +237,6 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         "Android อาจจำกัดงานเบื้องหลัง โหมดประหยัดพลังงานหรือความร้อนสูงจะปล่อย Wake Lock กดหยุดเพื่อล้างสิทธิ์และการกู้คืน"),
         fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
     if (details.optBoolean("saving")) Text(t("Battery saver is on","กำลังประหยัดแบตเตอรี่"))
-    val displays=details.optInt("displays")
-    val dormant=details.optInt("dormant")
-    val battery=details.optInt("battery",-1)
-    Text(t("$displays displays · $dormant waiting to reconnect","$displays จอเสมือน · $dormant รอเชื่อมต่อ"))
-    val fps = if (details.has("fps")) "%.2f".format(details.getDouble("fps")) else "—"
-    Text(t("Sent · all tabs $fps FPS · battery ","ส่งภาพรวม $fps FPS · แบตเตอรี่ ")+if(battery>=0) "$battery%" else "—")
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     var name by remember(details.optString("name")) { mutableStateOf(details.optString("name")) }
     WutTextField(th, name, { name = it.take(48) }, label = { Text(t("Device name", "ชื่อเครื่อง")) })
@@ -255,13 +255,17 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         }
     }
     ExportCloudLog(th)
+    HorizontalDivider(Modifier.padding(vertical = 8.dp))
     val route = details.optString("relayOrigin")
     var relay by remember(route) { mutableStateOf(route) }
     var editRoute by remember { mutableStateOf(false) }
-    TextButton({ editRoute = !editRoute }) { Text(t("Android / Web · Relay","เชื่อมต่อ Android / เว็บ · Relay")) }
+    OutlinedButton({ editRoute = !editRoute }, Modifier.fillMaxWidth()) {
+        Text(if (editRoute) t("Close relay settings", "ปิดการตั้งค่า Relay")
+            else t("Advanced network settings", "เครือข่ายขั้นสูงสำหรับผู้ดูแล"))
+    }
     if (editRoute) {
-        Text(t("Ask the relay operator to allow this Host ID and your Web origin. Enter the same HTTPS origin on the receiver, then create a new code.",
-            "ให้ผู้ดูแล Relay อนุญาต Host ID นี้กับเว็บไซต์ Wut ที่ใช้ กรอกที่อยู่ HTTPS เดียวกันในเครื่องรับ แล้วสร้างรหัสใหม่"),fontSize=12.sp)
+        Text(t("The app selects the approved relay automatically. For a custom relay, authorize this Host ID and the web origin on the service.",
+            "ระบบเลือก Relay ที่อนุญาตให้อัตโนมัติ หากใช้บริการของคุณเอง ให้เปิดสิทธิ์สำหรับ Host ID นี้และเว็บไซต์ Wut ที่บริการนั้น"),fontSize=12.sp)
         SelectionContainer { Text(details.optString("peerId"),fontSize=12.sp) }
         WutTextField(th,relay,{ relay = it.trim().take(262) },label={ Text("https://relay.example.org") })
         val valid = relay.isBlank() || DirectHosts.publicOrigin(relay)
@@ -282,24 +286,21 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
             "พบเฉพาะที่อยู่ภายใน NAT หรือ CGNAT อาจปิดกั้นการเชื่อมจากภายนอก ยังไม่มี Relay")
         else -> t("No reachable address. Check the network and regenerate.", "ไม่พบที่อยู่ ตรวจเครือข่ายแล้วสร้างรหัสใหม่")
     }, fontSize = 12.sp)
-    val code = details.optString("code")
-    if (code.isNotEmpty()) {
-        val qr = remember(code) {
-            val matrix = QRCodeWriter().encode(code, BarcodeFormat.QR_CODE, 640, 640)
-            val pixels = IntArray(matrix.width * matrix.height) {
-                if (matrix[it % matrix.width, it / matrix.width]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
-            }
-            Bitmap.createBitmap(pixels, matrix.width, matrix.height, Bitmap.Config.ARGB_8888).asImageBitmap()
-        }
-        Image(qr, "QR", Modifier.fillMaxWidth().height(260.dp))
-        Text(t("One use · 5 min. Share privately. Stopping revokes all access.",
-            "ใช้ได้ครั้งเดียวภายใน 5 นาที ส่งให้คนที่ไว้ใจเท่านั้น เมื่อหยุดจะเพิกถอนทุกสิทธิ์"), fontSize = 12.sp)
-        SelectionContainer { Text(code, fontSize = 11.sp, lineHeight = 14.sp) }
+    var stats by remember { mutableStateOf(false) }
+    TextButton({ stats = !stats }) {
+        Text(if (stats) t("Hide host statistics", "ซ่อนสถิติโฮสต์") else t("Show host statistics", "ดูสถิติโฮสต์"))
     }
-    Button({ manage("invite") }, Modifier.fillMaxWidth()) { Text(t("New code and QR", "สร้างรหัสและ QR ใหม่")) }
-    Text("↓ " + details.optLong("received") + " B   ↑ " + details.optLong("sent") + " B")
-    Text("RAM " + details.optLong("free") + "/" + details.optLong("total") + " MiB " + t("free", "ว่าง") +
-        "   CPU " + details.optString("cpu", "—") + "%   " + t("Thermal level ", "ระดับความร้อน ") + details.optInt("thermal"), fontSize = 12.sp)
+    if (stats) {
+        val displays=details.optInt("displays")
+        val dormant=details.optInt("dormant")
+        val battery=details.optInt("battery",-1)
+        Text(t("$displays displays · $dormant waiting to reconnect","$displays จอเสมือน · $dormant รอเชื่อมต่อ"))
+        val fps = if (details.has("fps")) "%.2f".format(details.getDouble("fps")) else "—"
+        Text(t("Sent · all tabs $fps FPS · battery ","ส่งภาพรวม $fps FPS · แบตเตอรี่ ")+if(battery>=0) "$battery%" else "—")
+        Text("↓ " + details.optLong("received") + " B   ↑ " + details.optLong("sent") + " B")
+        Text("RAM " + details.optLong("free") + "/" + details.optLong("total") + " MiB " + t("free", "ว่าง") +
+            "   CPU " + details.optString("cpu", "—") + "%   " + t("Thermal level ", "ระดับความร้อน ") + details.optInt("thermal"), fontSize = 12.sp)
+    }
     if (details.optBoolean("warning")) Text(t("High resource use", "เครื่องใช้ทรัพยากรสูง"), color = MaterialTheme.colorScheme.error)
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     Text(t("Paired devices", "อุปกรณ์ที่จับคู่"))
@@ -371,4 +372,50 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         }
     } }
 
+}
+
+
+// Keep the viewport fixed while encoding. Never render the preceding ticket after replacement.
+@Composable
+internal fun HostInvitation(th: Boolean, code: String, relayReady: Boolean) {
+    if (code.isBlank()) return
+    Text(when {
+        relayReady && th -> "สแกน QR ใน Wut บนเครื่องรับเพื่อจับคู่ได้เลย"
+        relayReady -> "Scan in Wut on the receiving device to pair."
+        th -> "สแกนด้วยแอป Android หรือ Desktop เพื่อเชื่อมตรงได้ ขณะนี้ iPad และเว็บยังไม่พร้อม"
+        else -> "Scan in the Android or Desktop app for a direct connection. iPad and web access are not ready."
+    }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+    key(code) {
+        var failed by remember { mutableStateOf(false) }
+        val qr by produceState<Bitmap?>(null) {
+            try {
+                value = withContext(Dispatchers.Default) {
+                    val matrix = QRCodeWriter().encode(code, BarcodeFormat.QR_CODE, 640, 640)
+                    val pixels = IntArray(matrix.width * matrix.height) {
+                        if (matrix[it % matrix.width, it / matrix.width]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+                    }
+                    Bitmap.createBitmap(pixels, matrix.width, matrix.height, Bitmap.Config.ARGB_8888)
+                }
+            } catch (_: IllegalArgumentException) {
+                failed = true
+            } catch (_: com.google.zxing.WriterException) {
+                failed = true
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) {
+            val bitmap = qr
+            if (bitmap != null) Image(bitmap.asImageBitmap(), "QR", Modifier.fillMaxSize())
+            else if (failed) Text(if (th) "สร้าง QR ไม่ได้ ใช้รหัสเชิญแทน" else "QR unavailable. Use the invitation code.")
+            else CircularProgressIndicator()
+        }
+        Text(if (th) "ใช้ครั้งเดียวภายใน 5 นาที ส่งให้คนที่ไว้ใจเท่านั้น การหยุดโฮสต์จะเพิกถอนทุกสิทธิ์"
+            else "Single use within 5 minutes. Share privately. Stopping revokes all access.",
+            style = MaterialTheme.typography.bodySmall)
+        var reveal by remember { mutableStateOf(false) }
+        TextButton({ reveal = !reveal }) {
+            Text(if (reveal) { if (th) "ซ่อนรหัสเชิญ" else "Hide invitation code" }
+                else if (th) "แสดงรหัสเชิญ" else "Show invitation code")
+        }
+        if (reveal) SelectionContainer { Text(code, fontSize = 11.sp, lineHeight = 14.sp) }
+    }
 }
