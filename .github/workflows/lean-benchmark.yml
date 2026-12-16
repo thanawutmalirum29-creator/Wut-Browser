@@ -1,0 +1,64 @@
+name: Core trial - balanced WebRTC loopback
+on:
+  push:
+    branches: ['experiment/lean-core-on-demand']
+    paths:
+      - '.github/workflows/lean-benchmark.yml'
+      - 'app/**'
+      - 'scripts/lean-build.sh'
+      - 'scripts/lean_pack.py'
+      - 'scripts/lean-benchmark.py'
+      - 'scripts/lean-frames.py'
+permissions:
+  contents: read
+jobs:
+  device:
+    if: github.repository == 'thanawutmalirum29-creator/Wut-Browser' && github.ref == 'refs/heads/experiment/lean-core-on-demand'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - name: Prepare a disposable device
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Assemble and verify three isolated builds with ephemeral keys
+        run: |
+          mkdir "$RUNNER_TEMP/bench"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/bench"
+          touch "$RUNNER_TEMP/bench/BENCHMARK_DISPOSABLE"
+          python3 scripts/lean-benchmark.py "$RUNNER_TEMP/bench"
+          cd "$RUNNER_TEMP/bench"
+          bash scripts/lean-build.sh "$RUNNER_TEMP/lean"
+      - name: Compare real sender and WebView output at targets of 15 and 30 FPS
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: '37.0'
+          system-image-api-level: '37.0'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          ram-size: 4096M
+          heap-size: 512M
+          emulator-boot-timeout: 350
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: python3 -u scripts/lean-frames.py "$RUNNER_TEMP/lean"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: frame-samples
+          retention-days: 14
+          path: ${{ runner.temp }}/lean/samples.json
+          if-no-files-found: warn
