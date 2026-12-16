@@ -3,6 +3,11 @@ package dev.wut.browser.lab
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.media.MediaMetadataRetriever
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
@@ -19,7 +24,11 @@ import java.util.regex.Pattern
  * Never proceed through an entire-display consent prompt.
  */
 class ProjectionDeviceTest {
-    @Test fun consentAndReceiveOnlyTheEmulatorChart() {
+    @Test fun consentAndReceiveOnlyTheEmulatorChart() = exercise(Mode.APP_VIEW)
+    @Test fun writeAndDecodePng() = exercise(Mode.APP_PNG)
+    @Test fun writeAndDecodeSilentVideo() = exercise(Mode.APP_MP4)
+
+    private fun exercise(mode: Mode) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         check(Build.VERSION.SDK_INT == 35 && Build.HARDWARE in listOf("ranchu", "goldfish"))
@@ -51,12 +60,23 @@ class ProjectionDeviceTest {
                 await("Lab focus") { host.hasWindowFocus() }
             }
             await("Lab ready") { host.hasWindowFocus() }
-            scenario.onActivity { it.chooseApp(Mode.APP_VIEW) }
+            scenario.onActivity { it.chooseApp(mode) }
+            if (mode != Mode.APP_VIEW) {
+                val save = checkNotNull(device.wait(Until.findObject(By.text(Pattern.compile("(?i)save"))), 20000)) {
+                    "System file picker missing Save"
+                }
+                check(device.currentPackageName in setOf("com.google.android.documentsui", "com.android.documentsui"))
+                check(device.hasObject(By.text(Pattern.compile("Wut-\\d+(?:\\.(?:png|mp4))?"))))
+                save.click()
+            }
             val single = By.text(Pattern.compile("(?i)(a single app|single app|one app|one app only)"))
             val start = By.text(Pattern.compile("(?i)start( now)?|continue"))
             check(device.wait(Until.hasObject(single), 15000)) { "No explicit single-app option" }
             val proceed = checkNotNull(device.wait(Until.findObject(start), 8000)) { "No confirmation for single app" }
             check(device.currentPackageName == "com.android.systemui" && device.hasObject(single))
+            var file: Uri? = null
+            instrumentation.runOnMainSync { file = host.media }
+            assertEquals(mode != Mode.APP_VIEW, file != null)
             proceed.click()
             val chart = checkNotNull(device.wait(Until.findObject(By.text("A Wut Chart")), 20000)) { "Chart not offered" }
             chart.click()
@@ -66,6 +86,31 @@ class ProjectionDeviceTest {
             instrumentation.runOnMainSync { host.confirm() }
             await("only hidden chart accepted") { host.step == Step.SWITCH }
             instrumentation.runOnMainSync { host.startActivity(launch) }
+            if (mode == Mode.APP_PNG) {
+                await("PNG saved") { host.step == Step.HOME && host.message == "PNG saved" }
+                foregroundLab()
+                context.contentResolver.openInputStream(checkNotNull(file)).use { input ->
+                    checkChart(checkNotNull(BitmapFactory.decodeStream(input)))
+                }
+                assertNull(host.capture)
+                return
+            }
+            if (mode == Mode.APP_MP4) {
+                await("video recording") { host.step == Step.RUN && (host.current?.ms ?: 0) > 3000 }
+                foregroundLab()
+                await("video finalized when app hidden") {
+                    host.step == Step.HOME && host.history.any { it.summary.mode == Mode.APP_MP4 && it.summary.end == End.HIDDEN }
+                }
+                val reader = MediaMetadataRetriever()
+                try {
+                    reader.setDataSource(context, checkNotNull(file))
+                    assertEquals("yes", reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO))
+                    assertNull(reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO))
+                    checkChart(checkNotNull(reader.getFrameAtTime(1500000L, MediaMetadataRetriever.OPTION_CLOSEST)))
+                } finally { reader.release() }
+                assertNull(host.capture)
+                return
+            }
             await("live projection") { host.step == Step.RUN && (host.current?.received ?: 0.0) > 0.0 }
             foregroundLab()
             await("hidden frame cleared") { !host.preview }
@@ -76,5 +121,12 @@ class ProjectionDeviceTest {
                 }
             }
         }
+    }
+
+    private fun checkChart(image: Bitmap) {
+        assertTrue(image.width > 0 && image.height > 0)
+        val pixel = image.getPixel(image.width / 4, image.height / 4)
+        assertTrue("Expected the blue chart background", Color.blue(pixel) > Color.green(pixel) + 20 &&
+            Color.green(pixel) > Color.red(pixel) + 15)
     }
 }

@@ -51,7 +51,8 @@ class GameLabActivity : ComponentActivity() {
     private var timeout: Job? = null
     private var ticker: Job? = null
     private var clockProbe: Job? = null
-    private var media: Uri? = null
+    internal var media: Uri? = null
+        private set
     private var grant: Intent? = null
     private var export: Pair<String, Boolean>? = null
     private val store by lazy { LabStore(noBackupFilesDir.resolve("lab-v1")) }
