@@ -21,7 +21,10 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import android.webkit.WebView
 import androidx.core.content.ContextCompat
+import androidx.webkit.ProcessGlobalConfig
 import androidx.webkit.ProfileStore
+import androidx.webkit.WebViewFeature
+import dev.wut.browser.host.HostOwner.Companion.CHANNEL
 import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
 import dev.wut.browser.MainActivity
@@ -37,7 +40,6 @@ class CloudHostService : Service() {
         const val START = "dev.wut.browser.host.START"
         const val BOOT = "dev.wut.browser.host.BOOT"
         const val STOP = "dev.wut.browser.host.STOP"
-        private const val CHANNEL = "wut-host"
         private const val NOTICE = 1701
         private var dataDirectoryReady = false
     }
@@ -103,11 +105,13 @@ class CloudHostService : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == STOP || Build.VERSION.SDK_INT < 33 || !owner.notifications) {
+        if (intent?.action == STOP || !owner.notifications) {
             stopByOwner()
             return START_NOT_STICKY
         }
-        if (state != "off") return START_STICKY
+        // Older hosts start only with the owner's switch. Do not re-arm after eviction.
+        val restart = if (Build.VERSION.SDK_INT >= 33) START_STICKY else START_NOT_STICKY
+        if (state != "off") return restart
         when (intent?.action) {
             START -> runCatching { owner.start() }.getOrElse { stopSelf(); return START_NOT_STICKY }
             BOOT, null -> if (!owner.automatic(intent?.action == BOOT)) {
@@ -123,10 +127,17 @@ class CloudHostService : Service() {
         report()
         try {
             if (!dataDirectoryReady) {
-                WebView.setDataDirectorySuffix("wut_cloud_host")
+                // Never start the host against the browser's WebView data. Android 8
+                // needs the provider startup feature before any WebView initialization.
+                val suffix = "wut_cloud_host"
+                if (Build.VERSION.SDK_INT >= 28) WebView.setDataDirectorySuffix(suffix)
+                else {
+                    check(WebViewFeature.isStartupFeatureSupported(this, WebViewFeature.STARTUP_FEATURE_SET_DATA_DIRECTORY_SUFFIX))
+                    ProcessGlobalConfig.apply(ProcessGlobalConfig().setDataDirectorySuffix(this, suffix))
+                }
                 dataDirectoryReady = true
             }
-            require(HostedWebView.supported())
+            require(HostedWebView.missingFeature(this) == null)
             network.registerDefaultNetworkCallback(connectivity)
             observingNetwork = true
             scope.launch {
@@ -139,7 +150,7 @@ class CloudHostService : Service() {
             failed()
             return START_NOT_STICKY
         }
-        return START_STICKY
+        return restart
     }
 
     private fun stopByOwner() {
@@ -177,7 +188,7 @@ class CloudHostService : Service() {
     }
 
     private fun updatePower() {
-        if (Build.VERSION.SDK_INT < 33) return
+        if (Build.VERSION.SDK_INT < 29) return
         val requested = !terminating && owner.wake && !power.isInteractive && !power.isPowerSaveMode &&
             power.currentThermalStatus < PowerManager.THERMAL_STATUS_SEVERE && (sessions?.count ?: 0)>0
         if (!requested) {
@@ -278,7 +289,7 @@ class CloudHostService : Service() {
 
     private fun report() {
         val label = state + (sessions?.count ?: 0)
-        if (!terminating && state != "off" && lastNotice != label && Build.VERSION.SDK_INT >= 33 && owner.notifications) {
+        if (!terminating && state != "off" && lastNotice != label && owner.notifications) {
             getSystemService(NotificationManager::class.java).notify(NOTICE,notification())
             lastNotice = label
         }
@@ -296,6 +307,10 @@ class CloudHostService : Service() {
         scope.cancel()
         peer?.releaseForRestart()
         peer = null
+        if (Build.VERSION.SDK_INT < 33 && owner.activation != null) {
+            owner.stop()
+            runCatching { store.saveHostCheckpoint(null) }
+        }
         if (owner.activation != null) sessions?.releaseForRestart() else sessions?.close()
         sessions = null
         tunnel?.close()

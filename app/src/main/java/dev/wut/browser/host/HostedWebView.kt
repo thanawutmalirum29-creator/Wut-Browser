@@ -11,6 +11,7 @@ import android.graphics.Rect
 import android.hardware.display.DisplayManager
 import android.media.Image
 import android.media.ImageReader
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -52,12 +53,21 @@ internal class HostedWebView(
     companion object {
         private val WIDTH = HostViewport.display.width
         private val HEIGHT = HostViewport.display.height
-        fun supported() = listOf(
+        // In the host process call only after configuring its WebView directory.
+        // The browser process can use the same check for its Settings UI.
+        fun missingFeature(context: Context): String? {
+            if (Build.VERSION.SDK_INT < 28 && !WebViewFeature.isStartupFeatureSupported(
+                    context, WebViewFeature.STARTUP_FEATURE_SET_DATA_DIRECTORY_SUFFIX))
+                return WebViewFeature.STARTUP_FEATURE_SET_DATA_DIRECTORY_SUFFIX
+            return requiredFeatures.firstOrNull { !WebViewFeature.isFeatureSupported(it) }
+        }
+
+        private val requiredFeatures = listOf(
             WebViewFeature.MULTI_PROFILE, WebViewFeature.MUTE_AUDIO, WebViewFeature.PROXY_OVERRIDE,
             WebViewFeature.DOCUMENT_START_SCRIPT, WebViewFeature.DELETE_BROWSING_DATA,
             WebViewFeature.SERVICE_WORKER_BASIC_USAGE, WebViewFeature.SERVICE_WORKER_FILE_ACCESS,
             WebViewFeature.SERVICE_WORKER_CONTENT_ACCESS, WebViewFeature.SERVICE_WORKER_BLOCK_NETWORK_LOADS
-        ).all { WebViewFeature.isFeatureSupported(it) }
+        )
 
         private val guards = """
             ;(() => {

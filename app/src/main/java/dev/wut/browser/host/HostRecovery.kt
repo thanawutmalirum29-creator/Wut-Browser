@@ -18,13 +18,23 @@ internal object HostBackoff {
 
 /** The service and the non-exported boot receiver run in the same private process. */
 internal class HostOwner(context: Context) {
+    companion object {
+        const val CHANNEL = "wut-host"
+
+        // Safe to query in either process. Only :cloud_host opens the owner preferences.
+        fun canShowStop(context: Context): Boolean {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            return manager.areNotificationsEnabled() &&
+                manager.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
+        }
+    }
+
     private val app = context.applicationContext
     private val prefs = app.getSharedPreferences("host-owner", Context.MODE_PRIVATE)
     val activation get() = prefs.getString("armed", null)
-    val boot get() = prefs.getBoolean("boot", false)
-    val wake get() = prefs.getBoolean("wake", false)
-    val notifications get() = app.getSystemService(NotificationManager::class.java).areNotificationsEnabled() &&
-        app.getSystemService(NotificationManager::class.java).getNotificationChannel("wut-host")?.importance != NotificationManager.IMPORTANCE_NONE
+    val boot get() = Build.VERSION.SDK_INT >= 33 && prefs.getBoolean("boot", false)
+    val wake get() = Build.VERSION.SDK_INT >= 29 && prefs.getBoolean("wake", false)
+    val notifications get() = canShowStop(app)
 
     val interrupted: Map<String, String> get() = prefs.all.entries
         .filter { it.key.startsWith("deny:") }.associate { it.key.removePrefix("deny:") to it.value.toString() }
@@ -47,6 +57,7 @@ internal class HostOwner(context: Context) {
     }
     fun option(name: String, enabled: Boolean) {
         require(name == "boot" || name == "wake")
+        if ((name == "boot" && Build.VERSION.SDK_INT < 33) || (name == "wake" && Build.VERSION.SDK_INT < 29)) return
         if (activation != null) prefs.edit().putBoolean(name, enabled).commit()
     }
     fun automatic(fromBoot: Boolean): Boolean {

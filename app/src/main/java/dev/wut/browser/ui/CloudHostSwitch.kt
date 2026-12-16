@@ -1,6 +1,9 @@
 package dev.wut.browser.ui
 
 import android.Manifest
+import android.app.NotificationManager
+import android.provider.Settings
+import androidx.webkit.WebViewFeature
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
@@ -30,6 +33,7 @@ import dev.wut.browser.MainActivity
 import dev.wut.browser.engine.DirectHosts
 import dev.wut.browser.host.CloudHostService
 import dev.wut.browser.host.HostedWebView
+import dev.wut.browser.host.HostOwner
 import kotlinx.coroutines.delay
 
 @Composable
@@ -50,8 +54,20 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
             .putExtra("op", op).putExtra("value", value))
     }
-    val supported = remember { Build.VERSION.SDK_INT >= 33 &&
-        runCatching { HostedWebView.supported() }.getOrDefault(false) }
+    val missing = remember(activity) {
+        runCatching { HostedWebView.missingFeature(activity) }.getOrDefault("WebView")
+    }
+    val supported = missing == null
+    fun missingLabel() = when (missing) {
+        WebViewFeature.STARTUP_FEATURE_SET_DATA_DIRECTORY_SUFFIX -> t("separate host storage", "แยกพื้นที่เก็บข้อมูลโฮสต์")
+        WebViewFeature.MULTI_PROFILE -> t("isolated profiles", "แยกโปรไฟล์")
+        WebViewFeature.MUTE_AUDIO -> t("tab muting", "ปิดเสียงแยกแท็บ")
+        WebViewFeature.PROXY_OVERRIDE -> t("proxy controls", "ควบคุมพร็อกซี")
+        WebViewFeature.DOCUMENT_START_SCRIPT -> t("page startup controls", "ควบคุมการเริ่มหน้าเว็บ")
+        WebViewFeature.DELETE_BROWSING_DATA -> t("profile cleanup", "ล้างข้อมูลโปรไฟล์")
+        "WebView" -> t("WebView startup", "เริ่ม WebView")
+        else -> t("service worker controls", "ควบคุม Service Worker")
+    }
 
     DisposableEffect(activity) {
         val receiver = object : BroadcastReceiver() {
@@ -101,6 +117,8 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     }
     val service = Intent(activity, CloudHostService::class.java)
     fun start() {
+        if (!HostOwner.canShowStop(activity)) { state = "permission"; return }
+        show = true
         lastReport = SystemClock.elapsedRealtime()
         state = "connecting"
         runCatching { ContextCompat.startForegroundService(activity, service.setAction(CloudHostService.START)) }.onFailure { state = "failed" }
@@ -116,7 +134,8 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
                 state == "connecting" -> t("Preparing private host…", "กำลังเตรียมโฮสต์ส่วนตัว…")
                 state == "failed" -> t("Cannot start. Check WebView and the network.", "เปิดไม่ได้ ตรวจ WebView และเครือข่าย")
                 state == "permission" -> t("Allow notifications to show Stop.", "อนุญาตการแจ้งเตือนเพื่อแสดงปุ่มหยุด")
-                !supported -> t("Requires Android 13+ and a compatible WebView.", "ต้องใช้ Android 13 ขึ้นไปและ WebView ที่รองรับ")
+                !supported -> t("Update Android System WebView or Chrome. Missing feature · ${missingLabel()}",
+                    "อัปเดต Android System WebView หรือ Chrome ฟังก์ชันที่ขาดคือ ${missingLabel()}")
                 else -> t("Only paired devices can use your IP, data and battery. Silent tab images or direct video. Stop revokes access.",
                     "เฉพาะเครื่องที่จับคู่จะใช้ IP อินเทอร์เน็ตและแบตเตอรี่ของคุณ ส่งภาพหรือวิดีโอจากแท็บโดยไม่มีเสียง กดหยุดเพื่อเพิกถอนสิทธิ์")
             }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -129,10 +148,20 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
                 state = "off"
                 show = false
             } else if (Build.VERSION.SDK_INT >= 33) {
-                show = true
                 notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
+            } else start()
         })
+    }
+    if (state == "permission") {
+        TextButton(onClick = {
+            val manager = activity.getSystemService(NotificationManager::class.java)
+            val channelBlocked = manager.areNotificationsEnabled() &&
+                manager.getNotificationChannel(HostOwner.CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE
+            val intent = Intent(if (channelBlocked) Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS
+                else Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+            if (channelBlocked) intent.putExtra(Settings.EXTRA_CHANNEL_ID, HostOwner.CHANNEL)
+            runCatching { activity.startActivity(intent) }
+        }) { Text(t("Open notification settings", "เปิดตั้งค่าการแจ้งเตือน")) }
     }
     if (state != "ready") return
     OutlinedButton({ show = !show }, Modifier.fillMaxWidth()) {
@@ -154,15 +183,19 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
             confirmButton = { TextButton({ manage(op,value); confirm = null }) { Text(t("Confirm","ยืนยัน")) } },
             dismissButton = { TextButton({ confirm = null }) { Text(t("Cancel","ยกเลิก")) } })
     }
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+    if (Build.VERSION.SDK_INT >= 33) Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Text(t("Start after reboot and unlock","เริ่มหลังเปิดเครื่องและปลดล็อก"),Modifier.weight(1f))
         Switch(checked=details.optBoolean("boot"),onCheckedChange={ manage("boot",it.toString()) })
     }
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+    else Text(t("If Android stops the host or restarts, turn it on and pair again.",
+        "หาก Android หยุดโฮสต์หรือรีสตาร์ต ให้เปิดโฮสต์และจับคู่ใหม่"), fontSize = 12.sp)
+    if (Build.VERSION.SDK_INT >= 29) Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Text(t("Keep CPU awake for active tabs while locked","ให้ CPU ทำงานขณะล็อกจอและมีแท็บใช้งาน"),Modifier.weight(1f))
         Switch(checked=details.optBoolean("wake"),onCheckedChange={ manage("wake",it.toString()) })
     }
-    Text(t("Android may restrict background operation. Power saving or severe heat releases the wake lock. Stop clears pairing and recovery.",
+    if (Build.VERSION.SDK_INT < 29) Text(t("Snapshot mode only on Android 8 and 9. Stop clears pairing.",
+        "Android 8 และ 9 ส่งภาพนิ่งเท่านั้น กดหยุดเพื่อล้างการจับคู่"), fontSize = 12.sp)
+    else Text(t("Android may restrict background operation. Power saving or severe heat releases the wake lock. Stop clears pairing and recovery.",
         "Android อาจจำกัดงานเบื้องหลัง โหมดประหยัดพลังงานหรือความร้อนสูงจะปล่อย Wake Lock กดหยุดเพื่อล้างสิทธิ์และการกู้คืน"),
         fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
     if (details.optBoolean("saving")) Text(t("Battery saver is on","กำลังประหยัดแบตเตอรี่"))
