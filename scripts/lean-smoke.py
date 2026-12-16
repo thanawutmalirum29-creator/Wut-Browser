@@ -85,6 +85,9 @@ def target(labels, system=False, timeout=75):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         tree = d.tree()
+        if system and not is_lab_confirmation(tree):
+            time.sleep(.5)
+            continue
         for node in tree.iter("node"):
             pkg = node.get("package", "")
             ok = (pkg in ("com.google.android.packageinstaller", "com.android.packageinstaller",
@@ -106,8 +109,20 @@ def target(labels, system=False, timeout=75):
 
 def click(*labels, system=False):
     print("Tap", labels[0], flush=True)
-    d.tap(target(labels, system))
+    button = target(labels, system)
+    if system:
+        # Wait for the window to finish entering, then read new button bounds.
+        time.sleep(3)
+        button = target(labels, system)
+    d.tap(button)
     time.sleep(.8)
+
+
+def is_lab_confirmation(tree):
+    installers = ("com.google.android.packageinstaller", "com.android.packageinstaller")
+    visible = [d.text(n) for n in tree.iter("node") if n.get("package") in installers and d.visible(n)]
+    return ("Wut Browser · Core Lab" in visible and
+            any(s.casefold() in ("update", "install", "อัปเดต", "ติดตั้ง") for s in visible))
 
 
 def version(code, split):
@@ -135,12 +150,16 @@ def install_app(variant, code):
 
 
 def wait_installed(full):
-    for _ in range(90):
+    for second in range(90):
         if full:
             if "versionCode=18 " in d.adb("shell", "dumpsys", "package", PACKAGE):
                 break
         elif "split_config.wutvideo.apk" in d.adb("shell", "pm", "path", PACKAGE):
             break
+        if second in (10, 30) and is_lab_confirmation(d.tree()):
+            # A tap can be ignored while the system prompt is still animating.
+            # Re-select only this named trial, never an unrelated window.
+            click("Update", "Install", system=True)
         time.sleep(1)
     time.sleep(3)
     version(18 if full else 17, not full)
