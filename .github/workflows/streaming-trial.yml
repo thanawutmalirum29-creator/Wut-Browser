@@ -6,6 +6,7 @@ on:
       - 'core/**'
       - 'scripts/build-streaming-trial.sh'
       - 'scripts/test-clock-trial.sh'
+      - 'scripts/clock-fixture/**'
       - '.github/workflows/streaming-trial.yml'
 permissions:
   contents: read
@@ -37,11 +38,12 @@ jobs:
       - name: Build test APK and prepare the disposable emulator
         if: env.TRIAL == 'clock'
         run: |
+          bash scripts/clock-fixture/build.sh
           bash gradlew --console=plain -PwutClockTrial=true -PwutVersionName=0.4.1-lab.2 -PwutVersionCode=18 :app:assembleDebugAndroidTest
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Exercise the shipped launcher, live metrics, report export and deletion
+      - name: Check game launcher, exports and single-app projection on the test chart
         if: env.TRIAL == 'clock'
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:

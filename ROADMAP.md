@@ -2,7 +2,7 @@
 
 ## 0.4.1 · แชร์เฉพาะแอปตามสิทธิ์
 
-[แผนการทดลองและหลักฐาน](docs/plan/06-app-window-041.md) · [ติดตาม #42](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/42) เริ่มจากดูภาพทดสอบในเครื่องและตรวจสิทธิ์หน้าต่าง Linux ก่อนขยายไปยังแอปอื่นและผู้รับที่จับคู่แล้ว
+[แผนการทดลองและหลักฐาน](docs/plan/06-app-window-041.md) · [ติดตาม #42](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/42) เริ่มจากดูภาพทดสอบในเครื่องและตรวจสิทธิ์หน้าต่าง Linux ตามด้วย [Android Lab 2](docs/plan/07-android-game-lab.md) เลือกเกม จับเวลา ส่งออกผล และตรวจการขอสิทธิ์สำหรับดูหรือบันทึกแอปเดียวก่อนขยายไปยังเครื่องรับที่จับคู่แล้ว
 
 [แผนรวมจากเจ้าของ รวม Smart Streaming, Update Center, Universal Host และ Android Always-On](docs/MASTER_PLAN.md)
 
