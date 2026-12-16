@@ -11,6 +11,9 @@ import zipfile
 from lean_pack import PACKAGE, NATIVE
 
 root = Path(sys.argv[1]).resolve()
+order = sys.argv[2]
+assert order in ("ABBA", "BAAB")
+variants = [{"A": "control", "B": "core"}[letter] for letter in order]
 control = root/"control/universal.apk"
 core = root/"core/universal.apk"
 split = root/"video.apk"
@@ -70,9 +73,8 @@ time.sleep(25)
 adb("shell", "am", "force-stop", PACKAGE)
 rows = []
 out = root/"samples.json"
-# Reverse the original ABBA pass (49732590308). Publish both raw runs and
-# include all samples, even if the two runners have different capacities.
-for index, name in enumerate(["core", "control", "control", "core"] * 3):
+# Balance order across two independent runs. Compare all measured samples.
+for index, name in enumerate(variants * 3):
     print("Sample", index+1, name, flush=True)
     rows.extend(measure(name))
     out.write_text(json.dumps(rows, indent=2))

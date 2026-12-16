@@ -8,6 +8,9 @@
     private static java.lang.Object[] init();
     private static void crashIfMultiplexingMisaligned(long, long);
 }
+# Trial B. Retain the existing Host video path without R8 rewrites.
+# Keep resource shrinking and the rest of the app's optimizer enabled.
+-keep class dev.wut.browser.host.** { *; }
 -keepattributes RuntimeVisibleAnnotations,AnnotationDefault,Signature,InnerClasses,EnclosingMethod
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;

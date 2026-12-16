@@ -14,6 +14,10 @@ permissions:
 jobs:
   device:
     if: github.repository == 'thanawutmalirum29-creator/Wut-Browser' && github.ref == 'refs/heads/experiment/lean-core-on-demand'
+    strategy:
+      fail-fast: false
+      matrix:
+        order: [ABBA, BAAB]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -54,11 +58,11 @@ jobs:
           emulator-boot-timeout: 350
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: python3 -u scripts/lean-frames.py "$RUNNER_TEMP/lean"
+          script: python3 -u scripts/lean-frames.py "$RUNNER_TEMP/lean" "${{ matrix.order }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: frame-samples
+          name: frame-samples-${{ matrix.order }}
           retention-days: 14
           path: ${{ runner.temp }}/lean/samples.json
           if-no-files-found: warn
