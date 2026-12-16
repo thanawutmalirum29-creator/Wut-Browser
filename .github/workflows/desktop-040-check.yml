@@ -1,4 +1,4 @@
-name: Public Windows upgrade 0.3.9 to 0.4.0
+name: Public desktop upgrade 0.3.9 to 0.4.0
 on:
   push:
     branches: ['verify/040-platform-upgrades']
@@ -11,8 +11,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [portable, setup]
-    runs-on: windows-latest
+        include:
+          - {variant: portable, os: windows-latest}
+          - {variant: setup, os: windows-latest}
+          - {variant: deb, os: ubuntu-24.04}
+          - {variant: AppImage, os: ubuntu-24.04}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -24,4 +28,22 @@ jobs:
       - name: Install pinned Playwright
         run: npm --prefix desktop ci --omit=dev --ignore-scripts
       - name: Check both signed receipts, seed two profiles, restart, upgrade, and reopen
+        if: runner.os == 'Windows'
         run: node desktop/test/upgrade-040.cjs ${{ matrix.variant }}
+      - name: Configure the Linux package manager on the disposable VM
+        if: matrix.variant == 'deb'
+        run: sudo apt-get update -qq
+      - name: Validate both Linux versions and the in-place profile migration
+        if: runner.os == 'Linux'
+        run: |
+          export TMPDIR="$RUNNER_TEMP/launch"
+          mkdir -m 700 "$TMPDIR"
+          if [[ "${{ matrix.variant }}" == AppImage ]] && [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]] &&
+             [[ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns)" == 1 ]]; then
+            sudo apparmor_parser -r <<EOF
+          profile wut-appimage "$TMPDIR/**/wut-browser" flags=(unconfined) {
+            userns,
+          }
+          EOF
+          fi
+          xvfb-run -a node desktop/test/upgrade-040.cjs ${{ matrix.variant }}

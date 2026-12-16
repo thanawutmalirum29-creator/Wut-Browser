@@ -11,8 +11,8 @@ const {launch} = require(resolve('desktop/test/desktop-smoke.cjs'))
 const {launchPortable} = require(resolve('desktop/test/portable.cjs'))
 const {silentInstaller} = require(resolve('desktop/test/installers.cjs'))
 const form = process.argv[2]
-assert.ok(['setup','portable'].includes(form))
-assert.equal(process.platform,'win32')
+const linux = process.platform==='linux'
+assert.ok(linux ? ['deb','AppImage'].includes(form) : process.platform==='win32' && ['setup','portable'].includes(form))
 assert.equal(process.env.GITHUB_ACTIONS,'true')
 async function installer(version, variant) {
   const {createHash} = require('node:crypto')
@@ -24,12 +24,12 @@ async function installer(version, variant) {
   const url = 'https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v'+version+'/'
   const get = (file, limit) => {
     const target = join(dir, file)
-    execFileSync('curl.exe', ['--proto','=https','--proto-redir','=https','--location','--fail',
+    execFileSync(linux?'curl':'curl.exe', ['--proto','=https','--proto-redir','=https','--location','--fail',
       '--silent','--show-error','--retry','3','--max-time','180','--max-filesize',String(limit),'-o',target,url+file])
     return target
   }
   const receipt = JSON.parse(await fs.readFile(get('desktop-update.json',32768)))
-  const file = 'wut-browser-'+version+'-'+variant+'.exe'
+  const file = 'wut-browser-'+version+(linux ? '.'+variant : '-'+variant+'.exe')
   const expected = authenticate(receipt,version,file)
   const target = get(file,512*1024**2)
   const hash = createHash('sha256')
@@ -88,6 +88,21 @@ async function run() {
       const ver=old?'0.3.9':'0.4.0'
       if (!packages.has(ver)) packages.set(ver,await installer(ver, form))
       let binary=packages.get(ver)
+      if(form==='deb') {
+        const exec = require('node:child_process').execFileSync
+        if(phase==='seed'||phase==='upgrade') {
+          assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
+          assert.equal(process.env.GITHUB_REF,'refs/heads/verify/040-platform-upgrades')
+          assert.equal(exec('dpkg-deb',['-f',binary,'Package'],{encoding:'utf8'}).trim(),'wut-browser')
+          exec('sudo',['apt-get','-y','--no-install-recommends','install',binary],{stdio:'inherit',timeout:180000})
+        }
+        assert.equal(exec('dpkg-query',['-W','-f=${Status} ${Version}','wut-browser'],{encoding:'utf8'}),'install ok installed '+ver)
+        binary='/usr/bin/wut-browser'
+      } else if(form==='AppImage') {
+        await fs.chmod(binary,0o700)
+        // Use the official runtime's FUSE-free launch mode on the disposable VM.
+        process.env.APPIMAGE_EXTRACT_AND_RUN='1'
+      }
       if(setup){
         assert.equal(process.platform,'win32')
         assert.equal(process.env.GITHUB_ACTIONS,'true')
