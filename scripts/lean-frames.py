@@ -70,7 +70,9 @@ time.sleep(25)
 adb("shell", "am", "force-stop", PACKAGE)
 rows = []
 out = root/"samples.json"
-for index, name in enumerate(["control", "core", "core", "control"] * 3):
+# Reverse the original ABBA pass (49732590308). Publish both raw runs and
+# include all samples, even if the two runners have different capacities.
+for index, name in enumerate(["core", "control", "control", "core"] * 3):
     print("Sample", index+1, name, flush=True)
     rows.extend(measure(name))
     out.write_text(json.dumps(rows, indent=2))
