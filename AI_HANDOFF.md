@@ -1,3 +1,11 @@
+# Wut Browser 0.4.3 · Stable
+
+Android code 19 uses the existing application ID and production signing key. Its five patch bases come from 0.4.2 (18). The draggable menu applies each game command once to all visible panes with a matching button. Cloudflare confirmation stays manual. See [room controls and local checks](docs/HANDOFF_043.md).
+
+For [PR #45](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/45), the owner requested only local checks of the new features. GitHub packages the exact main commit, signs and verifies the distribution, and promotes Web after publication. GitHub test suites, live play and signed installation were skipped. See [release controls](docs/RELEASE_PIPELINE.md) and [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest).
+
+## Previous release
+
 # Wut Browser 0.4.2 · Stable only
 
 The owner authorized Stable 0.4.2 with all five Cloud smoke measurements, no physical-device requirement and the 30/60/120 minute tests recorded as not run. Future releases must use the main app and Stable only. No Lab, trial APK or Preview publication. Keep the [signing and emulator upgrade checks](docs/RELEASE_PIPELINE.md). Android code 18 upgrades 0.4.1 (17) in place. See [Smart Multi-Screen and Workspace](docs/PERFORMANCE_042.md) for Android profile restoration, automatic drawing budgets, paired game measurements and WebRTC recovery. Game performance and consent-based single-app capture are part of the main package. See [Update Center](docs/UPDATE_CENTER.md) for delta selection and bootstrap. Verify live status on [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest).
