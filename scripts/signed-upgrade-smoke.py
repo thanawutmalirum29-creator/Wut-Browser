@@ -22,6 +22,7 @@ from xml.etree import ElementTree as ET
 PACKAGE = "dev.wut.browser"
 COMPONENT = f"{PACKAGE}/.MainActivity"
 FIXTURE = "https://appassets.androidplatform.net/test/index.html"
+FIXTURE_TITLE = "Wut Browser · Local test lab"
 STORAGE_KEYS = ("local", "cookie", "indexed", "cache")
 
 # The platform `uiautomator dump` insists on one second with no accessibility events,
@@ -261,9 +262,27 @@ class Device:
         require(views, "The owned fixture's live WebView is unavailable")
         return views[-1]  # Prefer the document node over its enclosing native WebView.
 
-    def visible(self, node):
-        left, top, right, bottom = self.bounds(node)
+    @staticmethod
+    def visible(node):
+        left, top, right, bottom = Device.bounds(node)
         return right > left and bottom > top
+
+    @staticmethod
+    def saved_fixture_tab(tree):
+        nodes = [node for node in tree.iter("node") if Device.visible(node)]
+        require(not any(node.get("class") == "android.webkit.WebView" for node in nodes),
+                "A website opened automatically on cold launch")
+        tabs = [node for node in nodes if node.get("package") == PACKAGE and Device.text(node) == FIXTURE_TITLE]
+        require(len(tabs) == 1, "Expected exactly one saved local test tab")
+        return tabs[0]
+
+    def select_saved_fixture(self, phase):
+        # Both signed releases restore tab metadata first. Never reopen the
+        # lab via the menu or write a new marker after the original seed.
+        self.find({FIXTURE_TITLE})
+        tab = self.saved_fixture_tab(ET.fromstring(self.last_xml))
+        self.snapshot(phase, refresh=False)
+        self.tap(tab)
 
     def storage_response(self, view):
         def unique_object(pairs):
@@ -531,6 +550,8 @@ def main():
         time.sleep(5)
         device.adb("shell", "am", "force-stop", PACKAGE)
         device.launch()
+        device.select_saved_fixture("baseline-blank")
+        result["baselineBlankBeforeSelection"] = True
         result["baselineRestartStorage"] = device.marker(marker, "baseline-restarted", require_unread=True)
         device.adb("shell", "input", "keyevent", 3)
         time.sleep(5)
@@ -539,14 +560,7 @@ def main():
         require("Success" in installed, "Production signed in-place update failed")
         (args.output / "candidate-package.txt").write_text(device.version(CODE))
         device.launch()
-        # The candidate restores the tab list without navigating. Select the
-        # original tab by its persisted title, never open a replacement.
-        tab = device.find({"Wut Browser · Local test lab"})
-        tree = ET.fromstring(device.last_xml)
-        require(not any(n.get("class") == "android.webkit.WebView" and device.visible(n)
-                        for n in tree.iter("node")), "A website opened automatically on cold launch")
-        device.snapshot("candidate-blank", refresh=False)
-        device.tap(tab)
+        device.select_saved_fixture("candidate-blank")
         result["blankBeforeSelection"] = True
         result["upgradedStorage"] = device.marker(marker, "candidate-restored", require_unread=True)
         result["status"] = "passed"
