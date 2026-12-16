@@ -18,7 +18,9 @@ import dev.wut.browser.core.RoomTarget
 import dev.wut.browser.core.RoomVision
 import dev.wut.browser.ui.ReceiverView
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -40,12 +42,12 @@ internal class RoomActions(private val activity: Activity, private val engine: B
     // Bound transient memory even with eight panes. No frames leave RAM or cross between sessions.
     private val capture = Mutex()
 
-    suspend fun send(command: RoomCommand, ids: List<String>): Int = coroutineScope {
+    suspend fun send(command: RoomCommand): Int = coroutineScope {
         val epoch = engine.roomEpoch
         val layout = engine.visibleIds.toList()
         val focus = engine.selectedId
-        ids.distinct().filter { it in layout }.map { id ->
-            async {
+        RoomControls.targets(layout) { engine.roomView(it) != null }.map { id ->
+            async(start = CoroutineStart.UNDISPATCHED) {
                 val view = engine.roomView(id) ?: return@async false
                 val url = engine.tab(id)?.url
                 val document = engine.roomDocument(id)
@@ -59,6 +61,10 @@ internal class RoomActions(private val activity: Activity, private val engine: B
                     view.width == width && view.height == height
                 try {
                     withTimeoutOrNull(4500L) {
+                        // Let Compose remove the overlay before reading any pixels. Recheck
+                        // the same view, document and layout even if a frame was delayed.
+                        awaitFrame()
+                        awaitFrame()
                         val first = action(view, command, false, ::current) ?: return@withTimeoutOrNull false
                         if (first != RoomTarget.ENVELOPE) return@withTimeoutOrNull true
                         // Only wait for the newly opened invitation. Never click the envelope twice.

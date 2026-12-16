@@ -18,8 +18,9 @@ object RoomControls {
             uri.host?.lowercase() in setOf("wolvesville.com", "www.wolvesville.com")
     }.getOrDefault(false)
 
-    fun targets(visible: List<String>, selected: String?, all: Boolean): List<String> =
-        visible.distinct().filter { all || it == selected }
+    /** The selected pane never limits a button. Only panes already ready at tap time are eligible. */
+    fun targets(visible: Iterable<String>, ready: (String) -> Boolean): List<String> =
+        visible.distinct().filter(ready)
 
     fun accepts(command: RoomCommand, target: RoomTarget, opened: Boolean) = when {
         opened -> command == RoomCommand.INVITE && target == RoomTarget.JOIN

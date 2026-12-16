@@ -1,9 +1,11 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 package dev.wut.browser.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -19,122 +21,80 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.wut.browser.core.*
 import dev.wut.browser.engine.BrowserEngine
+import kotlin.math.roundToInt
 
 @Composable
-internal fun AddressBar(engine: BrowserEngine, th: Boolean, busy: Boolean,
-                        onCommand: (RoomCommand, Boolean) -> Unit, onFocusPanes: () -> Unit,
-                        onMenu: () -> Unit, onGaming: () -> Unit, onSplit: () -> Unit) {
+internal fun AddressBar(engine: BrowserEngine, th: Boolean) {
     fun t(en: String, thai: String) = if (th) thai else en
     val tab = engine.tab(engine.selectedId)
-    val visible = engine.visibleIds
-    val multi = visible.size > 1
-    fun game(id: String?) = RoomControls.allowed(engine.tab(id)?.url) && id != null && !engine.isPopup(id)
-    val local = game(tab?.id)
-    val any = visible.any { game(it) }
     val focus = LocalFocusManager.current
     val url = tab?.url?.takeUnless { it == BLANK_PAGE }.orEmpty()
     var address by remember(tab?.id, url) { mutableStateOf(url) }
     var editing by remember(tab?.id, url) { mutableStateOf(false) }
     val requester = remember { FocusRequester() }
     val compact = remember(url) { UrlPolicy.origin(url)?.removePrefix("https://") }
-    fun send(command: RoomCommand, all: Boolean) {
-        focus.clearFocus()
-        onCommand(command, all)
-    }
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (!editing) {
-                IconButton({ tab?.let { engine.back(it.id) } }, enabled = tab != null, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Back","ย้อนกลับ"), Modifier.size(21.dp))
-                }
-                IconButton({ tab?.let { engine.forward(it.id) } }, enabled = tab != null, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, t("Forward","ถัดไป"), Modifier.size(21.dp))
-                }
+    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        if (!editing) {
+            IconButton({ tab?.let { engine.back(it.id) } }, enabled = tab != null, modifier = Modifier.size(44.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, t("Back","ย้อนกลับ"), Modifier.size(21.dp))
             }
-            val secure = tab?.cloud == null && compact != null && tab?.error == null && tab?.progress == 100
-            Icon(if (secure) Icons.Default.Lock else Icons.Default.Public,
-                if (secure) "HTTPS" else t("Website status","สถานะเว็บไซต์"), Modifier.size(15.dp),
-                tint = if (secure) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!editing && compact != null) {
-                Box(Modifier.weight(1f).height(46.dp).clickable(onClickLabel = t("Edit full URL", "แก้ไขลิงก์เต็ม")) {
-                    address = url
-                    editing = true
-                }.padding(horizontal = 9.dp), contentAlignment = Alignment.CenterStart) {
-                    Text(compact, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            } else key(tab?.id, url) {
-                var hadFocus by remember { mutableStateOf(false) }
-                WutTextField(th, address, { address = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                    .focusRequester(requester).onFocusChanged {
-                        if (it.hasFocus) hadFocus = true
-                        else if (hadFocus) editing = false
-                    }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-                    onGo = {
-                        if (tab == null) engine.addTab(address) else engine.navigate(tab.id, address)
-                        focus.clearFocus()
-                        editing = false
-                    })
-                LaunchedEffect(editing) { if (editing) requester.requestFocus() }
-            }
-            if (editing) {
-                IconButton({ focus.clearFocus(); editing = false }, Modifier.size(44.dp)) {
-                    Icon(Icons.Default.Close, t("Cancel", "ยกเลิก"), Modifier.size(20.dp))
-                }
-            } else {
-                if (tab?.cloud != null) IconButton({ engine.cloudKeyboard(tab.id) }, Modifier.size(40.dp)) {
-                    Icon(Icons.Default.Keyboard, t("Wut keyboard", "แป้นพิมพ์ Wut"), Modifier.size(20.dp))
-                }
-                IconButton({ tab?.let { engine.reload(it.id) } }, enabled = tab != null, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Default.Refresh, t("Reload","โหลดใหม่"), Modifier.size(20.dp))
-                }
+            IconButton({ tab?.let { engine.forward(it.id) } }, enabled = tab != null, modifier = Modifier.size(44.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, t("Forward","ถัดไป"), Modifier.size(21.dp))
             }
         }
-        Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            @Composable fun icon(symbol: ImageVector, title: String, enabled: Boolean = true,
-                                 hold: (() -> Unit)? = null, primary: Boolean = false, click: () -> Unit) {
-                val selected = primary && enabled
-                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp))
-                    .combinedClickable(enabled = enabled, role = Role.Button, onClick = click, onLongClick = hold,
-                        onLongClickLabel = if (hold == null) null else t("Join all visible invitations","รับคำเชิญทุกจอที่แสดง")),
-                    contentAlignment = Alignment.Center) {
-                    val color = MaterialTheme.colorScheme
-                    val shape = Modifier.size(38.dp,34.dp).clip(RoundedCornerShape(12.dp))
-                    Box(if (selected) shape.background(color.primary) else shape, contentAlignment = Alignment.Center) {
-                        Icon(symbol, title, Modifier.size(22.dp), tint = when {
-                            selected -> color.onPrimary
-                            enabled -> color.onSurface
-                            else -> color.onSurface.copy(alpha = .36f)
-                        })
-                    }
-                }
+        val secure = tab?.cloud == null && compact != null && tab?.error == null && tab?.progress == 100
+        Icon(if (secure) Icons.Default.Lock else Icons.Default.Public,
+            if (secure) "HTTPS" else t("Website status","สถานะเว็บไซต์"), Modifier.size(15.dp),
+            tint = if (secure) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
+        if (!editing && compact != null) {
+            Box(Modifier.weight(1f).height(46.dp).clickable(onClickLabel = t("Edit full URL", "แก้ไขลิงก์เต็ม")) {
+                address = url
+                editing = true
+            }.padding(horizontal = 9.dp), contentAlignment = Alignment.CenterStart) {
+                Text(compact, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            icon(Icons.Default.MarkEmailUnread, t("Join invitation","รับคำเชิญ"), !busy && any,
-                hold = if (multi) ({ send(RoomCommand.INVITE, true) }) else null) { send(RoomCommand.INVITE, false) }
-            icon(Icons.Default.PlayArrow, t("Start game","เริ่มเกม"), !busy && local, primary = true) {
-                send(RoomCommand.START, false)
-            }
-            if (multi) icon(Icons.Default.FastForward, t("Start games on visible panes","เริ่มเกมทุกจอที่พร้อม"),
-                !busy && any) { send(RoomCommand.START, true) }
-            icon(Icons.Default.Shield, t("Enlarge panes for manual taps","ขยายทีละจอเพื่อแตะด้วยตัวเอง"),
-                !busy && tab != null) { focus.clearFocus(); onFocusPanes() }
-            icon(Icons.Default.VerticalSplit, t("Split","แบ่งจอ"), click = onSplit)
-            icon(Icons.Default.Fullscreen, t("Gaming mode","โหมดเกม"), click = onGaming)
-            icon(Icons.Default.Menu, t("Menu","เมนู"), click = onMenu)
+        } else key(tab?.id, url) {
+            var hadFocus by remember { mutableStateOf(false) }
+            WutTextField(th, address, { address = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                .focusRequester(requester).onFocusChanged {
+                    if (it.hasFocus) hadFocus = true
+                    else if (hadFocus) editing = false
+                }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                onGo = {
+                    if (tab == null) engine.addTab(address) else engine.navigate(tab.id, address)
+                    focus.clearFocus()
+                    editing = false
+                })
+            LaunchedEffect(editing) { if (editing) requester.requestFocus() }
         }
-        // Keep the viewport fixed while a request is reading the page.
-        Box(Modifier.fillMaxWidth().height(2.dp)) {
-            if (busy) LinearProgressIndicator(Modifier.fillMaxSize())
+        if (editing) {
+            IconButton({ focus.clearFocus(); editing = false }, Modifier.size(44.dp)) {
+                Icon(Icons.Default.Close, t("Cancel", "ยกเลิก"), Modifier.size(20.dp))
+            }
+        } else {
+            if (tab?.cloud != null) IconButton({ engine.cloudKeyboard(tab.id) }, Modifier.size(40.dp)) {
+                Icon(Icons.Default.Keyboard, t("Wut keyboard", "แป้นพิมพ์ Wut"), Modifier.size(20.dp))
+            }
+            IconButton({ tab?.let { engine.reload(it.id) } }, enabled = tab != null, modifier = Modifier.size(44.dp)) {
+                Icon(Icons.Default.Refresh, t("Reload","โหลดใหม่"), Modifier.size(20.dp))
+            }
         }
     }
 }
@@ -157,6 +117,105 @@ internal fun PaneFocusBar(ids: List<String>, current: String, th: Boolean,
         }
         IconButton(close) {
             Icon(Icons.Default.Close, if (th) "กลับสู่ชุดจอเดิม" else "Restore layout")
+        }
+    }
+}
+
+internal fun RoomCommand.label(th: Boolean): String = when (this) {
+    RoomCommand.INVITE -> if (th) "รับคำเชิญ" else "Accept invitation"
+    RoomCommand.START -> if (th) "เริ่มเกม" else "Start game"
+    RoomCommand.CONTINUE -> if (th) "ดำเนินการต่อ" else "Continue"
+    RoomCommand.REPLAY -> if (th) "เล่นกับเพื่อนอีกครั้ง" else "Play with friends again"
+}
+
+@Composable
+internal fun RoomBall(th: Boolean, deckHeight: Int, open: () -> Unit) {
+    val context = LocalContext.current
+    // Keep the older fullscreen tab switcher's position independent.
+    val prefs = remember(context) { context.getSharedPreferences("wut-overlay", 0) }
+    var x by remember { mutableFloatStateOf(prefs.getFloat("room-x", .97f)) }
+    var y by remember { mutableFloatStateOf(prefs.getFloat("room-y", .28f)) }
+    val density = LocalDensity.current
+    val size = 50.dp
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(6.dp)) {
+        val width = with(density) { (maxWidth - size).toPx() }.coerceAtLeast(0f)
+        val height = (with(density) { (maxHeight - size).toPx() } - deckHeight).coerceAtLeast(0f)
+        Surface(
+            modifier = Modifier.absoluteOffset { IntOffset((x * width).roundToInt(), (y * height).roundToInt()) }
+                .size(size).pointerInput(width, height) {
+                    detectDragGestures(onDragEnd = {
+                        prefs.edit().putFloat("room-x", x).putFloat("room-y", y).apply()
+                    }) { change, delta ->
+                        change.consume()
+                        if (width > 0) x = (x + delta.x / width).coerceIn(0f, 1f)
+                        if (height > 0) y = (y + delta.y / height).coerceIn(0f, 1f)
+                    }
+                },
+            shape = CircleShape, color = MaterialTheme.colorScheme.primary, shadowElevation = 5.dp
+        ) {
+            Box(Modifier.fillMaxSize().clickable(role = Role.Button, onClick = open),
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.GridView, if (th) "คำสั่งด่วน ลากเพื่อย้าย" else "Quick actions, drag to move")
+            }
+        }
+    }
+}
+
+/** One overlay in the existing window. Opening it never remeasures the game or steals window focus. */
+@Composable
+internal fun RoomPanel(th: Boolean, panes: Int, gameVisible: Boolean, full: Boolean,
+                       dismiss: () -> Unit, command: (RoomCommand) -> Unit, focusPanes: () -> Unit,
+                       split: () -> Unit, fullscreen: () -> Unit, menu: () -> Unit) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    val colors = MaterialTheme.colorScheme
+    val close = t("Close quick actions", "ปิดคำสั่งด่วน")
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .42f))
+            .clickable(onClickLabel = close, onClick = dismiss))
+        Surface(Modifier.safeDrawingPadding().padding(12.dp).widthIn(max = 360.dp).fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp), tonalElevation = 4.dp, shadowElevation = 8.dp) {
+            Column(Modifier.padding(12.dp).verticalScroll(rememberScrollState())) {
+                Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(t("Quick actions", "คำสั่งด่วน"), style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold)
+                        Text(t("Game buttons · All visible panes ($panes)", "ปุ่มเกม · ทุกจอที่แสดง ($panes)"),
+                            style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    }
+                    IconButton(dismiss) { Icon(Icons.Default.Close, close) }
+                }
+                Spacer(Modifier.height(8.dp))
+                @Composable fun action(icon: ImageVector, title: String, enabled: Boolean = true,
+                                      game: Boolean = false, run: () -> Unit) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(14.dp))
+                        .clickable(enabled = enabled, role = Role.Button) { dismiss(); run() }
+                        .padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val alpha = if (enabled) 1f else .38f
+                        val tint = if (game) colors.secondary else colors.primary
+                        Box(Modifier.size(36.dp).background(tint.copy(alpha = .12f * alpha), RoundedCornerShape(11.dp)),
+                            contentAlignment = Alignment.Center) {
+                            Icon(icon, null, Modifier.size(22.dp), tint = tint.copy(alpha = alpha))
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Text(title, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface.copy(alpha = alpha))
+                    }
+                }
+                RoomCommand.entries.forEach { item ->
+                    val icon = when (item) {
+                        RoomCommand.INVITE -> Icons.Default.MarkEmailUnread
+                        RoomCommand.START -> Icons.Default.PlayArrow
+                        RoomCommand.CONTINUE -> Icons.Default.SkipNext
+                        RoomCommand.REPLAY -> Icons.Default.Replay
+                    }
+                    action(icon, item.label(th), gameVisible, game = true) { command(item) }
+                }
+                action(Icons.Default.Shield, t("Cloudflare · Enlarge to tap", "Cloudflare · ขยายเพื่อแตะเอง"),
+                    panes > 0, run = focusPanes)
+                action(Icons.Default.VerticalSplit, t("Split view", "แบ่งหน้าจอ"), run = split)
+                action(if (full) Icons.Default.CloseFullscreen else Icons.Default.Fullscreen,
+                    if (full) t("Exit full screen", "ออกจากเต็มจอ") else t("Gaming mode", "โหมดเกม"), run = fullscreen)
+                action(Icons.Default.Menu, t("Menu", "เมนู"), run = menu)
+            }
         }
     }
 }

@@ -65,6 +65,7 @@ import dev.wut.browser.engine.CloudMachine
 import dev.wut.browser.engine.DirectFailure
 import dev.wut.browser.engine.DirectInvitation
 import dev.wut.browser.engine.DirectIssue
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -141,30 +142,32 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     val scope = rememberCoroutineScope()
     val visible = engine.visibleIds.filter { engine.tab(it) != null }
     val roomActions = remember(activity, engine) { RoomActions(activity, engine) }
+    val focusManager = LocalFocusManager.current
+    var roomPanel by remember(visible, selected?.id, full, panel, cloudPlay, newTab, activity.customView) {
+        mutableStateOf(false)
+    }
     var focusOrigin by remember(visible, full) { mutableStateOf<String?>(null) }
-    val reviewing = focusOrigin != null && selected != null && selected.id in visible && !full
+    val reviewing = focusOrigin != null && selected != null && selected.id in visible && activity.customView == null
     fun leaveReview() {
         focusOrigin?.let(engine::focusVisiblePane)
         focusOrigin = null
     }
     var roomBusy by remember { mutableStateOf(false) }
-    DisposableEffect(visible, full, panel, cloudPlay, newTab, tabMenu, splitPicker, confirm, chooserSlot) {
+    DisposableEffect(visible, selected?.id, full, panel, cloudPlay, newTab, tabMenu, splitPicker, confirm,
+        chooserSlot, activity.fullscreenPicker, activity.customView, reviewing) {
         onDispose { engine.cancelRoomGesture() }
     }
-    fun roomCommand(command: RoomCommand, all: Boolean) {
-        if (roomBusy || reviewing) return
-        val ids = RoomControls.targets(visible, selected?.id, all)
-        if (ids.isEmpty()) return
+    fun roomCommand(command: RoomCommand) {
+        if (roomBusy || reviewing || visible.isEmpty() || visible != engine.visibleIds.toList()) return
         roomBusy = true
-        scope.launch {
-            val sent = try { roomActions.send(command, ids) } finally { roomBusy = false }
-            val result = when {
-                sent == 0 -> t("No matching button. Check the pane or tap it manually.",
-                    "ไม่พบปุ่มที่ตรงกัน ลองตรวจหน้าจอหรือแตะปุ่มในเกมเอง")
-                command == RoomCommand.INVITE -> t("Join sent to $sent of ${ids.size} panes",
-                    "ส่งคำสั่งเข้าร่วม $sent จาก ${ids.size} จอ")
-                else -> t("Start sent to $sent of ${ids.size} panes", "ส่งคำสั่งเริ่มเกม $sent จาก ${ids.size} จอ")
-            }
+        val epoch = engine.roomEpoch
+        // Capture the visible documents on this tap, before yielding to the next frame.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val sent = try { roomActions.send(command) } finally { roomBusy = false }
+            if (epoch != engine.roomEpoch) return@launch
+            val label = command.label(th)
+            val result = if (sent == 0) t("No matching “$label” button", "ไม่พบปุ่ม “$label”")
+                else t("“$label” sent to $sent of ${visible.size} panes", "ส่ง “$label” แล้ว $sent จาก ${visible.size} จอ")
             snackbar.currentSnackbarData?.dismiss()
             snackbar.showSnackbar(result)
         }
@@ -198,6 +201,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     }
     BackHandler {
         when {
+            roomPanel -> roomPanel = false
             activity.customView != null -> activity.onHideCustomView()
             reviewing -> leaveReview()
             popup != null -> engine.back(popup.id)
@@ -216,11 +220,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         onLongPress = { tabMenu = it },
                         onAdd = { newTabUrl = ""; newTabGame = false; newTab = true },
                         onExit = if (showTabs) activity::leaveFullscreen else null)
-                    @Composable fun tools() = AddressBar(engine, th, roomBusy, ::roomCommand,
-                        onFocusPanes = { focusOrigin = engine.selectedId }, onMenu = { panel = "menu" },
-                        onGaming = activity::requestFullscreen, onSplit = { splitPicker = true })
                     if (!reviewing && (showTabs || (!full && tablet))) tabs()
-                    if (!reviewing && !full && tablet) tools()
+                    if (!reviewing && !full && tablet) AddressBar(engine, th)
                     if (!engine.networkAvailable && !full) Text(t("Offline · existing games may disconnect", "ออฟไลน์ · เกมอาจขาดการเชื่อมต่อ"), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(6.dp), fontSize = 12.sp)
                     if (!engine.networkReady && !full) Text(t("Network configuration is not ready · tap to review", "การตั้งค่าเครือข่ายยังไม่พร้อม · แตะเพื่อตรวจสอบ"),
                         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).clickable { panel = "network" }.padding(8.dp), fontSize = 12.sp)
@@ -237,20 +238,29 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         SplitContent(engine, if (reviewing) listOfNotNull(selected?.id) else visible, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
-                        if (activity.gaming && !showTabs && popup == null) {
-                            val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
-                            val receiver = engine.selectedReceiver()
+                        val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
+                        val receiver = engine.selectedReceiver()
+                        val keyboardHeight = maxOf(localHeight, receiver?.deckPixels ?: 0)
+                        if (!reviewing && activity.gaming && !showTabs && popup == null) {
                             if (receiver != null && activity.floatingTabs) {
                                 DisposableEffect(receiver) {
                                     receiver.setFloatingTabs(true)
                                     onDispose { receiver.setFloatingTabs(false) }
                                 }
                             }
-                            val remoteHeight = receiver?.deckPixels ?: 0
                             // A different action needs its own accessibility node and gesture
                             // lifetime. Keep SplitContent and its live WebViews outside the key.
                             key(activity.floatingTabs) {
-                                FloatingControl(activity, th, maxOf(localHeight, remoteHeight))
+                                FloatingControl(activity, th, keyboardHeight)
+                            }
+                        }
+                        if (!reviewing && activity.customView == null && !roomPanel) {
+                            if (roomBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+                            else RoomBall(th, keyboardHeight) {
+                                focusManager.clearFocus()
+                                website?.dismissKeys()
+                                snackbar.currentSnackbarData?.dismiss()
+                                roomPanel = true
                             }
                         }
                         activity.customView?.let { view ->
@@ -271,7 +281,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         PaneFocusBar(visible, requireNotNull(selected).id, th, engine::focusVisiblePane, ::leaveReview)
                     } else if (!full && !tablet) {
                         tabs()
-                        tools()
+                        AddressBar(engine, th)
                     }
                 }
                 if (engine.savingForExternal) Surface(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(8.dp), shape = RoundedCornerShape(10.dp)) {
@@ -283,6 +293,13 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 if (!cloudPlay && panel == null && activity.customView == null && selected != null) {
                     WebsiteKeyboard(website, th, Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                         .onSizeChanged { deckHeight = it.height })
+                }
+                if (roomPanel) {
+                    RoomPanel(th, visible.size, visible.any { !engine.isPopup(it) && RoomControls.allowed(engine.tab(it)?.url) },
+                        full, dismiss = { roomPanel = false }, command = ::roomCommand,
+                        focusPanes = { focusOrigin = engine.selectedId }, split = { splitPicker = true },
+                        fullscreen = { if (full) activity.leaveFullscreen() else activity.requestFullscreen() },
+                        menu = { panel = "menu" })
                 }
             }
         }

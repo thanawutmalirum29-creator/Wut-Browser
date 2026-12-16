@@ -16,12 +16,15 @@ class RoomControlsTest {
             .forEach { assertFalse(RoomControls.allowed(it)) }
     }
 
-    @Test fun selectedOrVisibleOnly() {
-        val ids = listOf("a","b","c","a")
-        assertEquals(listOf("a","b","c"), RoomControls.targets(ids, "a", true))
-        assertEquals(listOf("b"), RoomControls.targets(ids, "b", false))
-        assertTrue(RoomControls.targets(ids, "background", false).isEmpty())
-        assertTrue(RoomControls.targets(emptyList(), null, true).isEmpty())
+    @Test fun everyReadyVisiblePaneOncePerTap() {
+        val ids = mutableListOf("a","b","c","a")
+        val ready = setOf("a","c","background")
+        val targets = RoomControls.targets(ids, ready::contains)
+        ids.add("background")
+        assertEquals(listOf("a","c"), targets)
+        assertEquals(listOf("a"), RoomControls.targets(listOf("a"), ready::contains))
+        assertTrue(RoomControls.targets(ids) { false }.isEmpty())
+        assertTrue(RoomControls.targets(emptyList(), ready::contains).isEmpty())
     }
 
     @Test fun inviteCanOnlyContinueToJoin() {

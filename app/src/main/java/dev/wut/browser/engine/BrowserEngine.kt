@@ -189,7 +189,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             id in pendingTabIds || id in restoringTabIds || id in pendingMainFrameUrls ||
             customViewTabId != null || savingForExternal) return null
         val record = tab(id) ?: return null
-        if (record.state != TabLifecycle.Active || record.progress != 100 || record.error != null ||
+        if (record.profileId in profileOperationStates || record.state != TabLifecycle.Active ||
+            record.progress != 100 || record.error != null ||
             !dev.wut.browser.core.RoomControls.allowed(record.url)) return null
         val view = views[id] ?: return null
         if (!view.isShown || !view.isAttachedToWindow || !view.hasWindowFocus() ||
