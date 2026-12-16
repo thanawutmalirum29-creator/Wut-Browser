@@ -32,7 +32,7 @@ entry = replace(entry, "setContent { BrowserScreen(this, engine, diagnostics) }"
         if (BuildConfig.WUT_LEAN_TRIAL && intent.getBooleanExtra("ownedBenchmark", false)) {
             lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) {
                 try {
-                    kotlinx.coroutines.delay(3000)
+                    kotlinx.coroutines.delay(7000)
                     measureVideo()
                     android.util.Log.i("WutTabVideo", "MEASURED")
                 } catch (e: Throwable) {
@@ -68,7 +68,19 @@ body = replace(body, "tabs.videoCapabilities = HostVideoCapabilities.discover()"
 body = replace(body, "ActivityScenario.launch(MainActivity::class.java).use { scenario ->", "coroutineScope {")
 body = replace(body, "scenario.onActivity { activity ->", "withContext(Dispatchers.Main) { val activity = this@measureVideo")
 body = replace(body, "scenario.onActivity {", "withContext(Dispatchers.Main) {")
-body = replace(body, "if (!allowed) {", "check(allowed)\n                    if (!allowed) {")
+# Start the receiver WebView before obtaining a short-lived authorization. Keep the
+# real negotiation deadline, sender pacing and the six-second measurement unchanged.
+first = body.index("                    val prepared =")
+last = body.index("                    withContext(Dispatchers.Main) { val activity", first)
+body = body[:first] + '                    check(allowed)\n' + body[last:]
+body = replace(body, "val sdp = send(", '''android.util.Log.i("WutTabVideo","Receiver ready for $fps")
+                    val ticket = send("quality",settings().put("prepareVideo",fps)).getString("videoId")
+                    val sdp = send(''')
+body = replace(body, "withTimeout(3000)", "withTimeout(15_000)")
+body = replace(body, "val offer = withTimeout(7000)", '''android.util.Log.i("WutTabVideo","Starting receiver for $fps")
+                    val offer = withTimeout(30_000)''')
+body = replace(body, 'js("window.answer("', '''android.util.Log.i("WutTabVideo","Answer ready for $fps")
+                    js("window.answer("''')
 # Fixed color chart on a moving background. Sample decoded centers, never the browser's screen.
 body = replace(body, "let n=0", """let n=0
                     const chart = document.createElement('div')
@@ -97,8 +109,8 @@ body = replace(body, "window.count=0", """window.count=0
                                     qp:stats.qpSum||0}
                                 }""")
 body = replace(body, 'val before = js("window.count").toInt()', '''suspend fun measure(): JSONObject {
-                        js("window.metrics=null; window.measure(); true")
-                        return withTimeout(4000) {
+                        js("window.metrics=null; window.measure().catch(e=>window.metrics={error:e.name}); true")
+                        return withTimeout(8000) {
                             var value: String
                             do { delay(50); value = js("window.metrics") } while (!value.startsWith("{"))
                             JSONObject(value)

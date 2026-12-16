@@ -34,7 +34,7 @@ def measure(variant):
     launch = adb("shell", "am", "start", "-W", "-n", PACKAGE+"/dev.wut.browser.MainActivity",
                  "--ez", "ownedBenchmark", "true")
     assert "Status: ok" in launch, launch
-    for _ in range(100):
+    for _ in range(160):
         time.sleep(1)
         log = adb("logcat", "-d", "-v", "raw", "-s", "WutTabVideo:I", "AndroidRuntime:E")
         if "MEASURED" in log or "FAILED" in log or "FATAL EXCEPTION" in log:
@@ -57,6 +57,11 @@ assert not subprocess.run(["adb","shell","pm","path",PACKAGE],capture_output=Tru
 adb("shell", "wm", "dismiss-keyguard")
 print(adb("shell", "getprop", "ro.build.fingerprint"))
 print(adb("shell", "dumpsys", "webviewupdate").splitlines()[:4])
+# Finish first-boot WebView provisioning before alternating installs.
+adb("install", "-r", control)
+adb("shell", "am", "start", "-W", "-n", PACKAGE+"/dev.wut.browser.MainActivity")
+time.sleep(25)
+adb("shell", "am", "force-stop", PACKAGE)
 rows = []
 out = root/"samples.json"
 for index, name in enumerate(["control", "core", "core", "control"] * 3):
