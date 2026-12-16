@@ -13,6 +13,33 @@ import release_pipeline as pipeline
 
 
 class SignedUpgradeKeyboard(unittest.TestCase):
+    def test_saved_fixture_selected_once_after_each_cold_launch(self):
+        from xml.etree import ElementTree as ET
+        harness = pipeline.import_module("signed-upgrade-smoke")
+        device = harness.Device.__new__(harness.Device)
+        tree = ET.Element("hierarchy")
+        tab = ET.SubElement(tree, "node", {"package": harness.PACKAGE, "text": harness.FIXTURE_TITLE,
+                                           "class": "android.widget.TextView", "bounds": "[353,1500][772,1542]"})
+        device.last_xml = ET.tostring(tree, encoding="unicode")
+        device.tree = lambda: ET.fromstring(device.last_xml)
+        actions = []
+        device.snapshot = lambda phase, refresh: actions.append((phase, refresh))
+        device.adb = lambda *args: actions.append(args)
+        for phase in ("baseline-blank", "candidate-blank"):
+            device.select_saved_fixture(phase)
+        tap = ("shell", "input", "tap", 562, 1521)
+        self.assertEqual(actions, [("baseline-blank", False), tap, ("candidate-blank", False), tap])
+        for change in ({"package": "other.app"}, {"text": "New tab"}, {"bounds": "[0,0][0,0]"}):
+            with patch.dict(tab.attrib, change), self.assertRaises(RuntimeError):
+                device.saved_fixture_tab(tree)
+        extra = ET.SubElement(tree, "node", dict(tab.attrib))
+        with self.assertRaises(RuntimeError):
+            device.saved_fixture_tab(tree)
+        extra.set("class", "android.webkit.WebView")
+        extra.set("text", "")
+        with self.assertRaisesRegex(RuntimeError, "automatically"):
+            device.saved_fixture_tab(tree)
+
     def test_keyboard_reopened_by_scroll_must_clear_before_one_write(self):
         from importlib import import_module
         from xml.etree import ElementTree as ET
@@ -340,6 +367,7 @@ class SignedUpgrade(unittest.TestCase):
         self.proof = dict(physicalDevice=False, seedSettleSeconds=35, backgroundSettleSeconds=5,
                           baselineApkSha256=old["sha256"], candidateApkSha256=new["sha256"],
                           status="passed", selectedFixtureTabRestored=True, uninstallOrDataClearBetweenVersions=False,
+                          baselineBlankBeforeSelection=True, blankBeforeSelection=True,
                           noDefaultNetworkBeforeFirstLaunch=True, androidApi=35,
                           beforeVersionCode=pipeline.BASELINE_CODE, afterVersionCode=pipeline.CODE,
                           uiCapture=dict(targetInstrumentation=False, targetDebugging=False, appPrivateDataRead=False),
@@ -359,6 +387,9 @@ class SignedUpgrade(unittest.TestCase):
                 self.check_proof()
 
     def test_no_reseed_no_missing_stores_no_missing_raw_capture(self):
+        for flag in ("baselineBlankBeforeSelection", "blankBeforeSelection"):
+            with patch.dict(self.proof, {flag: False}), self.assertRaises(ValueError):
+                self.check_proof()
         with patch.dict(self.proof, uninstallOrDataClearBetweenVersions=True), self.assertRaises(ValueError):
             self.check_proof()
         for key in ("seedWriteStorage", "seedStorage", "baselineRestartStorage", "upgradedStorage"):

@@ -213,6 +213,7 @@ def verify_upgrade(directory, signed):
                                        versionCode=code, sha256=sha, signerSha256=android.PRODUCTION_SIGNER)
               and result[role + "ApkSha256"] == sha, f"Wrong {role} or certificate")
     check(result["status"] == "passed" and result["selectedFixtureTabRestored"] is True
+          and result.get("baselineBlankBeforeSelection") is True and result.get("blankBeforeSelection") is True
           and result["uninstallOrDataClearBetweenVersions"] is False
           and result["noDefaultNetworkBeforeFirstLaunch"] is True
           and (result["beforeVersionCode"], result["afterVersionCode"], result["androidApi"])
@@ -229,7 +230,7 @@ def verify_upgrade(directory, signed):
     tokens = set()
     last_capture = -1
     for phase in ("before-seed-write", "seed-write-completed", "baseline-seeded",
-                  "baseline-restarted", "candidate-restored"):
+                  "baseline-blank", "baseline-restarted", "candidate-blank", "candidate-restored"):
         tree = ElementTree.parse(directory / f"{phase}.xml").getroot()
         token = tree.get("capture-token")
         elapsed = int(tree.get("captured-elapsed-ms"))
@@ -237,6 +238,9 @@ def verify_upgrade(directory, signed):
               (directory / f"{phase}.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), "Stale UI capture")
         tokens.add(token)
         last_capture = elapsed
+        if phase in ("baseline-blank", "candidate-blank"):
+            import_module("signed-upgrade-smoke").Device.saved_fixture_tab(tree)
+            continue
         if phase != "before-seed-write":
             responses = []
             for node in tree.iter("node"):

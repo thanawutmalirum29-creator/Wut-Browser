@@ -113,3 +113,32 @@ test('settings reject invalid ranges and contain no session credentials', () => 
   assert.equal(pane(preset.performance).seconds,.1)
   assert.equal(pane(preset.freeze).delivery,'freeze')
 })
+
+test('automatic focus follows active input for 3 s and respects saved distribution settings', () => {
+  const b = new Budget({})
+  b.update('A',10000)
+  b.update('B',10000)
+  assert.equal(b.yieldToInput('B',10000),false)
+  b.interact('B',10100)
+  assert.equal(b.yieldToInput('B',10100),false)
+  assert.equal(b.yieldToInput('A',10099),false)
+  assert.equal(b.yieldToInput('A',13099),true)
+  assert.equal(b.yieldToInput('A',13100),false)
+  const copy = new Budget(b.config,JSON.parse(JSON.stringify(b.export())))
+  assert.equal(copy.yieldToInput('A',10900),true)
+  copy.interact('A',11000)
+  assert.equal(copy.yieldToInput('B',11001),true)
+  assert.equal(copy.yieldToInput('A',11001),false)
+  copy.update('A',11002,{active:false})
+  assert.equal(copy.yieldToInput('B',11003),false)
+  assert.equal(copy.yieldToInput('A',11003),false)
+  copy.drop('B')
+  copy.update('A',11004,{active:true})
+  copy.update('C',11005)
+  assert.equal(copy.yieldToInput('C',11006),false)
+  for (const settings of [{preferActive:false},{share:'equal'},{share:'priority',preferActive:true},
+    {focus:'lock'},{focus:'rotate'},{limit:128},{auto:true}]) {
+    b.configure(settings)
+    assert.equal(b.yieldToInput('A',11000),false)
+  }
+})

@@ -3,6 +3,58 @@ import assert from 'node:assert/strict'
 import '../../app/src/main/assets/cloud/smart-network.js'
 
 const settings = { mode: 'auto', height: 1080 }
+test('small moving Android images stay responsive at mobile RTT without promoting hash-only replies', () => {
+  const n = new WutNetwork()
+  let now = 0
+  const sample = (elapsed, bytes = 1800) => {
+    n.sample({now:now+=500, elapsed, bytes, androidAuto:true})
+    return n.snapshotPeriod(now, {sessions:1}, 1)
+  }
+  for (let i=0; i<6; i++) for (const ms of [145,174,134,200]) sample(ms)
+  assert.equal(n.level,2)
+  assert.equal(sample(175),200)
+  assert.equal(n.snapshotPeriod(now,{sessions:2},1),500)
+  assert.equal(n.snapshotPeriod(now,{},2),1000)
+  assert.equal(sample(315),500)
+  for (let i=0; i<4; i++) sample(120,0)
+  assert.equal(sample(120,0),1000)
+  assert.equal(sample(650),1000)
+  sample(650)
+  now+=8000
+  sample(650)
+  sample(650)
+  assert.equal(n.level,0)
+  now+=8000
+  for (let i=0; i<12; i++) sample(140,0)
+  assert.equal(n.level,0)
+  for (let i=0; i<8; i++) sample(140,960)
+  assert.equal(n.level,1)
+  assert.equal(sample(145),200)
+  assert.equal(n.plan(now,settings).height,240)
+})
+test('serial Android small-image motion uses the occupied slot without undoing resolution backoff', () => {
+  const n = new WutNetwork()
+  let now = 0
+  const image = (elapsed,bytes=1800,extra={}) => {
+    n.sample({now:now+=1000,elapsed,bytes,androidAuto:true,...extra})
+    return n.snapshotPeriod(now,{sessions:1},1)
+  }
+  assert.equal(image(515),1000)
+  for (const ms of [511,514,510,511,445,510,535,488,520,518,525]) assert.equal(image(ms),500)
+  assert.equal(n.level,0)
+  assert.equal(n.snapshotPeriod(now,{sessions:2},0),1000)
+  assert.equal(n.snapshotPeriod(now,{cpuPercent:90},0),1000)
+  assert.equal(n.snapshotPeriod(now,{sessions:1},2),1000)
+  assert.equal(image(517,0),1000)
+  assert.equal(image(522,10000),1000)
+  assert.equal(image(552),1000)
+  assert.equal(image(508),500)
+  assert.equal(image(900),1000)
+  assert.equal(image(504),1000)
+  assert.equal(image(480,1800,{failed:true}),1000)
+  for (let i=0;i<4;i++) assert.equal(image(510,1800,{androidAuto:false}),1000)
+})
+
 test('Fast hashes cannot erase a slow picture or trigger a burst on a slow link', () => {
   const n = new WutNetwork()
   n.sample({ now: 0, elapsed: 1100, bytes: 12000 })
@@ -126,4 +178,16 @@ test('Android auto snapshots ramp up only with sustained motion and back off for
   assert.equal(n.snapshotPeriod(1200,{}),200)
   n.sample({now:1500,elapsed:950,bytes:12000})
   assert.equal(n.snapshotPeriod(1500,{}),1000)
+})
+
+test('Android resource feedback never speeds up a congested link or a quiet screen', () => {
+  const n = new WutNetwork()
+  for (let i=0; i<4; i++) n.sample({now:100*i,elapsed:70,bytes:24000})
+  assert.equal(n.snapshotPeriod(400,{},0),100)
+  assert.equal(n.snapshotPeriod(400,{},1),500)
+  assert.equal(n.snapshotPeriod(400,{},2),1000)
+  n.sample({now:500,elapsed:980,bytes:12000})
+  assert.equal(n.snapshotPeriod(510,{},1),1000)
+  for (let i=0; i<3; i++) n.sample({now:600+i*100,elapsed:30,bytes:0})
+  assert.equal(n.snapshotPeriod(1100,{},1),1000)
 })

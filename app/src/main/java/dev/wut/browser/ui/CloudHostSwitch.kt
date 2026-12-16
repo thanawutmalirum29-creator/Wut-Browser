@@ -117,8 +117,8 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
                 state == "failed" -> t("Cannot start. Check WebView and the network.", "เปิดไม่ได้ ตรวจ WebView และเครือข่าย")
                 state == "permission" -> t("Allow notifications to show Stop.", "อนุญาตการแจ้งเตือนเพื่อแสดงปุ่มหยุด")
                 !supported -> t("Requires Android 13+ and a compatible WebView.", "ต้องใช้ Android 13 ขึ้นไปและ WebView ที่รองรับ")
-                else -> t("Only paired devices can use your IP, data and battery. Silent snapshots. Stop revokes access.",
-                    "เฉพาะเครื่องที่จับคู่จะใช้ IP อินเทอร์เน็ตและแบตเตอรี่ของคุณ ภาพไม่มีเสียง กดหยุดเพื่อเพิกถอนสิทธิ์")
+                else -> t("Only paired devices can use your IP, data and battery. Silent tab images or direct video. Stop revokes access.",
+                    "เฉพาะเครื่องที่จับคู่จะใช้ IP อินเทอร์เน็ตและแบตเตอรี่ของคุณ ส่งภาพหรือวิดีโอจากแท็บโดยไม่มีเสียง กดหยุดเพื่อเพิกถอนสิทธิ์")
             }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = running, enabled = running || supported, onCheckedChange = { enabled ->
@@ -269,6 +269,17 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         val paused=tab.optBoolean("paused")
         Text(tab.optString("device")+" · "+tab.optString("title")+" · "+
             t("Quality setting: ","ค่าคุณภาพที่ตั้งไว้: ")+tab.optInt("height")+"p",fontSize=12.sp)
+        val sentRate = if (tab.has("sentFps")) "%.2f".format(tab.getDouble("sentFps")) else "—"
+        Text(if (tab.optBoolean("video")) t("WebRTC · tab video", "WebRTC · วิดีโอจากแท็บ")
+            else t("Sent · last 5 s", "ส่งภาพ · 5 วิล่าสุด") + " · $sentRate FPS", fontSize = 12.sp)
+        if (tab.has("encoderSize")) {
+            val size = tab.getString("encoderSize")
+            val format = tab.optString("encoderFormat")
+            Text(if (format.isEmpty()) t("Hardware unconfirmed at $size · using Snapshot",
+                "ยังยืนยันฮาร์ดแวร์ที่ $size ไม่ได้ · ใช้ Snapshot")
+            else t("Hardware capability", "ความสามารถฮาร์ดแวร์") +
+                " · $format $size · " + tab.optInt("encoderMaxTarget") + " FPS", fontSize = 12.sp)
+        }
         if (monitor=="preview" && selected==key) previews[key]?.let {
             Image(it.asImageBitmap(),t("Last received image for selected tab","ภาพล่าสุดที่ได้รับของแท็บที่เลือก"), Modifier.fillMaxWidth().height(176.dp))
         }

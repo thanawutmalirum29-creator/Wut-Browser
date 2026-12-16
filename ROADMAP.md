@@ -2,7 +2,11 @@
 
 [แผนรวมจากเจ้าของ รวม Smart Streaming, Update Center, Universal Host และ Android Always-On](docs/MASTER_PLAN.md)
 
-## คำสั่งเจ้าของล่าสุด · 15 ธันวาคม 2026
+## 0.3.9 · ส่งภาพจากแท็บที่อนุญาตและกู้การเชื่อมต่อ
+
+[แผน Android Host และ WebRTC](docs/plan/05-android-streaming-039.md) · [ติดตามความคืบหน้าและผลทดสอบใน #36](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/36)
+
+## 0.3.8 · 15 ธันวาคม 2026
 
 แก้การขอกู้แท็บซ้ำระหว่างรอภาพจาก Android Host เปิดแอปที่หน้าเปล่า ตรวจการส่งภาพขณะ Activity อยู่เบื้องหลัง แล้วเผยแพร่ Stable 0.3.8 เลขเดียวสำหรับ Android, Windows, Linux, Web และ Cloud หลังชุดตรวจระยะสั้นบน PR ผ่าน ตรวจซอร์สที่รวมเข้า main และไฟล์ติดตั้งจริงก่อนเผยแพร่ ข้ามการทดสอบต่อเนื่อง 30, 60 และ 120 นาทีทุกขั้นตอนของรุ่นนี้ บันทึกผลตามจริงใน [ขั้นตอนเผยแพร่](docs/RELEASE_PIPELINE.md) ส่วนการตรวจบนเครื่องจริงที่ยังไม่มีผลให้ติดตามแยกต่างหาก
 

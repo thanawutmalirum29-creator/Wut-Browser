@@ -455,13 +455,14 @@ def validate(event, data, group, folder, pinned=None, *, qualify=False):
 
 def decide(event, data):
     from concurrent.futures import ThreadPoolExecutor
+    from cloud_evidence import channel_for
     pr = request(event, data)
-    qualify = pr["title"].startswith(("[qualify-shards] ", "[qualify-cloud-v0.3.8] ", "[qualify-preview-v0.3.8] "))
+    channel = channel_for("pull_request", {"pull_request": pr})
+    qualify = pr["title"].startswith("[qualify-shards] ") or channel in ("stable", "preview")
     development = False
     if pr.get("draft") and data["workflow"] == "ci" and not data["platform"]:
         from android_matrix import draft_android
-        from cloud_evidence import channel_for
-        development = draft_android("pull_request", event, channel_for("pull_request", event))
+        development = draft_android("pull_request", event, channel)
     record_inputs(data, qualify, development)
     data["reused"], data["required"], data["schedule"] = {}, {}, {}
     runs = predecessors(pr, data)

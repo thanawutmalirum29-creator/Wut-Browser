@@ -26,6 +26,7 @@ class HostSessionsTest {
         var edits = 0
         var snapshots = 0
         var missingDraw = false
+        var includeImage = false
         var viewport = HostViewport.display
         var rate = 0
         var closed = false
@@ -47,7 +48,7 @@ class HostSessionsTest {
             snapshots++
             if (missingDraw) throw HostRejection("recovering")
             allowCapture.await()
-            return JSONObject().put("hash", "new")
+            return JSONObject().put("hash", "new").apply { if (includeImage) put("data","jpeg") }
         }
     }
 
@@ -56,6 +57,39 @@ class HostSessionsTest {
 
     private fun control(seq: Int, value: String = "ไทย") = task("control").put("seq", seq)
         .put("commands", JSONArray().put(JSONObject().put("op", "insert").put("text", value)))
+
+    @Test fun countsOnlyAcceptedImageWritesOnTheirOwnTabAndExpiresIdleRates() = runBlocking {
+        sessions.execute(task("open"))
+        sessions.execute(task("open", second))
+        pages.forEach { it.allowCapture.complete(Unit) }
+        fun rate(index: Int) = sessions.dashboard().getJSONObject(index).getDouble("sentFps")
+        suspend fun prepare(request: JSONObject): FrameReceipt {
+            val receipt = FrameReceipt()
+            sessions.execute(request, receipt = receipt)
+            return receipt
+        }
+        assertTrue(sessions.dashboard().getJSONObject(0).isNull("sentFps"))
+        assertFalse(prepare(task("frame")).sent()) // Hash only
+        pages[0].includeImage = true
+        assertFalse(prepare(task("frame").put("probe",true)).sent())
+        assertFalse(prepare(task("frame").put("metadataOnly",true)).sent())
+        pages[0].missingDraw = true
+        assertFalse(prepare(task("frame")).sent())
+        pages[0].missingDraw = false
+        prepare(task("frame")) // A dropped reply must not count.
+        now = 1000
+        assertEquals(0.0, rate(0), 0.0)
+        val delivery = prepare(task("frame"))
+        assertTrue(delivery.sent())
+        assertFalse(delivery.sent())
+        assertEquals(1.0, rate(0), 0.0)
+        assertEquals(0.0, rate(1), 0.0)
+        now = 5000
+        val status = sessions.execute(task("frame").put("metadataOnly",true))
+        assertEquals(.2, status.getDouble("sentFps"), .001)
+        now = 6000
+        assertEquals(0.0, rate(0), 0.0)
+    }
 
     @Test fun missedDrawStaysLiveWithoutReopeningOrLosingControls() = runBlocking {
         val opened = sessions.execute(task("open"))

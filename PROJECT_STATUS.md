@@ -1,3 +1,11 @@
+# Wut Browser 0.3.9
+
+Android code 15 upgrades the signed [0.3.8 APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.3.8) in place. Windows, Linux, Web and Cloud use 0.3.9. Follow the [release controls](docs/RELEASE_PIPELINE.md) for the short Stable 0.3.9 qualification (five Cloud measurements, endurance recorded as `not_run`) and check [the published files](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) for the live version.
+
+The paired Android Host can negotiate silent WebRTC video for one private tab. Snapshot remains the default and the fallback. The [paired emulator checks](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49630609332) cover JPEG reconnect and revocation on two Android emulators and a separate software VP8 loopback. Hardware-encoded 15/30 FPS, battery, temperature, physical lock and real mobile network performance remain unmeasured. Track field tests in [#36](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/36).
+
+## Previous release
+
 # Wut Browser 0.3.8 Stable
 
 Android code 14 upgrades the signed [0.3.7 release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.3.7) in place. Cold launch keeps saved tabs unloaded. The signed upgrade harness must select the existing offline tab before checking the four stores. Android Host distinguishes a missing draw from a dormant session. See `host-frames.json` in the full Android suite for foreground, stopped Activity and resumed JPEG capture measurements. The separate loopback receiver test counts canvas paints. Neither measures a physical phone pair or locked-screen play.

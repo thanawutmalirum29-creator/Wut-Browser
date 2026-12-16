@@ -8,10 +8,10 @@ const start = source.indexOf('  async function unavailable(')
 const end = source.indexOf('  async function poll(', start)
 assert.ok(start >= 0 && end > start)
 
-async function explain(error, {direct = true, online = true, failures = 0, thai = false} = {}) {
+async function explain(error, {direct = true, online = true, failures = 0, thai = false, streaming = null} = {}) {
   const scheduled = [], directories = [], initial = {host:'d'.repeat(64), token:'a'.repeat(64), opened:true}
   const context = vm.createContext({
-    closed:false, failures, state:'Online', session:structuredClone(initial), direct,
+    closed:false, retired:false, failures, state:'Online', session:structuredClone(initial), direct, streaming,
     navigator:{onLine:online}, alternate:null, reason:null,
     tr:(en,th) => thai ? th : en,
     status(value, reason) { context.state = value; context.reason = reason },
@@ -58,6 +58,14 @@ test('transport silence remains unconfirmed and preserves the existing bounded r
   assert.match(ended.reason,/Session ended/)
   assert.equal(ended.state,'Unreachable')
   assert.deepEqual(ended.scheduled,[])
+})
+
+test('paired video cleanup leaves the retry decision to the failed request', async () => {
+  const fallback = []
+  const streaming = {videoId:'b'.repeat(64), fallback:options=>fallback.push(options.transportFailed)}
+  assert.deepEqual((await explain({status:503},{failures:2,streaming})).scheduled,[4000])
+  assert.deepEqual((await explain({status:410},{streaming})).scheduled,[])
+  assert.deepEqual(fallback,[true,true])
 })
 
 test('Thai connection text preserves uncertainty without exposing internal reason codes', async () => {

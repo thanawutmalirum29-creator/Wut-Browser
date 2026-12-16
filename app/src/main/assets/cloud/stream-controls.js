@@ -26,16 +26,61 @@
   }
   const shared = group()
   const solo = window === shell && location.hostname === 'wut-cloud.invalid'
+  // A Web Lock serializes callers, but localStorage in another renderer can
+  // still return a stale copy and resurrect an already settled image request.
+  // Keep all screens' counters and permits in one atomic read/write record.
+  let database
+  function openLedger() {
+    return new Promise((resolve,reject) => {
+      const request = indexedDB.open(key+'controller',1)
+      request.onupgradeneeded = () => request.result.createObjectStore('leases')
+      request.onsuccess = () => {
+        const db = request.result
+        db.onversionchange = () => { db.close(); database = undefined }
+        db.onclose = () => { database = undefined }
+        resolve(db)
+      }
+      request.onerror = () => reject(request.error)
+      request.onblocked = () => { request.onsuccess = () => request.result.close(); resolve(null) }
+    }).catch(()=>null)
+  }
   function transact(fn) {
     if (!solo || !navigator.locks?.request) return fn(shared.budget)
-    return navigator.locks.request(key+'controller', () => {
-      const saved = read('leases',null)
-      if (saved && Date.now()-saved.time < 90000 && Array.isArray(saved.views)) {
-        try { shared.budget = new Budget(read('config',{}), saved) } catch {}
+    return navigator.locks.request(key+'controller', async () => {
+      const db = await (database ??= openLedger())
+      let value, snapshot
+      function apply(saved) {
+        if (saved && Date.now()-saved.time < 90000 && Array.isArray(saved.views)) {
+          try { shared.budget = new Budget(read('config',{}),saved) } catch {}
+        }
+        value = fn(shared.budget)
+        snapshot = {...shared.budget.export(),time:Date.now()}
+        return snapshot
       }
-      const result = fn(shared.budget)
-      write('leases',{...shared.budget.export(), time:Date.now()})
-      return result
+      // Keep the previous Web Lock fallback for storage-restricted devices.
+      // A failed write must never run the mutation or consume a ticket twice.
+      function fallback() {
+        write('leases',snapshot ?? apply(read('leases',null)))
+        return value
+      }
+      if (!db) return fallback()
+      return new Promise((resolve,reject) => {
+        let tx, failed = false
+        try { tx = db.transaction('leases','readwrite',{durability:'relaxed'}) }
+        catch { database = undefined; resolve(fallback()); return }
+        const store = tx.objectStore('leases')
+        const get = store.get('group')
+        get.onsuccess = () => {
+          try { store.put(apply(get.result),'group') }
+          catch (error) { failed = true; tx.abort(); reject(error) }
+        }
+        tx.oncomplete = () => resolve(value)
+        tx.onabort = () => {
+          if (failed) return
+          database = Promise.resolve(null)
+          try { resolve(fallback()) } catch (error) { reject(error) }
+        }
+      })
     })
   }
   const money = n => (n/1e6).toFixed(3)+' MB'
@@ -57,7 +102,9 @@
     let latest = true, sharp = false, demand = false, probe, lastCheck = 0, previous, lastResult, details, storageError = false
     let changedAt = 0, decoded = 0, repeated = 0, total = 0, paints = 0, began = 0, targetPeriod = 0
     const store = (name,v) => { if (!write(name,v)) storageError = true }
-    const canVideo = () => rtc && !shared.budget.rate && !view.limit &&
+    let peerRates
+    const canVideo = fps => rtc && (!peerRates || peerRates.includes(fps)) && !shared.budget.rate && !view.limit &&
+      !['kb64','kb128','kb512'].includes(session()?.mode) &&
       delivery() === 'adaptive' && shared.budget.config.share === 'equal' &&
       !['capHour','capDay','capSession'].some(n=>shared.budget.config[n])
     const legacyHeights = [144,240,360,480,720,1080]
@@ -101,15 +148,18 @@
         'เมื่อภาพเปลี่ยน → ตามเครือข่ายบน Host นี้'))
       if (lines.length>1) lines.push(tr('Saved targets are kept. Choosing a new value replaces that target.',
         'เก็บเป้าหมายเดิมไว้ การเลือกค่าใหม่จะแทนที่เป้าหมายนั้น'))
+      if (peerRates?.some(canVideo)) lines.push(tr(
+        'Direct WebRTC uses the paired tab only. Snapshot resumes if the route fails.',
+        'WebRTC ส่งวิดีโอโดยตรงเฉพาะแท็บที่จับคู่ ถ้าเชื่อมต่อไม่ได้จะกลับมาใช้ Snapshot'))
       notice.textContent = lines.join(' · ')
     }
     function checkVideo() {
       for (const option of rate.options) {
-        if (Number(option.value)>1) option.hidden = option.disabled = !canVideo()
+        if (Number(option.value)>1) option.hidden = option.disabled = !canVideo(Number(option.value))
         if (option.value.startsWith('s')) option.hidden = option.disabled = !max
       }
       displayCapture()
-      if (!canVideo() && session()?.fps>1) setVideo()
+      if (session()?.fps>1 && !canVideo(session().fps)) setVideo()
     }
     function changed(next) {
       if (next) {
@@ -167,12 +217,14 @@
       shared.clients.delete(id)
       void transact(b => b.drop(id))
     }
-    function capabilities(result, hasVideo) {
+    function capabilities(result, hasVideo, allowedRates) {
       const limit = result.snapshotV2===true && [720,1080].includes(result.maxSnapshot) ? result.maxSnapshot : 0
       const enabled = result.autoFit===true
-      const video = hasVideo===true
+      const video = hasVideo===true || !!allowedRates?.length
       const adaptive = !!limit && result.adaptiveFps === 10
-      if (negotiated && max===limit && rtc===video && enabled===canFit && adaptiveFps===adaptive) return
+      if (negotiated && max===limit && rtc===video && enabled===canFit && adaptiveFps===adaptive &&
+          peerRates?.join()===allowedRates?.join()) return
+      peerRates = allowedRates
       adaptiveFps = adaptive
       negotiated = true
       max = limit
@@ -204,14 +256,28 @@
       latest = demand = true
       sharp = hd
     }
-    function adjust(plan, autoPeriod) {
+    function adjust(plan, autoPeriod, load = 0) {
       if (!joined) return plan
       const c = shared.budget.config
       const main = shared.budget.focus === id
       const target = {...plan}
-      if (adaptiveFps && autoPeriod && delivery()==='adaptive' && !view.limit && !shared.budget.rate) {
-        target.period = autoPeriod
-        target.jpeg = Math.min(target.jpeg, 62)
+      if (adaptiveFps && autoPeriod && delivery()==='adaptive') {
+        if (!view.limit && !shared.budget.rate) {
+          target.period = autoPeriod
+          target.jpeg = Math.min(target.jpeg,62)
+          if (shared.budget.yieldToInput(id,Date.now())) {
+            target.period = Math.max(target.period,500)
+            target.height = Math.min(target.height,240)
+            target.jpeg = Math.min(target.jpeg,48)
+          }
+        }
+        // Only reduce an automatic request. The explicit image overrides
+        // below and the byte/cap ledger keep their original precedence.
+        if (load) {
+          target.height = Math.min(target.height,load === 2 ? 180 : 240)
+          target.jpeg = Math.min(target.jpeg,load === 2 ? 38 : 48)
+          target.period = Math.max(target.period,autoPeriod)
+        }
       }
       if (view.seconds && view.delivery === 'interval') target.period = interval(view.seconds)*1000
       if (view.height) target.height = view.height
@@ -403,6 +469,7 @@
       options(main,'focus',tr('Streaming focus','โฟกัสภาพ'),fields(focusModes,
         tr(['Last touched','Manual','Locked','Rotate','Change detection','Oldest first','Smart hybrid'],
           ['แตะล่าสุด','เลือกเอง','ล็อก','หมุนเวียน','ภาพเปลี่ยน','ภาพเก่าสุด','ผสมอัตโนมัติ'])))
+      toggle(main,'preferActive',tr('Auto · slow other screens for 3 s after input','อัตโนมัติ · ลดงานจออื่น 3 วินาทีหลังแตะ'))
       num(main,'seconds',tr('Rotate (s)','หมุนทุก (วิ)'),1,86400)
       num(main,'secondary',tr('Secondary (s)','จอรอง (วิ)'),.1,86400,.1)
       main.append(fragment('small',tr('Reserve capacity. Only snapshot replies are paced. Audio is not transmitted by this receiver.',

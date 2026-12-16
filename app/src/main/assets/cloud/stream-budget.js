@@ -28,6 +28,8 @@
     const audio = number(value.audio,0,0,100-image-control)
     return { auto:value.auto===true, limit:number(value.limit,0,0,1000000), image, control, audio, system:100-image-control-audio,
       share: one(value.share,policies), focus: one(value.focus,focusModes),
+      // Retain a saved distribution policy from before this preference existed.
+      preferActive:value.preferActive===true || (value.preferActive===undefined && value.share===undefined),
       seconds:number(value.seconds,10,1,86400), secondary:number(value.secondary,2,.1,86400),
       capHour:number(value.capHour,0,0,1e9), capDay:number(value.capDay,0,0,1e9),
       capSession:number(value.capSession,0,0,1e9), action:one(value.action,['warn','lower','slower','pause']) }
@@ -81,7 +83,10 @@
       const row = this.views.get(id) || { joined:now, at:now, due:0, active:true, seen:0, received:0,
         bytes:0, changed:0, last:0, served:0, interacted:0, rotate:true, weight:1, limit:0 }
       Object.assign(row, value, {at:now})
-      if (!row.active) delete row.waiting
+      if (!row.active) {
+        delete row.waiting
+        row.interacted = 0
+      }
       this.views.set(id,row)
       for (const [key, other] of this.views) {
         if (now - other.at > 90000 && !other.flight) this.views.delete(key)
@@ -98,8 +103,15 @@
     interact(id, now) {
       const v = this.views.get(id)
       if (!v?.active) return
-      v.interacted = now
+      v.at = v.interacted = now
       if (['touch','hybrid'].includes(this.config.focus)) this.select(id, now)
+    }
+    yieldToInput(id, now) {
+      const c = this.config, primary = this.views.get(this.focus)
+      if (!c.preferActive || c.focus !== 'touch' || c.share !== 'equal' || this.rate ||
+          this.focus === id || !this.views.get(id)?.active || !primary?.active) return false
+      const age = now - primary.interacted
+      return primary.interacted > 0 && age >= 0 && age < 3000
     }
     choose(now) {
       const active = [...this.views].filter(([,r]) => r.active)

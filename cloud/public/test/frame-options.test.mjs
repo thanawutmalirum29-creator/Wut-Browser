@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { command } from '../protocol.mjs'
+import { command, result } from '../protocol.mjs'
 
 test('Snapshot limits are optional and cannot widen the Host command', () => {
   const base = { op:'frame', host:'f'.repeat(64), id:crypto.randomUUID(), token:'a'.repeat(64) }
@@ -38,4 +38,23 @@ test('touch and scroll commands are bounded and carry only approved fields', () 
     { ...point, type:'touch' }, { ...wheel, dx:Infinity }, { ...wheel, dy:4097 }, { ...wheel, dx:'1' }]) {
     assert.equal(read(data), undefined)
   }
+})
+
+test('frame results carry only bounded Snapshot V2 measurements and a real pending draw', () => {
+  const caps = {snapshotV2:true,maxSnapshot:720,adaptiveFps:10}
+  const info = { ...caps, sentFps:6.25, framePending:true, privateData:'discard' }
+  const frame = {op:'frame'}
+  assert.deepEqual(result(frame,info),{...caps,sentFps:6.25,framePending:true,data:null,hash:''})
+  assert.deepEqual(result({...frame,metadataOnly:true},info),{...caps,sentFps:6.25})
+  assert.deepEqual(result({op:'open'},info),caps)
+  assert.equal(result(frame,{...info,data:'/9j/AA=='}).framePending,undefined)
+  assert.equal(result(frame,{...info,snapshotLoad:2}).snapshotLoad,2)
+  for (const snapshotLoad of [3,-1,true,'2',1.25]) {
+    assert.equal(result(frame,{...info,snapshotLoad}).snapshotLoad,undefined)
+  }
+  for (const sentFps of [-1,Infinity,121,'8',true,null,{}]) {
+    assert.equal(result(frame,{...info,sentFps}).sentFps,undefined)
+  }
+  assert.equal(result(frame,{...info,adaptiveFps:'10'}).adaptiveFps,undefined)
+  assert.equal(result(frame,{...info,maxSnapshot:'720'}).sentFps,undefined)
 })

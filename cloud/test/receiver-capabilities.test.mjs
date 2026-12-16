@@ -18,13 +18,16 @@ const v2 = maximum => ({ snapshotV2:true, maxSnapshot:maximum, autoFit:true, tou
 // the shipped receiver's actual requests. It is not a physical Host benchmark.
 // The same suite can run with WUT_RECEIVER_ENGINE=firefox or webkit locally;
 // the existing Cloud CI test glob runs Chromium with its sandbox enabled.
-async function receiver(t, capabilities, preferences = {}, rtc = false, standalone = false) {
+async function receiver(t, capabilities, preferences = {}, rtc = false, standalone = false, disableDatabase = false, frameDelay = 0) {
   const browser = await browserType.launch({
     ...(engine === 'chromium' ? { executablePath:process.env.WUT_CHROMIUM, chromiumSandbox:true } : {})
   })
   t.after(() => browser.close())
   t.diagnostic(`${engine} ${browser.version()}`)
   const context = await browser.newContext({ viewport:{width:900,height:700} })
+  if (disableDatabase) await context.addInitScript(()=>Object.defineProperty(window,'indexedDB',{
+    get() { throw new DOMException('Database disabled','SecurityError') }
+  }))
   const page = await context.newPage()
   page.setDefaultTimeout(5000)
   const errors = [], calls = [], serverErrors = [], frames = [], captures = new EventEmitter(), holds = new Set()
@@ -43,7 +46,8 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
   for (const [width,values] of Object.entries(images)) images[width] = values.map(data => ({
     data, hash:createHash('sha256').update(Buffer.from(data,'base64')).digest('base64url') }))
   const nextHold = new Map()
-  let offer = capabilities, frame = 0, revision = 0, sequence = 0, currentUrl = website, view = {width:900,height:700}
+  const sessions = new Map()
+  let offer = capabilities, revision = 0, currentUrl = website, view = {width:900,height:700}
   t.after(() => { for (const hold of holds) hold.release() })
   const server = createServer((request,response) => {
     const reply = (status,contentType,body) => {
@@ -61,16 +65,18 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         for await (const chunk of request) chunks.push(chunk)
         const body = JSON.parse(Buffer.concat(chunks).toString())
         calls.push(body)
+        const tab = sessions.get(body.id) ?? {frame:0,seq:0}
+        sessions.set(body.id,tab)
         if (body.view) view = body.view
-        if (body.op === 'control' && !nextHold.get('control')?.beforeIntake) sequence = body.seq
+        if (body.op === 'control' && !nextHold.get('control')?.beforeIntake) tab.seq = body.seq
         if (body.op === 'navigate') currentUrl = body.url
         const capture = body.op === 'frame' && !body.metadataOnly && !body.probe
         // The held image retains the geometry at request time. A retry after
         // a real viewport resize receives an image for the newly fitted view.
         const variants = images[view.width]
         assert.ok(variants, 'the fixture must generate the requested viewport geometry')
-        const image = capture ? variants[frame++ % variants.length] : body.probe ? {hash:variants[frame % variants.length].hash} : {}
-        const serialized = JSON.stringify({seq:sequence,url:currentUrl,title:'Retained owned page · '+revision,...offer,...image,
+        const image = capture ? variants[tab.frame++ % variants.length] : body.probe ? {hash:variants[tab.frame % variants.length].hash} : {}
+        const serialized = JSON.stringify({seq:tab.seq,url:currentUrl,title:'Retained owned page · '+revision,...offer,...image,
           ...(body.op==='control' ? {results:body.commands.map(()=>({ok:!nextHold.get('control')?.denied}))} : {})})
         const receipt = {request:body,view:{...view},bytes:Buffer.byteLength(serialized),requestedAt:Date.now()}
         const hold = (body.op!=='frame' || capture) && nextHold.get(body.op)
@@ -79,6 +85,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         if (capture) captures.emit('capture',body)
         if (body.op==='frame' && !body.metadataOnly) frames.push(receipt)
         if (hold) await hold.gate.promise
+        if (capture && frameDelay) await new Promise(resolve=>setTimeout(resolve,frameDelay))
         receipt.sentAt = Date.now()
         return reply(hold?.status ?? 200,'application/json',serialized)
       }
@@ -919,5 +926,155 @@ test('Android Auto paints motion, stops requesting images when hidden and resume
     await r.page.locator('#rate').selectOption('1')
     assert.equal(await r.selected('#rate'),'1')
     assert.equal(r.calls.filter(b=>b.op==='open').length,1)
+    await r.retained()
+  })
+
+test('Android Auto keeps moving small images responsive across a 170 ms round trip',
+  {timeout:20000},async t => {
+    const r = await receiver(t,{...v2(720),adaptiveFps:10,snapshotLoad:1},
+      {height:360,snapshotRate:1,mode:'auto',stream:{delivery:'adaptive'}},false,false,false,170)
+    const count = () => r.page.evaluate(()=>Number(document.querySelector('#snapshot').dataset.frame))
+    const start = await count(), began = performance.now()
+    await new Promise(resolve=>setTimeout(resolve,5000))
+    const frames = await count()-start, elapsed = performance.now()-began
+    t.diagnostic(JSON.stringify({delay:170,frames,elapsed,paintedFps:frames*1000/elapsed}))
+    const requests = r.frames.slice(1).map(f=>f.request.capture)
+    assert.ok(requests.some(c=>c.height===240 && c.fps===5))
+    assert.ok(requests.every(c=>c.height<=240 && c.fps<=5))
+    assert.ok(frames>=10)
+    await r.retained()
+  })
+
+test('a 510 ms moving Android reply does not leave a second idle slot between serial frames',
+  {timeout:20000},async t => {
+    const r = await receiver(t,{...v2(720),adaptiveFps:10,snapshotLoad:1},
+      {height:360,snapshotRate:1,mode:'auto',stream:{delivery:'adaptive'}},false,false,false,510)
+    const start = r.frames.length
+    await new Promise(resolve=>setTimeout(resolve,6000))
+    const frames = r.frames.slice(start)
+    t.diagnostic(JSON.stringify({delay:510,frames:frames.length,targets:frames.map(f=>f.request.capture.fps)}))
+    assert.ok(frames.length>=7)
+    assert.ok(frames.some(f=>f.request.capture.fps===2))
+    assert.ok(frames.every(f=>f.request.capture.fps<=2 && f.request.capture.height<=240))
+    await r.retained()
+  })
+
+test('a tab shows measured sends, local paints and RTT separately and expires stale readings',
+  {timeout:20000},async t => {
+    const r = await receiver(t,{...v2(720),sentFps:6.25},{stream:{delivery:'manual'}})
+    const panel = () => r.page.evaluate(()=>({...document.querySelector('output').dataset}))
+    await r.capture()
+    await r.page.waitForFunction(()=>document.querySelector('output').dataset.paintedFps !== '')
+    const live = await panel()
+    t.diagnostic(JSON.stringify({live,paints:await r.page.locator("#snapshot").getAttribute("data-frame"), captures:r.frames.length}))
+    assert.equal(live.sentFps,'6.25')
+    assert.ok(Number(live.paintedFps)>0 && Number(live.paintedFps)<2)
+    assert.ok(live.rtt !== '' && Number(live.rtt)>=0)
+    assert.match(await r.page.textContent('output'),/Host sent 6.25 FPS · painted/)
+    await r.quiet(6100)
+    const stale = await panel()
+    assert.equal(stale.sentFps,'')
+    assert.equal(stale.paintedFps,'0.00')
+    assert.equal(stale.rtt,'')
+    await r.advertise({...v2(720),sentFps:'55'})
+    assert.equal((await panel()).sentFps,'')
+    await r.advertise({...v2(720),sentFps:0})
+    assert.equal((await panel()).sentFps,'0.00')
+    await r.advertise(v2(720))
+    assert.equal((await panel()).sentFps,'')
+    await r.retained()
+  })
+
+test('Android automatic capture lowers resolution and cadence under load and keeps explicit quality',
+  {timeout:20000},async t => {
+    const caps = {...v2(720),adaptiveFps:10}
+    const r = await receiver(t,{...caps,snapshotLoad:2},
+      {height:720,hostHeight:720,snapshotRate:1,mode:'auto',stream:{delivery:'adaptive'}})
+    const pressured = await r.operation(r.full,()=>{})
+    assert.equal(pressured.capture.height,180)
+    assert.equal(pressured.capture.fps,1)
+    assert.equal(pressured.capture.jpeg,38)
+    assert.equal((await r.stored()).height,720)
+    await r.advertise({...caps,snapshotLoad:0})
+    const normal = await r.operation(r.full,()=>{})
+    assert.ok(normal.capture.height>=360)
+    assert.ok(normal.capture.fps>=5)
+    await r.page.locator('#mode').selectOption('custom')
+    await r.advertise({...caps,snapshotLoad:2})
+    const manual = await r.operation(r.full,()=>{})
+    assert.equal(manual.capture.height,720)
+    assert.equal(manual.capture.jpeg,67)
+    await r.retained()
+  })
+
+test('two Android receivers share input focus, reduce secondary work and resume without reopening',
+  {timeout:25000},async t => {
+    const prefs = {height:720,hostHeight:720,snapshotRate:1,mode:'auto',stream:{delivery:'adaptive'}}
+    const r = await receiver(t,{...v2(720),adaptiveFps:10},prefs,false,true)
+    const first = r.calls.find(b=>b.op==='open').id, second = randomUUID()
+    const other = await r.page.context().newPage()
+    other.setDefaultTimeout(5000)
+    const errors = []
+    other.on('pageerror',e=>errors.push(e.message))
+    const target = new URL(r.page.url())
+    target.hash = new URLSearchParams({id:second,host,url:website,lang:'en'})
+    const saved = {...await r.stored(),opened:false}
+    await other.addInitScript(({id,saved})=>localStorage.setItem('wut.network.tab.v1.'+id,JSON.stringify(saved)),
+      {id:second,saved})
+    await other.goto(target.href)
+    await other.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)>0)
+    const normal = id => b=>r.full(b) && b.id===id && b.capture.fps>=5 && b.capture.height>=360
+    const reduced = id => b=>r.full(b) && b.id===id && b.capture.fps===2 && b.capture.height===240
+    const preference = r.page.locator('#stream-preferActive')
+    const prefer = async value => {
+      await preference.evaluate(el=>el.click())
+      await other.waitForFunction(v=>window.wutStreamGroup.budget.config.preferActive===v,value)
+    }
+    await prefer(false)
+    await r.operation(normal(first),()=>other.mouse.click(200,200))
+    await r.operation(normal(second),()=>{})
+    await prefer(true)
+    await r.operation(reduced(first),()=>other.mouse.click(200,200))
+    await r.operation(normal(second),()=>{})
+    await r.page.evaluate(()=>window.wutTab.connection())
+    await r.operation(reduced(second),()=>r.page.mouse.click(200,200))
+    await r.operation(normal(first),()=>{})
+    await r.operation(b=>b.id===first && b.metadataOnly && b.suspend,()=>r.page.evaluate(()=>window.wutTab.visible(false)))
+    const afterHide = r.calls.length
+    await r.operation(normal(second),()=>{})
+    assert.equal(r.calls.slice(afterHide).some(b=>b.id===first && r.full(b)),false)
+    await r.operation(normal(first),()=>r.page.evaluate(()=>window.wutTab.visible(true)))
+    assert.deepEqual(r.calls.filter(b=>b.op==='open').map(b=>b.id),[first,second])
+    assert.equal((await r.stored()).height,720)
+    assert.deepEqual(errors,[])
+  })
+
+test('a stale cross-WebView snapshot cannot restore a completed capture or lose its byte charge',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{stream:{delivery:'manual'}},false,true)
+    const hold = r.holdNext('frame')
+    await r.page.locator('#stream-refresh').click()
+    const first = await hold.received.promise
+    const stale = await r.budget()
+    assert.ok(stale.views[0][1].flight)
+    hold.release()
+    await r.charged(first.bytes)
+    // Simulate a renderer observing another page's delayed storage update
+    // from before the first response was accounted for.
+    await r.page.evaluate(previous=>localStorage.setItem('wut.stream.v1.leases',
+      JSON.stringify({...previous,time:Date.now()})),stale)
+    await r.capture()
+    await r.charged(first.bytes+r.frames[1].bytes)
+    assert.equal((await r.budget()).views[0][1].flight,undefined)
+    await r.retained()
+  })
+
+test('a standalone receiver with IndexedDB disabled retains one charge per completed request',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{stream:{delivery:'manual'}},false,true,true)
+    await r.capture()
+    await r.capture()
+    await r.charged(r.frames.reduce((sum,item)=>sum+item.bytes,0))
+    assert.equal((await r.budget()).views[0][1].flight,undefined)
     await r.retained()
   })
