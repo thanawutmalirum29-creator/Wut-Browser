@@ -1229,8 +1229,8 @@ private fun resourceReason(reason: String, th: Boolean): String {
             Metric(t("Resident WebView budget","งบจำนวน WebView"), s.customResidentCap.toString())
             Slider(value = s.customResidentCap.toFloat(), onValueChange = { engine.updateSettings(s.copy(customResidentCap = it.roundToInt().coerceIn(1, 16))) }, valueRange = 1f..16f, steps = 14)
         }
-        Text(t("Save resources recommends one live tab, requests 60 Hz and pauses idle ordinary tabs after 15 seconds. Automatic uses these settings on low-RAM phones.",
-            "โหมดประหยัดแนะนำให้โหลดทีละแท็บ ขอใช้จอ 60 Hz และพักแท็บทั่วไปที่ไม่ได้ใช้งานหลัง 15 วินาที โหมดอัตโนมัติใช้การตั้งค่านี้บนเครื่อง RAM น้อย"), fontSize = 11.sp)
+        Text(t("Save resources recommends one live tab, requests 60 Hz and pauses idle ordinary tabs after 15 seconds. Automatic uses these settings on low-RAM phones. Otherwise, while a game is visible, Automatic pauses idle ordinary tabs after 60 seconds or 30 seconds under pressure.",
+            "โหมดประหยัดแนะนำให้โหลดทีละแท็บ ขอใช้จอ 60 Hz และพักแท็บทั่วไปที่ไม่ได้ใช้งานหลัง 15 วินาที โหมดอัตโนมัติใช้การตั้งค่านี้บนเครื่อง RAM น้อย ส่วนเครื่องอื่นเมื่อแสดงเกมจะพักแท็บทั่วไปที่ไม่ได้ใช้หลัง 60 วินาที หรือ 30 วินาทีเมื่อเครื่องมีภาระสูง"), fontSize = 11.sp)
         Text(t("Full screen", "เต็มจอ"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
         FullscreenOptions(th, s.fullscreenMode) { engine.updateSettings(s.copy(fullscreenMode = it)) }
         Toggle(t("Reduce browser effects","ลดเอฟเฟกต์ของเบราว์เซอร์"),s.reduceBrowserEffects){engine.updateSettings(s.copy(reduceBrowserEffects=it))}

@@ -40,6 +40,8 @@ class GameLabActivity : ComponentActivity() {
     internal var message by mutableStateOf("")
     internal var apps by mutableStateOf<List<Launcher>?>(null)
     internal var history by mutableStateOf(listOf<HistoryEntry>())
+    internal var baseline by mutableStateOf<HistoryEntry?>(null)
+        private set
     internal var current by mutableStateOf<Reading?>(null)
     internal var seconds by mutableIntStateOf(0)
     internal var preview by mutableStateOf(false)
@@ -214,8 +216,15 @@ class GameLabActivity : ComponentActivity() {
         }
     }
 
-    internal fun chooseApp(which: Mode) {
+    internal fun chooseApp(which: Mode, compareWith: HistoryEntry? = null) {
         if (step != Step.HOME || Build.VERSION.SDK_INT < 35) return
+        if (compareWith != null) {
+            val s = compareWith.summary
+            if (which != Mode.APP_VIEW || s.mode != Mode.GAME || !s.complete || compareWith !in history) return
+            batch = s.batch
+            target = s.target
+        }
+        baseline = compareWith
         mode = which
         message = ""
         step = Step.CHOOSE
@@ -404,6 +413,8 @@ class GameLabActivity : ComponentActivity() {
         val wasService = sessionId != null
         sessionId = null
         val r = trial
+        val baselineId = baseline?.id
+        baseline = null
         trial = null
         step = Step.HOME
         current = null
@@ -428,7 +439,7 @@ class GameLabActivity : ComponentActivity() {
             val serial = generation
             // Complete a pending atomic write even if the user closes the activity.
             val write = storageScope.async {
-                runCatching { store.add(r.report(now, result, Build.VERSION.SDK_INT)) }.isSuccess
+                runCatching { store.add(r.report(now, result, Build.VERSION.SDK_INT), baselineId) }.isSuccess
             }
             lifecycleScope.launch {
                 if (!write.await() && serial == generation) fileError()

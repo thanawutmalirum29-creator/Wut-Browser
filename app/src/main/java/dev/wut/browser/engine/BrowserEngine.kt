@@ -1762,11 +1762,14 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private fun applyAdaptiveDecision(state: AdaptivePerformanceState, instrumentation: Boolean) {
         if (!settings.smartResources) return
         if (state.pressure != PressureLevel.NORMAL && !instrumentation) approvedResidents = 0
+        if (views.isEmpty()) return
         // Never overwrite encrypted history with a blank view awaiting its restore callback.
         val protectedIds = visibleIds + popupOpeners.keys + popupOpeners.values +
             restoringTabIds + pendingTabIds + pendingPopups.keys + pendingPopups.values.map { it.openerId }
+        if (views.keys.all { it in protectedIds }) return
+        // The synchronous planner never retains or mutates the live view sets.
         val decisions = ResourcePolicy.planAdaptive(tabs.toList(), protectedIds, settings, state,
-            System.currentTimeMillis(), residentIds = views.keys.toSet(), resumableIds = policySuspendedIds.toSet(),
+            System.currentTimeMillis(), residentIds = views.keys, resumableIds = policySuspendedIds,
             approvedResidents = approvedResidents)
         val decision = decisions.firstOrNull() ?: return
         val record = tab(decision.tabId) ?: return

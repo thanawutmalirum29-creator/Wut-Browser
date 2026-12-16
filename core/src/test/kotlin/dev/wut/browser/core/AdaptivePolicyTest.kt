@@ -90,6 +90,49 @@ class AdaptivePolicyTest {
             resumableIds = resumable).isEmpty())
     }
 
+    @Test fun `automatic game focus pauses only eligible idle views and respects manual modes`() {
+        val active = ordinary("active", state = TabLifecycle.Active)
+        val page = ordinary("ordinary")
+        val idle = listOf(page, ordinary("pinned").copy(pinned = true), ordinary("keep").copy(keepAlive = true),
+            ordinary("opener"), ordinary("popup", state = TabLifecycle.Unloaded).copy(openerTabId = "opener"))
+        val auto = BrowserSettings()
+        val roomy = normal.copy(recommendedResidentCap = 8)
+        for (game in listOf(active.copy(isGame = true), active.copy(cloud = CloudTarget("host", "Host")))) {
+            fun plan(at: Long, pressure: PressureLevel = PressureLevel.NORMAL, settings: BrowserSettings = auto) =
+                ResourcePolicy.planAdaptive(idle + game, setOf("active"), settings, roomy.copy(pressure = pressure), at)
+            assertTrue(plan(59_999).isEmpty())
+            assertEquals("ordinary", plan(60_000).single().tabId)
+            assertEquals(TabLifecycle.Suspended, plan(60_000).single().target)
+            val two = listOf(game, page)
+            val balanced = auto.copy(performanceMode = PerformanceMode.BALANCED)
+            assertTrue(ResourcePolicy.planAdaptive(two, setOf("active"), balanced, normal, 60_000).isEmpty())
+            assertTrue(plan(60_000, settings = custom).isEmpty())
+            val elevated = normal.copy(pressure = PressureLevel.ELEVATED)
+            assertTrue(ResourcePolicy.planAdaptive(two, setOf("active"), auto, elevated, 29_999).isEmpty())
+            assertEquals(TabLifecycle.Suspended,
+                ResourcePolicy.planAdaptive(two, setOf("active"), auto, elevated, 30_000).single().target)
+            val paused = page.copy(state = TabLifecycle.Suspended)
+            assertTrue(ResourcePolicy.planAdaptive(listOf(game, paused), setOf("active"), auto, normal, 61_000).isEmpty())
+            assertEquals(TabLifecycle.Background, ResourcePolicy.planAdaptive(listOf(active, paused), setOf("active"),
+                auto, normal, 61_000, resumableIds = setOf(page.id)).single().target)
+        }
+        assertTrue(ResourcePolicy.planAdaptive(idle + active, setOf("active"), auto, roomy, 60_000).isEmpty())
+    }
+
+    @Test fun `elevated game focus reclaims only excess residents and keeps popup parents`() {
+        val game = ordinary("playing", state = TabLifecycle.Active).copy(isGame = true)
+        val tabs = listOf(game, ordinary("parent"), ordinary("other"),
+            ordinary("deferred", state = TabLifecycle.Unloaded).copy(openerTabId = "parent"))
+        val high = normal.copy(pressure = PressureLevel.ELEVATED, recommendedResidentCap = 2)
+        fun decision(at: Long, state: AdaptivePerformanceState, visible: Set<String> = setOf(game.id)) =
+            ResourcePolicy.planAdaptive(tabs, visible, BrowserSettings(), state, at)
+        assertTrue(decision(9_999, high).isEmpty())
+        assertTrue(decision(10_000, high, emptySet()).isEmpty())
+        assertTrue(decision(10_000, high.copy(recommendedResidentCap = 3)).isEmpty())
+        assertEquals("other", decision(10_000, high).single().tabId)
+        assertEquals(TabLifecycle.Unloaded, decision(10_000, high).single().target)
+    }
+
     @Test fun `low RAM auto and eco reduce UI work and pause only ordinary idle pages`() {
         val small = PressureTracker().update(DeviceMetrics(totalMemoryBytes = 2L * 1024 * 1024 * 1024))
         val reportedLowRam = PressureTracker().update(DeviceMetrics(

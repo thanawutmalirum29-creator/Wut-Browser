@@ -89,10 +89,11 @@ selectServer(embedded)
   } catch { servers = [] }
 }
 
-async function post(origin, path, key, body = {}, keepalive = false) {
+async function post(origin, path, key, body = {}, keepalive = false, deadline = Infinity) {
   if (key && deviceGrants.has(key)) key = await resolveGrant(origin, key)
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), ['play','snapshot'].includes(path) ? 40000 : path === 'manage' ? 60000 : path === 'health' ? 5000 : 12000)
+  const timeout = ['play','snapshot'].includes(path) ? 40000 : path === 'manage' ? 60000 : path === 'health' ? 5000 : 12000
+  const timer = setTimeout(() => controller.abort(), Math.min(timeout, deadline - performance.now()))
   try {
     const response = await fetch(origin + '/api/' + path, {
       method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
@@ -451,6 +452,7 @@ function stop(s, message = '') {
   clearInterval(s.interval)
   clearInterval(s.inputKeep)
   clearTimeout(s.disconnect)
+  s.cancelResumeWait?.()
   s.cancel?.()
   s.pc?.close()
   s.video.srcObject = null
@@ -595,7 +597,8 @@ async function connect(s, key, deadline) {
   if (!current()) throw new Error('closed')
   const sdp = pc.localDescription.sdp
   if (resume && performance.now() >= deadline) throw new Error('timeout')
-  const result = resume ? await post(origin, 'resume', s.stopKey, { sdp }) :
+  if (resume && navigator.onLine === false) throw new Error('offline')
+  const result = resume ? await post(origin, 'resume', s.stopKey, { sdp }, false, deadline) :
     await post(origin, 'play', key, { game: s.game, audio, sdp, lease: s.lease })
   if (!current()) {
     if (result.stopKey) post(origin, 'stop', result.stopKey, {}, true).catch(() => {})
@@ -619,8 +622,32 @@ async function connect(s, key, deadline) {
   if (resume && !incoming.getVideoTracks().length) throw new Error('transport')
 }
 
+// Keep the original deadline during an outage. A restored connection wakes
+// this session immediately without creating a second retry loop.
+function waitForResume(s, delay, deadline) {
+  return new Promise(resolve => {
+    let timer
+    function finish() {
+      clearTimeout(timer)
+      window.removeEventListener('online', wake)
+      s.cancelResumeWait = undefined
+      resolve()
+    }
+    function wake() {
+      const remaining = deadline - performance.now()
+      if (s.ended || remaining <= 0 || navigator.onLine !== false) return finish()
+      clearTimeout(timer)
+      timer = setTimeout(wake, remaining)
+    }
+    s.cancelResumeWait = finish
+    window.addEventListener('online', wake)
+    timer = setTimeout(wake, Math.min(delay, deadline - performance.now()))
+  })
+}
+
 async function reconnect(s) {
-  if (!s.sessionId) return stop(s, t('Legacy host disconnected.', 'โฮสต์รุ่นเดิมหลุดการเชื่อมต่อ'))
+  if (s.ended || s.reconnecting) return
+  if (!s.sessionId || !s.stopKey) return stop(s, t('Legacy host disconnected.', 'โฮสต์รุ่นเดิมหลุดการเชื่อมต่อ'))
   s.reconnecting = true
   clearTimeout(s.disconnect)
   releaseInput(s)
@@ -629,7 +656,7 @@ async function reconnect(s) {
   let delay = 400
   while (!s.ended && performance.now() < deadline) {
     s.pc.close()
-    await new Promise(resolve => setTimeout(resolve, delay))
+    await waitForResume(s, delay, deadline)
     if (s.ended) return
     if (performance.now() >= deadline) break
     try {
