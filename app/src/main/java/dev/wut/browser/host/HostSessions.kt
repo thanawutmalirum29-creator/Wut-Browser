@@ -343,7 +343,7 @@ internal class HostSessions(
                 // Only the transport can count this image. A probe, a missed draw or
                 // an unchanged hash must never raise the measured send rate.
                 if (!reply.isNull("data") && reply.optString("data").isNotEmpty()) receipt?.counter = tab.sentFrames
-                result.put("sentFps", tab.sentFrames.rate()).put("snapshotLoad", load.level)
+                result.put("sentFps", tab.sentFrames.rate()).put("snapshotLoad", load.level).put("paused", tab.muted)
             }
             return result
         } finally { tab.pending-- }

@@ -6,8 +6,6 @@ import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,7 +45,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -68,7 +65,6 @@ import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.engine.RoomActions
 import dev.wut.browser.engine.CloudMachine
 import dev.wut.browser.engine.DirectFailure
-import dev.wut.browser.engine.DirectInvitation
 import dev.wut.browser.engine.DirectIssue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
@@ -758,72 +754,6 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     }
 }
 
-private fun directMessage(issue: DirectIssue, th: Boolean): String {
-    fun t(en: String, thai: String) = if (th) thai else en
-    return when (issue) {
-        DirectIssue.INVALID -> t("Use a WUT1 / WUT2 code from a trusted host.", "ใช้รหัส WUT1 / WUT2 จากเครื่องที่ไว้ใจ")
-        DirectIssue.EXPIRED -> t("Check the clock. WUT1 lasts 10 minutes and WUT2 lasts 5.", "ตรวจนาฬิกา รหัส WUT1 ใช้ได้ 10 นาที และ WUT2 ใช้ได้ 5 นาที")
-        DirectIssue.DENIED -> t("Access denied. Check for a used code or revoked device.", "เครื่องปฏิเสธสิทธิ์ ตรวจว่ารหัสใช้แล้วหรือถูกเพิกถอน")
-        DirectIssue.WSS -> t("Check WebSocket (WSS) access.", "ตรวจว่าเครือข่ายอนุญาต WebSocket (WSS)")
-        DirectIssue.RATE -> t("Too many requests. Try again later.", "คำขอมากเกินไป โปรดลองอีกครั้งภายหลัง")
-        DirectIssue.STORAGE -> t("Cannot update saved hosts.", "แก้ไขรายชื่อเครื่องที่บันทึกไว้ไม่ได้")
-        DirectIssue.OFFLINE -> t("No connection. Check the host, address and clock. NAT or CGNAT may block direct access without a relay.", "เชื่อมไม่ได้ ตรวจโฮสต์ ที่อยู่ และเวลา NAT หรือ CGNAT อาจปิดกั้นการเชื่อมโดยตรงเมื่อไม่มี Relay")
-    }
-}
-
-@Composable private fun DirectPairing(engine: BrowserEngine, th: Boolean, available: Boolean, paired: (CloudMachine) -> Unit) {
-    fun t(en: String, thai: String) = if (th) thai else en
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    var code by remember { mutableStateOf("") }
-    var pairing by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    fun pair(image: android.net.Uri? = null) {
-        if (pairing || !available) return
-        val text = code.trim()
-        code = ""
-        pairing = true
-        error = null
-        scope.launch {
-            try {
-                val invitation = if (image == null) text else try {
-                    DirectInvitation.scan(context.contentResolver, image)
-                } catch (_: Exception) {
-                    error = t("Choose a clear QR image up to 8 MB or paste a code.", "เลือกรูป QR ที่ชัดไม่เกิน 8 MB หรือวางรหัส")
-                    return@launch
-                }
-                paired(engine.cloudDirectory.direct.pair(invitation))
-            } catch (failure: Exception) {
-                error = directMessage((failure as? DirectFailure)?.issue ?: DirectIssue.OFFLINE, th)
-            } finally { pairing = false }
-        }
-    }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) pair(uri)
-    }
-    WutTextField(th, code, { code = it.take(1205) }, enabled = available && !pairing,
-        label = { Text(t("Add Cloud Host · Connection Code", "เพิ่ม Cloud Host · รหัสเชื่อมต่อ")) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-    Row {
-        TextButton(enabled = available && !pairing && code.isNotBlank(), onClick = { pair() }) {
-            Text(if (pairing) t("Connecting…", "กำลังเชื่อมต่อ…") else t("Connect", "เชื่อมต่อ"))
-        }
-        TextButton(enabled = available && !pairing, onClick = {
-            com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(context).startScan()
-                .addOnSuccessListener { result ->
-                    val value = result.rawValue.orEmpty()
-                    if (value.length <= 1205 && value.startsWith("WUT")) { code = value; pair() }
-                    else error = directMessage(DirectIssue.INVALID, th)
-                }.addOnFailureListener { error = t("Camera unavailable. Choose an image or paste the code.",
-                    "เปิดกล้องไม่ได้ เลือกรูปหรือวางรหัสแทน") }
-        }) { Text(t("Camera", "กล้อง")) }
-        TextButton(enabled = available && !pairing, onClick = {
-            runCatching { picker.launch("image/*") }.onFailure { error = t("Paste the code instead.", "โปรดวางรหัส") }
-        }) { Text(t("Scan QR image", "สแกนรูป QR")) }
-    }
-    error?.let { Text(it) }
-}
-
 @Composable private fun NewTabDialog(engine: BrowserEngine, th: Boolean, initialUrl: String, initialGame: Boolean, libraryGame: Favorite?, onDismiss: () -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     var url by remember { mutableStateOf(initialUrl) }
@@ -839,7 +769,13 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
     LaunchedEffect(available, refresh) {
         if (!available) { machines = null; return@LaunchedEffect }
         while (true) {
-            machines = engine.cloudDirectory.discover()
+            try {
+                machines = engine.cloudDirectory.discover()
+                storageFailed = false
+            } catch (e: DirectFailure) {
+                storageFailed = true
+                dev.wut.browser.engine.CloudDiagnostics.record(e.issue)
+            }
             fetched = true
             delay(15_000)
         }
@@ -890,7 +826,7 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
         machines.orEmpty().forEach { host ->
             val status = when {
                 !host.direct -> ""
-                host.issue != null -> directMessage(host.issue, th)
+                host.issue != null -> host.issue.message(th)
                 host.available -> t("Ready", "พร้อมใช้งาน")
                 else -> t("Full", "เต็ม")
             }
@@ -956,8 +892,8 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
                 Text(t("Retry saved hosts", "เชื่อมต่อเครื่องที่บันทึกไว้อีกครั้ง"))
             }
         }
-        if (storageFailed) Text(directMessage(DirectIssue.STORAGE, th))
-        DirectPairing(engine, th, available) { host ->
+        if (storageFailed) Text(DirectIssue.STORAGE.message(th))
+        DirectPairing(engine.cloudDirectory.direct, th, available, { refresh++ }) { host ->
             machines = listOf(host) + machines.orEmpty().filterNot { it.target.id == host.target.id }
             machine = host.target
             refresh++

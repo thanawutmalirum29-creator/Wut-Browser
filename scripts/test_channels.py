@@ -65,7 +65,7 @@ class Channels(unittest.TestCase):
                 ("push", {"head_commit": {"message": "[publish-stable-v0.4.5] ship"}}),
             ]:
                 self.assertEqual(remaining(channel_for(event, payload)), [])
-        with patch("android_versions.VERSION", "0.4.5"), patch("android_versions.CODE", 21):
+        with patch("android_versions.VERSION", "0.4.6"), patch("android_versions.CODE", 22):
             with self.assertRaises(SystemExit):
                 require_release_measurements(report)
 

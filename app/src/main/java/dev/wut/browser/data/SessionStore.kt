@@ -310,7 +310,12 @@ class SessionStore(context: Context) {
     internal fun editDirectHosts(edit: DirectGrants.() -> Unit) = worker.call {
         val rows = readHosts()
         DirectGrants(rows).edit()
-        writeEncrypted(File(directory, "direct-hosts.bin"), rows.toString().toByteArray())
+        val file = File(directory, "direct-hosts.bin")
+        val encoded = rows.toString().toByteArray()
+        writeEncrypted(file, encoded)
+        // AtomicFile can report a failed rename only in logcat on some releases.
+        // Verify the staged grant is readable before spending a one-use QR.
+        check(readEncrypted(file).contentEquals(encoded)) { "Pairing storage unavailable" }
     }
 
     private fun key(file: File): SecretKey = synchronized(keyLock) {

@@ -5,6 +5,8 @@ import android.content.Context
 import android.os.PowerManager
 import android.os.SystemClock
 import dev.wut.browser.engine.DirectHosts
+import dev.wut.browser.engine.DirectIssue
+import dev.wut.browser.engine.directIssue
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.ConcurrentHashMap
@@ -52,13 +54,15 @@ internal class PrivateHost(
     private var routeChange: Job? = null
     private var relayReady = false
     private var invitation: String? = null
+    private var checks = 0
+    private var lastProblem: DirectIssue? = null
     private var addresses = emptyList<String>()
     private var lastCpu = android.os.Process.getElapsedCpuTime()
     private var lastSample = SystemClock.elapsedRealtime()
     private var cpu: Long? = null
 
     suspend fun start() {
-        addresses = withContext(Dispatchers.IO) { PeerWire.candidates() }
+        addresses = withContext(Dispatchers.IO) { runCatching { PeerWire.candidates() }.getOrDefault(emptyList()) }
         accepting = scope.launch(Dispatchers.IO) {
             while (isActive) {
                 val client = try { listener.accept() } catch (_: Exception) { break }
@@ -85,16 +89,20 @@ internal class PrivateHost(
         if (addresses.isNotEmpty() || relay != null) issue()
     }
 
+    // Android need not change its default data network when tethering starts.
+    suspend fun refreshAddresses() {
+        val updated = withContext(Dispatchers.IO) { runCatching { PeerWire.candidates() }.getOrNull() } ?: return
+        if (updated != addresses) {
+            addresses = updated
+            invitation = runCatching { grants.refreshInvite(updated, relay != null, relay?.let(PeerWire::hash)) }.getOrNull()
+        }
+    }
+
     fun networkChanged() {
         refresh?.cancel()
         refresh = scope.launch {
             delay(750)
-            val updated = withContext(Dispatchers.IO) { runCatching { PeerWire.candidates() }.getOrDefault(emptyList()) }
-            if (updated != addresses) {
-                addresses = updated
-                invitation = null
-                grants.forgetInvite()
-            }
+            refreshAddresses()
             // Keep current capabilities and live tabs. Never reissue a ticket silently.
             if (relay != null) {
                 registration?.cancelAndJoin()
@@ -147,7 +155,12 @@ internal class PrivateHost(
 
     private suspend fun handle(input: ByteArray): Reply? {
         received.addAndGet(input.size.toLong())
-        val req = runCatching { withContext(Dispatchers.Main) { grants.accept(input) } }.getOrNull() ?: return null
+        val req = try { withContext(Dispatchers.Main) { grants.accept(input) } }
+        catch (e: PeerGrants.ClockRejected) {
+            withContext(Dispatchers.Main) { lastProblem = DirectIssue.CLOCK }
+            val error = JSONObject().put("ok", false).put("error", "clock")
+            return Reply(PeerWire.seal(grants.id, e.replyKey, error, input), null)
+        } catch (_: Exception) { return null }
         val result = JSONObject()
         val receipt = if (req.body.optString("op") == "frame") FrameReceipt() else null
         try {
@@ -168,17 +181,28 @@ internal class PrivateHost(
             }
             result.put("ok", true).put("value", value)
         } catch (e: Exception) {
-            result.put("ok", false).put("error", (e as? HostRejection)?.code ?: "denied")
+            val code = (e as? HostRejection)?.code ?: when (req.body.optString("op")) {
+                "open" -> "open"
+                "frame" -> "capture"
+                else -> "denied"
+            }
+            withContext(Dispatchers.Main) { lastProblem = HostRejection(code).directIssue() }
+            result.put("ok", false).put("error", code)
         }
         return Reply(PeerWire.seal(grants.id, req.key, result, input), receipt.takeIf { result.optBoolean("ok") })
     }
 
     private fun issue() {
-        invitation = runCatching { grants.invite(addresses, relay != null) }.getOrNull()
+        invitation = runCatching { grants.invite(addresses, relay != null, relay?.let(PeerWire::hash)) }.getOrNull()
     }
 
     fun manage(action: String?, value: String, done: () -> Unit) {
         when (action) {
+            "check" -> scope.launch {
+                refreshAddresses()
+                checks++
+                done()
+            }
             "invite" -> scope.launch {
                 addresses = withContext(Dispatchers.IO) { runCatching { PeerWire.candidates() }.getOrDefault(emptyList()) }
                 issue()
@@ -201,7 +225,7 @@ internal class PrivateHost(
                     done()
                 }
             }
-            "name" -> value.filterNot(Char::isISOControl).trim().take(48).takeIf { it.isNotEmpty() }?.let {
+            "name" -> value.filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }.trim().take(48).takeIf { it.isNotEmpty() }?.let {
                 name = it
                 settings.edit().putString("name", it).apply()
             }
@@ -246,6 +270,8 @@ internal class PrivateHost(
             .put("dashboard", tabs.dashboard())
             .put("code", invitation.takeIf { now < grants.expires }).put("expires", grants.expires)
             .put("peerId", grants.id).put("relayOrigin",relay.orEmpty())
+            .put("checks", checks).put("listening", healthy).put("problem", lastProblem?.name)
+            .put("ipv4", addresses.count { ':' !in it }).put("ipv6", addresses.count { ':' in it })
             .put("lan", addresses.isNotEmpty()).put("relay", relayReady)
             .put("public", addresses.any { !PeerWire.address(it).isSiteLocalAddress && !it.startsWith("fc") && !it.startsWith("fd") })
             .put("sent", sent.get()).put("received", received.get()).put("cpu", cpu)

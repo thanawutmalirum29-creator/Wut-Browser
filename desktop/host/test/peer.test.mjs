@@ -122,3 +122,14 @@ test('browser relay requires exact owner-approved sites and host IDs', async t =
   assert.equal((await check(site,'a'.repeat(64))).status,403)
   assert.equal((await fetch(url+host.id,{method:'POST',headers:{origin:site},body:'no'})).status,415)
 })
+
+test('a different configured relay never receives a WUT2 packet', async t => {
+  const {host} = fixture()
+  const ticket = parseCode(host.issue([], true, 'a'.repeat(64)).code)
+  const original = globalThis.fetch
+  t.after(() => { globalThis.fetch=original })
+  let sent = false
+  globalThis.fetch = async () => { sent = true; throw Error('unexpected') }
+  await assert.rejects(call(ticket,{op:'pair'},'https://different.example.org'))
+  assert.equal(sent,false)
+})

@@ -26,7 +26,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import dev.wut.browser.MainActivity
 import dev.wut.browser.core.UrlPolicy
-import dev.wut.browser.engine.CloudDirectory
+import dev.wut.browser.engine.*
+import dev.wut.browser.ui.DirectPairing
 import dev.wut.browser.ui.WutTextField
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -39,10 +40,9 @@ internal fun NativeCloudPanel(activity: MainActivity, th: Boolean, allowed: Bool
     val direct = remember { CloudDirectory(activity.applicationContext).direct }
     var saved by remember { mutableStateOf(listOf<Pair<String,String>>()) }
     var selected by remember { mutableStateOf("") }
-    var code by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    var failure by remember { mutableStateOf(false) }
+    var failure by remember { mutableStateOf<DirectIssue?>(null) }
     var session by remember { mutableStateOf<NativeSession?>(null) }
     val scope = rememberCoroutineScope()
     fun t(en: String, thai: String) = if (th) thai else en
@@ -58,10 +58,10 @@ internal fun NativeCloudPanel(activity: MainActivity, th: Boolean, allowed: Bool
     fun runAction(action: suspend () -> Unit) {
         if (busy || !allowed) return
         busy = true
-        failure = false
+        failure = null
         scope.launch {
             try { action() } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { failure = true } finally { busy = false }
+            catch (e: Exception) { failure = CloudDiagnostics.record(e.directIssue()) } finally { busy = false }
         }
     }
     LaunchedEffect(allowed) { if (allowed) runAction { refresh() } else close() }
@@ -76,17 +76,10 @@ internal fun NativeCloudPanel(activity: MainActivity, th: Boolean, allowed: Bool
                 if (active != null && allowed) NativePlayer(activity, active, th)
                 else Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    WutTextField(th, code, { code = it.take(1205) }, Modifier.fillMaxWidth(), enabled = !busy,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        label = { Text(t("Invitation", "รหัสเชิญ") + " WUT1 / WUT2") })
-                    Button({
-                        runAction {
-                            val invitation = code.trim()
-                            code = ""
-                            selected = direct.pair(invitation).target.id
-                            refresh()
-                        }
-                    }, enabled = code.isNotBlank() && !busy) { Text(t("Pair host", "จับคู่โฮสต์")) }
+                    DirectPairing(direct, th, allowed && !busy, { runAction { refresh() } }) { host ->
+                        if (host.issue == null) selected = host.target.id
+                        runAction { refresh() }
+                    }
                     saved.forEach { (id, label) ->
                         FilterChip(selected == id, { selected = id }, label = { Text(label) }, enabled = !busy)
                     }
@@ -102,7 +95,7 @@ internal fun NativeCloudPanel(activity: MainActivity, th: Boolean, allowed: Bool
                         }
                     }, enabled = !busy && selected.isNotBlank() && address != null) { Text(t("Connect", "เชื่อมต่อ")) }
                     if (busy) LinearProgressIndicator()
-                    if (failure) Text(t("Check the invitation, device access and connection.", "ตรวจสอบรหัสเชิญ สิทธิ์อุปกรณ์ และเครือข่าย"))
+                    failure?.let { Text(it.message(th)) }
                 }
             }
         }
@@ -205,7 +198,9 @@ private class CloudControls(private val session: NativeSession) {
                     batch[batch.lastIndex] = next else batch.add(next)
             }
             held = true
-            withContext(Dispatchers.IO) { session.input(batch) }
+            try { withContext(Dispatchers.IO) { session.input(batch) } }
+            catch (e: CancellationException) { throw e }
+            catch (e: Exception) { throw DirectFailure(e.directIssue(DirectIssue.CONTROL)) }
             if (batch.last().optString("type") == "release") held = false
         }
     }
@@ -235,6 +230,8 @@ private fun ColumnScope.NativePlayer(activity: MainActivity, session: NativeSess
                     val attempt = retry
                     val input = CloudControls(session)
                     var video: NativeVideo? = null
+                    var opened = false
+                    var pendingFrames = 0
                     try {
                         status = t("Connecting…","กำลังเชื่อมต่อ…")
                         withContext(Dispatchers.IO) {
@@ -242,6 +239,7 @@ private fun ColumnScope.NativePlayer(activity: MainActivity, session: NativeSess
                             if (release) session.input(listOf(RemoteInput.game("release")))
                         }
                         release = false
+                        opened = true
                         canStream = session.rate > 0
                         if (!canStream) wantVideo = false
                         coroutineScope {
@@ -272,6 +270,7 @@ private fun ColumnScope.NativePlayer(activity: MainActivity, session: NativeSess
                                               catch (_: LinkageError) { /* no native decoder */ }
                                         }
                                         if (active == null) {
+                                            if (wantVideo) CloudDiagnostics.record(DirectIssue.VIDEO)
                                             video?.close()
                                             video = null
                                             wantVideo = false
@@ -281,7 +280,10 @@ private fun ColumnScope.NativePlayer(activity: MainActivity, session: NativeSess
                                     val stream = video != null
                                     val (result, decoded) = withContext(Dispatchers.IO) {
                                         val reply = session.frame(known, stream)
-                                        reply to if (!stream && !reply.isNull("data")) decodeSnapshot(reply.getString("data")) else null
+                                        val image = if (stream || reply.isNull("data")) null else try {
+                                            decodeSnapshot(reply.getString("data"))
+                                        } catch (_: Exception) { throw DirectFailure(DirectIssue.RECEIVER) }
+                                        reply to image
                                     }
                                     if (decoded != null) {
                                         frame = decoded
@@ -289,7 +291,16 @@ private fun ColumnScope.NativePlayer(activity: MainActivity, session: NativeSess
                                     }
                                     if (stream && session.peer && !result.optBoolean("videoActive")) wantVideo = false
                                     audioAvailable = video?.hasAudio == true
-                                    if (stream || decoded != null || known != null && frame != null) {
+                                    if (result.optBoolean("paused")) {
+                                        controls = null
+                                        status = t("Paused by host", "โฮสต์พักการส่งภาพ")
+                                    } else if (!stream && decoded == null && (known == null || result.optBoolean("framePending"))) {
+                                        if (++pendingFrames >= 10) {
+                                            controls = null
+                                            status = CloudDiagnostics.record(DirectIssue.SENDER).message(th)
+                                        }
+                                    } else {
+                                        pendingFrames = 0
                                         controls = input
                                         status = if (stream) "WebRTC" else "JPEG"
                                         failures = 0
@@ -301,7 +312,8 @@ private fun ColumnScope.NativePlayer(activity: MainActivity, session: NativeSess
                     } catch (e: CancellationException) { throw e }
                     catch (e: Exception) {
                         failures++
-                        status = t("Disconnected", "ขาดการเชื่อมต่อ")
+                        val issue = e.directIssue(if (opened) DirectIssue.OFFLINE else DirectIssue.OPEN)
+                        status = CloudDiagnostics.record(issue).message(th)
                         if (e !is IOException || failures >= 3) failures = 3
                     } finally {
                         controls = null

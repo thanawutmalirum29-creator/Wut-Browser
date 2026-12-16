@@ -1,6 +1,8 @@
 package dev.wut.browser.ui
 
 import android.Manifest
+import dev.wut.browser.engine.CloudDiagnostics
+import dev.wut.browser.engine.DirectIssue
 import android.app.NotificationManager
 import android.provider.Settings
 import android.graphics.Bitmap
@@ -41,6 +43,9 @@ import kotlinx.coroutines.delay
 internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Boolean = false) {
     fun t(en: String, thai: String) = if (th) thai else en
     var state by remember { mutableStateOf("off") }
+    var checking by remember { mutableStateOf(false) }
+    var checked by remember { mutableStateOf(false) }
+    var listenFailed by remember { mutableStateOf(false) }
     var sessions by remember { mutableIntStateOf(0) }
     var lastReport by remember { mutableLongStateOf(0) }
     var details by remember { mutableStateOf(JSONObject()) }
@@ -77,7 +82,16 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
                 }
                 activeMode = HostMode.entries.firstOrNull { it.name == intent.getStringExtra(CloudHostService.MODE) } ?: offered
                 state = intent.getStringExtra("state") ?: "off"
+                val previous = details.optInt("checks")
                 details = JSONObject(intent.getStringExtra("details") ?: "{}")
+                listenFailed = intent.getBooleanExtra("listenFailed", false)
+                if (state == "failed") CloudDiagnostics.record(DirectIssue.HOST)
+                if (listenFailed) CloudDiagnostics.record(DirectIssue.LISTEN)
+                DirectIssue.entries.find { it.name == details.optString("problem") }?.let(CloudDiagnostics::record)
+                if (details.optInt("checks") > previous) {
+                    checking = false
+                    checked = true
+                }
                 sessions = intent.getIntExtra("sessions", 0)
                 lastReport = SystemClock.elapsedRealtime()
             }
@@ -138,6 +152,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
                 else t("Text only", "โหมดข้อความ"), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
             Text(when {
                 state == "ready" -> t("Listening · $sessions tabs", "รอการเชื่อมต่อ · $sessions แท็บ")
+                state == "connecting" && listenFailed -> DirectIssue.LISTEN.message(th)
                 state == "connecting" -> t("Preparing private host…", "กำลังเตรียมโฮสต์ส่วนตัว…")
                 state == "failed" -> t("Cannot start this host. Check the network and restart Wut.", "เปิดโฮสต์ไม่ได้ ตรวจเครือข่ายแล้วเปิด Wut ใหม่")
                 state == "permission" -> t("Allow notifications to show Stop.", "อนุญาตการแจ้งเตือนเพื่อแสดงปุ่มหยุด")
@@ -175,7 +190,10 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
             runCatching { activity.startActivity(intent) }
         }) { Text(t("Open notification settings", "เปิดตั้งค่าการแจ้งเตือน")) }
     }
-    if (state != "ready") return
+    if (state != "ready") {
+        if (state == "failed" || listenFailed) ExportCloudLog(th)
+        return
+    }
     OutlinedButton({ show = !show }, Modifier.fillMaxWidth()) {
         Text(t("Manage host · code and devices", "จัดการโฮสต์ · รหัสและอุปกรณ์"))
     }
@@ -223,13 +241,27 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
     var name by remember(details.optString("name")) { mutableStateOf(details.optString("name")) }
     WutTextField(th, name, { name = it.take(48) }, label = { Text(t("Device name", "ชื่อเครื่อง")) })
     TextButton({ manage("name", name) }, enabled = name.isNotBlank()) { Text(t("Save name", "บันทึกชื่อ")) }
+    TextButton({
+        checking = true
+        manage("check")
+    }) { Text(t("Check connection", "ตรวจสอบการเชื่อมต่อ")) }
+    if (checking) LinearProgressIndicator()
+    if (checked) {
+        Text(if (details.optBoolean("listening")) t("Listening on TCP 49637 · inbound access unverified",
+            "เปิดรับ TCP 49637 แล้ว ยังไม่ยืนยันว่าเครื่องอื่นติดต่อได้") else DirectIssue.LISTEN.message(th))
+        Text("IPv4 · " + details.optInt("ipv4") + "   IPv6 · " + details.optInt("ipv6"))
+        DirectIssue.entries.find { it.name == details.optString("problem") }?.let {
+            Text(t("Last error · ", "ข้อผิดพลาดล่าสุด · ") + it.message(th))
+        }
+    }
+    ExportCloudLog(th)
     val route = details.optString("relayOrigin")
     var relay by remember(route) { mutableStateOf(route) }
     var editRoute by remember { mutableStateOf(false) }
-    TextButton({ editRoute = !editRoute }) { Text(t("Web connection · Relay","เชื่อมต่อเว็บ · Relay")) }
+    TextButton({ editRoute = !editRoute }) { Text(t("Android / Web · Relay","เชื่อมต่อ Android / เว็บ · Relay")) }
     if (editRoute) {
-        Text(t("Ask the relay operator to allow this Host ID and your Web origin. Enter the same HTTPS origin in Wut Web, then create a new code.",
-            "ให้ผู้ดูแล Relay อนุญาต Host ID นี้กับเว็บไซต์ Wut ที่ใช้ กรอกที่อยู่ HTTPS เดียวกันใน Wut Web แล้วสร้างรหัสใหม่"),fontSize=12.sp)
+        Text(t("Ask the relay operator to allow this Host ID and your Web origin. Enter the same HTTPS origin on the receiver, then create a new code.",
+            "ให้ผู้ดูแล Relay อนุญาต Host ID นี้กับเว็บไซต์ Wut ที่ใช้ กรอกที่อยู่ HTTPS เดียวกันในเครื่องรับ แล้วสร้างรหัสใหม่"),fontSize=12.sp)
         SelectionContainer { Text(details.optString("peerId"),fontSize=12.sp) }
         WutTextField(th,relay,{ relay = it.trim().take(262) },label={ Text("https://relay.example.org") })
         val valid = relay.isBlank() || DirectHosts.publicOrigin(relay)

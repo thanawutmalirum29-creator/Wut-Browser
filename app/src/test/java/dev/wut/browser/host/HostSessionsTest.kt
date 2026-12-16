@@ -187,10 +187,12 @@ class HostSessionsTest {
         assertTrue(HostEgress.allowed(site))
         val address = InetAddress.getByName("1.1.1.1")
         var lookups = 0
-        assertEquals(address, HostEgress.resolve("game.example:443", {
+        val v6 = InetAddress.getByName("2606:4700:4700::1111")
+        val other = InetAddress.getByName("2606:4700:4700::1001")
+        assertEquals(listOf(v6, address, other), HostEgress.resolve("game.example:443", {
             assertEquals("game.example.", it)
             lookups++
-            arrayOf(address)
+            arrayOf(v6, other, address, v6)
         }, { false }))
         assertEquals(1, lookups)
         listOf("10.1.2.3", "192.168.0.1", "169.254.169.254", "168.63.129.16", "172.31.255.255",

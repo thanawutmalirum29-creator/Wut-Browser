@@ -49,13 +49,17 @@ internal object HostEgress {
         authority: String,
         lookup: (String) -> Array<InetAddress> = InetAddress::getAllByName,
         local: (InetAddress) -> Boolean = { NetworkInterface.getByInetAddress(it) != null },
-    ): InetAddress {
+    ): List<InetAddress> {
         require(authority.endsWith(":443"))
         val name = authority.removeSuffix(":443").lowercase()
         require(domain(name))
         val answers = lookup("$name.")
         require(answers.isNotEmpty() && answers.all { publicAddress(it) && !local(it) })
-        return answers.first()
+        // Pin a single fully validated DNS answer set. Give the other family
+        // a chance before retrying additional addresses on a broken stack.
+        val first = answers.first()
+        val other = answers.firstOrNull { it.address.size != first.address.size }
+        return (listOfNotNull(first, other) + answers).distinct()
     }
 }
 
@@ -92,13 +96,15 @@ internal class HostTunnel : AutoCloseable {
         }
         val request = head.toString().substringBefore("\r\n").split(' ')
         require(request.size == 3 && request[0] == "CONNECT" && request[2] in setOf("HTTP/1.0", "HTTP/1.1"))
-        val ip = HostEgress.resolve(request[1])
-        // Never perform a second name lookup between validation and connect.
-        Socket().use { upstream ->
+        val addresses = HostEgress.resolve(request[1]).take(4)
+        // Fail over only before the CONNECT acknowledgement, never replay page traffic.
+        for (ip in addresses) {
+            val upstream = Socket()
             clients.add(upstream)
             try {
                 if (!scope.isActive || client.isClosed) return
-                upstream.connect(InetSocketAddress(ip, 443), 10_000)
+                try { upstream.connect(InetSocketAddress(ip, 443), 10_000 / addresses.size) }
+                catch (_: java.io.IOException) { continue }
                 client.soTimeout = 120_000
                 upstream.soTimeout = 120_000
                 client.getOutputStream().write("HTTP/1.1 200 Connection Established\r\n\r\n".toByteArray())
@@ -107,7 +113,11 @@ internal class HostTunnel : AutoCloseable {
                     runCatching { client.close() }
                 }
                 input.copyTo(upstream.getOutputStream())
-            } finally { clients.remove(upstream) }
+                return
+            } finally {
+                clients.remove(upstream)
+                upstream.close()
+            }
         }
     }
 
