@@ -99,7 +99,7 @@ async function run() {
         await fs.unlink(join(profile,'DevToolsActivePort')).catch(e=>{if(e.code!=='ENOENT')throw e})
       }
       const open=portable?launchPortable:launch
-      const session=await open(binary,profile)
+      const session=await open(binary,profile,portable)
       try {
         const {app,page}=session
         assert.equal(await page.locator('.top-actions .version').textContent(),ver+' · Desktop')

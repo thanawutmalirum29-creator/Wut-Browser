@@ -11,7 +11,7 @@ const assert = require('node:assert/strict')
 const {chromium} = require('playwright-core')
 const {closeApp, cleanupSmoke} = require('./close-app.cjs')
 
-async function launchPortable(executable, directory) {
+async function launchPortable(executable, directory, nativeClose = false) {
   const child = spawn(executable, ['--user-data-dir=' + directory,
     '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0'], {stdio:'ignore'})
   let browser, page, ended
@@ -30,9 +30,24 @@ async function launchPortable(executable, directory) {
   function close() {
     return closeApp(child, async () => {
       // Closing the CDP connection alone only detaches Playwright.
-      try { await page?.close() }
-      finally { await browser?.close() }
-    }, 'Portable wrapper')
+      try {
+        if (!nativeClose || !page) return await page?.close()
+        // Close the native window, not a CDP target with attached tab views.
+        // Only address the browser process reported by this disposable profile.
+        const session = await browser.newBrowserCDPSession()
+        const {processInfo} = await session.send('SystemInfo.getProcessInfo')
+        const pid = processInfo.find(p => p.type === 'browser')?.id
+        assert.ok(Number.isSafeInteger(pid) && pid > 1)
+        await session.detach()
+        const powershell = [
+          '$ErrorActionPreference = "Stop"',
+          '$app = Get-Process -Id ' + pid,
+          'if (!$app.CloseMainWindow()) { throw "Cannot close the test window" }'
+        ].join('\n')
+        await require('node:util').promisify(require('node:child_process').execFile)(
+          'powershell.exe', ['-NonInteractive', '-NoProfile', '-Command', powershell], {timeout:10000})
+      } finally { await browser?.close() }
+    }, 'Portable wrapper', nativeClose ? 45000 : 15000)
   }
   try {
     const endpoint = await wait(async () => {
