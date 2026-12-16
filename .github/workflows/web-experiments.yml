@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '8b028d9bc21222069fa9719c4669acd268cf3a04' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.2] Package without further tests (#44)')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '21ba439cbc0a7c07db0c5b48964b4a0187bb06e3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.3] Ship room controls with local checks only (#45)')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:
