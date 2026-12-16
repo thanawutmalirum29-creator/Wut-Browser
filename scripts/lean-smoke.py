@@ -173,6 +173,16 @@ def request_video():
 
 def test():
     check(not d.adb("shell", "pm", "path", PACKAGE, check=False).strip(), "Use a fresh emulator")
+    # Keep the full storage form in view when the keyboard is dismissed.
+    # Adjust only dp scaling on this disposable installer device. The pixel
+    # dimensions and both separate performance workflows stay unchanged.
+    pixels = d.adb("shell", "wm", "size").strip()
+    d.adb("shell", "wm", "density", "180")
+    time.sleep(3)
+    density = d.adb("shell", "wm", "density").strip()
+    check("Override density: 180" in density, "Installer test layout not applied")
+    check(d.adb("shell", "wm", "size").strip() == pixels, "Display size changed")
+    print("Installer viewport", pixels, "at 180 dpi", flush=True)
     d.isolate_network()
     d.prepare_capture()
     d.adb("shell", "svc", "power", "stayon", "true")
