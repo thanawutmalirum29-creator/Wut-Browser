@@ -38,6 +38,14 @@ def check_apk(path, cert, code, split=False):
     command(TOOLS/"zipalign", "-c", "-P", "16", "4", path)
 
 
+def verify_jni(z):
+    # Both base APKs must already provide these Java bindings before a native split can work.
+    dex = b"".join(z.read(name) for name in z.namelist() if name.endswith(".dex"))
+    for symbol in (b"Lorg/jni_zero/JniZero;", b"setJniClassLoader", b"Lorg/webrtc/PeerConnectionFactory;"):
+        if symbol not in dex:
+            raise ValueError(f"Missing WebRTC binding in {z.filename}: {symbol!r}")
+
+
 def sign(source, target, keys):
     with tempfile.TemporaryDirectory() as tmp:
         aligned = Path(tmp)/"aligned.apk"
@@ -68,6 +76,8 @@ def pack(full, core, keys, out, code, abis):
     check_apk(full, cert, code+1)
     out.mkdir(exist_ok=True, parents=True)
     with zipfile.ZipFile(core) as base, zipfile.ZipFile(full) as bundle:
+        verify_jni(base)
+        verify_jni(bundle)
         if any(n.endswith("/"+NATIVE) for n in base.namelist()):
             raise ValueError("Native module found in Core")
         for abi in abis:

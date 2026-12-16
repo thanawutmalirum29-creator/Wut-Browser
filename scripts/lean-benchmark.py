@@ -23,6 +23,9 @@ publisher.write_text(replace(publisher.read_text(),
     """val hardware = HardwareVideoEncoderFactory(egl.eglBaseContext, false, false) { codec ->
             plan.encoders.any { it.name == codec.name }
         }""", "val hardware = org.webrtc.SoftwareVideoEncoderFactory()"))
+for point in ("PeerConnectionFactory.initialize(", "val root = EglBase.create()", "val engine = PeerConnectionFactory.builder()"):
+    publisher.write_text(replace(publisher.read_text(), point,
+        'android.util.Log.i("WutTabVideo","Entering '+point+'")\n                '+point))
 main = src/"MainActivity.kt"
 entry = replace(main.read_text(), "import android.Manifest", """import android.Manifest
 import kotlinx.coroutines.launch

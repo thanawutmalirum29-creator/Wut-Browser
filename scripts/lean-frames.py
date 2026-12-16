@@ -34,12 +34,18 @@ def measure(variant):
     launch = adb("shell", "am", "start", "-W", "-n", PACKAGE+"/dev.wut.browser.MainActivity",
                  "--ez", "ownedBenchmark", "true")
     assert "Status: ok" in launch, launch
-    for _ in range(160):
+    for _ in range(140):
         time.sleep(1)
         log = adb("logcat", "-d", "-v", "raw", "-s", "WutTabVideo:I", "AndroidRuntime:E")
         if "MEASURED" in log or "FAILED" in log or "FATAL EXCEPTION" in log:
             break
+        if not subprocess.run(["adb","shell","pidof",PACKAGE],capture_output=True).stdout:
+            break
     print(variant, log[-3200:], flush=True)
+    if "MEASURED" not in log:
+        crash = adb("logcat", "-d", "-b", "crash", "-v", "brief")
+        print(crash[:3200], flush=True)
+        print(adb("shell", "dumpsys", "activity", "exit-info", PACKAGE)[:1200])
     assert "MEASURED" in log
     samples = [json.loads(line.split("SAMPLE ")[1]) for line in log.splitlines() if "SAMPLE {" in line]
     assert [s["target"] for s in samples] == [15, 30]
