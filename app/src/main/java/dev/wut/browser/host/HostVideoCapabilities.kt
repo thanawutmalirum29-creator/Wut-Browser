@@ -33,7 +33,7 @@ internal class HostVideoCapabilities(
         /** Query once off the UI thread. No encoder, image, screen capture or network access. */
         fun discover(): HostVideoCapabilities {
             // Older Android versions cannot attest hardware acceleration. Avoid name heuristics.
-            if (Build.VERSION.SDK_INT < 29) return HostVideoCapabilities()
+            if (!dev.wut.browser.BuildConfig.WUT_HOST_VIDEO || Build.VERSION.SDK_INT < 29) return HostVideoCapabilities()
             val devices = runCatching { MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos }
                 .getOrNull() ?: return HostVideoCapabilities()
             val candidates = mutableListOf<Candidate>()
