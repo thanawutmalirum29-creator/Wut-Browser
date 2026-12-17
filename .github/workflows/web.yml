@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'd5b4310a4ff7a14bb1e60367033bb1d4b4582c73' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.6] Enable one-scan hosting and keyboard preferences')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'eb0fb69d252e889fb8f097da8821d76da271e751' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.7] Update installed Web builds and repair QR pairing')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from cloud_evidence import channel_for, remaining, validate_report, workloads, require_release_measurements
 from merge_evidence import REPO
@@ -49,36 +50,40 @@ class Channels(unittest.TestCase):
                 remaining("stable", invalid)
 
     def test_short_stable_release_requires_all_measurements_and_accurate_status(self):
+        with patch("android_versions.VERSION", "0.4.6"), patch("android_versions.CODE", 22):
+            self.check_short_release()
+        with self.assertRaises(SystemExit):
+            require_release_measurements(self.short_report())
+
+    def short_report(self):
         proof = [dict(streams=n, minutes=m) for n, m in workloads("smoke")]
-        report = dict(cloudPlay=proof, cloudEndurance="not_run", baseChannel="smoke", releaseChannel="stable")
+        return dict(cloudPlay=proof, cloudEndurance="not_run", baseChannel="smoke", releaseChannel="stable")
+
+    def check_short_release(self):
+        report = self.short_report()
+        proof = report["cloudPlay"]
         require_release_measurements(report)
         for bad in (dict(cloudPlay=proof[:-1]), dict(cloudPlay=proof + proof[:1]),
                     dict(cloudPlay=proof + [dict(streams=8, minutes=120)]),
                     dict(cloudEndurance="verified"), dict(baseChannel="preview"), dict(releaseChannel="preview")):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
                 require_release_measurements(dict(report, **bad))
-        from unittest.mock import patch
-        with patch("android_versions.VERSION", "0.4.6"), patch("android_versions.CODE", 22):
-            require_release_measurements(report)
-            for event, payload in [
-                ("pull_request", {"pull_request": {"title": "[qualify-shards] 0.4.6", "head": {"repo": {"full_name": REPO}}}}),
-                ("push", {"head_commit": {"message": "[publish-stable-v0.4.6] ship"}}),
-            ]:
-                self.assertEqual(remaining(channel_for(event, payload)), [])
-        with patch("android_versions.VERSION", "0.4.7"), patch("android_versions.CODE", 23):
-            with self.assertRaises(SystemExit):
-                require_release_measurements(report)
+        for event, payload in [
+            ("pull_request", {"pull_request": {"title": "[qualify-shards] 0.4.6", "head": {"repo": {"full_name": REPO}}}}),
+            ("push", {"head_commit": {"message": "[publish-stable-v0.4.6] ship"}}),
+        ]:
+            self.assertEqual(remaining(channel_for(event, payload)), [])
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "smoke"), ("cloud", "stable")]:
-            pr = {"title": "[qualify-" + marker + "-v0.4.6] candidate", "head": {"repo": {"full_name": REPO}}}
+            pr = {"title": "[qualify-" + marker + "-v0.4.7] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")
         for tier in ("preview", "stable"):
-            policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.4.6] ship"}})
-            self.assertEqual(policy, "smoke")
-            self.assertEqual(remaining(policy), [])
+            policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.4.7] ship"}})
+            self.assertEqual(policy, "stable" if tier == "stable" else "smoke")
+            self.assertEqual(remaining(policy), [30, 60, 120] if tier == "stable" else [])
         with self.assertRaises(SystemExit):
             channel_for("workflow_dispatch", {"inputs": {"channel": "preview"}})
         self.assertEqual(channel_for("workflow_dispatch", {"inputs": {"channel": "stable"}}), "stable")

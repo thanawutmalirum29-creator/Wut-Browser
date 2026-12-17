@@ -50,7 +50,7 @@ class DeliveryTest(unittest.TestCase):
         bundle = b'x'*1200000
         digest = hashlib.sha256(bundle).hexdigest()
         old, new = 'sha256:'+'b'*64, 'sha256:'+'c'*64
-        receipt = dict(version="0.4.6", imageSha256=digest, imageSize=len(bundle))
+        receipt = dict(version="0.4.7", imageSha256=digest, imageSize=len(bundle))
         info = {"Image":old, "Config":{"Env":["WUT_DIRECT_ORIGIN=https://wut.example.test", "PRIVATE=excluded"]},
                 "Mounts":[{"Destination":"/opt/wut/desktop/public/direct.mjs"}]}
         def fake(*args, **kwargs):
@@ -93,11 +93,17 @@ class DeliveryTest(unittest.TestCase):
                     archive.writestr(name, name.encode())
             return file
         shared = ['classes.dex', 'AndroidManifest.xml', 'assets/cloud/unified.js']
-        libs = [f'lib/{abi}/stream.so' for abi in ABIS]
-        base = contents(apk(shared + libs))
-        for abi, lib in zip(ABIS, libs):
-            compare(base, apk(shared + [lib]), abi)
-            with self.assertRaises(SystemExit):
-                compare(base, apk(shared[1:] + [lib]), abi)
-            with self.assertRaises(SystemExit):
-                compare(base, apk(shared + libs), abi)
+        libs = {abi: [f'lib/{abi}/liblkjingle_peerconnection_so.so'] for abi in ABIS}
+        for abi in ABIS:
+            if abi != "x86":
+                libs[abi] += [f'lib/{abi}/libxul.so', f'lib/{abi}/libmozglue.so']
+        all_libs = [file for files in libs.values() for file in files]
+        gecko = ['assets/omni.ja']
+        base = contents(apk(shared + gecko + all_libs))
+        for abi in ABIS:
+            selected = shared + libs[abi] + ([] if abi == "x86" else gecko)
+            compare(base, apk(selected), abi)
+            for invalid in (selected[1:], shared + all_libs, shared + libs[abi][1:] + gecko,
+                            shared + libs[abi] + (gecko if abi == "x86" else [])):
+                with self.subTest(abi=abi, files=invalid), self.assertRaises(SystemExit):
+                    compare(base, apk(invalid), abi)
