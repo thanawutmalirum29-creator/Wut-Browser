@@ -63,6 +63,7 @@ android {
         jniLibs.useLegacyPackaging = true
     }
     lint { abortOnError = true }
+    sourceSets.getByName("androidTest").kotlin.srcDir(rootProject.file("core/src/roomFixtures/kotlin"))
     // System picker tests require the separate chart fixture on a disposable API 35 emulator.
     if (providers.gradleProperty("wutProjectionTests").orNull == "true") {
         sourceSets.getByName("androidTest").kotlin.srcDir("src/projectionTest/java")
