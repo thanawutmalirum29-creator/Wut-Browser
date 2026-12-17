@@ -54,6 +54,37 @@ try {
   }
   await load('<button aria-label="คำเชิญใหม่"> </button><button>ข้อความ</button>')
   assert.equal((await inspect('INVITE'))[0],'ENVELOPE')
+  await load('<button aria-label="คำเชิญใหม่">✉</button><button aria-label="ข้อความ">✉</button>')
+  assert.equal((await inspect('INVITE'))?.[0],'ENVELOPE', 'Invitation name on the icon button')
+  for (const content of ['<button>✉</button>', '<button aria-label="ข้อความ">✉</button>',
+    '<button aria-label="คำเชิญใหม่">ยกเลิก</button>']) {
+    await load(content)
+    assert.equal(await inspect('INVITE'),null,content)
+  }
+  // Two distinct targets in one pane. The button only exists after opening the envelope.
+  await page.setViewportSize({width:176,height:396})
+  const envelope = '<button id="mail"><span role="img" aria-label="คำเชิญเล่นเกม" style="display:block;width:25px;height:22px"></span></button>'
+  await load(envelope + envelope)
+  assert.equal(await inspect('INVITE'), null)
+  await load(envelope.replace('คำเชิญเล่นเกม','ข้อความ'))
+  assert.equal(await inspect('INVITE'), null)
+  await load(envelope)
+  await page.evaluate(html => {
+    window.taps = []
+    document.querySelector('#mail').onclick = () => {
+      window.taps.push('envelope')
+      document.body.innerHTML = html
+      for (const button of document.querySelectorAll('button')) button.onclick = () => window.taps.push(button.textContent)
+    }
+  }, join)
+  for (const target of ['ENVELOPE','JOIN']) {
+    const [kind,x,y] = await inspect('INVITE')
+    assert.equal(kind,target)
+    assert.deepEqual(await inspect('INVITE',false,x,y),[kind,x,y])
+    await page.mouse.click(x*176,y*396)
+  }
+  assert.deepEqual(await page.evaluate(() => window.taps), ['envelope','เข้าร่วม'])
+  await page.setViewportSize({width:360,height:800})
   await load(join)
   assert.equal((await inspect('INVITE'))[0],'JOIN')
   await load(join.replace('คำเชิญใหม่','อื่น ๆ'))
@@ -67,7 +98,9 @@ try {
   assert.equal(await inspect('START'),null)
   await page.goto('https://wut-cloud.invalid/receiver/unified.html')
   await load('<main><canvas id="snapshot" style="width:360px;height:800px;pointer-events:none" width="360" height="720"></canvas></main><div id="details" hidden></div>')
-  await page.evaluate(()=>{window.wutTab={info:()=>({url:'https://www.wolvesville.com/?play',status:'Online'})}})
+  await page.evaluate(()=>{window.wutTab={roomReady:()=>false,info:()=>({url:'https://www.wolvesville.com/?play',status:'Online'})}})
+  assert.equal(await inspect('INVITE',true),null,'stale background picture is never a touch target')
+  await page.evaluate(()=>{window.wutTab.roomReady=()=>true})
   assert.deepEqual(await inspect('INVITE',true),['FRAME',0,.05,1,.9])
   await page.evaluate(()=>{window.wutTab.info=()=>({url:'https://www.wolvesville.com/?play',status:'Offline'})})
   assert.equal(await inspect('INVITE',true),null)

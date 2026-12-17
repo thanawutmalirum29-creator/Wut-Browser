@@ -43,6 +43,13 @@
   let retired = false
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
+  // 'Online' also covers suspended metadata-only replies. Never let a room
+  // action use the retained canvas until the host has confirmed its contents.
+  let currentSnapshotReady = false, videoAtWake = 0
+  const roomReady = () => visible() && connected && !retired && !closed && state === 'Online' &&
+    !fitting && !applying && !inputPaused && !held && !buffered && !pendingActions &&
+    (video.hidden ? !image.hidden && currentSnapshotReady && !pendingFrames :
+      video.readyState >= 2 && !video.paused && video.currentTime !== videoAtWake)
   // CSS pixels, not device pixels. Keep the full aspect ratio when a large
   // pane exceeds the Host's compositor budget. Ignore hidden/zero-sized panes.
   const paneSize = () => {
@@ -135,7 +142,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = ['Web 0.4.7 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = ['Web 0.4.8 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -199,6 +206,9 @@
   }
   function advance(fitOnly = false,preserveDemand = false) {
     epoch++
+    // Neither the retained frame nor an input ACK confirms the next screen.
+    currentSnapshotReady = false
+    videoAtWake = video.currentTime
     // Only an internal Auto Fit transition can retain a consumed one-shot
     // image request. User settings/input, visibility and network changes end
     // that intent even when their old response is still being decoded.
@@ -344,6 +354,8 @@
   }
   function status(value, reason = '') {
     if (state === 'Online' && value !== 'Online') {
+      currentSnapshotReady = false
+      videoAtWake = video.currentTime
       // A frame can reconnect before an earlier control ACK comes back.
       // Retire the whole old queue, including its open batch and local holds.
       inputEpoch++
@@ -452,6 +464,8 @@
     timer = setTimeout(poll, delay)
   }
   function stopVideo() {
+    currentSnapshotReady = false
+    videoAtWake = 0
     const pc = streaming
     streaming = null
     videoRate = rtpJitter = rtpLost = undefined
@@ -630,6 +644,7 @@
             URL.revokeObjectURL(next)
           }
         }
+        if (result.data || (known && result.hash === known)) currentSnapshotReady = true
         // Count a corrupt frame as a failure only, and ignore stale decodes.
         network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host,
           androidAuto: result.snapshotV2 === true && result.adaptiveFps === 10 &&
@@ -1018,7 +1033,7 @@
     }
   }
 
-  window.wutTab = { info, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
+  window.wutTab = { info, roomReady, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality(change = {},deferred = false) {

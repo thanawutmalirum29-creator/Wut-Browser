@@ -1,6 +1,12 @@
-# Wut Browser 0.4.7 · In development
+# Wut Browser 0.4.8 · Stable update
 
-[PR #52 handoff](docs/HANDOFF_047.md) covers Android guest tabs, shared apps, local tests and release recovery. The last published Stable is 0.4.6.
+[PR #53](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/53) extends all four Android game buttons to every open Wolvesville tab. The [focused API 37 run](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49993120054) on 6e7d5c4 used offline HTML and a canvas mask in WebView 145. Three hidden invitations were accepted in four game tabs. No live game or physical phone was used. The Cloud receiver checks used a simulated Host.
+
+The [release controls](docs/RELEASE_PIPELINE.md) bind the focused packaging run to the 0.4.7 production pin commit. Android uses versionCode 24 with the same app ID and signing identity. Confirm [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) and the production web pin for publication status.
+
+## 0.4.7 · Published
+
+[PR #52 handoff](docs/HANDOFF_047.md) covers Android guest tabs, shared apps, local tests and release recovery.
 
 The Web launcher checks build identity independently of the version and activates updates after confirmation. See [release notes](docs/RELEASE_NOTES.md) for pairing and data retention and [local results](docs/WEB_047.md) for the test scope. Android dev.wut.browser code 23 keeps the existing production key and uses the five verified 0.4.6 (22) bases. Publish Web, Android, Windows, Linux and Cloud Host together. The [one-time packaging approval](docs/RELEASE_PIPELINE.md) applies only to the specified parent and exact squash title for #52. Close retires a dedicated session. Its number can be reused with a fresh identity. Legacy single-profile Android hosts still share site storage within their paired receiver. Check GitHub Latest and the production pin for publication status.
 

@@ -358,7 +358,7 @@ test('paired receiver negotiates 15 and 30, suspends, reconnects and falls back 
     assert.equal(await page.locator('#rate option[value="15"]').evaluate(option=>option.disabled && option.hidden),true)
     await page.locator('#mode').selectOption('auto')
     const playing = () => page.waitForFunction(()=>!document.querySelector('video').hidden &&
-      document.querySelector('video').videoWidth===640)
+      document.querySelector('video').videoWidth===640 && window.wutTab.roomReady())
     for (const rate of [15,30]) {
       if (rate===30) await page.evaluate(()=>{window.receiverFixture.inspectAnswer=true})
       await page.locator('#rate').selectOption(String(rate))
@@ -374,10 +374,12 @@ test('paired receiver negotiates 15 and 30, suspends, reconnects and falls back 
     assert.equal(await page.evaluate(()=>window.receiverFixture.samples.some(s=>s?.mode==='rtc' && s.painted!=null)),false)
     await page.evaluate(()=>window.wutTab.visible(false))
     await page.waitForFunction(()=>window.receiverFixture.calls.some(c=>c.suspend) && !document.querySelector('video').srcObject)
+    assert.equal(await page.evaluate(()=>window.wutTab.roomReady()),false)
     await page.evaluate(()=>window.wutTab.visible(true))
     await playing()
     await page.context().setOffline(true)
     await page.waitForFunction(()=>window.wutTab.info().status==='Offline' && !document.querySelector('video').srcObject)
+    assert.equal(await page.evaluate(()=>window.wutTab.roomReady()),false)
     await page.setViewportSize({width:960,height:540})
     await page.waitForTimeout(400)
     assert.deepEqual((await r.calls()).filter(c=>c.prepareVideo).map(c=>c.prepareVideo),[15,30,30],
@@ -426,3 +428,29 @@ test('paired video stays unavailable with a shared snapshot budget',async t => {
   assert.equal((await r.calls()).some(c=>c.op==='rtc'),false)
   await r.unchanged()
 })
+
+test('room commands wait for a fresh picture on the same Cloud session after a hidden tab wakes',
+  {timeout:20000}, async t => {
+    const r = await receiver(t, {limit:0, video:true})
+    await r.page.waitForFunction(() => window.wutTab.roomReady())
+    const previous = await r.page.evaluate(() => {
+      window.wutTab.visible(false)
+      window.receiverFixture.pendingDraws = 2
+      return document.querySelector('#snapshot').dataset.frame
+    })
+    assert.equal(await r.page.evaluate(() => window.wutTab.roomReady()), false)
+    await r.page.waitForFunction(() => window.receiverFixture.calls.some(x => x.suspend))
+    assert.equal(await r.page.evaluate(() => {
+      window.wutTab.visible(true)
+      return window.wutTab.roomReady()
+    }), false)
+    await r.page.waitForFunction(() => window.receiverFixture.pendingDraws < 2)
+    await r.page.waitForFunction(old => window.wutTab.roomReady() &&
+      document.querySelector('#snapshot').dataset.frame !== old, previous)
+    assert.equal(await r.page.evaluate(() => {
+      window.dispatchEvent(new Event('online'))
+      return window.wutTab.roomReady()
+    }), false, 'The connection change invalidates the pre-recovery image')
+    await r.page.waitForFunction(() => window.wutTab.roomReady())
+    await r.unchanged()
+  })

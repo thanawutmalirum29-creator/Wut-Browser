@@ -72,11 +72,12 @@ function fixture(modern, scenario) {
   })
   const api=vm.runInContext(`
     let state='Online',connected=true,closed=false,seq=0,inputEpoch=0,queue=Promise.resolve(),held,alternate,inputDelay;
+    let currentSnapshotReady=true,videoAtWake=0; const video={currentTime:1};
     const pressed=new Set(),encoder=new TextEncoder();let touchScroll=modern;
     ${functions}
     ({control,status,idle:()=>queue,frame:value=>{acknowledge(value);${frameTransition}},
       support:value=>{touchScroll=value},
-      inspect:()=>({state,seq,keys:[...remoteKeys],pointer:remotePointer,paused:inputPaused,
+      inspect:()=>({state,seq,keys:[...remoteKeys],pointer:remotePointer,paused:inputPaused,currentSnapshotReady,videoAtWake,
         pending:pendingCleanup&&{seq:pendingCleanup.seq,commands:pendingCleanup.commands}})})
   `,context)
   return {api,requests,events,hostKeys,elements,hostPointer:()=>hostPointer,hostSeq:()=>hostSeq,
@@ -88,6 +89,8 @@ test('an unsupported interrupted pointer pauses new input until a supported clea
   await r.api.control({op:'game',type:'down',x:0.4,y:0.3})
   r.api.status('Offline');r.api.frame(r.hostSeq());await r.api.idle()
   assert.equal(r.api.inspect().state,'Online','the same reachable session remains available for viewing')
+  assert.equal(r.api.inspect().currentSnapshotReady,false,'No room tap from a pre-recovery snapshot')
+  assert.equal(r.api.inspect().videoAtWake,1)
   assert.equal(r.api.inspect().paused,true)
   assert.equal(r.elements.get('#status').textContent,'Input paused')
   assert.match(r.elements.get('#reason').textContent,/Stop this tab and reopen it to resume controls/)

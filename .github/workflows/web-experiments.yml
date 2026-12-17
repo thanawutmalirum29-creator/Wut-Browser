@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'f83461839aac16991bf1e1c5cb73ac405e7ec2fb' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.7] Open Android Cloud screens without a tab quota')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '1e894f32019660a40689547c7649f6064447bd85' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.8] Check every open Wolvesville tab for Android game buttons')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

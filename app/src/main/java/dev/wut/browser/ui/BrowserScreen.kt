@@ -165,18 +165,15 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         onDispose { engine.cancelRoomGesture() }
     }
     fun roomCommand(command: RoomCommand) {
-        if (roomBusy || reviewing || visible.isEmpty() || visible != engine.visibleIds.toList()) return
+        if (roomBusy || reviewing) return
         roomBusy = true
         val epoch = engine.roomEpoch
-        // Capture the visible documents on this tap, before yielding to the next frame.
+        // Snapshot all open game tabs on this tap, before yielding to the next frame.
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val sent = try { roomActions.send(command) } finally { roomBusy = false }
+            val dispatch = try { roomActions.send(command) } finally { roomBusy = false }
             if (epoch != engine.roomEpoch) return@launch
-            val label = command.label(th)
-            val result = if (sent == 0) t("No matching “$label” button", "ไม่พบปุ่ม “$label”")
-                else t("“$label” sent to $sent of ${visible.size} panes", "ส่ง “$label” แล้ว $sent จาก ${visible.size} จอ")
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(result)
+            snackbar.showSnackbar(dispatch.summary(command, th))
         }
     }
     fun openIndependent(url: String, isGame: Boolean) {
@@ -302,7 +299,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         .onSizeChanged { deckHeight = it.height })
                 }
                 if (roomPanel) {
-                    RoomPanel(th, visible.size, visible.any { !engine.isPopup(it) && RoomControls.allowed(engine.tab(it)?.url) },
+                    RoomPanel(th, visible.size, RoomControls.targets(engine.tabs).size,
                         full, dismiss = { roomPanel = false }, command = ::roomCommand,
                         focusPanes = { focusOrigin = engine.selectedId }, split = { splitPicker = true },
                         fullscreen = { if (full) activity.leaveFullscreen() else activity.requestFullscreen() },
