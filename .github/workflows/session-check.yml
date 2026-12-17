@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 6e7d5c4b2fdaf5cdcea49c64fe08402f6af5960d
+          ref: 134a8db81fdf2e41bf903ab78b6dd38b012b65a1
           persist-credentials: false
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
@@ -23,9 +23,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
         with:
           cache-read-only: false
-      - name: Build debug session fixtures for 6e7d5c4b2fdaf5cdcea49c64fe08402f6af5960d
+      - name: Build debug session fixtures for 134a8db81fdf2e41bf903ab78b6dd38b012b65a1
         run: |
-          test "$(git rev-parse HEAD^{tree})" = 64103cb4843f76ac4a8e6514558c83374ce71396
+          test "$(git rev-parse HEAD^{tree})" = f8faa8ad5c17eab1b8898c2e5c8291b3eee346a6
           sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0'
           bash gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

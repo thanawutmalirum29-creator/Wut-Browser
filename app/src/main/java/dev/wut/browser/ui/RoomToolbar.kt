@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.wut.browser.core.*
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.engine.RoomDispatch
 import kotlin.math.roundToInt
 
 @Composable
@@ -126,6 +127,24 @@ internal fun RoomCommand.label(th: Boolean): String = when (this) {
     RoomCommand.START -> if (th) "เริ่มเกม" else "Start game"
     RoomCommand.CONTINUE -> if (th) "ดำเนินการต่อ" else "Continue"
     RoomCommand.REPLAY -> if (th) "เล่นกับเพื่อนอีกครั้ง" else "Play with friends again"
+}
+
+internal fun RoomDispatch.summary(command: RoomCommand, th: Boolean): String {
+    fun t(en: String, thai: String) = if (th) thai else en
+    val checked = total - unavailable
+    val invite = command == RoomCommand.INVITE
+    val button = if (invite) t("Join", "เข้าร่วม") else command.label(th)
+    return listOfNotNull(
+        t("Checked $checked/$total game tabs", "ตรวจแล้ว $checked/$total แท็บเกม"),
+        when {
+            sent > 0 -> t("Tapped “$button” in $sent", "แตะ “$button” $sent จอ")
+            awaitingJoin > 0 || checked == 0 -> null
+            invite -> t("No invitation envelope or Join button found", "ไม่พบซองคำเชิญหรือปุ่ม “เข้าร่วม”")
+            else -> t("No “$button” button found", "ไม่พบปุ่ม “$button”")
+        },
+        if (awaitingJoin > 0) t("Envelope only in $awaitingJoin", "แตะได้เฉพาะซอง $awaitingJoin จอ") else null,
+        if (unavailable > 0) t("$unavailable unavailable", "ยังไม่พร้อม $unavailable จอ") else null,
+    ).joinToString(" · ")
 }
 
 @Composable

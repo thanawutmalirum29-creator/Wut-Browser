@@ -1,6 +1,8 @@
 package dev.wut.browser
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.util.Base64
 import android.net.Uri
 import android.os.Debug
 import android.os.Process
@@ -22,6 +24,7 @@ import dev.wut.browser.core.DEFAULT_PROFILE
 import dev.wut.browser.core.TEST_URL
 import dev.wut.browser.core.WOLVESVILLE_URL
 import dev.wut.browser.core.RoomCommand
+import dev.wut.browser.core.roomMask
 import dev.wut.browser.engine.RoomActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -95,7 +98,7 @@ class BrowserDeviceTest {
             ready(id)
             val html = """<!doctype html><html><head><meta charset="utf-8">
               <meta name="viewport" content="width=device-width,initial-scale=1">
-              <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+              <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
               <style>button{display:block;width:160px;height:60px}</style></head>
               <body><script>window.taps = []</script>$body</body></html>"""
             main {
@@ -116,28 +119,43 @@ class BrowserDeviceTest {
             onclick="taps.push('mail');this.remove();document.getElementById('dialog').hidden=false">✉</button>""" +
             invitation.replace("role=", "hidden role="))
         val opened = game(invitation)
-        // Supply only pixels on this tab, using the same anonymous mask as RoomControlsTest.
-        // A read from the foreground window would find the room instead of this envelope.
+        // No text, accessibility labels or actual game assets on this tab. Change
+        // its pixels only when the delivered event is inside the expected control.
+        val frames = JSONArray()
+        for (state in listOf("lobby", "invitation", "room", "continue", "replay")) {
+            val height = if (state in listOf("continue", "replay")) 966 else 746
+            val bitmap = Bitmap.createBitmap(roomMask(state), 574, height, Bitmap.Config.ARGB_8888)
+            val png = java.io.ByteArrayOutputStream()
+            try { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, png)) } finally { bitmap.recycle() }
+            frames.put("data:image/png;base64," + Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP))
+        }
         val canvas = game("""<canvas width="574" height="746"
                 style="position:fixed;top:0;left:0;width:min(100vw,76vh);height:auto"></canvas>
             <script>
               const page = document.querySelector('canvas'), ctx = page.getContext('2d')
-              ctx.fillStyle='#719cbf'; ctx.fillRect(0,0,574,746)
-              ctx.fillStyle='#fff'; ctx.fillRect(10,575,100,91)
-              ctx.fillStyle='#e43c74'; ctx.fillRect(18,575,84,60)
-              ctx.fillStyle='#fff'
-              for (const rect of [[18,575,32,2],[70,575,32,2],[18,575,2,23],[100,575,2,23]]) ctx.fillRect(...rect)
-              for (const [i,w] of [26,14,7,2].entries()) {
-                ctx.fillRect(18,629-6*i,w,6); ctx.fillRect(102-w,629-6*i,w,6)
+              const targets = [['mail',10,575,110,666],['join',445,463,545,487],['start',418,546,566,624],
+                ['continue',92,549,482,647],['replay',157,876,493,960]]
+              const images = ($frames).map(src => {const img = new Image(); img.src=src; return img})
+              let i = 0
+              function paint() {
+                if (i === images.length) return ctx.clearRect(0,0,page.width,page.height)
+                page.height = images[i].naturalHeight
+                page.style.width = page.height === 746 ? 'min(100vw,76vh)' : 'min(100vw,58vh)'
+                ctx.drawImage(images[i],0,0)
               }
-              ctx.fillStyle='#222536'
-              for (const rect of [[54,589,16,10],[51,593,24,20],[45,603,30,9],[60,609,12,8]]) ctx.fillRect(...rect)
-              page.onclick = event => {
-                const x=event.offsetX*574/page.clientWidth, y=event.offsetY*746/page.clientHeight
-                if (x<10 || x>110 || y<575 || y>666) return taps.push('miss')
-                taps.push('canvas'); page.remove(); document.getElementById('dialog').hidden=false
-              }
-            </script>""" + invitation.replace("role=", "hidden role="))
+              Promise.all(images.map(img => img.decode())).then(() => {
+                paint()
+                page.onclick = event => {
+                  const x=event.offsetX*page.width/page.clientWidth, y=event.offsetY*page.height/page.clientHeight
+                  if (i >= targets.length) return taps.push('extra')
+                  const [label,l,t,r,b]=targets[i]
+                  if (x<l || x>r || y<t || y>b) return taps.push('miss')
+                  taps.push(label); i++; paint()
+                }
+                window.painted = true
+              })
+            </script>""")
+        waitFor("Anonymous canvas frames decoded") { javascript(canvas, "window.painted") == "true" }
         val room = game("""<button>เชิญ</button><button id="go">เริ่มเกม</button>
             <script>document.getElementById('go').onclick = function () {
               taps.push(['start','continue','replay'][taps.length])
@@ -157,7 +175,7 @@ class BrowserDeviceTest {
             ", canvas=" + javascript(canvas, "taps.join(',')"), 3, result.sent)
         waitFor("Envelope before Join, with no repeated touches") {
             javascript(mail, "taps.join(',')") == "\"mail,join\"" &&
-                javascript(canvas, "taps.join(',')") == "\"canvas,join\"" &&
+                javascript(canvas, "taps.join(',')") == "\"mail,join\"" &&
                 javascript(opened, "taps.join(',')") == "\"join\""
         }
         assertEquals("\"\"", javascript(room, "taps.join(',')"))
@@ -174,12 +192,14 @@ class BrowserDeviceTest {
         for ((command, expected) in listOf(RoomCommand.START to "start",
             RoomCommand.CONTINUE to "start,continue", RoomCommand.REPLAY to "start,continue,replay")) {
             val dispatch = send(command)
-            assertEquals("$command on hidden room: $dispatch", 1, dispatch.sent)
+            assertEquals("$command on hidden room: $dispatch, canvas=" + javascript(canvas, "taps.join(',')"),
+                2, dispatch.sent)
             assertEquals(4, dispatch.total)
             assertEquals("\"$expected\"", javascript(room, "taps.join(',')"))
+            assertEquals("\"mail,join,$expected\"", javascript(canvas, "taps.join(',')"))
         }
         assertEquals("\"mail,join\"", javascript(mail, "taps.join(',')"))
-        assertEquals("\"canvas,join\"", javascript(canvas, "taps.join(',')"))
+        assertEquals("\"mail,join,start,continue,replay\"", javascript(canvas, "taps.join(',')"))
         assertEquals("\"join\"", javascript(opened, "taps.join(',')"))
         main {
             assertEquals(TabLifecycle.Suspended, engine.tab(opened)?.state)

@@ -15,8 +15,8 @@ android {
         applicationId = "dev.wut.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 23
-        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.4.7"
+        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 24
+        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.4.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Keep instrumentation and older clients on the universal package.
@@ -63,6 +63,7 @@ android {
         jniLibs.useLegacyPackaging = true
     }
     lint { abortOnError = true }
+    sourceSets.getByName("androidTest").kotlin.srcDir(rootProject.file("core/src/roomFixtures/kotlin"))
     // System picker tests require the separate chart fixture on a disposable API 35 emulator.
     if (providers.gradleProperty("wutProjectionTests").orNull == "true") {
         sourceSets.getByName("androidTest").kotlin.srcDir("src/projectionTest/java")
