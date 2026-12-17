@@ -374,15 +374,10 @@ jobs:
     steps:
       - *checkout
       - *prepare
-      - name: Verify tag, channel, stable Latest and every public download
+      - name: Verify all downloads, promote Web and confirm the live Stable version
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/release_pipeline.py post
-      - name: Promote the verified production Web archive
-        if: env.RELEASE_CHANNEL == 'stable' && env.RELEASE_TAG != 'v0.4.6'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/release_pipeline.py promote-web
       - *seal
       - *failure
       - *upload

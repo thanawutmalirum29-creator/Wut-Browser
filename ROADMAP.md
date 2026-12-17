@@ -1,5 +1,11 @@
 # Wut Browser — Roadmap และเกณฑ์เผยแพร่
 
+## 0.4.6 · Stable ทุกแพลตฟอร์ม
+
+ใช้ [เว็บหลักและ PWA](https://wut-browser-web.pages.dev/) หรือ [ดาวน์โหลดรุ่น 0.4.6](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.4.6) สำหรับ Android, Windows, Linux และ Cloud Host หากมีแท็บเดิมเปิดอยู่ให้บันทึกงานก่อนเปิดใช้รุ่นใหม่ ไม่ต้องล้างข้อมูล
+
+เปิด Cloud Host บนเครื่องส่ง รอให้พร้อม จากนั้นเปิด [หน้าสแกน QR](https://wut-scan-qr.thanawutmalirum29.workers.dev/) บน iPad แล้วแตะ **สแกน QR** ไม่ต้องกรอก Relay เอง
+
 ## 0.4.5 · Cloud Host และการแชร์แท็บ
 
 เปิด **Cloud Host** ที่เครื่องส่ง แล้วสแกน QR จาก **Native Cloud** หรือหน้าเพิ่มแท็บของเครื่องรับ กด **ตรวจสอบการเชื่อมต่อ** เพื่อดูเส้นทางและยืนยันสิทธิ์ หากต่างเครือข่ายและเชื่อมตรงไม่ได้ ต้องอนุญาต Relay เดียวกันบนทั้งสองเครื่อง ดู [วิธีเชื่อมต่อและผลทดสอบ](docs/CLOUD_HOST_045.md) และ [APK รวม](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.4.5/wut-browser-0.4.5.apk)

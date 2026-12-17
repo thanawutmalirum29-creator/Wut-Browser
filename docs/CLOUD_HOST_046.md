@@ -1,6 +1,6 @@
 # 0.4.6 focused checks
 
-For the new web receiver use [Scan QR](https://wut-scan-qr.thanawutmalirum29.workers.dev/). The production Pages archive remains pinned to Web 0.4.3. The scanner and its Worker have a separate origin and separate browser storage. Existing installations and profiles keep their own local data. Pair once on the new site. WUT1 and WUT2 pairing still require user action.
+For the new web receiver use [Scan QR](https://wut-scan-qr.thanawutmalirum29.workers.dev/). The primary Pages site now uses the verified Web 0.4.6 release. The dedicated scanner is the origin authorized by the separate relay for browser pairing. The scanner and its Worker have a separate origin and separate browser storage. Existing installations and profiles keep their own local data. Pair once on the new site. WUT1 and WUT2 pairing still require user action.
 
 ## Findings
 
