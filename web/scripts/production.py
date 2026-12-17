@@ -10,7 +10,7 @@ import zipfile
 root = Path(__file__).resolve().parents[1]
 pin = json.loads((root / "production-web.json").read_text())
 tag, name = pin["release"], pin["archive"]
-if not re.fullmatch(r"v\d+\.\d+\.\d+", tag) or not re.fullmatch(r"wut-web-\d+\.\d+\.\d+-static\.zip", name):
+if not re.fullmatch(r"v\d+\.\d+\.\d+", tag) or name != f"wut-web-{tag[1:]}-static.zip":
     raise ValueError("Expected a production release and Web archive")
 url = f"https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/{tag}/{name}"
 raw = subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location", "--proto", "=https",
