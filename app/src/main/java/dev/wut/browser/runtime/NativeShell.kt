@@ -247,9 +247,20 @@ private fun ColumnScope.GeckoBrowser(activity: MainActivity, engine: GeckoViewEn
             if (session != null) AndroidView(factory = { context ->
                 GeckoView(context).apply {
                     setViewBackend(GeckoView.BACKEND_TEXTURE_VIEW)
-                    setOnTouchListener { _, event ->
-                        if (event.actionMasked == MotionEvent.ACTION_DOWN && engine.selected != id) engine.focus(id)
-                        false
+                    // End the current single-finger stream when a pinch begins.
+                    var multi = false
+                    setOnTouchListener { view, event ->
+                        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                            multi = false
+                            if (engine.selected != id) engine.focus(id)
+                        }
+                        if (!multi && event.pointerCount > 1) {
+                            multi = true
+                            val cancel = MotionEvent.obtain(event)
+                            cancel.action = MotionEvent.ACTION_CANCEL
+                            try { view.onTouchEvent(cancel) } finally { cancel.recycle() }
+                        }
+                        multi
                     }
                 }
             }, modifier = Modifier.fillMaxSize().then(if (engine.visible.size > 1 && engine.selected == id)

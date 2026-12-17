@@ -201,6 +201,25 @@ function restoreTabs(store, live, materialize, failed) {
   }
 }
 
+// These are Chromium zoom levels, separate from the grid's measured bounds.
+function lockZoom(wc) {
+  function restore() {
+    if (wc.isDestroyed()) return
+    if (wc.getZoomFactor() !== 1) wc.setZoomFactor(1)
+    wc.setVisualZoomLevelLimits(1, 1).catch(() => {})
+  }
+  wc.on('before-input-event', (event, input) => {
+    if ((input.control || input.meta) &&
+        ['Equal','Minus','Digit0','NumpadAdd','NumpadSubtract','Numpad0'].includes(input.code)) {
+      event.preventDefault()
+      restore()
+    }
+  })
+  wc.on('zoom-changed', event => { event.preventDefault(); restore() })
+  wc.on('did-finish-load', restore)
+  restore()
+}
+
 function createTabs(window, directory, fullscreen) {
   const { WebContentsView, View, session } = require('electron')
   const store = new TabStore(directory)
@@ -285,6 +304,7 @@ function createTabs(window, directory, fullscreen) {
       preload:path.join(__dirname, 'local-preload.cjs')
     }})
     const wc = view.webContents
+    lockZoom(wc)
     fullscreen?.observe(wc)
     const frame = new View()
     const tab = {row, view, frame, status:'loading', failures:0}
@@ -455,4 +475,4 @@ function createTabs(window, directory, fullscreen) {
     }
   }
 }
-module.exports = {createTabs, restoreTabs, TabStore, site, applyBounds, uuid}
+module.exports = {lockZoom, createTabs, restoreTabs, TabStore, site, applyBounds, uuid}

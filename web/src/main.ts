@@ -2,6 +2,7 @@ import '../../app/src/main/assets/cloud/editor.js';
 import '../../app/src/main/assets/cloud/direct-client.js';
 import '../../app/src/main/assets/cloud/keyboard.js';
 import './style.css';
+import './page-fit';
 import { setupDelivery } from './update-center';
 import './library/navigation.css';
 import './runtime-launcher.css';

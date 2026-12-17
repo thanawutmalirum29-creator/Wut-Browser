@@ -216,3 +216,27 @@ test('explicit close retires only its partition and a failed write preserves the
   assert.notEqual(replacement.profileId, first.profileId)
   assert.notEqual(replacement.sessionId, first.sessionId)
 })
+
+test('page zoom returns to one without changing the size of another tab', () => {
+  const { EventEmitter } = require('node:events')
+  const { lockZoom } = require('../tabs.cjs')
+  const page = Object.assign(new EventEmitter(), {
+    zoom:2, isDestroyed:()=>false, getZoomFactor(){ return this.zoom },
+    setZoomFactor(n){ this.zoom = n },
+    async setVisualZoomLevelLimits(min,max){ this.limits=[min,max] }
+  })
+  lockZoom(page)
+  assert.equal(page.zoom,1)
+  assert.deepEqual(page.limits,[1,1])
+  let blocked = 0
+  const event={preventDefault(){blocked++}}
+  page.zoom=1.5
+  page.emit('zoom-changed',event)
+  page.emit('before-input-event',event,{control:true,code:'Equal'})
+  page.emit('before-input-event',event,{control:true,code:'KeyC'})
+  assert.equal(blocked,2)
+  assert.equal(page.zoom,1)
+  page.zoom=0.8
+  page.emit('did-finish-load')
+  assert.equal(page.zoom,1)
+})

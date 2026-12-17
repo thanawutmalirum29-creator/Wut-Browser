@@ -165,7 +165,7 @@ function peers(directory, storage, transport) {
         save()
       }
       if (rows.get(row.id) !== row) throw Error('Host changed')
-      return {...view(row), status:'Online', sessions:h.sessions, unbounded:true, rtc:false, ping:Date.now()-start}
+      return {...view(row), status:'Online', sessions:h.sessions, gameScreens:h.gameScreens===true, unbounded:true, rtc:false, ping:Date.now()-start}
     }
     const info = async id => {
       const active = rows.get(id), candidate = pending.get(id)
@@ -214,7 +214,7 @@ function peers(directory, storage, transport) {
     }
     if (op === 'list' || op === 'saved') return (await Promise.all(ids.map(info))).filter(Boolean)
     if (op === 'select' && value === 'auto') return (await Promise.all(ids.map(info))).find(h => h?.status === 'Online')
-    const id = typeof value === 'string' ? value : op === 'session' ? value?.host : value?.id
+    const id = typeof value === 'string' ? value : op === 'session' || op === 'gameScreens' ? value?.host : value?.id
     const row = rows.get(id)
     if (!row && !pending.has(id)) return null
     if (op === 'select' || op === 'inspect' || op === 'metrics') return info(id)
@@ -223,6 +223,12 @@ function peers(directory, storage, transport) {
       for (const item of [row, pending.get(id)]) if (item) item.alias = value.alias.trim()
       save()
       return true
+    }
+    if (row && op === 'gameScreens' && row.device === value.device && ['list','frame','tap','request'].includes(value.action)) {
+      const {action, screen, frame, x, y, edge, ticket} = value
+      const reply = await send(row, {op, host:id, action, screen, frame, x, y, edge, ticket}, relay)
+      if (rows.get(id) !== row) throw Error('Host changed')
+      return reply
     }
     if (row && op === 'session' && ['open','frame','quality','back','forward','reload','control','navigate','close'].includes(value?.op)) {
       try { return {value:await send(row, value, relay)} }

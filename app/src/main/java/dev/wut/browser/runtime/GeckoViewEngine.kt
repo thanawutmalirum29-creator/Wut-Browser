@@ -113,6 +113,7 @@ internal class GeckoViewEngine(context: Context) {
     }
     private fun runtime(): GeckoRuntime = runtime ?: GeckoRuntime.create(app, GeckoRuntimeSettings.Builder()
         .javaScriptEnabled(true).lowMemoryDetection(true).remoteDebuggingEnabled(false).consoleOutput(false)
+        .inputAutoZoomEnabled(false).doubleTapZoomingEnabled(false)
         .aboutConfigEnabled(false).debugLogging(false).build()).also { runtime = it }
 
     fun navigate(value: String, new: Boolean = false) {

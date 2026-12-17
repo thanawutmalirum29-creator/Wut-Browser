@@ -26,9 +26,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.4.9' || inputs.tag }}
+  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.5.0' || inputs.tag }}
   RELEASE_CHANNEL: stable
-  WUT_PACKAGE_049: ${{ github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.9] Inspect Android game buttons one full-size tab at a time') && 'yes' || 'no' }}
+  WUT_PACKAGE_050: ${{ github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.5.0] Reuse shared screens and fit Android game panes') && 'yes' || 'no' }}
   EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
 
 # Use "Re-run failed jobs" on the same run. The restore step checks each producer's
@@ -44,7 +44,7 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_sha == github.sha &&
-       startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.9] ')))
+       startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.5.0] ')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -91,7 +91,7 @@ jobs:
       - *checkout
       - *prepare
       - name: Stage only fresh packages from the approved main commit
-        if: env.WUT_PACKAGE_049 == 'yes'
+        if: env.WUT_PACKAGE_050 == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
           EVIDENCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
@@ -99,7 +99,7 @@ jobs:
           python3 scripts/package_only.py stage
           mv distribution checkpoint/
       - name: Verify Android, Cloud, Web and Desktop evidence and stage packages
-        if: env.WUT_PACKAGE_049 != 'yes'
+        if: env.WUT_PACKAGE_050 != 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
           EVIDENCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
@@ -140,7 +140,7 @@ jobs:
         run: |
           chmod +x gradlew
           tasks=(:app:lintRelease :app:assembleRelease)
-          if [[ "$WUT_PACKAGE_049" == yes ]]; then tasks=(:app:assembleRelease -x :app:lintVitalRelease); fi
+          if [[ "$WUT_PACKAGE_050" == yes ]]; then tasks=(:app:assembleRelease -x :app:lintVitalRelease); fi
           ./gradlew --no-daemon --console=plain -PwutReleaseSlices=true "${tasks[@]}"
           cp app/build/outputs/apk/release/output-metadata.json checkpoint/
           for abi in universal arm64-v8a armeabi-v7a x86 x86_64; do
@@ -157,7 +157,7 @@ jobs:
             "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 4 "$input" "checkpoint/$dest"
           done
           python3 scripts/verify-network-fixture-packaging.py checkpoint/app-release-unsigned.apk --expect-fixtures no
-          if [[ "$WUT_PACKAGE_049" != yes ]]; then zip -rq checkpoint/release-build-reports.zip app/build/reports; fi
+          if [[ "$WUT_PACKAGE_050" != yes ]]; then zip -rq checkpoint/release-build-reports.zip app/build/reports; fi
       - *seal
       - *failure
       - *upload
@@ -256,7 +256,7 @@ jobs:
       - *upload
 
   upgrade:
-    if: ${{ !(github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.9] Inspect Android game buttons one full-size tab at a time')) }}
+    if: ${{ !(github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.5.0] Reuse shared screens and fit Android game panes')) }}
     needs: [sign]
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -294,7 +294,7 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.sign.result == 'success' &&
           (needs.upgrade.result == 'success' ||
-           (needs.upgrade.result == 'skipped' && github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.9] Inspect Android game buttons one full-size tab at a time'))) }}
+           (needs.upgrade.result == 'skipped' && github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.5.0] Reuse shared screens and fit Android game panes'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -304,7 +304,7 @@ jobs:
         run: |
           set -euo pipefail
           mv inputs/validate/distribution distribution
-          if [[ "$WUT_PACKAGE_049" != yes ]]; then
+          if [[ "$WUT_PACKAGE_050" != yes ]]; then
             mv inputs/upgrade/evidence evidence
             cp inputs/build/release-build-reports.zip distribution/
             zip -rq distribution/signed-upgrade-evidence.zip evidence/signed-upgrade

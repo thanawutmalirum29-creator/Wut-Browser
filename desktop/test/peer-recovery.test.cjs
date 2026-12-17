@@ -135,3 +135,30 @@ test('desktop session bridge preserves typed recovery and never infers it from e
     await assert.rejects(window.WutDirect('session',request),error => error.error===undefined)
   }
 })
+
+test('receiving existing games and requesting an extra screen never issue open, close or navigate', async t => {
+  const { authority, seal, open } = await import('../host/peer.mjs')
+  const host = authority({metrics: () => ({name:'Phone',unbounded:true,sessions:20,freeMiB:0})})
+  const {root,storage} = vault(t)
+  const calls=[]
+  const api = peers(root,storage,async (row,body)=>{
+    if(body.op==='gameScreens'){calls.push(body);return {status:'waiting'}}
+    const packet=seal(row,{at:Date.now(),body})
+    const reply=open(row,await host.processPacket(packet),packet).value
+    if(body.op==='info')reply.gameScreens=true
+    return reply
+  })
+  const paired=await api('pair',host.issue(['192.168.1.2']).code)
+  assert.equal(paired.gameScreens,true)
+  assert.equal(paired.sessions,20)
+  const base={host:host.id,device:paired.device,ticket:'f'.repeat(64)}
+  await api('gameScreens',{...base,action:'list'})
+  const reply=await api('gameScreens',{...base,action:'request',op:'open',url:'https://example.org'})
+  assert.equal(reply.status,'waiting')
+  assert.deepEqual(calls.map(b=>[b.op,b.action]),[['gameScreens','list'],['gameScreens','request']])
+  assert.equal(calls[1].ticket,base.ticket)
+  assert.ok(!('url' in calls[1]))
+  await assert.rejects(api('gameScreens',{...base,action:'close'}))
+  await assert.rejects(api('gameScreens',{...base,action:'tap',device:'wrong'}))
+  assert.equal(calls.length,2)
+})

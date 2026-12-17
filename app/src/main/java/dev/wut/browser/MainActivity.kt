@@ -202,6 +202,13 @@ class MainActivity : ComponentActivity(), BrowserHost {
         if (::networkMonitor.isInitialized) networkMonitor.start()
         if (::diagnostics.isInitialized && monitorVisible) diagnostics.start()
     }
+    internal val systemBrowser get() = if (::engine.isInitialized) engine else null
+    internal val gameShare by lazy { dev.wut.browser.ui.GameShare(this) }
+
+    override fun onPause() {
+        gameShare.stop()
+        super.onPause()
+    }
     override fun onStop() {
         if (::networkDiagnostics.isInitialized) networkDiagnostics.cancel("app_backgrounded")
         if (::networkMonitor.isInitialized) networkMonitor.stop()

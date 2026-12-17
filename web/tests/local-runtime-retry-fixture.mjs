@@ -14,7 +14,7 @@ export async function qualifyInitialRetry({ name, host, candidate, closure, eq, 
     context = await engines[name].launchPersistentContext(profile, { headless: true, viewport: { width: 1320, height: 1000 }, ignoreHTTPSErrors: false, ...(executablePath ? { executablePath } : {}) }); result.browser = context.browser().version();
     await observe(context, host.origin, result); const page = await context.newPage();
     page.on('response', response => { if (new URL(response.url()).pathname === '/' + closure.entry) result.responses.push({ url: response.url(), status: response.status(), fromServiceWorker: response.fromServiceWorker() }); });
-    await page.goto(host.origin); await appReady(page, '0.4.9'); await shellReady(page, candidate.manifest.build); await page.reload(); await appReady(page, '0.4.9');
+    await page.goto(host.origin); await appReady(page, '0.5.0'); await shellReady(page, candidate.manifest.build); await page.reload(); await appReady(page, '0.5.0');
     await page.locator('[data-nav="settings"]').click(); await page.locator('#language').selectOption('en'); await page.locator('[data-nav="home"]').click(); await page.locator('#open-owned-runtime').click();
     await wait(() => page.frames().some(frame => framePath(frame) === '/runtime/'), 'real Orbit before HTTP failure'); const orbit = page.frames().find(frame => framePath(frame) === '/runtime/');
     await orbit.locator('#add-game').click(); await wait(async () => (await orbit.locator('.game .status').innerText()).includes('65,536'), 'Orbit real WASM before retry'); await orbit.locator('.pause-game').click();
@@ -107,7 +107,7 @@ export async function qualifyShellRecovery({ name, candidate, closure, eq, check
     await observe(context, host.origin, result, false);
     const page = await context.newPage();
     page.on('response', response => result.responses.push({path:new URL(response.url()).pathname,status:response.status(),fromServiceWorker:response.fromServiceWorker(),csp:response.headers()['content-security-policy'] || ''}));
-    await page.goto(host.origin); await appReady(page,'0.4.9'); await shellReady(page,configuration.build); await page.reload(); await appReady(page,'0.4.9');
+    await page.goto(host.origin); await appReady(page,'0.5.0'); await shellReady(page,configuration.build); await page.reload(); await appReady(page,'0.5.0');
     eq(await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL), host.origin + '/sw.js', 'recovery uses actual root controller');
     const document = await page.evaluateHandle(() => window.document);
     const controller = await page.evaluateHandle(() => navigator.serviceWorker.controller);

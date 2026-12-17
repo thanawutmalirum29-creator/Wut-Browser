@@ -38,6 +38,7 @@ async function start() {
     window.focus()
   })
   const wc = window.webContents
+  require('./tabs.cjs').lockZoom(wc)
   const fullscreen = require('./fullscreen.cjs').createFullscreen(window)
   wc.on('will-navigate', event => event.preventDefault())
   wc.on('will-redirect', (event, _url, _inPlace, main) => { if (main) event.preventDefault() })
