@@ -2,11 +2,6 @@ package dev.wut.browser.engine
 
 import android.app.Activity
 import android.app.ActivityManager
-import android.view.Window
-import dev.wut.browser.core.BrowserTab
-import dev.wut.browser.core.TabLifecycle
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
@@ -16,12 +11,15 @@ import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.PixelCopy
+import android.view.Window
 import android.webkit.WebView
+import dev.wut.browser.core.BrowserTab
 import dev.wut.browser.core.RoomCommand
 import dev.wut.browser.core.RoomControls
 import dev.wut.browser.core.RoomPoint
 import dev.wut.browser.core.RoomTarget
 import dev.wut.browser.core.RoomVision
+import dev.wut.browser.core.TabLifecycle
 import dev.wut.browser.ui.ReceiverView
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
@@ -35,7 +33,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
@@ -107,7 +107,7 @@ internal class RoomActions(private val activity: Activity, private val engine: B
         var inspected = false
         fun valid() = active() && engine.sameRoomTab(target.tab) &&
             (target.resident == null || engine.roomResident(id) === target.resident) &&
-            (target.tab.progress != 100 || engine.roomDocument(id) == target.document)
+            (target.resident == null || target.tab.progress != 100 || engine.roomDocument(id) == target.document)
         try {
             if (!valid()) return Result(null, false)
             // Give an in-flight profile checkpoint time to finish before loading a cold tab.
@@ -125,7 +125,7 @@ internal class RoomActions(private val activity: Activity, private val engine: B
                     awaitFrame()
                     awaitFrame()
                     while (valid() && engine.roomResident(id) === view) {
-                        if (attached() && (view !is ReceiverView || receiverReady(view))) return@withTimeoutOrNull true
+                        if (attached() && pageReady(view)) return@withTimeoutOrNull true
                         delay(65)
                     }
                     false
@@ -147,7 +147,7 @@ internal class RoomActions(private val activity: Activity, private val engine: B
                     // Allow the site's event loop to handle ACTION_UP before detaching.
                     delay(120)
                     if (view is ReceiverView) withTimeoutOrNull(2000L) {
-                        while (current() && !receiverReady(view)) delay(50)
+                        while (current() && !pageReady(view)) delay(50)
                     }
                 }
             }
@@ -174,8 +174,10 @@ internal class RoomActions(private val activity: Activity, private val engine: B
         return Result(gesture.touched, inspected || gesture.touched != null)
     }
 
-    private suspend fun receiverReady(view: ReceiverView): Boolean = suspendCancellableCoroutine { pending ->
-        view.evaluateJavascript("window.wutTab?.roomReady?.() === true") {
+    private suspend fun pageReady(view: WebView): Boolean = suspendCancellableCoroutine { pending ->
+        val check = if (view is ReceiverView) "window.wutTab?.roomReady?.() === true"
+            else "!document.hidden && document.readyState === 'complete'"
+        view.evaluateJavascript(check) {
             if (pending.isActive) pending.resume(it == "true")
         }
     }

@@ -206,6 +206,9 @@
   }
   function advance(fitOnly = false,preserveDemand = false) {
     epoch++
+    // Neither the retained frame nor an input ACK confirms the next screen.
+    currentSnapshotReady = false
+    videoAtWake = video.currentTime
     // Only an internal Auto Fit transition can retain a consumed one-shot
     // image request. User settings/input, visibility and network changes end
     // that intent even when their old response is still being decoded.
@@ -351,6 +354,8 @@
   }
   function status(value, reason = '') {
     if (state === 'Online' && value !== 'Online') {
+      currentSnapshotReady = false
+      videoAtWake = video.currentTime
       // A frame can reconnect before an earlier control ACK comes back.
       // Retire the whole old queue, including its open batch and local holds.
       inputEpoch++
@@ -986,8 +991,6 @@
     const active = visible()
     if (active === wasVisible) return
     wasVisible = active
-    currentSnapshotReady = false
-    videoAtWake = video.currentTime
     reportVisibility()
     recentPaints.length = 0
     sentAt = latencyAt = -Infinity

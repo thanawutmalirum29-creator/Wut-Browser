@@ -70,6 +70,8 @@
       const names = ['คำเชิญใหม่','คำเชิญเล่นเกม','รับคำเชิญ','Game invitation','New invitation']
       const letters = controls.filter(el => {
         if (names.includes(label(el))) return true
+        // An icon can have visible text of its own. A plain inbox icon alone is ambiguous.
+        if (/^✉[\uFE0E\uFE0F]?$/.test(label(el)) && names.includes(el.getAttribute('aria-label')?.trim())) return true
         const img = el.querySelector('img,[role="img"]')
         if (!img || !shown(img) || label(el)) return false
         return names.includes(label(img)) ||

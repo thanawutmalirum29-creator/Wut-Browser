@@ -72,6 +72,7 @@ function fixture(modern, scenario) {
   })
   const api=vm.runInContext(`
     let state='Online',connected=true,closed=false,seq=0,inputEpoch=0,queue=Promise.resolve(),held,alternate,inputDelay;
+    let currentSnapshotReady=true,videoAtWake=0; const video={currentTime:1};
     const pressed=new Set(),encoder=new TextEncoder();let touchScroll=modern;
     ${functions}
     ({control,status,idle:()=>queue,frame:value=>{acknowledge(value);${frameTransition}},

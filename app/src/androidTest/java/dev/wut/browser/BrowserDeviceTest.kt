@@ -116,7 +116,11 @@ class BrowserDeviceTest {
             onclick="taps.push('mail');this.remove();document.getElementById('dialog').hidden=false">✉</button>""" +
             invitation.replace("role=", "hidden role="))
         val opened = game(invitation)
-        val room = game("""<button>เชิญ</button><button onclick="taps.push('start')">เริ่มเกม</button>""")
+        val room = game("""<button>เชิญ</button><button id="go">เริ่มเกม</button>
+            <script>document.getElementById('go').onclick = function () {
+              taps.push(['start','continue','replay'][taps.length])
+              this.textContent = ['เริ่มเกม','ดำเนินการต่อ','เล่นกับเพื่อนอีกครั้ง','จบ'][taps.length]
+            }</script>""")
         waitFor("No background view is attached to the visible window") {
             main { activity.hasWindowFocus() && engine.roomResident(mail)?.parent == null &&
                 engine.roomResident(opened)?.parent == null && engine.roomResident(room)?.isShown == true }
@@ -125,7 +129,8 @@ class BrowserDeviceTest {
         val views = main { listOf(mail, opened, room, seed).associateWith { engine.roomResident(it) } }
         val result = send(RoomCommand.INVITE)
         assertEquals("All game tabs, excluding the non-game tab", 3, result.total)
-        assertEquals("Hidden invitation dispatch: $result", 2, result.sent)
+        assertEquals("Hidden invitation dispatch: $result, envelope=" + javascript(mail, "taps.join(',')") +
+            ", dialog=" + javascript(opened, "taps.join(',')"), 2, result.sent)
         waitFor("Envelope before Join, with no repeated touches") {
             javascript(mail, "taps.join(',')") == "\"mail,join\"" &&
                 javascript(opened, "taps.join(',')") == "\"join\""
@@ -141,10 +146,17 @@ class BrowserDeviceTest {
         waitFor("All games are now in the background") {
             main { engine.roomResident(room)?.parent == null && engine.roomResident(seed)?.isShown == true }
         }
-        val start = send(RoomCommand.START)
-        assertEquals("Start on hidden room: $start", 1, start.sent)
-        assertEquals("\"start\"", javascript(room, "taps.join(',')"))
+        for ((command, expected) in listOf(RoomCommand.START to "start",
+            RoomCommand.CONTINUE to "start,continue", RoomCommand.REPLAY to "start,continue,replay")) {
+            val dispatch = send(command)
+            assertEquals("$command on hidden room: $dispatch", 1, dispatch.sent)
+            assertEquals(3, dispatch.total)
+            assertEquals("\"$expected\"", javascript(room, "taps.join(',')"))
+        }
+        assertEquals("\"mail,join\"", javascript(mail, "taps.join(',')"))
+        assertEquals("\"join\"", javascript(opened, "taps.join(',')"))
         main {
+            assertEquals(TabLifecycle.Suspended, engine.tab(opened)?.state)
             assertEquals(seed, engine.selectedId)
             assertEquals(setOf(seed), engine.visibleIds)
             views.forEach { (id, before) -> assertSame(before, engine.roomResident(id)) }
