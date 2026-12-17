@@ -172,23 +172,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val dispatch = try { roomActions.send(command) } finally { roomBusy = false }
             if (epoch != engine.roomEpoch) return@launch
-            val label = command.label(th)
-            val sent = dispatch.sent
-            val result = when {
-                dispatch.awaitingJoin > 0 -> t(
-                    "Tapped Join in $sent panes. Tapped the envelope only in ${dispatch.awaitingJoin} panes.",
-                    "แตะ “เข้าร่วม” แล้ว $sent จอ อีก ${dispatch.awaitingJoin} จอแตะได้เฉพาะซองจดหมาย")
-                dispatch.unavailable > 0 -> t(
-                    "Sent “$label” to $sent of ${dispatch.total} game tabs. ${dispatch.unavailable} unavailable.",
-                    "ส่ง “$label” แล้ว $sent จาก ${dispatch.total} แท็บเกม มี ${dispatch.unavailable} แท็บที่ยังไม่พร้อม")
-                sent == 0 && command == RoomCommand.INVITE -> t(
-                    "Could not tap the invitation envelope or Join. Enlarge the pane and try again.",
-                    "ยังแตะซองจดหมายหรือ “เข้าร่วม” ไม่ได้ ลองขยายจอแล้วกดอีกครั้ง")
-                sent == 0 -> t("No matching “$label” button", "ไม่พบปุ่ม “$label”")
-                else -> t("“$label” sent to $sent of ${dispatch.total} game tabs", "ส่ง “$label” แล้ว $sent จาก ${dispatch.total} แท็บเกม")
-            }
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(result)
+            snackbar.showSnackbar(dispatch.summary(command, th))
         }
     }
     fun openIndependent(url: String, isGame: Boolean) {
