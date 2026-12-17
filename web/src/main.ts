@@ -145,7 +145,6 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             </div>
             <video id="camera-view" muted playsinline hidden></video>
             <input type="file" hidden id="direct-image" accept="image/png,image/jpeg,image/webp">
-            ${text('hostWarning','p','class="hint"')}
             <details id="manual-pair">
               <summary>${text('directAdd')}</summary>
               <div class="cloud-controls">
@@ -823,8 +822,6 @@ function requestPane(url: string, name: string, target = compute.value, cardId?:
     const existing = [...panes].find(([, item]) => item.dataset.instance === cardId && item.dataset.target === target);
     if (existing) { focusPane(existing[0]); navigate('workspace'); return; }
   }
-  // Restores and existing cards can still use their original host session.
-  if (tabs.guestFull(target)) { toast(t('guestFull')); return; }
   addPane(url, name, target, undefined, cardId);
 }
 

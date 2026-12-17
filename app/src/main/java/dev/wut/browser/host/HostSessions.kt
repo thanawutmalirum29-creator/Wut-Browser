@@ -59,7 +59,6 @@ internal class HostRejection(val code: String) : Exception()
 internal class HostSessions(
     private val now: () -> Long,
     private val mode: HostMode = HostMode.FULL,
-    private val secondGuest: ((String, Int, String) -> HostPage)? = null,
     private val create: (profile: String, height: Int, url: String) -> HostPage,
 ) : AutoCloseable {
     private inner class Tab(val page: HostPage, var seen: Long, val owner: String, val profile: String,
@@ -161,28 +160,20 @@ internal class HostSessions(
     private var stopped = false
     val count get() = tabs.size
 
-    // A guest directory is single-use, even after a close or a partial startup.
-    // Reserve synchronously before binding so concurrent opens cannot share it.
-    private var guestsUsed = 0
-    val capacity: Int? get() = when (mode) {
-        HostMode.FULL -> null
-        HostMode.TEXT -> 1
-        HostMode.GUEST -> count + (2 - guestsUsed)
-    }
-    val tabLimit: String? get() = when {
-        mode == HostMode.GUEST && guestsUsed == 2 -> "guestFull"
-        mode == HostMode.TEXT && count > 0 -> "occupied"
-        else -> null
-    }
+    fun availability() = JSONObject().put("sessions", count).put("unbounded", true)
+        .put("capacity", JSONObject.NULL)
 
-    fun availability() = JSONObject().put("sessions", count).put("unbounded", capacity == null)
-        .put("capacity", capacity ?: JSONObject.NULL).put("tabLimit", tabLimit)
+    // A legacy WebView has one cookie store per process. Pin that temporary
+    // store to the authenticated receiver for its entire lifetime, even if
+    // all its tabs close or the first construction fails. Never use it on
+    // an anonymous gateway. Profile-capable providers isolate every tab.
+    private var compatibilityOwner: String? = null
 
-    private fun newPage(profile: String, height: Int, url: String): HostPage {
-        tabLimit?.let { throw HostRejection(it) }
-        if (mode == HostMode.GUEST) {
-            guestsUsed++
-            if (guestsUsed == 2) return checkNotNull(secondGuest)(profile, height, url)
+    private fun newPage(owner: String, profile: String, height: Int, url: String): HostPage {
+        if (mode == HostMode.COMPAT) {
+            if (!PeerWire.hex.matches(owner) || (compatibilityOwner != null && compatibilityOwner != owner))
+                throw HostRejection("denied")
+            compatibilityOwner = owner
         }
         return create(profile, height, url)
     }
@@ -293,7 +284,7 @@ internal class HostSessions(
                 if (op != "open") throw HostRejection("gone")
                 val profile = "host-${UUID.randomUUID()}"
                 val h = height(task)
-                val page = newPage(profile, h, website(task))
+                val page = newPage(owner, profile, h, website(task))
                 Tab(page, now(), owner, profile, task.optString("id"), h).also { tabs[session] = it }
             }
         }

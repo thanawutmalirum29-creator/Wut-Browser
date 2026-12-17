@@ -328,21 +328,6 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
             cloudPlay = false
         }
         if (activity.fullscreenPicker) FullscreenPicker(activity, th)
-        engine.tabWarning?.let { warning ->
-            val count = if (warning.panes > warning.recommendedPanes)
-                t("Show ${warning.panes} panes? This device currently recommends ${warning.recommendedPanes}.",
-                    "จะแสดง ${warning.panes} ช่อง ขณะนี้แนะนำ ${warning.recommendedPanes} ช่อง")
-            else t("This will load ${warning.requested} tabs. The current recommendation is ${warning.recommended}.",
-                "จะโหลดพร้อมกัน ${warning.requested} แท็บ ขณะนี้แนะนำ ${warning.recommended} แท็บ")
-            AlertDialog(onDismissRequest = { engine.respondToTabWarning(false) },
-                title = { Text(if (warning.popup) t("Open an extra popup?", "เปิดป๊อปอัปเพิ่มหรือไม่?")
-                    else t("Above the recommended limit", "เกินจำนวนที่แนะนำ")) },
-                text = { Text(count + "\n\n" + t("Memory may run low, the phone may heat up, and Android may close tabs or disconnect your game.",
-                    "เครื่องอาจร้อนหรือหน่วยความจำไม่พอ ทำให้แอปช้า Android อาจปิดแท็บหรือทำให้เกมหลุดได้")) },
-                confirmButton = { TextButton(onClick = { engine.respondToTabWarning(true) }) { Text(t("Accept risk and open", "ยอมรับความเสี่ยงและเปิด")) } },
-                dismissButton = { TextButton(onClick = { engine.respondToTabWarning(false) }) { Text(t("Cancel", "ยกเลิก")) } })
-        }
-
         if (panel != null) {
             val menuScroll = rememberScrollState()
             val title = when (panel) {
@@ -872,15 +857,13 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
                 t("Saved hosts are unreachable", "ติดต่อเครื่องที่บันทึกไว้ไม่ได้")
             machines.isNullOrEmpty() -> t("No hosts online", "ไม่มีเครื่องออนไลน์")
             machines.orEmpty().none { it.available } -> t("All hosts busy", "เครื่องเต็มทุกเครื่อง")
-            else -> t("Host owners may see your activity. Only use trusted machines for personal accounts.",
-                "เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้เครื่องที่เชื่อถือได้เท่านั้นสำหรับบัญชีส่วนตัว")
+            else -> null
         }
-        Text(explanation, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (explanation != null) Text(explanation, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         machines.orEmpty().forEach { host ->
             val status = when {
                 !host.direct -> ""
                 host.issue != null -> host.issue.message(th)
-                host.tabLimit != null -> host.tabLimit.message(th)
                 host.available -> t("Ready", "พร้อมใช้งาน")
                 else -> t("Full", "เต็ม")
             }
@@ -1029,11 +1012,9 @@ private fun WorkspacePanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> 
 }
 
 @Composable private fun SplitPicker(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit, onWorkspace: () -> Unit) {
-    val limit = engine.resourceGuidance.maxVisiblePanes
     var chosen by remember { mutableStateOf(engine.visibleIds.toList()) }
     AlertDialog(onDismissRequest=onDismiss,title={Text(if(th) "แบ่งพื้นที่เล่น" else "Split your play space")},text={Column {
-        Text(if(th) "เลือกแล้ว ${chosen.size} แท็บ · แนะนำ $limit ช่องตามทรัพยากรเครื่อง"
-            else "${chosen.size} tabs selected · $limit panes recommended for this device", fontSize=12.sp)
+        Text(if(th) "เลือกแล้ว ${chosen.size} แท็บ" else "${chosen.size} tabs selected", fontSize=12.sp)
         TextButton(onClick = { chosen = if (chosen.size == engine.tabs.size) emptyList() else engine.tabs.map { it.id } }) {
             Text(if (th) "เลือกทั้งหมด / ล้างการเลือก" else "Select all / clear")
         }

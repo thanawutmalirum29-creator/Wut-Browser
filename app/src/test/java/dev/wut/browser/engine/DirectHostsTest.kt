@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DirectHostsTest {
-    @Test fun guestCapacityOnlyLimitsNewTabsAndKeepsVerifiedAppSharing() {
+    @Test fun unboundedPeerRemainsAvailableAndOlderHostsKeepTheirCapacity() {
         val row = JSONObject().put("token", "c".repeat(64))
         val info = JSONObject().put("id", "d".repeat(64)).put("name", "Owned").put("platform", "Android")
             .put("appShare", "view").put("sessions", 1)
@@ -19,14 +19,15 @@ class DirectHostsTest {
         info.put("unbounded", false).put("capacity", 2)
         assertTrue(describe().details.contains("1/2"))
         assertTrue(describe().available)
-        info.put("sessions", 2).put("tabLimit", "guestFull")
-        val full = describe()
-        assertFalse(full.available)
-        assertEquals(null, full.issue)
-        assertEquals(DirectIssue.GUEST_FULL, full.tabLimit)
-        assertEquals("view", full.appShare)
-        assertEquals(429, JSONObject().peerFailure(HostRejection("guestFull")).getInt("status"))
-        assertFalse(JSONObject().peerFailure(Exception("guestFull")).has("error"))
+        info.put("sessions", 2)
+        assertFalse(describe().available)
+        info.put("sessions", 65).put("unbounded", true).put("capacity", JSONObject.NULL)
+        val current = describe()
+        assertTrue(current.available)
+        assertTrue(current.details.contains("65/∞"))
+        assertEquals("view", current.appShare)
+        assertEquals(429, JSONObject().peerFailure(HostRejection("busy")).getInt("status"))
+        assertFalse(JSONObject().peerFailure(Exception("busy")).has("error"))
     }
 
     @Test fun qrReaderAcceptsOnlyWutInvitationsBeforePairing() {

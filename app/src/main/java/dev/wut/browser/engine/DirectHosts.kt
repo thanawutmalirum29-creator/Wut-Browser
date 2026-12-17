@@ -29,8 +29,8 @@ import java.util.concurrent.TimeUnit
 internal fun JSONObject.peerFailure(cause: Exception): JSONObject {
     val code = (cause as? dev.wut.browser.host.HostRejection)?.code
     remove("error")
-    put("status", when (code) { "gone" -> 410; "busy", "single", "guestFull", "occupied" -> 429; "denied" -> 403; else -> 503 })
-    if (code in setOf("recovering", "single", "guestFull", "occupied")) put("error", code)
+    put("status", when (code) { "gone" -> 410; "busy", "single", "occupied" -> 429; "denied" -> 403; else -> 503 })
+    if (code in setOf("recovering", "single", "occupied")) put("error", code)
     return this
 }
 
@@ -240,7 +240,7 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
         val row = saved().single { it.getString("id") == id }
         val peer = row.optString("protocol") == "wut-peer-v2"
         val machine = describe(row)
-        if (!machine.available) throw DirectFailure(machine.tabLimit ?: DirectIssue.RATE)
+        if (!machine.available) throw DirectFailure(DirectIssue.RATE)
         return NativeBinding(id, peer) { body ->
             val current = saved().single { it.getString("id") == id }
             check(current.getString("token") == row.getString("token") &&
@@ -282,8 +282,7 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
             val code = PeerWire.hash(row.getString("token")).take(10)
             return CloudMachine(CloudTarget(info.getString("id"), row.optString("alias").ifBlank { hostName(info) }),
                 "$route · $sessions/${capacity ?: "∞"} · $code", available, true, route = route, deviceCode = code,
-                appShare = if (info.optString("platform") == "Android") info.optString("appShare", "legacy") else null,
-                tabLimit = if (!available && info.optString("tabLimit") == "guestFull") DirectIssue.GUEST_FULL else null)
+                appShare = if (info.optString("platform") == "Android") info.optString("appShare", "legacy") else null)
         }
 
         internal fun hostName(reply: JSONObject) = reply.optString("name")

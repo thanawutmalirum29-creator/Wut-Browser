@@ -65,37 +65,24 @@ class PeerRecoveryTest {
         repeat(rows.length()) { rows.getJSONObject(it).remove("nonces") }
     }
 
-    @Test fun pairedGuestCanOpenTheSameSiteTwiceEvenWhileSecondProcessStarts() = runBlocking {
+    @Test fun openingAnotherScreenWhileAPreviousOneStartsKeepsEachPeerBinding() = runBlocking {
         val device = pair()
         val second = UUID.randomUUID().toString()
         val third = UUID.randomUUID().toString()
         val started = CompletableDeferred<Unit>()
-        val tabs = HostSessions({ now }, HostMode.GUEST,
-            secondGuest = { profile, _, url -> Page(profile, url, started).also(pages::add) }
-        ) { profile, _, url -> Page(profile, url).also(pages::add) }
+        val tabs = HostSessions({ now }, HostMode.GUEST) { profile, _, url ->
+            Page(profile, url, started.takeIf { pages.size == 1 }).also(pages::add)
+        }
         tabs.videoCapabilities = capable().videoCapabilities
         suspend fun send(data: JSONObject) = tabs.executePeer(grants.accept(packet(device.key, data)), grants) {}
-        suspend fun full() {
-            val failure = runCatching { send(body("open", third)) }.exceptionOrNull()
-            assertEquals("guestFull", (failure as? HostRejection)?.code)
-        }
-        assertEquals(2, tabs.capacity)
         assertEquals("[15]", send(body("open")).getJSONArray("videoRates").toString())
-        assertNull(tabs.tabLimit)
         val opening = async(start = CoroutineStart.UNDISPATCHED) { send(body("open", second)) }
         val retry = async(start = CoroutineStart.UNDISPATCHED) { send(body("open", second)) }
         assertFalse(opening.isCompleted)
-        assertEquals(2, tabs.count)
-        assertEquals("guestFull", tabs.tabLimit)
-        val info = tabs.availability()
-        assertFalse(info.getBoolean("unbounded"))
-        assertEquals(2, info.getInt("sessions"))
-        assertEquals(2, info.getInt("capacity"))
-        assertEquals("guestFull", info.getString("tabLimit"))
-        full()
+        send(body("open", third))
+        assertEquals(3, tabs.count)
         send(body("frame"))
         assertEquals(1, pages.first().captures)
-        assertNotEquals(pages.first().profile, pages.last().profile)
         started.complete(Unit)
         assertEquals("[]", opening.await().getJSONArray("videoRates").toString())
         assertEquals(site, retry.await().getString("url"))
@@ -103,15 +90,14 @@ class PeerRecoveryTest {
         val control = body("control", second).put("seq", 1).put("commands", JSONArray().put(JSONObject()))
         send(control)
         send(control)
-        assertEquals(listOf(0, 1), pages.map { it.edits })
+        assertEquals(listOf(0, 1, 0), pages.map { it.edits })
         assertEquals(0, send(body("open")).getInt("seq"))
         send(body("close", second))
-        assertEquals(1, tabs.capacity)
-        full()
+        send(body("open", UUID.randomUUID().toString()))
+        assertEquals(4, pages.map { it.profile }.distinct().size)
         send(body("frame"))
-        assertFalse(pages.first().closed)
-        assertTrue(pages.last().closed)
-        assertEquals(2, pages.size)
+        send(body("frame", third))
+        assertEquals(listOf(false, true, false, false), pages.map { it.closed })
         tabs.close()
     }
 

@@ -60,33 +60,55 @@ class HostSessionsTest {
     private fun control(seq: Int, value: String = "ไทย") = task("control").put("seq", seq)
         .put("commands", JSONArray().put(JSONObject().put("op", "insert").put("text", value)))
 
-    @Test fun failedGuestBindingCannotReplaceOrCloseTheFirstTab() = runBlocking {
-        val tabs = HostSessions({ now }, HostMode.GUEST, secondGuest = { _, _, _ -> throw HostRejection("gone") }) {
-            profile, h, url -> Page(profile, h, url).also(pages::add)
+    @Test fun allRenderersAdmitNewScreensWithoutAnActivationQuota() = runBlocking {
+        for (mode in HostMode.entries) {
+            val opened = mutableListOf<Page>()
+            val tabs = HostSessions({ now }, mode) { profile, h, url -> Page(profile, h, url).also(opened::add) }
+            suspend fun send(op: String, i: Int) = tabs.execute(task(op, i.toString(16).padStart(64, '0')), first)
+            repeat(65) { send("open", it) }
+            repeat(32) { send("close", it) }
+            repeat(32) { send("open", it + 65) }
+            val info = tabs.availability()
+            assertTrue(info.getBoolean("unbounded"))
+            assertTrue(info.isNull("capacity"))
+            assertFalse(info.has("tabLimit"))
+            assertEquals(65, info.getInt("sessions"))
+            assertEquals(97, opened.map { it.profile }.distinct().size)
+            assertTrue(opened.take(32).all { it.closed })
+            assertTrue(opened.drop(32).none { it.closed })
+            tabs.close()
+        }
+    }
+
+    @Test fun legacyStorageNeverPassesToAnotherReceiverOrAnAnonymousGateway() = runBlocking {
+        val tabs = HostSessions({ now }, HostMode.COMPAT) { profile, h, url -> Page(profile, h, url).also(pages::add) }
+        suspend fun denied(owner: String) {
+            val failure = runCatching { tabs.execute(task("open", second), owner) }.exceptionOrNull()
+            assertEquals("denied", (failure as? HostRejection)?.code)
+        }
+        denied("")
+        tabs.execute(task("open"), first)
+        denied(second)
+        tabs.disconnect(first)
+        denied(second)
+        tabs.execute(task("open", second), first)
+        assertEquals(2, pages.size)
+        assertTrue(pages.first().closed)
+        tabs.close()
+    }
+
+    @Test fun failedAllocationCanRetryWithoutClosingAnotherTab() = runBlocking {
+        var attempt = 0
+        val tabs = HostSessions({ now }, HostMode.GUEST) { profile, h, url ->
+            if (++attempt == 2) throw HostRejection("open")
+            Page(profile, h, url).also(pages::add)
         }
         tabs.execute(task("open"))
         assertTrue(runCatching { tabs.execute(task("open", second)) }.isFailure)
-        assertEquals("guestFull", tabs.tabLimit)
-        assertEquals(1, tabs.capacity)
-        tabs.execute(task("open"))
-        assertFalse(pages.single().closed)
-        tabs.execute(task("close"))
-        assertEquals(0, tabs.capacity)
-        assertTrue(runCatching { tabs.execute(task("open", second)) }.isFailure)
-        assertTrue(pages.single().closed)
-    }
-
-    @Test fun textCapacityReturnsOnCloseAndFullProfilesRemainUnbounded() = runBlocking {
-        assertNull(sessions.capacity)
-        val text = HostSessions({ now }, HostMode.TEXT) { profile, h, url -> Page(profile, h, url) }
-        assertEquals(1, text.capacity)
-        text.execute(task("open"))
-        assertEquals("occupied", text.tabLimit)
-        assertTrue(runCatching { text.execute(task("open", second)) }.isFailure)
-        text.execute(task("close"))
-        assertNull(text.tabLimit)
-        text.execute(task("open", second))
-        text.close()
+        tabs.execute(task("open", second))
+        assertEquals(2, tabs.count)
+        assertFalse(pages.first().closed)
+        tabs.close()
     }
 
     @Test fun countsOnlyAcceptedImageWritesOnTheirOwnTabAndExpiresIdleRates() = runBlocking {

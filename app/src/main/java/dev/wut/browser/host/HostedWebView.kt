@@ -46,7 +46,7 @@ internal class HostedWebView(
     private var height: Int,
     private var location: String,
     editor: String,
-    private val guest: Boolean = false,
+    private val mode: HostMode = HostMode.FULL,
     private val mainResponse: ((String) -> WebResourceResponse?)? = null,
 ) : HostPage {
     companion object {
@@ -129,9 +129,8 @@ internal class HostedWebView(
             override fun onCreateInputConnection(outAttrs: EditorInfo) = null
         }
         view = page
-        // A guest is the only tab ever opened in its one-use host directory.
-        // Never fall back to another profile after a failed profile attachment.
-        if (guest) {
+        // Never fall back to the default store after a failed profile attachment.
+        if (mode == HostMode.COMPAT) {
             CookieManager.getInstance().setAcceptThirdPartyCookies(page, false)
             ServiceWorkerController.getInstance().serviceWorkerWebSettings.apply {
                 allowFileAccess = false
@@ -439,10 +438,14 @@ internal class HostedWebView(
     override fun close() {
         if (closed) return
         preserve()
-        if (guest) return
+        if (mode == HostMode.COMPAT) return
         // A provider can defer profile deletion until process restart. Names are never recycled.
         runCatching {
             val store = ProfileStore.getInstance()
+            if (mode == HostMode.GUEST) {
+                store.deleteProfile(profile)
+                return@runCatching
+            }
             val existing = store.getProfile(profile) ?: return@runCatching
             WebStorageCompat.deleteBrowsingData(existing.webStorage) { runCatching { store.deleteProfile(profile) } }
         }

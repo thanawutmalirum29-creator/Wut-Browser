@@ -325,8 +325,7 @@ internal class PrivateHost(
             .put("public", addresses.any { !PeerWire.address(it).isSiteLocalAddress && !it.startsWith("fc") && !it.startsWith("fd") })
             .put("sent", sent.get()).put("received", received.get()).put("cpu", cpu)
             .put("free", memory.availMem / 1048576).put("total", memory.totalMem / 1048576)
-            .put("thermal", thermal).put("warning", memory.lowMemory || memory.availMem < memory.totalMem / 10 ||
-                thermal >= PowerManager.THERMAL_STATUS_SEVERE || (cpu ?: 0) >= 85)
+            .put("thermal", thermal)
     }
 
     fun releaseForRestart() {

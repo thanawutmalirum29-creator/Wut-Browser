@@ -76,7 +76,7 @@ const validHost = (value: unknown): value is string =>
   typeof value === 'string' && (value === 'auto' || /^[a-f0-9]{64}$/.test(value));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type Host = { appShare?: string; tabLimit?: 'guestFull'; updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
+type Host = { appShare?: string; updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
   version?: string; swapMiB?: number; freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
@@ -157,8 +157,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   let origins: string[] | undefined;
   let discovery: CopyKey = 'findingHosts';
   let available = 0;
-  const tabStatus = (h: Host) => hooks.text(h.unbounded || h.sessions! < h.capacity! ? 'directReady'
-    : h.peer && h.tabLimit === 'guestFull' ? 'guestFull' : 'directBusy');
+  const tabStatus = (h: Host) => hooks.text(h.unbounded || h.sessions! < h.capacity! ? 'directReady' : 'directBusy');
   const showStatus = () => {
     const summary = hooks.text(discovery) + (available ? ' · ' + available : '');
     get('#cloud-status').textContent = summary;
@@ -296,7 +295,6 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     picker.addEventListener('change', () => {
       remember(paired.some(h => h.id === picker.value) ? picker.value : '');
       showStatus();
-      if (validHost(picker.value)) hooks.toast(hooks.text('hostWarning'));
     });
     window.addEventListener('online', refresh);
     window.addEventListener('offline', () => { display(null); void refresh(); });
@@ -684,9 +682,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     if (target) inspect(target.id);
     else report.begin();
   }
-  const guestFull = (id: string) => paired.some(h => h.id === id && h.status === 'Online' &&
-    h.peer && !h.unbounded && h.tabLimit === 'guestFull' && h.sessions! >= h.capacity!);
-  return { attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, guestFull, tested: () => lastTest };
+  return { attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {

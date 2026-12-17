@@ -172,17 +172,9 @@ class BrowserDeviceTest {
         val visibility = JSONArray()
         for (count in listOf(1, 2, 4, 2, 1)) {
             main {
-                val previous = engine.visibleIds.toSet()
                 val budget = engine.resourceGuidance.maxVisiblePanes
                 engine.setVisibleTabs(ids.take(count))
-                if (count > previous.size && count > budget) {
-                    assertEquals("Pending confirmation must retain the existing panes", previous, engine.visibleIds)
-                    assertEquals(count, engine.tabWarning?.panes)
-                    engine.respondToTabWarning(true)
-                    assertEquals("User-approved expansion", ids.take(count).toSet(), engine.visibleIds)
-                } else {
-                    assertEquals("Admitted pane count must match the request", count, engine.visibleIds.size)
-                }
+                assertEquals(ids.take(count).toSet(), engine.visibleIds)
                 visibility.put(JSONObject().put("requested", count).put("visible", engine.visibleIds.size)
                     .put("measuredPaneBudget", budget))
             }

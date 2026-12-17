@@ -97,8 +97,8 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     }
     await page.waitForFunction(()=>document.querySelector('#direct-status')?.textContent==='Phone fixture')
     assert.equal(await page.inputValue('#compute-source'),id)
-    assert.match(await page.textContent('#direct-saved'),/ครบ 2 แท็บ/)
-    assert.match(await page.textContent('#compute-source option:checked'),/2\/2 tabs/)
+    assert.match(await page.textContent('#compute-source option:checked'),/12\/∞ tabs/)
+    assert.equal(await page.locator('#compute-source option:checked').isDisabled(),false)
     assert.equal(await page.isVisible('#camera-view'),false)
     await page.reload()
     await page.tap('#cloud-play summary')

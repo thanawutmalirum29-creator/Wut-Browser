@@ -266,11 +266,9 @@ class CloudHostService : Service() {
         val interrupted = owner.interrupted
         if (saved != null) grants.restore(saved.getJSONObject("authority"), interrupted)
         val editor = if (mode == HostMode.TEXT) "" else assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
-        val tabs = HostSessions(SystemClock::elapsedRealtime, mode,
-            secondGuest = { profile, height, url -> GuestPage(this, profile, height, url) }
-        ) { profile, height, url ->
+        val tabs = HostSessions(SystemClock::elapsedRealtime, mode) { profile, height, url ->
             if (mode == HostMode.TEXT) TextHostPage(height, url)
-            else HostedWebView(this, profile, height, url, editor, guest = mode == HostMode.GUEST)
+            else HostedWebView(this, profile, height, url, editor, mode)
         }
         val retained = if (saved == null) emptySet() else tabs.restore(saved.getJSONArray("tabs"),
             grants.devices.filterValues { !it.paused }.keys)
@@ -364,6 +362,6 @@ class CloudHostService : Service() {
         report()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
-        if (mode == HostMode.GUEST) HostDirectory.finishGuest(this)
+        if (mode.temporary) HostDirectory.finishGuest(this)
     }
 }

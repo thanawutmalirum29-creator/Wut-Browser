@@ -5,7 +5,7 @@
   const native = typeof document !== 'undefined'
   if (native && location.hostname !== 'wut-cloud.invalid') return
   const protocol = 'wut-direct-v1'
-  const hostError = code => ['recovering','single','guestFull','occupied'].includes(code) ? {error:code} : {}
+  const hostError = code => ['recovering','single','occupied'].includes(code) ? {error:code} : {}
   const hex = v => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v)
   const encode = value => new TextEncoder().encode(value)
   const toHex = buffer => Array.from(new Uint8Array(buffer), b => b.toString(16).padStart(2, '0')).join('')
@@ -93,7 +93,7 @@
     const result=JSON.parse(new TextDecoder().decode(plain))
     if (result.ok===false && result.error==='clock') problem('skew')
     if (result.ok!==true || !result.value) throw Object.assign(Error('Host declined'),{
-      status:({busy:429,single:429,guestFull:429,occupied:429,gone:410,recovering:503})[result.error] || 403,reason:'peer',
+      status:({busy:429,single:429,occupied:429,gone:410,recovering:503})[result.error] || 403,reason:'peer',
       ...(result.ok===false ? hostError(result.error) : {})})
     return result.value
   }
@@ -330,7 +330,6 @@
         name:row.alias || String(info.name||'Wut').slice(0,48),ping:Math.round(performance.now()-start),
         unbounded:info.unbounded===true,device:(await sha(await sha(row.token))).slice(0,16) }
       if (!native && info.platform==='Android') {
-        if (info.tabLimit === 'guestFull') summary.tabLimit = 'guestFull'
         summary.appShare = ['off','control','view','unsupported'].includes(info.appShare) ? info.appShare : 'legacy'
         summary.device = (await sha(row.token)).slice(0,10)
       }

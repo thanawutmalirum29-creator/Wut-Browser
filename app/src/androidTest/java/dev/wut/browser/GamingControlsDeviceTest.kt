@@ -144,7 +144,7 @@ class GamingControlsDeviceTest {
             .put("recreationScope", "The setting and tab metadata are restored; live JavaScript state is only compared within each Activity lifetime")
     }
 
-    @Test fun resourceWarningCancellationAndAcceptanceUseTheVisibleControls() = controlled("resource_warning") {
+    @Test fun oneTapLoadsTheSelectedTabAboveTheRecommendation() = controlled("direct_tab_open") {
         val originalView = main { requireNotNull(engine.webView(seed)) }
         val originalDocument = document(seed)
         val before = observation(seed)
@@ -177,37 +177,28 @@ class GamingControlsDeviceTest {
         assertEquals(1, main { engine.webViewCount })
         assertNull("Metadata creation does not allocate a view", main { engine.webView(extra) })
 
-        tap(By.text("Controls B"), "request the deferred tab through the tab strip")
-        warning()
-        assertEquals(seed, main { engine.selectedId })
-        assertNull(main { engine.webView(extra) })
-        capture("warning-cancel")
-        tap(By.text("Cancel"), "decline the resource risk")
-        waitFor("Declined warning is dismissed") { main { engine.tabWarning == null } }
-        assertEquals(seed, main { engine.selectedId })
-        assertEquals(1, main { engine.webViewCount })
-        assertNull(main { engine.webView(extra) })
-        assertSame(originalView, main { engine.webView(seed) })
-        assertEquals(originalDocument, document(seed))
-        val afterCancel = observation(seed)
-
-        tap(By.text("Controls B"), "request the same deferred tab again")
-        warning()
-        capture("warning-accept")
-        tap(By.text("Accept risk and open"), "accept this resource risk")
+        capture("tab-before")
+        tap(By.text("Controls B"), "open the deferred tab from the tab strip")
         ready(extra)
-        waitFor("Approved tab is selected and warning dismissed") { main { engine.selectedId == extra && engine.tabWarning == null } }
+        waitFor("The requested tab opens directly") { main { engine.selectedId == extra } }
+        assertFalse(device.hasObject(By.text("Above the recommended limit")))
         assertEquals(2, main { engine.webViewCount })
-        assertEquals("Consent does not rewrite the chosen recommendation", 1, main { engine.settings.customResidentCap })
+        assertEquals(1, main { engine.settings.customResidentCap })
         assertSame(originalView, main { engine.webView(seed) })
         assertEquals(originalDocument, document(seed))
-        capture("warning-accepted")
-        current.put("before", before).put("afterCancel", afterCancel).put("afterAcceptOriginal", observation(seed))
-            .put("acceptedTab", observation(extra)).put("requestedResidents", 2).put("recommendedResidents", 1)
-            .put("renderedPrompts", 2).put("cancelPreservedSelection", true).put("cancelAllocatedNoView", true)
-            .put("acceptedResidentCount", 2).put("configuredRecommendationUnchanged", true)
+        capture("tab-open")
+        val opened = observation(extra)
+        tap(By.text("Controls A"), "return through the tab strip")
+        waitFor("Original tab selected") { main { engine.selectedId == seed } }
+        assertSame(originalView, main { engine.webView(seed) })
+        assertEquals(originalDocument, document(seed))
+        capture("tab-return")
+        current.put("before", before).put("afterReturn", observation(seed))
+            .put("openedTab", opened).put("requestedResidents", 2)
+            .put("recommendedResidents", main { engine.resourceGuidance.residentCap })
+            .put("residentCount", main { engine.webViewCount })
+            .put("configuredRecommendationUnchanged", true)
             .put("protectedOriginalViewAndDocumentPreserved", true)
-            .put("scope", "Actual UI consent with a custom resident recommendation; no simulated or actual OS memory-pressure claim")
     }
 
     @Test fun popupReturnControlAndExternalSignInExplanationPreserveTheOpener() = controlled("popup_return") {
@@ -374,15 +365,6 @@ class GamingControlsDeviceTest {
         requireControl(By.text("Full screen with tabs"), "fullscreen with tabs option")
         requireControl(By.text("Remember my choice"), "remember choice label", actionable = false)
         requireControl(By.text("Cancel"), "fullscreen choice cancellation")
-    }
-
-    private fun warning() {
-        waitFor("Current request has a resource warning") { main { engine.tabWarning?.let { it.requested == 2 && it.recommended == 1 } == true } }
-        requireControl(By.text("Above the recommended limit"), "resource warning title", actionable = false)
-        requireControl(By.textContains("This will load 2 tabs. The current recommendation is 1."), "actual request and recommendation", actionable = false)
-        requireControl(By.textContains("Android may close tabs or disconnect your game."), "resource risk explanation", actionable = false)
-        requireControl(By.text("Cancel"), "resource warning cancellation")
-        requireControl(By.text("Accept risk and open"), "resource warning acceptance")
     }
 
     private data class Control(val bounds: Rect, val label: String, val className: String, val enabled: Boolean,
@@ -658,7 +640,7 @@ class GamingControlsDeviceTest {
     companion object {
         private val CAPTURE_NAMES = linkedMapOf(
             "fullscreen_choice" to listOf("picker-cancel", "unremembered-tabs", "picker-remember", "remembered-after-recreate"),
-            "resource_warning" to listOf("warning-cancel", "warning-accept", "warning-accepted"),
+            "direct_tab_open" to listOf("tab-before", "tab-open", "tab-return"),
             "popup_return" to listOf("popup-before-gesture", "popup-return-banner", "popup-returned", "external-explanation"),
         )
     }

@@ -13,7 +13,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.wut.browser.fixtures.LocalNetworkFixture
 import dev.wut.browser.host.HostGateway
-import dev.wut.browser.host.GuestPage
 import dev.wut.browser.host.HostMode
 import dev.wut.browser.host.HostIdentity
 import dev.wut.browser.host.HostRejection
@@ -44,17 +43,16 @@ import org.junit.runner.RunWith
  * The gateway peer and the HTTPS document are owned fixtures. No public DNS or user data. */
 @RunWith(AndroidJUnit4::class)
 class AndroidHostDeviceTest {
-    @Test fun twoGuestTabsKeepSeparateStorageImagesAndTaps() = runBlocking {
+    @Test fun guestTabsKeepSeparateStorageImagesAndTapsAfterReopening() = runBlocking {
         check(BuildConfig.WUT_NETWORK_FIXTURES)
         val context = ApplicationProvider.getApplicationContext<Context>()
         val editor = context.assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
         val site = "https://guest.example.test/?" + UUID.randomUUID()
         val first = "a".repeat(64)
         val second = "b".repeat(64)
-        val tabs = HostSessions(SystemClock::elapsedRealtime, HostMode.GUEST,
-            secondGuest = { profile, height, url -> GuestPage(context, profile, height, url) }
-        ) { profile, height, url ->
-            HostedWebView(context, profile, height, url, editor, guest = true) { target ->
+        val third = "c".repeat(64)
+        val tabs = HostSessions(SystemClock::elapsedRealtime, HostMode.GUEST) { profile, height, url ->
+            HostedWebView(context, profile, height, url, editor, HostMode.GUEST) { target ->
                 check(target == site)
                 WebResourceResponse("text/html", "utf-8", context.assets.open("guest-tab.html"))
             }
@@ -62,7 +60,7 @@ class AndroidHostDeviceTest {
         suspend fun send(id: String, op: String, body: JSONObject = JSONObject()) = withContext(Dispatchers.Main) {
             tabs.execute(body.put("op", op).put("session", id))
         }
-        fun label(id: String) = if (id == first) "first" else "second"
+        fun label(id: String) = id.take(1)
         val slow = androidx.test.platform.app.InstrumentationRegistry.getArguments()
             .getString("wutSlowAvd") == "true"
         suspend fun picture(id: String, title: String) {
@@ -84,7 +82,7 @@ class AndroidHostDeviceTest {
             android.util.Log.i("GuestTest", "${label(id)} guest verified $title and JPEG")
         }
         try {
-            for (id in listOf(first, second)) {
+            for (id in listOf(first, second, third)) {
                 android.util.Log.i("GuestTest", "Opening ${label(id)} guest")
                 send(id, "open", JSONObject().put("url", site).put("height", 360).put("fps", 1)
                     .put("view", JSONObject().put("width", 360).put("height", 640)))
@@ -98,6 +96,10 @@ class AndroidHostDeviceTest {
             send(second, "reload")
             picture(second, "seen")
             send(second, "close")
+            val replacement = "d".repeat(64)
+            send(replacement, "open", JSONObject().put("url", site).put("height", 360).put("fps", 1))
+            picture(replacement, "fresh")
+            picture(third, "fresh")
             picture(first, "fresh")
         } finally { withContext(Dispatchers.Main) { tabs.close() } }
     }

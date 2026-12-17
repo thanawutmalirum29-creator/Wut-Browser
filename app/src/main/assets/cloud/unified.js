@@ -229,7 +229,6 @@
     Array.from($('#mode').options).slice(0, names.length).forEach((opt, i) => { opt.textContent = names[i] })
     $('#rate').parentElement.firstChild.textContent = 'โหมดภาพ'
     $('#height').parentElement.firstChild.textContent = 'เป้าหมายความสูงภาพ'
-    $('#privacy').textContent = 'เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้บัญชีส่วนตัวบนเครื่องที่เชื่อถือได้เท่านั้น'
   }
   const storeKey = 'wut.network.tab.v1.' + id
   const storage = () => location.hostname === 'wut-cloud.invalid' ? localStorage : sessionStorage
@@ -305,9 +304,6 @@
       if (sent != null && sent >= 1 && rate < sent * .75) signals.push(tr('paint rate below incoming rate', 'วาดภาพช้ากว่าโฮสต์ส่ง'))
       if (!signals.length) signals.push(tr('no clear cause · static scenes can send fewer frames', 'ยังระบุสาเหตุไม่ได้ ภาพนิ่งอาจส่งเฟรมน้อย'))
       metrics.push(tr('Low FPS · ', 'FPS ต่ำ · ') + signals.join(' · '))
-    }
-    if (pressure) {
-      summary.unshift(tr('⚠ High host resource use', '⚠ เครื่องปลายทางใช้ทรัพยากรสูง'))
     }
     $('#summary').textContent = summary.join(' · ')
     if (host) metrics.push(tr('Host · ', 'เครื่องปลายทาง · ') + detail.host)
@@ -477,7 +473,7 @@
   async function unavailable(error) {
     if (closed) return
     const gone = error?.status === 410
-    const exhausted = direct && ['single', 'guestFull'].includes(error?.error)
+    const exhausted = direct && error?.error === 'single'
     if (gone || exhausted) retired = true
     if (streaming?.videoId) streaming.fallback?.({ transportFailed:true })
     failures++
@@ -497,8 +493,6 @@
       : direct && error?.error === 'recovering' ? tr('Host is restoring this tab. Retrying the same session…', 'Host กำลังกู้คืนแท็บนี้ กำลังลองเซสชันเดิมอีกครั้ง…')
       : direct && error?.error === 'single' ? tr('This host allows one tab per start. Return to its original tab. A new QR cannot free it.',
           'โฮสต์นี้เปิดได้หนึ่งแท็บต่อการเริ่มโฮสต์ ให้กลับไปแท็บแรก สแกน QR ใหม่จะไม่เพิ่มที่ว่าง')
-      : direct && error?.error === 'guestFull' ? tr('Both isolated tabs have been used. Return to an existing tab. A new QR cannot add another.',
-          'ใช้ครบ 2 แท็บในรอบนี้แล้ว ให้กลับไปแท็บเดิม สแกน QR ใหม่จะไม่เพิ่มแท็บ')
       : direct && error?.error === 'occupied' ? tr('This text host already has a tab. Close that tab before retrying.',
           'โฮสต์โหมดข้อความเปิดแท็บอยู่แล้ว ปิดแท็บเดิมก่อนลองอีกครั้ง')
       : error?.status === 429 ? tr('Host busy. Retrying this tab with the saved pairing…', 'โฮสต์ไม่ว่าง กำลังต่อแท็บนี้ด้วยสิทธิ์เดิม ไม่ต้องสแกน QR ใหม่…')

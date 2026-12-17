@@ -215,9 +215,9 @@ test('generic direct and public gateway failures cannot authorize an extra open'
     })
   })
 
-test('an exhausted guest host does not loop on a new tab after visibility or network changes', {timeout:15000},async t => {
-  const r = await receiver(t,{initialLimit:'guestFull'})
-  await r.page.getByText(/Both isolated tabs have been used/).waitFor()
+test('a legacy single-tab host does not loop on a new tab after visibility or network changes', {timeout:15000},async t => {
+  const r = await receiver(t,{initialLimit:'single'})
+  await r.page.getByText(/one tab per start/).waitFor()
   const before = await r.calls()
   assert.equal(before.filter(call => call.op==='open').length,1)
   await r.page.evaluate(()=>{

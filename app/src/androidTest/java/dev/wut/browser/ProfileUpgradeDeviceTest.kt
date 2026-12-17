@@ -376,13 +376,6 @@ class ProfileUpgradeDeviceTest {
         main { engine.selectTab(id) }
         waitFor("Durable profile mapping and resident fixture view: $id") {
             main {
-                // The fixture deliberately opens eight profiles with a recommendation of three.
-                engine.tabWarning?.let { warning ->
-                    assertFalse(warning.popup)
-                    assertTrue(warning.requested > warning.recommended)
-                    assertEquals(URL, engine.tab(id)?.url)
-                    engine.respondToTabWarning(true)
-                }
                 engine.selectedId == id && engine.tab(id) != null && id !in engine.pendingTabIds &&
                     id !in engine.restoringTabIds && engine.webView(id) != null
             }

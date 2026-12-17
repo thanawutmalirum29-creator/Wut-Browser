@@ -29,8 +29,8 @@ private class SharedAppBrowserHost : AppWindows {
     }
 
     private fun info() = JSONObject().put("id", grants.id).put("name", "Phone fixture")
-        .put("platform", "Android").put("status", "Online").put("sessions", 2).put("unbounded", false)
-        .put("capacity", 2).put("tabLimit", "guestFull")
+        .put("platform", "Android").put("status", "Online").put("sessions", 12).put("unbounded", true)
+        .put("capacity", JSONObject.NULL)
         .put("appShare", sharing?.mode ?: "off")
 
     private suspend fun reply(packet: ByteArray): ByteArray {

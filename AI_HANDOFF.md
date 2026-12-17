@@ -1,6 +1,6 @@
-# Wut Browser 0.4.7 · Draft PR #52
+# Wut Browser 0.4.7 · PR #52
 
-Start with the [handoff](docs/HANDOFF_047.md) for the Android two-tab fix, shared-app simulation, deployment status and release checks.
+Start with the [handoff](docs/HANDOFF_047.md) for the Android multi-screen fix, shared-app simulation, deployment status and release checks.
 
 # Wut Browser 0.4.6 · Stable
 
