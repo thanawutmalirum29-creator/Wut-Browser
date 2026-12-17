@@ -176,13 +176,7 @@ jobs:
           bash scripts/package-cloud.sh
           mv distribution checkpoint/
           gh release download "v$BASELINE_VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$BASELINE" --pattern "wut-browser-$BASELINE_VERSION-*.apk.zip" --dir checkpoint
-          python3 - <<'PY'
-          import hashlib, os
-          from pathlib import Path
-          from scripts.android_versions import BASELINE_SHA256
-          if hashlib.sha256((Path('checkpoint') / os.environ['BASELINE']).read_bytes()).hexdigest() != BASELINE_SHA256:
-              raise SystemExit('Published baseline digest mismatch')
-          PY
+          python3 -B scripts/apk_delta.py check-baseline
       - *seal
       - *failure
       - *upload

@@ -11,15 +11,9 @@ import subprocess
 import sys
 import zipfile
 
-from android_versions import BASELINE_VERSION, BASELINE_CODE, BASELINE_SHA256, VERSION, CODE
+from android_versions import BASELINE_VERSION, BASELINE_CODE, BASELINE_SHA256, BASELINE_ZIPS, VERSION, CODE
 from abi_packages import ABIS
 
-PINNED_ZIPS = {
-    "arm64-v8a": "04118f2eaa5dcba5cd839006720cd068da7fdc2a732e50eaa8a29fd7d9de7c4f",
-    "armeabi-v7a": "a0160c57cc91b63665a95ee6813e4a2448125590a464530cdf230aae19ef524e",
-    "x86": "c812575b3ec23d42ed49e31ed999b68f3e2ae055e0f875d15c2eed4d5d204997",
-    "x86_64": "26e65560c621af43685dee372795d416897e06f14a18f118730bbdef0dd10ba3",
-}
 VARIANTS = ("universal", *ABIS)
 MANIFEST = "android-delta.json"
 MAX_BYTES = 150 * 1024**2
@@ -52,8 +46,9 @@ def baseline(folder, abi):
         check(sha(data) == BASELINE_SHA256, "Unexpected published APK")
         return data
     name = f"{base}-{abi}.apk"
-    data = (folder / (name + ".zip")).read_bytes()
-    check(sha(data) == PINNED_ZIPS[abi], f"Unexpected published archive for {abi}")
+    archive = name + ".zip"
+    data = (folder / archive).read_bytes()
+    check(sha(data) == BASELINE_ZIPS.get(archive), f"Unexpected published archive for {abi}")
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         check(z.namelist() == [name] and 0 < z.getinfo(name).file_size <= MAX_BYTES, "Invalid ABI ZIP")
         return z.read(name)
@@ -153,10 +148,14 @@ def verify(inputs, checkpoint, key=Path("cloud/deploy/release.pub")):
 
 if __name__ == "__main__":
     inputs, checkpoint = Path("inputs/package"), Path("checkpoint")
-    if sys.argv[1:] == ["build"]:
+    if sys.argv[1:] == ["check-baseline"]:
+        for abi in VARIANTS:
+            baseline(checkpoint, abi)
+            print(f"Verified published {BASELINE_VERSION} package for {abi}")
+    elif sys.argv[1:] == ["build"]:
         body = manifest(inputs, checkpoint, True)
         Path("delta-payload.json").write_text(json.dumps(body, separators=(",", ":")))
     elif sys.argv[1:] == ["verify"]:
         verify(inputs, checkpoint)
     else:
-        raise SystemExit("Expected build or verify")
+        raise SystemExit("Expected check-baseline, build or verify")

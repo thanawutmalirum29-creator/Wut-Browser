@@ -9,6 +9,14 @@ import apk_delta as delta
 
 
 class AndroidDeltaTest(unittest.TestCase):
+    def test_all_archive_pins_belong_to_the_published_baseline(self):
+        expected = {f"wut-browser-{delta.BASELINE_VERSION}-{abi}.apk.zip" for abi in delta.ABIS}
+        self.assertEqual(set(delta.BASELINE_ZIPS), expected)
+        hashes = {delta.BASELINE_SHA256, *delta.BASELINE_ZIPS.values()}
+        self.assertEqual(len(hashes), len(delta.VARIANTS))
+        for digest in hashes:
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+
     def test_multi_engine_budget_only_applies_to_universal(self):
         from unittest.mock import patch
         a, b = b"old", b"larger-combined-package"
