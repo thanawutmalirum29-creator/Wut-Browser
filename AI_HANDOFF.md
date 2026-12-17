@@ -1,6 +1,10 @@
+# Wut Browser 0.4.7 · PR #52
+
+Start with the [handoff](docs/HANDOFF_047.md) for the Android multi-screen fix, shared-app simulation, deployment status and release checks.
+
 # Wut Browser 0.4.6 · Stable
 
-The [focused report](docs/CLOUD_HOST_046.md) covers QR pairing, the isolated scanner, menus, persistent keyboard choices and known limitations. Keep dev.wut.browser, code 22, the production signing identity and the existing Web 0.4.3 Pages pin.
+The [focused report](docs/CLOUD_HOST_046.md) covers QR pairing, the isolated scanner, menus, persistent keyboard choices and known limitations. Keep dev.wut.browser, code 22 and the production signing identity. Publish Android, Windows, Linux, Web/PWA and Cloud Host together for every Stable release. The [primary site](https://wut-browser-web.pages.dev/) uses the verified Web archive of the same release. The deployment rules below for older versions are historical.
 
 ## 0.4.5
 

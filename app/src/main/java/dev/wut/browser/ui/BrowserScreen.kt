@@ -66,7 +66,10 @@ import dev.wut.browser.MainActivity
 import dev.wut.browser.core.*
 import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.engine.GameHealth
 import dev.wut.browser.engine.RoomActions
+import dev.wut.browser.engine.RoomDispatch
+import dev.wut.browser.engine.RoomStep
 import dev.wut.browser.engine.CloudMachine
 import dev.wut.browser.engine.DirectFailure
 import dev.wut.browser.engine.DirectIssue
@@ -148,35 +151,87 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val visible = engine.visibleIds.filter { engine.tab(it) != null }
+    val roomNotice = remember { SnackbarHostState() }
+    var lastCommand by remember { mutableStateOf<Pair<RoomCommand, RoomDispatch>?>(null) }
+    var showResults by remember { mutableStateOf(false) }
     val roomActions = remember(activity, engine) { RoomActions(activity, engine) }
     val focusManager = LocalFocusManager.current
     var roomPanel by remember(visible, selected?.id, full, panel, cloudPlay, newTab, activity.customView) {
         mutableStateOf(false)
     }
-    var focusOrigin by remember(visible, full) { mutableStateOf<String?>(null) }
-    val reviewing = focusOrigin != null && selected != null && selected.id in visible && activity.customView == null
+    var report by remember { mutableStateOf<Map<String,GameHealth>?>(null) }
+    var review by remember { mutableStateOf<ScreenReview?>(null) }
+    var touched by remember { mutableIntStateOf(0) }
+    val reviewing = review != null && selected != null && selected.id in visible && activity.customView == null
     fun leaveReview() {
-        focusOrigin?.let(engine::focusVisiblePane)
-        focusOrigin = null
+        val previous = review ?: return
+        review = null
+        touched = 0
+        if (engine.visibleIds.toList() != previous.layout) engine.setVisibleTabs(previous.layout)
+        engine.focusVisiblePane(previous.focus)
     }
-    var roomBusy by remember { mutableStateOf(false) }
+    fun showReview(id: String) {
+        touched = 0
+        if (id in engine.visibleIds) engine.focusVisiblePane(id) else engine.selectTab(id)
+    }
+    fun beginReview(ids: List<String>, automatic: Boolean) {
+        val valid = ids.distinct().filter { engine.tab(it) != null }
+        val origin = engine.selectedId ?: return
+        report = null
+        if (valid.isEmpty()) return
+        review = ScreenReview(visible, origin, valid, automatic)
+        showReview(valid.first())
+    }
+    LaunchedEffect(review, selected?.id, touched, reviewing) {
+        val queue = review ?: return@LaunchedEffect
+        val id = selected?.id ?: return@LaunchedEffect
+        if (!reviewing || !queue.automatic || touched == 0 || id !in queue.ids) return@LaunchedEffect
+        var clear = 0
+        repeat(60) {
+            delay(550)
+            clear = if (roomActions.reviewState(id) == GameHealth.NORMAL) clear + 1 else 0
+            if (clear >= 2 && review === queue && engine.selectedId == id) {
+                val next = queue.ids.dropWhile { it != id }.drop(1).firstOrNull { engine.tab(it) != null }
+                if (next == null) leaveReview() else showReview(next)
+                return@LaunchedEffect
+            }
+        }
+    }
+    var roomStep by remember { mutableStateOf<RoomStep?>(null) }
     DisposableEffect(visible, selected?.id, full, panel, nativeCloud, cloudPlay, newTab, tabMenu, splitPicker, confirm,
         chooserSlot, activity.fullscreenPicker, activity.customView, reviewing) {
         onDispose { engine.cancelRoomGesture() }
     }
-    fun roomCommand(command: RoomCommand) {
-        if (roomBusy || reviewing || visible.isEmpty() || visible != engine.visibleIds.toList()) return
-        roomBusy = true
+    fun inspectScreens(verify: Boolean) {
+        if (roomStep != null || reviewing) return
         val epoch = engine.roomEpoch
-        // Capture the visible documents on this tap, before yielding to the next frame.
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val sent = try { roomActions.send(command) } finally { roomBusy = false }
+            val result = try { roomActions.checkScreens { roomStep = it } } finally { roomStep = null }
             if (epoch != engine.roomEpoch) return@launch
-            val label = command.label(th)
-            val result = if (sent == 0) t("No matching “$label” button", "ไม่พบปุ่ม “$label”")
-                else t("“$label” sent to $sent of ${visible.size} panes", "ส่ง “$label” แล้ว $sent จาก ${visible.size} จอ")
+            val queue = result.filterValues { it == GameHealth.VERIFY }.keys.toList()
+            when {
+                verify && queue.isNotEmpty() -> beginReview(queue, true)
+                result.isEmpty() -> beginReview(visible, false)
+                else -> report = result
+            }
+        }
+    }
+    fun roomCommand(command: RoomCommand) {
+        if (roomStep != null || reviewing) return
+        val epoch = engine.roomEpoch
+        // Snapshot all open game tabs on this tap, before yielding to the next frame.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val dispatch = try {
+                roomActions.send(command) { roomStep = it }
+            } finally {
+                roomStep = null
+            }
+            if (epoch != engine.roomEpoch) return@launch
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(result)
+            lastCommand = command to dispatch
+            val details = t("Details", "ดูผล")
+            if (roomNotice.showSnackbar(dispatch.summary(command, th), actionLabel = details,
+                    duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) showResults = true
         }
     }
     fun openIndependent(url: String, isGame: Boolean) {
@@ -244,7 +299,11 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         }
                     }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        SplitContent(engine, visible, if (reviewing) selected?.id else null, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                        // Enlarge in place. Hidden tabs use their private display and
+                        // never replace the selected tab or change the saved split.
+                        val step = roomStep
+                        val enlarged = if (reviewing) selected?.id else step?.id?.takeIf { it in visible }
+                        SplitContent(engine, visible, enlarged, th, full, scanning = step != null, onReviewTouch = { if (reviewing) touched++ }, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                         val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
                         val receiver = engine.selectedReceiver()
                         val keyboardHeight = maxOf(localHeight, receiver?.deckPixels ?: 0)
@@ -262,10 +321,16 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                             }
                         }
                         if (!reviewing && activity.customView == null && !roomPanel) {
-                            if (roomBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                            else RoomBall(th, keyboardHeight) {
+                            if (step != null) {
+                                Surface(Modifier.align(Alignment.TopCenter), shape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp),
+                                    color = MaterialTheme.colorScheme.inverseSurface) {
+                                    Text(t("Checking", "กำลังตรวจ") + " ${step.number}/${step.total}",
+                                        Modifier.padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp)
+                                }
+                            } else RoomBall(th, keyboardHeight) {
                                 focusManager.clearFocus()
                                 website?.dismissKeys()
+                                roomNotice.currentSnackbarData?.dismiss()
                                 snackbar.currentSnackbarData?.dismiss()
                                 roomPanel = true
                             }
@@ -283,9 +348,12 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         // A notice over the phone toolbar can clip its accessibility nodes.
                         // Overlay only the page without changing the WebView's measured size.
                         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+                        SnackbarHost(roomNotice, Modifier.align(Alignment.TopCenter))
                     }
                     if (reviewing) {
-                        PaneFocusBar(visible, requireNotNull(selected).id, th, engine::focusVisiblePane, ::leaveReview)
+                        val ids = review?.ids.orEmpty().filter { engine.tab(it) != null }
+                        val current = requireNotNull(selected).id
+                        PaneFocusBar(if (current in ids) ids else visible,current,th,::showReview,::leaveReview)
                     } else if (!full && !tablet) {
                         tabs()
                         AddressBar(engine, th)
@@ -301,16 +369,27 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     WebsiteKeyboard(website, th, Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                         .onSizeChanged { deckHeight = it.height })
                 }
+                if (activity.gameShare.active) {
+                    ScreenRequestDialog(activity.gameShare,th)
+                    TextButton(onClick = activity.gameShare::stop, modifier = Modifier.align(Alignment.TopEnd)
+                        .background(MaterialTheme.colorScheme.errorContainer)) {
+                        Text(t("Stop sharing games", "หยุดแชร์เกม"))
+                    }
+                }
                 if (roomPanel) {
-                    RoomPanel(th, visible.size, visible.any { !engine.isPopup(it) && RoomControls.allowed(engine.tab(it)?.url) },
+                    RoomPanel(th, visible.size, RoomControls.targets(engine.tabs).size,
                         full, dismiss = { roomPanel = false }, command = ::roomCommand,
-                        focusPanes = { focusOrigin = engine.selectedId }, split = { splitPicker = true },
+                        focusPanes = { inspectScreens(true) }, checkScreens = { inspectScreens(false) }, split = { splitPicker = true },
                         fullscreen = { if (full) activity.leaveFullscreen() else activity.requestFullscreen() },
-                        menu = { panel = "menu" })
+                        menu = { panel = "menu" },
+                        lastResults = if (lastCommand != null) ({ showResults = true }) else null)
                 }
             }
         }
 
+        if (showResults) lastCommand?.let { (command, result) ->
+            RoomResults(engine, th, command, result) { showResults = false }
+        }
         if (engine.rendererFailed && !dismissedFailure && activity.engines.report.capabilities.gecko &&
             !nativeCloud && !cloudPlay && panel == null && !full) {
             AlertDialog(onDismissRequest = { dismissedFailure = true },
@@ -321,6 +400,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     Text(t("Engine settings", "ตั้งค่าเอนจิน"))
                 } }, dismissButton = { TextButton({ dismissedFailure = true }) { Text(t("Stay", "ใช้ต่อ")) } })
         }
+        report?.let { results ->
+            HealthDialog(engine,th,results,{ report = null },::beginReview)
+        }
         if (nativeCloud) NativeCloudPanel(activity, th, engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) {
             nativeCloud = false
         }
@@ -328,21 +410,6 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
             cloudPlay = false
         }
         if (activity.fullscreenPicker) FullscreenPicker(activity, th)
-        engine.tabWarning?.let { warning ->
-            val count = if (warning.panes > warning.recommendedPanes)
-                t("Show ${warning.panes} panes? This device currently recommends ${warning.recommendedPanes}.",
-                    "จะแสดง ${warning.panes} ช่อง ขณะนี้แนะนำ ${warning.recommendedPanes} ช่อง")
-            else t("This will load ${warning.requested} tabs. The current recommendation is ${warning.recommended}.",
-                "จะโหลดพร้อมกัน ${warning.requested} แท็บ ขณะนี้แนะนำ ${warning.recommended} แท็บ")
-            AlertDialog(onDismissRequest = { engine.respondToTabWarning(false) },
-                title = { Text(if (warning.popup) t("Open an extra popup?", "เปิดป๊อปอัปเพิ่มหรือไม่?")
-                    else t("Above the recommended limit", "เกินจำนวนที่แนะนำ")) },
-                text = { Text(count + "\n\n" + t("Memory may run low, the phone may heat up, and Android may close tabs or disconnect your game.",
-                    "เครื่องอาจร้อนหรือหน่วยความจำไม่พอ ทำให้แอปช้า Android อาจปิดแท็บหรือทำให้เกมหลุดได้")) },
-                confirmButton = { TextButton(onClick = { engine.respondToTabWarning(true) }) { Text(t("Accept risk and open", "ยอมรับความเสี่ยงและเปิด")) } },
-                dismissButton = { TextButton(onClick = { engine.respondToTabWarning(false) }) { Text(t("Cancel", "ยกเลิก")) } })
-        }
-
         if (panel != null) {
             val menuScroll = rememberScrollState()
             val title = when (panel) {
@@ -455,10 +522,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         activity.closeRequested?.let { id ->
             LaunchedEffect(id) { if (engine.closeTab(id)) activity.closeRequested = null }
             if (engine.tab(id) != null) AlertDialog(onDismissRequest = { activity.closeRequested = null }, title = { Text(t("Close this game tab?", "ปิดแท็บเกมนี้หรือไม่?")) },
-                text = { Text(if (engine.tab(id)?.cloud != null)
-                    t("This ends only this remote session. The site address is retained. Remote website data may be deleted.",
-                        "การปิดจะจบเฉพาะเซสชันคลาวด์นี้ เก็บที่อยู่เว็บไซต์ไว้ ข้อมูลบนเครื่องคลาวด์อาจถูกลบ")
-                    else t("The live connection will close. Profile data and the saved website remain available in Profiles → Open profile. Closing a tab does not erase its profile.", "การเชื่อมต่อปัจจุบันจะปิด ข้อมูลโปรไฟล์และเว็บไซต์ที่บันทึกยังเปิดคืนได้จาก โปรไฟล์ → เปิดโปรไฟล์ การปิดแท็บไม่ลบข้อมูลโปรไฟล์")) },
+                text = { Text(if (engine.tab(id)?.let(engine::retiresProfile) == true)
+                    t("Closing removes this tab’s profile and sign-in data from Wut. Your website account remains active.",
+                        "ปิดแล้วจะลบโปรไฟล์และข้อมูลเข้าสู่ระบบของแท็บนี้ออกจาก Wut บัญชีบนเว็บไซต์ยังคงอยู่")
+                    else t("Close this tab and keep the shared profile?", "ปิดแท็บนี้และเก็บโปรไฟล์ที่ใช้ร่วมกันไว้หรือไม่")) },
                 confirmButton = { TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) { Text(t("Close tab", "ปิดแท็บ")) } },
                 dismissButton = { TextButton(onClick = { activity.closeRequested = null }) { Text(t("Keep playing", "เล่นต่อ")) } })
         }
@@ -590,10 +657,10 @@ private fun MenuHeading(text: String) {
 }
 
 @Composable
-private fun SplitContent(engine: BrowserEngine, ids: List<String>, review: String?, th: Boolean, gaming: Boolean, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
+private fun SplitContent(engine: BrowserEngine, ids: List<String>, review: String?, th: Boolean, gaming: Boolean, scanning: Boolean, onReviewTouch: () -> Unit, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
     PaneGrid(ids, review, engine.splitRatio, engine.rowRatio, { engine.splitRatio = it }, { engine.rowRatio = it }) { id ->
-        WebPane(engine, id, th, !gaming && ids.size > 1 && review != id, Modifier.fillMaxSize(),
-            { onChoose(ids.indexOf(id)) }, { onExpand(id) })
+        WebPane(engine, id, th, !gaming && ids.size > 1 && review != id, review == id, Modifier.fillMaxSize(),
+            { onChoose(ids.indexOf(id)) }, { onExpand(id) }, onReviewTouch, scanning && review == id)
     }
 }
 
@@ -634,7 +701,7 @@ internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio
                 val top = if (horizontal && r > 0) y + dy else h * r / rows
                 val right = if (vertical && c == 0) x else w * (c + 1) / count
                 val bottom = if (horizontal && r == 0) y else h * (r + 1) / rows
-                // Only the chosen pane is enlarged. Its standard split viewport is unchanged.
+                // Only the chosen pane expands. The other pages retain their measured sizes.
                 if (id == review) Triple(children[i].measure(Constraints.fixed(w, h)), 0, 0)
                 else Triple(children[i].measure(Constraints.fixed(right - left, bottom - top)), if (reviewing) w else left, top)
             }
@@ -660,11 +727,13 @@ internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio
 /** Keep loading chrome out of the measured viewport, including on a single screen. */
 @Composable
 internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.Context) -> android.view.View?,
-    onDown: () -> Unit) {
+    onDown: () -> Unit, enlarged: Boolean = false, scanning: Boolean = false) {
     val down by rememberUpdatedState(onDown)
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { PaneFrame(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
             frame.split = split
+            frame.enlarged = enlarged
+            frame.scanning = scanning
             val view = page(frame.context)
             if (view != null && view.parent !== frame) {
                 (view.parent as? ViewGroup)?.removeView(view)
@@ -680,7 +749,7 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
     }
 }
 
-@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit) {
+@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, enlarged: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit, onReviewTouch: () -> Unit, scanning: Boolean) {
     val tab = engine.tab(id) ?: return
     val active = engine.selectedId == id
     val pending = id in engine.pendingTabIds
@@ -695,10 +764,11 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
             IconButton(onClick = onExpand, Modifier.size(30.dp)) { Icon(Icons.Default.OpenInFull, if (th) "ขยาย" else "Expand", Modifier.size(16.dp)) }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            PaneSurface(engine.visibleIds.size > 1, tab.progress, { engine.webView(id) }) {
+            PaneSurface(engine.visibleIds.size > 1, tab.progress, { engine.webView(id) }, onDown = {
                 engine.cancelRoomGesture()
+                if (enlarged) onReviewTouch()
                 if (engine.selectedId != id) engine.selectTab(id)
-            }
+            }, enlarged = enlarged, scanning = scanning)
             if (operation != null) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(20.dp)) {
                     Text(operation.profileName, fontWeight = FontWeight.SemiBold)
@@ -872,10 +942,9 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
                 t("Saved hosts are unreachable", "ติดต่อเครื่องที่บันทึกไว้ไม่ได้")
             machines.isNullOrEmpty() -> t("No hosts online", "ไม่มีเครื่องออนไลน์")
             machines.orEmpty().none { it.available } -> t("All hosts busy", "เครื่องเต็มทุกเครื่อง")
-            else -> t("Host owners may see your activity. Only use trusted machines for personal accounts.",
-                "เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้เครื่องที่เชื่อถือได้เท่านั้นสำหรับบัญชีส่วนตัว")
+            else -> null
         }
-        Text(explanation, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (explanation != null) Text(explanation, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         machines.orEmpty().forEach { host ->
             val status = when {
                 !host.direct -> ""
@@ -885,6 +954,12 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             }
             source(host.target, "☁ " + host.target.name, available && host.available,
                 listOf(status, host.details).filter { it.isNotBlank() }.joinToString(" · "))
+            if (available && host.issue == null && host.appShare != null) {
+                key(host.target.id, host.deviceCode) {
+                    if (host.gameScreens) GameScreenReceiver(engine.cloudDirectory.direct, host, th)
+                    SharedAppReceiver(engine.cloudDirectory.direct, host, th)
+                }
+            }
             if (host.canUpdate) {
                 var confirm by remember(host.target.id) { mutableStateOf(false) }
                 var requestFailed by remember(host.target.id) { mutableStateOf(false) }
@@ -993,8 +1068,8 @@ private fun WorkspacePanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> 
         if (engine.visibleIds.isEmpty()) Text(t("Open a tab to save a layout.", "เปิดแท็บก่อนบันทึกชุดจอ"))
         else Text(describe(engine.visibleIds.mapNotNull { engine.tab(it)?.profileId },
             engine.visibleIds.indexOf(engine.selectedId)), fontSize = 14.sp)
-        if (engine.visibleIds.isNotEmpty()) Text(t("● Controlled pane. Reuses open tabs. Closed tabs reopen at the profile’s last page. Cloud may start a new session.",
-            "● จอที่ควบคุมอยู่ ใช้แท็บเดิมถ้ายังเปิดอยู่ แท็บที่ปิดจะเปิดหน้าล่าสุดของโปรไฟล์ คลาวด์อาจเริ่มเซสชันใหม่"), fontSize = 12.sp)
+        if (engine.visibleIds.isNotEmpty()) Text(t("● Controlled pane. Reuses open tabs. Closing a session removes it from the workspace.",
+            "● จอที่ควบคุมอยู่ ใช้แท็บเดิมถ้ายังเปิดอยู่ การปิดเซสชันจะนำเซสชันนั้นออกจากชุดจอ"), fontSize = 12.sp)
         OutlinedTextField(value = label, onValueChange = {
             label = it.filterNot(Char::isISOControl).take(60)
             invalid = false
@@ -1025,11 +1100,9 @@ private fun WorkspacePanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> 
 }
 
 @Composable private fun SplitPicker(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit, onWorkspace: () -> Unit) {
-    val limit = engine.resourceGuidance.maxVisiblePanes
     var chosen by remember { mutableStateOf(engine.visibleIds.toList()) }
     AlertDialog(onDismissRequest=onDismiss,title={Text(if(th) "แบ่งพื้นที่เล่น" else "Split your play space")},text={Column {
-        Text(if(th) "เลือกแล้ว ${chosen.size} แท็บ · แนะนำ $limit ช่องตามทรัพยากรเครื่อง"
-            else "${chosen.size} tabs selected · $limit panes recommended for this device", fontSize=12.sp)
+        Text(if(th) "เลือกแล้ว ${chosen.size} แท็บ" else "${chosen.size} tabs selected", fontSize=12.sp)
         TextButton(onClick = { chosen = if (chosen.size == engine.tabs.size) emptyList() else engine.tabs.map { it.id } }) {
             Text(if (th) "เลือกทั้งหมด / ล้างการเลือก" else "Select all / clear")
         }
@@ -1056,8 +1129,8 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
     val list = engine.favorites.filter { group !in groups || it.group == group }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Text(t("Open a saved instance or create a fresh profile. Cloud data may expire after closing.",
-                "เปิดอินสแตนซ์เดิมหรือสร้างโปรไฟล์ใหม่ ข้อมูลบนคลาวด์อาจหมดอายุหลังปิดแท็บ"), fontSize = 12.sp)
+            Text(t("Open a saved instance or create a fresh profile. Closing the tab removes its profile.",
+                "เปิดเซสชันเดิมหรือสร้างโปรไฟล์ใหม่ เมื่อปิดแท็บจะลบโปรไฟล์ของเซสชันนั้น"), fontSize = 12.sp)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(group !in groups, { group = null }, label = { Text(t("All", "ทั้งหมด")) })
                 groups.forEach { label -> FilterChip(group == label, { group = label }, label = { Text(label) }) }
@@ -1135,7 +1208,7 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
     }
     if (deleting != null || closing != null) {
         val title = if (deleting != null) t("Delete ${deleting?.name} and its stored website data?", "ลบ ${deleting?.name} และข้อมูลเว็บไซต์ของอินสแตนซ์นี้หรือไม่")
-            else t("Close this session? Remote data may be lost.", "ปิดเซสชันนี้หรือไม่ ข้อมูลบนเครื่องระยะไกลอาจหายไป")
+            else t("Close this session and remove its profile from Wut?", "ปิดเซสชันและลบโปรไฟล์นี้ออกจาก Wut หรือไม่")
         fun cancel() { deleting = null; closing = null }
         AlertDialog(onDismissRequest = ::cancel, title = { Text(title) }, confirmButton = {
             TextButton(onClick = {
@@ -1159,7 +1232,7 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
                 t("Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.", "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม")
             else t("Update Android System WebView to create isolated tabs. Saved profiles are retained.", "อัปเดต Android System WebView เพื่อสร้างแท็บแยกโปรไฟล์ ระบบเก็บโปรไฟล์เดิมไว้"),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)
-            Text(t("Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.", "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่"),
+            Text(t("Closing an independent tab removes its profile from Wut. New tabs reuse free numbers with fresh profiles.", "ปิดแท็บแยกแล้วจะลบโปรไฟล์นั้นออกจาก Wut แท็บใหม่ใช้เลขว่างต่ำสุดพร้อมโปรไฟล์ใหม่"),
                 fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
         }
         items(engine.profiles, key = { it.id }) { profile ->

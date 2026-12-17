@@ -154,7 +154,7 @@ def validate_api35_device(evidence, source_sha, group="all"):
             and result.get("group", "all") == group
             and result.get("lane") == "api35-regression" and result.get("androidApi") == 35 and result.get("abi") == "x86_64"
             and result.get("fullControlledSuite") is False and result.get("externalGameNavigation") is False
-            and result.get("instrumentationTimeoutSeconds") == 1200
+            and result.get("instrumentationTimeoutSeconds") == 2100
             and result.get("appVersion") == VERSION and result.get("versionCode") == CODE,
             "API35 regression is incomplete or belongs to another source/version")
     image_path = evidence / "emulator-image-package.xml"
@@ -397,10 +397,10 @@ def validate_evidence(evidence, source_sha, source_root):
 
 
 def require_endurance(channel, run):
-    require(channel == "stable" and (VERSION, CODE) == ("0.4.6", 22)
+    require(channel == "stable" and (VERSION, CODE) == ("0.5.1", 27)
             and run.get("event") == "push" and run.get("head_branch") == "main"
             and (run.get("head_commit") or {}).get("message", "").startswith(f"[publish-stable-v{VERSION}] "),
-            "Stable publication requires the designated v0.4.6/code 22 main push")
+            "Stable publication requires the designated v0.5.1/code 27 main push")
     return release_workload(channel)
 
 

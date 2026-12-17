@@ -1,0 +1,157 @@
+package dev.wut.browser.ui
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
+import dev.wut.browser.engine.CloudMachine
+import dev.wut.browser.engine.DirectHosts
+import dev.wut.browser.host.PeerWire
+import kotlinx.coroutines.*
+import org.json.JSONObject
+import kotlin.math.abs
+
+@Composable
+internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Boolean) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    var show by remember { mutableStateOf(false) }
+    Button({ show = true },Modifier.fillMaxWidth()) { Text(t("Open shared apps","เข้าแอปที่แชร์")) }
+    if (!show) return
+    var list by remember { mutableStateOf(emptyList<Pair<String,String>>()) }
+    var control by remember { mutableStateOf(false) }
+    var lease by remember { mutableStateOf("") }
+    var reload by remember { mutableIntStateOf(0) }
+    var selected by remember { mutableStateOf("") }
+    var image by remember { mutableStateOf<Bitmap?>(null) }
+    var frame by remember { mutableStateOf("") }
+    var stream by remember { mutableStateOf("") }
+    var pressing by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    val unavailable = t("Check the connection and sharing permission.","ตรวจการเชื่อมต่อและสิทธิ์แชร์แอป")
+    val enable = t("On the host, choose Share apps with this device under Cloud Host → Paired devices.",
+        "ที่ Cloud Host → อุปกรณ์ที่จับคู่ บนโฮสต์ กดแชร์แอปให้เครื่องนี้แล้วอนุญาตให้เปิดและควบคุม")
+    fun args() = JSONObject().put("lease",lease).put("app",selected).put("stream",stream)
+    fun clear() { image = null; frame = "" }
+    fun leave() {
+        val old = args()
+        if (stream.isNotBlank()) scope.launch { runCatching { direct.sharedApp(host,"leave",old) } }
+        clear()
+        stream = ""
+        selected = ""
+        pressing = false
+        reload++
+    }
+    fun dismiss() { leave(); show = false }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { dismiss() }
+    LaunchedEffect(reload,selected) {
+        if (selected.isEmpty()) {
+            list = emptyList()
+            if (host.appShare == "legacy" || host.appShare == "unsupported") {
+                message = t("Requires Wut 0.4.7 on an Android 14+ host.","ต้องใช้ Wut 0.4.7 บนโฮสต์ Android 14 ขึ้นไป")
+                return@LaunchedEffect
+            }
+            message = t("Checking…","กำลังตรวจสอบ…")
+            try {
+                val result = direct.sharedApp(host,"list",JSONObject())
+                lease = result.getString("lease").also { require(PeerWire.hex.matches(it)) }
+                control = result.getString("mode") == "control"
+                val rows = result.getJSONArray("apps")
+                require(rows.length() in 1..24)
+                list = List(rows.length()) { i ->
+                    val row = rows.getJSONObject(i)
+                    row.getString("id").also { require(PeerWire.hex.matches(it)) } to row.getString("name").take(64)
+                }
+                message = if (control) t("Choose an app to open","เลือกแอปเพื่อเปิด") else t("View only","ดูอย่างเดียว")
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { message = enable }
+            return@LaunchedEffect
+        }
+        try {
+            message = t("Opening…","กำลังเปิด…")
+            stream = direct.sharedApp(host,"open",args()).getString("stream")
+            require(PeerWire.hex.matches(stream))
+            while (isActive) {
+                if (!pressing) {
+                    val result = withTimeoutOrNull(4500) { direct.sharedApp(host,"frame",args()) } ?: error("Timeout")
+                    if (!pressing && result.optString("state") == "ready") {
+                        val bytes = Base64.decode(result.getString("jpeg").also { require(it.length < 1500000) },Base64.NO_WRAP)
+                        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        BitmapFactory.decodeByteArray(bytes,0,bytes.size,options)
+                        require(options.outWidth in 1..960 && options.outHeight in 1..960)
+                        image = requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size))
+                        frame = result.getString("frame")
+                        message = if (control) t("Tap, hold or swipe to scroll","แตะ กดค้าง หรือปัดเพื่อเลื่อน") else t("View only","ดูอย่างเดียว")
+                    } else if (result.optString("state") == "hidden") {
+                        clear()
+                        message = t("Waiting for a visible, unprotected app window.","รอหน้าต่างแอปที่มองเห็นและอนุญาตให้ส่งภาพ")
+                    }
+                }
+                delay(650)
+            }
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { clear(); message = unavailable }
+    }
+    AlertDialog(onDismissRequest = ::dismiss,
+        title = { Text(host.target.name + " · " + host.deviceCode) },
+        text = {
+            Column {
+                Text(message)
+                if (selected.isEmpty()) {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        for ((id,name) in list) Button({ selected = id },Modifier.fillMaxWidth()) { Text(name) }
+                    }
+                }
+                image?.let { picture ->
+                    Image(picture.asImageBitmap(),list.firstOrNull { it.first == selected }?.second,
+                        Modifier.fillMaxWidth().aspectRatio(picture.width.toFloat()/picture.height)
+                            .pointerInput(stream) {
+                                if (!control) return@pointerInput
+                                awaitEachGesture {
+                                    val down = awaitFirstDown()
+                                    if (pressing || frame.isBlank()) return@awaitEachGesture
+                                    val command = args().put("frame",frame).put("x",down.position.x / size.width)
+                                        .put("y",down.position.y / size.height)
+                                    val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                                    val dy = up.position.y - down.position.y
+                                    val kind = when {
+                                        abs(dy) > 22.dp.toPx() -> if (dy < 0) "forward" else "backward"
+                                        abs(up.position.x-down.position.x) > 22.dp.toPx() -> return@awaitEachGesture
+                                        up.uptimeMillis-down.uptimeMillis > 520 -> "hold"
+                                        else -> "tap"
+                                    }
+                                    pressing = true
+                                    frame = ""
+                                    val current = stream
+                                    scope.launch {
+                                        val ok = runCatching { direct.sharedApp(host,"input",command.put("kind",kind))
+                                            .getBoolean("accepted") }.getOrDefault(false)
+                                        if (stream == current) {
+                                            if (!ok) message = t("Action unavailable","แอปไม่รองรับคำสั่งนี้")
+                                            pressing = false
+                                        }
+                                    }
+                                }
+                            })
+                }
+            }
+        },
+        confirmButton = { TextButton(::dismiss) { Text(t("Close","ปิด")) } },
+        dismissButton = { TextButton(::leave) {
+            Text(if (selected.isEmpty()) t("Refresh apps","โหลดรายการอีกครั้ง") else t("Choose another app","เปลี่ยนแอป"))
+        } })
+}

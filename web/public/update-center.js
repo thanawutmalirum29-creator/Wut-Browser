@@ -12,6 +12,88 @@
       if (type === 'button') el.type = 'button';
       return el;
     };
+    // Keep the launcher's buttons and listeners. Only its PWA controller may
+    // stage and activate a worker, including on previously installed devices.
+    const webCheck = document.getElementById('check-update');
+    const apply = document.getElementById('apply-update');
+    const delivery = document.getElementById('delivery-settings');
+    const diagnosticTitle = delivery?.querySelector('h3');
+    const installTitle = install.querySelector('h3');
+    const web = make('section','web-updates'), header = make('div'), webTitle = make('h3');
+    const build = make('small','web-build'), buttons = make('div'), reload = make('button','web-reload');
+    const result = make('output','web-update-status');
+    let pageBuild, deployed, checking = false, failed = false;
+    if (webCheck && apply) {
+      web.className = 'panel';
+      installTitle?.removeAttribute('data-i18n');
+      header.className = 'install-heading';
+      build.className = 'install-version';
+      buttons.className = 'row pwa-actions';
+      result.setAttribute('role','status');
+      result.className = 'muted';
+      reload.className = apply.className = 'primary';
+      reload.hidden = true;
+      header.append(webTitle,build);
+      buttons.append(webCheck,apply,reload);
+      web.append(header,buttons,result);
+      (delivery || install).before(web);
+      webCheck.addEventListener('click', checkBuild);
+      new MutationObserver(renderBuild).observe(apply,{attributes:true,attributeFilter:['hidden']});
+      navigator.serviceWorker.addEventListener('controllerchange',() => refresh(false));
+      window.addEventListener('pageshow',event => { if (event.persisted) void refresh(false); });
+      reload.onclick = () => {
+        if (confirm(t('Save your work first. Reload this window to use the updated build?',
+          'บันทึกงานก่อน โหลดหน้าต่างนี้ใหม่เพื่อใช้บิลด์ที่อัปเดตแล้วหรือไม่'))) location.reload();
+      };
+    }
+    function renderBuild() {
+      if (!web.isConnected) return;
+      webTitle.textContent = t('Web updates','อัปเดตเว็บ');
+      if (diagnosticTitle) diagnosticTitle.textContent = t('Cloud diagnostics','การวิเคราะห์ Cloud');
+      if (installTitle) installTitle.textContent = t('Installation and offline use','การติดตั้งและใช้งานออฟไลน์');
+      const previous = catalog?.active === 'stable';
+      const stale = pageBuild && pageBuild.id !== catalog.build && !previous;
+      reload.textContent = t('Reload to update','โหลดใหม่เพื่ออัปเดต');
+      build.hidden = !pageBuild || previous;
+      if (!build.hidden) build.textContent = pageBuild.version + t(' · Build ',' · บิลด์ ') + pageBuild.id.slice(0,8);
+      reload.hidden = !stale || !apply.hidden;
+      webCheck.classList.toggle('primary',apply.hidden && reload.hidden);
+      result.textContent = buildMessage(previous,stale);
+    }
+    function buildMessage(previous,stale) {
+      if (!apply.hidden) return t('An update is ready. Save your work before updating.',
+        'มีอัปเดตพร้อมใช้ บันทึกงานก่อนกดอัปเดตหน้านี้');
+      if (stale) return t('The app has been updated. Reload this window to use the new build.',
+        'แอปอัปเดตแล้ว โหลดหน้านี้ใหม่เพื่อใช้บิลด์ใหม่');
+      if (checking) return t('Checking for updates…','กำลังตรวจการอัปเดต…');
+      if (failed) return t('Could not check for updates. Check your connection and try again.',
+        'ตรวจอัปเดตไม่ได้ ตรวจการเชื่อมต่อแล้วลองใหม่');
+      if (previous) return t('Using an earlier version. Switch back under Versions below.',
+        'กำลังใช้รุ่นก่อนหน้า เปลี่ยนกลับได้ที่หัวข้อเวอร์ชันด้านล่าง');
+      if (!deployed || !pageBuild) return t('Checks for fixes even when the version number stays the same.',
+        'ตรวจหาการปรับปรุงได้แม้เลขเวอร์ชันจะเท่าเดิม');
+      if (deployed === pageBuild.id) return t('You have the latest build.','กำลังใช้บิลด์ล่าสุดแล้ว');
+      return t('A new build is available. If the update button does not appear, check again.',
+        'พบบิลด์ใหม่ หากปุ่มอัปเดตยังไม่ปรากฏ ให้ตรวจอีกครั้ง');
+    }
+    async function checkBuild() {
+      if (checking) return;
+      checking = true;
+      failed = false;
+      renderBuild();
+      try {
+        // The installed worker serves the cached manifest at the bare path.
+        // This network-only read is informational. Never install from it.
+        const response = await fetch('/shell-manifest.json?check=1',{
+          cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000)
+        });
+        if (!response.ok) throw Error();
+        const manifest = await response.json();
+        if (manifest.schema !== 1 || manifest.base !== '/' || !/^[a-f0-9]{24}$/.test(manifest.build)) throw Error();
+        deployed = manifest.build;
+      } catch { failed = true; }
+      finally { checking = false; renderBuild(); }
+    }
     const panel = make('section','update-center');
     panel.className = 'panel';
     const title = make('h3'), versions = make('p','channel-versions'), notes = make('p'), row = make('div');
@@ -48,7 +130,8 @@
       blocked:t('Open this app in a supported browser and allow offline storage.','เปิดในเบราว์เซอร์ที่รองรับและอนุญาตพื้นที่จัดเก็บออฟไลน์')
     })[key] || '';
     function render() {
-      title.textContent = t('Update Center','ศูนย์อัปเดต');
+      renderBuild();
+      title.textContent = t('Versions','เวอร์ชัน');
       check.textContent = t('Check channels','ตรวจสอบรุ่น');
       change.hidden = !catalog?.stable;
       check.disabled = change.disabled = busy;
@@ -91,6 +174,7 @@
         const data = await send(reg.active,{type:'WUT_CHANNELS'});
         if (!data?.preview) throw Error();
         catalog = data;
+        if (!pageBuild && data.build) pageBuild = {id:data.build,version:data.preview};
         status.textContent = message(reg.waiting ? 'changed' : !data.stable ? 'unavailable' : manual ? 'ready' : '');
       } catch { status.textContent = message('blocked'); }
       finally { busy = false; render(); }

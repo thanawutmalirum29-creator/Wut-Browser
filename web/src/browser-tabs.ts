@@ -1,3 +1,5 @@
+import { gameButton } from './game-screens';
+import { appButton } from './shared-apps';
 import { connectionReport, explanation, type Step } from './direct-diagnostics';
 import { diagnosticParameters } from './update-center';
 import { scanCamera } from './direct-camera';
@@ -48,7 +50,7 @@ interface Receiver {
   back(): void;
   forward(): void;
   reload(): void;
-  close(): void;
+  close(): void | Promise<unknown>;
   keyboard(): void;
   connection(): Promise<void>;
   visible(value: boolean): void;
@@ -68,13 +70,14 @@ declare global {
   }
 }
 export const desktop = window.wutDesktop;
+export const useScannerSite = location.origin === 'https://wut-browser-web.pages.dev';
 export const supportsLocal = Boolean(desktop) || 'credentialless' in HTMLIFrameElement.prototype;
 const network = import.meta.env.BASE_URL + 'network/';
 const validHost = (value: unknown): value is string =>
   typeof value === 'string' && (value === 'auto' || /^[a-f0-9]{64}$/.test(value));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type Host = { updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
+type Host = { gameScreens?: boolean; appShare?: string; updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
   version?: string; swapMiB?: number; freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
@@ -155,12 +158,13 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   let origins: string[] | undefined;
   let discovery: CopyKey = 'findingHosts';
   let available = 0;
+  const tabStatus = (h: Host) => hooks.text(h.unbounded || h.sessions! < h.capacity! ? 'directReady' : 'directBusy');
   const showStatus = () => {
     const summary = hooks.text(discovery) + (available ? ' · ' + available : '');
     get('#cloud-status').textContent = summary;
     const selected = paired.find(h => h.id === picker.value);
     get('#cloud-mode').textContent = selected ? selected.name + ' · ' +
-      (selected.status === 'Online' ? hooks.text('directReady') : hooks.text('directUnavailable')) : summary;
+      (selected.status === 'Online' ? tabStatus(selected) : hooks.text('directUnavailable')) : summary;
     if (!get('#direct-report').hidden) report.render();
     picker.title = hooks.text('compute') + ' · ' + summary;
   };
@@ -248,12 +252,19 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       status.textContent = hooks.text('findingHosts');
       lastTest = id;
       report.begin(id);
+      let peerCode = false;
+      let failedStep: Step | undefined;
       get('.ready-actions').hidden = get('#test-host').hidden = true;
       const toggle = get('#show-report');
       const detailed = op === 'inspect';
       if (detailed !== !get('#report-body').hidden) toggle.click();
       try {
-        const host = await direct(op, id || (file ? await readQR(file) : code), step => {
+        const input = id || (file ? await readQR(file) : code);
+        if (profile !== hooks.profile()) return;
+        peerCode = op === 'pair' && input.startsWith('WUT2.');
+        if (peerCode) report.begin(id, true);
+        const host = await direct(op, input, step => {
+          if (step.state === 'FAIL') failedStep = step;
           if (profile === hooks.profile()) report.update(step);
         }) as Host;
         if (profile !== hooks.profile()) return;
@@ -274,7 +285,8 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         if (profile !== hooks.profile()) return;
         const failure = error as { status?: number; reason?: string };
         if (['invalid','qr','worker'].includes(failure.reason ?? '')) report.update({ stage: 'code', state: 'FAIL', reason: failure.reason });
-        status.textContent = directIssue(failure);
+        const pairing = peerCode && failedStep?.stage === 'pair';
+        status.textContent = pairing && failedStep?.reason === 'peer' ? explanation(failedStep) : directIssue(failure);
         if (get('#report-body').hidden) toggle.click();
         panel.scrollTop = 0;
         void refresh();
@@ -284,7 +296,6 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     picker.addEventListener('change', () => {
       remember(paired.some(h => h.id === picker.value) ? picker.value : '');
       showStatus();
-      if (validHost(picker.value)) hooks.toast(hooks.text('hostWarning'));
     });
     window.addEventListener('online', refresh);
     window.addEventListener('offline', () => { display(null); void refresh(); });
@@ -370,7 +381,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       };
       const label = document.createElement('span');
       const online = hosts.some(r => r.id === h.id);
-      const ready = online ? hooks.text(h.unbounded || h.sessions! < h.capacity! ? 'directReady' : 'directBusy')
+      const ready = online ? tabStatus(h)
         : h.reason ? directIssue({ reason: h.reason }) : hooks.text('networkOffline');
       label.textContent = [h.name.slice(0, 60), ready].join(' · ');
       if (h.device) {
@@ -392,7 +403,14 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         picker.dispatchEvent(new Event('change'));
         get<HTMLDetailsElement>('#cloud-play').open = false;
       };
-      row.append(label, use, test, edit, remove);
+      row.append(label);
+      if (online && h.peer && h.gameScreens && h.device) {
+        row.append(gameButton(h.id, h.name, h.device, value => direct('gameScreens', value)));
+      }
+      if (online && h.peer && h.appShare && h.device && !desktop) {
+        row.append(appButton(h.id, h.name, h.device, h.appShare, value => direct('sharedApp', value)));
+      }
+      row.append(use, test, edit, remove);
       if (online && h.updateAllowed === true && !h.peer) {
         const th = document.documentElement.lang === 'th';
         const update = document.createElement('button');
@@ -651,7 +669,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     if (pane.dataset.kind === 'cloud') {
       if (action === 'close') { displayFrames.unobserve(frame); cloud.delete(id); save(); }
       const receiver = frame.contentWindow?.wutTab;
-      if (receiver) void Promise.resolve(receiver[action](url)).catch(failed);
+      if (receiver) return Promise.resolve(receiver[action](url)).catch(failed);
       else if (action === 'reload') frame.src = frame.src;
       else if (action !== 'close') failed();
       return;

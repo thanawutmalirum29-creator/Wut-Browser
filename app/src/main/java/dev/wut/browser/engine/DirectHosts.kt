@@ -29,8 +29,8 @@ import java.util.concurrent.TimeUnit
 internal fun JSONObject.peerFailure(cause: Exception): JSONObject {
     val code = (cause as? dev.wut.browser.host.HostRejection)?.code
     remove("error")
-    put("status", when (code) { "gone" -> 410; "busy" -> 429; "denied" -> 403; else -> 503 })
-    if (code == "recovering") put("error", "recovering")
+    put("status", when (code) { "gone" -> 410; "busy", "single", "occupied" -> 429; "denied" -> 403; else -> 503 })
+    if (code in setOf("recovering", "single", "occupied")) put("error", code)
     return this
 }
 
@@ -94,10 +94,7 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
         if (row.optString("protocol") == "wut-peer-v2") {
             val h = PeerWire.call(row, JSONObject().put("op", "info"), relay, settings::socketFor)
             require(h.getString("id") == row.getString("id") && h.getString("status") == "Online")
-            val route = PeerWire.lastRoute(h.getString("id"))
-            return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { hostName(h) }),
-                "$route · " + h.getInt("sessions") + "/∞ · " + PeerWire.hash(row.getString("token")).take(10),
-                true, true, route = route)
+            return peerMachine(row, h, PeerWire.lastRoute(h.getString("id")))
         }
         prove(row)
         val hosts = send(row, "/v1/hosts").getJSONArray("hosts")
@@ -111,6 +108,20 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
                 h.optString("updateState")).filter { it.isNotBlank() }.joinToString(" · "),
             (capacity == null || sessions < capacity) && h.optString("updateState") != "pending", true,
             route = "HTTPS + WSS", canUpdate = sessions == 0 && h.optBoolean("updateAllowed") && h.optString("updateState") != "pending")
+    }
+
+    suspend fun sharedApp(host: CloudMachine, action: String, args: JSONObject) =
+        pairedRequest(host, "sharedApp", action, args)
+
+    suspend fun gameScreens(host: CloudMachine, action: String, args: JSONObject) =
+        pairedRequest(host, "gameScreens", action, args)
+
+    private suspend fun pairedRequest(host: CloudMachine, op: String, action: String, args: JSONObject) = withContext(Dispatchers.IO) {
+        val id = host.target.id
+        val row = saved().single { it.getString("id") == id && it.optString("protocol") == "wut-peer-v2" }
+        require(host.appShare != null && host.deviceCode == PeerWire.hash(row.getString("token")).take(10))
+        val body = JSONObject(args.toString()).put("op",op).put("host",id).put("action",action)
+        PeerWire.call(row,body,relay,settings::socketFor)
     }
 
     private fun persist(edit: dev.wut.browser.data.DirectGrants.() -> Unit) {
@@ -234,7 +245,8 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
     fun bindNative(id: String): NativeBinding {
         val row = saved().single { it.getString("id") == id }
         val peer = row.optString("protocol") == "wut-peer-v2"
-        check(describe(row).available)
+        val machine = describe(row)
+        if (!machine.available) throw DirectFailure(DirectIssue.RATE)
         return NativeBinding(id, peer) { body ->
             val current = saved().single { it.getString("id") == id }
             check(current.getString("token") == row.getString("token") &&
@@ -268,6 +280,18 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
     }
 
     companion object {
+        internal fun peerMachine(row: JSONObject, info: JSONObject, route: String): CloudMachine {
+            val sessions = info.getInt("sessions")
+            val capacity = if (info.optBoolean("unbounded", true)) null else info.getInt("capacity")
+            require(sessions >= 0 && (capacity == null || capacity >= 0))
+            val available = capacity == null || sessions < capacity
+            val code = PeerWire.hash(row.getString("token")).take(10)
+            return CloudMachine(CloudTarget(info.getString("id"), row.optString("alias").ifBlank { hostName(info) }),
+                "$route · $sessions/${capacity ?: "∞"} · $code", available, true, route = route, deviceCode = code,
+                gameScreens = info.optBoolean("gameScreens"),
+                appShare = if (info.optString("platform") == "Android") info.optString("appShare", "legacy") else null)
+        }
+
         internal fun hostName(reply: JSONObject) = reply.optString("name")
             .filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }.trim().take(48).ifBlank { "Wut" }
 

@@ -11,7 +11,8 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 internal data class CloudMachine(val target: CloudTarget, val details: String, val available: Boolean, val direct: Boolean = false,
-                                 val issue: DirectIssue? = null, val canUpdate: Boolean = false, val route: String = "")
+                                 val issue: DirectIssue? = null, val canUpdate: Boolean = false, val route: String = "",
+                                 val appShare: String? = null, val deviceCode: String = "", val gameScreens: Boolean = false)
 
 /** Read deployment origins from the installed APK only. Players never supply network credentials. */
 internal class CloudDirectory(context: Context) {

@@ -61,7 +61,7 @@ class ProjectionDeviceTest {
             }
             fun foregroundLab() {
                 val task = (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
-                    .appTasks.first { it.taskInfo.taskId == host.taskId }
+                    .appTasks.first { it.taskInfo?.taskId == host.taskId }
                 task.moveToFront()
                 await("Lab focus") { host.hasWindowFocus() }
             }

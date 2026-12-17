@@ -40,6 +40,7 @@ class UnifiedCloudDeviceTest {
         assertTrue(store.awaitIdle())
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                scenario.awaitSystemEngine()
                 val views = mutableListOf<ReceiverView>()
                 val limit = SystemClock.elapsedRealtime() + 20_000
                 var ready = false

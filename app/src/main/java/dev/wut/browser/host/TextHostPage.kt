@@ -55,7 +55,7 @@ internal class TextHostPage(private var height: Int, initial: String) : HostPage
         private set
     override val title get() = "Wut · Text · " + URI(url).host
 
-    init { navigate(initial) }
+    init { visit(initial) }
 
     private fun load(target: String) {
         require(HostEgress.allowed(target))
@@ -123,7 +123,9 @@ internal class TextHostPage(private var height: Int, initial: String) : HostPage
         version++
     }
 
-    override fun navigate(url: String) {
+    override suspend fun navigate(url: String) = visit(url)
+
+    private fun visit(url: String) {
         require(HostEgress.allowed(url))
         history.subList(index + 1, history.size).clear()
         if (history.size == 32) history.removeAt(0)
@@ -132,7 +134,7 @@ internal class TextHostPage(private var height: Int, initial: String) : HostPage
         load(url)
     }
 
-    override fun history(op: String) {
+    override suspend fun history(op: String) {
         when (op) {
             "back" -> if (index > 0) index-- else return
             "forward" -> if (index < history.lastIndex) index++ else return
@@ -142,7 +144,7 @@ internal class TextHostPage(private var height: Int, initial: String) : HostPage
         load(history[index])
     }
 
-    override fun resize(height: Int, viewport: HostViewport?) {
+    override suspend fun resize(height: Int, viewport: HostViewport?) {
         this.height = height
         if (viewport != null && this.viewport != viewport) {
             this.viewport = viewport

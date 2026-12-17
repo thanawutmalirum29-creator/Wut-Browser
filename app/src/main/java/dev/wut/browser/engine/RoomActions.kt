@@ -10,20 +10,21 @@ import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.PixelCopy
+import android.view.Window
 import android.webkit.WebView
+import dev.wut.browser.core.BrowserTab
 import dev.wut.browser.core.RoomCommand
 import dev.wut.browser.core.RoomControls
 import dev.wut.browser.core.RoomPoint
 import dev.wut.browser.core.RoomTarget
 import dev.wut.browser.core.RoomVision
+import dev.wut.browser.core.TabLifecycle
+import dev.wut.browser.ui.PaneFrame
 import dev.wut.browser.ui.ReceiverView
+import dev.wut.browser.ui.WebsiteView
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.android.awaitFrame
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -36,64 +37,316 @@ import org.json.JSONArray
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
+internal data class RoomDispatch(val sent: Int, val awaitingJoin: Int, val total: Int, val unavailable: Int,
+                                 val details: Map<String, RoomInspection> = emptyMap())
+internal data class RoomStep(val id: String, val number: Int, val total: Int)
+internal data class RoomInspection(val tapped: RoomTarget?, val inspected: Boolean,
+                                   val manual: Boolean = false, val next: RoomTarget? = null)
+
+// Retry observations only. Once a press starts, no missing acknowledgement
+// or slow transition can re-enter the dispatch path for that button.
+internal suspend fun stableRoomPoint(command: RoomCommand, joinOnly: Boolean, current: () -> Boolean,
+                                     wait: suspend (Long) -> Unit = { delay(it) },
+                                     find: suspend (RoomPoint?) -> RoomPoint?): RoomPoint? {
+    // After opening mail the outer gesture already polls for Join.
+    val intervals = if (joinOnly) listOf(0L) else listOf(0L, 150L, 300L, 500L)
+    for (ms in intervals) {
+        if (!current()) return null
+        if (ms > 0L) wait(ms)
+        if (!current()) return null
+        val first = find(null) ?: continue
+        if (!RoomControls.accepts(command, first.target, joinOnly)) continue
+        wait(90)
+        if (!current()) return null
+        val second = find(first)
+        if (first.agrees(second) && current()) return second
+    }
+    return null
+}
+
+// Finish the entire gesture (including Join) and release the display before advancing.
+internal suspend fun <T> inspectInOrder(targets: List<T>, active: () -> Boolean,
+                                       inspect: suspend (T, Int) -> RoomInspection): RoomDispatch {
+    var sent = 0
+    var awaitingJoin = 0
+    var checked = 0
+    for ((index, target) in targets.withIndex()) {
+        currentCoroutineContext().ensureActive()
+        if (!active()) break
+        val result = inspect(target, index + 1)
+        if (result.inspected) checked++
+        when (result.tapped) {
+            null -> Unit
+            RoomTarget.ENVELOPE -> awaitingJoin++
+            else -> sent++
+        }
+    }
+    return RoomDispatch(sent, awaitingJoin, targets.size, targets.size - checked)
+}
+
+// Track the last confirmed tap even if the renderer disappears after opening mail.
+internal class RoomGesture {
+    var touched: RoomTarget? = null
+        private set
+    private var joinAttempted = false
+
+    fun beginTouch(target: RoomTarget) {
+        if (target == RoomTarget.JOIN) joinAttempted = true
+    }
+
+    suspend fun send(current: () -> Boolean, wait: suspend (Long) -> Unit = { delay(it) },
+                     tap: suspend (joinOnly: Boolean) -> RoomTarget?) {
+        if (!current()) return
+        touched = tap(false)
+        if (touched != RoomTarget.ENVELOPE) return
+        // A slow animation or Cloud frame can outlast the first few observations.
+        for (ms in listOf(210L, 260L, 350L, 450L, 550L, 650L, 750L)) {
+            wait(ms)
+            if (!current()) return
+            if (tap(true) == RoomTarget.JOIN) {
+                touched = RoomTarget.JOIN
+                return
+            }
+            // A failed DOWN/UP acknowledgement is not a missing dialog.
+            if (joinAttempted) return
+        }
+    }
+}
+
 /** Called by the foreground toolbar only. No service, timer, page callback or stored gesture. */
 internal class RoomActions(private val activity: Activity, private val engine: BrowserEngine) {
     private val probeScript by lazy { activity.assets.open("room-probe.js").bufferedReader().use { it.readText() } }
-    // Bound transient memory even with eight panes. No frames leave RAM or cross between sessions.
+    // Serialize bitmap allocation across all tabs. No frames leave RAM or cross between sessions.
     private val capture = Mutex()
 
-    suspend fun send(command: RoomCommand): Int = coroutineScope {
+    private data class Target(val tab: BrowserTab, val resident: WebView?, val document: Long)
+
+    suspend fun send(command: RoomCommand, onStep: (RoomStep) -> Unit = {}): RoomDispatch =
+        walk(command, onStep, null)
+
+    suspend fun checkScreens(onStep: (RoomStep) -> Unit): Map<String, GameHealth> {
+        val report = linkedMapOf<String, GameHealth>()
+        walk(null, onStep, report)
+        return report
+    }
+
+    private suspend fun walk(command: RoomCommand?, onStep: (RoomStep) -> Unit,
+                             report: MutableMap<String, GameHealth>?): RoomDispatch {
         val epoch = engine.roomEpoch
         val layout = engine.visibleIds.toList()
         val focus = engine.selectedId
-        RoomControls.targets(layout) { engine.roomView(it) != null }.map { id ->
-            async(start = CoroutineStart.UNDISPATCHED) {
-                val view = engine.roomView(id) ?: return@async false
-                val url = engine.tab(id)?.url
+        val targets = RoomControls.targets(engine.tabs).map {
+            Target(it, engine.roomResident(it.id), engine.roomDocument(it.id))
+        }
+        fun active() = epoch == engine.roomEpoch && focus == engine.selectedId &&
+            layout == engine.visibleIds.toList() && !activity.isFinishing && !activity.isDestroyed &&
+            activity.hasWindowFocus()
+
+        val details = linkedMapOf<String, RoomInspection>()
+        val dispatch = inspectInOrder(targets, ::active) { target, number ->
+            onStep(RoomStep(target.tab.id, number, targets.size))
+            val tab = target.tab
+            report?.put(tab.id, if (tab.state == TabLifecycle.Disconnected || tab.error != null)
+                GameHealth.OFFLINE else GameHealth.UNKNOWN)
+            inspect(target, command, tab.id !in layout, ::active, report).also { details[tab.id] = it }
+        }
+        return dispatch.copy(details = details)
+    }
+
+    private suspend fun inspect(target: Target, command: RoomCommand?, background: Boolean,
+                                active: () -> Boolean, report: MutableMap<String, GameHealth>?): RoomInspection {
+        val id = target.tab.id
+        val gesture = RoomGesture()
+        var inspected = false
+        var manual = false
+        var next: RoomTarget? = null
+        fun valid() = active() && engine.sameRoomTab(target.tab) &&
+            (target.resident == null || engine.roomResident(id) === target.resident) &&
+            (target.resident == null || target.tab.progress != 100 || engine.roomDocument(id) == target.document)
+        try {
+            if (!valid()) return RoomInspection(null, false)
+            // Give an in-flight profile checkpoint time to finish before loading a cold tab.
+            val view = withTimeoutOrNull(5000L) {
+                while (valid() && id in engine.pendingTabIds) delay(50)
+                if (valid()) engine.prepareRoomView(target.tab) else null
+            } ?: return RoomInspection(null, false)
+
+            suspend fun scan(window: Window) {
+                // Never sample a small tile while Compose is expanding the requested pane.
+                fun fullSize() = background || engine.visibleIds.size == 1 ||
+                    (view.parent as? PaneFrame)?.let { it.enlarged && !it.isLayoutRequested } == true
+                fun attached() = valid() && fullSize() && engine.roomResident(id) === view &&
+                    view.rootView === window.decorView && engine.roomReady(id, view)
+                val ready = withTimeoutOrNull(if (target.resident == null) 15000L else 6000L) {
+                    // Remove the overlay, finish layout and wait for the receiver's
+                    // own current picture instead of tapping the image from before sleep.
+                    awaitFrame()
+                    awaitFrame()
+                    while (valid() && engine.roomResident(id) === view) {
+                        if (attached() && pageReady(view)) return@withTimeoutOrNull true
+                        delay(65)
+                    }
+                    false
+                }
+                if (ready != true || !attached()) {
+                    if (ready == null && attached()) report?.put(id,GameHealth.UNRESPONSIVE)
+                    return
+                }
                 val document = engine.roomDocument(id)
                 val page = view.url
                 val width = view.width
                 val height = view.height
-                fun current() = epoch == engine.roomEpoch && focus == engine.selectedId &&
-                    layout == engine.visibleIds.toList() && !activity.isFinishing && !activity.isDestroyed &&
-                    engine.roomView(id) === view && document == engine.roomDocument(id) &&
-                    url == engine.tab(id)?.url && view.url == page &&
+                val scaleX = view.scaleX
+                val scaleY = view.scaleY
+                fun current() = attached() && !view.isLayoutRequested &&
+                    view.scaleX == scaleX && view.scaleY == scaleY && document == engine.roomDocument(id) && page == view.url &&
                     view.width == width && view.height == height
-                try {
-                    withTimeoutOrNull(4500L) {
-                        // Let Compose remove the overlay before reading any pixels. Recheck
-                        // the same view, document and layout even if a frame was delayed.
-                        awaitFrame()
-                        awaitFrame()
-                        val first = action(view, command, false, ::current) ?: return@withTimeoutOrNull false
-                        if (first != RoomTarget.ENVELOPE) return@withTimeoutOrNull true
-                        // Only wait for the newly opened invitation. Never click the envelope twice.
-                        for (wait in listOf(280L, 440L, 760L)) {
-                            delay(wait)
-                            if (!current()) break
-                            if (action(view, command, true, ::current) == RoomTarget.JOIN) return@withTimeoutOrNull true
+                // document.readyState does not imply that the newly laid-out
+                // WebView has submitted its next frame. Wait for the compositor.
+                if (withTimeoutOrNull(1800L) {
+                    view.invalidate()
+                    suspendCancellableCoroutine { pending ->
+                        view.postVisualStateCallback(0L, object : WebView.VisualStateCallback() {
+                            override fun onComplete(requestId: Long) {
+                                if (pending.isActive) pending.resume(true)
+                            }
+                        })
+                    }
+                } != true) return
+                awaitFrame()
+                awaitFrame()
+                if (!current()) return
+                if (command == null) {
+                    // A health request has no path to touch dispatch or recovery.
+                    val state = withTimeoutOrNull(2800L) {
+                        val first = screenState(window,view)
+                        delay(240)
+                        if (!current()) GameHealth.UNKNOWN else GameHealth.confirm(first,screenState(window,view))
+                    } ?: GameHealth.UNRESPONSIVE
+                    if (current()) {
+                        report?.put(id,state)
+                        inspected = true
+                    }
+                    return
+                }
+                // Allow the fit handler and the game animation to settle.
+                delay(260)
+                if (!current()) return
+                withTimeoutOrNull(6500L) {
+                    gesture.send(::current) { joinOnly ->
+                        action(window, view, command, joinOnly, ::current, gesture)
+                    }
+                    inspected = current()
+                }
+                if (current()) {
+                    // Observe a positive next state only. A disappearing button
+                    // or blank frame alone never proves that a game accepted input.
+                    val follow = when (gesture.touched) {
+                        RoomTarget.CONTINUE -> RoomCommand.REPLAY
+                        RoomTarget.REPLAY, RoomTarget.JOIN -> RoomCommand.START
+                        else -> null
+                    }
+                    withTimeoutOrNull(1350L) {
+                        if (gesture.touched != null) delay(220)
+                        if (current() && follow != null) {
+                            next = locate(window, view, follow, ::current)?.target
+                            if (next == null && current()) {
+                                delay(320)
+                                next = locate(window, view, follow, ::current)?.target
+                            }
                         }
-                        false
-                    } ?: false
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    // A renderer, surface or tab may disappear between two observations.
-                    false
+                        if (current() && next == null)
+                            manual = screenState(window, view) == GameHealth.VERIFY
+                    }
+                }
+                if (background && gesture.touched != null) {
+                    // Allow the site's event loop to handle ACTION_UP before detaching.
+                    delay(120)
+                    if (view is ReceiverView) withTimeoutOrNull(2000L) {
+                        while (current() && !pageReady(view)) delay(50)
+                    }
                 }
             }
-        }.awaitAll().count { it }
+
+            if (background) {
+                // An outgoing Compose pane can still own the view for one frame.
+                withTimeoutOrNull(1000L) {
+                    while (valid() && (view.parent != null || view.isAttachedToWindow)) delay(32)
+                }
+                if (!valid() || view.parent != null || view.isAttachedToWindow) return RoomInspection(null, false)
+                try {
+                    withRoomDisplay(activity, view) { window ->
+                        if (target.tab.state == TabLifecycle.Suspended) view.onResume()
+                        if (view is ReceiverView) view.setPaneVisible(true)
+                        scan(window)
+                    }
+                } finally { engine.finishRoomRender(id, view) }
+            } else scan(activity.window)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // One lost renderer or unavailable display must not abort the remaining tabs.
+        }
+        return RoomInspection(gesture.touched, inspected || gesture.touched != null, manual, next)
     }
 
-    private suspend fun action(view: WebView, command: RoomCommand, opened: Boolean,
-                               current: () -> Boolean): RoomTarget? {
-        if (!current()) return null
-        val first = locate(view, command, current) ?: return null
-        if (!RoomControls.accepts(command, first.target, opened)) return null
-        delay(65)
-        if (!current()) return null
-        val stable = locate(view, command, current, first) ?: return null
-        if (!first.agrees(stable) || !current()) return null
+    private suspend fun screenState(window: Window, view: WebView): GameHealth {
+        if (view !is ReceiverView) {
+            val prompt = suspendCancellableCoroutine<Boolean?> { pending ->
+                view.evaluateJavascript("""
+                    (() => {
+                      if (document.hidden || document.readyState !== 'complete') return null;
+                      return Array.from(document.querySelectorAll(
+                        'iframe[src^="https://challenges.cloudflare.com/"],.cf-turnstile,#challenge-form,#cf-challenge-running'
+                      )).some(node => {
+                        const r = node.getBoundingClientRect(), s = getComputedStyle(node);
+                        return r.width > 10 && r.height > 10 && r.bottom > 0 && r.right > 0 &&
+                          r.top < innerHeight && r.left < innerWidth && s.visibility === 'visible' && +s.opacity > 0;
+                      });
+                    })()
+                """.trimIndent()) { result ->
+                    if (pending.isActive) pending.resume(result?.toBooleanStrictOrNull())
+                }
+            }
+            if (prompt == true) return GameHealth.VERIFY
+            if (prompt == null) return GameHealth.UNKNOWN
+        } else if (!pageReady(view)) return GameHealth.UNKNOWN
+        return capture.withLock {
+            val w = 144
+            val h = 192
+            val frame = windowFrame(window,view,Rect(0,0,view.width,view.height),w,h) ?: return@withLock GameHealth.UNKNOWN
+            val pixels = IntArray(w*h)
+            try { frame.getPixels(pixels,0,w,0,0,w,h) } finally { frame.recycle() }
+            withContext(Dispatchers.Default) { GameHealth.sample(pixels,w,h) }
+        }
+    }
+
+    // Only used after a human touch. A lost frame, blank, or broken page is
+    // never interpreted as a completed check.
+    suspend fun reviewState(id: String): GameHealth {
+        val view = engine.roomResident(id) ?: return GameHealth.UNKNOWN
+        val tab = engine.tab(id) ?: return GameHealth.UNKNOWN
+        if (!engine.sameRoomTab(tab) || engine.selectedId != id || !engine.roomReady(id,view) ||
+            !activity.hasWindowFocus()) return GameHealth.UNKNOWN
+        return try {
+            withTimeoutOrNull(1200L) { screenState(activity.window,view) } ?: GameHealth.UNKNOWN
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { GameHealth.UNKNOWN }
+    }
+
+    private suspend fun pageReady(view: WebView): Boolean = suspendCancellableCoroutine { pending ->
+        val check = if (view is ReceiverView) "window.wutTab?.roomReady?.() === true"
+            else "!document.hidden && document.readyState === 'complete'"
+        view.evaluateJavascript(check) {
+            if (pending.isActive) pending.resume(it == "true")
+        }
+    }
+
+    private suspend fun action(window: Window, view: WebView, command: RoomCommand, opened: Boolean,
+                               current: () -> Boolean, gesture: RoomGesture): RoomTarget? {
+        val stable = stableRoomPoint(command, opened, current) { previous ->
+            locate(window, view, command, current, previous)
+        } ?: return null
         currentCoroutineContext().ensureActive()
         val down = SystemClock.uptimeMillis()
         // Coordinates are relative to the original WebView, before the pane's scale/translation.
@@ -102,8 +355,11 @@ internal class RoomActions(private val activity: Activity, private val engine: B
             val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), type,
                 stable.x * view.width, stable.y * view.height, 0)
             event.source = InputDevice.SOURCE_TOUCHSCREEN
-            return try { view.onTouchEvent(event) } finally { event.recycle() }
+            return try {
+                if (view is WebsiteView) view.roomTouch(event) else view.onTouchEvent(event)
+            } finally { event.recycle() }
         }
+        gesture.beginTouch(stable.target)
         if (!touch(MotionEvent.ACTION_DOWN)) return null
         if (!current()) {
             touch(MotionEvent.ACTION_CANCEL)
@@ -120,7 +376,7 @@ internal class RoomActions(private val activity: Activity, private val engine: B
         return if (result == null || result.length > 200 || !result.startsWith("[")) null else JSONArray(result)
     }
 
-    private suspend fun locate(view: WebView, command: RoomCommand, current: () -> Boolean,
+    private suspend fun locate(window: Window, view: WebView, command: RoomCommand, current: () -> Boolean,
                                previous: RoomPoint? = null): RoomPoint? {
         val data = probe(view, command, previous) ?: return null
         if (!current()) return null
@@ -157,9 +413,11 @@ internal class RoomActions(private val activity: Activity, private val engine: B
                 bitmap.recycle()
             }
             if (software != null || !current()) return@withLock software
-            val hardware = windowFrame(view, crop, width, height) ?: return@withLock null
+            val hardware = windowFrame(window, view, crop, width, height) ?: return@withLock null
             try { recognize(hardware, command) } finally { hardware.recycle() }
         } ?: return null
+        // An unnamed HTML icon only permits the visual envelope check, never a dialog tap.
+        if (data.length() > 5 && data.getString(5) != hit.target.name) return null
         val result = hit.copy(x=x+hit.x*w, y=y+hit.y*h)
         if (!current() || result.x !in 0f..1f || result.y !in 0f..1f) return null
         val top = probe(view, command, result) ?: return null
@@ -174,16 +432,17 @@ internal class RoomActions(private val activity: Activity, private val engine: B
         RoomVision.find(pixels,w,h,command)
     }
 
-    private suspend fun windowFrame(view: WebView, crop: Rect, width: Int, height: Int): Bitmap? {
+    private suspend fun windowFrame(window: Window, view: WebView, crop: Rect, width: Int, height: Int): Bitmap? {
         val pos = IntArray(2)
         view.getLocationInWindow(pos)
         val src = Rect(pos[0]+(crop.left*view.scaleX).roundToInt(), pos[1]+(crop.top*view.scaleY).roundToInt(),
             pos[0]+(crop.right*view.scaleX).roundToInt(), pos[1]+(crop.bottom*view.scaleY).roundToInt())
-        val decor = activity.window.decorView
+        val decor = window.decorView
+        if (view.rootView !== decor) return null
         if (!Rect(0,0,decor.width,decor.height).contains(src) || src.width()<140 || src.height()<140) return null
         return suspendCancellableCoroutine { pending ->
             val frame = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            PixelCopy.request(activity.window,src,frame,{ status ->
+            PixelCopy.request(window,src,frame,{ status ->
                 if (pending.isActive && status == PixelCopy.SUCCESS) pending.resume(frame)
                 else {
                     frame.recycle()

@@ -1,6 +1,42 @@
-# Wut Browser 0.4.6 · Stable
+# Wut Browser 0.5.1 · Stable update
 
-The [focused report](docs/CLOUD_HOST_046.md) covers QR pairing, the isolated scanner, menus, persistent keyboard choices and known limitations. Keep dev.wut.browser, code 22, the production signing identity and the existing Web 0.4.3 Pages pin.
+Android keeps each game’s viewport steady during a quick action, checks for a consistent target across two samples and reports the last result per tab. The replay matcher accepts a subdued icon only in its expected position beside a label. Quick actions do not request the Wut keyboard. Real input taps still open it.
+
+Local checks cover moving and delayed buttons, single presses, split layout and status text. Offline Replay recognition improved from 24 to 42 detections on the same 42 cropped frames. These frames include adjacent samples of the same screens. No recordings are included in the repository. Live games and remote phone rendering still need on-device verification.
+
+See [release controls](docs/RELEASE_PIPELINE.md) for Android 0.5.0 (26) → 0.5.1 (27). Confirm GitHub Latest and the live Web pin before reporting publication.
+
+# Wut Browser 0.5.0 · Stable update
+
+Android System WebView hosts can share the Local Wolvesville panes in their grid with one paired Android, web or desktop receiver. The host retains the session and can approve one additional screen per request. Access stops on host pause or revocation. The Android game menu checks each screen, offers manual verification and can reload a selected game. Zoom is locked in the app and each pane uses its own dimensions.
+
+Focused local checks cover simulated screen requests, reconnects, view-only access, pane sizing, health signals, zoom and package metadata. A Chromium fixture starts with 12 screens and recovers a 13th after a lost reply. No physical device pair, Redfinger, live match or signed upgrade test was used.
+
+Follow [release controls](docs/RELEASE_PIPELINE.md) for 0.4.9 (25) → 0.5.0 (26) and the live Web pin. Follow the decimal carry rule in scripts/android_versions.py for later releases.
+
+# Wut Browser 0.4.9 · Stable update
+
+[PR #54](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/54) checks each open game tab in sequence. Visible panes temporarily use the full grid. Background tabs keep the private display path. The image matcher uses only local, in-memory data.
+
+Focused local checks on the Android changes passed. RoomControlsTest covered nine cases, RoomGestureTest five, RoomMenuLocalTest four and FlickerTest two. These include 17 simulated targets, a 12-pane Compose layout and anonymous button masks. A separate offline Chromium check sent rendered pixels to RoomVision at five viewport sizes. No live match, physical device, Redfinger session or production-signed installation was tested.
+
+Android code 25 uses the five published 0.4.8 (24) packages. See [release controls](docs/RELEASE_PIPELINE.md) and confirm [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) and the production Web pin before claiming publication.
+
+# Wut Browser 0.4.8 · Stable update
+
+[PR #53](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/53) extends all four Android game buttons to every open Wolvesville tab. The [focused API 37 run](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49993120054) on 6e7d5c4 used offline HTML and a canvas mask in WebView 145. Three hidden invitations were accepted in four game tabs. No live game or physical phone was used. The Cloud receiver checks used a simulated Host.
+
+The [release controls](docs/RELEASE_PIPELINE.md) bind the focused packaging run to the 0.4.7 production pin commit. Android uses versionCode 24 with the same app ID and signing identity. Confirm [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) and the production web pin for publication status.
+
+## 0.4.7 · Published
+
+[PR #52 handoff](docs/HANDOFF_047.md) covers Android guest tabs, shared apps, local tests and release recovery.
+
+The Web launcher checks build identity independently of the version and activates updates after confirmation. See [release notes](docs/RELEASE_NOTES.md) for pairing and data retention and [local results](docs/WEB_047.md) for the test scope. Android dev.wut.browser code 23 keeps the existing production key and uses the five verified 0.4.6 (22) bases. Publish Web, Android, Windows, Linux and Cloud Host together. The [one-time packaging approval](docs/RELEASE_PIPELINE.md) applies only to the specified parent and exact squash title for #52. Close retires a dedicated session. Its number can be reused with a fresh identity. Legacy single-profile Android hosts still share site storage within their paired receiver. Check GitHub Latest and the production pin for publication status.
+
+## 0.4.6 · Stable
+
+The [focused report](docs/CLOUD_HOST_046.md) covers QR pairing, the isolated scanner, menus, persistent keyboard choices and known limitations. Keep dev.wut.browser, code 22 and the production signing identity. Publish Android, Windows, Linux, Web/PWA and Cloud Host together for every Stable release. The [primary site](https://wut-browser-web.pages.dev/) uses the verified Web archive of the same release. The deployment rules below for older versions are historical.
 
 ## 0.4.5
 

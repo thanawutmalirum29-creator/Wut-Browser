@@ -9,6 +9,9 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import dev.wut.browser.core.RoomCommand
+import dev.wut.browser.engine.RoomDispatch
+import dev.wut.browser.engine.RoomInspection
+import dev.wut.browser.core.RoomTarget
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -29,6 +32,24 @@ class RoomMenuLocalTest {
     }
     @get:Rule(order = 1) val ui = createComposeRule()
 
+    @Test fun distinguishInspectedTabsFromUnavailableTabsEvenWhenOnlyMailWasTapped() {
+        val mixed = RoomDispatch(sent = 2, awaitingJoin = 1, total = 6, unavailable = 1)
+        assertEquals("ตรวจแล้ว 5/6 แท็บเกม · แตะ “เข้าร่วม” 2 จอ · แตะได้เฉพาะซอง 1 จอ · ยังไม่พร้อม 1 จอ",
+            mixed.summary(RoomCommand.INVITE, true))
+        assertEquals("ตรวจแล้ว 4/4 แท็บเกม · ยังยืนยันคำเชิญไม่ได้ ลองเปิดซองชมพูแล้วกด “รับคำเชิญ” อีกครั้ง",
+            RoomDispatch(0, 0, 4, 0).summary(RoomCommand.INVITE, true))
+        assertEquals("Checked 0/2 game tabs · 2 unavailable",
+            RoomDispatch(0, 0, 2, 2).summary(RoomCommand.START, false))
+    }
+
+    @Test fun perScreenResultDoesNotClaimThatSendingATapProvesSuccess() {
+        assertEquals("ส่งการแตะแล้ว", RoomInspection(RoomTarget.JOIN, true).description(true))
+        assertEquals("ต้องยืนยันด้วยตัวเอง", RoomInspection(null, true, manual = true).description(true))
+        assertEquals("Tap sent · Replay button visible",
+            RoomInspection(RoomTarget.CONTINUE, true, next = RoomTarget.REPLAY).description(false))
+        assertEquals("Not ready", RoomInspection(null, false).description(false))
+    }
+
     @Test fun dragTapAndSendOnlyOnExplicitClick() {
         val calls = mutableListOf<RoomCommand>()
         var shield = 0
@@ -37,7 +58,7 @@ class RoomMenuLocalTest {
                 var open by remember { mutableStateOf(false) }
                 Box(Modifier.fillMaxSize()) {
                     if (!open) RoomBall(true, 0) { open = true }
-                    else RoomPanel(true, 4, true, false, { open = false }, calls::add,
+                    else RoomPanel(true, 1, 4, false, { open = false }, calls::add,
                         { shield++ }, {}, {}, {})
                 }
             }
@@ -52,7 +73,7 @@ class RoomMenuLocalTest {
         assertTrue(calls.isEmpty())
         for ((idx, title) in listOf("รับคำเชิญ", "เริ่มเกม", "ดำเนินการต่อ", "เล่นกับเพื่อนอีกครั้ง").withIndex()) {
             ball().performTouchInput { click() }
-            ui.onNodeWithText("ปุ่มเกม · ทุกจอที่แสดง (4)").assertIsDisplayed()
+            ui.onNodeWithText("ปุ่มเกม · ทุกแท็บเกม (4)").assertIsDisplayed()
             ui.onNodeWithText("จอนี้").assertDoesNotExist()
             assertEquals(idx, calls.size)
             ui.onNodeWithText(title).assertIsDisplayed().performTouchInput { click() }
@@ -76,7 +97,7 @@ class RoomMenuLocalTest {
         ui.setContent {
             MaterialTheme {
                 Box(Modifier.size(320.dp, 250.dp)) {
-                    RoomPanel(false, 0, false, true, {}, { calls.add(it.name) }, {}, {},
+                    RoomPanel(false, 0, 0, true, {}, { calls.add(it.name) }, {}, {},
                         { calls.add("exit") }, { calls.add("menu") })
                 }
             }

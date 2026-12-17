@@ -362,7 +362,7 @@ class NetworkDeviceTest {
 
     private fun launch() {
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
     }
 
     private fun server(trusted: Boolean = true) = LocalNetworkFixture(trusted).also(owned::add)

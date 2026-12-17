@@ -15,10 +15,11 @@ const assets = new Set(['unified.html','unified.css','unified.js','editor.js','d
 // This fixture starts at the authenticated worker-result boundary. The real
 // encrypted peer and native bridge tests separately establish that authority;
 // this suite exercises the shipped receiver, scheduling, visibility and input.
-function installPeerFixture({ host, savedUrl, direct, video }) {
+function installPeerFixture({ host, savedUrl, direct, video, initialLimit }) {
   const failures = [], held = new Map()
   const fixture = window.receiverFixture = { calls:[], settled:0, allocations:0, profile:null, held:0 }
   fixture.fail = (op, error, hold = false) => failures.push({ op, error, hold })
+  if (initialLimit) fixture.fail('open',{status:429,reason:'peer',error:initialLimit})
   fixture.release = () => {
     for (const resolve of held.values()) resolve()
     held.clear()
@@ -127,7 +128,7 @@ function installPeerFixture({ host, savedUrl, direct, video }) {
   }
 }
 
-async function receiver(t, { direct = true, limit = 4, video = false } = {}) {
+async function receiver(t, { direct = true, limit = 4, video = false, initialLimit } = {}) {
   const browser = await chromium.launch({ executablePath:process.env.WUT_CHROMIUM, chromiumSandbox:true })
   t.after(() => browser.close())
   const context = await browser.newContext()
@@ -149,18 +150,19 @@ async function receiver(t, { direct = true, limit = 4, video = false } = {}) {
     }
     if (!assets.has(path)) return route.fulfill({status:404})
     let body = await readFile(new URL('../../app/src/main/assets/cloud/'+path,import.meta.url),'utf8')
-    if (path === 'direct-client.js') body += '\n;('+installPeerFixture.toString()+')('+JSON.stringify({host,savedUrl,direct,video})+');\n'
+    if (path === 'direct-client.js') body += '\n;('+installPeerFixture.toString()+')('+JSON.stringify({host,savedUrl,direct,video,initialLimit})+');\n'
     return route.fulfill({contentType:path.endsWith('.js')?'text/javascript':
       path.endsWith('.css')?'text/css':'text/html',body})
   })
   const id = randomUUID()
   await page.addInitScript(limit => localStorage.setItem('wut.stream.v1.config',JSON.stringify({limit})),limit)
   await page.goto(origin+'/unified.html#'+new URLSearchParams({id,host,url:initialUrl,lang:'en'}))
+  const calls = () => page.evaluate(() => structuredClone(window.receiverFixture.calls))
+  if (initialLimit) return {page,calls,errors}
   await page.waitForFunction(() => window.wutTab?.info().status === 'Online')
   const initial = await page.evaluate(() => structuredClone(window.receiverFixture.profile))
   assert.equal(initial.url,savedUrl)
   assert.equal(initial.id,id)
-  const calls = () => page.evaluate(() => structuredClone(window.receiverFixture.calls))
   const fail = (op,error,hold = false) => page.evaluate(({op,error,hold}) => {
     window.receiverFixture.fail(op,error,hold)
     if (op === 'frame') window.dispatchEvent(new Event('online'))
@@ -213,6 +215,27 @@ test('generic direct and public gateway failures cannot authorize an extra open'
     })
   })
 
+test('a legacy single-tab host does not loop on a new tab after visibility or network changes', {timeout:15000},async t => {
+  const r = await receiver(t,{initialLimit:'single'})
+  await r.page.getByText(/one tab per start/).waitFor()
+  const before = await r.calls()
+  assert.equal(before.filter(call => call.op==='open').length,1)
+  await r.page.evaluate(()=>{
+    window.wutTab.visible(false)
+    window.wutTab.visible(true)
+    window.dispatchEvent(new Event('online'))
+  })
+  await r.page.waitForTimeout(1250)
+  assert.deepEqual(await r.calls(),before)
+  assert.equal(await r.page.evaluate(()=>window.receiverFixture.allocations),0)
+  await r.page.locator('#retry').click()
+  await r.page.waitForFunction(()=>window.wutTab.info().status==='Online')
+  const opens = (await r.calls()).filter(call=>call.op==='open')
+  assert.equal(opens.length,2)
+  assert.equal(opens[1].token,opens[0].token)
+  assert.deepEqual(r.errors,[])
+})
+
 test('an ended session stays ended without opening a replacement', {timeout:15000},async t => {
   const r = await receiver(t)
   await r.fail('frame',{status:410,reason:'peer'})
@@ -238,7 +261,8 @@ test('connection explanations distinguish authenticated restoration from refusal
     const r = await receiver(t)
     const cases = [
       [{status:403,reason:'peer'}, 'Connection refused. Check access on the Host. Keeping this tab…'],
-      [{status:429,reason:'peer'}, 'Connection busy. Retrying the same tab…'],
+      [{status:429,reason:'peer'}, 'Host busy. Retrying this tab with the saved pairing…'],
+      [{status:429,reason:'peer',error:'occupied'}, 'This text host already has a tab. Close that tab before retrying.'],
       [{status:503,reason:'peer'}, 'Connection unavailable. Retrying the same tab; the Host has not confirmed its state yet…'],
       [{reason:'network'}, 'Connection unavailable. Retrying the same tab; the Host has not confirmed its state yet…'],
       [recovery, 'Host is restoring this tab. Retrying the same session…']
@@ -334,7 +358,7 @@ test('paired receiver negotiates 15 and 30, suspends, reconnects and falls back 
     assert.equal(await page.locator('#rate option[value="15"]').evaluate(option=>option.disabled && option.hidden),true)
     await page.locator('#mode').selectOption('auto')
     const playing = () => page.waitForFunction(()=>!document.querySelector('video').hidden &&
-      document.querySelector('video').videoWidth===640)
+      document.querySelector('video').videoWidth===640 && window.wutTab.roomReady())
     for (const rate of [15,30]) {
       if (rate===30) await page.evaluate(()=>{window.receiverFixture.inspectAnswer=true})
       await page.locator('#rate').selectOption(String(rate))
@@ -350,10 +374,12 @@ test('paired receiver negotiates 15 and 30, suspends, reconnects and falls back 
     assert.equal(await page.evaluate(()=>window.receiverFixture.samples.some(s=>s?.mode==='rtc' && s.painted!=null)),false)
     await page.evaluate(()=>window.wutTab.visible(false))
     await page.waitForFunction(()=>window.receiverFixture.calls.some(c=>c.suspend) && !document.querySelector('video').srcObject)
+    assert.equal(await page.evaluate(()=>window.wutTab.roomReady()),false)
     await page.evaluate(()=>window.wutTab.visible(true))
     await playing()
     await page.context().setOffline(true)
     await page.waitForFunction(()=>window.wutTab.info().status==='Offline' && !document.querySelector('video').srcObject)
+    assert.equal(await page.evaluate(()=>window.wutTab.roomReady()),false)
     await page.setViewportSize({width:960,height:540})
     await page.waitForTimeout(400)
     assert.deepEqual((await r.calls()).filter(c=>c.prepareVideo).map(c=>c.prepareVideo),[15,30,30],
@@ -402,3 +428,29 @@ test('paired video stays unavailable with a shared snapshot budget',async t => {
   assert.equal((await r.calls()).some(c=>c.op==='rtc'),false)
   await r.unchanged()
 })
+
+test('room commands wait for a fresh picture on the same Cloud session after a hidden tab wakes',
+  {timeout:20000}, async t => {
+    const r = await receiver(t, {limit:0, video:true})
+    await r.page.waitForFunction(() => window.wutTab.roomReady())
+    const previous = await r.page.evaluate(() => {
+      window.wutTab.visible(false)
+      window.receiverFixture.pendingDraws = 2
+      return document.querySelector('#snapshot').dataset.frame
+    })
+    assert.equal(await r.page.evaluate(() => window.wutTab.roomReady()), false)
+    await r.page.waitForFunction(() => window.receiverFixture.calls.some(x => x.suspend))
+    assert.equal(await r.page.evaluate(() => {
+      window.wutTab.visible(true)
+      return window.wutTab.roomReady()
+    }), false)
+    await r.page.waitForFunction(() => window.receiverFixture.pendingDraws < 2)
+    await r.page.waitForFunction(old => window.wutTab.roomReady() &&
+      document.querySelector('#snapshot').dataset.frame !== old, previous)
+    assert.equal(await r.page.evaluate(() => {
+      window.dispatchEvent(new Event('online'))
+      return window.wutTab.roomReady()
+    }), false, 'The connection change invalidates the pre-recovery image')
+    await r.page.waitForFunction(() => window.wutTab.roomReady())
+    await r.unchanged()
+  })

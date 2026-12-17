@@ -1,6 +1,8 @@
 package dev.wut.browser
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.util.Base64
 import android.net.Uri
 import android.os.Debug
 import android.os.Process
@@ -20,6 +22,13 @@ import dev.wut.browser.core.BrowserSettings
 import dev.wut.browser.core.BrowserTab
 import dev.wut.browser.core.DEFAULT_PROFILE
 import dev.wut.browser.core.TEST_URL
+import dev.wut.browser.core.WOLVESVILLE_URL
+import dev.wut.browser.core.RoomCommand
+import dev.wut.browser.core.roomMask
+import dev.wut.browser.engine.RoomActions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import dev.wut.browser.core.PerformanceMode
 import dev.wut.browser.core.TabLifecycle
 import dev.wut.browser.data.SessionStore
@@ -59,7 +68,7 @@ class BrowserDeviceTest {
         ))
         assertTrue("Initial encrypted session checkpoint completed", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Encrypted session startup completed") { main { engine.sessionReady && engine.networkReady } }
         main {
             assertNull("Cold startup must not select a saved website", engine.selectedId)
@@ -74,6 +83,130 @@ class BrowserDeviceTest {
     @After fun finish() {
         if (::scenario.isInitialized) scenario.close()
         assertTrue("Final encrypted session checkpoint completed", SessionStore(context).awaitIdle())
+    }
+
+    @Test fun roomButtonsReachHiddenAndSuspendedGamesWithoutSwitchingTabs() {
+        lateinit var activity: MainActivity
+        scenario.onActivity { activity = it }
+        val actions = RoomActions(activity, engine)
+        fun send(command: RoomCommand) = runBlocking {
+            withContext(Dispatchers.Main) { actions.send(command) }
+        }
+        // Local HTML only. Disable network access before assigning the allowed origin.
+        fun game(body: String): String {
+            val id = main { engine.addTab(TEST_URL, isGame = true) }
+            ready(id)
+            val html = """<!doctype html><html><head><meta charset="utf-8">
+              <meta name="viewport" content="width=device-width,initial-scale=1">
+              <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+              <style>button{display:block;width:160px;height:60px}</style></head>
+              <body><script>window.taps = []</script>$body</body></html>"""
+            main {
+                val view = requireNotNull(engine.webView(id))
+                view.settings.blockNetworkLoads = true
+                view.loadDataWithBaseURL(WOLVESVILLE_URL, html, "text/html", "UTF-8", WOLVESVILLE_URL)
+            }
+            waitFor("Offline game fixture ready") {
+                main { engine.tab(id)?.url == WOLVESVILLE_URL && engine.tab(id)?.progress == 100 } &&
+                    javascript(id, "Array.isArray(window.taps)") == "true"
+            }
+            return id
+        }
+        val invitation = """<div id="dialog" role="dialog"><h2>คำเชิญใหม่</h2>
+            <button onclick="taps.push('cancel')">ยกเลิก</button>
+            <button onclick="taps.push('join')">เข้าร่วม</button></div>"""
+        val mail = game("""<button aria-label="คำเชิญใหม่"
+            onclick="taps.push('mail');this.remove();document.getElementById('dialog').hidden=false">✉</button>""" +
+            invitation.replace("role=", "hidden role="))
+        val opened = game(invitation)
+        // No text, accessibility labels or actual game assets on this tab. Change
+        // its pixels only when the delivered event is inside the expected control.
+        val frames = JSONArray()
+        for (state in listOf("lobby", "invitation", "room", "continue", "replay")) {
+            val height = if (state in listOf("continue", "replay")) 966 else 746
+            val bitmap = Bitmap.createBitmap(roomMask(state), 574, height, Bitmap.Config.ARGB_8888)
+            val png = java.io.ByteArrayOutputStream()
+            try { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, png)) } finally { bitmap.recycle() }
+            frames.put("data:image/png;base64," + Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP))
+        }
+        val canvas = game("""<canvas width="574" height="746"
+                style="position:fixed;top:0;left:0;width:min(100vw,76vh);height:auto"></canvas>
+            <script>
+              const page = document.querySelector('canvas'), ctx = page.getContext('2d')
+              const targets = [['mail',10,575,110,666],['join',445,463,545,487],['start',418,546,566,624],
+                ['continue',92,549,482,647],['replay',157,876,493,960]]
+              const images = ($frames).map(src => {const img = new Image(); img.src=src; return img})
+              let i = 0
+              function paint() {
+                if (i === images.length) return ctx.clearRect(0,0,page.width,page.height)
+                page.height = images[i].naturalHeight
+                page.style.width = page.height === 746 ? 'min(100vw,76vh)' : 'min(100vw,58vh)'
+                ctx.drawImage(images[i],0,0)
+              }
+              Promise.all(images.map(img => img.decode())).then(() => {
+                paint()
+                page.onclick = event => {
+                  const x=event.offsetX*page.width/page.clientWidth, y=event.offsetY*page.height/page.clientHeight
+                  if (i >= targets.length) return taps.push('extra')
+                  const [label,l,t,r,b]=targets[i]
+                  if (x<l || x>r || y<t || y>b) return taps.push('miss')
+                  taps.push(label); i++; paint()
+                }
+                window.painted = true
+              })
+            </script>""")
+        waitFor("Anonymous canvas frames decoded") { javascript(canvas, "window.painted") == "true" }
+        val room = game("""<button>เชิญ</button><button id="go">เริ่มเกม</button>
+            <script>document.getElementById('go').onclick = function () {
+              taps.push(['start','continue','replay'][taps.length])
+              this.textContent = ['เริ่มเกม','ดำเนินการต่อ','เล่นกับเพื่อนอีกครั้ง','จบ'][taps.length]
+            }</script>""")
+        waitFor("No background view is attached to the visible window") {
+            main { activity.hasWindowFocus() && engine.roomResident(mail)?.parent == null &&
+                engine.roomResident(canvas)?.parent == null &&
+                engine.roomResident(opened)?.parent == null && engine.roomResident(room)?.isShown == true }
+        }
+        main { assertTrue(engine.suspendTab(opened)) }
+        val views = main { listOf(mail, opened, canvas, room, seed).associateWith { engine.roomResident(it) } }
+        val result = send(RoomCommand.INVITE)
+        assertEquals("All game tabs, excluding the non-game tab", 4, result.total)
+        assertEquals("Hidden invitation dispatch: $result, envelope=" + javascript(mail, "taps.join(',')") +
+            ", dialog=" + javascript(opened, "taps.join(',')") +
+            ", canvas=" + javascript(canvas, "taps.join(',')"), 3, result.sent)
+        waitFor("Envelope before Join, with no repeated touches") {
+            javascript(mail, "taps.join(',')") == "\"mail,join\"" &&
+                javascript(canvas, "taps.join(',')") == "\"mail,join\"" &&
+                javascript(opened, "taps.join(',')") == "\"join\""
+        }
+        assertEquals("\"\"", javascript(room, "taps.join(',')"))
+        main {
+            assertEquals(room, engine.selectedId)
+            assertEquals(setOf(room), engine.visibleIds)
+            assertEquals(TabLifecycle.Suspended, engine.tab(opened)?.state)
+            for (id in listOf(mail, opened, canvas)) assertNull(engine.roomResident(id)?.parent)
+            engine.selectTab(seed)
+        }
+        waitFor("All games are now in the background") {
+            main { engine.roomResident(room)?.parent == null && engine.roomResident(seed)?.isShown == true }
+        }
+        for ((command, expected) in listOf(RoomCommand.START to "start",
+            RoomCommand.CONTINUE to "start,continue", RoomCommand.REPLAY to "start,continue,replay")) {
+            val dispatch = send(command)
+            assertEquals("$command on hidden room: $dispatch, canvas=" + javascript(canvas, "taps.join(',')"),
+                2, dispatch.sent)
+            assertEquals(4, dispatch.total)
+            assertEquals("\"$expected\"", javascript(room, "taps.join(',')"))
+            assertEquals("\"mail,join,$expected\"", javascript(canvas, "taps.join(',')"))
+        }
+        assertEquals("\"mail,join\"", javascript(mail, "taps.join(',')"))
+        assertEquals("\"mail,join,start,continue,replay\"", javascript(canvas, "taps.join(',')"))
+        assertEquals("\"join\"", javascript(opened, "taps.join(',')"))
+        main {
+            assertEquals(TabLifecycle.Suspended, engine.tab(opened)?.state)
+            assertEquals(seed, engine.selectedId)
+            assertEquals(setOf(seed), engine.visibleIds)
+            views.forEach { (id, before) -> assertSame(before, engine.roomResident(id)) }
+        }
     }
 
     @Test fun lastTabAndNewLocalTabsStayBlankUntilNavigation() {
@@ -172,17 +305,9 @@ class BrowserDeviceTest {
         val visibility = JSONArray()
         for (count in listOf(1, 2, 4, 2, 1)) {
             main {
-                val previous = engine.visibleIds.toSet()
                 val budget = engine.resourceGuidance.maxVisiblePanes
                 engine.setVisibleTabs(ids.take(count))
-                if (count > previous.size && count > budget) {
-                    assertEquals("Pending confirmation must retain the existing panes", previous, engine.visibleIds)
-                    assertEquals(count, engine.tabWarning?.panes)
-                    engine.respondToTabWarning(true)
-                    assertEquals("User-approved expansion", ids.take(count).toSet(), engine.visibleIds)
-                } else {
-                    assertEquals("Admitted pane count must match the request", count, engine.visibleIds.size)
-                }
+                assertEquals(ids.take(count).toSet(), engine.visibleIds)
                 visibility.put(JSONObject().put("requested", count).put("visible", engine.visibleIds.size)
                     .put("measuredPaneBudget", budget))
             }
@@ -272,7 +397,7 @@ class BrowserDeviceTest {
             main { androidx.webkit.WebViewCompat.getProfile(requireNotNull(engine.webView(extra))).name })
         main { engine.togglePin(extra); engine.toggleKeepAlive(extra) }
         scenario.recreate()
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Recreated session startup completed") { main { engine.sessionReady && engine.networkReady } }
         val restored = main { engine.tabs.firstOrNull { it.id == extra } }
         assertNotNull(restored)

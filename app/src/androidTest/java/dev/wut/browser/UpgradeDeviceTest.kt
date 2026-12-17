@@ -57,8 +57,7 @@ class UpgradeDeviceTest {
         recordObservation(observations)
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                lateinit var engine: BrowserEngine
-                scenario.onActivity { engine = it.engine }
+                val engine = scenario.awaitSystemEngine()
                 waitFor("Upgrade seed session startup completed") { main { engine.sessionReady && engine.networkReady } }
                 main {
                     if (engine.multiProfileSupported) {
@@ -138,8 +137,7 @@ class UpgradeDeviceTest {
         assertEquals("The baseline system network preference is preserved", NetworkSettings(), snapshot.settings.network)
         assertTrue(snapshot.favorites.any { it.id == "upgrade-favorite" && it.url == TEST_URL })
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            lateinit var engine: BrowserEngine
-            scenario.onActivity { engine = it.engine }
+            val engine = scenario.awaitSystemEngine()
             waitFor("Migrated session startup completed") { main { engine.sessionReady && engine.networkReady } }
             main { engine.selectTab(tabId) }
             ready(engine)
@@ -188,8 +186,7 @@ class UpgradeDeviceTest {
         assertTrue(snapshot.settings.prefer60HzDisplay)
         assertTrue(snapshot.favorites.any { it.id == "upgrade-favorite" })
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            lateinit var engine: BrowserEngine
-            scenario.onActivity { engine = it.engine }
+            val engine = scenario.awaitSystemEngine()
             waitFor("Upgrade restored session startup completed") { main { engine.sessionReady && engine.networkReady } }
             main { engine.selectTab(tabId) }
             ready(engine)

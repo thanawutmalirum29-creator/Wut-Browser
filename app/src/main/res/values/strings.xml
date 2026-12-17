@@ -1,1 +1,3 @@
-<resources><string name="app_name">Wut Browser</string></resources>
+<resources>
+    <string name="app_name" translatable="false">Wut Browser</string>
+</resources>

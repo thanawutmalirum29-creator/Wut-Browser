@@ -203,10 +203,10 @@ private fun ColumnScope.GeckoBrowser(activity: MainActivity, engine: GeckoViewEn
     }
     if (engine.full == null) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp)) {
-            engine.tabs.forEachIndexed { index, tab ->
+            engine.tabs.forEach { tab ->
                 key(tab.id) {
                     FilterChip(selected = tab.id == engine.selected, onClick = { engine.show(tab.id) }, label = {
-                        Text("${index+1} · " + tab.title.ifBlank { tab.url }, Modifier.widthIn(max = 130.dp),
+                        Text("${tab.number} · " + tab.title.ifBlank { tab.url }, Modifier.widthIn(max = 130.dp),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     })
                     if (tab.id !in engine.visible && selected != null) TextButton({ engine.show(tab.id, true) }) {
@@ -225,7 +225,6 @@ private fun ColumnScope.GeckoBrowser(activity: MainActivity, engine: GeckoViewEn
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             TextButton({ engine.navigate(address, new = true) }, enabled = engine.ready) { Text(t("+ Independent tab","+ แท็บแยก")) }
             if (selected != null) {
-                TextButton({ engine.navigate(address, new = true, shared = true) }) { Text(t("+ Same profile","+ โปรไฟล์เดิม")) }
                 TextButton({ engine.back() }) { Text(t("Back","ย้อนกลับ")) }
                 TextButton(engine::forward) { Text(t("Forward","ถัดไป")) }
                 TextButton(engine::reload) { Text(t("Reload","โหลดใหม่")) }
@@ -248,9 +247,20 @@ private fun ColumnScope.GeckoBrowser(activity: MainActivity, engine: GeckoViewEn
             if (session != null) AndroidView(factory = { context ->
                 GeckoView(context).apply {
                     setViewBackend(GeckoView.BACKEND_TEXTURE_VIEW)
-                    setOnTouchListener { _, event ->
-                        if (event.actionMasked == MotionEvent.ACTION_DOWN && engine.selected != id) engine.focus(id)
-                        false
+                    // End the current single-finger stream when a pinch begins.
+                    var multi = false
+                    setOnTouchListener { view, event ->
+                        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                            multi = false
+                            if (engine.selected != id) engine.focus(id)
+                        }
+                        if (!multi && event.pointerCount > 1) {
+                            multi = true
+                            val cancel = MotionEvent.obtain(event)
+                            cancel.action = MotionEvent.ACTION_CANCEL
+                            try { view.onTouchEvent(cancel) } finally { cancel.recycle() }
+                        }
+                        multi
                     }
                 }
             }, modifier = Modifier.fillMaxSize().then(if (engine.visible.size > 1 && engine.selected == id)

@@ -7,11 +7,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.wut.browser.core.*
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.engine.RoomDispatch
+import dev.wut.browser.engine.RoomInspection
 import kotlin.math.roundToInt
 
 @Composable
@@ -128,6 +133,25 @@ internal fun RoomCommand.label(th: Boolean): String = when (this) {
     RoomCommand.REPLAY -> if (th) "เล่นกับเพื่อนอีกครั้ง" else "Play with friends again"
 }
 
+internal fun RoomDispatch.summary(command: RoomCommand, th: Boolean): String {
+    fun t(en: String, thai: String) = if (th) thai else en
+    val checked = total - unavailable
+    val invite = command == RoomCommand.INVITE
+    val button = if (invite) t("Join", "เข้าร่วม") else command.label(th)
+    return listOfNotNull(
+        t("Checked $checked/$total game tabs", "ตรวจแล้ว $checked/$total แท็บเกม"),
+        when {
+            sent > 0 -> t("Tapped “$button” in $sent", "แตะ “$button” $sent จอ")
+            awaitingJoin > 0 || checked == 0 -> null
+            invite -> t("Couldn’t confirm the invitation. Open the pink envelope and retry.",
+                "ยังยืนยันคำเชิญไม่ได้ ลองเปิดซองชมพูแล้วกด “รับคำเชิญ” อีกครั้ง")
+            else -> t("No “$button” button found", "ไม่พบปุ่ม “$button”")
+        },
+        if (awaitingJoin > 0) t("Envelope only in $awaitingJoin", "แตะได้เฉพาะซอง $awaitingJoin จอ") else null,
+        if (unavailable > 0) t("$unavailable unavailable", "ยังไม่พร้อม $unavailable จอ") else null,
+    ).joinToString(" · ")
+}
+
 @Composable
 internal fun RoomBall(th: Boolean, deckHeight: Int, open: () -> Unit) {
     val context = LocalContext.current
@@ -163,9 +187,10 @@ internal fun RoomBall(th: Boolean, deckHeight: Int, open: () -> Unit) {
 
 /** One overlay in the existing window. Opening it never remeasures the game or steals window focus. */
 @Composable
-internal fun RoomPanel(th: Boolean, panes: Int, gameVisible: Boolean, full: Boolean,
+internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                        dismiss: () -> Unit, command: (RoomCommand) -> Unit, focusPanes: () -> Unit,
-                       split: () -> Unit, fullscreen: () -> Unit, menu: () -> Unit) {
+                       split: () -> Unit, fullscreen: () -> Unit, menu: () -> Unit,
+                       checkScreens: () -> Unit = {}, lastResults: (() -> Unit)? = null) {
     fun t(en: String, thai: String) = if (th) thai else en
     val colors = MaterialTheme.colorScheme
     val close = t("Close quick actions", "ปิดคำสั่งด่วน")
@@ -179,7 +204,7 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameVisible: Boolean, full: Bool
                     Column(Modifier.weight(1f)) {
                         Text(t("Quick actions", "คำสั่งด่วน"), style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold)
-                        Text(t("Game buttons · All visible panes ($panes)", "ปุ่มเกม · ทุกจอที่แสดง ($panes)"),
+                        Text(t("Game buttons · All game tabs ($gameTabs)", "ปุ่มเกม · ทุกแท็บเกม ($gameTabs)"),
                             style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     }
                     IconButton(dismiss) { Icon(Icons.Default.Close, close) }
@@ -207,10 +232,14 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameVisible: Boolean, full: Bool
                         RoomCommand.CONTINUE -> Icons.Default.SkipNext
                         RoomCommand.REPLAY -> Icons.Default.Replay
                     }
-                    action(icon, item.label(th), gameVisible, game = true) { command(item) }
+                    action(icon, item.label(th), gameTabs > 0, game = true) { command(item) }
                 }
+                if (lastResults != null) action(Icons.AutoMirrored.Filled.List,
+                    t("Last command results", "ผลคำสั่งล่าสุด"), run = lastResults)
                 action(Icons.Default.Shield, t("Cloudflare · Enlarge to tap", "Cloudflare · ขยายเพื่อแตะเอง"),
                     panes > 0, run = focusPanes)
+                action(Icons.Default.MonitorHeart, t("Check game screens", "ตรวจสุขภาพจอเกม"),
+                    gameTabs > 0, run = checkScreens)
                 action(Icons.Default.VerticalSplit, t("Split view", "แบ่งหน้าจอ"), run = split)
                 action(if (full) Icons.Default.CloseFullscreen else Icons.Default.Fullscreen,
                     if (full) t("Exit full screen", "ออกจากเต็มจอ") else t("Gaming mode", "โหมดเกม"), run = fullscreen)
@@ -218,4 +247,39 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameVisible: Boolean, full: Bool
             }
         }
     }
+}
+
+internal fun RoomInspection.description(th: Boolean): String {
+    fun t(en: String, thai: String) = if (th) thai else en
+    val press = when {
+        !inspected -> t("Not ready", "ยังไม่พร้อม")
+        tapped == RoomTarget.ENVELOPE -> t("Opened envelope only", "แตะได้เฉพาะซอง")
+        tapped != null -> t("Tap sent", "ส่งการแตะแล้ว")
+        manual -> return t("Verify manually", "ต้องยืนยันด้วยตัวเอง")
+        else -> t("Button not found", "ไม่พบปุ่ม")
+    }
+    return when {
+        manual -> press + t(" · Verify manually", " · ต้องยืนยันด้วยตัวเอง")
+        next == RoomTarget.REPLAY -> press + t(" · Replay button visible", " · พบปุ่มเล่นอีกครั้ง")
+        next == RoomTarget.START -> press + t(" · Start button visible", " · พบปุ่มเริ่มเกม")
+        else -> press
+    }
+}
+
+@Composable
+internal fun RoomResults(engine: BrowserEngine, th: Boolean, command: RoomCommand,
+                         result: RoomDispatch, close: () -> Unit) {
+    AlertDialog(onDismissRequest = close, title = { Text(command.label(th)) }, text = {
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+            item { Text(result.summary(command, th), modifier = Modifier.padding(bottom = 12.dp)) }
+            items(result.details.keys.toList(), key = { it }) { id ->
+                val tab = engine.tab(id)
+                val name = engine.profiles.firstOrNull { it.id == tab?.profileId }?.name
+                    ?: tab?.displayTitle ?: if (th) "ปิดแท็บแล้ว" else "Closed tab"
+                Text(name, style = MaterialTheme.typography.titleSmall)
+                Text(result.details.getValue(id).description(th))
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            }
+        }
+    }, confirmButton = { TextButton(close) { Text(if (th) "ปิด" else "Close") } })
 }

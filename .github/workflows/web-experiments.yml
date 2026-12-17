@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'd5b4310a4ff7a14bb1e60367033bb1d4b4582c73' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.6] Enable one-scan hosting and keyboard preferences')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '9d282bd1197eb72051271308d1717edb3375e438' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.0] Reuse shared screens and fit Android game panes')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

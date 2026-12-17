@@ -20,7 +20,10 @@ class PeerRecoveryTest {
     private val tabToken = "7".repeat(64)
     private val pages = mutableListOf<Page>()
 
-    private class Page(val profile: String, override var url: String) : HostPage {
+    private class Page(val profile: String, override var url: String,
+        private val started: CompletableDeferred<Unit>? = null) : HostPage {
+        override val supportsVideo get() = started == null
+        override suspend fun ready() { started?.await() }
         override val title = "Owned fixture"
         var closed = false
         var edits = 0
@@ -37,9 +40,9 @@ class PeerRecoveryTest {
             }
             override fun close() { closed = true }
         }
-        override fun navigate(url: String) { this.url = url }
-        override fun history(op: String) {}
-        override fun resize(height: Int, viewport: HostViewport?) {}
+        override suspend fun navigate(url: String) { this.url = url }
+        override suspend fun history(op: String) {}
+        override suspend fun resize(height: Int, viewport: HostViewport?) {}
         override suspend fun input(command: JSONObject) = JSONObject().put("ok", true).also { edits++ }
         override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int) = JSONObject().also { captures++ }
         override fun close() { closed = true }
@@ -60,6 +63,42 @@ class PeerRecoveryTest {
         remove("mutationAfter")
         val rows = getJSONArray("devices")
         repeat(rows.length()) { rows.getJSONObject(it).remove("nonces") }
+    }
+
+    @Test fun openingAnotherScreenWhileAPreviousOneStartsKeepsEachPeerBinding() = runBlocking {
+        val device = pair()
+        val second = UUID.randomUUID().toString()
+        val third = UUID.randomUUID().toString()
+        val started = CompletableDeferred<Unit>()
+        val tabs = HostSessions({ now }, HostMode.GUEST) { profile, _, url ->
+            Page(profile, url, started.takeIf { pages.size == 1 }).also(pages::add)
+        }
+        tabs.videoCapabilities = capable().videoCapabilities
+        suspend fun send(data: JSONObject) = tabs.executePeer(grants.accept(packet(device.key, data)), grants) {}
+        assertEquals("[15]", send(body("open")).getJSONArray("videoRates").toString())
+        val opening = async(start = CoroutineStart.UNDISPATCHED) { send(body("open", second)) }
+        val retry = async(start = CoroutineStart.UNDISPATCHED) { send(body("open", second)) }
+        assertFalse(opening.isCompleted)
+        send(body("open", third))
+        assertEquals(3, tabs.count)
+        send(body("frame"))
+        assertEquals(1, pages.first().captures)
+        started.complete(Unit)
+        assertEquals("[]", opening.await().getJSONArray("videoRates").toString())
+        assertEquals(site, retry.await().getString("url"))
+        assertTrue(runCatching { send(body("quality", second).put("prepareVideo", 15)) }.isFailure)
+        val control = body("control", second).put("seq", 1).put("commands", JSONArray().put(JSONObject()))
+        send(control)
+        send(control)
+        assertEquals(listOf(0, 1, 0), pages.map { it.edits })
+        assertEquals(0, send(body("open")).getInt("seq"))
+        send(body("close", second))
+        send(body("open", UUID.randomUUID().toString()))
+        assertEquals(4, pages.map { it.profile }.distinct().size)
+        send(body("frame"))
+        send(body("frame", third))
+        assertEquals(listOf(false, true, false, false), pages.map { it.closed })
+        tabs.close()
     }
 
     @Test fun futureDatedMutationCannotReplayAfterRestartAndFreshOpenStillWorks() = runBlocking {

@@ -2,6 +2,8 @@ package dev.wut.browser
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.os.Build
 import android.os.SystemClock
 import android.util.Base64
 import android.view.ViewGroup
@@ -11,8 +13,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
 import dev.wut.browser.fixtures.LocalNetworkFixture
 import dev.wut.browser.host.HostGateway
+import dev.wut.browser.host.HostMode
 import dev.wut.browser.host.HostIdentity
 import dev.wut.browser.host.HostRejection
 import dev.wut.browser.host.PeerGrants
@@ -42,6 +47,92 @@ import org.junit.runner.RunWith
  * The gateway peer and the HTTPS document are owned fixtures. No public DNS or user data. */
 @RunWith(AndroidJUnit4::class)
 class AndroidHostDeviceTest {
+    @Test fun guestTabsKeepSeparateStorageImagesAndTapsAfterReopening() = runBlocking {
+        check(BuildConfig.WUT_NETWORK_FIXTURES)
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val editor = context.assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
+        val site = "https://guest.example.test/?" + UUID.randomUUID()
+        val first = "a".repeat(64)
+        val second = "b".repeat(64)
+        val third = "c".repeat(64)
+        val tabs = HostSessions(SystemClock::elapsedRealtime, HostMode.GUEST) { profile, height, url ->
+            HostedWebView(context, profile, height, url, editor, HostMode.GUEST) { target ->
+                check(target == site)
+                WebResourceResponse("text/html", "utf-8", context.assets.open("guest-tab.html"))
+            }
+        }
+        suspend fun send(id: String, op: String, body: JSONObject = JSONObject()) = withContext(Dispatchers.Main) {
+            tabs.execute(body.put("op", op).put("session", id))
+        }
+        fun label(id: String) = id.take(1)
+        val slow = InstrumentationRegistry.getArguments()
+            .getString("wutSlowAvd") == "true"
+        suspend fun picture(id: String, title: String) {
+            var frame = JSONObject()
+            fun correctPixels(): Boolean {
+                if (frame.isNull("data")) return false
+                val bytes = Base64.decode(frame.getString("data"), Base64.DEFAULT)
+                val image = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+                try {
+                    assertEquals(360, image.height)
+                    val pixel = image.getPixel(image.width / 2, image.height / 2)
+                    // The fixture switches from green to purple on tap. A JPEG alone
+                    // cannot distinguish a working tab from a black or stale surface.
+                    return if (title == "tapped") Color.blue(pixel) > Color.green(pixel) + 60
+                        else Color.green(pixel) > Color.red(pixel) + 35
+                } finally { image.recycle() }
+            }
+            val ready = withTimeoutOrNull(if (slow) 180_000 else 30_000) {
+                do {
+                    delay(if (slow) 1000 else 200)
+                    frame = send(id, "frame")
+                } while (frame.optString("title") != title || !correctPixels())
+                true
+            }
+            check(ready == true) {
+                "${label(id)} guest expected $title, matchedTitle=${frame.optString("title") == title}, " +
+                    "hasImage=${!frame.isNull("data")}, pending=${frame.optBoolean("framePending")}"
+            }
+            android.util.Log.i("GuestTest", "${label(id)} guest verified $title and JPEG")
+        }
+        try {
+            for (id in listOf(first, second, third)) {
+                android.util.Log.i("GuestTest", "Opening ${label(id)} guest")
+                send(id, "open", JSONObject().put("url", site).put("height", 360).put("fps", 1)
+                    .put("view", JSONObject().put("width", 360).put("height", 640)))
+                picture(id, "fresh")
+            }
+            val tap = JSONObject().put("op", "game").put("type", "tap").put("x", 0.5).put("y", 0.5)
+            val response = send(second, "control", JSONObject().put("seq", 1).put("commands", JSONArray().put(tap)))
+            assertTrue(response.getJSONArray("results").getJSONObject(0).getBoolean("ok"))
+            picture(second, "tapped")
+            send(second, "frame", JSONObject().put("metadataOnly", true).put("suspend", true))
+            picture(first, "fresh")
+            if (Build.HARDWARE in listOf("ranchu", "goldfish")) {
+                val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+                try {
+                    device.sleep()
+                    assertFalse(device.isScreenOn)
+                } finally {
+                    device.wakeUp()
+                    device.executeShellCommand("wm dismiss-keyguard")
+                }
+                assertTrue(device.isScreenOn)
+                withContext(Dispatchers.Main) { tabs.wakeDisplay() }
+            }
+            picture(second, "tapped")
+            picture(first, "fresh")
+            send(second, "reload")
+            picture(second, "seen")
+            send(second, "close")
+            val replacement = "d".repeat(64)
+            send(replacement, "open", JSONObject().put("url", site).put("height", 360).put("fps", 1))
+            picture(replacement, "fresh")
+            picture(third, "fresh")
+            picture(first, "fresh")
+        } finally { withContext(Dispatchers.Main) { tabs.close() } }
+    }
+
     @Test fun changingHostFramesSurviveActivityBackgroundAndReturn() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val editor = context.assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
@@ -92,6 +183,7 @@ class AndroidHostDeviceTest {
             assertTrue("Expected changing frames: $result", frames >= 2)
         }
         ActivityScenario.launch(MainActivity::class.java).use { activity ->
+            activity.awaitSystemEngine()
             try {
                 withTimeout(30000) {
                     request("open", JSONObject().put("url", site).put("height", 360).put("fps", 1)

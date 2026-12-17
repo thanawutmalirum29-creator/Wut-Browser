@@ -13,6 +13,27 @@ import release_pipeline as pipeline
 
 
 class SignedUpgradeKeyboard(unittest.TestCase):
+    def test_compact_host_requires_exact_url_and_native_toolbar(self):
+        from xml.etree import ElementTree as ET
+        harness = pipeline.import_module("signed-upgrade-smoke")
+        device = harness.Device.__new__(harness.Device)
+        tree = ET.Element("hierarchy")
+        attrs = {"package": harness.PACKAGE, "bounds": "[1,1][50,50]", "enabled": "true"}
+        page = ET.SubElement(tree, "node", dict(attrs, **{"class": "android.webkit.WebView"}))
+        ET.SubElement(page, "node", dict(attrs, text="Read marker"))
+        ET.SubElement(page, "node", dict(attrs, text=harness.FIXTURE_HOST))
+        address = ET.SubElement(tree, "node", dict(attrs, text=harness.FIXTURE_HOST))
+        with self.assertRaises(RuntimeError):
+            device.fixture_view(tree)
+        device.verified_address = harness.FIXTURE + "?other"
+        with self.assertRaises(RuntimeError):
+            device.fixture_view(tree)
+        device.verified_address = harness.FIXTURE
+        self.assertIs(page, device.fixture_view(tree))
+        tree.remove(address)
+        with self.assertRaises(RuntimeError):
+            device.fixture_view(tree)
+
     def test_saved_fixture_selected_once_after_each_cold_launch(self):
         from xml.etree import ElementTree as ET
         harness = pipeline.import_module("signed-upgrade-smoke")
@@ -143,7 +164,7 @@ class Checkpoints(unittest.TestCase):
 
     def test_workflow_edges_match_checkpoint_dependencies(self):
         workflow = Path(".github/workflows/release.yml").read_text().split("\njobs:\n")[1]
-        jobs = re.findall(r"^  (\w+):\n(?:    needs: \[(.+?)\]\n)?", workflow, flags=re.M)
+        jobs = re.findall(r"^  (\w+):\n(?:    if: .*\n)?(?:    needs: \[(.+?)\]\n)?", workflow, flags=re.M)
         self.assertEqual({name: tuple(filter(None, needs.split(", "))) for name, needs in jobs}, pipeline.NEEDS)
         self.assertEqual(pipeline.dependency_names("post"), set(pipeline.NEEDS) - {"post"})
 
@@ -255,6 +276,57 @@ class Publication(unittest.TestCase):
             pipeline.publish()
             return [call.args[0] for call in run.call_args_list]
 
+    def test_web_archive_must_be_stable_and_match_version_and_build(self):
+        def archive(version=pipeline.VERSION, channel="stable", build="match"):
+            worker = dict(base="/", build=build, channels=dict(releaseChannel=channel, version=version))
+            data = io.BytesIO()
+            with ZipFile(data, "w") as z:
+                z.writestr("sw.js", "const SHELL = " + json.dumps(worker) + ";\n")
+                z.writestr("shell-manifest.json", json.dumps(dict(base="/", build="match")))
+                for path in ("index.html", "network/network.json", "network/direct-worker.js"):
+                    z.writestr(path, path)
+            return data
+        pages = pipeline.web_files(archive())
+        self.assertEqual(pages["/"], "sha256:" + hashlib.sha256(b"index.html").hexdigest())
+        for args in (dict(version="0.0.1"), dict(channel="preview"), dict(build="other")):
+            with self.subTest(args=args), self.assertRaisesRegex(ValueError, "Web build"):
+                pipeline.web_files(archive(**args))
+
+    def test_live_web_waits_for_all_routes_and_rejects_stale_or_failed_responses(self):
+        def response(body, code=0):
+            return pipeline.subprocess.CompletedProcess([], code, stdout=body)
+        expected = {"/": "sha256:" + hashlib.sha256(b"new").hexdigest(),
+                    "/sw.js": "sha256:" + hashlib.sha256(b"worker").hexdigest()}
+        with (patch("release_pipeline.subprocess.run") as fetch, patch("release_pipeline.time.sleep") as wait):
+            fetch.side_effect = [response(b"new"), response(b"old"), response(b"new"), response(b"worker")]
+            pipeline.verify_live_web(expected)
+            self.assertEqual(fetch.call_count, 4)
+            wait.assert_called_once()
+            for bad in (response(b"worker", 22), response(b"old")):
+                fetch.side_effect = [response(b"new"), bad]
+                with self.assertRaisesRegex(ValueError, "sw.js"):
+                    pipeline.verify_live_web(expected, timeout=0)
+
+    def test_release_cannot_finish_without_confirmed_web_and_latest(self):
+        pages = {"/sw.js": "worker", "/wut-update.json": "receipt"}
+        with (patch.object(pipeline, "OUTPUT", self.path),
+              patch.object(pipeline, "post", return_value={}) as post,
+              patch.object(pipeline, "promote_web") as promote,
+              patch.object(pipeline, "verify_live_web") as live,
+              patch.object(pipeline, "read", return_value={"id": 777}),
+              patch.object(pipeline, "api", return_value={"id": 778}) as api):
+            with self.assertRaisesRegex(ValueError, "Missing Stable Web"):
+                pipeline.finish_stable()
+            promote.assert_not_called()
+            post.return_value = pages
+            with self.assertRaisesRegex(ValueError, "Latest changed"):
+                pipeline.finish_stable()
+            self.assertFalse((self.path / "web-live.json").exists())
+            api.return_value = {"id": 777}
+            pipeline.finish_stable()
+            live.assert_called_with(pages)
+            self.assertEqual(json.loads((self.path / "web-live.json").read_text())["files"], pages)
+
     def test_stable_pin_is_written_only_inside_the_pages_project(self):
         digest = "sha256:" + "e" * 64
         ctx = dict(self.ctx, tree="b" * 40)
@@ -312,7 +384,8 @@ class Publication(unittest.TestCase):
         sums = self.path / "SHA256SUMS"
         expected = dict(self.assets, SHA256SUMS="sha256:" + "c" * 64)
         rows = [f"{v[7:]}  ./{k}" for k, v in self.assets.items()]
-        with patch.object(pipeline, "DIST", self.path), patch.object(pipeline, "inventory", return_value=expected):
+        with (patch.object(pipeline, "DIST", self.path), patch.object(pipeline, "inventory", return_value=expected),
+              patch.object(pipeline, "web_files")):
             sums.write_text("\n".join(rows))
             self.assertEqual(pipeline.verified_assets(), expected)
             for bad in (rows[:1], rows * 2, [rows[0], rows[1] + ".old"]):

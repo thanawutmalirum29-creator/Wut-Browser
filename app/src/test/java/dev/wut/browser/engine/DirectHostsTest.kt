@@ -10,6 +10,26 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DirectHostsTest {
+    @Test fun unboundedPeerRemainsAvailableAndOlderHostsKeepTheirCapacity() {
+        val row = JSONObject().put("token", "c".repeat(64))
+        val info = JSONObject().put("id", "d".repeat(64)).put("name", "Owned").put("platform", "Android")
+            .put("appShare", "view").put("sessions", 1)
+        fun describe() = DirectHosts.peerMachine(row, info, "TCP")
+        assertTrue(describe().available)
+        info.put("unbounded", false).put("capacity", 2)
+        assertTrue(describe().details.contains("1/2"))
+        assertTrue(describe().available)
+        info.put("sessions", 2)
+        assertFalse(describe().available)
+        info.put("sessions", 65).put("unbounded", true).put("capacity", JSONObject.NULL)
+        val current = describe()
+        assertTrue(current.available)
+        assertTrue(current.details.contains("65/∞"))
+        assertEquals("view", current.appShare)
+        assertEquals(429, JSONObject().peerFailure(HostRejection("busy")).getInt("status"))
+        assertFalse(JSONObject().peerFailure(Exception("busy")).has("error"))
+    }
+
     @Test fun qrReaderAcceptsOnlyWutInvitationsBeforePairing() {
         fun scan(text: String): String {
             val size = 600

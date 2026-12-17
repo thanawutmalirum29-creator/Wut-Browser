@@ -45,7 +45,7 @@ internal fun Throwable.directIssue(fallback: DirectIssue = DirectIssue.OFFLINE):
         "recovering" -> DirectIssue.RECOVERING
         "storage" -> DirectIssue.STORAGE
         "denied" -> DirectIssue.DENIED
-        "busy" -> DirectIssue.RATE
+        "busy", "single", "occupied" -> DirectIssue.RATE
         "gone" -> DirectIssue.GONE
         "open" -> DirectIssue.OPEN
         "capture" -> DirectIssue.SENDER

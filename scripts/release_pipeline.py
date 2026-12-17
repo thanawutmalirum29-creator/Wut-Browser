@@ -1,4 +1,5 @@
 """Same-run release checkpoints. Never accept an arbitrary artifact URL or run as a signing input."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import tempfile
 import time
 from importlib import import_module
 from xml.etree import ElementTree
+from zipfile import ZipFile
 
 from android_versions import BASELINE_CODE, BASELINE_SHA256, BASELINE_VERSION, CODE, VERSION
 from merge_evidence import Evidence, REPO, api, check, check_carried, digest, git, one, related, verify_run
@@ -29,8 +31,8 @@ NEEDS = {
     "publish": ("assemble", "verify"),
     "post": ("verify", "publish"),
 }
-PACKAGE_046 = os.environ.get("WUT_PACKAGE_046") == "yes"
-if PACKAGE_046:
+PACKAGE_050 = os.environ.get("WUT_PACKAGE_050") == "yes"
+if PACKAGE_050:
     NEEDS["assemble"] = ("validate", "build", "package", "sign")
 
 OUTPUT = Path("checkpoint")
@@ -57,7 +59,7 @@ def files(folder):
 
 def context():
     env = os.environ
-    if PACKAGE_046:
+    if PACKAGE_050:
         from package_only import source
         source()
         check(env["GITHUB_EVENT_NAME"] == "workflow_run", "One-time packaging requires a main workflow run")
@@ -265,8 +267,27 @@ def verify_upgrade(directory, signed):
                   f"Invalid observation for {phase}")
 
 
+WEB_ORIGIN = "https://wut-browser-web.pages.dev"
+
+
+def web_files(archive):
+    """Read the generated configuration as data, without executing release code."""
+    with ZipFile(archive) as web:
+        config = re.search(rb"^const SHELL = (.+);$", web.read("sw.js"), re.MULTILINE)
+        check(config, "Missing Web shell")
+        shell = json.loads(config.group(1))
+        channels = shell["channels"]
+        manifest = json.loads(web.read("shell-manifest.json"))
+        check(channels["releaseChannel"] == "stable" and channels["version"] == VERSION
+              and shell["base"] == manifest["base"] == "/" and shell["build"] == manifest["build"],
+              "Web build does not match the Stable release")
+        return {route: "sha256:" + hashlib.sha256(web.read(route[1:] or "index.html")).hexdigest()
+                for route in ("/shell-manifest.json", "/sw.js", "/", "/network/network.json", "/network/direct-worker.js")}
+
+
 def verified_assets():
-    expected = inventory(DIST, package_only=PACKAGE_046)
+    expected = inventory(DIST, package_only=PACKAGE_050)
+    web_files(DIST / WEB_ARCHIVE)
     sums = (DIST / "SHA256SUMS").read_text().splitlines()
     check(sorted(sums) == sorted(f"{value[7:]}  ./{key}" for key, value in expected.items() if key != "SHA256SUMS"),
           "Incomplete or stale SHA256SUMS")
@@ -373,7 +394,7 @@ def post():
             time.sleep(5)
         else:
             raise ValueError("GitHub Latest does not point to this release")
-    verified = {}
+    verified, pages = {}, {}
     with tempfile.TemporaryDirectory() as tmp:
         file = Path(tmp) / "download"
         for asset in release["assets"]:
@@ -387,6 +408,11 @@ def post():
                   f"Public download mismatch for {name}")
             verified[name] = {"url": url, "digest": expected[name], "bytes": asset["size"]}
             write(OUTPUT / "downloads.json", verified)
+            if name == WEB_ARCHIVE:
+                pages.update(web_files(file))
+            elif name == "wut-update.json":
+                pages["/wut-update.json"] = expected[name]
+    return pages
 
 
 def promote_web():
@@ -411,6 +437,7 @@ def promote_web():
         import base64
         check(json.loads(base64.b64decode(api("contents/web/production-web.json?ref=" + main["sha"])["content"])) == pin,
               "Unexpected Web pin")
+        write(OUTPUT / "web-promotion.json", dict(commit=main["sha"], **pin))
         return
     tree = create("trees", dict(base_tree=ctx["tree"], tree=[dict(path="web/production-web.json", mode="100644",
                   type="blob", content=json.dumps(pin, indent=2) + "\n")]))
@@ -420,9 +447,37 @@ def promote_web():
     write(OUTPUT / "web-promotion.json", dict(commit=commit, **pin))
 
 
+def verify_live_web(expected, timeout=600):
+    """Allow Pages to propagate. Never treat an old or partially updated site as success."""
+    deadline = time.monotonic() + timeout
+    while True:
+        for route, want in expected.items():
+            result = subprocess.run(["curl", "--fail", "--silent", "--show-error", "--proto", "=https",
+                                     "--max-time", "15", "--max-filesize", "8388608",
+                                     "-H", "Cache-Control: no-cache", WEB_ORIGIN + route], stdout=subprocess.PIPE)
+            if result.returncode or "sha256:" + hashlib.sha256(result.stdout).hexdigest() != want:
+                break
+        else:
+            return
+        check(time.monotonic() < deadline, f"Public Web did not reach {TAG} at {route}")
+        print(f"Waiting for {TAG} on Pages at {route}", flush=True)
+        time.sleep(10)
+
+
+def finish_stable():
+    # Web is the last platform in the same publication, including packaging-only releases.
+    pages = post()
+    check("/sw.js" in pages and "/wut-update.json" in pages, "Missing Stable Web downloads")
+    promote_web()
+    verify_live_web(pages)
+    check(api("releases/latest")["id"] == read(INPUT / "publish/publication.json")["id"],
+          "Latest changed while deploying Web")
+    write(OUTPUT / "web-live.json", dict(origin=WEB_ORIGIN, tag=TAG, files=pages))
+
+
 if __name__ == "__main__":
     commands = {"prepare": prepare, "seal": seal, "related": ci_bindings,
                 "upgrade": lambda: verify_upgrade(OUTPUT / "evidence/signed-upgrade", INPUT / "sign/distribution"),
                 "verify": lambda: write(OUTPUT / "assets.json", verified_assets()),
-                "publish": publish, "post": post, "promote-web": promote_web}
+                "publish": publish, "post": finish_stable}
     commands[one(sys.argv[1:], "command")]()

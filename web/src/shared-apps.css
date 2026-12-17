@@ -1,0 +1,23 @@
+#direct-saved .app-entry { flex: 1 0 100%; min-height: 44px; }
+dialog.shared-apps { width: min(680px, 95vw); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--text); padding: 16px; max-height: 96dvh; }
+dialog.shared-apps::backdrop { background: rgb(4 5 14 / 78%); }
+.shared-apps > div { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.shared-apps > div:last-child { justify-content: center; }
+.shared-apps strong { flex: 1 1 170px; overflow-wrap: anywhere; }
+.shared-apps p { margin-block: 12px; color: var(--muted); }
+.shared-apps > div:last-child button { flex: 1 1 190px; background: var(--accent-soft); min-height: 58px; overflow-wrap: anywhere; }
+.shared-apps img { max-width: 100%; max-height: 64dvh; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+
+/* A view of the selected host pages, separate from the local profile launcher. */
+dialog.shared-games { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; padding: 8px; border-radius: 0; }
+.shared-games[open] { display: flex; flex-direction: column; gap: 6px; }
+.shared-games > header { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.shared-games > header strong { flex: 1; min-width: 5em; }
+.shared-games p { margin: 0; }
+.shared-games section { display: flex; flex: 1; flex-wrap: wrap; min-height: 0; }
+.shared-games article { min-width: 0; flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; }
+.shared-games article[hidden] { display: none; }
+.shared-games article button { min-height: 26px; padding: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shared-games article div { min-height: 0; flex: 1; display: grid; place-items: center; grid-template: minmax(0,1fr) / minmax(0,1fr); }
+.shared-games article img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.shared-games[data-control=true] img { cursor: pointer; }

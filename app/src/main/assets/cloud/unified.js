@@ -43,6 +43,13 @@
   let retired = false
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
+  // 'Online' also covers suspended metadata-only replies. Never let a room
+  // action use the retained canvas until the host has confirmed its contents.
+  let currentSnapshotReady = false, videoAtWake = 0
+  const roomReady = () => visible() && connected && !retired && !closed && state === 'Online' &&
+    !fitting && !applying && !inputPaused && !held && !buffered && !pendingActions &&
+    (video.hidden ? !image.hidden && currentSnapshotReady && !pendingFrames :
+      video.readyState >= 2 && !video.paused && video.currentTime !== videoAtWake)
   // CSS pixels, not device pixels. Keep the full aspect ratio when a large
   // pane exceeds the Host's compositor budget. Ignore hidden/zero-sized panes.
   const paneSize = () => {
@@ -135,7 +142,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = ['Web 0.4.6 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = ['Web 0.5.1 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -199,6 +206,9 @@
   }
   function advance(fitOnly = false,preserveDemand = false) {
     epoch++
+    // Neither the retained frame nor an input ACK confirms the next screen.
+    currentSnapshotReady = false
+    videoAtWake = video.currentTime
     // Only an internal Auto Fit transition can retain a consumed one-shot
     // image request. User settings/input, visibility and network changes end
     // that intent even when their old response is still being decoded.
@@ -229,7 +239,6 @@
     Array.from($('#mode').options).slice(0, names.length).forEach((opt, i) => { opt.textContent = names[i] })
     $('#rate').parentElement.firstChild.textContent = 'โหมดภาพ'
     $('#height').parentElement.firstChild.textContent = 'เป้าหมายความสูงภาพ'
-    $('#privacy').textContent = 'เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้บัญชีส่วนตัวบนเครื่องที่เชื่อถือได้เท่านั้น'
   }
   const storeKey = 'wut.network.tab.v1.' + id
   const storage = () => location.hostname === 'wut-cloud.invalid' ? localStorage : sessionStorage
@@ -306,9 +315,6 @@
       if (!signals.length) signals.push(tr('no clear cause · static scenes can send fewer frames', 'ยังระบุสาเหตุไม่ได้ ภาพนิ่งอาจส่งเฟรมน้อย'))
       metrics.push(tr('Low FPS · ', 'FPS ต่ำ · ') + signals.join(' · '))
     }
-    if (pressure) {
-      summary.unshift(tr('⚠ High host resource use', '⚠ เครื่องปลายทางใช้ทรัพยากรสูง'))
-    }
     $('#summary').textContent = summary.join(' · ')
     if (host) metrics.push(tr('Host · ', 'เครื่องปลายทาง · ') + detail.host)
     if (host?.ping != null) metrics.push((direct ? tr('Direct probe ', 'ตรวจการเชื่อมต่อตรง ') : tr('Host ↔ gateway ', 'เครื่อง ↔ เกตเวย์ ')) + host.ping + ' ms')
@@ -348,6 +354,8 @@
   }
   function status(value, reason = '') {
     if (state === 'Online' && value !== 'Online') {
+      currentSnapshotReady = false
+      videoAtWake = video.currentTime
       // A frame can reconnect before an earlier control ACK comes back.
       // Retire the whole old queue, including its open batch and local holds.
       inputEpoch++
@@ -456,6 +464,8 @@
     timer = setTimeout(poll, delay)
   }
   function stopVideo() {
+    currentSnapshotReady = false
+    videoAtWake = 0
     const pc = streaming
     streaming = null
     videoRate = rtpJitter = rtpLost = undefined
@@ -477,7 +487,8 @@
   async function unavailable(error) {
     if (closed) return
     const gone = error?.status === 410
-    if (gone) retired = true
+    const exhausted = direct && error?.error === 'single'
+    if (gone || exhausted) retired = true
     if (streaming?.videoId) streaming.fallback?.({ transportFailed:true })
     failures++
     const peerReason = nativePeer() && ({
@@ -494,7 +505,11 @@
     })[error?.issue]
     const reason = peerReason || (gone ? tr('Session ended. A new tab cannot transfer live game state.', 'เซสชันสิ้นสุดแล้ว แท็บใหม่จะไม่ย้ายสถานะเกมที่กำลังเล่น')
       : direct && error?.error === 'recovering' ? tr('Host is restoring this tab. Retrying the same session…', 'Host กำลังกู้คืนแท็บนี้ กำลังลองเซสชันเดิมอีกครั้ง…')
-      : error?.status === 429 ? tr('Connection busy. Retrying the same tab…', 'การเชื่อมต่อไม่ว่าง กำลังลองแท็บเดิมอีกครั้ง…')
+      : direct && error?.error === 'single' ? tr('This host allows one tab per start. Return to its original tab. A new QR cannot free it.',
+          'โฮสต์นี้เปิดได้หนึ่งแท็บต่อการเริ่มโฮสต์ ให้กลับไปแท็บแรก สแกน QR ใหม่จะไม่เพิ่มที่ว่าง')
+      : direct && error?.error === 'occupied' ? tr('This text host already has a tab. Close that tab before retrying.',
+          'โฮสต์โหมดข้อความเปิดแท็บอยู่แล้ว ปิดแท็บเดิมก่อนลองอีกครั้ง')
+      : error?.status === 429 ? tr('Host busy. Retrying this tab with the saved pairing…', 'โฮสต์ไม่ว่าง กำลังต่อแท็บนี้ด้วยสิทธิ์เดิม ไม่ต้องสแกน QR ใหม่…')
       : [401,403].includes(error?.status) ? tr('Connection refused. Check access on the Host. Keeping this tab…', 'การเชื่อมต่อถูกปฏิเสธ ตรวจสิทธิ์ที่ Host โดยยังเก็บแท็บนี้ไว้…')
       : error?.reason === 'csp' ? tr('This browser blocked the connection. Check connection settings. Keeping this tab…', 'เบราว์เซอร์บล็อกการเชื่อมต่อ ตรวจการตั้งค่าการเชื่อมต่อ โดยยังเก็บแท็บนี้ไว้…')
       : error?.reason === 'decode' ? tr('Could not read the Host picture. Retrying the same tab…', 'อ่านภาพจาก Host ไม่ได้ กำลังลองแท็บเดิมอีกครั้ง…')
@@ -502,6 +517,8 @@
         ? tr('Connection unavailable. Retrying the same tab; the Host has not confirmed its state yet…', 'ยังเชื่อมต่อไม่ได้ กำลังลองแท็บเดิม โดย Host ยังไม่ได้ยืนยันสถานะเซสชัน…')
         : error?.reason || tr('Waiting for the same host…', 'กำลังรอเครื่องเดิม…'))
     status(gone || failures >= 3 ? 'Unreachable' : !session ? 'Offline' : 'Recovering', reason)
+    if (error?.status === 429) $('#retry').hidden = false
+    if (exhausted) return
     if (state === 'Unreachable') {
       try {
         const result = await request('/v1/hosts')
@@ -627,6 +644,7 @@
             URL.revokeObjectURL(next)
           }
         }
+        if (result.data || (known && result.hash === known)) currentSnapshotReady = true
         // Count a corrupt frame as a failure only, and ignore stale decodes.
         network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host,
           androidAuto: result.snapshotV2 === true && result.adaptiveFps === 10 &&
@@ -959,8 +977,7 @@
       // The pane may be removed synchronously by the parent.
       const body = JSON.stringify({ op: 'close', host: session.host, id, token: session.token })
       if (session.direct) {
-        void window.WutDirect('session', JSON.parse(body)).catch(() => {})
-        return
+        return window.WutDirect('session', JSON.parse(body)).catch(() => {})
       }
       for (const origin of endpoints) fetch(origin + '/v1/session', {
         method: 'POST', keepalive: true, credentials: 'omit', redirect: 'error',
@@ -992,7 +1009,8 @@
     // One outstanding request, with priority on return to a visible pane.
     network.resetMotion()
     if (active && network.response < 350 && !network.slow) lastSnapshot = -Infinity
-    if (connected) schedule(0)
+    // The first open may have backed off before the receiver was backgrounded.
+    if (connected || (active && canPoll() && !joining)) schedule(0)
   }
   window.addEventListener('pagehide', event => {
     if (direct?.peer) stopVideo()
@@ -1015,7 +1033,7 @@
     }
   }
 
-  window.wutTab = { info, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
+  window.wutTab = { info, roomReady, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality(change = {},deferred = false) {
@@ -1184,7 +1202,13 @@
     void quality(rate.startsWith('s') ? {fps:1,snapshotRate:Number(rate.slice(1))} :
       rate==='1' ? {fps:1,snapshotRate:1} : {fps:Number(rate)})
   }
-  $('#retry').onclick = () => { retired = false; failures = 0; schedule(0) }
+  $('#retry').onclick = () => {
+    retired = false
+    failures = 0
+    known = undefined
+    lastSnapshot = -Infinity
+    schedule(0)
+  }
   $('#alternative').onclick = () => {
     if (alternate) window.dispatchEvent(new CustomEvent('wut-alternative', { detail: { host: alternate.id, url } }))
   }
@@ -1339,6 +1363,7 @@
     if (direct?.peer && connected && !streaming && session.fps > 1 && visible()) void quality()
     resize()
     invalidate()
+    if (!connected && !joining) schedule(0)
   })
   window.addEventListener('pageshow', e => { if (e.persisted) invalidate() })
   navigator.connection?.addEventListener('change', invalidate)

@@ -1,6 +1,6 @@
 {
   "name": "wut-browser-web",
-  "version": "0.4.6",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run test:storage && npm run test:pwa && npm run test:hosting && npm run test:browser && npm run test:pwa-compat && npm run test:local-files && npm run test:local-files-ui",
     "test:storage": "node tests/storage.mjs",
+    "test:installed-update": "node tests/installed-web-update.mjs",
     "test:pwa": "node tests/pwa-lifecycle.mjs",
     "test:hosting": "node tests/hosting.mjs",
     "test:tabs": "node tests/unified-tabs.mjs",

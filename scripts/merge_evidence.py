@@ -37,6 +37,10 @@ def check_artifact_size(run, name, size):
     release = (run.get("path") == ".github/workflows/release.yml" and run.get("head_branch") == "main"
                and run.get("event") in ("workflow_run", "workflow_dispatch"))
     limits = {"release-sign": 2048, "release-assemble": 2560} if release else {}
+    # Five universal builds (including Gecko) and their instrumentation APKs.
+    # Only the CI input bundle needs this much space before manifest verification.
+    if run.get("path") == ".github/workflows/ci.yml" and run.get("event") in ("pull_request", "push", "workflow_dispatch"):
+        limits["android-inputs"] = 1792
     limit = limits.get(name, 1024) * 1024**2
     check(0 < size <= limit, f"Invalid artifact size for {name}: {size} bytes (limit {limit})")
 

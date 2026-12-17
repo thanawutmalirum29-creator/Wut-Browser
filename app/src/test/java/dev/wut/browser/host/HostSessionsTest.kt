@@ -26,14 +26,16 @@ class HostSessionsTest {
         var edits = 0
         var snapshots = 0
         var missingDraw = false
+        var wakes = 0
+        override fun wakeDisplay() { wakes++ }
         var includeImage = false
         var viewport = HostViewport.display
         var rate = 0
         var closed = false
         val allowCapture = CompletableDeferred<Unit>()
-        override fun navigate(url: String) { this.url = url }
-        override fun history(op: String) { error("unexpected") }
-        override fun resize(height: Int, viewport: HostViewport?) {
+        override suspend fun navigate(url: String) { this.url = url }
+        override suspend fun history(op: String) { error("unexpected") }
+        override suspend fun resize(height: Int, viewport: HostViewport?) {
             this.height = height
             if (viewport != null) this.viewport = viewport
         }
@@ -57,6 +59,89 @@ class HostSessionsTest {
 
     private fun control(seq: Int, value: String = "ไทย") = task("control").put("seq", seq)
         .put("commands", JSONArray().put(JSONObject().put("op", "insert").put("text", value)))
+
+    @Test fun allRenderersAdmitNewScreensWithoutAnActivationQuota() = runBlocking {
+        for (mode in HostMode.entries) {
+            val opened = mutableListOf<Page>()
+            val tabs = HostSessions({ now }, mode) { profile, h, url -> Page(profile, h, url).also(opened::add) }
+            suspend fun send(op: String, i: Int) = tabs.execute(task(op, i.toString(16).padStart(64, '0')), first)
+            repeat(65) { send("open", it) }
+            repeat(32) { send("close", it) }
+            repeat(32) { send("open", it + 65) }
+            val info = tabs.availability()
+            assertTrue(info.getBoolean("unbounded"))
+            assertTrue(info.isNull("capacity"))
+            assertFalse(info.has("tabLimit"))
+            assertEquals(65, info.getInt("sessions"))
+            assertEquals(97, opened.map { it.profile }.distinct().size)
+            assertTrue(opened.take(32).all { it.closed })
+            assertTrue(opened.drop(32).none { it.closed })
+            tabs.close()
+        }
+    }
+
+    @Test fun legacyStorageNeverPassesToAnotherReceiverOrAnAnonymousGateway() = runBlocking {
+        val tabs = HostSessions({ now }, HostMode.COMPAT) { profile, h, url -> Page(profile, h, url).also(pages::add) }
+        suspend fun denied(owner: String) {
+            val failure = runCatching { tabs.execute(task("open", second), owner) }.exceptionOrNull()
+            assertEquals("denied", (failure as? HostRejection)?.code)
+        }
+        denied("")
+        tabs.execute(task("open"), first)
+        denied(second)
+        tabs.disconnect(first)
+        denied(second)
+        tabs.execute(task("open", second), first)
+        assertEquals(2, pages.size)
+        assertTrue(pages.first().closed)
+        tabs.close()
+    }
+
+    @Test fun pairedGuestAndCompatResumeAfterDisplayExpiryOnlyForTheSameReceiver() = runBlocking {
+        for (mode in listOf(HostMode.COMPAT, HostMode.GUEST)) {
+            val opened = mutableListOf<Page>()
+            val tabs = HostSessions({ now }, mode) { profile, h, url ->
+                Page(profile, h, url).also { it.allowCapture.complete(Unit); opened.add(it) }
+            }
+            val id = java.util.UUID.randomUUID().toString()
+            fun request(op: String) = task(op).put("id", id)
+            tabs.execute(request("open"), first)
+            tabs.execute(control(1).put("id", id), first)
+            now += 180_001
+            tabs.sweep()
+            assertTrue(opened.single().closed)
+            assertEquals(1, tabs.resting)
+            val denied = runCatching { tabs.execute(request("frame"), second) }.exceptionOrNull()
+            assertEquals("gone", (denied as HostRejection).code)
+            tabs.execute(request("frame").put("metadataOnly", true).put("suspend", true), first)
+            assertEquals(1, opened.size)
+            assertEquals(1L, tabs.execute(request("frame"), first).getLong("seq"))
+            assertEquals(2, opened.size)
+            assertEquals(opened.first().profile, opened.last().profile)
+            assertEquals(0, opened.last().edits)
+            assertTrue(runCatching { tabs.execute(control(1).put("id", id), first) }.isFailure)
+            tabs.execute(control(2).put("id", id), first)
+            assertEquals(1, opened.last().edits)
+            tabs.disconnect(first)
+            assertEquals(0, tabs.count)
+            assertEquals(0, tabs.resting)
+            tabs.close()
+        }
+    }
+
+    @Test fun failedAllocationCanRetryWithoutClosingAnotherTab() = runBlocking {
+        var attempt = 0
+        val tabs = HostSessions({ now }, HostMode.GUEST) { profile, h, url ->
+            if (++attempt == 2) throw HostRejection("open")
+            Page(profile, h, url).also(pages::add)
+        }
+        tabs.execute(task("open"))
+        assertTrue(runCatching { tabs.execute(task("open", second)) }.isFailure)
+        tabs.execute(task("open", second))
+        assertEquals(2, tabs.count)
+        assertFalse(pages.first().closed)
+        tabs.close()
+    }
 
     @Test fun countsOnlyAcceptedImageWritesOnTheirOwnTabAndExpiresIdleRates() = runBlocking {
         sessions.execute(task("open"))
@@ -89,6 +174,27 @@ class HostSessionsTest {
         assertEquals(.2, status.getDouble("sentFps"), .001)
         now = 6000
         assertEquals(0.0, rate(0), 0.0)
+    }
+
+    @Test fun wakingDuringCaptureKeepsTheSameTabWithoutBusyOrDuplicateInput() = runBlocking {
+        sessions.execute(task("open"))
+        val page = pages.single()
+        val slow = async(start = CoroutineStart.UNDISPATCHED) { sessions.execute(task("frame")) }
+        sessions.wakeDisplay()
+        assertEquals(1, page.wakes)
+        sessions.execute(control(1))
+        repeat(3) {
+            val pending = sessions.execute(task("frame"))
+            assertTrue(pending.getBoolean("framePending"))
+            assertTrue(pending.isNull("data"))
+            assertEquals(1L, pending.getLong("seq"))
+        }
+        assertEquals(1, page.snapshots)
+        page.allowCapture.complete(Unit)
+        slow.await()
+        assertEquals("new", sessions.execute(task("frame")).getString("hash"))
+        assertSame(page, pages.single())
+        assertEquals(1, page.edits)
     }
 
     @Test fun missedDrawStaysLiveWithoutReopeningOrLosingControls() = runBlocking {
@@ -275,6 +381,8 @@ class HostSessionsTest {
         val restored = HostSessions({ now }) { profile, h, url ->
             Page(profile, h, url).also(pages::add)
         }
+        val retired = mutableListOf<String>()
+        restored.retireDormant = { retired.add(it) }
         restored.restore(saved, setOf(owner, otherOwner))
         assertEquals(2, restored.resting)
         assertTrue(runCatching { restored.execute(task("close").put("id", id), otherOwner) }.isFailure)
@@ -288,7 +396,9 @@ class HostSessionsTest {
             val replay = runCatching { restored.execute(task("open").put("id", id), owner) }
             assertEquals("gone", (replay.exceptionOrNull() as? HostRejection)?.code)
         }
+        assertTrue(retired.isEmpty())
         restored.execute(task("close").put("id", id), owner)
+        assertEquals(listOf(pages.first().profile), retired)
         assertEquals(1, restored.resting)
         assertEquals(second, durable.getJSONObject(0).getString("session"))
         for (op in listOf("open", "frame")) {

@@ -78,6 +78,23 @@ class TabStore {
     catch (error) { this.rows.delete(id); if (!known) this.instances.delete(key); throw error }
     return row
   }
+  retire(id) {
+    const row = this.rows.get(id)
+    if (!row) return
+    const preferenceKey = 'tab/' + id
+    const previous = this.quality.get(preferenceKey)
+    const keys = [...this.instances].filter(([, profile]) => profile === row.profileId)
+    this.rows.delete(id)
+    this.quality.delete(preferenceKey)
+    for (const [key] of keys) this.instances.delete(key)
+    try { this.save() } catch (error) {
+      this.rows.set(id, row)
+      if (previous) this.quality.set(preferenceKey, previous)
+      for (const entry of keys) this.instances.set(...entry)
+      throw error
+    }
+    return row
+  }
   save() {
     const temp = this.file + '.tmp'
     fs.writeFileSync(temp, JSON.stringify({version:1, instances:[...this.instances], tabs:[...this.rows.values()], quality:[...this.quality]}), {mode:0o600, flush:true})
@@ -184,6 +201,25 @@ function restoreTabs(store, live, materialize, failed) {
   }
 }
 
+// These are Chromium zoom levels, separate from the grid's measured bounds.
+function lockZoom(wc) {
+  function restore() {
+    if (wc.isDestroyed()) return
+    if (wc.getZoomFactor() !== 1) wc.setZoomFactor(1)
+    wc.setVisualZoomLevelLimits(1, 1).catch(() => {})
+  }
+  wc.on('before-input-event', (event, input) => {
+    if ((input.control || input.meta) &&
+        ['Equal','Minus','Digit0','NumpadAdd','NumpadSubtract','Numpad0'].includes(input.code)) {
+      event.preventDefault()
+      restore()
+    }
+  })
+  wc.on('zoom-changed', event => { event.preventDefault(); restore() })
+  wc.on('did-finish-load', restore)
+  restore()
+}
+
 function createTabs(window, directory, fullscreen) {
   const { WebContentsView, View, session } = require('electron')
   const store = new TabStore(directory)
@@ -268,6 +304,7 @@ function createTabs(window, directory, fullscreen) {
       preload:path.join(__dirname, 'local-preload.cjs')
     }})
     const wc = view.webContents
+    lockZoom(wc)
     fullscreen?.observe(wc)
     const frame = new View()
     const tab = {row, view, frame, status:'loading', failures:0}
@@ -429,19 +466,13 @@ function createTabs(window, directory, fullscreen) {
       }
       return control(wc, cmd)
     },
-    close(id) {
-      const row = store.rows.get(id)
+    async close(id) {
+      const row = store.retire(id)
       if (!row) return
-      const previous = store.quality.get('tab/' + id)
-      store.rows.delete(id)
-      store.quality.delete('tab/' + id)
-      try { store.save() } catch (error) {
-        store.rows.set(id, row)
-        if (previous) store.quality.set('tab/' + id, previous)
-        throw error
-      }
       detach(id)
+      // Never reuse this partition, even if Chromium defers clearing its data.
+      await session.fromPartition('persist:wut-tab-' + row.profileId).clearData()
     }
   }
 }
-module.exports = {createTabs, restoreTabs, TabStore, site, applyBounds, uuid}
+module.exports = {lockZoom, createTabs, restoreTabs, TabStore, site, applyBounds, uuid}

@@ -413,6 +413,7 @@ class SessionStore(context: Context) {
         }) } })
         put("profiles", JSONArray().apply { snapshot.profiles.forEach { profile -> put(JSONObject().apply {
             put("id", profile.id); put("name", profile.name); put("colorArgb", profile.colorArgb)
+            profile.sessionNumber?.let { put("sessionNumber", it) }
             profile.gameId?.let { put("gameId", it) }
             profile.instanceId?.let { put("instanceId", it) }
             put("lastUrl", profile.lastUrl); put("lastTitle", profile.lastTitle)
@@ -482,6 +483,7 @@ class SessionStore(context: Context) {
             require(validIdentifier(id)) { "Invalid profile identifier" }
             BrowserProfile(id, it.getString("name"), it.optLong("colorArgb", 0xFF8576FF),
                 cloud = decodeCloud(it),
+                sessionNumber = it.optInt("sessionNumber").takeIf { number -> number > 0 },
                 gameId = optionalString(it, "gameId")?.also { game -> require(validIdentifier(game)) },
                 instanceId = optionalString(it, "instanceId")?.also { instance -> require(validIdentifier(instance)) },
                 siteQuality = if (it.has("cloud")) emptyMap() else decodeSites(it.optJSONObject("siteQuality")),

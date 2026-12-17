@@ -131,7 +131,7 @@ class ProfileUpgradeDeviceTest {
             val closed = rows.getJSONObject(7)
             main {
                 engine.selectTab(firstTab.id)
-                assertTrue(engine.closeTab(closed.getString("tabId"), confirmed = true))
+                assertTrue(engine.detachTab(closed.getString("tabId")))
             }
             closed.put("retainedClosed", true)
             assertRetainedProfile(engine, closed)
@@ -303,7 +303,7 @@ class ProfileUpgradeDeviceTest {
                     .put("temporaryPageStateContinuityRequired", false).put("readOnlyStorageOperation", true))
                 record()
                 if (retainedClosed) {
-                    main { engine.selectTab(firstOpen); assertTrue(engine.closeTab(id, confirmed = true)) }
+                    main { engine.selectTab(firstOpen); assertTrue(engine.detachTab(id)) }
                     assertRetainedProfile(engine, row)
                 }
             }
@@ -357,8 +357,7 @@ class ProfileUpgradeDeviceTest {
     }
 
     private fun engine(scenario: ActivityScenario<MainActivity>): BrowserEngine {
-        lateinit var value: BrowserEngine
-        scenario.onActivity { value = it.engine }
+        val value = scenario.awaitSystemEngine()
         waitFor("Encrypted session and acknowledged network settings are ready") {
             main { value.startupFailureReason?.let { fail(it) }; value.sessionReady && value.networkReady }
         }
@@ -376,13 +375,6 @@ class ProfileUpgradeDeviceTest {
         main { engine.selectTab(id) }
         waitFor("Durable profile mapping and resident fixture view: $id") {
             main {
-                // The fixture deliberately opens eight profiles with a recommendation of three.
-                engine.tabWarning?.let { warning ->
-                    assertFalse(warning.popup)
-                    assertTrue(warning.requested > warning.recommended)
-                    assertEquals(URL, engine.tab(id)?.url)
-                    engine.respondToTabWarning(true)
-                }
                 engine.selectedId == id && engine.tab(id) != null && id !in engine.pendingTabIds &&
                     id !in engine.restoringTabIds && engine.webView(id) != null
             }

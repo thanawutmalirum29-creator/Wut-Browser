@@ -1,5 +1,8 @@
 package dev.wut.browser.host
 
+import dev.wut.browser.engine.fitOnResize
+import dev.wut.browser.engine.restorePageFit
+
 import android.annotation.SuppressLint
 import android.app.Presentation
 import android.content.Context
@@ -46,10 +49,24 @@ internal class HostedWebView(
     private var height: Int,
     private var location: String,
     editor: String,
-    private val guest: Boolean = false,
+    private val mode: HostMode = HostMode.FULL,
     private val mainResponse: ((String) -> WebResourceResponse?)? = null,
 ) : HostPage {
     companion object {
+        fun retireProfile(profile: String, mode: HostMode) {
+            if (mode == HostMode.COMPAT || mode == HostMode.TEXT) return
+            // A provider can defer profile deletion until process restart. Names are never recycled.
+            runCatching {
+                val store = ProfileStore.getInstance()
+                if (mode == HostMode.GUEST) {
+                    store.deleteProfile(profile)
+                    return@runCatching
+                }
+                val existing = store.getProfile(profile) ?: return@runCatching
+                WebStorageCompat.deleteBrowsingData(existing.webStorage) { runCatching { store.deleteProfile(profile) } }
+            }
+        }
+
         private val WIDTH = HostViewport.display.width
         private val HEIGHT = HostViewport.display.height
         private val guards = """
@@ -129,9 +146,8 @@ internal class HostedWebView(
             override fun onCreateInputConnection(outAttrs: EditorInfo) = null
         }
         view = page
-        // A guest is the only tab ever opened in its one-use host directory.
-        // Never fall back to another profile after a failed profile attachment.
-        if (guest) {
+        // Never fall back to the default store after a failed profile attachment.
+        if (mode == HostMode.COMPAT) {
             CookieManager.getInstance().setAcceptThirdPartyCookies(page, false)
             ServiceWorkerController.getInstance().serviceWorkerWebSettings.apply {
                 allowFileAccess = false
@@ -160,6 +176,7 @@ internal class HostedWebView(
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             mediaPlaybackRequiresUserGesture = true
         }
+        page.fitOnResize()
         page.isSaveEnabled = false
         page.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         page.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -181,6 +198,9 @@ internal class HostedWebView(
             }
         }
         page.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) = view.restorePageFit()
+            override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) = view.restorePageFit()
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                 !HostEgress.allowed(request.url.toString())
 
@@ -234,13 +254,21 @@ internal class HostedWebView(
 
     private fun current() = view ?: throw HostRejection("recovering")
 
-    override fun navigate(url: String) {
+    override fun wakeDisplay() {
+        if (closed) return
+        // An outstanding PixelCopy from before sleep must not refill the cache.
+        generation++
+        cache = null
+        view?.postInvalidateOnAnimation()
+    }
+
+    override suspend fun navigate(url: String) {
         require(HostEgress.allowed(url))
         current().loadUrl(url)
         location = url
     }
 
-    override fun history(op: String) {
+    override suspend fun history(op: String) {
         val page = current()
         when (op) {
             "back" -> if (page.canGoBack()) page.goBack()
@@ -249,7 +277,7 @@ internal class HostedWebView(
         }
     }
 
-    override fun resize(height: Int, viewport: HostViewport?) {
+    override suspend fun resize(height: Int, viewport: HostViewport?) {
         if (height == this.height && (viewport == null || viewport == this.viewport)) return
         publisher?.close()
         if (viewport != null && viewport != this.viewport) {
@@ -433,12 +461,6 @@ internal class HostedWebView(
     override fun close() {
         if (closed) return
         preserve()
-        if (guest) return
-        // A provider can defer profile deletion until process restart. Names are never recycled.
-        runCatching {
-            val store = ProfileStore.getInstance()
-            val existing = store.getProfile(profile) ?: return@runCatching
-            WebStorageCompat.deleteBrowsingData(existing.webStorage) { runCatching { store.deleteProfile(profile) } }
-        }
+        retireProfile(profile, mode)
     }
 }

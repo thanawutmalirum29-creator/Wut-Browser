@@ -7,6 +7,7 @@
   let peerId, retryPeer
   window.WutDirect = async (op, value, script, progress) => {
     if (bridge?.peer) {
+      if (op === 'gameScreens') return bridge.peer(op, value)
       if (op === 'pair') retryPeer = undefined
       const pairing = op === 'pair' && typeof value === 'string' && value.startsWith('WUT2.')
       if (pairing || op === 'inspect' || (op === 'retry' && retryPeer) || (op === 'metrics' && value === peerId)) {
@@ -57,7 +58,7 @@
         if (data.step) { pair?.progress?.(data.step); return }
         pending.delete(data.id)
         if (data.failed) pair?.reject(Object.assign(Error('Direct host unavailable'), { status: data.status, reason: data.reason,
-          ...(data.error==='recovering' ? {error:'recovering'} : {}) }))
+          ...(['recovering','single','occupied'].includes(data.error) ? {error:data.error} : {}) }))
         else pair?.resolve(data.result)
       }
       worker.onerror = () => {

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ComponentCallbacks2
 import androidx.compose.runtime.*
 import dev.wut.browser.core.EngineResourceManager
+import dev.wut.browser.core.SessionNumbers
 import dev.wut.browser.core.UrlPolicy
 import dev.wut.browser.core.isKnownGameUrl
 import dev.wut.browser.data.SessionStore
@@ -15,7 +16,7 @@ import org.mozilla.geckoview.*
 import java.util.UUID
 
 internal data class GeckoTab(val id: String, val profile: String, val url: String,
-                             val title: String = "", val muted: Boolean = true)
+                             val title: String = "", val muted: Boolean = true, val number: Int = 0)
 
 internal object ProfileManager {
     fun newId() = UUID.randomUUID().toString()
@@ -37,6 +38,7 @@ internal class GeckoSessionManager(
 
     suspend fun restore(): List<GeckoTab> = withContext(Dispatchers.IO) {
         val rows = read()?.let { JSONArray(it) } ?: JSONArray()
+        val used = mutableSetOf<Int>()
         val result = List(rows.length()) { i ->
             val row = rows.getJSONObject(i)
             val id = row.getString("id")
@@ -46,7 +48,9 @@ internal class GeckoSessionManager(
             val url = row.getString("url")
             require(UrlPolicy.isAllowedNavigation(url) && UrlPolicy.externalLink(url) != null)
             if (!row.isNull("history")) states[id] = row.getString("history")
-            GeckoTab(id, profile, url, row.optString("title").take(160), muted = true)
+            val number = row.optInt("number", i + 1).takeIf { it > 0 && it !in used } ?: SessionNumbers.firstFree(used)
+            used.add(number)
+            GeckoTab(id, profile, url, row.optString("title").take(160), muted = true, number = number)
         }
         require(result.distinctBy { it.id }.size == result.size)
         readable = true
@@ -59,7 +63,7 @@ internal class GeckoSessionManager(
         val rows = JSONArray()
         for (tab in tabs) {
             val row = JSONObject().put("id", tab.id).put("profile", tab.profile)
-                .put("url", tab.url).put("title", tab.title)
+                .put("url", tab.url).put("title", tab.title).put("number", tab.number)
             states[tab.id]?.takeIf { it.length <= remaining }?.let {
                 row.put("history", it)
                 remaining -= it.length
@@ -109,16 +113,17 @@ internal class GeckoViewEngine(context: Context) {
     }
     private fun runtime(): GeckoRuntime = runtime ?: GeckoRuntime.create(app, GeckoRuntimeSettings.Builder()
         .javaScriptEnabled(true).lowMemoryDetection(true).remoteDebuggingEnabled(false).consoleOutput(false)
+        .inputAutoZoomEnabled(false).doubleTapZoomingEnabled(false)
         .aboutConfigEnabled(false).debugLogging(false).build()).also { runtime = it }
 
-    fun navigate(value: String, new: Boolean = false, shared: Boolean = false) {
+    fun navigate(value: String, new: Boolean = false) {
         val url = UrlPolicy.normalize(value)?.let(UrlPolicy::externalLink)
         if (url == null) { error = "HTTPS only · กรุณาใช้ลิงก์ HTTPS"; return }
         if (!ready || closed) return
         val current = tab(selected)
         if (new || current == null) {
-            val profile = if (shared && current != null) current.profile else ProfileManager.newId()
-            val tab = GeckoTab(ProfileManager.newId(), profile, url)
+            val tab = GeckoTab(ProfileManager.newId(), ProfileManager.newId(), url,
+                number = SessionNumbers.firstFree(tabs.map { it.number }))
             tabs.add(tab)
             checkpoint()
             show(tab.id)
@@ -233,6 +238,7 @@ internal class GeckoViewEngine(context: Context) {
     fun forward() { if (history[selected]?.second == true) session(selected)?.goForward() }
     fun reload() { selected?.let { session(it)?.reload() ?: show(it, true) } }
     fun remove(id: String) {
+        val profile = tab(id)?.profile ?: return
         release(id)
         visible = visible - id
         if (selected == id) selected = visible.firstOrNull()
@@ -240,6 +246,11 @@ internal class GeckoViewEngine(context: Context) {
         tabs.removeAll { it.id == id }
         saved.states.remove(id)
         checkpoint()
+        if (tabs.none { it.profile == profile }) store.flushAsync { saved ->
+            if (saved && tabs.none { it.profile == profile }) {
+                runtime().storageController.clearDataForSessionContext(ProfileManager.container(profile))
+            }
+        }
         sync()
     }
     private fun release(id: String) {

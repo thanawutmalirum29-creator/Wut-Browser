@@ -2,7 +2,15 @@
 
 ## Production and preview since Web 0.3.5
 
-Keep the Pages build command as `npm run build` from `web`. Branch builds compile Web Preview from source. On the production branch, Pages must use the SHA-256 pinned public release ZIP in `web/production-web.json`. A missing or invalid archive fails the build. A verified Stable release promotes the pin after the full 30/60/120 gate and public asset verification. Check the deployed shell-manifest.json and service worker against the ZIP after the promotion. Keep the pin inside the Pages project root so the release commit changes a watched path. The production origin stays unchanged. Earlier deployment notes below are historical.
+Keep the Pages build command as `npm run build` from `web`. Branch builds compile Web Preview from source. On `main`, Pages uses the public release ZIP pinned by SHA-256 in `web/production-web.json` and verifies the signed `wut-update.json` from the same release. The [Stable release workflow](../../docs/RELEASE_PIPELINE.md) promotes the pin after verifying the public downloads and checks the [primary site](https://wut-browser-web.pages.dev/) before it finishes.
+
+### Recover a skipped production build
+
+1. Compare the pin with [GitHub Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) and check the deployment for the exact `main` commit. A **Skipped** deployment leaves the previous site in place. Check [commit skip flags](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/#skipping-a-build-via-a-commit-message), branch controls and watch paths.
+2. If the pin is correct, retry that deployment in Pages. Keep `main` fixed while a release is running. After publication, a new commit in a watched path without skip flags can also trigger Pages. Reuse the verified archive and the existing origin.
+3. Compare `/`, `/sw.js`, `/shell-manifest.json`, `/network/network.json` and `/network/direct-worker.js` with the ZIP, and `/wut-update.json` with the separate signed release asset. For [v0.4.6](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.4.6), the expected shell build is `1307a48a4efbc95de9b71aec`. In an existing tab, save work and choose **Settings → Install and update → Check for updates → Update this page**. Keep the site's local data.
+
+### Build watch paths
 
 Pages build watch paths must include both `web/*` and `app/src/main/assets/cloud/*`. The Web build imports its shared receiver through `scripts/network.mjs` and copies those Android assets into `dist/network/`; a receiver-only change is therefore a Web input change. Watching only the project root can skip a required deployment even when Web CI passes. Pages' `*` wildcard includes nested paths, as documented in [build watch paths](https://developers.cloudflare.com/pages/configuration/build-watch-paths/).
 

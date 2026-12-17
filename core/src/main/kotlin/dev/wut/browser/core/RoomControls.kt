@@ -4,7 +4,7 @@ import java.net.URI
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-/** One gesture authorizes only one action per visible pane. No pending action survives the gesture. */
+/** One gesture authorizes only one action per open game tab. No pending action survives the gesture. */
 enum class RoomCommand { INVITE, START, CONTINUE, REPLAY }
 enum class RoomTarget { ENVELOPE, JOIN, START, CONTINUE, REPLAY }
 data class RoomPoint(val target: RoomTarget, val x: Float, val y: Float) {
@@ -18,9 +18,9 @@ object RoomControls {
             uri.host?.lowercase() in setOf("wolvesville.com", "www.wolvesville.com")
     }.getOrDefault(false)
 
-    /** The selected pane never limits a button. Only panes already ready at tap time are eligible. */
-    fun targets(visible: Iterable<String>, ready: (String) -> Boolean): List<String> =
-        visible.distinct().filter(ready)
+    /** Snapshot by immutable tab identity. A profile number may be reused while a tap is in flight. */
+    fun targets(tabs: Iterable<BrowserTab>): List<BrowserTab> =
+        tabs.filter { it.openerTabId == null && allowed(it.url) }.distinctBy { it.id }
 
     fun accepts(command: RoomCommand, target: RoomTarget, opened: Boolean) = when {
         opened -> command == RoomCommand.INVITE && target == RoomTarget.JOIN
@@ -67,14 +67,17 @@ object RoomVision {
                 p ushr 24 < 200 -> 0
                 minOf(r,g,b) > 224 -> WHITE
                 r >= 157 && r-g > 51 && b-g > 9 && r-b > 25 -> ROSE
+                // In a scaled waiting room the thin invite outline can blend into
+                // the dark background. Never use this color for a Join decision.
+                command == RoomCommand.START && r >= 110 && r-g > 52 && b-g > 9 && r-b > 25 -> ROSE
                 maxOf(r,g,b) < 145 -> DARK
                 else -> 0
             }.toByte()
         }
-        return Frame(ink, width, height).locate(command)
+        return Frame(ink, pixels, width, height).locate(command)
     }
 
-    private class Frame(val ink: ByteArray, val width: Int, val height: Int) {
+    private class Frame(val ink: ByteArray, val pixels: IntArray, val width: Int, val height: Int) {
         fun locate(command: RoomCommand): RoomPoint? {
             val white = mutableListOf<Box>()
             val pink = mutableListOf<Box>()
@@ -110,15 +113,33 @@ object RoomVision {
                 if (white.size + pink.size > 160) return null
             }
             val dialogs = white.filter { it.w > width*.53 && it.h > height*.105 && it.t < height*.72 && it.b > height*.25 }
-            if (dialogs.isNotEmpty()) {
+            // A tall phone can show the bottom chat panel and the result above
+            // it together. Any other large card still blocks all result taps.
+            val chat = dialogs.singleOrNull()?.takeIf {
+                command == RoomCommand.CONTINUE && it.w > width*.94f &&
+                    it.b > height*.97f && it.t > height*.53f
+            }
+            if (dialogs.isNotEmpty() && chat == null) {
                 val card = dialogs.singleOrNull() ?: return null
                 if (command != RoomCommand.INVITE || card.aspect !in 1.5f..4.4f) return null
                 val heading = bounds(card.part(.018f,.04f,.60f,.31f), DARK) ?: return null
                 val join = bounds(card.part(.745f,.68f,.992f,.99f), ROSE) ?: return null
                 val cancel = bounds(card.part(.35f,.68f,.734f,.99f), ROSE) ?: return null
-                if (heading.aspect !in 3.6f..6.4f || join.aspect !in 3.55f..5.3f ||
+                // At low resolutions the tone marks can disappear. Require the
+                // relative widths of both labels as well as their ink patterns.
+                val aligned = heading.w.toFloat()/card.w in 0.21f..0.40f &&
+                    join.w.toFloat()/card.w in 0.14f..0.24f && abs(cancel.h - join.h) <= 3
+                val small = aligned && (card.w < 232 || join.w < 50)
+                val headingRange = if (small) 3.4f..7.4f else 3.6f..6.4f
+                val joinRange = if (small) 3.25f..5.6f else 3.55f..5.3f
+                if (heading.aspect !in headingRange || join.aspect !in joinRange ||
                     abs(cancel.t-join.t) > join.h*.42f || cancel.w.toFloat() !in join.w*.52f..join.w*1.2f ||
-                    !matches(heading, DARK, INVITATION, 28, .26) || !matches(join, ROSE, JOIN, 25, .28)) return null
+                    !matches(heading, DARK, INVITATION, 28, .26, small) ||
+                    !matches(join, ROSE, JOIN, 25, .28, coarseLimit = when {
+                        small -> .28
+                        aligned -> .22
+                        else -> 0.0
+                    })) return null
                 return point(join, RoomTarget.JOIN)
             }
             if (command == RoomCommand.CONTINUE || command == RoomCommand.REPLAY) {
@@ -128,16 +149,20 @@ object RoomVision {
                         button.w > width*.80f) return@singleOrNull false
                     if (replay) {
                         val label = bounds(button.part(.17f,.10f,.98f,.92f), DARK) ?: return@singleOrNull false
-                        val triangle = bounds(button.part(.01f,.10f,.16f,.90f), ROSE) ?: return@singleOrNull false
-                        button.b > height*.76f && triangle.h > button.h*.2f &&
+                        button.b > height*.76f && hasReplayIcon(button) &&
                             label.w.toFloat() in button.w*.63f..button.w*.86f &&
-                            matches(label, DARK, REPLAY, 40, .265)
+                            matches(label, DARK, REPLAY, 40, .265, small = label.w < 96)
                     } else {
                         val label = bounds(button.part(.05f,.08f,.95f,.92f), DARK) ?: return@singleOrNull false
+                        if (chat != null && button.b >= chat.t) return@singleOrNull false
+                        val compact = chat != null && label.aspect in 8f..13f &&
+                            label.w.toFloat() in button.w*.50f..button.w*.59f
                         abs(button.l+button.r-width) < width*.16f &&
                             label.w.toFloat() in button.w*.44f..button.w*.65f &&
                             abs(label.l+label.r-button.l-button.r) < button.w*.12f &&
-                            matches(label, DARK, CONTINUE, 36, .26)
+                            matches(label, DARK, CONTINUE, 36, .26,
+                                coarseLimit = if (compact) .24 else if (label.w < 86) .26 else 0.0,
+                                compressed = compact)
                     }
                 } ?: return null
                 return point(action, if (replay) RoomTarget.REPLAY else RoomTarget.CONTINUE)
@@ -147,22 +172,63 @@ object RoomVision {
                     if (box.aspect !in 1.58f..2.25f || box.l < width*.50f || box.t < height*.42f ||
                         box.w < 39 || box.w > width*.36f) return@singleOrNull false
                     val label = bounds(box.part(.065f,.13f,.935f,.87f), DARK) ?: return@singleOrNull false
-                    label.aspect in 2.34f..3.5f && label.w.toFloat() in box.w*.43f..box.w*.70f &&
+                    // Downscaling can erase isolated Thai tone marks. In a compact
+                    // pane require the expected label width and adjacent invite button.
+                    val small = label.w < 36 && label.w.toFloat() in box.w*.51f..box.w*.62f
+                    val compressed = label.aspect in 3.5f..4.9f && label.w.toFloat() in box.w*.51f..box.w*.62f &&
+                        box.l > width*.70f && box.t > height*.65f && box.aspect in 1.75f..2.08f
+                    val startLabel = if (small && label.aspect > 3.5f) {
+                        val expected = (label.w + 1) / 3
+                        label.copy(t = maxOf(box.t, label.b + 1 - minOf(expected, label.h + 3)))
+                    } else label
+                    label.w.toFloat() in box.w*.43f..box.w*.70f &&
                         abs(label.l+label.r-box.l-box.r) < box.w*.14f &&
                         pink.any { it.r < box.l && it.aspect in 1.08f..2.1f &&
                             abs(it.t-box.t) < box.h*.27 && abs(it.h-box.h) < box.h*.30 } &&
-                        matches(label, DARK, START, 21, .26)
+                        ((startLabel.aspect in 2.34f..3.5f && matches(startLabel, DARK, START, 21, .26, small)) ||
+                            (compressed && matches(label, DARK, START, 21, .26, small = true, compressed = true)))
                 } ?: return null
                 return point(button, RoomTarget.START)
             }
             val envelope = pink.singleOrNull { seal ->
-                seal.w >= 18 && seal.w < width*.24f && seal.aspect in 1.17f..1.66f &&
-                    seal.l < width*.27f && seal.t > height*.27f &&
-                    fill(seal.part(-.05f,1.03f,1.05f,1.42f), WHITE) > .75f &&
-                    fill(seal.part(.31f,.22f,.73f,.75f), DARK) > .40f &&
-                    matches(seal, ROSE, SEAL, 14, .24)
+                if (seal.w >= width*.24f || seal.aspect !in 1.17f..1.66f ||
+                    seal.l >= width*.27f || seal.t <= height*.27f ||
+                    fill(seal.part(-.05f,1.03f,1.05f,1.42f), WHITE) <= .75f) return@singleOrNull false
+                // PixelCopy can enlarge a small pane. Check the two white folds
+                // beside the tapered tip before trusting a coarser seal match.
+                val folds = fill(seal.part(.02f,.85f,.15f,.99f), WHITE) > .5f &&
+                    fill(seal.part(.85f,.85f,.98f,.99f), WHITE) > .5f
+                val dark = fill(seal.part(.31f,.22f,.73f,.75f), DARK)
+                val minDark = if (folds && seal.w < 28) .32f else .40f
+                if (dark <= minDark || (seal.w < 18 && !folds)) return@singleOrNull false
+                matches(seal, ROSE, SEAL, 14, .24, coarseLimit = if (seal.w < 42 || folds) .21 else 0.0)
             } ?: return null
             return point(envelope, RoomTarget.ENVELOPE)
+        }
+
+        // Scaling can blend a thin pink outline into its white button. Only allow
+        // muted ink in the replay icon slot, never in the envelope or Join text.
+        private fun hasReplayIcon(button: Box): Boolean {
+            val slot = button.part(.01f,.10f,.16f,.90f)
+            if ((bounds(slot, ROSE)?.h ?: 0) > button.h * .2f) return true
+            var count = 0
+            var left = slot.r
+            var right = slot.l
+            var top = slot.b
+            var bottom = slot.t
+            for (y in slot.t..slot.b) for (x in slot.l..slot.r) {
+                val p = pixels[y*width+x]
+                val r = p ushr 16 and 255
+                val g = p ushr 8 and 255
+                val b = p and 255
+                if (p ushr 24 < 200 || r < 157 || r-g < 20 || b-g < 2 || r-b < 9) continue
+                left = minOf(left,x); right = maxOf(right,x)
+                top = minOf(top,y); bottom = maxOf(bottom,y)
+                count++
+            }
+            return count >= maxOf(6, slot.w*slot.h/30) &&
+                bottom-top+1 > button.h*.25f && right-left+1 > button.h*.18f &&
+                abs(top+bottom-button.t-button.b) < button.h*.35f
         }
 
         private fun point(box: Box, target: RoomTarget) =
@@ -188,11 +254,13 @@ object RoomVision {
             return n.toFloat() / (box.w*box.h)
         }
 
-        private fun matches(box: Box, color: Int, template: String, cols: Int, limit: Double): Boolean {
+        private fun matches(box: Box, color: Int, template: String, cols: Int, limit: Double,
+                            small: Boolean = false, coarseLimit: Double = if (small) limit else 0.0,
+                            compressed: Boolean = false): Boolean {
             val rows = template.length / cols
-            if (box.w < cols || box.h < rows) return false
+            if (box.w < cols || box.h < (if (compressed) (rows + 1) / 2 else rows)) return false
             var diff = 0.0
-            for (k in template.indices) {
+            if (box.h >= rows) for (k in template.indices) {
                 val x = k % cols
                 val y = k / cols
                 fun edge(index: Int, span: Int, cells: Int) = (index*span+cells-1)/cells
@@ -201,7 +269,25 @@ object RoomVision {
                 val d = fill(area,color) - template[k].digitToInt(16)/15.0
                 diff += d*d
             }
-            return sqrt(diff/template.length) < limit
+            if (box.h >= rows && sqrt(diff/template.length) < limit) return true
+            // Several source pixels can collapse into a single pixel in a small
+            // pane. Compare ink density in pairs of adjacent cells, preserving
+            // the independent heading, cancel, seal and hit-test checks.
+            if (coarseLimit == 0.0) return false
+            var error = 0.0
+            var count = 0
+            for (y in 0 until rows step 2) for (x in 0 until cols step 2) {
+                val endX = minOf(x + 2, cols)
+                val endY = minOf(y + 2, rows)
+                val area = Box(box.l + x*box.w/cols, box.t + y*box.h/rows,
+                    box.l + endX*box.w/cols - 1, box.t + endY*box.h/rows - 1)
+                var total = 0
+                for (v in y until endY) for (u in x until endX) total += template[v*cols+u].digitToInt(16)
+                val delta = fill(area, color) - total / (15.0 * (endX - x) * (endY - y))
+                error += delta * delta
+                count++
+            }
+            return sqrt(error/count) < coarseLimit
         }
     }
 }

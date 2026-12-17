@@ -43,7 +43,7 @@ def render(ci, continuity, result):
         '- Both API 35 and API 37 verified window.opener/postMessage, window.close, Android Back and return '
         'controls on owned HTTPS pages. A controlled redirect tested external handoff without a Google login '
         'or external-browser cookie transfer. Both lanes exercised fullscreen settings, Activity restoration '
-        'and resource warnings. The 65-tab metadata check measured restoration of profile mappings only.',
+        'and one-tap opening above the resource recommendation. The 65-tab metadata check measured restoration of profile mappings only.',
         f'- Eight independent profiles passed the code {CODE} seed, fresh-process preflight and same-source '
         f'code {NEXT_CODE} install-r. Checks covered retained profiles, pending deletion, an unregistered native '
         'profile, scoped profile clearing across Activity recreation and Thai and English controls.',
@@ -100,13 +100,13 @@ if __name__ == '__main__':
               "Use the complete package for other versions or builds.")
     ci = json.loads((dist / 'ci-evidence.json').read_text())
     continuity = json.loads((dist / 'version-and-signer-continuity.json').read_text())
-    if os.environ.get("WUT_PACKAGE_046") == "yes":
+    if os.environ.get("WUT_PACKAGE_050") == "yes":
         from package_only import source
         check(source()["source"] == ci["source"] and ci["mode"] == "packaging_only"
               and ci["tests"] == ci["signedUpgrade"] == "not_run" and continuity["status"] == "verified",
               "Wrong packaging report")
         report = (f"## Build and signing\n\n"
-                  f"Focused checks of the new Android features and packaging ran locally. GitHub test suites and the signed upgrade test were skipped. "
+                  f"Focused local tests covered screen sharing and host approval, Android screen health, pane sizing, zoom and release metadata. Full GitHub suites and the signed upgrade test were skipped. "
                   f"[Source](https://github.com/{REPO}/commit/{ci['source']}) · "
                   f"[Packages](https://github.com/{REPO}/actions/runs/{ci['mainRunId']})\n\n"
                   f"APK SHA-256 `{continuity['candidate']['sha256']}`\n\n"

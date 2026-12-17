@@ -154,6 +154,14 @@ try {
   await page.waitForSelector('[data-kind=cloud] iframe');
   assert.equal(await page.locator('[data-kind=cloud]').getAttribute('data-tab-id'), cloudIds[1]);
   assert.equal(await page.locator('.pane').count(), 1);
+  const numbers = () => page.locator('.pane').evaluateAll(rows => rows.map(row => row.dataset.sessionNumber));
+  assert.deepEqual(await numbers(), ['3'], 'surviving tab keeps its number after reload');
+  await page.click('#new-tab');
+  await open('auto');
+  assert.deepEqual(await numbers(), ['3', '1']);
+  const reopened = await page.locator('.pane').last().getAttribute('data-tab-id');
+  assert.ok(![...ids, ...cloudIds].includes(reopened), 'only the number is recycled');
+  assert.equal(await page.locator('.pane').first().getAttribute('data-tab-id'), cloudIds[1]);
   assert.deepEqual(errors, []);
   report.status = 'passed';
   console.log('Web local sandbox, mixed tabs, isolated close and Cloud receiver restoration passed');

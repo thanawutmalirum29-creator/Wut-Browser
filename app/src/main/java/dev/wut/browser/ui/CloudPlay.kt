@@ -44,7 +44,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.webkit.WebViewAssetLoader
 import dev.wut.browser.MainActivity
-import dev.wut.browser.core.PressureLevel
 import java.io.ByteArrayInputStream
 
 internal const val PLAYER_HOST = "wut-cloud.invalid"
@@ -78,9 +77,6 @@ internal fun CloudPlay(activity: MainActivity, th: Boolean, ready: Boolean, clos
     var expanded by remember { mutableStateOf(false) }
     var navigating by remember { mutableStateOf(false) }
     var rendererLost by remember { mutableStateOf(false) }
-    val constrained by remember(activity) {
-        derivedStateOf { activity.engine.adaptiveState.pressure >= PressureLevel.CONSTRAINED }
-    }
     // Keep browser tabs and their profiles attached underneath the separate player.
     DisposableEffect(activity) {
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) close() }
@@ -115,14 +111,8 @@ internal fun CloudPlay(activity: MainActivity, th: Boolean, ready: Boolean, clos
             Column(Modifier.safeDrawingPadding().imePadding()) {
                 if (!expanded) {
                     Row(Modifier.fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (constrained) {
-                            Text(if (th) "ทรัพยากรเครื่องเหลือน้อย ลองลดคุณภาพสตรีม"
-                                else "Device under load. Try lowering stream quality.",
-                                Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
-                        } else {
-                            Text(if (th) "เล่นบนคลาวด์" else "Cloud Play", Modifier.weight(1f),
-                                style = MaterialTheme.typography.titleMedium)
-                        }
+                        Text(if (th) "เล่นบนคลาวด์" else "Cloud Play", Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium)
                         IconButton(onClick = close) {
                             Icon(Icons.Default.Close, if (th) "กลับไปที่เบราว์เซอร์" else "Return to browser")
                         }

@@ -20,6 +20,10 @@
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
         <intent>
@@ -57,6 +61,12 @@
         </activity>
         <activity android:name=".lab.GameLabActivity" android:exported="false"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode" />
+        <service android:name=".host.AppWindowService" android:process=":cloud_host"
+            android:enabled="@bool/app_windows_enabled" android:exported="true"
+            android:label="@string/window_title" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/app_windows" />
+        </service>
         <service android:name=".lab.LabService" android:exported="false"
             android:foregroundServiceType="mediaProjection" android:stopWithTask="true" />
         <!-- No exported commands. Only an armed owner can opt in to post-unlock boot. -->

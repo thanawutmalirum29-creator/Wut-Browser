@@ -16,6 +16,20 @@ import release_assets
 
 
 class ArtifactSizeTests(unittest.TestCase):
+    def test_ci_device_bundle_has_a_separate_bounded_budget(self):
+        for event in ("pull_request", "push", "workflow_dispatch"):
+            run = dict(path=".github/workflows/ci.yml", event=event)
+            m.check_artifact_size(run, "android-inputs", 1_593_964_870)
+            m.check_artifact_size(run, "android-inputs", 1792 * 1024**2)
+            for size in (0, 1792 * 1024**2 + 1):
+                with self.assertRaisesRegex(ValueError, "Invalid artifact size"):
+                    m.check_artifact_size(run, "android-inputs", size)
+            for origin, name in [(run, "android-inputs-extra"), (run, "release-sign"),
+                                 (dict(run, event="workflow_run"), "android-inputs"),
+                                 (dict(run, path=".github/workflows/release.yml"), "android-inputs")]:
+                with self.assertRaisesRegex(ValueError, "Invalid artifact size"):
+                    m.check_artifact_size(origin, name, 1024**3 + 1)
+
     def test_only_signed_and_assembled_main_release_artifacts_get_larger_budgets(self):
         release = dict(path=".github/workflows/release.yml", head_branch="main", event="workflow_run")
         for name, limit in [("release-sign", 2048), ("release-assemble", 2560)]:
@@ -299,7 +313,7 @@ class MergeTests(unittest.TestCase):
         from unittest.mock import Mock
         for platform in m.DESKTOP:
             for publish, failed in ((False, False), (True, False), (False, True)):
-                message = "[publish-stable-v0.4.6] release" if publish else "fix"
+                message = "[publish-stable-v0.5.1] release" if publish else "fix"
                 (self.root / "event").write_text(json.dumps({"before": "base", "head_commit": {"message": message}}))
                 env = dict(GITHUB_EVENT_PATH="event", GITHUB_EVENT_NAME="push", GITHUB_SHA="main",
                            GITHUB_REPOSITORY=m.REPO, GITHUB_RUN_ID="5", GITHUB_RUN_ATTEMPT="1",

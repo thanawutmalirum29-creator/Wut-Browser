@@ -83,6 +83,7 @@ internal class CloudTabReceiver(
         }
         view.isSaveEnabled = false
         view.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        view.fitOnResize()
         view.installReceiverInput()
         view.webViewClient = this
         WebViewCompat.addWebMessageListener(view, "WutLocation", setOf(ORIGIN)) { _, msg, origin, main, _ ->
@@ -166,6 +167,8 @@ internal class CloudTabReceiver(
             uri.encodedPath?.startsWith("/v1/") == true && request.method in setOf("GET", "POST", "OPTIONS")) return null
         return WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(byteArrayOf()))
     }
+
+    override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) = view.restorePageFit()
 
     override fun onPageFinished(view: WebView, url: String?) {
         if (url?.substringBefore('#') != DOCUMENT) return

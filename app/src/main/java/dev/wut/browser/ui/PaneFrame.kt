@@ -1,16 +1,25 @@
 package dev.wut.browser.ui
 
 import android.content.Context
-import android.content.res.Configuration
+import android.view.MotionEvent
 import android.widget.FrameLayout
 import kotlin.math.roundToInt
 
 /**
- * A split changes the presentation scale, never the website's layout width.
- * Android inverts the child's view matrix for all pointers, including multi-touch.
- * Keep headers and split handles outside the scaled view.
+ * Keep the virtual page at the aspect ratio of its own slot. The shorter edge
+ * of a small tile gets a phone-sized viewport. Android maps all pointers back
+ * through the same transform. No clipping, stretch or fixed phone-shaped bars.
  */
 internal class PaneFrame(context: Context) : FrameLayout(context) {
+    var enlarged = false
+    // Command scans last only a few frames. Keep the last laid-out page dimensions
+    // so an automatic enlargement never makes a game rebuild its canvas twice.
+    var scanning = false
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
     var split = false
         set(value) {
             if (field == value) return
@@ -19,28 +28,68 @@ internal class PaneFrame(context: Context) : FrameLayout(context) {
         }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        if (!split || childCount == 0) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val height = MeasureSpec.getSize(heightMeasureSpec)
+        if (!split || childCount == 0 || width == 0 || height == 0) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             return
         }
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val page = getChildAt(0)
+        if (scanning && page.width > 0 && page.height > 0) {
+            page.measure(MeasureSpec.makeMeasureSpec(page.width, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(page.height, MeasureSpec.EXACTLY))
+            setMeasuredDimension(width, height)
+            return
+        }
         val density = resources.displayMetrics.density
-        fun exact(dp: Int) = MeasureSpec.makeMeasureSpec((dp * density).roundToInt(), MeasureSpec.EXACTLY)
-        getChildAt(0).measure(exact(if (landscape) 800 else 360), exact(if (landscape) 360 else 800))
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+        // Bound the long edge on very thin splits so the compositor stays small.
+        val factor = minOf(360f * density / minOf(width, height),
+            1120f * density / maxOf(width, height)).coerceAtLeast(1f)
+        fun exact(size: Int) = MeasureSpec.makeMeasureSpec((size * factor).roundToInt(), MeasureSpec.EXACTLY)
+        getChildAt(0).measure(exact(width), exact(height))
+        setMeasuredDimension(width, height)
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val page = getChildAt(0) ?: return
         val w = page.measuredWidth
         val h = page.measuredHeight
-        val scale = if (split && w > 0 && h > 0) minOf(width.toFloat() / w, height.toFloat() / h) else 1f
         page.pivotX = 0f
         page.pivotY = 0f
-        page.scaleX = scale
-        page.scaleY = scale
-        page.translationX = if (split) (width - w * scale) / 2f else 0f
-        page.translationY = if (split) (height - h * scale) / 2f else 0f
+        val sx = if (w > 0) width.toFloat() / w else 1f
+        val sy = if (h > 0) height.toFloat() / h else 1f
+        val fit = scanning && split
+        page.scaleX = if (fit) minOf(sx, sy) else sx
+        page.scaleY = if (fit) minOf(sx, sy) else sy
+        page.translationX = if (fit) (width - w * page.scaleX) / 2f else 0f
+        page.translationY = if (fit) (height - h * page.scaleY) / 2f else 0f
         page.layout(0, 0, w, h)
+        if (changed && split) repaintSplit()
+    }
+
+    // Invalidate the whole transformed child after a move or popup animation.
+    // Coalesce repeated input and never keep a timer running on an idle grid.
+    private val repaint = Runnable {
+        if (split && isAttachedToWindow) {
+            getChildAt(0)?.invalidate()
+            invalidate()
+        }
+    }
+
+    private fun repaintSplit() {
+        removeCallbacks(repaint)
+        getChildAt(0)?.postInvalidateOnAnimation()
+        postDelayed(repaint, 320L)
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val handled = super.dispatchTouchEvent(event)
+        if (split && handled && event.actionMasked == MotionEvent.ACTION_UP) repaintSplit()
+        return handled
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(repaint)
+        super.onDetachedFromWindow()
     }
 }

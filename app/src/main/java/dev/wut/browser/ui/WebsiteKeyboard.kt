@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import dev.wut.browser.core.RoomControls
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -107,6 +108,13 @@ internal class WebsiteView(context: Context) : WebView(context) {
             }
         }
 
+    // A quick action can move focus to a chat field. It is never a request
+    // to show the typing overlay, even when that field was previously focused.
+    fun roomTouch(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) dismissKeys()
+        return super.onTouchEvent(event)
+    }
+
     // WebView handles taps and accessibility clicks in super.onTouchEvent.
     // Calling performClick here as well would turn scroll gestures into clicks.
     @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -116,10 +124,26 @@ internal class WebsiteView(context: Context) : WebView(context) {
         val result = super.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_UP) {
             val ticket = generation
+            val page = url
+            val x = event.x / width.coerceAtLeast(1)
+            val y = event.y / height.coerceAtLeast(1)
+            val query = if (!RoomControls.allowed(page)) "window.WutEditor?.kind()" else """
+                (() => {
+                  const editor = window.WutEditor, field = editor?.current()
+                  if (!field) return ''
+                  const r = field.getBoundingClientRect()
+                  const x = $x * innerWidth, y = $y * innerHeight
+                  // Ignore autofocus after joining a room. Keep canvas text
+                  // inputs with a hidden backing field usable via their textbox.
+                  const hit = document.elementFromPoint(x, y)
+                  return (x >= r.left && x < r.right && y >= r.top && y < r.bottom) ||
+                    hit?.closest('[role="textbox"]') ? editor.kind() : ''
+                })()
+            """.trimIndent()
             postDelayed({
-                if (ticket == generation && isAttachedToWindow && hasWindowFocus()) {
-                    evaluateJavascript("window.WutEditor?.kind()") { value ->
-                        if (generation == ticket) {
+                if (ticket == generation && isAttachedToWindow && hasWindowFocus() && url == page) {
+                    evaluateJavascript(query) { value ->
+                        if (generation == ticket && url == page) {
                             kind = value.trim('"').takeIf { it in setOf("text", "number", "pin", "password") }.orEmpty()
                             refreshPreview(ticket)
                         }

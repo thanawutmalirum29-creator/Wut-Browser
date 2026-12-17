@@ -67,7 +67,7 @@ class AndroidDevelopment(unittest.TestCase):
         with patch.object(api35.gate, "read_json", return_value={"status":"passed", "finishedStage":"complete",
                 "source":"source", "exitCode":0, "group":"controls", "lane":"api35-regression", "androidApi":35,
                 "abi":"x86_64", "fullControlledSuite":False, "externalGameNavigation":False,
-                "instrumentationTimeoutSeconds":1200, "appVersion":api35.gate.VERSION, "versionCode":api35.gate.CODE}):
+                "instrumentationTimeoutSeconds":2100, "appVersion":api35.gate.VERSION, "versionCode":api35.gate.CODE}):
             with self.assertRaisesRegex(SystemExit, "incomplete or belongs"):
                 api35.gate.validate_api35_device(ROOT, "source")
         with patch.object(api37.gate, "validate_device", return_value={}), \

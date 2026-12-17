@@ -14,6 +14,7 @@ INDEPENDENT_CASES = {
     "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments": "matched_profile_matrix",
     "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions": "synthetic_auth_isolation",
     "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation": "popup_profile_sharing",
+    "closingRecyclesOnlyTheNumberAndKeepsTheOtherLogin": "session_number_reuse",
     "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile": "retained_profile_lifecycle",
     "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile": "independent_game_protection",
 }
@@ -117,16 +118,14 @@ def validate_popup(evidence, row):
     marker = marked(popup, "popup stores", fixture_url=url)
     marked(opener, "opener after popup close", marker, fixture_url=url)
     origin = f"https://127.0.0.1:{parsed.port}"
-    risk = row.get("riskWarning", {})
-    require(all(type(risk.get(key)) is int for key in ("requested", "recommended", "residentViewsBefore", "residentViewsAfterAccept"))
-            and risk["requested"] == risk["residentViewsBefore"] + 1 == risk["residentViewsAfterAccept"]
-            and 0 < risk["recommended"] < risk["requested"], "Popup did not actually exceed its resource recommendation")
-    require(all(risk.get(key) is True for key in ("noNativeChildBeforeDecision", "cancelPreservedOpener",
-                "acceptAdmittedAfterDurableMapping", "mappingObservedBeforeAccept", "separateRequestAfterCancel"))
-            and risk.get("acceptedPopupTabId") == row["popupTabId"]
-            and isinstance(risk.get("canceledPopupTabId"), str) and risk["canceledPopupTabId"]
-            and risk["canceledPopupTabId"] not in (row["openerTabId"], row["popupTabId"]),
-            "Popup risk cancellation/acceptance or durable-before-native ordering is unproven")
+    admission = row.get("admission", {})
+    require(all(type(admission.get(key)) is int for key in ("recommended", "residentViewsBefore", "residentViewsAfter"))
+            and admission["residentViewsAfter"] == admission["residentViewsBefore"] + 1
+            and 0 < admission["recommended"] < admission["residentViewsAfter"], "Popup did not exceed its recommendation")
+    require(admission.get("mappedOpener") == row["openerTabId"]
+            and admission.get("mappedProfile") == row["openerProfileId"]
+            and admission.get("selectedPopup") == row["popupTabId"],
+            "The selected popup and its durable opener/profile must match")
     message = row.get("messageExchange", {})
     require(isinstance(message.get("nonce"), str) and message["nonce"].startswith("owned-popup-message-")
             and message.get("origin") == origin and message.get("sourceMatches") is True
@@ -136,7 +135,7 @@ def validate_popup(evidence, row):
     back = row.get("uiBack", {})
     require(back.get("gesture") == "UiDevice.pressBack" and back.get("nativeProfileId") == row["openerProfileId"]
             and isinstance(back.get("popupTabId"), str) and back["popupTabId"]
-            and back["popupTabId"] not in (row["openerTabId"], row["popupTabId"], risk["canceledPopupTabId"])
+            and back["popupTabId"] not in (row["openerTabId"], row["popupTabId"])
             and back.get("sameOpenerViewAndDocument") is True and back.get("selectedOpener") is True,
             "Actual Android Back did not preserve the exact opener")
     back_read = back.get("readback", {})
@@ -150,11 +149,6 @@ def validate_popup(evidence, row):
             and many.get("allMetadataMappingsDurable") is True and many.get("popupNativeProfileId") == row["openerProfileId"]
             and row.get("syntheticGoogleReturnWith32SavedTabs") is True,
             "The popup was not admitted beyond 32 durable saved-tab records")
-    additional = many.get("additionalWarning")
-    if additional is not None:
-        require(isinstance(additional, dict) and type(additional.get("requested")) is int
-                and type(additional.get("recommended")) is int and additional["requested"] == many["residentViewsWithPopup"]
-                and 0 < additional["recommended"] < additional["requested"], "Invalid additional resource-warning observation")
     google = row.get("externalGoogleFallback", {})
     require(google.get("trigger") == "owned_https_302" and google.get("redirectUrl") == origin + "/test/profiles/google-redirect"
             and google.get("authorizationDestination") == "https://accounts.google.com/o/oauth2/v2/auth?state=owned-fixture-only"
@@ -184,9 +178,9 @@ def validate_popup(evidence, row):
     require(len(logins) == 1 and events and events[-1].get("operation") == "whoami"
             and events[-1].get("accepted") is True and events[-1].get("account") == logins[0].get("account"),
             "Existing HttpOnly account was not rechecked after Google fallback")
-    validate_input_captures(evidence, row, "independent-popup", ("before", "open", "warning", "back", "google-return"))
+    validate_input_captures(evidence, row, "independent-popup", ("before", "open", "selected", "back", "google-return"))
     return {"status": "passed", "openerProfileSharedIntentionally": True, "realGesture": True,
-            "retainedLocationPreserved": True, "riskDecisionAndDurableMapping": True, "actualPostMessageAndBack": True,
+            "retainedLocationPreserved": True, "directOpenAndDurableMapping": True, "actualPostMessageAndBack": True,
             "savedTabsBeforePopup": many["savedTabCountBefore"], "ownedGoogleRedirect": True,
             "realGoogleLoginTested": False, "cookieTransferClaimed": False, "visualReviewRequired": True}
 
@@ -376,15 +370,18 @@ def validate_profiles(evidence, actual, source_sha, source_root, *, upgrade_root
             all_challenges.add(challenge)
         require(len(markers) == (count if is_independent else 1)
                 and len(sessions) == count and None not in sessions, "Profile sharing/isolation or tab-local storage is unproven")
-        if is_independent and any(pane.get("observed", 0) >= 2 and pane.get("expansionGated") is False
-                                  for pane in row.get("paneRequests", [])):
+        panes = row.get("paneRequests", [])
+        require([pane.get("requested") for pane in panes] == [1, 2, min(4, count), count, 1]
+                and all(pane.get("observed") == pane["requested"] and pane.get("expansionGated") is False
+                        for pane in panes), "All requested panes must open directly")
+        if is_independent and count == 8:
             split_observed = True
         memory = row.get("memory", {})
         require(memory.get("main", {}).get("memoryIdentityVerified") is True
                 and isinstance(memory["main"].get("pssKb"), int), "A measured main-process memory sample is required")
         if memory.get("rendererAttribution") == "unavailable":
             require(memory.get("verifiedMainAndRendererPssKb") is None, "Unavailable renderers cannot become a total")
-    require(split_observed, "At least two actual independent panes must have opened")
+    require(split_observed, "Eight independent panes must open together")
     auth = independent["synthetic_auth_isolation"]
     require(all(auth.get(key) is True for key in ("aLogoutPreservesBAndDefault", "defaultLogoutPreservesB",
                 "unaffectedViewsAndDocumentsRetained", "separateTabSessionStorage"))
