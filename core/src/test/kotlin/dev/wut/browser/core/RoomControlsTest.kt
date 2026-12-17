@@ -46,6 +46,39 @@ class RoomControlsTest {
         }
     }
 
+    @Test fun smallPortraitPanesSeparateEnvelopeAndJoinWithoutGuessing() {
+        // At this size the Join label is only about seven pixels high. Vary
+        // the crop alignment without changing the meaning of the buttons.
+        val width = 176
+        val height = 395
+        fun find(source: BufferedImage, offset: Int): RoomTarget? {
+            val pixels = IntArray(width * height) { i ->
+                val y = 373 + (i / width - height / 2) * 574 / width
+                if (y in 0..745) source.getRGB(((i % width + offset / 8.0) * 574 / width).toInt(), 129 + y)
+                else 0xff719cbf.toInt()
+            }
+            return RoomVision.find(pixels, width, height, RoomCommand.INVITE)?.target
+        }
+        val letter = roomTestFrame("lobby")
+        val join = roomTestFrame("invitation")
+        val missingCancel = roomTestFrame("invitation").apply {
+            for (x in 290 until 370) for (y in 463 until 487) setRGB(x, 129 + y, 0xffffff)
+        }
+        val wrongLabel = roomTestFrame("invitation").apply {
+            for (x in 445 until 545) for (y in 463 until 487) setRGB(x, 129 + y, 0xe43c74)
+        }
+        val missingWolf = roomTestFrame("lobby").apply {
+            for (x in 45 until 76) for (y in 588 until 618) setRGB(x, 129 + y, 0xe43c74)
+        }
+        repeat(8) { offset ->
+            assertEquals(RoomTarget.ENVELOPE, find(letter, offset))
+            assertEquals(RoomTarget.JOIN, find(join, offset))
+            assertNull(find(missingCancel, offset))
+            assertNull(find(wrongLabel, offset))
+            assertNull(find(missingWolf, offset))
+        }
+    }
+
     // Exercise all targets on clean CI checkouts. When supplied, private
     // captures go through exactly the same assertions in a second pass.
     @Test fun referenceScreensAtMultipleScales() {

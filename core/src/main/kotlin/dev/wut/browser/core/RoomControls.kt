@@ -116,9 +116,16 @@ object RoomVision {
                 val heading = bounds(card.part(.018f,.04f,.60f,.31f), DARK) ?: return null
                 val join = bounds(card.part(.745f,.68f,.992f,.99f), ROSE) ?: return null
                 val cancel = bounds(card.part(.35f,.68f,.734f,.99f), ROSE) ?: return null
-                if (heading.aspect !in 3.6f..6.4f || join.aspect !in 3.55f..5.3f ||
+                // At low resolutions the tone marks can disappear. Require the
+                // relative widths of both labels as well as their ink patterns.
+                val small = card.w < 232 && heading.w.toFloat()/card.w in 0.21f..0.40f &&
+                    join.w.toFloat()/card.w in 0.14f..0.24f && abs(cancel.h - join.h) <= 3
+                val headingRange = if (small) 3.4f..7.4f else 3.6f..6.4f
+                val joinRange = if (small) 3.25f..5.6f else 3.55f..5.3f
+                if (heading.aspect !in headingRange || join.aspect !in joinRange ||
                     abs(cancel.t-join.t) > join.h*.42f || cancel.w.toFloat() !in join.w*.52f..join.w*1.2f ||
-                    !matches(heading, DARK, INVITATION, 28, .26) || !matches(join, ROSE, JOIN, 25, .28)) return null
+                    !matches(heading, DARK, INVITATION, 28, .26, small) ||
+                    !matches(join, ROSE, JOIN, 25, .28, small)) return null
                 return point(join, RoomTarget.JOIN)
             }
             if (command == RoomCommand.CONTINUE || command == RoomCommand.REPLAY) {
@@ -188,7 +195,7 @@ object RoomVision {
             return n.toFloat() / (box.w*box.h)
         }
 
-        private fun matches(box: Box, color: Int, template: String, cols: Int, limit: Double): Boolean {
+        private fun matches(box: Box, color: Int, template: String, cols: Int, limit: Double, small: Boolean = false): Boolean {
             val rows = template.length / cols
             if (box.w < cols || box.h < rows) return false
             var diff = 0.0
@@ -201,7 +208,25 @@ object RoomVision {
                 val d = fill(area,color) - template[k].digitToInt(16)/15.0
                 diff += d*d
             }
-            return sqrt(diff/template.length) < limit
+            if (sqrt(diff/template.length) < limit) return true
+            // Several source pixels can collapse into a single pixel in a small
+            // pane. Compare ink density in pairs of adjacent cells, preserving
+            // the independent heading, cancel, seal and hit-test checks.
+            if (!small && (template != SEAL || box.w >= 3*cols)) return false
+            var error = 0.0
+            var count = 0
+            for (y in 0 until rows step 2) for (x in 0 until cols step 2) {
+                val endX = minOf(x + 2, cols)
+                val endY = minOf(y + 2, rows)
+                val area = Box(box.l + x*box.w/cols, box.t + y*box.h/rows,
+                    box.l + endX*box.w/cols - 1, box.t + endY*box.h/rows - 1)
+                var total = 0
+                for (v in y until endY) for (u in x until endX) total += template[v*cols+u].digitToInt(16)
+                val delta = fill(area, color) - total / (15.0 * (endX - x) * (endY - y))
+                error += delta * delta
+                count++
+            }
+            return sqrt(error/count) < if (small) limit else .21
         }
     }
 }

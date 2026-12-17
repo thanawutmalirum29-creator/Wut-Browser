@@ -36,19 +36,43 @@ import org.json.JSONArray
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
+internal data class RoomDispatch(val sent: Int, val awaitingJoin: Int)
+
+// Track the last confirmed tap even if the renderer disappears after opening mail.
+internal class RoomGesture {
+    var touched: RoomTarget? = null
+        private set
+
+    suspend fun send(current: () -> Boolean, wait: suspend (Long) -> Unit = { delay(it) },
+                     tap: suspend (joinOnly: Boolean) -> RoomTarget?) {
+        if (!current()) return
+        touched = tap(false)
+        if (touched != RoomTarget.ENVELOPE) return
+        // A slow animation or Cloud frame can outlast the first few observations.
+        for (ms in listOf(210L, 260L, 350L, 450L, 550L, 650L, 750L)) {
+            wait(ms)
+            if (!current()) return
+            if (tap(true) == RoomTarget.JOIN) {
+                touched = RoomTarget.JOIN
+                return
+            }
+        }
+    }
+}
+
 /** Called by the foreground toolbar only. No service, timer, page callback or stored gesture. */
 internal class RoomActions(private val activity: Activity, private val engine: BrowserEngine) {
     private val probeScript by lazy { activity.assets.open("room-probe.js").bufferedReader().use { it.readText() } }
     // Bound transient memory even with eight panes. No frames leave RAM or cross between sessions.
     private val capture = Mutex()
 
-    suspend fun send(command: RoomCommand): Int = coroutineScope {
+    suspend fun send(command: RoomCommand): RoomDispatch = coroutineScope {
         val epoch = engine.roomEpoch
         val layout = engine.visibleIds.toList()
         val focus = engine.selectedId
-        RoomControls.targets(layout) { engine.roomView(it) != null }.map { id ->
+        val results = RoomControls.targets(layout) { engine.roomView(it) != null }.map { id ->
             async(start = CoroutineStart.UNDISPATCHED) {
-                val view = engine.roomView(id) ?: return@async false
+                val view = engine.roomView(id) ?: return@async null
                 val url = engine.tab(id)?.url
                 val document = engine.roomDocument(id)
                 val page = view.url
@@ -59,30 +83,24 @@ internal class RoomActions(private val activity: Activity, private val engine: B
                     engine.roomView(id) === view && document == engine.roomDocument(id) &&
                     url == engine.tab(id)?.url && view.url == page &&
                     view.width == width && view.height == height
+                val gesture = RoomGesture()
                 try {
                     withTimeoutOrNull(4500L) {
-                        // Let Compose remove the overlay before reading any pixels. Recheck
-                        // the same view, document and layout even if a frame was delayed.
+                        // Let Compose remove the overlay before reading any pixels.
                         awaitFrame()
                         awaitFrame()
-                        val first = action(view, command, false, ::current) ?: return@withTimeoutOrNull false
-                        if (first != RoomTarget.ENVELOPE) return@withTimeoutOrNull true
-                        // Only wait for the newly opened invitation. Never click the envelope twice.
-                        for (wait in listOf(280L, 440L, 760L)) {
-                            delay(wait)
-                            if (!current()) break
-                            if (action(view, command, true, ::current) == RoomTarget.JOIN) return@withTimeoutOrNull true
-                        }
-                        false
-                    } ?: false
+                        gesture.send(::current) { joinOnly -> action(view, command, joinOnly, ::current) }
+                    }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    // A renderer, surface or tab may disappear between two observations.
-                    false
+                    // Preserve the last confirmed touch if a renderer disappears.
                 }
+                gesture.touched
             }
-        }.awaitAll().count { it }
+        }.awaitAll()
+        RoomDispatch(results.count { it != null && it != RoomTarget.ENVELOPE },
+            results.count { it == RoomTarget.ENVELOPE })
     }
 
     private suspend fun action(view: WebView, command: RoomCommand, opened: Boolean,

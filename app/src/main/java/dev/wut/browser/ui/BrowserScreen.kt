@@ -170,11 +170,20 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         val epoch = engine.roomEpoch
         // Capture the visible documents on this tap, before yielding to the next frame.
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val sent = try { roomActions.send(command) } finally { roomBusy = false }
+            val dispatch = try { roomActions.send(command) } finally { roomBusy = false }
             if (epoch != engine.roomEpoch) return@launch
             val label = command.label(th)
-            val result = if (sent == 0) t("No matching “$label” button", "ไม่พบปุ่ม “$label”")
-                else t("“$label” sent to $sent of ${visible.size} panes", "ส่ง “$label” แล้ว $sent จาก ${visible.size} จอ")
+            val sent = dispatch.sent
+            val result = when {
+                dispatch.awaitingJoin > 0 -> t(
+                    "Tapped Join in $sent panes. Tapped the envelope only in ${dispatch.awaitingJoin} panes.",
+                    "แตะ “เข้าร่วม” แล้ว $sent จอ อีก ${dispatch.awaitingJoin} จอแตะได้เฉพาะซองจดหมาย")
+                sent == 0 && command == RoomCommand.INVITE -> t(
+                    "Could not tap the invitation envelope or Join. Enlarge the pane and try again.",
+                    "ยังแตะซองจดหมายหรือ “เข้าร่วม” ไม่ได้ ลองขยายจอแล้วกดอีกครั้ง")
+                sent == 0 -> t("No matching “$label” button", "ไม่พบปุ่ม “$label”")
+                else -> t("“$label” sent to $sent of ${visible.size} panes", "ส่ง “$label” แล้ว $sent จาก ${visible.size} จอ")
+            }
             snackbar.currentSnackbarData?.dismiss()
             snackbar.showSnackbar(result)
         }
