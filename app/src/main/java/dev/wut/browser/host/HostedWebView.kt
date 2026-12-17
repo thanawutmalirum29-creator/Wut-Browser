@@ -50,6 +50,20 @@ internal class HostedWebView(
     private val mainResponse: ((String) -> WebResourceResponse?)? = null,
 ) : HostPage {
     companion object {
+        fun retireProfile(profile: String, mode: HostMode) {
+            if (mode == HostMode.COMPAT || mode == HostMode.TEXT) return
+            // A provider can defer profile deletion until process restart. Names are never recycled.
+            runCatching {
+                val store = ProfileStore.getInstance()
+                if (mode == HostMode.GUEST) {
+                    store.deleteProfile(profile)
+                    return@runCatching
+                }
+                val existing = store.getProfile(profile) ?: return@runCatching
+                WebStorageCompat.deleteBrowsingData(existing.webStorage) { runCatching { store.deleteProfile(profile) } }
+            }
+        }
+
         private val WIDTH = HostViewport.display.width
         private val HEIGHT = HostViewport.display.height
         private val guards = """
@@ -440,16 +454,6 @@ internal class HostedWebView(
     override fun close() {
         if (closed) return
         preserve()
-        if (mode == HostMode.COMPAT) return
-        // A provider can defer profile deletion until process restart. Names are never recycled.
-        runCatching {
-            val store = ProfileStore.getInstance()
-            if (mode == HostMode.GUEST) {
-                store.deleteProfile(profile)
-                return@runCatching
-            }
-            val existing = store.getProfile(profile) ?: return@runCatching
-            WebStorageCompat.deleteBrowsingData(existing.webStorage) { runCatching { store.deleteProfile(profile) } }
-        }
+        retireProfile(profile, mode)
     }
 }

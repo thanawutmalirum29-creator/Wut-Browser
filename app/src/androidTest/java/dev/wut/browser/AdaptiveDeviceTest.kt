@@ -60,7 +60,7 @@ class AdaptiveDeviceTest {
         ))
         assertTrue("Seed metadata checkpoint completed", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Seed session startup completed") { main { engine.sessionReady && engine.networkReady } }
         main { engine.selectTab(seed) }
         ready(seed)
@@ -357,7 +357,7 @@ class AdaptiveDeviceTest {
             stored.tabs.first { it.id == unloaded }.profileId)
         assertTrue(stored.profiles.any { it.id == allocatedProfileId })
         scenario.recreate()
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Recreated session startup completed") { main { engine.sessionReady && engine.networkReady } }
         ready(seed)
         assertEquals(expected, main { engine.settings })

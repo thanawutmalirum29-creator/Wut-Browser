@@ -472,9 +472,8 @@ function renderPanes(): void {
     bar.appendChild(button);
   };
   add('', t('allPanes'));
-  let index = 0;
   panes.forEach((pane, id) => {
-    add(id, ++index + ' · ' + pane.querySelector('strong')!.textContent);
+    add(id, pane.dataset.sessionNumber + ' · ' + pane.querySelector('strong')!.textContent);
   });
   bar.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
@@ -818,11 +817,23 @@ function requestPane(url: string, name: string, target = compute.value, cardId?:
   if (target !== 'lab' && !(target === 'local' && desktop) && !url.startsWith('https://')) {
     toast(t('embedHttps')); return;
   }
-  if (cardId && target !== 'lab') {
-    const existing = [...panes].find(([, item]) => item.dataset.instance === cardId && item.dataset.target === target);
-    if (existing) { focusPane(existing[0]); navigate('workspace'); return; }
-  }
-  addPane(url, name, target, undefined, cardId);
+  // A saved card may already have a live desktop partition. Additional opens
+  // always get their own partition, including a second copy of the same game.
+  const inUse = cardId && [...panes.values()].some(p => p.dataset.instance === cardId && p.dataset.target === target);
+  addPane(url, name, target, undefined, inUse ? undefined : cardId);
+}
+
+const numberKey = (id: string) => 'wut.pane.number.' + id;
+function sessionNumber(id: string, existing: Map<string, HTMLElement>): string {
+  const used = new Set([...existing.values()].map(p => p.dataset.sessionNumber));
+  try {
+    const saved = (desktop ? localStorage : sessionStorage).getItem(numberKey(id));
+    if (saved && /^[1-9][0-9]*$/.test(saved) && Number.isSafeInteger(Number(saved)) && !used.has(saved)) return saved;
+  } catch { /* Memory-only mode. */ }
+  let number = 1;
+  while (used.has(String(number))) number++;
+  try { (desktop ? localStorage : sessionStorage).setItem(numberKey(id), String(number)); } catch {}
+  return String(number);
 }
 
 function addPane(url: string, name: string, target: string, restored?: { id: string; launcherId: string; instance?: string }, instance = restored?.instance): void {
@@ -833,6 +844,7 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   if (session.panes.has(id)) return;
   const pane = document.createElement('article');
   pane.className = 'pane';
+  pane.dataset.sessionNumber = sessionNumber(id, session.panes);
   if (instance) pane.dataset.instance = instance;
   pane.dataset.target = target;
   pane.hidden = group !== activeId;
@@ -922,7 +934,22 @@ document.addEventListener('click', event => {
   if(button.dataset.paneUrl) { record(button.dataset.paneUrl,new URL(button.dataset.paneUrl).hostname); return; }
   if(button.dataset.closePane) {
     const id=button.dataset.closePane;
-    confirmAction(t('closePane'),t('closePaneBody'),()=>{const pane = panes.get(id); if (!pane) return; tabs.command(pane, 'close'); pane.remove(); panes.delete(id); if (focusedPane === id) focusedPane = [...panes.keys()].at(-1) ?? ''; render();},t('closePane')); return;
+    confirmAction(t('closePane'), t('closePaneBody'), () => {
+      const pane = panes.get(id);
+      if (!pane) return;
+      const closing = tabs.command(pane, 'close');
+      panes.delete(id);
+      try { (desktop ? localStorage : sessionStorage).removeItem(numberKey(id)); } catch {}
+      if (focusedPane === id) focusedPane = [...panes.keys()].at(-1) ?? '';
+      // Keep Direct's transport alive until the close has reached the host.
+      pane.hidden = true;
+      if (closing) {
+        const timeout = window.setTimeout(() => pane.remove(), 5000);
+        void closing.finally(() => { clearTimeout(timeout); pane.remove(); });
+      } else pane.remove();
+      render();
+    }, t('closePane'));
+    return;
   }
   const c=store.state.cards.find(c=>c.id===button.dataset.cardId);
   if(!c) return;

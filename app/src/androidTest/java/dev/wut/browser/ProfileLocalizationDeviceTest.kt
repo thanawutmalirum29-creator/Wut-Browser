@@ -93,7 +93,7 @@ class ProfileLocalizationDeviceTest {
             ))
             assertTrue("Controlled metadata and the existing operation journal were saved", store.awaitIdle())
             scenario = ActivityScenario.launch(MainActivity::class.java)
-            scenario.onActivity { engine = it.engine }
+            engine = scenario.awaitSystemEngine()
             ready(anchor)
             val multi = main { engine.multiProfileSupported }
             val clear = main { engine.clearDataSupported }
@@ -110,7 +110,7 @@ class ProfileLocalizationDeviceTest {
                 assertTrue("Language setting reached encrypted storage", store.awaitIdle())
                 assertEquals(language, store.load().settings.language)
                 scenario.recreate()
-                scenario.onActivity { engine = it.engine }
+                engine = scenario.awaitSystemEngine()
                 ready(anchor)
                 assertEquals(language, main { engine.settings.language })
                 row.put("persistedLanguage", language).put("restoredLanguage", language)

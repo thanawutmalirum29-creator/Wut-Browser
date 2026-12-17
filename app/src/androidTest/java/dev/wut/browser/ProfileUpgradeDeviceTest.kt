@@ -357,8 +357,7 @@ class ProfileUpgradeDeviceTest {
     }
 
     private fun engine(scenario: ActivityScenario<MainActivity>): BrowserEngine {
-        lateinit var value: BrowserEngine
-        scenario.onActivity { value = it.engine }
+        val value = scenario.awaitSystemEngine()
         waitFor("Encrypted session and acknowledged network settings are ready") {
             main { value.startupFailureReason?.let { fail(it) }; value.sessionReady && value.networkReady }
         }

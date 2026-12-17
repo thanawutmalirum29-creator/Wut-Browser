@@ -54,7 +54,7 @@ class IndependentSessionDeviceTest {
         ))
         assertTrue("Controlled snapshot and any pending retirement intents saved", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Session and acknowledged system route ready") { main { engine.sessionReady && engine.networkReady } }
         assertTrue("Canonical independent-session lane requires MULTI_PROFILE", main { engine.multiProfileSupported })
         main { engine.selectTab(seed) }
@@ -512,7 +512,7 @@ class IndependentSessionDeviceTest {
         main { engine.persistNow() }
         assertTrue(SessionStore(context).awaitIdle())
         scenario.recreate()
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Recreated engine ready") { main { engine.sessionReady && engine.networkReady } }
         main { engine.selectTab(reopened) }
         ready(reopened)

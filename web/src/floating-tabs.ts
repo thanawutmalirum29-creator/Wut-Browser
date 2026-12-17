@@ -31,7 +31,7 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
   let maxX = 0, maxY = 0, ready = false;
   function draw() {
     if (!active) return;
-    const index = [...tabs.panes().keys()].indexOf(tabs.current()) + 1;
+    const index = Number(tabs.panes().get(tabs.current())?.dataset.sessionNumber) || 1;
     const point = { x: Math.round(x * maxX), y: Math.round(y * maxY), index };
     const local = desktop && tabs.panes().get(tabs.current())?.dataset.kind === 'desktop';
     ball.hidden = !!local || !ready;

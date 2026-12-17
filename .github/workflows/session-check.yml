@@ -7,11 +7,11 @@ permissions:
 jobs:
   sessions:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: adc33fa83d5b4a9731b2031c1e01be5f98e46214
+          ref: 36011f4b4ea5cdf4bde26a0ba2be56bd18debac1
           persist-credentials: false
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
@@ -21,9 +21,9 @@ jobs:
         with:
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-      - name: Build debug session fixtures for adc33fa83d5b4a9731b2031c1e01be5f98e46214
+      - name: Build debug session fixtures for 36011f4b4ea5cdf4bde26a0ba2be56bd18debac1
         run: |
-          test "$(git rev-parse HEAD^{tree})" = 95cdb25f8717e35f94b0e9e9212dd130113e7804
+          test "$(git rev-parse HEAD^{tree})" = 9d8c0802f29d58e3cf8f2b9fd8b13cbd9a24f80c
           sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0'
           bash gradlew --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -47,6 +47,6 @@ jobs:
             adb install -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb shell input keyevent KEYCODE_WAKEUP
             adb shell wm dismiss-keyguard
-            adb shell am instrument -w -e class 'dev.wut.browser.AndroidHostDeviceTest#guestTabsKeepSeparateStorageImagesAndTapsAfterReopening,dev.wut.browser.AndroidHostDeviceTest#changingHostFramesSurviveActivityBackgroundAndReturn,dev.wut.browser.IndependentSessionDeviceTest#closingRecyclesOnlyTheNumberAndKeepsTheOtherLogin' dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee focused.log
-            adb logcat -d -s GuestTest TestRunner AndroidRuntime
+            adb shell am instrument -w -e wutSlowAvd true -e class 'dev.wut.browser.AndroidHostDeviceTest#guestTabsKeepSeparateStorageImagesAndTapsAfterReopening,dev.wut.browser.AndroidHostDeviceTest#changingHostFramesSurviveActivityBackgroundAndReturn,dev.wut.browser.IndependentSessionDeviceTest#closingRecyclesOnlyTheNumberAndKeepsTheOtherLogin' dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee focused.log
+            adb logcat -d -s GuestTest TestRunner AndroidRuntime WebViewFactory
             grep -Fxq 'OK (3 tests)' focused.log

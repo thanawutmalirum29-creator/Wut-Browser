@@ -183,6 +183,7 @@ class AndroidHostDeviceTest {
             assertTrue("Expected changing frames: $result", frames >= 2)
         }
         ActivityScenario.launch(MainActivity::class.java).use { activity ->
+            activity.awaitSystemEngine()
             try {
                 withTimeout(30000) {
                     request("open", JSONObject().put("url", site).put("height", 360).put("fps", 1)

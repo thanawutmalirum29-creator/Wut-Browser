@@ -84,7 +84,7 @@ class ProfileOperationDeviceTest {
         ))
         assertTrue("The owned profile mapping is durable before Activity launch", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Owned session startup completed") { main { engine.sessionReady && engine.networkReady } }
         main { engine.selectTab(firstA) }
         ready(firstA)
@@ -137,7 +137,7 @@ class ProfileOperationDeviceTest {
 
         main { engine.selectTab(b) }
         scenario.recreate()
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Recreated operation-test session is ready") { main { engine.sessionReady && engine.networkReady } }
         ready(b)
         assertEquals(profileA, main { engine.tab(firstA)?.profileId })
