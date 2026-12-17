@@ -81,7 +81,7 @@ class LocalizationDeviceTest {
             ))
             assertTrue("Controlled session checkpoint completed", store.awaitIdle())
             scenario = ActivityScenario.launch(MainActivity::class.java)
-            scenario.onActivity { engine = it.engine }
+            engine = scenario.awaitSystemEngine()
             ready()
             evidence.put("webViewVersion", main { WebViewCompat.getCurrentWebViewPackage(context)?.versionName ?: "unavailable" })
 
@@ -93,7 +93,7 @@ class LocalizationDeviceTest {
                 assertTrue("$language language checkpoint completed", store.awaitIdle())
                 assertEquals("Language is persisted, not only recomposed", language, store.load().settings.language)
                 scenario.recreate()
-                scenario.onActivity { engine = it.engine }
+                engine = scenario.awaitSystemEngine()
                 ready()
                 assertEquals("Recreated Activity restores $language", language, main { engine.settings.language })
                 observation.put("persistedLanguage", language).put("restoredLanguage", main { engine.settings.language })

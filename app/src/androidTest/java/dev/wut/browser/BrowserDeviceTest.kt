@@ -59,7 +59,7 @@ class BrowserDeviceTest {
         ))
         assertTrue("Initial encrypted session checkpoint completed", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Encrypted session startup completed") { main { engine.sessionReady && engine.networkReady } }
         main {
             assertNull("Cold startup must not select a saved website", engine.selectedId)
@@ -264,7 +264,7 @@ class BrowserDeviceTest {
             main { androidx.webkit.WebViewCompat.getProfile(requireNotNull(engine.webView(extra))).name })
         main { engine.togglePin(extra); engine.toggleKeepAlive(extra) }
         scenario.recreate()
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Recreated session startup completed") { main { engine.sessionReady && engine.networkReady } }
         val restored = main { engine.tabs.firstOrNull { it.id == extra } }
         assertNotNull(restored)

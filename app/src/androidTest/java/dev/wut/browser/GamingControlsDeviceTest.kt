@@ -119,7 +119,7 @@ class GamingControlsDeviceTest {
         waitFor("Normal mode before Activity recreation") { !activity { it.gaming } }
 
         scenario.recreate()
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         ready(seed)
         assertEquals("Encrypted preference survives Activity recreation", FullscreenMode.PLAIN, main { engine.settings.fullscreenMode })
         val afterRecreation = observation(seed)
@@ -318,7 +318,7 @@ class GamingControlsDeviceTest {
             ))
             assertTrue("Controlled metadata preserves the existing operation journal", store.awaitIdle())
             scenario = ActivityScenario.launch(MainActivity::class.java)
-            scenario.onActivity { engine = it.engine }
+            engine = scenario.awaitSystemEngine()
             waitFor("Cold launch restored the list") { main { engine.sessionReady && engine.networkReady } }
             main {
                 assertNull(engine.selectedId)
