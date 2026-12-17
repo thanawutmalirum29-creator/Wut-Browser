@@ -177,25 +177,44 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         syncLifecycle()
     }
 
-    /** Never create or reconnect a tab to service a room button. */
-    internal fun roomView(id: String): WebView? {
-        if (!usable() || !foreground || !networkReady || id !in visibleIds || isPopup(id) ||
-            id in pendingTabIds || id in restoringTabIds || id in pendingMainFrameUrls ||
-            customViewTabId != null || savingForExternal) return null
-        val record = tab(id) ?: return null
-        if (record.profileId in profileOperationStates || record.state != TabLifecycle.Active ||
-            record.progress != 100 || record.error != null ||
-            !dev.wut.browser.core.RoomControls.allowed(record.url)) return null
-        val view = views[id] ?: return null
-        if (!view.isShown || !view.isAttachedToWindow || !view.hasWindowFocus() ||
-            view.width < 1 || view.height < 1) return null
+    internal fun roomResident(id: String) = views[id]
+
+    internal fun sameRoomTab(target: BrowserTab): Boolean {
+        if (!usable() || !foreground || !networkReady || savingForExternal || customViewTabId != null) return false
+        val record = tab(target.id) ?: return false
+        return record.profileId == target.profileId && record.cloud?.id == target.cloud?.id &&
+            record.url == target.url && dev.wut.browser.core.RoomControls.allowed(record.url) &&
+            record.openerTabId == null && !isPopup(record.id) && record.profileId !in profileOperationStates &&
+            record.state != TabLifecycle.Disconnected && record.error == null &&
+            record.id !in failedPendingTabIds && record.id !in pendingCloudNavigation &&
+            (views[record.id] as? WebsiteView)?.sharing != true
+    }
+
+    /** A room command can wake the existing tab, never create a replacement session. */
+    internal fun prepareRoomView(target: BrowserTab): WebView? {
+        if (!sameRoomTab(target) || target.id in pendingTabIds) return null
+        return views[target.id] ?: if (tab(target.id)?.state == TabLifecycle.Unloaded)
+            loadTab(target.id, userRequested = true) else null
+    }
+
+    internal fun roomReady(id: String, view: WebView): Boolean {
+        if (views[id] !== view || id in pendingTabIds || id in restoringTabIds || id in pendingMainFrameUrls ||
+            !view.isShown || !view.isAttachedToWindow || view.width < 1 || view.height < 1) return false
+        val record = tab(id) ?: return false
+        if (record.progress != 100) return false
         return when (view) {
-            is WebsiteView -> view.takeIf { record.cloud == null && !it.sharing &&
-                dev.wut.browser.core.RoomControls.allowed(it.url) && it.progress == 100 }
-            is ReceiverView -> view.takeIf { record.cloud != null && it.deckPixels == 0 &&
-                it.url?.substringBefore('#') == "https://wut-cloud.invalid/receiver/unified.html" }
-            else -> null
+            is WebsiteView -> record.cloud == null && !view.sharing &&
+                dev.wut.browser.core.RoomControls.allowed(view.url) && view.progress == 100
+            is ReceiverView -> record.cloud != null && view.deckPixels == 0 &&
+                view.url?.substringBefore('#') == "https://wut-cloud.invalid/receiver/unified.html"
+            else -> false
         }
+    }
+
+    internal fun finishRoomRender(id: String, view: WebView) {
+        if (views[id] !== view || id in visibleIds) return
+        if (view is ReceiverView) view.setPaneVisible(false)
+        if (tab(id)?.state == TabLifecycle.Suspended) view.onPause()
     }
 
     private val views = linkedMapOf<String, WebView>()

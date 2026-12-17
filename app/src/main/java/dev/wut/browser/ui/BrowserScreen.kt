@@ -165,10 +165,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         onDispose { engine.cancelRoomGesture() }
     }
     fun roomCommand(command: RoomCommand) {
-        if (roomBusy || reviewing || visible.isEmpty() || visible != engine.visibleIds.toList()) return
+        if (roomBusy || reviewing) return
         roomBusy = true
         val epoch = engine.roomEpoch
-        // Capture the visible documents on this tap, before yielding to the next frame.
+        // Snapshot all open game tabs on this tap, before yielding to the next frame.
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val dispatch = try { roomActions.send(command) } finally { roomBusy = false }
             if (epoch != engine.roomEpoch) return@launch
@@ -178,11 +178,14 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 dispatch.awaitingJoin > 0 -> t(
                     "Tapped Join in $sent panes. Tapped the envelope only in ${dispatch.awaitingJoin} panes.",
                     "แตะ “เข้าร่วม” แล้ว $sent จอ อีก ${dispatch.awaitingJoin} จอแตะได้เฉพาะซองจดหมาย")
+                dispatch.unavailable > 0 -> t(
+                    "Sent “$label” to $sent of ${dispatch.total} game tabs. ${dispatch.unavailable} unavailable.",
+                    "ส่ง “$label” แล้ว $sent จาก ${dispatch.total} แท็บเกม มี ${dispatch.unavailable} แท็บที่ยังไม่พร้อม")
                 sent == 0 && command == RoomCommand.INVITE -> t(
                     "Could not tap the invitation envelope or Join. Enlarge the pane and try again.",
                     "ยังแตะซองจดหมายหรือ “เข้าร่วม” ไม่ได้ ลองขยายจอแล้วกดอีกครั้ง")
                 sent == 0 -> t("No matching “$label” button", "ไม่พบปุ่ม “$label”")
-                else -> t("“$label” sent to $sent of ${visible.size} panes", "ส่ง “$label” แล้ว $sent จาก ${visible.size} จอ")
+                else -> t("“$label” sent to $sent of ${dispatch.total} game tabs", "ส่ง “$label” แล้ว $sent จาก ${dispatch.total} แท็บเกม")
             }
             snackbar.currentSnackbarData?.dismiss()
             snackbar.showSnackbar(result)
@@ -311,7 +314,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         .onSizeChanged { deckHeight = it.height })
                 }
                 if (roomPanel) {
-                    RoomPanel(th, visible.size, visible.any { !engine.isPopup(it) && RoomControls.allowed(engine.tab(it)?.url) },
+                    RoomPanel(th, visible.size, RoomControls.targets(engine.tabs).size,
                         full, dismiss = { roomPanel = false }, command = ::roomCommand,
                         focusPanes = { focusOrigin = engine.selectedId }, split = { splitPicker = true },
                         fullscreen = { if (full) activity.leaveFullscreen() else activity.requestFullscreen() },

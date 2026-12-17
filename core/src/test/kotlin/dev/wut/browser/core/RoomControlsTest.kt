@@ -16,15 +16,20 @@ class RoomControlsTest {
             .forEach { assertFalse(RoomControls.allowed(it)) }
     }
 
-    @Test fun everyReadyVisiblePaneOncePerTap() {
-        val ids = mutableListOf("a","b","c","a")
-        val ready = setOf("a","c","background")
-        val targets = RoomControls.targets(ids, ready::contains)
-        ids.add("background")
-        assertEquals(listOf("a","c"), targets)
-        assertEquals(listOf("a"), RoomControls.targets(listOf("a"), ready::contains))
-        assertTrue(RoomControls.targets(ids) { false }.isEmpty())
-        assertTrue(RoomControls.targets(emptyList(), ready::contains).isEmpty())
+    @Test fun everyOpenGameOnceIncludingBackgroundCloudAndSuspendedTabs() {
+        val active = BrowserTab(id = "a", url = WOLVESVILLE_URL, state = TabLifecycle.Active)
+        val hidden = active.copy(id = "b", state = TabLifecycle.Background)
+        val cloud = hidden.copy(id = "c", cloud = CloudTarget("auto", "Cloud"))
+        val sleeping = hidden.copy(id = "d", state = TabLifecycle.Suspended)
+        val cold = hidden.copy(id = "e", state = TabLifecycle.Unloaded)
+        val tabs = mutableListOf(active, hidden, cloud, sleeping, cold, active,
+            hidden.copy(id = "popup", openerTabId = "b"), hidden.copy(id = "other", url = TEST_URL))
+        val targets = RoomControls.targets(tabs)
+        tabs.clear()
+        assertEquals(listOf(active, hidden, cloud, sleeping, cold), targets)
+        assertTrue(RoomControls.targets(tabs).isEmpty())
+        val games = List(129) { hidden.copy(id = it.toString()) }
+        assertEquals(games, RoomControls.targets(games))
     }
 
     @Test fun inviteCanOnlyContinueToJoin() {

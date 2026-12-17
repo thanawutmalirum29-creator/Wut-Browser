@@ -4,7 +4,7 @@ import java.net.URI
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-/** One gesture authorizes only one action per visible pane. No pending action survives the gesture. */
+/** One gesture authorizes only one action per open game tab. No pending action survives the gesture. */
 enum class RoomCommand { INVITE, START, CONTINUE, REPLAY }
 enum class RoomTarget { ENVELOPE, JOIN, START, CONTINUE, REPLAY }
 data class RoomPoint(val target: RoomTarget, val x: Float, val y: Float) {
@@ -18,9 +18,9 @@ object RoomControls {
             uri.host?.lowercase() in setOf("wolvesville.com", "www.wolvesville.com")
     }.getOrDefault(false)
 
-    /** The selected pane never limits a button. Only panes already ready at tap time are eligible. */
-    fun targets(visible: Iterable<String>, ready: (String) -> Boolean): List<String> =
-        visible.distinct().filter(ready)
+    /** Snapshot by immutable tab identity. A profile number may be reused while a tap is in flight. */
+    fun targets(tabs: Iterable<BrowserTab>): List<BrowserTab> =
+        tabs.filter { it.openerTabId == null && allowed(it.url) }.distinctBy { it.id }
 
     fun accepts(command: RoomCommand, target: RoomTarget, opened: Boolean) = when {
         opened -> command == RoomCommand.INVITE && target == RoomTarget.JOIN

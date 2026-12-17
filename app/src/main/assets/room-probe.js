@@ -13,7 +13,8 @@
   if (cloud) {
     if (location.origin !== 'https://wut-cloud.invalid' || location.pathname !== '/receiver/unified.html') return null
     const info = window.wutTab?.info()
-    if (!game(info?.url) || info.status !== 'Online' || !document.querySelector('#details')?.hidden) return null
+    if (!game(info?.url) || info.status !== 'Online' || !window.wutTab?.roomReady?.() ||
+        !document.querySelector('#details')?.hidden) return null
   } else if (!game(location.href)) return null
   const vp = window.visualViewport
   const w = vp?.width || innerWidth, h = vp?.height || innerHeight

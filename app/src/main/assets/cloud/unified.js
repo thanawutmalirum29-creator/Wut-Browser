@@ -43,6 +43,13 @@
   let retired = false
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
+  // 'Online' also covers suspended metadata-only replies. Never let a room
+  // action use the retained canvas until the host has confirmed its contents.
+  let currentSnapshotReady = false, videoAtWake = 0
+  const roomReady = () => visible() && connected && !retired && !closed && state === 'Online' &&
+    !fitting && !applying && !inputPaused && !held && !buffered && !pendingActions &&
+    (video.hidden ? !image.hidden && currentSnapshotReady && !pendingFrames :
+      video.readyState >= 2 && !video.paused && video.currentTime !== videoAtWake)
   // CSS pixels, not device pixels. Keep the full aspect ratio when a large
   // pane exceeds the Host's compositor budget. Ignore hidden/zero-sized panes.
   const paneSize = () => {
@@ -452,6 +459,8 @@
     timer = setTimeout(poll, delay)
   }
   function stopVideo() {
+    currentSnapshotReady = false
+    videoAtWake = 0
     const pc = streaming
     streaming = null
     videoRate = rtpJitter = rtpLost = undefined
@@ -630,6 +639,7 @@
             URL.revokeObjectURL(next)
           }
         }
+        if (result.data || (known && result.hash === known)) currentSnapshotReady = true
         // Count a corrupt frame as a failure only, and ignore stale decodes.
         network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host,
           androidAuto: result.snapshotV2 === true && result.adaptiveFps === 10 &&
@@ -976,6 +986,8 @@
     const active = visible()
     if (active === wasVisible) return
     wasVisible = active
+    currentSnapshotReady = false
+    videoAtWake = video.currentTime
     reportVisibility()
     recentPaints.length = 0
     sentAt = latencyAt = -Infinity
@@ -1018,7 +1030,7 @@
     }
   }
 
-  window.wutTab = { info, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
+  window.wutTab = { info, roomReady, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality(change = {},deferred = false) {
