@@ -2,6 +2,7 @@ package dev.wut.browser.engine
 
 import dev.wut.browser.core.RoomCommand
 import dev.wut.browser.core.RoomControls
+import dev.wut.browser.core.RoomPoint
 import dev.wut.browser.core.RoomTarget
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
@@ -9,6 +10,48 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RoomGestureTest {
+    @Test fun lostJoinAcknowledgementNeverRetriesThePress() = runBlocking {
+        val gesture = RoomGesture()
+        var attempts = 0
+        gesture.send({ true }, {}) { opened ->
+            if (!opened) RoomTarget.ENVELOPE else {
+                gesture.beginTouch(RoomTarget.JOIN)
+                attempts++
+                null
+            }
+        }
+        assertEquals(1, attempts)
+        assertEquals(RoomTarget.ENVELOPE, gesture.touched)
+    }
+
+    @Test fun delayedEnvelopeAndMovingTargetAreObservedBeforeAnyPress() = runBlocking {
+        val envelope = RoomPoint(RoomTarget.ENVELOPE, .1f, .7f)
+        val join = RoomPoint(RoomTarget.JOIN, .87f, .62f)
+        val samples = listOf(null, envelope, envelope.copy(y = .8f), envelope, envelope, join, join)
+        var reads = 0
+        val presses = mutableListOf<RoomTarget>()
+        RoomGesture().send({ true }, {}) { opened ->
+            stableRoomPoint(RoomCommand.INVITE, opened, { true }, {}) {
+                samples[reads++]
+            }?.target?.also(presses::add)
+        }
+        assertEquals(listOf(RoomTarget.ENVELOPE, RoomTarget.JOIN), presses)
+        assertEquals(samples.size, reads)
+    }
+
+    @Test fun boundedMissAndCancellationNeverSendTouches() = runBlocking {
+        var reads = 0
+        assertNull(stableRoomPoint(RoomCommand.REPLAY, false, { true }, {}) {
+            reads++
+            null
+        })
+        assertEquals(4, reads)
+        var current = true
+        val hit = RoomPoint(RoomTarget.REPLAY, .57f, .95f)
+        assertNull(stableRoomPoint(RoomCommand.REPLAY, false, { current }, { current = false }) { hit })
+        assertNull(stableRoomPoint(RoomCommand.CONTINUE, false, { true }, {}) { hit })
+    }
+
     @Test fun everyCommandFinishesOneTabBeforeCheckingTheNext() = runBlocking {
         val tabs = (1..17).toList()
         for (command in RoomCommand.entries) {

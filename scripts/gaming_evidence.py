@@ -50,17 +50,22 @@ EXPLANATION = (
 # has no text of its own; its actual checked state and the captured switch are checked.
 ACTIONS = {
     "fullscreen_choice": (
+        ("tap", "show quick actions for enter fullscreen for first choice", "Quick actions, drag to move"),
         ("tap", "enter fullscreen for first choice", "Gaming mode"),
         ("tap", "cancel fullscreen choice", "Cancel"),
+        ("tap", "show quick actions for enter fullscreen for unremembered choice", "Quick actions, drag to move"),
         ("tap", "enter fullscreen for unremembered choice", "Gaming mode"),
         ("tap", "choose fullscreen with tabs without remembering", "Full screen with tabs"),
         ("tap", "exit unremembered fullscreen", "Exit full screen"),
+        ("tap", "show quick actions for enter fullscreen and ask again", "Quick actions, drag to move"),
         ("tap", "enter fullscreen and ask again", "Gaming mode"),
         ("tap", "remember this fullscreen choice", None),
         ("tap", "choose and remember plain fullscreen", "Full screen"),
         ("tap", "exit remembered plain fullscreen", "W"),
+        ("tap", "show quick actions for enter using remembered choice", "Quick actions, drag to move"),
         ("tap", "enter using remembered choice", "Gaming mode"),
         ("tap", "leave fullscreen before Activity recreation", "W"),
+        ("tap", "show quick actions for enter remembered mode after Activity recreation", "Quick actions, drag to move"),
         ("tap", "enter remembered mode after Activity recreation", "Gaming mode"),
         ("pressBack", "leave wrapper fullscreen", None),
     ),
@@ -71,6 +76,7 @@ ACTIONS = {
     "popup_return": (
         ("tap", "open a popup with a real user gesture", "Open owned popup"),
         ("tap", "return through the native popup banner", "Back to site"),
+        ("tap", "show quick actions for open the native menu", "Quick actions, drag to move"),
         ("tap", "open the native menu", "Menu"),
         ("tap", "request the external sign-in explanation", "Open game for Google sign-in"),
         ("tap", "cancel external browser navigation", "Back to game"),
@@ -524,7 +530,7 @@ def validate_return(row, roots):
     expected_y = (((expected_bounds[1] + expected_bounds[3]) // 2) - native["y"]) / scale_y + viewport[1]
     require(abs(gesture["clientX"] - expected_x) <= 1 and abs(gesture["clientY"] - expected_y) <= 1,
             "Trusted popup input coordinates do not match the sole recorded native click")
-    labels(roots["popup-before-gesture"], ("Owned opener", "Menu"), "owned popup before physical gesture")
+    labels(roots["popup-before-gesture"], ("Owned opener", "Quick actions, drag to move"), "owned popup before physical gesture")
     require(any(node.get("class") == "android.webkit.WebView" for node in nodes(roots["popup-before-gesture"])),
             "The pre-gesture capture has no native WebView")
     popup = observation(row.get("popup"), url=url + "?popup=owned", label="popup child", opener=before["tabId"])
@@ -549,7 +555,7 @@ def validate_return(row, roots):
     require(row.get("scope") == "Native popup return and rendered external sign-in explanation/cancellation; no Google request, external browser launch, or account-transfer claim",
             "Popup controls evidence overstates external sign-in coverage")
     labels(roots["popup-return-banner"], ("Back to site", origin), "native popup return banner")
-    labels(roots["popup-returned"], ("Owned opener", "Menu"), "returned opener")
+    labels(roots["popup-returned"], ("Owned opener", "Quick actions, drag to move"), "returned opener")
     require(not has_label(roots["popup-returned"], "Back to site", enabled=False), "Popup banner remains after return")
     explanation = roots["external-explanation"]
     labels(explanation, ("Sign in with Google",), "external sign-in explanation")

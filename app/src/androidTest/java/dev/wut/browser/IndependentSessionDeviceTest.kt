@@ -433,6 +433,7 @@ class IndependentSessionDeviceTest {
     }
 
     @Test fun closingRecyclesOnlyTheNumberAndKeepsTheOtherLogin() {
+        record("session_number_reuse", JSONObject().put("status", "running"))
         val first = open()
         val second = open()
         val a = profile(first)
@@ -455,6 +456,10 @@ class IndependentSessionDeviceTest {
         assertStored(read(second), markerB)
         assertTrue(SessionStore(context).awaitIdle())
         assertFalse(SessionStore(context).load().profiles.any { it.id == a })
+        record("session_number_reuse", JSONObject().put("status", "passed")
+            .put("retiredNumber", slot).put("replacementNumber", number(profile(replacement)))
+            .put("unaffectedNumber", number(b)).put("replacementIsEmpty", true)
+            .put("otherLoginPreserved", true).put("retiredProfileRemoved", true))
     }
 
     @Test fun renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile() {

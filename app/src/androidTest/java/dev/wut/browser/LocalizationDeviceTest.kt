@@ -141,9 +141,10 @@ class LocalizationDeviceTest {
         observation.put("renderedMenuLabels", menuLabels).put("renderedNetworkLabels", networkLabels)
             .put("scrollGestures", scrollGestures)
 
-        val menuDescription = text("Menu", "เมนู")
+        val menuDescription = text("Quick actions, drag to move", "คำสั่งด่วน ลากเพื่อย้าย")
         waitFor("$language menu control rendered") { device.findObject(By.desc(menuDescription)) != null }
         device.findObject(By.desc(menuDescription)).click()
+        visibleText(device, text("Menu", "เมนู")).click()
         val menuAnchor = visibleText(device, text("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"))
         val menuScroll = scrollParentClass(menuAnchor)
         for (label in listOf(
@@ -204,7 +205,9 @@ class LocalizationDeviceTest {
             device.findObject(By.desc(closeDescription)) == null && device.findObject(By.desc(menuDescription)) != null
         }
         visibleDescription(device, menuDescription).click()
-        visibleText(device, text("Cloud Play", "เล่นบนคลาวด์")).click()
+        visibleText(device, text("Menu", "เมนู")).click()
+        val reopened = visibleText(device, text("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"))
+        revealText(device, text("Cloud Play", "เล่นบนคลาวด์"), scrollParentClass(reopened), scrollGestures).click()
         val exitPlayer = text("Return to browser", "กลับไปที่เบราว์เซอร์")
         visibleDescription(device, exitPlayer)
         waitFor("Bundled cloud receiver rendered in $language") {

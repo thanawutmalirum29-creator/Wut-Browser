@@ -213,7 +213,10 @@ try {
           viewport: document.querySelector('meta[name="viewport"]').content }));
         check(size.scroll <= size.innerWidth + 1, 'no page horizontal overflow at ' + JSON.stringify(viewport));
         check(size.panelScroll <= size.panelWidth + 1, 'no diagnostic horizontal overflow');
-        check(size.viewport.includes('viewport-fit=cover') && !/user-scalable=no|maximum-scale=1/.test(size.viewport), 'safe-area opt-in without zoom suppression');
+        const viewportOptions = new Set(size.viewport.split(',').map(value => value.trim()));
+        check(['width=device-width', 'viewport-fit=cover', 'initial-scale=1', 'minimum-scale=1',
+          'maximum-scale=1', 'user-scalable=no'].every(value => viewportOptions.has(value)),
+          'preserve safe areas and the fixed game scale across viewport changes');
         await capture(`diagnostics-${viewport.width}x${viewport.height}`);
       }
       await page.setViewportSize(options.viewport);

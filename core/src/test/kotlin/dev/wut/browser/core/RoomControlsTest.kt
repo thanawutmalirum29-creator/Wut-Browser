@@ -145,6 +145,46 @@ class RoomControlsTest {
         }
     }
 
+    @Test fun tallChatBelowTheResultDoesNotHideContinueButAnOverlappingCardStillBlocksIt() {
+        val label = roomTestFrame("continue").getSubimage(179, 129 + 580, 216, 36)
+        fun frame(top: Int, left: Int, text: Boolean = true) = image(720, 1510) {
+            color = Color(0x293642)
+            fillRect(0, 0, 720, 1510)
+            color = Color.WHITE
+            fillRoundRect(210, 674, 300, 74, 18, 18)
+            if (text) drawImage(label, 279, 697, 162, 23, null)
+            fillRect(left, top, 720 - 2*left, 1510 - top)
+        }
+        for (w in listOf(360, 540, 608)) {
+            val full = frame(896, 3).resize(w)
+            assertEquals(RoomTarget.CONTINUE, full.hit(RoomCommand.CONTINUE)?.target)
+            assertNull(full.hit(RoomCommand.REPLAY))
+            assertNull(full.hit(RoomCommand.INVITE))
+            assertNull(frame(896, 3, false).resize(w).hit(RoomCommand.CONTINUE))
+            assertNull(frame(710, 3).resize(w).hit(RoomCommand.CONTINUE))
+            assertNull(frame(896, 52).resize(w).hit(RoomCommand.CONTINUE))
+        }
+    }
+
+    @Test fun compressedStartLabelStillRequiresAnAlignedInviteOutline() {
+        val label = roomTestFrame("room").getSubimage(450, 129 + 571, 84, 28)
+        fun room(inviteY: Int, text: Boolean = true) = image(720, 1510) {
+            color = Color(0x292d2e)
+            fillRect(0, 0, 720, 1510)
+            color = Color(0x902d45)
+            stroke = java.awt.BasicStroke(6f)
+            drawRoundRect(30, inviteY, 115, 76, 18, 18)
+            color = Color.WHITE
+            fillRoundRect(541, 1264, 152, 82, 22, 22)
+            if (text) drawImage(label, 575, 1294, 84, 20, null)
+        }
+        for (w in listOf(360, 540, 608)) {
+            assertEquals("width $w", RoomTarget.START, room(1267).resize(w).hit(RoomCommand.START)?.target)
+            assertNull(room(1120).resize(w).hit(RoomCommand.START))
+            assertNull(room(1267, false).resize(w).hit(RoomCommand.START))
+        }
+    }
+
     @Test fun portraitWaitingRoomAndResultScreensTargetOnlyTheRequestedAction() {
         // Relative positions from the game area, excluding Android and browser controls.
         // Reuse the existing anonymous text masks. No chat or player data.
@@ -184,6 +224,29 @@ class RoomControlsTest {
                 if (command.name == button.target.name) assertTrue("$command at $width", button.agrees(hit))
                 else assertNull("$command on ${button.target} at $width", hit)
             }
+        }
+    }
+
+    @Test fun mutedReplayOutlineStillNeedsAnIconAndTheCorrectLabel() {
+        fun result(color: Int?, label: Boolean = true) = image(720, 1210) {
+            this.color = Color(0x25282b)
+            fillRect(0, 0, 720, 1210)
+            this.color = Color.WHITE
+            fillRoundRect(257, 1112, 303, 76, 20, 20)
+            if (label) drawImage(roomTestFrame("replay").getSubimage(225, 129 + 897, 240, 42),
+                313, 1130, 230, 31, null)
+            if (color != null) {
+                this.color = Color(color)
+                stroke = java.awt.BasicStroke(5f)
+                drawPolygon(intArrayOf(274, 299, 274), intArrayOf(1134, 1148, 1162), 3)
+            }
+        }
+        for (w in listOf(270, 360, 540, 608)) {
+            assertEquals("w=$w", RoomTarget.REPLAY, result(0xeebfd0).resize(w).hit(RoomCommand.REPLAY)?.target)
+            assertNull(result(null).resize(w).hit(RoomCommand.REPLAY))
+            assertNull(result(0xc0c0c0).resize(w).hit(RoomCommand.REPLAY))
+            assertNull(result(0xeebfd0, false).resize(w).hit(RoomCommand.REPLAY))
+            assertNull(result(0xeebfd0).resize(w).hit(RoomCommand.CONTINUE))
         }
     }
 

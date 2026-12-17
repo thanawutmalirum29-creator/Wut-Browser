@@ -225,7 +225,8 @@ class AdaptiveDeviceTest {
         fun tap(rect: Rect) { assertTrue("Physical tap delivered", device.click(rect.centerX(), rect.centerY())) }
         try {
             configurator.waitForIdleTimeout = 1_000
-            tap(control("Gaming mode"))
+            tap(control("Quick actions, drag to move"))
+            tap(text("Gaming mode"))
             tap(text("Full screen with tabs"))
             systemFullscreenNotices.put(SystemFullscreenNotice.awaitAcknowledged(device, "adaptive-with-tabs"))
             control("Exit full screen")
@@ -234,7 +235,8 @@ class AdaptiveDeviceTest {
             scenario.onActivity { assertTrue(it.gaming); assertTrue(it.fullscreenTabs) }
             captures.put("withTabs", captureUi(device, "adaptive-fullscreen-with-tabs"))
             tap(control("Exit full screen"))
-            tap(control("Gaming mode"))
+            tap(control("Quick actions, drag to move"))
+            tap(text("Gaming mode"))
             tap(text("Full screen"))
             systemFullscreenNotices.put(SystemFullscreenNotice.awaitAcknowledged(device, "adaptive-plain"))
             text("W")
@@ -263,7 +265,7 @@ class AdaptiveDeviceTest {
             text("W")
             assertFalse(device.hasObject(By.pkg(context.packageName).desc("Next tab")))
             tap(text("W"))
-            control("Gaming mode")
+            control("Quick actions, drag to move")
             val records = JSONArray()
             before.forEach { (id, document) ->
                 val nativeProfileId = main {

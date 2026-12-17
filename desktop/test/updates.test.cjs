@@ -65,7 +65,7 @@ test('Java receipt verifies in the shipped Node updater and production rejects t
     const bytes = Buffer.alloc(1000000)
     bytes.write(magic)
     bytes.write(suffix, 128)
-    writeFileSync(join(directory, 'wut-browser-0.5.0' + suffix), bytes)
+    writeFileSync(join(directory, 'wut-browser-0.5.1' + suffix), bytes)
   }
   const key = join(cwd, 'fixture.p12')
   const env = {...process.env, WUT_KEYSTORE_PATH:key, WUT_KEYSTORE_PASSWORD:'ephemeral',
@@ -90,7 +90,7 @@ test('Java receipt verifies in the shipped Node updater and production rejects t
   assert.throws(() => run('java', ['-cp', cwd, 'SignDesktop']), /Wrong release certificate/)
   assert(!existsSync(join(directory, 'desktop-update.json')))
   const image = Buffer.alloc(1000000, 7)
-  writeFileSync(join(directory,'wut-cloud-host-0.5.0.docker.tar.gz'), image)
+  writeFileSync(join(directory,'wut-cloud-host-0.5.1.docker.tar.gz'), image)
   run('java', ['-cp', cwd, 'ReceiptTest'])
   const cert = run('keytool', ['-exportcert', '-alias', 'test', '-keystore', key, '-storepass', 'ephemeral'])
   const pin = createHash('sha256').update(cert).digest('hex')
@@ -100,7 +100,7 @@ test('Java receipt verifies in the shipped Node updater and production rejects t
   assert.equal(JSON.parse(payload).imageSha256, createHash('sha256').update(image).digest('hex'))
   await assert.rejects(verify(directory), /signature/)
   assert.equal(Object.keys(await verify(directory, pin)).length, 4)
-  writeFileSync(join(directory, 'wut-browser-0.5.0.deb'), 'different bytes')
+  writeFileSync(join(directory, 'wut-browser-0.5.1.deb'), 'different bytes')
   await assert.rejects(verify(directory, pin), /digest mismatch/)
 })
 

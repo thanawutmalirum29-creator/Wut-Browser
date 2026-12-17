@@ -10,6 +10,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import dev.wut.browser.core.RoomCommand
 import dev.wut.browser.engine.RoomDispatch
+import dev.wut.browser.engine.RoomInspection
+import dev.wut.browser.core.RoomTarget
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -38,6 +40,14 @@ class RoomMenuLocalTest {
             RoomDispatch(0, 0, 4, 0).summary(RoomCommand.INVITE, true))
         assertEquals("Checked 0/2 game tabs · 2 unavailable",
             RoomDispatch(0, 0, 2, 2).summary(RoomCommand.START, false))
+    }
+
+    @Test fun perScreenResultDoesNotClaimThatSendingATapProvesSuccess() {
+        assertEquals("ส่งการแตะแล้ว", RoomInspection(RoomTarget.JOIN, true).description(true))
+        assertEquals("ต้องยืนยันด้วยตัวเอง", RoomInspection(null, true, manual = true).description(true))
+        assertEquals("Tap sent · Replay button visible",
+            RoomInspection(RoomTarget.CONTINUE, true, next = RoomTarget.REPLAY).description(false))
+        assertEquals("Not ready", RoomInspection(null, false).description(false))
     }
 
     @Test fun dragTapAndSendOnlyOnExplicitClick() {

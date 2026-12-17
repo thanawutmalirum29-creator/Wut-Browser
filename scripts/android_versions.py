@@ -12,10 +12,10 @@ def next_stable(version: str) -> str:
     return f"{major + carry}.{minor}.{patch}"
 
 
-BASELINE_SOURCE = "a0c500796db450f121037a1fc15b2669354b8224"
-BASELINE_SHA256 = "54df0c60eb745de163d5822ebccdb73e0176aec6b80024b86974b5b52dfab4ee"
-BASELINE_VERSION, BASELINE_CODE = "0.4.9", 25
-VERSION, CODE = "0.5.0", 26
+BASELINE_SOURCE = "dfd70ff0abd098aef689bac1d860ff9b6eff98bb"
+BASELINE_SHA256 = "1eb66db610ed99750afc091e859094a7c8941590cbb15547f4d4202b4707fb20"
+BASELINE_VERSION, BASELINE_CODE = "0.5.0", 26
+VERSION, CODE = "0.5.1", 27
 if VERSION != next_stable(BASELINE_VERSION) or CODE != BASELINE_CODE + 1:
     raise ValueError("Stable version and Android code must follow the last published release")
 NEXT_CODE = CODE + 1  # Disposable same-source upgrade only. Never a production APK.

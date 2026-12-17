@@ -22,6 +22,7 @@ from xml.etree import ElementTree as ET
 PACKAGE = "dev.wut.browser"
 COMPONENT = f"{PACKAGE}/.MainActivity"
 FIXTURE = "https://appassets.androidplatform.net/test/index.html"
+FIXTURE_HOST = "appassets.androidplatform.net"
 FIXTURE_TITLE = "Wut Browser · Local test lab"
 STORAGE_KEYS = ("local", "cookie", "indexed", "cache")
 
@@ -249,12 +250,50 @@ class Device:
         require(right > left and bottom > top, "UI target has no visible bounds")
         self.adb("shell", "input", "tap", (left + right) // 2, (top + bottom) // 2)
 
+    @staticmethod
+    def native_nodes(tree):
+        web = {child for view in tree.iter("node") if view.get("class") == "android.webkit.WebView"
+               for child in view.iter("node")}
+        return [node for node in tree.iter("node") if node not in web and node.get("package") == PACKAGE
+                and Device.visible(node)]
+
+    def native_control(self, labels, *, panel=None):
+        deadline = time.monotonic() + 35
+        swipes = 0
+        while time.monotonic() < deadline:
+            nodes = self.native_nodes(self.tree())
+            hits = [node for node in nodes if self.text(node) in labels and node.get("enabled") == "true"]
+            require(len(hits) <= 1, "Ambiguous native control")
+            if hits:
+                return hits[0]
+            # Scroll only the app's menu, never a page behind it.
+            scroll = [node for node in nodes if node.get("scrollable") == "true"]
+            if panel and swipes < 3 and len(scroll) == 1 and any(self.text(n) in panel for n in nodes):
+                left, top, right, bottom = self.bounds(scroll[0])
+                self.adb("shell", "input", "swipe", (left + right) // 2, top + (bottom-top)*3//4,
+                         (left + right) // 2, top + (bottom-top)//4, 350)
+                swipes += 1
+            time.sleep(.3)
+        raise RuntimeError(f"Missing native control: {sorted(labels)}")
+
+    def verify_address(self, phase):
+        # The compact toolbar displays an origin until the user opens the editor.
+        # Read the complete URL once per launch without submitting it or navigating.
+        self.verified_address = None
+        self.tap(self.native_control({FIXTURE_HOST}))
+        field = self.native_control({FIXTURE})
+        require(field.get("class") == "android.widget.EditText", "Expected the editable URL in the toolbar")
+        self.snapshot(phase + "-address", refresh=False)
+        self.verified_address = self.text(field)
+        self.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        self.native_control({FIXTURE_HOST})
+
     def fixture_view(self, tree):
         # The live address bar must identify the selected page. A matching string in
         # some other window or an off-screen tab is not evidence of the owned page.
-        selected = [node for node in tree.iter("node") if node.get("package") == PACKAGE
-                    and node.get("class") == "android.widget.EditText" and self.text(node) == FIXTURE
-                    and self.visible(node)]
+        selected = [node for node in self.native_nodes(tree)
+                    if (node.get("class") == "android.widget.EditText" and self.text(node) == FIXTURE)
+                    or (self.text(node) == FIXTURE_HOST and getattr(self, "verified_address", None) == FIXTURE)]
         require(len(selected) == 1, "The selected address bar does not show the owned local fixture")
         views = [node for node in tree.iter("node") if node.get("package") == PACKAGE
                  and node.get("class") == "android.webkit.WebView" and self.visible(node)
@@ -513,7 +552,7 @@ def main():
     result = {"status": "running", "baselineApkSha256": hashlib.sha256(args.baseline.read_bytes()).hexdigest(),
               "candidateApkSha256": hashlib.sha256(args.candidate.read_bytes()).hexdigest(),
               "beforeVersionCode": BASELINE_CODE, "afterVersionCode": CODE, "marker": marker,
-              "scope": "Production signed APKs, default-profile bundled fixture, actual adb install-r; no login or gameplay",
+              "scope": "Production signed APKs, bundled local fixture, actual adb install-r; no login or gameplay",
               "seedSettleSeconds": 35, "backgroundSettleSeconds": 5,
               "startedEpochMs": int(time.time() * 1000)}
     device = None
@@ -533,9 +572,11 @@ def main():
         require("Success" in installed, "Published production baseline installation failed")
         (args.output / "baseline-package.txt").write_text(device.version(BASELINE_CODE))
         device.launch()
-        device.tap(device.find({"Menu", "เมนู"}))
-        device.tap(device.find({"Open local test lab", "เปิดเว็บทดสอบในเครื่อง"}))
+        device.tap(device.native_control({"Quick actions, drag to move", "คำสั่งด่วน ลากเพื่อย้าย"}))
+        device.tap(device.native_control({"Menu", "เมนู"}, panel={"Quick actions", "คำสั่งด่วน"}))
+        device.tap(device.native_control({"Open local test lab", "เปิดเว็บทดสอบในเครื่อง"}, panel={"WUT BROWSER"}))
         device.find({"Proof, on your device."})
+        device.verify_address("baseline-seed")
         field = device.find({"profile-A"}, scroll=True)
         require(field.get("class") == "android.widget.EditText", "Fixture marker input is not editable")
         device.tap(field)
@@ -551,6 +592,7 @@ def main():
         device.adb("shell", "am", "force-stop", PACKAGE)
         device.launch()
         device.select_saved_fixture("baseline-blank")
+        device.verify_address("baseline-restarted")
         result["baselineBlankBeforeSelection"] = True
         result["baselineRestartStorage"] = device.marker(marker, "baseline-restarted", require_unread=True)
         device.adb("shell", "input", "keyevent", 3)
@@ -561,6 +603,7 @@ def main():
         (args.output / "candidate-package.txt").write_text(device.version(CODE))
         device.launch()
         device.select_saved_fixture("candidate-blank")
+        device.verify_address("candidate-restored")
         result["blankBeforeSelection"] = True
         result["upgradedStorage"] = device.marker(marker, "candidate-restored", require_unread=True)
         result["status"] = "passed"
