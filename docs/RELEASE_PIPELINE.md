@@ -6,6 +6,10 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ตรวจแฮชของหน้าแรก รายการไฟล์ Service Worker การตั้งค่าเครือข่าย ตัวรับและไฟล์อัปเดตที่ลงลายเซ็น เก็บผลใน `web-live.json` หากเว็บยังเป็นรุ่นเก่า ให้ตรวจสถานะ Pages แล้วรันเฉพาะงานที่ล้มเหลวซ้ำ ใช้ไฟล์เดิมและไม่เลื่อน main ระหว่างรอ การเปิดใช้รุ่นใหม่บนแท็บที่ใช้อยู่ยังต้องให้เจ้าของเครื่องเลือกเอง
 
+## 0.4.8 · Stable
+
+สำหรับ [PR #53](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/53) ใช้การตรวจเฉพาะส่วนที่แก้ตามคำสั่งเจ้าของ ประกอบแพ็กเกจจาก main เฉพาะ parent `1e894f32019660a40689547c7649f6064447bd85` และหัวข้อ `[publish-stable-v0.4.8] Check every open Wolvesville tab for Android game buttons` ใช้ Android code 24 กับฐาน 0.4.7 code 23 ทั้งห้าแบบ ตรวจคีย์เดิม แฮชแพ็กเกจและเวอร์ชันทุกแพลตฟอร์ม คงสถานะการทดสอบเต็มชุดและการติดตั้งทับ APK ที่ลงนามเป็น `not_run` ตรวจ GitHub Latest และเว็บหลักหลังเปลี่ยน pin จาก ZIP ที่ตรวจแล้ว
+
 ## 0.4.7 · Stable
 
 เจ้าของอนุมัติการทดสอบเฉพาะส่วนในเครื่องและการประกอบแพ็กเกจบน main สำหรับ parent `f83461839aac16991bf1e1c5cb73ac405e7ec2fb` กับหัวข้อ `[publish-stable-v0.4.7] Open Android Cloud screens without a tab quota` เท่านั้น ตรวจฐาน 0.4.6 (22) ทั้งห้าแบบ ตรวจใบรับรองเดิม แพตช์ และไฟล์เผยแพร่ ใช้รหัส 23 สำหรับ Android บันทึก tests, signedUpgrade และ cloudEndurance เป็น not_run ห้ามใช้ผลทดสอบในเครื่องแทนผลติดตั้งทับบนอุปกรณ์ เมื่อเผยแพร่สำเร็จให้ post เปลี่ยน pin ผ่าน GitHub และตรวจเว็บหลักกับไฟล์ Stable
