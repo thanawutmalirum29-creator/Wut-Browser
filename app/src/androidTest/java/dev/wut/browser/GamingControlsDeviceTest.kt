@@ -67,16 +67,16 @@ class GamingControlsDeviceTest {
         val before = observation(seed)
         assertEquals(FullscreenMode.ASK, main { engine.settings.fullscreenMode })
 
-        tap(By.desc("Gaming mode"), "enter fullscreen for first choice")
+        quickAction("Gaming mode", "enter fullscreen for first choice")
         picker()
         capture("picker-cancel")
         tap(By.text("Cancel"), "cancel fullscreen choice")
         waitFor("Cancelled picker leaves normal browser controls") { !activity { it.gaming || it.fullscreenPicker } }
-        requireControl(By.desc("Gaming mode"), "normal browser control after cancellation")
+        requireControl(By.desc("Quick actions, drag to move"), "normal browser control after cancellation")
         assertSame(view, main { engine.webView(seed) })
         assertEquals(document, document(seed))
 
-        tap(By.desc("Gaming mode"), "enter fullscreen for unremembered choice")
+        quickAction("Gaming mode", "enter fullscreen for unremembered choice")
         picker()
         tap(By.text("Full screen with tabs"), "choose fullscreen with tabs without remembering")
         waitFor("With-tabs mode is active") { activity { it.gaming && it.fullscreenTabs && !it.fullscreenPicker } }
@@ -88,7 +88,7 @@ class GamingControlsDeviceTest {
         tap(By.desc("Exit full screen"), "exit unremembered fullscreen")
         waitFor("With-tabs mode exits") { !activity { it.gaming } }
 
-        tap(By.desc("Gaming mode"), "enter fullscreen and ask again")
+        quickAction("Gaming mode", "enter fullscreen and ask again")
         picker()
         val remember = requireControl(By.checkable(true), "Remember my choice switch")
         assertFalse("Remember begins unchecked on a new entry", remember.checked)
@@ -107,7 +107,7 @@ class GamingControlsDeviceTest {
             store.awaitIdle() && store.load().settings.fullscreenMode == FullscreenMode.PLAIN
         }
 
-        tap(By.desc("Gaming mode"), "enter using remembered choice")
+        quickAction("Gaming mode", "enter using remembered choice")
         waitFor("Remembered entry bypasses the picker") { activity { it.gaming && !it.fullscreenPicker && !it.fullscreenTabs } }
         systemFullscreenNotices.put(SystemFullscreenNotice.awaitAcknowledged(device, "gaming-remembered-entry"))
         requireControl(By.text("W"), "remembered plain fullscreen return control")
@@ -123,7 +123,7 @@ class GamingControlsDeviceTest {
         ready(seed)
         assertEquals("Encrypted preference survives Activity recreation", FullscreenMode.PLAIN, main { engine.settings.fullscreenMode })
         val afterRecreation = observation(seed)
-        tap(By.desc("Gaming mode"), "enter remembered mode after Activity recreation")
+        quickAction("Gaming mode", "enter remembered mode after Activity recreation")
         waitFor("Restored preference selects plain fullscreen") { activity { it.gaming && !it.fullscreenTabs && !it.fullscreenPicker } }
         systemFullscreenNotices.put(SystemFullscreenNotice.awaitAcknowledged(device, "gaming-restored-entry"))
         requireControl(By.text("W"), "plain fullscreen control after recreation")
@@ -132,7 +132,7 @@ class GamingControlsDeviceTest {
         assertTrue("Android Back was delivered once", device.pressBack())
         actions.put(JSONObject().put("action", "pressBack").put("purpose", "leave wrapper fullscreen").put("replayed", false))
         waitFor("Android Back returns to the browser controls") { !activity { it.gaming || it.fullscreenPicker } }
-        requireControl(By.desc("Gaming mode"), "normal browser control after Back")
+        requireControl(By.desc("Quick actions, drag to move"), "normal browser control after Back")
         assertEquals(afterRecreation.getString("documentId"), document(seed))
 
         current.put("before", before).put("beforeRecreation", beforeRecreation).put("afterRecreation", afterRecreation)
@@ -159,12 +159,12 @@ class GamingControlsDeviceTest {
             Rect(origin[0], origin[1], origin[0] + originalView.width, origin[1] + originalView.height)
         }
         assertTrue("The notice stays inside the page, away from the toolbar", visiblePage.contains(notice.bounds))
-        val gaming = requireControl(By.desc("Gaming mode"), "gaming control after suspension refusal")
-        val menu = requireControl(By.desc("Menu"), "menu after suspension refusal")
-        assertFalse(Rect.intersects(notice.bounds, gaming.bounds))
-        assertFalse(Rect.intersects(notice.bounds, menu.bounds))
+        val quick = requireControl(By.desc("Quick actions, drag to move"), "quick actions after suspension refusal")
+        val reload = requireControl(By.desc("Reload"), "toolbar after suspension refusal")
+        assertFalse(Rect.intersects(notice.bounds, quick.bounds))
+        assertFalse(Rect.intersects(notice.bounds, reload.bounds))
         current.put("suspensionNotice", notice.json()).put("noticePage", visiblePage.flattenToString())
-            .put("gamingControl", gaming.json()).put("menuControl", menu.json())
+            .put("quickActionsControl", quick.json()).put("reloadControl", reload.json())
         val extra = main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, isGame = true, select = false) }
         assertTrue("Owned metadata tab was accepted", extra.isNotEmpty())
         ownedTabs += extra
@@ -249,7 +249,7 @@ class GamingControlsDeviceTest {
             capture("popup-returned")
 
             assertEquals("Only the public origin is offered to the external browser", "${fixture.baseUrl}/", main { engine.signInStart(opener) })
-            tap(By.desc("Menu"), "open the native menu")
+            quickAction("Menu", "open the native menu")
             val signIn = "Open game for Google sign-in"
             revealSignIn(signIn)
             tap(By.text(signIn), "request the external sign-in explanation", expectedLabel = signIn)
@@ -424,7 +424,7 @@ class GamingControlsDeviceTest {
         requireControl(By.text("Games & favorites"), "native menu content")
         device.waitForIdle()
         if (observed(By.text(label), label, actionable = true) != null) return
-        val menu = By.pkg(context.packageName).scrollable(true).hasDescendant(By.text("Cloud Play"))
+        val menu = By.pkg(context.packageName).scrollable(true).hasDescendant(By.text("Games & favorites"))
         val bounds = requireControl(menu, "scrollable native menu", actionable = false).bounds
         val gesture = JSONObject().put("target", label).put("panel", bounds.flattenToString())
         current.put("menuScroll", gesture)
@@ -441,6 +441,11 @@ class GamingControlsDeviceTest {
             result?.enabled == true
         }
         return requireNotNull(result)
+    }
+
+    private fun quickAction(label: String, purpose: String) {
+        tap(By.desc("Quick actions, drag to move"), "show quick actions for $purpose")
+        tap(By.text(label), purpose, expectedLabel = label)
     }
 
     private fun tap(selector: BySelector, description: String, expectedLabel: String? = null) {
