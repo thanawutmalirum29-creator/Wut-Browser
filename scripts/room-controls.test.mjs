@@ -54,6 +54,13 @@ try {
   }
   await load('<button aria-label="คำเชิญใหม่"> </button><button>ข้อความ</button>')
   assert.equal((await inspect('INVITE'))[0],'ENVELOPE')
+  await load('<button aria-label="คำเชิญใหม่">✉</button><button aria-label="ข้อความ">✉</button>')
+  assert.equal((await inspect('INVITE'))?.[0],'ENVELOPE', 'Invitation name on the icon button')
+  for (const content of ['<button>✉</button>', '<button aria-label="ข้อความ">✉</button>',
+    '<button aria-label="คำเชิญใหม่">ยกเลิก</button>']) {
+    await load(content)
+    assert.equal(await inspect('INVITE'),null,content)
+  }
   // Two distinct targets in one pane. The button only exists after opening the envelope.
   await page.setViewportSize({width:176,height:396})
   const envelope = '<button id="mail"><span role="img" aria-label="คำเชิญเล่นเกม" style="display:block;width:25px;height:22px"></span></button>'
