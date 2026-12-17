@@ -53,7 +53,7 @@ collect_evidence() {
       done
     done
   done
-  for label in before open warning back google-return; do
+  for label in before open selected back google-return; do
     for extension in png xml; do
       copy_private "files/independent-popup-$label.$extension" "$out/independent-popup/$label.$extension" || true
     done

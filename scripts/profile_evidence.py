@@ -14,6 +14,7 @@ INDEPENDENT_CASES = {
     "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments": "matched_profile_matrix",
     "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions": "synthetic_auth_isolation",
     "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation": "popup_profile_sharing",
+    "closingRecyclesOnlyTheNumberAndKeepsTheOtherLogin": "session_number_reuse",
     "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile": "retained_profile_lifecycle",
     "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile": "independent_game_protection",
 }
