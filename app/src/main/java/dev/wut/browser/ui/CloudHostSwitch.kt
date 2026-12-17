@@ -150,20 +150,18 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text("Cloud Host")
-            if (mode != HostMode.FULL) Text(if (mode == HostMode.SINGLE) t("Single tab", "โหมดจอเดียว")
-                else t("Text only", "โหมดข้อความ"), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
+            if (mode == HostMode.TEXT) Text(t("Text only", "โหมดข้อความ"),
+                color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
             Text(when {
                 state == "ready" -> t("Listening · $sessions tabs", "รอการเชื่อมต่อ · $sessions แท็บ")
                 state == "connecting" && listenFailed -> DirectIssue.LISTEN.message(th)
                 state == "connecting" -> t("Preparing private host…", "กำลังเตรียมโฮสต์ส่วนตัว…")
                 state == "failed" -> t("Cannot start this host. Check the network and restart Wut.", "เปิดโฮสต์ไม่ได้ ตรวจเครือข่ายแล้วเปิด Wut ใหม่")
                 state == "permission" -> t("Allow notifications to show Stop.", "อนุญาตการแจ้งเตือนเพื่อแสดงปุ่มหยุด")
-                mode == HostMode.SINGLE -> t("One isolated game tab per start. Stop and turn on again for another tab.",
-                    "โฮสต์เกมได้ครั้งละหนึ่งแท็บในพื้นที่แยก ปิดแล้วเปิดโฮสต์ใหม่เพื่อเปลี่ยนแท็บ")
-                mode == HostMode.TEXT -> t("No WebView required. One public HTTPS page in text mode. No scripts, games or sign-in.",
-                    "ไม่ใช้ WebView เปิดเว็บ HTTPS สาธารณะแบบข้อความได้หนึ่งหน้า ไม่รองรับสคริปต์ เกม หรือการเข้าสู่ระบบ")
-                else -> t("Only paired devices can use your IP, data and battery. Silent tab images or direct video. Stop revokes access.",
-                    "เฉพาะเครื่องที่จับคู่จะใช้ IP อินเทอร์เน็ตและแบตเตอรี่ของคุณ ส่งภาพหรือวิดีโอจากแท็บโดยไม่มีเสียง กดหยุดเพื่อเพิกถอนสิทธิ์")
+                mode == HostMode.TEXT -> t("Open public HTTPS pages in text mode.", "เปิดเว็บ HTTPS สาธารณะแบบข้อความ")
+                mode == HostMode.COMPAT -> t("Tabs share site data on one paired device.",
+                    "แท็บของเครื่องรับเดียวกันใช้ข้อมูลเว็บไซต์ร่วมกัน")
+                else -> t("Each tab has its own profile.", "แยกโปรไฟล์แต่ละแท็บ")
             }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = running, onCheckedChange = { enabled ->
@@ -178,9 +176,6 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
             } else start()
         })
     }
-    if (!running && mode != HostMode.FULL) Text(t("Paired devices use your IP, data and battery. Stop revokes access.",
-        "เครื่องที่จับคู่จะใช้ IP อินเทอร์เน็ตและแบตเตอรี่ของคุณ กดหยุดเพื่อเพิกถอนสิทธิ์"),
-        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (state == "permission") {
         TextButton(onClick = {
             val manager = activity.getSystemService(NotificationManager::class.java)
@@ -301,7 +296,6 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         Text("RAM " + details.optLong("free") + "/" + details.optLong("total") + " MiB " + t("free", "ว่าง") +
             "   CPU " + details.optString("cpu", "—") + "%   " + t("Thermal level ", "ระดับความร้อน ") + details.optInt("thermal"), fontSize = 12.sp)
     }
-    if (details.optBoolean("warning")) Text(t("High resource use", "เครื่องใช้ทรัพยากรสูง"), color = MaterialTheme.colorScheme.error)
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     Text(t("Paired devices", "อุปกรณ์ที่จับคู่"))
     details.optJSONArray("devices")?.let { rows ->
@@ -311,6 +305,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
             val paused = row.getBoolean("paused")
             Text(row.getString("name") + " · " + handle.take(10) + " · " +
                 if (row.getBoolean("active")) t("Active", "เชื่อมต่ออยู่") else t("Idle", "ไม่ได้เชื่อมต่อ"), fontSize = 12.sp)
+            if (!paused && Build.VERSION.SDK_INT >= 34) AppSharing(activity, th, handle, details)
             Row {
                 TextButton({ if (paused) manage("resume",handle) else confirm = "disconnect" to handle }) {
                     Text(if (paused) t("Allow again", "อนุญาตอีกครั้ง") else t("Disconnect", "ตัดการเชื่อมต่อ"))

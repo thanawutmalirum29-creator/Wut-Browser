@@ -1,6 +1,8 @@
-# Wut Browser 0.4.7 · Stable
+# Wut Browser 0.4.7 · In development
 
-The Web launcher checks build identity independently of the version and activates updates after confirmation. See [release notes](docs/RELEASE_NOTES.md) for pairing and data retention and [local results](docs/WEB_047.md) for the test scope. Android dev.wut.browser code 23 keeps the existing production key and uses the five verified 0.4.6 (22) bases. Publish Web, Android, Windows, Linux and Cloud Host together. The [one-time packaging approval](docs/RELEASE_PIPELINE.md) covers this release only. Check GitHub Latest and the production pin for publication status.
+[PR #52 handoff](docs/HANDOFF_047.md) covers Android guest tabs, shared apps, local tests and release recovery. The last published Stable is 0.4.6.
+
+The Web launcher checks build identity independently of the version and activates updates after confirmation. See [release notes](docs/RELEASE_NOTES.md) for pairing and data retention and [local results](docs/WEB_047.md) for the test scope. Android dev.wut.browser code 23 keeps the existing production key and uses the five verified 0.4.6 (22) bases. Publish Web, Android, Windows, Linux and Cloud Host together. The [one-time packaging approval](docs/RELEASE_PIPELINE.md) applies only to the specified parent and exact squash title for #52. Close retires a dedicated session. Its number can be reused with a fresh identity. Legacy single-profile Android hosts still share site storage within their paired receiver. Check GitHub Latest and the production pin for publication status.
 
 ## 0.4.6 · Stable
 

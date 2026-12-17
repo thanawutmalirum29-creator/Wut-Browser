@@ -28,6 +28,13 @@ import dev.wut.browser.MainActivity
 import dev.wut.browser.R
 import kotlinx.coroutines.*
 
+internal suspend fun HostTunnel.install(context: Context) {
+    val config = ProxyConfig.Builder().addProxyRule(proxy).removeImplicitRules().build()
+    val applied = CompletableDeferred<Unit>()
+    ProxyController.getInstance().setProxyOverride(config, ContextCompat.getMainExecutor(context)) { applied.complete(Unit) }
+    withTimeout(10_000) { applied.await() }
+}
+
 /** Private, owner-initiated foreground work. Only a local stop action can end the service. */
 class CloudHostService : Service() {
     companion object {
@@ -37,12 +44,12 @@ class CloudHostService : Service() {
         const val START = "dev.wut.browser.host.START"
         const val BOOT = "dev.wut.browser.host.BOOT"
         const val STOP = "dev.wut.browser.host.STOP"
+        private const val STOP_APPS = "dev.wut.browser.host.STOP_APPS"
         private const val NOTICE = 1701
         const val MODE = "hostMode"
     }
 
     private var mode = HostMode.FULL
-    private var singleUsed = false
     private val recoverable get() = Build.VERSION.SDK_INT >= 33 && mode == HostMode.FULL
     private val restart get() = if (recoverable) START_STICKY else START_NOT_STICKY
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -69,10 +76,22 @@ class CloudHostService : Service() {
     }
     private val observer = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_SCREEN_OFF) {
+                peer?.stopApps()
+                report()
+                return
+            }
+            if (intent.action == Intent.ACTION_SCREEN_ON || intent.action == Intent.ACTION_USER_PRESENT) {
+                if (!terminating) sessions?.wakeDisplay()
+                return
+            }
             val op = intent.getStringExtra("op")
             val value = intent.getStringExtra("value").orEmpty()
             if (terminating) return
             when (op) {
+                "shareApps" -> peer?.allowApps(value,intent.getStringExtra("apps").orEmpty(),
+                    intent.getBooleanExtra("control",false))
+                "stopApps" -> peer?.stopApps()
                 "boot" -> if (recoverable) owner.option(op, value == "true")
                 "wake" -> owner.option(op, value == "true")
                 "stopTab", "pauseTab", "resumeTab" -> {
@@ -102,12 +121,22 @@ class CloudHostService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        ContextCompat.registerReceiver(this, observer, IntentFilter(QUERY), ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(this, observer, IntentFilter(QUERY).apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == STOP_APPS) {
+            peer?.stopApps()
+            if (state == "off") { stopSelf(); return START_NOT_STICKY }
+            report()
+            return restart
+        }
         if (intent?.action == STOP || !owner.notifications) {
             stopByOwner()
             return START_NOT_STICKY
@@ -177,9 +206,22 @@ class CloudHostService : Service() {
             "failed" -> if (th) "เริ่มไม่ได้" else "Unavailable"
             else -> if (th) "กำลังเชื่อมต่อ · $count แท็บ" else "Connecting · $count tabs"
         }
+        val apps = peer?.share
+        val label = if (apps == null) message else {
+            val mode = if (apps.mode == "control") (if (th) "ควบคุมแอป" else "Controlling apps")
+                else (if (th) "ดูแอป" else "Viewing apps")
+            mode + " · " + apps.owner.take(10)
+        }
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher).setContentTitle("Wut Cloud Host")
-            .setOnlyAlertOnce(true).setContentText(message)
+            .setOnlyAlertOnce(true).setContentText(label)
+            .apply {
+                if (apps != null) {
+                    val end = PendingIntent.getService(this@CloudHostService, 3,
+                        Intent(this@CloudHostService, CloudHostService::class.java).setAction(STOP_APPS),immutable)
+                    addAction(Notification.Action.Builder(null, if (th) "หยุดแชร์แอป" else "Stop sharing apps", end).build())
+                }
+            }
             .addAction(Notification.Action.Builder(null, if (th) "หยุด" else "Stop", stop).build())
             .setContentIntent(open).setOngoing(true).build()
     }
@@ -217,34 +259,16 @@ class CloudHostService : Service() {
         }
     }
 
-    private suspend fun applyHostProxy() {
-        val filter = HostTunnel().also { tunnel = it }
-        val config = ProxyConfig.Builder().addProxyRule(filter.proxy).removeImplicitRules().build()
-        val applied = CompletableDeferred<Unit>()
-        ProxyController.getInstance().setProxyOverride(config, ContextCompat.getMainExecutor(this)) { applied.complete(Unit) }
-        withTimeout(10_000) { applied.await() }
-    }
-
     private suspend fun startHost() {
-        if (mode != HostMode.TEXT) applyHostProxy()
+        if (mode != HostMode.TEXT) HostTunnel().also { tunnel = it }.install(this)
         val activation = requireNotNull(owner.activation)
         val saved = if (!recoverable) null else withContext(Dispatchers.IO) { store.hostCheckpoint(activation) }
         val interrupted = owner.interrupted
         if (saved != null) grants.restore(saved.getJSONObject("authority"), interrupted)
         val editor = if (mode == HostMode.TEXT) "" else assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
-        val tabs = HostSessions(SystemClock::elapsedRealtime) { profile, height, url ->
-            when (mode) {
-                HostMode.FULL -> HostedWebView(this, profile, height, url, editor)
-                HostMode.SINGLE -> {
-                    if (singleUsed) throw HostRejection("busy")
-                    singleUsed = true
-                    HostedWebView(this, profile, height, url, editor, guest = true)
-                }
-                HostMode.TEXT -> {
-                    if (sessions?.count != 0) throw HostRejection("busy")
-                    TextHostPage(height, url)
-                }
-            }
+        val tabs = HostSessions(SystemClock::elapsedRealtime, mode) { profile, height, url ->
+            if (mode == HostMode.TEXT) TextHostPage(height, url)
+            else HostedWebView(this, profile, height, url, editor, mode)
         }
         val retained = if (saved == null) emptySet() else tabs.restore(saved.getJSONArray("tabs"),
             grants.devices.filterValues { !it.paused }.keys)
@@ -260,7 +284,7 @@ class CloudHostService : Service() {
             val capabilities = withContext(Dispatchers.Default) { HostVideoCapabilities.discover() }
             if (sessions === tabs) tabs.videoCapabilities = capabilities
         }
-        tabs.allowRecovery = mode == HostMode.FULL
+        tabs.retireDormant = { HostedWebView.retireProfile(it, mode) }
         tabs.persist = { checkpoint() }
         checkpoint()
         interrupted.forEach { (id, op) -> owner.recorded(id, op) }
@@ -306,7 +330,7 @@ class CloudHostService : Service() {
     }
 
     private fun report() {
-        val label = state + (sessions?.count ?: 0)
+        val label = state + (sessions?.count ?: 0) + peer?.share?.owner + peer?.share?.mode
         if (!terminating && state != "off" && lastNotice != label && owner.notifications) {
             getSystemService(NotificationManager::class.java).notify(NOTICE,notification())
             lastNotice = label
@@ -338,6 +362,6 @@ class CloudHostService : Service() {
         report()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
-        if (mode == HostMode.SINGLE) HostDirectory.finishGuest(this)
+        if (mode.temporary) HostDirectory.finishGuest(this)
     }
 }

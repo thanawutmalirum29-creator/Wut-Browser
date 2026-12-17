@@ -4,26 +4,29 @@ import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 
 const source = readFileSync(new URL('../../app/src/main/assets/cloud/unified.js', import.meta.url), 'utf8')
+const policy = source.indexOf('  const nativePeer =')
+const request = source.indexOf('  async function request(', policy)
 const start = source.indexOf('  async function unavailable(')
 const end = source.indexOf('  async function poll(', start)
-assert.ok(start >= 0 && end > start)
+assert.ok(policy >= 0 && request > policy && start > request && end > start)
 
 async function explain(error, {direct = true, online = true, failures = 0, thai = false, streaming = null} = {}) {
   const scheduled = [], directories = [], initial = {host:'d'.repeat(64), token:'a'.repeat(64), opened:true}
+  const retry = {hidden:true}
   const context = vm.createContext({
     closed:false, retired:false, failures, state:'Online', session:structuredClone(initial), direct, streaming,
-    navigator:{onLine:online}, alternate:null, reason:null,
+    navigator:{onLine:online}, location:{hostname:'receiver.wut.invalid'}, alternate:null, reason:null,
     tr:(en,th) => thai ? th : en,
     status(value, reason) { context.state = value; context.reason = reason },
     schedule:delay => scheduled.push(delay), validHost:() => false,
     request:async path => { directories.push(path); return {hosts:[]} },
-    $:() => ({hidden:true})
+    $:selector => selector === '#retry' ? retry : {hidden:true}
   })
-  vm.runInContext(source.slice(start,end), context)
+  vm.runInContext(source.slice(policy,request) + source.slice(start,end), context)
   await context.unavailable(error)
   assert.deepEqual(context.session,initial,'status wording cannot replace the retained capability')
   assert.ok(directories.every(path => path === '/v1/hosts'),'status lookup cannot open a replacement session')
-  return {state:context.state, reason:context.reason, scheduled}
+  return {retired:context.retired, state:context.state, reason:context.reason, scheduled, retryVisible:!retry.hidden}
 }
 
 test('only an authenticated recovery marker describes Host restoration', async () => {
@@ -43,7 +46,25 @@ test('refusal and busy messages do not invent revocation, low memory or session 
     assert.equal(result.reason,'Connection refused. Check access on the Host. Keeping this tab…')
     assert.deepEqual(result.scheduled,[1000])
   }
-  assert.equal((await explain({status:429})).reason,'Connection busy. Retrying the same tab…')
+  const busy = await explain({status:429})
+  assert.equal(busy.reason,'Host busy. Retrying this tab with the saved pairing…')
+  assert.equal(busy.retryVisible,true)
+  assert.deepEqual(busy.scheduled,[1000])
+})
+
+test('only a paired per-start tab limit stops automatic retries', async () => {
+  const error = {status:429,reason:'peer',error:'single'}
+  const limit = await explain(error)
+  assert.match(limit.reason,/one tab per start/)
+  assert.equal(limit.retryVisible,true)
+  assert.deepEqual(limit.scheduled,[])
+  assert.equal(limit.retired,true)
+  const textHost = await explain({...error,error:'occupied'})
+  assert.match(textHost.reason,/Close that tab/)
+  assert.deepEqual(textHost.scheduled,[1000])
+  const gateway = await explain(error,{direct:false})
+  assert.doesNotMatch(gateway.reason,/one tab per start/)
+  assert.deepEqual(gateway.scheduled,[1000])
 })
 
 test('transport silence remains unconfirmed and preserves the existing bounded retry schedule', async () => {

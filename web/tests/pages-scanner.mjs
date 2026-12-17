@@ -30,21 +30,27 @@ for (const name of selectEngines(process.argv[2])) {
     await page.selectOption('#language','th');
     await page.click('[data-nav=home]');
     await page.click('#cloud-play summary');
+    assert.equal(await page.locator('button#scan-now').count(),1);
     await page.click('#manual-pair summary');
     await page.fill('#direct-code','WUT2.' + Buffer.from(JSON.stringify({protocol:'wut-peer-v2',
       scope:'tabs',relay:true,seededGrant:true,id:'a'.repeat(64),token:'b'.repeat(64),
       expires:Date.now()+300000})).toString('base64url'));
     await page.click('#direct-connect');
-    await page.waitForFunction(()=>document.querySelector('#direct-status').textContent.includes('หน้าสแกน Wut'));
+    await page.waitForFunction(()=>!document.querySelector('#direct-connect').disabled);
     assert.equal(await page.inputValue('#direct-code'),'');
     assert.equal(await page.locator('#scanner-help a').getAttribute('href'),scanner+'/');
-    assert.deepEqual(traffic,[]);
-    await page.click('#close-cloud');
+    assert.ok(traffic.length >= 1)
+    for(const [method,url,referrer] of traffic) {
+      assert.ok(['OPTIONS','POST'].includes(method))
+      assert.equal(url,scanner+'/route/'+'a'.repeat(64))
+      assert.equal(referrer,undefined)
+    }
+    traffic.length=0;
     const opened = context.waitForEvent('page');
-    await page.tap('#scan-now');
+    await page.tap('#scanner-help a');
     const popup = await opened;
     await popup.waitForSelector('h1');
-    assert.deepEqual(traffic,[['GET',scanner+'/',undefined]]);
+    assert.deepEqual(traffic.filter(([method])=>method==='GET'),[['GET',scanner+'/',undefined]]);
     assert.equal(await popup.evaluate(()=>opener === null && !document.referrer),true);
     console.log(name,'Pages opened the trusted scanner with no code, referrer or opener');
   } finally { await browser.close(); }

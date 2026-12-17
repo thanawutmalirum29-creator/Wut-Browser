@@ -8,7 +8,7 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ## 0.4.7 · Stable
 
-เจ้าของอนุมัติการทดสอบเฉพาะส่วนในเครื่องและการประกอบแพ็กเกจบน main สำหรับ parent `eb0fb69d252e889fb8f097da8821d76da271e751` กับหัวข้อ `[publish-stable-v0.4.7] Update installed Web builds and repair QR pairing` เท่านั้น ตรวจฐาน 0.4.6 (22) ทั้งห้าแบบ ตรวจใบรับรองเดิม แพตช์ และไฟล์เผยแพร่ ใช้รหัส 23 สำหรับ Android บันทึก tests, signedUpgrade และ cloudEndurance เป็น not_run ห้ามใช้ผลทดสอบในเครื่องแทนผลติดตั้งทับบนอุปกรณ์ เมื่อเผยแพร่สำเร็จให้ post เปลี่ยน pin ผ่าน GitHub และตรวจเว็บหลักกับไฟล์ Stable
+เจ้าของอนุมัติการทดสอบเฉพาะส่วนในเครื่องและการประกอบแพ็กเกจบน main สำหรับ parent `f83461839aac16991bf1e1c5cb73ac405e7ec2fb` กับหัวข้อ `[publish-stable-v0.4.7] Open Android Cloud screens without a tab quota` เท่านั้น ตรวจฐาน 0.4.6 (22) ทั้งห้าแบบ ตรวจใบรับรองเดิม แพตช์ และไฟล์เผยแพร่ ใช้รหัส 23 สำหรับ Android บันทึก tests, signedUpgrade และ cloudEndurance เป็น not_run ห้ามใช้ผลทดสอบในเครื่องแทนผลติดตั้งทับบนอุปกรณ์ เมื่อเผยแพร่สำเร็จให้ post เปลี่ยน pin ผ่าน GitHub และตรวจเว็บหลักกับไฟล์ Stable
 
 ## 0.4.6 · Stable
 

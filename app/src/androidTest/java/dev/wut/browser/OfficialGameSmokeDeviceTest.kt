@@ -50,7 +50,7 @@ class OfficialGameSmokeDeviceTest {
         var failure: Throwable? = null
         try {
             scenario = ActivityScenario.launch(MainActivity::class.java)
-            scenario.onActivity { engine = it.engine }
+            engine = scenario.awaitSystemEngine()
             waitFor("Encrypted smoke session and network route ready", 30_000) {
                 main { engine?.let { it.sessionReady && it.networkReady } == true }
             }

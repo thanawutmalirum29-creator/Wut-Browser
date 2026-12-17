@@ -36,13 +36,16 @@ internal data class HostViewport(val width: Int, val height: Int) {
 internal interface HostPage : AutoCloseable {
     val title: String
     val url: String
+    val supportsVideo: Boolean get() = true
+    suspend fun ready() {}
     fun preserve() = close()
     fun health() {}
+    fun wakeDisplay() {}
     fun publisher(plan: VideoPlan): TabPublisher = throw HostRejection("unsupported")
     suspend fun thumbnail(): String? = null
-    fun navigate(url: String)
-    fun history(op: String)
-    fun resize(height: Int, viewport: HostViewport?)
+    suspend fun navigate(url: String)
+    suspend fun history(op: String)
+    suspend fun resize(height: Int, viewport: HostViewport?)
     suspend fun input(command: JSONObject): JSONObject
     suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject
 }
@@ -55,6 +58,7 @@ internal class HostRejection(val code: String) : Exception()
  */
 internal class HostSessions(
     private val now: () -> Long,
+    private val mode: HostMode = HostMode.FULL,
     private val create: (profile: String, height: Int, url: String) -> HostPage,
 ) : AutoCloseable {
     private inner class Tab(val page: HostPage, var seen: Long, val owner: String, val profile: String,
@@ -76,9 +80,10 @@ internal class HostSessions(
     private val dormant = mutableMapOf<String, JSONObject>()
     private val ended = mutableMapOf<String, Long>()
     var persist: suspend () -> Unit = {}
-    var allowRecovery = false
+    var retireDormant: (String) -> Unit = {}
     val resting get() = dormant.size
     fun health() = tabs.values.forEach { it.page.health() }
+    fun wakeDisplay() = tabs.values.filterNot { it.muted }.forEach { it.page.wakeDisplay() }
     private fun record(key: String, t: Tab) =
         JSONObject().put("session", key).put("owner", t.owner)
             .put("id", t.tabId).put("profile", t.profile).put("url", t.page.url)
@@ -93,7 +98,7 @@ internal class HostSessions(
         }
     }
     fun restore(saved: JSONArray, owners: Set<String>): Set<String> {
-        check(tabs.isEmpty() && dormant.isEmpty())
+        check(mode == HostMode.FULL && tabs.isEmpty() && dormant.isEmpty())
         val profiles = mutableSetOf<String>()
         val validated = mutableMapOf<String,JSONObject>()
         repeat(saved.length()) { i ->
@@ -132,14 +137,14 @@ internal class HostSessions(
     }
 
     private fun videoRates(tab: Tab, size: HostViewport = tab.videoSize): List<Int> {
-        if (tab.muted || load.level == 2 || tabs.values.any { it !== tab && it.video.active }) return emptyList()
+        if (!tab.page.supportsVideo || tab.muted || load.level == 2 || tabs.values.any { it !== tab && it.video.active }) return emptyList()
         return listOf(15, 30).filter { videoCapabilities.encoders(size, it).isNotEmpty() }
     }
 
     fun dashboard() = JSONArray().apply {
         tabs.forEach { (key,t) ->
             val size = t.videoSize
-            val mode = videoCapabilities.best(size)
+            val mode = if (t.page.supportsVideo) videoCapabilities.best(size) else null
             put(JSONObject().put("key",key).put("title",t.page.title.take(80))
                 .put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)
                 .put("sentFps",if (t.video.active) null else t.sentFrames.rate()).put("video",t.video.active)
@@ -154,6 +159,24 @@ internal class HostSessions(
     }
     private var stopped = false
     val count get() = tabs.size
+
+    fun availability() = JSONObject().put("sessions", count).put("unbounded", true)
+        .put("capacity", JSONObject.NULL)
+
+    // A legacy WebView has one cookie store per process. Pin that temporary
+    // store to the authenticated receiver for its entire lifetime, even if
+    // all its tabs close or the first construction fails. Never use it on
+    // an anonymous gateway. Profile-capable providers isolate every tab.
+    private var compatibilityOwner: String? = null
+
+    private fun newPage(owner: String, profile: String, height: Int, url: String): HostPage {
+        if (mode == HostMode.COMPAT) {
+            if (!PeerWire.hex.matches(owner) || (compatibilityOwner != null && compatibilityOwner != owner))
+                throw HostRejection("denied")
+            compatibilityOwner = owner
+        }
+        return create(profile, height, url)
+    }
 
     private fun website(task: JSONObject) = task.getString("url").also { require(HostEgress.allowed(it)) }
     private fun height(task: JSONObject) = task.getInt("height").also {
@@ -170,7 +193,10 @@ internal class HostSessions(
     }
 
     fun disconnect(owner: String) {
-        dormant.entries.removeAll { it.value.getString("owner") == owner }
+        dormant.filterValues { it.getString("owner") == owner }.forEach { (id, row) ->
+            dormant.remove(id)
+            retireDormant(row.getString("profile"))
+        }
         tabs.filterValues { it.owner == owner }.keys.toList().forEach(::remove)
     }
 
@@ -242,6 +268,7 @@ internal class HostSessions(
                     // replacement while the encrypted removal is being saved.
                     ended[session] = now()
                     persist()
+                    retireDormant(saved.getString("profile"))
                     return JSONObject()
                 }
                 // Do not open any website on boot or replay an input on reconnect.
@@ -249,7 +276,7 @@ internal class HostSessions(
                 val profile = saved.getString("profile")
                 val h = saved.getInt("height")
                 val view = saved.optJSONObject("view")?.let { HostViewport.from(it) }
-                val page = create(profile, h, website(saved))
+                val page = newPage(owner, profile, h, website(saved))
                 Tab(page, now(), owner, profile, saved.getString("id"), h, view).also {
                     it.seq = saved.getLong("seq")
                     it.muted = saved.optBoolean("muted")
@@ -261,7 +288,7 @@ internal class HostSessions(
                 if (op != "open") throw HostRejection("gone")
                 val profile = "host-${UUID.randomUUID()}"
                 val h = height(task)
-                val page = create(profile, h, website(task))
+                val page = newPage(owner, profile, h, website(task))
                 Tab(page, now(), owner, profile, task.optString("id"), h).also { tabs[session] = it }
             }
         }
@@ -276,6 +303,8 @@ internal class HostSessions(
         tab.pending++
         try {
             val page = tab.page
+            page.ready()
+            if (tabs[session] !== tab) throw HostRejection("gone")
             val reply = if (op == "frame") {
                 if (hiddenMetadata(task)) tab.video.stop()
                 if (task.has("videoId") && task.optBoolean("metadataOnly")) {
@@ -287,8 +316,10 @@ internal class HostSessions(
                 if (!task.optBoolean("metadataOnly") && tab.video.active) tab.video.stop()
                 // A slow capture or JPEG encoder must never hold the control queue.
                 if (task.optBoolean("metadataOnly") || tab.muted) JSONObject()
+                // A suspended receiver can resume while its previous capture is in flight.
+                // The tab is healthy. Keep its sequence and never queue another capture.
+                else if (!tab.capture.tryLock()) JSONObject().put("framePending", true)
                 else {
-                    if (!tab.capture.tryLock()) throw HostRejection("busy")
                     try {
                         val capture = task.optJSONObject("capture")
                         val limit = capture?.getInt("height")
@@ -346,6 +377,9 @@ internal class HostSessions(
                 result.put("sentFps", tab.sentFrames.rate()).put("snapshotLoad", load.level).put("paused", tab.muted)
             }
             return result
+        } catch (e: HostRejection) {
+            if (e.code == "gone" && tabs[session] === tab) remove(session)
+            throw e
         } finally { tab.pending-- }
     }
 
@@ -387,9 +421,9 @@ internal class HostSessions(
         val time = now()
         ended.entries.removeAll { time - it.value >= 180_000 }
         tabs.entries.toList().forEach { (id, tab) ->
-            if (time - tab.seen >= 180_000 && tab.pending == 0 && allowRecovery && PeerWire.hex.matches(tab.owner)) {
-                // Release the virtual display after a long outage but retain the
-                // encrypted profile binding for this exact paired owner only.
+            if (time - tab.seen >= 180_000 && tab.pending == 0 && mode != HostMode.TEXT && PeerWire.hex.matches(tab.owner)) {
+                // Sleep can outlast the display lease. Reattach the same profile for this
+                // paired receiver. Only FULL can restore it across host process restarts.
                 dormant[id] = record(id,tab)
                 tabs.remove(id)
                 tab.page.preserve()
@@ -405,6 +439,7 @@ internal class HostSessions(
     }
     override fun close() {
         stopped = true
+        dormant.values.forEach { retireDormant(it.getString("profile")) }
         dormant.clear()
         tabs.keys.toList().forEach(::remove)
         ended.clear()

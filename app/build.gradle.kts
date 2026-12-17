@@ -65,15 +65,16 @@ android {
     lint { abortOnError = true }
     // System picker tests require the separate chart fixture on a disposable API 35 emulator.
     if (providers.gradleProperty("wutProjectionTests").orNull == "true") {
-        sourceSets.getByName("androidTest").java.srcDir("src/projectionTest/java")
+        sourceSets.getByName("androidTest").kotlin.srcDir("src/projectionTest/java")
     }
     if (networkFixtures) {
         sourceSets.getByName("debug") {
             manifest.srcFile("src/networkFixtures/AndroidManifest.xml")
+            assets.srcDir("src/networkFixtures/assets")
             res.srcDir("src/networkFixtures/res")
-            res.srcDir(networkFixtureOutput.map { it.dir("debugRes") })
+            res.srcDir(networkFixtureOutput.get().dir("debugRes").asFile)
         }
-        sourceSets.getByName("androidTest").assets.srcDir(networkFixtureOutput.map { it.dir("testAssets") })
+        sourceSets.getByName("androidTest").assets.srcDir(networkFixtureOutput.get().dir("testAssets").asFile)
     }
 }
 
@@ -119,4 +120,15 @@ dependencies {
     androidTestImplementation("androidx.test:core-ktx:1.7.0")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
     androidTestImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+}
+
+// Opt-in browser integration. The simulated windows and pipe are debug test code only.
+tasks.register<Exec>("sharedAppsBrowserTest") {
+    group = "verification"
+    description = "Test the built web receiver against the Android JVM host via local Miniflare"
+    val host = tasks.named<Test>("testDebugUnitTest").get().classpath
+    inputs.files(host)
+    workingDir(rootDir)
+    commandLine("node", "--test", "cloud/scan/shared-apps.mjs")
+    doFirst { environment("CLASSPATH", host.asPath) }
 }

@@ -1,8 +1,8 @@
 package dev.wut.browser.core
 
 import org.junit.Assert.*
-import org.junit.Assume.assumeTrue
 import org.junit.Test
+import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.math.abs
@@ -46,17 +46,23 @@ class RoomControlsTest {
         }
     }
 
-    // Optional private, local-only screenshots. Never add game captures, names or profiles to the repo.
+    // Exercise all targets on clean CI checkouts. When supplied, private
+    // captures go through exactly the same assertions in a second pass.
     @Test fun referenceScreensAtMultipleScales() {
-        val dir = System.getenv("WUT_ROOM_FIXTURES")
-        assumeTrue(dir != null)
+        checkScales(::roomTestFrame)
+        System.getenv("WUT_ROOM_FIXTURES")?.let { dir ->
+            checkScales { name -> ImageIO.read(File(dir, "$name.jpg")) }
+        }
+    }
+
+    private fun checkScales(frame: (String) -> BufferedImage) {
         val cases = mapOf("room" to RoomPoint(RoomTarget.START,.857f,.784f),
             "lobby" to RoomPoint(RoomTarget.ENVELOPE,.104f,.811f),
             "invitation" to RoomPoint(RoomTarget.JOIN,.863f,.636f), "overlay" to null,
             "continue" to RoomPoint(RoomTarget.CONTINUE,.5f,.619f),
             "replay" to RoomPoint(RoomTarget.REPLAY,.567f,.95f))
         for (width in listOf(574,480,640,360)) for ((name,expected) in cases) {
-            val source = ImageIO.read(File(dir,"$name.jpg"))
+            val source = frame(name)
             val sourceHeight = if (name in listOf("continue","replay")) 966 else 746
             val h = sourceHeight*width/574
             val data = IntArray(width*h) { i -> source.getRGB(i%width*574/width,129+i/width*sourceHeight/h) }

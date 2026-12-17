@@ -2,7 +2,7 @@
 
 The dedicated Workers service serves the existing Web scanner, stores no frames and has no public host directory. Its only upstream is a live socket from the owner. Use the existing Web app on the separate origin. The legacy production Pages pin is unchanged.
 
-The operator approves this separate deployment. A registration must prove ownership of the route ID. Only the owner socket can set the per-session allowlist of double-hashed WUT2 packet handles. The Worker requests it again after hibernation. Browser requests must be from the scanner origin. Native requests omit Origin. The host still verifies AES-GCM, freshness, ticket use, grants, revocation and replay protection. The relay sees routing metadata, packet sizes and times. An untrusted relay can deny service. Never send QR contents or credentials to support.
+The operator approves this separate deployment. A registration must prove ownership of the route ID. Only the owner socket can set the per-session allowlist of double-hashed WUT2 packet handles. The Worker requests it again after hibernation. The proposed update accepts binary POST requests from the scanner origin and the exact https://wut-browser-web.pages.dev origin. The Pages origin can preflight Content-Type and read X-Wut-Length. Host registration still rejects browser origins. Native requests omit Origin. The host still verifies AES-GCM, freshness, ticket use, grants, revocation and replay protection. The relay sees routing metadata, packet sizes and times. An untrusted relay can deny service. Never send QR contents or credentials to support.
 
 ## Release
 
@@ -13,3 +13,6 @@ Bundle the exact HTTPS origin of the created service as relay in the Android ass
 ## Local check
 
 Use npm ci in web, cloud, cloud/public, desktop and cloud/scan. From web build with WUT_WEB_CHANNEL=stable and WUT_SCAN_ORIGIN=https://wut-scan-qr.fixture.workers.dev using npm run build:source. From repository root run WUT_CHROMIUM=/usr/bin/chromium node --test cloud/scan/local.test.mjs. That test intercepts all browser requests locally and runs the room in Miniflare. It exercises an actual QR through synthetic camera frames, persisted host selection and a local tab fixture, including a JPEG and a keyboard acknowledgement. It contacts no deployed host.
+
+
+Run `bash gradlew :app:sharedAppsBrowserTest` after building the primary Pages bundle with its pinned Stable archive. Chromium scans a simulated camera image and WebKit imports a PNG. Both use the local Worker, Android JVM pairing code and simulated app windows. The test checks that sharing still requires a separate device grant while the host has twelve open tabs and can accept more. See [the handoff](../../docs/HANDOFF_047.md).

@@ -78,6 +78,23 @@ class TabStore {
     catch (error) { this.rows.delete(id); if (!known) this.instances.delete(key); throw error }
     return row
   }
+  retire(id) {
+    const row = this.rows.get(id)
+    if (!row) return
+    const preferenceKey = 'tab/' + id
+    const previous = this.quality.get(preferenceKey)
+    const keys = [...this.instances].filter(([, profile]) => profile === row.profileId)
+    this.rows.delete(id)
+    this.quality.delete(preferenceKey)
+    for (const [key] of keys) this.instances.delete(key)
+    try { this.save() } catch (error) {
+      this.rows.set(id, row)
+      if (previous) this.quality.set(preferenceKey, previous)
+      for (const entry of keys) this.instances.set(...entry)
+      throw error
+    }
+    return row
+  }
   save() {
     const temp = this.file + '.tmp'
     fs.writeFileSync(temp, JSON.stringify({version:1, instances:[...this.instances], tabs:[...this.rows.values()], quality:[...this.quality]}), {mode:0o600, flush:true})
@@ -429,18 +446,12 @@ function createTabs(window, directory, fullscreen) {
       }
       return control(wc, cmd)
     },
-    close(id) {
-      const row = store.rows.get(id)
+    async close(id) {
+      const row = store.retire(id)
       if (!row) return
-      const previous = store.quality.get('tab/' + id)
-      store.rows.delete(id)
-      store.quality.delete('tab/' + id)
-      try { store.save() } catch (error) {
-        store.rows.set(id, row)
-        if (previous) store.quality.set('tab/' + id, previous)
-        throw error
-      }
       detach(id)
+      // Never reuse this partition, even if Chromium defers clearing its data.
+      await session.fromPartition('persist:wut-tab-' + row.profileId).clearData()
     }
   }
 }

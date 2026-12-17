@@ -13,7 +13,9 @@ import java.util.UUID
 
 /** Choose a renderer before starting the private host process. A remote peer cannot select it. */
 internal enum class HostMode {
-    FULL, SINGLE, TEXT;
+    FULL, GUEST, COMPAT, TEXT;
+
+    val temporary get() = this == GUEST || this == COMPAT
 
     companion object {
         fun detect(context: Context): HostMode = runCatching {
@@ -22,12 +24,17 @@ internal enum class HostMode {
             if (!separateStorage || !listOf(WebViewFeature.PROXY_OVERRIDE,
                     WebViewFeature.DOCUMENT_START_SCRIPT, WebViewFeature.MUTE_AUDIO)
                     .all(WebViewFeature::isFeatureSupported)) return@runCatching TEXT
-            // Framework ServiceWorkerController is available on every supported Android
-            // release. Only the full renderer needs per-profile WebKit controls.
-            if (listOf(WebViewFeature.MULTI_PROFILE, WebViewFeature.DELETE_BROWSING_DATA,
-                    WebViewFeature.SERVICE_WORKER_BASIC_USAGE, WebViewFeature.SERVICE_WORKER_FILE_ACCESS,
-                    WebViewFeature.SERVICE_WORKER_CONTENT_ACCESS, WebViewFeature.SERVICE_WORKER_BLOCK_NETWORK_LOADS)
-                    .all(WebViewFeature::isFeatureSupported)) FULL else SINGLE
+            // Some providers support profiles but lack asynchronous browsing-data
+            // deletion. Give those providers profiles in a disposable directory.
+            val profiles = listOf(WebViewFeature.MULTI_PROFILE,
+                WebViewFeature.SERVICE_WORKER_BASIC_USAGE, WebViewFeature.SERVICE_WORKER_FILE_ACCESS,
+                WebViewFeature.SERVICE_WORKER_CONTENT_ACCESS, WebViewFeature.SERVICE_WORKER_BLOCK_NETWORK_LOADS)
+                .all(WebViewFeature::isFeatureSupported)
+            when {
+                !profiles -> COMPAT
+                WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA) -> FULL
+                else -> GUEST
+            }
         }.getOrDefault(TEXT)
     }
 }
@@ -58,7 +65,7 @@ internal object HostDirectory {
             File(context.cacheDir, "webview_$old").deleteRecursively()
             issued.edit().remove("suffix").apply()
         }
-        val suffix = if (mode == HostMode.SINGLE) {
+        val suffix = if (mode.temporary) {
             val name = "wut_guest_" + UUID.randomUUID().toString().replace("-", "")
             check(issued.edit().putString("suffix", name).commit())
             name
@@ -74,6 +81,6 @@ internal object HostDirectory {
     fun finishGuest(context: Context) {
         // A directory suffix is immutable for the lifetime of a WebView process.
         // After service teardown, end only the disposable process, never the browser.
-        if (configured == HostMode.SINGLE && inHostProcess(context)) Process.killProcess(Process.myPid())
+        if (configured?.temporary == true && inHostProcess(context)) Process.killProcess(Process.myPid())
     }
 }

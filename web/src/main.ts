@@ -118,10 +118,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         ${text('playOptions','h2','id="play-options" class="sr-only"')}
         <div id="cloud-shade" hidden></div>
         <div class="cloud-tile">
-        ${useScannerSite ? `<a id="scan-now" class="button" ${scanner}>` : '<button id="scan-now" type="button">'}
+        <button id="scan-now" type="button">
           ${glyph('M3 9V3h6v6zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM21 15v2M15 21h2M21 21h.1')}
           ${text('scanNow')}
-        ${useScannerSite ? '</a>' : '</button>'}
+        </button>
         <details id="cloud-play">
           <summary>
             <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
@@ -134,23 +134,17 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           </summary>
           <div class="cloud-body">
             <div id="direct-status" role="status"></div>
-            ${useScannerSite ? `<div id="scanner-help">
-              <a class="button primary" ${scanner}>${text('scannerLink')}</a>
-              ${text('peerInvite','p','class="hint"')}
-              ${text('scannerHint','p','class="hint"')}
-            </div>` : ''}
+            <div id="direct-saved"></div>
             <div class="ready-actions" hidden>
               <button type="button" class="primary" id="play-now"></button>
               <button type="button" id="test-host" hidden>${text('testHost')}</button>
             </div>
-            <div id="direct-saved"></div>
             <div class="pair-tools">
               <button type="button" class="primary" id="direct-camera">${text('camera')}</button>
               <button type="button" id="direct-qr">${text('directQR')}</button>
             </div>
             <video id="camera-view" muted playsinline hidden></video>
             <input type="file" hidden id="direct-image" accept="image/png,image/jpeg,image/webp">
-            ${text('hostWarning','p','class="hint"')}
             <details id="manual-pair">
               <summary>${text('directAdd')}</summary>
               <div class="cloud-controls">
@@ -162,6 +156,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
               <label for="peer-relay">${text('relayTrusted')}</label>
               <input id="peer-relay" type="url" spellcheck="false" autocomplete="off" maxlength="261" placeholder="https://relay.example.org">
               <p class="hint">${text('relayScope')}</p></details>`}
+            ${useScannerSite ? `<div id="scanner-help">
+              <a class="button quiet" ${scanner}>${text('scannerLink')}</a>
+              ${text('scannerHint','p','class="hint"')}
+            </div>` : ''}
             <section id="direct-report" hidden>
               <button type="button" id="show-report" aria-expanded="false" aria-controls="report-body">${text('diagnoseHost')}</button>
               <div id="report-body" hidden><small></small>
@@ -474,9 +472,8 @@ function renderPanes(): void {
     bar.appendChild(button);
   };
   add('', t('allPanes'));
-  let index = 0;
   panes.forEach((pane, id) => {
-    add(id, ++index + ' · ' + pane.querySelector('strong')!.textContent);
+    add(id, pane.dataset.sessionNumber + ' · ' + pane.querySelector('strong')!.textContent);
   });
   bar.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
@@ -820,11 +817,23 @@ function requestPane(url: string, name: string, target = compute.value, cardId?:
   if (target !== 'lab' && !(target === 'local' && desktop) && !url.startsWith('https://')) {
     toast(t('embedHttps')); return;
   }
-  if (cardId && target !== 'lab') {
-    const existing = [...panes].find(([, item]) => item.dataset.instance === cardId && item.dataset.target === target);
-    if (existing) { focusPane(existing[0]); navigate('workspace'); return; }
-  }
-  addPane(url, name, target, undefined, cardId);
+  // A saved card may already have a live desktop partition. Additional opens
+  // always get their own partition, including a second copy of the same game.
+  const inUse = cardId && [...panes.values()].some(p => p.dataset.instance === cardId && p.dataset.target === target);
+  addPane(url, name, target, undefined, inUse ? undefined : cardId);
+}
+
+const numberKey = (id: string) => 'wut.pane.number.' + id;
+function sessionNumber(id: string, existing: Map<string, HTMLElement>): string {
+  const used = new Set([...existing.values()].map(p => p.dataset.sessionNumber));
+  try {
+    const saved = (desktop ? localStorage : sessionStorage).getItem(numberKey(id));
+    if (saved && /^[1-9][0-9]*$/.test(saved) && Number.isSafeInteger(Number(saved)) && !used.has(saved)) return saved;
+  } catch { /* Memory-only mode. */ }
+  let number = 1;
+  while (used.has(String(number))) number++;
+  try { (desktop ? localStorage : sessionStorage).setItem(numberKey(id), String(number)); } catch {}
+  return String(number);
 }
 
 function addPane(url: string, name: string, target: string, restored?: { id: string; launcherId: string; instance?: string }, instance = restored?.instance): void {
@@ -835,6 +844,7 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   if (session.panes.has(id)) return;
   const pane = document.createElement('article');
   pane.className = 'pane';
+  pane.dataset.sessionNumber = sessionNumber(id, session.panes);
   if (instance) pane.dataset.instance = instance;
   pane.dataset.target = target;
   pane.hidden = group !== activeId;
@@ -924,7 +934,22 @@ document.addEventListener('click', event => {
   if(button.dataset.paneUrl) { record(button.dataset.paneUrl,new URL(button.dataset.paneUrl).hostname); return; }
   if(button.dataset.closePane) {
     const id=button.dataset.closePane;
-    confirmAction(t('closePane'),t('closePaneBody'),()=>{const pane = panes.get(id); if (!pane) return; tabs.command(pane, 'close'); pane.remove(); panes.delete(id); if (focusedPane === id) focusedPane = [...panes.keys()].at(-1) ?? ''; render();},t('closePane')); return;
+    confirmAction(t('closePane'), t('closePaneBody'), () => {
+      const pane = panes.get(id);
+      if (!pane) return;
+      const closing = tabs.command(pane, 'close');
+      panes.delete(id);
+      try { (desktop ? localStorage : sessionStorage).removeItem(numberKey(id)); } catch {}
+      if (focusedPane === id) focusedPane = [...panes.keys()].at(-1) ?? '';
+      // Keep Direct's transport alive until the close has reached the host.
+      pane.hidden = true;
+      if (closing) {
+        const timeout = window.setTimeout(() => pane.remove(), 5000);
+        void closing.finally(() => { clearTimeout(timeout); pane.remove(); });
+      } else pane.remove();
+      render();
+    }, t('closePane'));
+    return;
   }
   const c=store.state.cards.find(c=>c.id===button.dataset.cardId);
   if(!c) return;
@@ -994,7 +1019,7 @@ cloudPanel.addEventListener('toggle', () => {
     $<HTMLInputElement>('#direct-code').value = '';
   }
 });
-if (!useScannerSite) $('#scan-now').onclick = () => {
+$('#scan-now').onclick = () => {
   cloudPanel.open = true;
   const camera = $('#direct-camera');
   (camera.hidden ? $('#direct-qr') : camera).click();

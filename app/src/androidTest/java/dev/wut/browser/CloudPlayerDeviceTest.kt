@@ -59,6 +59,7 @@ class CloudPlayerDeviceTest {
             profiles = previous.profiles, profileOperations = previous.profileOperations))
         assertTrue(store.awaitIdle())
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.awaitSystemEngine()
             lateinit var view: WebView
             val expanded = AtomicBoolean()
             await("System route applied before attaching receiver") {
@@ -162,6 +163,7 @@ class CloudPlayerDeviceTest {
 
     @Test fun clockPreviewNeedsConsentAndClearsOnStop() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.awaitSystemEngine()
             await("Browser ready before opening the local viewer") {
                 var ready = false
                 scenario.onActivity { ready = it.engine.sessionReady && it.engine.networkReady }

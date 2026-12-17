@@ -54,7 +54,7 @@ class IndependentSessionDeviceTest {
         ))
         assertTrue("Controlled snapshot and any pending retirement intents saved", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Session and acknowledged system route ready") { main { engine.sessionReady && engine.networkReady } }
         assertTrue("Canonical independent-session lane requires MULTI_PROFILE", main { engine.multiProfileSupported })
         main { engine.selectTab(seed) }
@@ -109,26 +109,17 @@ class IndependentSessionDeviceTest {
                 val elapsed = SystemClock.elapsedRealtime() - wallStart
                 val cpu = Process.getElapsedCpuTime() - cpuStart
                 val panes = JSONArray()
-                for (requested in listOf(1, 2, minOf(4, count), 1)) {
+                for (requested in listOf(1, 2, minOf(4, count), count, 1)) {
                     main {
-                        val before = engine.visibleIds.toSet()
                         val budget = engine.resourceGuidance.maxVisiblePanes
                         engine.setVisibleTabs(ids.take(requested))
-                        val gated = requested > before.size && requested > budget
-                        if (gated) {
-                            assertEquals(before, engine.visibleIds)
-                            assertEquals(requested, engine.tabWarning?.panes)
-                            engine.respondToTabWarning(false)
-                            assertEquals(before, engine.visibleIds)
-                        }
-                        else assertEquals(ids.take(requested).toSet(), engine.visibleIds)
+                        assertEquals(ids.take(requested), engine.visibleIds.toList())
                         panes.put(JSONObject().put("requested", requested).put("observed", engine.visibleIds.size)
-                            .put("measuredPaneBudget", budget).put("expansionGated", gated))
+                            .put("measuredPaneBudget", budget).put("expansionGated", false))
                     }
                 }
                 if (mode == "independent" && count == 2) main {
                     engine.setVisibleTabs(ids.reversed())
-                    if (engine.tabWarning != null) engine.respondToTabWarning(true)
                     engine.selectTab(ids.first())
                     engine.splitRatio = .35f
                     assertTrue(engine.saveWorkspace("Two accounts"))
@@ -137,7 +128,6 @@ class IndependentSessionDeviceTest {
                     engine.selectTab(ids.last())
                     engine.splitRatio = .5f
                     engine.openWorkspace(layout)
-                    if (engine.tabWarning != null) engine.respondToTabWarning(true)
                     assertEquals(ids.reversed(), engine.visibleIds.toList())
                     assertEquals(ids.first(), engine.selectedId)
                     assertEquals(.35f, engine.splitRatio, 0f)
@@ -240,14 +230,9 @@ class IndependentSessionDeviceTest {
         tapOwnedPopup(device)
         waitFor("Popup allowed despite 32 tab records") { main { engine.tabs.any { it.openerTabId == opener } } }
         val popup = main { engine.tabs.single { it.openerTabId == opener }.id }
-        waitFor("Large tab-list popup reached mapping and resource decision") {
-            main { popup !in engine.pendingTabIds && (engine.tabWarning != null || engine.webView(popup) != null) }
+        waitFor("Large tab-list popup opens after its durable mapping") {
+            main { popup !in engine.pendingTabIds && engine.webView(popup) != null }
         }
-        val additionalWarning = main { engine.tabWarning?.let {
-            assertTrue(it.popup)
-            JSONObject().put("requested", it.requested).put("recommended", it.recommended)
-                .also { engine.respondToTabWarning(true) }
-        } }
         ready(popup)
         assertEquals(expectedProfile, profile(popup))
         assertEquals(33, main { engine.tabs.size })
@@ -288,7 +273,7 @@ class IndependentSessionDeviceTest {
                 .put("savedTabCountBefore", 32).put("savedTabCountWithPopup", 33)
                 .put("residentViewsBefore", 2).put("residentViewsWithPopup", 3)
                 .put("metadataOnlyTabs", saved.size).put("allMetadataMappingsDurable", true)
-                .put("popupNativeProfileId", expectedProfile).put("additionalWarning", additionalWarning ?: JSONObject.NULL))
+                .put("popupNativeProfileId", expectedProfile))
                 .put("externalGoogleFallback", JSONObject().put("trigger", "owned_https_302")
                     .put("redirectUrl", server.googleRedirectUrl).put("authorizationDestination", server.googleAuthorizationUrl)
                     .put("redirectResponses", 1).put("handoffCount", handoffCount.get())
@@ -340,49 +325,22 @@ class IndependentSessionDeviceTest {
                 capture(device, "independent-popup-before")
                 val residentBefore = main { engine.webViewCount }
                 val bounds = tapOwnedPopup(device)
-                waitFor("Canceled request is durably recorded before the warning") {
-                    main { engine.tabs.any { it.openerTabId == opener && it.id !in engine.pendingTabIds } && engine.tabWarning?.popup == true }
-                }
-                val canceled = main { engine.tabs.single { it.openerTabId == opener }.id }
-                val risk = main {
-                    val warning = requireNotNull(engine.tabWarning)
-                    assertEquals(opener, engine.selectedId)
-                    assertNull(engine.webView(canceled))
-                    assertEquals(residentBefore + 1, warning.requested)
-                    JSONObject().put("requested", warning.requested).put("recommended", warning.recommended)
-                        .put("residentViewsBefore", residentBefore).put("noNativeChildBeforeDecision", true)
-                }
-                capture(device, "independent-popup-warning")
-                main { engine.respondToTabWarning(false) }
-                waitFor("Cancel removes only the unadmitted popup") { main { engine.tab(canceled) == null && engine.tabWarning == null } }
-                assertSame(openerView, main { engine.webView(opener) })
-                assertEquals(openerDocument, js(opener, "window.profileDocumentId"))
-                assertEquals(residentBefore, main { engine.webViewCount })
-                assertEquals(opener, main { engine.selectedId })
-                risk.put("cancelPreservedOpener", true).put("canceledPopupTabId", canceled)
-
-                tapOwnedPopup(device) // A new native user gesture must work after rejecting transport.
-                waitFor("Browser accepted one owned popup linked to the opener") {
-                    main { engine.tabs.count { it.openerTabId == opener } == 1 }
+                waitFor("One tap opens the popup after its durable mapping") {
+                    main { engine.tabs.any { it.openerTabId == opener && it.id !in engine.pendingTabIds &&
+                        engine.selectedId == it.id && engine.webView(it.id) != null } }
                 }
                 val popup = main { engine.tabs.single { it.openerTabId == opener }.id }
-                waitFor("Prompt before exceeding the resident budget") { main { engine.tabWarning?.popup == true } }
-                val mappingBeforeAccept = SessionStore(context).load().tabs.single { it.id == popup }
-                assertEquals(profileId, mappingBeforeAccept.profileId)
-                assertEquals(opener, mappingBeforeAccept.openerTabId)
-                main {
-                    assertEquals(opener, engine.selectedId)
-                    assertNull(engine.webView(popup))
-                    engine.respondToTabWarning(true)
-                }
+                val mapping = SessionStore(context).load().tabs.single { it.id == popup }
+                assertEquals(profileId, mapping.profileId)
+                assertEquals(opener, mapping.openerTabId)
                 ready(popup)
-                main {
-                    assertEquals(popup, engine.selectedId)
-                }
                 assertEquals(residentBefore + 1, main { engine.webViewCount })
-                risk.put("acceptedPopupTabId", popup).put("residentViewsAfterAccept", main { engine.webViewCount })
-                    .put("acceptAdmittedAfterDurableMapping", true).put("mappingObservedBeforeAccept", true)
-                    .put("separateRequestAfterCancel", true)
+                val admission = JSONObject().put("residentViewsBefore", residentBefore)
+                    .put("residentViewsAfter", main { engine.webViewCount })
+                    .put("recommended", main { engine.resourceGuidance.residentCap })
+                    .put("mappedProfile", mapping.profileId).put("mappedOpener", mapping.openerTabId)
+                    .put("selectedPopup", main { engine.selectedId })
+                capture(device, "independent-popup-selected")
                 val popupUrl = server.pageUrl + "?popup=owned"
                 waitFor("Popup navigation and distinct page title completed") {
                     main { engine.tab(popup)?.url == popupUrl && engine.tab(popup)?.title == "Owned independent-session popup" }
@@ -454,7 +412,7 @@ class IndependentSessionDeviceTest {
                 extra.getJSONObject("externalGoogleFallback").put("existingHttpOnlyAccountRetained", true)
                 record("popup_profile_sharing", JSONObject().put("status", "passed").put("openerTabId", opener)
                     .put("openerReceivedMessage", true).put("syntheticGoogleReturnWith32SavedTabs", true)
-                    .put("riskWarning", risk).put("messageExchange", receipt.put("deliveryCount", 1).put("windowCloseReturnedToOpener", true))
+                    .put("admission", admission).put("messageExchange", receipt.put("deliveryCount", 1).put("windowCloseReturnedToOpener", true))
                     .put("uiBack", JSONObject().put("popupTabId", backPopup).put("gesture", "UiDevice.pressBack")
                         .put("nativeProfileId", profileId).put("sameOpenerViewAndDocument", true).put("selectedOpener", true).put("readback", backRead))
                     .put("manySavedTabs", extra.getJSONObject("manySavedTabs"))
@@ -467,11 +425,36 @@ class IndependentSessionDeviceTest {
                     .put("retainedUrlDuringPopup", retainedDuring.lastUrl).put("retainedUrlAfterClose", retainedAfter.lastUrl)
                     .put("retainedTitleAndLabelUnchanged", true).put("popupAuthShared", true)
                     .put("tabLocalSessionChangesSeparate", true).put("popupClosedOpenerViewAndDocumentRetained", true)
-                    .put("captures", JSONArray(listOf("before", "open", "warning", "back", "google-return")
+                    .put("captures", JSONArray(listOf("before", "open", "selected", "back", "google-return")
                         .flatMap { name -> listOf("files/independent-popup-$name.xml", "files/independent-popup-$name.png") }))
                     .put("server", server.evidence()))
             }
         } finally { configuration.waitForIdleTimeout = originalIdleTimeout }
+    }
+
+    @Test fun closingRecyclesOnlyTheNumberAndKeepsTheOtherLogin() {
+        val first = open()
+        val second = open()
+        val a = profile(first)
+        val b = profile(second)
+        fun number(id: String) = main { requireNotNull(engine.profiles.first { it.id == id }.sessionNumber) }
+        val slot = number(a)
+        val otherSlot = number(b)
+        assertNotEquals(slot, otherSlot)
+        val markerA = "removed-${UUID.randomUUID()}"
+        val markerB = "kept-${UUID.randomUUID()}"
+        assertStored(call(first, "window.profileFixture.seed(${JSONObject.quote(markerA)})"), markerA)
+        assertStored(call(second, "window.profileFixture.seed(${JSONObject.quote(markerB)})"), markerB)
+        main { assertTrue(engine.closeTab(first, confirmed = true)) }
+        val replacement = open()
+        assertNotEquals(a, profile(replacement))
+        assertEquals(slot, number(profile(replacement)))
+        assertEmpty(read(replacement))
+        assertEquals(b, profile(second))
+        assertEquals(otherSlot, number(b))
+        assertStored(read(second), markerB)
+        assertTrue(SessionStore(context).awaitIdle())
+        assertFalse(SessionStore(context).load().profiles.any { it.id == a })
     }
 
     @Test fun renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile() {
@@ -506,7 +489,7 @@ class IndependentSessionDeviceTest {
         assertNotEquals(profileB, profile(duplicate))
         assertEquals("Owned manual label", main { engine.tab(duplicate)?.userTitle })
         assertEmpty(read(duplicate))
-        main { assertTrue(engine.closeTab(duplicate, confirmed = true)); assertTrue(engine.closeTab(a, confirmed = true)) }
+        main { assertTrue(engine.closeTab(duplicate, confirmed = true)); assertTrue(engine.detachTab(a)) }
         assertTrue(SessionStore(context).awaitIdle())
         val closed = SessionStore(context).load()
         assertFalse(closed.tabs.any { it.id == a })
@@ -529,7 +512,7 @@ class IndependentSessionDeviceTest {
         main { engine.persistNow() }
         assertTrue(SessionStore(context).awaitIdle())
         scenario.recreate()
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Recreated engine ready") { main { engine.sessionReady && engine.networkReady } }
         main { engine.selectTab(reopened) }
         ready(reopened)

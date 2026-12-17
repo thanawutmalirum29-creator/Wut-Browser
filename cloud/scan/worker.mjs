@@ -1,6 +1,8 @@
 // A separate Worker and one hibernating Durable Object per owner. No public
 // directory, retention of frames, arbitrary destinations or TCP forwarding.
 const MAX_IN = 131072, MAX_OUT = 4194304
+const pages = 'https://wut-browser-web.pages.dev'
+const cors = {'Access-Control-Allow-Origin':pages, 'Access-Control-Expose-Headers':'X-Wut-Length', Vary:'Origin'}
 const hex = bytes => Array.from(bytes, n => n.toString(16).padStart(2,'0')).join('')
 const digest = async value => hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))))
 const reply = (status, body = null) => new Response(body, { status, headers: {
@@ -23,7 +25,13 @@ export default {
         /^wut2\.([0-9a-f]{64})$/.exec(request.headers.get('Sec-WebSocket-Protocol'))?.[1]
       if (!secret || await digest(secret) !== id) return reply(403)
     } else {
-      if (request.method !== 'POST' || (origin !== null && origin !== url.origin)) return reply(403)
+      if (request.method === 'OPTIONS' && origin === pages) {
+        if (request.headers.get('Access-Control-Request-Method') !== 'POST' ||
+            request.headers.get('Access-Control-Request-Headers')?.toLowerCase().trim() !== 'content-type') return reply(403)
+        return new Response(null, {status:204, headers:{...cors, 'Access-Control-Allow-Methods':'POST',
+          'Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'}})
+      }
+      if (request.method !== 'POST' || (origin !== null && origin !== url.origin && origin !== pages)) return reply(403)
       if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/octet-stream') return reply(415)
       const len = Number(request.headers.get('Content-Length'))
       if (!Number.isSafeInteger(len) || len < 60 || len > MAX_IN) return reply(413)
@@ -32,6 +40,11 @@ export default {
     // Strip all caller headers, including the registration secret.
     const result = await room.fetch('https://room.invalid/'+type, type === 'host'
       ? { headers: { Upgrade:'websocket' } } : { method:'POST', body:request.body })
+    if (type === 'route' && origin === pages) {
+      const headers = new Headers(result.headers)
+      for (const [key,value] of Object.entries(cors)) headers.set(key,value)
+      return new Response(result.body,{status:result.status,headers})
+    }
     const protocol = request.headers.get('Sec-WebSocket-Protocol')
     if (result.status === 101 && /^wut2\.[0-9a-f]{64}$/.test(protocol)) {
       return new Response(null,{status:101,webSocket:result.webSocket,headers:{'Sec-WebSocket-Protocol':protocol}})

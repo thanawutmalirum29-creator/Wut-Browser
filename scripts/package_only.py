@@ -11,8 +11,8 @@ from android_versions import VERSION, CODE
 from desktop_evidence import WEB_ARCHIVE, package_names, package_hashes
 from merge_evidence import Evidence, REPO, api, check, digest, git, verify_run
 
-BASE = "eb0fb69d252e889fb8f097da8821d76da271e751"
-TITLE = "[publish-stable-v0.4.7] Update installed Web builds and repair QR pairing"
+BASE = "f83461839aac16991bf1e1c5cb73ac405e7ec2fb"
+TITLE = "[publish-stable-v0.4.7] Open Android Cloud screens without a tab quota"
 IMAGE = "wut-cloud-host-0.4.7.docker.tar.gz"
 PLATFORMS = ("linux", "windows", "cloud")
 
@@ -82,7 +82,7 @@ def stage():
             packages[platform] = dict(receipt, artifactId=artifact["id"], digest=artifact["digest"])
     report = dict(ctx, releaseChannel="stable", mainRunId=run_id, mainRunAttempt=run["run_attempt"],
                   mode="packaging_only", tests="not_run", signedUpgrade="not_run", cloudEndurance="not_run",
-                  packages=packages, testScope="Focused local Web update, QR, peer protocol and packaging checks. Full GitHub suites and signed installation skipped.")
+                  packages=packages, testScope="Focused tab session, account isolation, reconnection and packaging checks. Full GitHub suites and signed installation skipped.")
     (dist / "ci-evidence.json").write_text(json.dumps(report, indent=2) + "\n")
     # This binding records only the package producers, never a successful test suite.
     Path("checkpoint/tested.json").write_text(json.dumps([["ci", run_id, run["run_attempt"], ctx["source"], "push"]]))

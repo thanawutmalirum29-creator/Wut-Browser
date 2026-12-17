@@ -61,6 +61,31 @@ internal class PrivateHost(
     private var invitation: String? = null
     private var checks = 0
     private var lastProblem: DirectIssue? = null
+    private var sharing: AppShare? = null
+    val share get() = sharing?.takeIf { it.active }
+    fun stopApps() {
+        sharing?.stop()
+        sharing = null
+    }
+
+    /** Called only by the private owner receiver. A tab request cannot grant app access. */
+    fun allowApps(handle: String, selection: String, control: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT < 34) return
+        val device = grants.devices[handle]?.takeUnless { it.paused } ?: return
+        val service = AppWindowService.current ?: return
+        runCatching {
+            val packages = JSONObject(selection)
+            require(packages.length() in 1..24)
+            val approved = launchableApps(context).filter { (pkg,app) ->
+                packages.has(pkg) && packages.getLong(pkg) == app.installed
+            }
+            require(approved.size == packages.length())
+            val windows = service.bindApps(approved)
+            require(windows.ready)
+            stopApps()
+            sharing = AppShare(device.handle, approved.mapValues { it.value.label },control,windows,SystemClock::elapsedRealtime)
+        }
+    }
     private var addresses = emptyList<String>()
     private var lastCpu = android.os.Process.getElapsedCpuTime()
     private var lastSample = SystemClock.elapsedRealtime()
@@ -157,8 +182,9 @@ internal class PrivateHost(
         }
     }
 
-    private fun info() = JSONObject().put("id", grants.id).put("name", name).put("status", "Online")
-        .put("sessions", tabs.count).put("unbounded", true).put("capacity", JSONObject.NULL).put("rtc", false)
+    private fun info(handle: String) = tabs.availability().put("id", grants.id).put("name", name).put("status", "Online")
+        .put("appShare", share?.takeIf { it.owner == handle }?.mode ?: if (android.os.Build.VERSION.SDK_INT >= 34) "off" else "unsupported")
+        .put("rtc", false)
         .put("platform", "Android").put("cores", Runtime.getRuntime().availableProcessors())
 
     private class Reply(val bytes: ByteArray, val receipt: FrameReceipt?)
@@ -188,9 +214,12 @@ internal class PrivateHost(
                         syncRelay()
                         persist()
                         require(grants.devices[device.handle] === device && !device.paused)
-                        info().put("grant", device.key)
+                        info(device.handle).put("grant", device.key)
                     }
-                    body.getString("op") == "info" -> info()
+                    body.getString("op") == "info" -> info(device.handle)
+                    body.getString("op") == "sharedApp" -> withTimeout(6000) {
+                        (share ?: throw HostRejection("denied")).execute(req,grants,persist)
+                    }
                     else -> withTimeout(16000) { tabs.executePeer(req, grants, receipt, persist) }
                 }
             }
@@ -246,6 +275,7 @@ internal class PrivateHost(
                 settings.edit().putString("name", it).apply()
             }
             "disconnect", "resume", "revoke" -> grants.devices[value]?.let { device ->
+                if (sharing?.owner == value) stopApps()
                 device.paused = action != "resume"
                 if (device.paused) tabs.disconnect(value)
                 if (action == "revoke") grants.devices.remove(value)
@@ -281,7 +311,9 @@ internal class PrivateHost(
         }
         val battery = context.getSystemService(android.os.BatteryManager::class.java)
             .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
-        return JSONObject().put("name", name).put("devices", devices).put("tabs", tabs.describe())
+        return tabs.availability().put("name", name).put("devices", devices).put("tabs", tabs.describe())
+            .put("appService", android.os.Build.VERSION.SDK_INT >= 34 && AppWindowService.current != null)
+            .put("appOwner", share?.owner).put("appMode", share?.mode)
             .put("battery", battery).put("displays", tabs.count).put("dormant", tabs.resting)
             .put("frames", totalFrames).put("fps", fps).put("upMs", elapsed-startedAt)
             .put("dashboard", tabs.dashboard())
@@ -293,11 +325,11 @@ internal class PrivateHost(
             .put("public", addresses.any { !PeerWire.address(it).isSiteLocalAddress && !it.startsWith("fc") && !it.startsWith("fd") })
             .put("sent", sent.get()).put("received", received.get()).put("cpu", cpu)
             .put("free", memory.availMem / 1048576).put("total", memory.totalMem / 1048576)
-            .put("thermal", thermal).put("warning", memory.lowMemory || memory.availMem < memory.totalMem / 10 ||
-                thermal >= PowerManager.THERMAL_STATUS_SEVERE || (cpu ?: 0) >= 85)
+            .put("thermal", thermal)
     }
 
     fun releaseForRestart() {
+        stopApps()
         scope.cancel()
         listener.close()
         clients.forEach { runCatching { it.close() } }

@@ -16,6 +16,20 @@ import release_assets
 
 
 class ArtifactSizeTests(unittest.TestCase):
+    def test_ci_device_bundle_has_a_separate_bounded_budget(self):
+        for event in ("pull_request", "push", "workflow_dispatch"):
+            run = dict(path=".github/workflows/ci.yml", event=event)
+            m.check_artifact_size(run, "android-inputs", 1_593_964_870)
+            m.check_artifact_size(run, "android-inputs", 1792 * 1024**2)
+            for size in (0, 1792 * 1024**2 + 1):
+                with self.assertRaisesRegex(ValueError, "Invalid artifact size"):
+                    m.check_artifact_size(run, "android-inputs", size)
+            for origin, name in [(run, "android-inputs-extra"), (run, "release-sign"),
+                                 (dict(run, event="workflow_run"), "android-inputs"),
+                                 (dict(run, path=".github/workflows/release.yml"), "android-inputs")]:
+                with self.assertRaisesRegex(ValueError, "Invalid artifact size"):
+                    m.check_artifact_size(origin, name, 1024**3 + 1)
+
     def test_only_signed_and_assembled_main_release_artifacts_get_larger_budgets(self):
         release = dict(path=".github/workflows/release.yml", head_branch="main", event="workflow_run")
         for name, limit in [("release-sign", 2048), ("release-assemble", 2560)]:

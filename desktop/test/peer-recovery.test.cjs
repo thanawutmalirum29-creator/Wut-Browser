@@ -86,9 +86,22 @@ test('WUT2 retries, health checks and tab metrics stay on the desktop bridge', a
   await assert.rejects(window.WutDirect('pair','WUT2.fake'), {reason:'peer'})
   for (const op of ['retry','inspect','select','metrics']) assert.equal((await window.WutDirect(op,id)).status,'Online')
   assert.deepEqual(ops, ['pair','inspect','inspect','select','metrics'])
-  const web = {}
-  vm.runInNewContext(source, {window:web,location:{protocol:'https:'}})
-  await assert.rejects(web.WutDirect('pair','WUT2.fake'), {reason:'native'})
+  // The Pages client now supports WUT2. Even with a parent exposing a
+  // desktop bridge, an HTTPS document must pair through its own worker.
+  const web = {parent:window.parent}
+  class Worker {
+    constructor(script) { assert.equal(script,'direct-worker.js') }
+    postMessage({id,op,value}) {
+      assert.equal(op,'pair')
+      assert.equal(value.peerCode,'WUT2.fake')
+      assert.equal(value.relay,'https://relay.example')
+      this.onmessage({data:{id,failed:true,reason:'peer'}})
+    }
+  }
+  const document = {getElementById: id => id === 'peer-relay' ? {value:' https://relay.example '} : null}
+  vm.runInNewContext(source, {window:web,location:{protocol:'https:'},document,Worker})
+  await assert.rejects(web.WutDirect('pair','WUT2.fake'), {reason:'peer'})
+  assert.deepEqual(ops, ['pair','inspect','inspect','select','metrics'])
 })
 
 test('desktop session bridge preserves typed recovery and never infers it from exception text', async t => {

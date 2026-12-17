@@ -43,7 +43,7 @@ def render(ci, continuity, result):
         '- Both API 35 and API 37 verified window.opener/postMessage, window.close, Android Back and return '
         'controls on owned HTTPS pages. A controlled redirect tested external handoff without a Google login '
         'or external-browser cookie transfer. Both lanes exercised fullscreen settings, Activity restoration '
-        'and resource warnings. The 65-tab metadata check measured restoration of profile mappings only.',
+        'and one-tap opening above the resource recommendation. The 65-tab metadata check measured restoration of profile mappings only.',
         f'- Eight independent profiles passed the code {CODE} seed, fresh-process preflight and same-source '
         f'code {NEXT_CODE} install-r. Checks covered retained profiles, pending deletion, an unregistered native '
         'profile, scoped profile clearing across Activity recreation and Thai and English controls.',
@@ -106,7 +106,7 @@ if __name__ == '__main__':
               and ci["tests"] == ci["signedUpgrade"] == "not_run" and continuity["status"] == "verified",
               "Wrong packaging report")
         report = (f"## Build and signing\n\n"
-                  f"Focused Web update, QR, peer protocol and packaging checks ran locally. Full GitHub suites and the signed upgrade test were skipped. "
+                  f"Focused tab session, reconnection and packaging checks ran locally. Full GitHub suites and the signed upgrade test were skipped. "
                   f"[Source](https://github.com/{REPO}/commit/{ci['source']}) · "
                   f"[Packages](https://github.com/{REPO}/actions/runs/{ci['mainRunId']})\n\n"
                   f"APK SHA-256 `{continuity['candidate']['sha256']}`\n\n"

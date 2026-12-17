@@ -19,7 +19,7 @@ PACKAGE = "dev.wut.browser"
 FIXTURE = "https://appassets.androidplatform.net/test/index.html"
 GAMING_CASES = {
     "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation": "fullscreen_choice",
-    "resourceWarningCancellationAndAcceptanceUseTheVisibleControls": "resource_warning",
+    "oneTapLoadsTheSelectedTabAboveTheRecommendation": "direct_tab_open",
     "popupReturnControlAndExternalSignInExplanationPreserveTheOpener": "popup_return",
 }
 ADAPTIVE_CASES = {
@@ -29,7 +29,7 @@ ADAPTIVE_CASES = {
 }
 CAPTURES = {
     "fullscreen_choice": ("picker-cancel", "unremembered-tabs", "picker-remember", "remembered-after-recreate"),
-    "resource_warning": ("warning-cancel", "warning-accept", "warning-accepted"),
+    "direct_tab_open": ("tab-before", "tab-open", "tab-return"),
     "popup_return": ("popup-before-gesture", "popup-return-banner", "popup-returned", "external-explanation"),
 }
 SYSTEM_PHASES = {
@@ -64,11 +64,9 @@ ACTIONS = {
         ("tap", "enter remembered mode after Activity recreation", "Gaming mode"),
         ("pressBack", "leave wrapper fullscreen", None),
     ),
-    "resource_warning": (
-        ("tap", "request the deferred tab through the tab strip", "Controls B"),
-        ("tap", "decline the resource risk", "Cancel"),
-        ("tap", "request the same deferred tab again", "Controls B"),
-        ("tap", "accept this resource risk", "Accept risk and open"),
+    "direct_tab_open": (
+        ("tap", "open the deferred tab from the tab strip", "Controls B"),
+        ("tap", "return through the tab strip", "Controls A"),
     ),
     "popup_return": (
         ("tap", "open a popup with a real user gesture", "Open owned popup"),
@@ -452,31 +450,22 @@ def validate_fullscreen(row, roots):
             "pickerEntries": 3, "persistedMode": "PLAIN", "restoredMode": "PLAIN", "liveStateAcrossRecreationClaimed": False}
 
 
-def validate_warning(row, roots):
-    before = observation(row.get("before"), url=FIXTURE, label="warning before")
-    cancelled = observation(row.get("afterCancel"), url=FIXTURE, label="warning after cancellation")
-    accepted = observation(row.get("afterAcceptOriginal"), url=FIXTURE, label="warning original after acceptance")
-    extra = observation(row.get("acceptedTab"), url=FIXTURE, label="warning accepted tab")
-    unchanged(before, cancelled, "warning cancellation")
-    unchanged(before, accepted, "warning acceptance preserves protected original")
+def validate_direct_open(row, roots):
+    before = observation(row.get("before"), url=FIXTURE, label="before opening")
+    returned = observation(row.get("afterReturn"), url=FIXTURE, label="after returning")
+    extra = observation(row.get("openedTab"), url=FIXTURE, label="new tab")
+    unchanged(before, returned, "preserve the original across the round trip")
     require(extra["tabId"] != before["tabId"] and extra["documentId"] != before["documentId"]
-            and extra["viewIdentity"] != before["viewIdentity"], "Accepted tab must be a different live view/document")
-    require(row.get("requestedResidents") == row.get("acceptedResidentCount") == row.get("renderedPrompts") == 2
-            and row.get("recommendedResidents") == 1, "Resource warning counts do not describe the actual two requests")
-    flags(row, ("cancelPreservedSelection", "cancelAllocatedNoView", "configuredRecommendationUnchanged",
-                "protectedOriginalViewAndDocumentPreserved"), "resource warning")
-    require(row.get("scope") == "Actual UI consent with a custom resident recommendation; no simulated or actual OS memory-pressure claim",
-            "Resource warning scope must distinguish custom guidance from OS pressure")
-    for name in ("warning-cancel", "warning-accept"):
-        labels(roots[name], ("Above the recommended limit", "Cancel", "Accept risk and open"), name)
-        require(has_label(roots[name], "This will load 2 tabs. The current recommendation is 1.", contains=True)
-                and has_label(roots[name], "Android may close tabs or disconnect your game.", contains=True),
-                f"Missing rendered resource count or risk: {name}")
-    labels(roots["warning-accepted"], ("Controls B",), "accepted tab")
-    require(not has_label(roots["warning-accepted"], "Above the recommended limit", enabled=False),
-            "Accepted warning remains visible")
-    return {"status": "passed", "originalTabId": before["tabId"], "acceptedTabId": extra["tabId"],
-            "recommendedResidents": 1, "acceptedResidents": 2, "cancelPreservesDocument": True}
+            and extra["viewIdentity"] != before["viewIdentity"], "The opened tab must be a different live view/document")
+    require(row.get("requestedResidents") == row.get("residentCount") == 2
+            and row.get("recommendedResidents") == 1, "The second view must exceed the recommendation")
+    flags(row, ("configuredRecommendationUnchanged", "protectedOriginalViewAndDocumentPreserved"), "direct opening")
+    for name, title in (("tab-before", "Controls A"), ("tab-open", "Controls B"), ("tab-return", "Controls A")):
+        labels(roots[name], (title,), name)
+        for prompt in ("Above the recommended limit", "Accept risk and open"):
+            require(not has_label(roots[name], prompt, enabled=False), f"Unexpected resource prompt in {name}")
+    return {"status": "passed", "originalTabId": before["tabId"], "openedTabId": extra["tabId"],
+            "recommendedResidents": 1, "residentCount": 2, "returnPreservesDocument": True}
 
 
 def validate_return(row, roots):
@@ -612,7 +601,7 @@ def validate_gaming(evidence: Path, actual: dict, *, lane: str):
         for name in CAPTURES[key]:
             roots[name], hashes = capture_pair(evidence, f"gaming-controls/{key}-{name}", captured[name], f"{key}/{name}")
             digests.update(hashes)
-        summaries[key] = {"fullscreen_choice": validate_fullscreen, "resource_warning": validate_warning, "popup_return": validate_return}[key](row, roots)
+        summaries[key] = {"fullscreen_choice": validate_fullscreen, "direct_tab_open": validate_direct_open, "popup_return": validate_return}[key](row, roots)
     system = system_fullscreen_notices(evidence, rows["fullscreen_choice"].get("systemFullscreenNotices"), "gaming")
     return {"status": "passed", "outputVersion": 1, **provider, "webViewProvider": observed_provider,
             "hostProviderCheck": host_provider(evidence, observed_provider), "cases": summaries,
@@ -624,7 +613,7 @@ def validate_gaming(evidence: Path, actual: dict, *, lane: str):
 
 
 def validate_adaptive(evidence: Path, actual: dict, *, lane: str):
-    """Require rendered fullscreen, repeated admission consent and persisted mode evidence."""
+    """Require rendered fullscreen, direct tab opening and persisted mode evidence."""
     evidence = Path(evidence)
     require_methods(actual, "AdaptiveDeviceTest", ADAPTIVE_CASES)
     metrics, provider = context(evidence, lane)
@@ -680,9 +669,9 @@ def validate_adaptive(evidence: Path, actual: dict, *, lane: str):
             and all(nonempty(value) and value != "Default" for value in profiles) and len(set(profiles)) == 7
             and lazy.get("pendingRegistrationsBeforeLoad") == 0 and lazy.get("residentBeforeExplicitLoad") == 1
             and lazy.get("residentAfterExplicitLoad") == 2 and lazy.get("configuredResidentRecommendation") == 1
-            and lazy.get("subsequentRequestedResidents") == 3, "Lazy admission counts or independent mappings are incomplete")
-    flags(lazy, ("warningDeclinedPreservesSelection", "acceptedRequestLoadsExactProfile", "subsequentRequestWarnedAgain",
-                 "subsequentRequestDeclinedPreservesBothDocuments", "customResidentCapUnchanged"), "separate consent for each capacity request")
+            and lazy.get("subsequentResidents") == 3, "Lazy admission counts or independent mappings are incomplete")
+    flags(lazy, ("firstRequestLoadsExactProfile", "nextRequestLoadsExactProfile",
+                 "subsequentRequestPreservesBothDocuments", "customResidentCapUnchanged"), "direct access to each profile")
     settings = metrics["adaptive_settings_persistence"]
     require(settings.get("sessionMode") == "independent" and nonempty(settings.get("allocatedProfileId"))
             and settings["allocatedProfileId"] != "Default"
@@ -694,7 +683,7 @@ def validate_adaptive(evidence: Path, actual: dict, *, lane: str):
                            "selectedFromStrip": fullscreen["selectedFromStrip"],
                            "systemFullscreenNotices": system},
             "lazyAdmission": {"status": "passed", "independentMetadataProfiles": profiles,
-                              "residentBefore": 1, "residentAfterConsent": 2, "nextRequestRequiresNewConsent": True,
+                              "residentBefore": 1, "residentAfterFirst": 2, "residentAfterSecond": 3,
                               "documentPreservationProof": "Mandatory JUnit assertions; compact lazy-admission JSON records their outcome"},
             "settingsPersistence": {"status": "passed", "allocatedProfileId": settings["allocatedProfileId"],
                                     "storedMode": "WITH_TABS", "restoredMode": "WITH_TABS", "processRestartTestedHere": False},

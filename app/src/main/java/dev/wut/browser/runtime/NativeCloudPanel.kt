@@ -86,8 +86,6 @@ internal fun NativeCloudPanel(activity: MainActivity, th: Boolean, allowed: Bool
                     WutTextField(th, url, { url = it.take(8192) }, Modifier.fillMaxWidth(), enabled = !busy,
                         label = { Text("HTTPS") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
                     val address = UrlPolicy.normalize(url)?.let(UrlPolicy::externalLink)
-                    Text(t("Only connect to a trusted host. It can see the page and your input.",
-                        "เลือกโฮสต์ที่ไว้วางใจเท่านั้น โฮสต์เห็นหน้าเว็บและสิ่งที่คุณพิมพ์"))
                     Button({
                         runAction {
                             val binding = withContext(Dispatchers.IO) { direct.bindNative(selected) }

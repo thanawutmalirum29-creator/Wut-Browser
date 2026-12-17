@@ -328,21 +328,6 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
             cloudPlay = false
         }
         if (activity.fullscreenPicker) FullscreenPicker(activity, th)
-        engine.tabWarning?.let { warning ->
-            val count = if (warning.panes > warning.recommendedPanes)
-                t("Show ${warning.panes} panes? This device currently recommends ${warning.recommendedPanes}.",
-                    "จะแสดง ${warning.panes} ช่อง ขณะนี้แนะนำ ${warning.recommendedPanes} ช่อง")
-            else t("This will load ${warning.requested} tabs. The current recommendation is ${warning.recommended}.",
-                "จะโหลดพร้อมกัน ${warning.requested} แท็บ ขณะนี้แนะนำ ${warning.recommended} แท็บ")
-            AlertDialog(onDismissRequest = { engine.respondToTabWarning(false) },
-                title = { Text(if (warning.popup) t("Open an extra popup?", "เปิดป๊อปอัปเพิ่มหรือไม่?")
-                    else t("Above the recommended limit", "เกินจำนวนที่แนะนำ")) },
-                text = { Text(count + "\n\n" + t("Memory may run low, the phone may heat up, and Android may close tabs or disconnect your game.",
-                    "เครื่องอาจร้อนหรือหน่วยความจำไม่พอ ทำให้แอปช้า Android อาจปิดแท็บหรือทำให้เกมหลุดได้")) },
-                confirmButton = { TextButton(onClick = { engine.respondToTabWarning(true) }) { Text(t("Accept risk and open", "ยอมรับความเสี่ยงและเปิด")) } },
-                dismissButton = { TextButton(onClick = { engine.respondToTabWarning(false) }) { Text(t("Cancel", "ยกเลิก")) } })
-        }
-
         if (panel != null) {
             val menuScroll = rememberScrollState()
             val title = when (panel) {
@@ -455,10 +440,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         activity.closeRequested?.let { id ->
             LaunchedEffect(id) { if (engine.closeTab(id)) activity.closeRequested = null }
             if (engine.tab(id) != null) AlertDialog(onDismissRequest = { activity.closeRequested = null }, title = { Text(t("Close this game tab?", "ปิดแท็บเกมนี้หรือไม่?")) },
-                text = { Text(if (engine.tab(id)?.cloud != null)
-                    t("This ends only this remote session. The site address is retained. Remote website data may be deleted.",
-                        "การปิดจะจบเฉพาะเซสชันคลาวด์นี้ เก็บที่อยู่เว็บไซต์ไว้ ข้อมูลบนเครื่องคลาวด์อาจถูกลบ")
-                    else t("The live connection will close. Profile data and the saved website remain available in Profiles → Open profile. Closing a tab does not erase its profile.", "การเชื่อมต่อปัจจุบันจะปิด ข้อมูลโปรไฟล์และเว็บไซต์ที่บันทึกยังเปิดคืนได้จาก โปรไฟล์ → เปิดโปรไฟล์ การปิดแท็บไม่ลบข้อมูลโปรไฟล์")) },
+                text = { Text(if (engine.tab(id)?.let(engine::retiresProfile) == true)
+                    t("Closing removes this tab’s profile and sign-in data from Wut. Your website account remains active.",
+                        "ปิดแล้วจะลบโปรไฟล์และข้อมูลเข้าสู่ระบบของแท็บนี้ออกจาก Wut บัญชีบนเว็บไซต์ยังคงอยู่")
+                    else t("Close this tab and keep the shared profile?", "ปิดแท็บนี้และเก็บโปรไฟล์ที่ใช้ร่วมกันไว้หรือไม่")) },
                 confirmButton = { TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) { Text(t("Close tab", "ปิดแท็บ")) } },
                 dismissButton = { TextButton(onClick = { activity.closeRequested = null }) { Text(t("Keep playing", "เล่นต่อ")) } })
         }
@@ -872,10 +857,9 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
                 t("Saved hosts are unreachable", "ติดต่อเครื่องที่บันทึกไว้ไม่ได้")
             machines.isNullOrEmpty() -> t("No hosts online", "ไม่มีเครื่องออนไลน์")
             machines.orEmpty().none { it.available } -> t("All hosts busy", "เครื่องเต็มทุกเครื่อง")
-            else -> t("Host owners may see your activity. Only use trusted machines for personal accounts.",
-                "เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้เครื่องที่เชื่อถือได้เท่านั้นสำหรับบัญชีส่วนตัว")
+            else -> null
         }
-        Text(explanation, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (explanation != null) Text(explanation, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         machines.orEmpty().forEach { host ->
             val status = when {
                 !host.direct -> ""
@@ -885,6 +869,9 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             }
             source(host.target, "☁ " + host.target.name, available && host.available,
                 listOf(status, host.details).filter { it.isNotBlank() }.joinToString(" · "))
+            if (available && host.issue == null && host.appShare != null) {
+                key(host.target.id, host.deviceCode) { SharedAppReceiver(engine.cloudDirectory.direct, host, th) }
+            }
             if (host.canUpdate) {
                 var confirm by remember(host.target.id) { mutableStateOf(false) }
                 var requestFailed by remember(host.target.id) { mutableStateOf(false) }
@@ -993,8 +980,8 @@ private fun WorkspacePanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> 
         if (engine.visibleIds.isEmpty()) Text(t("Open a tab to save a layout.", "เปิดแท็บก่อนบันทึกชุดจอ"))
         else Text(describe(engine.visibleIds.mapNotNull { engine.tab(it)?.profileId },
             engine.visibleIds.indexOf(engine.selectedId)), fontSize = 14.sp)
-        if (engine.visibleIds.isNotEmpty()) Text(t("● Controlled pane. Reuses open tabs. Closed tabs reopen at the profile’s last page. Cloud may start a new session.",
-            "● จอที่ควบคุมอยู่ ใช้แท็บเดิมถ้ายังเปิดอยู่ แท็บที่ปิดจะเปิดหน้าล่าสุดของโปรไฟล์ คลาวด์อาจเริ่มเซสชันใหม่"), fontSize = 12.sp)
+        if (engine.visibleIds.isNotEmpty()) Text(t("● Controlled pane. Reuses open tabs. Closing a session removes it from the workspace.",
+            "● จอที่ควบคุมอยู่ ใช้แท็บเดิมถ้ายังเปิดอยู่ การปิดเซสชันจะนำเซสชันนั้นออกจากชุดจอ"), fontSize = 12.sp)
         OutlinedTextField(value = label, onValueChange = {
             label = it.filterNot(Char::isISOControl).take(60)
             invalid = false
@@ -1025,11 +1012,9 @@ private fun WorkspacePanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> 
 }
 
 @Composable private fun SplitPicker(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit, onWorkspace: () -> Unit) {
-    val limit = engine.resourceGuidance.maxVisiblePanes
     var chosen by remember { mutableStateOf(engine.visibleIds.toList()) }
     AlertDialog(onDismissRequest=onDismiss,title={Text(if(th) "แบ่งพื้นที่เล่น" else "Split your play space")},text={Column {
-        Text(if(th) "เลือกแล้ว ${chosen.size} แท็บ · แนะนำ $limit ช่องตามทรัพยากรเครื่อง"
-            else "${chosen.size} tabs selected · $limit panes recommended for this device", fontSize=12.sp)
+        Text(if(th) "เลือกแล้ว ${chosen.size} แท็บ" else "${chosen.size} tabs selected", fontSize=12.sp)
         TextButton(onClick = { chosen = if (chosen.size == engine.tabs.size) emptyList() else engine.tabs.map { it.id } }) {
             Text(if (th) "เลือกทั้งหมด / ล้างการเลือก" else "Select all / clear")
         }
@@ -1056,8 +1041,8 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
     val list = engine.favorites.filter { group !in groups || it.group == group }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Text(t("Open a saved instance or create a fresh profile. Cloud data may expire after closing.",
-                "เปิดอินสแตนซ์เดิมหรือสร้างโปรไฟล์ใหม่ ข้อมูลบนคลาวด์อาจหมดอายุหลังปิดแท็บ"), fontSize = 12.sp)
+            Text(t("Open a saved instance or create a fresh profile. Closing the tab removes its profile.",
+                "เปิดเซสชันเดิมหรือสร้างโปรไฟล์ใหม่ เมื่อปิดแท็บจะลบโปรไฟล์ของเซสชันนั้น"), fontSize = 12.sp)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(group !in groups, { group = null }, label = { Text(t("All", "ทั้งหมด")) })
                 groups.forEach { label -> FilterChip(group == label, { group = label }, label = { Text(label) }) }
@@ -1135,7 +1120,7 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
     }
     if (deleting != null || closing != null) {
         val title = if (deleting != null) t("Delete ${deleting?.name} and its stored website data?", "ลบ ${deleting?.name} และข้อมูลเว็บไซต์ของอินสแตนซ์นี้หรือไม่")
-            else t("Close this session? Remote data may be lost.", "ปิดเซสชันนี้หรือไม่ ข้อมูลบนเครื่องระยะไกลอาจหายไป")
+            else t("Close this session and remove its profile from Wut?", "ปิดเซสชันและลบโปรไฟล์นี้ออกจาก Wut หรือไม่")
         fun cancel() { deleting = null; closing = null }
         AlertDialog(onDismissRequest = ::cancel, title = { Text(title) }, confirmButton = {
             TextButton(onClick = {
@@ -1159,7 +1144,7 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
                 t("Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.", "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม")
             else t("Update Android System WebView to create isolated tabs. Saved profiles are retained.", "อัปเดต Android System WebView เพื่อสร้างแท็บแยกโปรไฟล์ ระบบเก็บโปรไฟล์เดิมไว้"),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)
-            Text(t("Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.", "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่"),
+            Text(t("Closing an independent tab removes its profile from Wut. New tabs reuse free numbers with fresh profiles.", "ปิดแท็บแยกแล้วจะลบโปรไฟล์นั้นออกจาก Wut แท็บใหม่ใช้เลขว่างต่ำสุดพร้อมโปรไฟล์ใหม่"),
                 fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
         }
         items(engine.profiles, key = { it.id }) { profile ->

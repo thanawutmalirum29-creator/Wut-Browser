@@ -60,7 +60,7 @@ class AdaptiveDeviceTest {
         ))
         assertTrue("Seed metadata checkpoint completed", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Seed session startup completed") { main { engine.sessionReady && engine.networkReady } }
         main { engine.selectTab(seed) }
         ready(seed)
@@ -95,18 +95,7 @@ class AdaptiveDeviceTest {
         assertEquals("Metadata must not allocate renderer views", 1, main { engine.webViewCount })
         metadata.forEach { assertNull(main { engine.webView(it) }) }
         main { engine.selectTab(metadata.first()) }
-        assertNull("Full protected budget defers a requested new view", main { engine.webView(metadata.first()) })
-        assertTrue(main { metadata.first() in engine.deferredTabs })
-        assertSame(original, main { engine.webView(seed) })
-        assertEquals(document, js(seed, "window.fixtureInstanceId"))
         main {
-            assertEquals(2, engine.tabWarning?.requested)
-            engine.respondToTabWarning(false)
-            assertEquals(seed, engine.selectedId)
-            assertNull(engine.webView(metadata.first()))
-            engine.selectTab(metadata.first())
-            assertEquals(1, engine.tabWarning?.recommended)
-            engine.respondToTabWarning(true)
             assertEquals(metadata.first(), engine.selectedId)
             assertEquals(1, engine.settings.customResidentCap)
         }
@@ -120,18 +109,13 @@ class AdaptiveDeviceTest {
         val acceptedDocument = js(metadata.first(), "window.fixtureInstanceId")
         main {
             engine.selectTab(metadata[1])
-            assertEquals("An earlier approval cannot admit a later request", 3, engine.tabWarning?.requested)
-            assertEquals(1, engine.tabWarning?.recommended)
-            assertEquals(metadata.first(), engine.selectedId)
-            assertNull(engine.webView(metadata[1]))
-            engine.respondToTabWarning(false)
-            assertNull(engine.tabWarning)
-            assertEquals(metadata.first(), engine.selectedId)
-            assertEquals(2, engine.webViewCount)
-            assertNull(engine.webView(metadata[1]))
+            assertEquals(metadata[1], engine.selectedId)
+            assertEquals(3, engine.webViewCount)
+            assertEquals(allocatedProfiles.getValue(metadata[1]),
+                androidx.webkit.WebViewCompat.getProfile(requireNotNull(engine.webView(metadata[1]))).name)
             assertSame(original, engine.webView(seed))
             assertSame(acceptedView, engine.webView(metadata.first()))
-            assertEquals("Approval must not rewrite the configured recommendation", 1, engine.settings.customResidentCap)
+            assertEquals("Opening a tab must not rewrite the configured recommendation", 1, engine.settings.customResidentCap)
         }
         assertEquals(document, js(seed, "window.fixtureInstanceId"))
         assertEquals(acceptedDocument, js(metadata.first(), "window.fixtureInstanceId"))
@@ -139,10 +123,10 @@ class AdaptiveDeviceTest {
             .put("sessionMode", "independent").put("independentMetadataProfiles", JSONArray(allocatedProfiles.values.toList()))
             .put("pendingRegistrationsBeforeLoad", 0)
             .put("residentBeforeExplicitLoad", 1).put("residentAfterExplicitLoad", 2)
-            .put("warningDeclinedPreservesSelection", true).put("acceptedRequestLoadsExactProfile", true)
-            .put("subsequentRequestWarnedAgain", true).put("subsequentRequestDeclinedPreservesBothDocuments", true)
+            .put("firstRequestLoadsExactProfile", true)
+            .put("nextRequestLoadsExactProfile", true).put("subsequentRequestPreservesBothDocuments", true)
             .put("customResidentCapUnchanged", true).put("configuredResidentRecommendation", 1)
-            .put("subsequentRequestedResidents", 3))
+            .put("subsequentResidents", main { engine.webViewCount }))
     }
 
     @Test fun criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions() {
@@ -373,7 +357,7 @@ class AdaptiveDeviceTest {
             stored.tabs.first { it.id == unloaded }.profileId)
         assertTrue(stored.profiles.any { it.id == allocatedProfileId })
         scenario.recreate()
-        scenario.onActivity { engine = it.engine }
+        engine = scenario.awaitSystemEngine()
         waitFor("Recreated session startup completed") { main { engine.sessionReady && engine.networkReady } }
         ready(seed)
         assertEquals(expected, main { engine.settings })

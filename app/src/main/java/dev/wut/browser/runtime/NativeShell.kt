@@ -203,10 +203,10 @@ private fun ColumnScope.GeckoBrowser(activity: MainActivity, engine: GeckoViewEn
     }
     if (engine.full == null) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp)) {
-            engine.tabs.forEachIndexed { index, tab ->
+            engine.tabs.forEach { tab ->
                 key(tab.id) {
                     FilterChip(selected = tab.id == engine.selected, onClick = { engine.show(tab.id) }, label = {
-                        Text("${index+1} · " + tab.title.ifBlank { tab.url }, Modifier.widthIn(max = 130.dp),
+                        Text("${tab.number} · " + tab.title.ifBlank { tab.url }, Modifier.widthIn(max = 130.dp),
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     })
                     if (tab.id !in engine.visible && selected != null) TextButton({ engine.show(tab.id, true) }) {
@@ -225,7 +225,6 @@ private fun ColumnScope.GeckoBrowser(activity: MainActivity, engine: GeckoViewEn
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             TextButton({ engine.navigate(address, new = true) }, enabled = engine.ready) { Text(t("+ Independent tab","+ แท็บแยก")) }
             if (selected != null) {
-                TextButton({ engine.navigate(address, new = true, shared = true) }) { Text(t("+ Same profile","+ โปรไฟล์เดิม")) }
                 TextButton({ engine.back() }) { Text(t("Back","ย้อนกลับ")) }
                 TextButton(engine::forward) { Text(t("Forward","ถัดไป")) }
                 TextButton(engine::reload) { Text(t("Reload","โหลดใหม่")) }

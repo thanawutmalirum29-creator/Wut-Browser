@@ -1,0 +1,17 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<style>body { background: #276549 }</style>
+<script>
+  const key = location.search
+  const cookie = 'guest_' + key.slice(1) + '=seen'
+  const stored = localStorage.getItem(key) || 'fresh'
+  const hasCookie = document.cookie.split('; ').includes(cookie)
+  document.title = hasCookie === (stored === 'seen') ? stored : 'inconsistent'
+  document.cookie = cookie + '; Secure; SameSite=Strict; Path=/'
+  localStorage.setItem(key, 'seen')
+  window.addEventListener('click', () => {
+    document.title = 'tapped'
+    document.body.style.background = '#663399'
+  })
+</script>
