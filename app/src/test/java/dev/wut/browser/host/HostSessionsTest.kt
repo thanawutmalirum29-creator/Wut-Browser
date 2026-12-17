@@ -26,6 +26,8 @@ class HostSessionsTest {
         var edits = 0
         var snapshots = 0
         var missingDraw = false
+        var wakes = 0
+        override fun wakeDisplay() { wakes++ }
         var includeImage = false
         var viewport = HostViewport.display
         var rate = 0
@@ -89,6 +91,27 @@ class HostSessionsTest {
         assertEquals(.2, status.getDouble("sentFps"), .001)
         now = 6000
         assertEquals(0.0, rate(0), 0.0)
+    }
+
+    @Test fun wakingDuringCaptureKeepsTheSameTabWithoutBusyOrDuplicateInput() = runBlocking {
+        sessions.execute(task("open"))
+        val page = pages.single()
+        val slow = async(start = CoroutineStart.UNDISPATCHED) { sessions.execute(task("frame")) }
+        sessions.wakeDisplay()
+        assertEquals(1, page.wakes)
+        sessions.execute(control(1))
+        repeat(3) {
+            val pending = sessions.execute(task("frame"))
+            assertTrue(pending.getBoolean("framePending"))
+            assertTrue(pending.isNull("data"))
+            assertEquals(1L, pending.getLong("seq"))
+        }
+        assertEquals(1, page.snapshots)
+        page.allowCapture.complete(Unit)
+        slow.await()
+        assertEquals("new", sessions.execute(task("frame")).getString("hash"))
+        assertSame(page, pages.single())
+        assertEquals(1, page.edits)
     }
 
     @Test fun missedDrawStaysLiveWithoutReopeningOrLosingControls() = runBlocking {

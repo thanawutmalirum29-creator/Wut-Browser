@@ -38,6 +38,7 @@ internal interface HostPage : AutoCloseable {
     val url: String
     fun preserve() = close()
     fun health() {}
+    fun wakeDisplay() {}
     fun publisher(plan: VideoPlan): TabPublisher = throw HostRejection("unsupported")
     suspend fun thumbnail(): String? = null
     fun navigate(url: String)
@@ -79,6 +80,7 @@ internal class HostSessions(
     var allowRecovery = false
     val resting get() = dormant.size
     fun health() = tabs.values.forEach { it.page.health() }
+    fun wakeDisplay() = tabs.values.filterNot { it.muted }.forEach { it.page.wakeDisplay() }
     private fun record(key: String, t: Tab) =
         JSONObject().put("session", key).put("owner", t.owner)
             .put("id", t.tabId).put("profile", t.profile).put("url", t.page.url)
@@ -287,8 +289,10 @@ internal class HostSessions(
                 if (!task.optBoolean("metadataOnly") && tab.video.active) tab.video.stop()
                 // A slow capture or JPEG encoder must never hold the control queue.
                 if (task.optBoolean("metadataOnly") || tab.muted) JSONObject()
+                // A suspended receiver can resume while its previous capture is in flight.
+                // The tab is healthy. Keep its sequence and never queue another capture.
+                else if (!tab.capture.tryLock()) JSONObject().put("framePending", true)
                 else {
-                    if (!tab.capture.tryLock()) throw HostRejection("busy")
                     try {
                         val capture = task.optJSONObject("capture")
                         val limit = capture?.getInt("height")

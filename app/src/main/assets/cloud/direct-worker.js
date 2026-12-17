@@ -5,6 +5,7 @@
   const native = typeof document !== 'undefined'
   if (native && location.hostname !== 'wut-cloud.invalid') return
   const protocol = 'wut-direct-v1'
+  const hostError = code => ['recovering','single','occupied'].includes(code) ? {error:code} : {}
   const hex = v => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v)
   const encode = value => new TextEncoder().encode(value)
   const toHex = buffer => Array.from(new Uint8Array(buffer), b => b.toString(16).padStart(2, '0')).join('')
@@ -92,8 +93,8 @@
     const result=JSON.parse(new TextDecoder().decode(plain))
     if (result.ok===false && result.error==='clock') problem('skew')
     if (result.ok!==true || !result.value) throw Object.assign(Error('Host declined'),{
-      status:({busy:429,gone:410,recovering:503})[result.error] || 403,reason:'peer',
-      ...(result.ok===false && result.error==='recovering' ? {error:'recovering'} : {})})
+      status:({busy:429,single:429,occupied:429,gone:410,recovering:503})[result.error] || 403,reason:'peer',
+      ...(result.ok===false ? hostError(result.error) : {})})
     return result.value
   }
   async function webPair(value,saved,trace) {
@@ -140,7 +141,7 @@
         clearTimeout(timer)
         if (value) resolve(value)
         else reject(Object.assign(Error('Peer unavailable'), { status, issue,
-          ...(error==='recovering' ? {error:'recovering'} : {}) }))
+          ...hostError(error) }))
       }
       pending.set(request, finish)
       window.WutPeer.postMessage(JSON.stringify({ request, host: row.id, body }))
@@ -524,6 +525,6 @@
     const trace = data.trace ? step => self.postMessage({ id: data.id, step }) : undefined
     try { self.postMessage({ id: data.id, result: await handle(data, trace) }) }
     catch (e) { self.postMessage({ id: data.id, failed: true, status: e.status, reason: e.reason,
-      ...(e.error==='recovering' ? {error:'recovering'} : {}) }) }
+      ...hostError(e.error) }) }
   }
 })()

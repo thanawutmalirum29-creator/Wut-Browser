@@ -494,7 +494,11 @@
     })[error?.issue]
     const reason = peerReason || (gone ? tr('Session ended. A new tab cannot transfer live game state.', 'เซสชันสิ้นสุดแล้ว แท็บใหม่จะไม่ย้ายสถานะเกมที่กำลังเล่น')
       : direct && error?.error === 'recovering' ? tr('Host is restoring this tab. Retrying the same session…', 'Host กำลังกู้คืนแท็บนี้ กำลังลองเซสชันเดิมอีกครั้ง…')
-      : error?.status === 429 ? tr('Connection busy. Retrying the same tab…', 'การเชื่อมต่อไม่ว่าง กำลังลองแท็บเดิมอีกครั้ง…')
+      : direct && error?.error === 'single' ? tr('This host allows one tab per start. Return to its original tab. A new QR cannot free it.',
+          'โฮสต์นี้เปิดได้หนึ่งแท็บต่อการเริ่มโฮสต์ ให้กลับไปแท็บแรก สแกน QR ใหม่จะไม่เพิ่มที่ว่าง')
+      : direct && error?.error === 'occupied' ? tr('This text host already has a tab. Close that tab before retrying.',
+          'โฮสต์โหมดข้อความเปิดแท็บอยู่แล้ว ปิดแท็บเดิมก่อนลองอีกครั้ง')
+      : error?.status === 429 ? tr('Host busy. Retrying this tab with the saved pairing…', 'โฮสต์ไม่ว่าง กำลังต่อแท็บนี้ด้วยสิทธิ์เดิม ไม่ต้องสแกน QR ใหม่…')
       : [401,403].includes(error?.status) ? tr('Connection refused. Check access on the Host. Keeping this tab…', 'การเชื่อมต่อถูกปฏิเสธ ตรวจสิทธิ์ที่ Host โดยยังเก็บแท็บนี้ไว้…')
       : error?.reason === 'csp' ? tr('This browser blocked the connection. Check connection settings. Keeping this tab…', 'เบราว์เซอร์บล็อกการเชื่อมต่อ ตรวจการตั้งค่าการเชื่อมต่อ โดยยังเก็บแท็บนี้ไว้…')
       : error?.reason === 'decode' ? tr('Could not read the Host picture. Retrying the same tab…', 'อ่านภาพจาก Host ไม่ได้ กำลังลองแท็บเดิมอีกครั้ง…')
@@ -502,6 +506,8 @@
         ? tr('Connection unavailable. Retrying the same tab; the Host has not confirmed its state yet…', 'ยังเชื่อมต่อไม่ได้ กำลังลองแท็บเดิม โดย Host ยังไม่ได้ยืนยันสถานะเซสชัน…')
         : error?.reason || tr('Waiting for the same host…', 'กำลังรอเครื่องเดิม…'))
     status(gone || failures >= 3 ? 'Unreachable' : !session ? 'Offline' : 'Recovering', reason)
+    if (error?.status === 429) $('#retry').hidden = false
+    if (direct && error?.error === 'single') return
     if (state === 'Unreachable') {
       try {
         const result = await request('/v1/hosts')
@@ -992,7 +998,8 @@
     // One outstanding request, with priority on return to a visible pane.
     network.resetMotion()
     if (active && network.response < 350 && !network.slow) lastSnapshot = -Infinity
-    if (connected) schedule(0)
+    // The first open may have backed off before the receiver was backgrounded.
+    if (connected || (active && canPoll() && !joining)) schedule(0)
   }
   window.addEventListener('pagehide', event => {
     if (direct?.peer) stopVideo()
@@ -1184,7 +1191,13 @@
     void quality(rate.startsWith('s') ? {fps:1,snapshotRate:Number(rate.slice(1))} :
       rate==='1' ? {fps:1,snapshotRate:1} : {fps:Number(rate)})
   }
-  $('#retry').onclick = () => { retired = false; failures = 0; schedule(0) }
+  $('#retry').onclick = () => {
+    retired = false
+    failures = 0
+    known = undefined
+    lastSnapshot = -Infinity
+    schedule(0)
+  }
   $('#alternative').onclick = () => {
     if (alternate) window.dispatchEvent(new CustomEvent('wut-alternative', { detail: { host: alternate.id, url } }))
   }
@@ -1339,6 +1352,7 @@
     if (direct?.peer && connected && !streaming && session.fps > 1 && visible()) void quality()
     resize()
     invalidate()
+    if (!connected && !joining) schedule(0)
   })
   window.addEventListener('pageshow', e => { if (e.persisted) invalidate() })
   navigator.connection?.addEventListener('change', invalidate)

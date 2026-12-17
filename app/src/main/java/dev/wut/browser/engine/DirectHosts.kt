@@ -29,8 +29,8 @@ import java.util.concurrent.TimeUnit
 internal fun JSONObject.peerFailure(cause: Exception): JSONObject {
     val code = (cause as? dev.wut.browser.host.HostRejection)?.code
     remove("error")
-    put("status", when (code) { "gone" -> 410; "busy" -> 429; "denied" -> 403; else -> 503 })
-    if (code == "recovering") put("error", "recovering")
+    put("status", when (code) { "gone" -> 410; "busy", "single", "occupied" -> 429; "denied" -> 403; else -> 503 })
+    if (code in setOf("recovering", "single", "occupied")) put("error", code)
     return this
 }
 

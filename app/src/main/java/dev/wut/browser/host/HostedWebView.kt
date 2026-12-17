@@ -234,6 +234,12 @@ internal class HostedWebView(
 
     private fun current() = view ?: throw HostRejection("recovering")
 
+    override fun wakeDisplay() {
+        if (closed) return
+        cache = null
+        view?.postInvalidateOnAnimation()
+    }
+
     override fun navigate(url: String) {
         require(HostEgress.allowed(url))
         current().loadUrl(url)

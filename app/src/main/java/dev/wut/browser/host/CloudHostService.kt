@@ -69,6 +69,10 @@ class CloudHostService : Service() {
     }
     private val observer = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_SCREEN_ON || intent.action == Intent.ACTION_USER_PRESENT) {
+                if (!terminating) sessions?.wakeDisplay()
+                return
+            }
             val op = intent.getStringExtra("op")
             val value = intent.getStringExtra("value").orEmpty()
             if (terminating) return
@@ -102,7 +106,10 @@ class CloudHostService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        ContextCompat.registerReceiver(this, observer, IntentFilter(QUERY), ContextCompat.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(this, observer, IntentFilter(QUERY).apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     override fun onBind(intent: Intent?) = null
@@ -236,12 +243,12 @@ class CloudHostService : Service() {
             when (mode) {
                 HostMode.FULL -> HostedWebView(this, profile, height, url, editor)
                 HostMode.SINGLE -> {
-                    if (singleUsed) throw HostRejection("busy")
+                    if (singleUsed) throw HostRejection("single")
                     singleUsed = true
                     HostedWebView(this, profile, height, url, editor, guest = true)
                 }
                 HostMode.TEXT -> {
-                    if (sessions?.count != 0) throw HostRejection("busy")
+                    if (sessions?.count != 0) throw HostRejection("occupied")
                     TextHostPage(height, url)
                 }
             }
