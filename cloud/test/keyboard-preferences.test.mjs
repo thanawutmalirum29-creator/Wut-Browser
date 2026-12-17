@@ -65,6 +65,19 @@ test('Android receiver accepts the saved IME choice and keeps preferences outsid
   assert.equal(await page.locator('wut-keyboard .proxy').count(), 0)
 })
 
+test('web settings retain system input across a reload and can switch back to Wut', async t => {
+  const page = await keyboard(t)
+  await page.evaluate(()=>window.WutKeyboard.selectSystem(true))
+  await page.reload()
+  await page.tap('#field')
+  assert.equal(await page.evaluate(()=>WutKeyboard.useSystem), true)
+  assert.notEqual(await page.locator('#field').getAttribute('inputmode'), 'none')
+  assert.equal(await page.locator('wut-keyboard .deck').isVisible(), false)
+  await page.evaluate(()=>{ document.activeElement.blur(); window.WutKeyboard.selectSystem(false) })
+  await page.tap('#field')
+  assert.equal(await page.locator('wut-keyboard .deck').isVisible(), true)
+})
+
 test('Website system mode restores the original input mode and scrolling never refocuses the field', async t => {
   const page = await keyboard(t, true)
   await page.evaluate(() => {

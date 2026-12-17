@@ -397,10 +397,10 @@ def validate_evidence(evidence, source_sha, source_root):
 
 
 def require_endurance(channel, run):
-    require(channel == "stable" and (VERSION, CODE) == ("0.4.5", 21)
+    require(channel == "stable" and (VERSION, CODE) == ("0.4.6", 22)
             and run.get("event") == "push" and run.get("head_branch") == "main"
             and (run.get("head_commit") or {}).get("message", "").startswith(f"[publish-stable-v{VERSION}] "),
-            "Stable publication requires the designated v0.4.5/code 21 main push")
+            "Stable publication requires the designated v0.4.6/code 22 main push")
     return release_workload(channel)
 
 

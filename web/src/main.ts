@@ -253,7 +253,12 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           ${text('sharingHint', 'p', 'class="hint"')}
           <div class="row"><button id="desktop-update">${text('checkUpdate')}</button><output id="desktop-result"></output></div>
         </div>
-        <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select><small>${text('effects')} · <strong id="metric-effects" role="status"></strong></small>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
+        <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div>
+          <div class="field" ${desktop ? 'hidden' : ''}>
+            <label for="input-method" data-i18n="inputMethod"></label>
+            <select id="input-method"><option value="wut">Wut Keyboard</option>${option('system','inputSystem')}</select>
+          </div>
+          <div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select><small>${text('effects')} · <strong id="metric-effects" role="status"></strong></small>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
         <details class="panel fold">${text('capabilitiesTitle','summary')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</details>
         <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${desktop ? esc(__DESKTOP_VERSION__) + ' · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
         <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p><p class="link-line"><a id="session-lab-link" href="/session-lab/" target="_blank" rel="noopener noreferrer" data-i18n="sessionLab"></a></p>${text('sessionLabHint','p','class="hint"')}</div>
@@ -732,6 +737,7 @@ function applyPresentation(): void {
   $('#float-top').setAttribute('aria-label', t('toTop'));
   $<HTMLSelectElement>('#language').value = lang;
   $<HTMLSelectElement>('#theme').value = theme;
+  $<HTMLSelectElement>('#input-method').value = window.WutKeyboard.useSystem ? 'system' : 'wut';
   $<HTMLSelectElement>('#performance').value = store.state.settings.performance;
   const fullscreen = $<HTMLButtonElement>('#fullscreen');
   fullscreen.disabled = !desktop && !document.fullscreenEnabled;
@@ -1055,6 +1061,9 @@ $('#show-more').addEventListener('click',()=>{shown+=24;renderCards();});
 $('#clear-history').addEventListener('click',()=>confirmAction(t('clearHistory'),t('clearHistoryBody'),()=>commit(()=>store.clearHistory()),t('clearHistory')));
 $('#theme-toggle').addEventListener('click',()=>void commit(()=>store.updateSettings({theme:document.documentElement.dataset.theme==='dark'?'light':'dark'})));
 $('#language').addEventListener('change',event=>void commit(()=>store.updateSettings({lang:(event.target as HTMLSelectElement).value as Language})));
+$('#input-method').addEventListener('change', event => {
+  window.WutKeyboard.selectSystem((event.target as HTMLSelectElement).value === 'system');
+});
 $('#theme').addEventListener('change',event=>void commit(()=>store.updateSettings({theme:(event.target as HTMLSelectElement).value as 'system'|'dark'|'light'})));
 $('#performance').addEventListener('change',event=>{
   const mode=(event.target as HTMLSelectElement).value as 'auto'|'battery'|'balanced'|'performance';

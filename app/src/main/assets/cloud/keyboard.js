@@ -703,10 +703,23 @@
     place()
   }
   function local(el) {
-    if (!el || !localFields || el === proxy || el === owner?.el) return
+    if (!el || !localFields || systemDefault || el === proxy || el === owner?.el) return
     open({ el, kind: dom.kind(el), send: cmd => dom.edit(cmd, el) })
   }
+  const methodKey = 'wut.keyboard.system.v1'
+  function selectSystem(system, save = true) {
+    if (hardwareDefault || window.WutIme) return
+    systemDefault = system === true
+    if (save) {
+      try { localStorage.setItem(methodKey, systemDefault ? '1' : '0') } catch { /* Session only. */ }
+    }
+    if (localFields) dom.preferSystem(systemDefault)
+  }
   if (localFields) dom.install()
+  try { selectSystem(localStorage.getItem(methodKey) === '1', false) } catch { /* Session only. */ }
+  window.addEventListener('storage', event => {
+    if (event.key === methodKey) selectSystem(event.newValue === '1', false)
+  })
   // Suppress automatic IME even for programmatic focus, but only cover the
   // page when the user actually activates a field (or its associated label).
   let tapped
@@ -732,5 +745,5 @@
     if (!el || el !== owner?.el) hide()
     if (el && el === dom.current()) local(el)
   }, true)
-  window.WutKeyboard = { version: standard.version, configure, open, hardware, hardwareDefault, hide, returnToDeck, get target() { return owner } }
+  window.WutKeyboard = { version: standard.version, configure, selectSystem, get useSystem() { return systemDefault }, open, hardware, hardwareDefault, hide, returnToDeck, get target() { return owner } }
 })()

@@ -60,6 +60,8 @@ declare global {
     wutDesktop?: Desktop;
     wutTab?: Receiver;
     WutKeyboard: {
+      readonly useSystem: boolean;
+      selectSystem(enabled: boolean): void;
       open(target: { kind: string; live(): boolean; read?(): Promise<unknown>; send(command: Control): Promise<boolean | string> }): void;
       hide(): void;
     };

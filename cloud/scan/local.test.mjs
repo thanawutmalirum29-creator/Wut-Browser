@@ -7,9 +7,10 @@ import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright-core'
 import { authority } from '../../desktop/host/peer.mjs'
-const { Miniflare, convertV4MiniflareOptions = v=>v } = createRequire(import.meta.url)('miniflare')
+const { Miniflare, convertV4MiniflareOptions } = createRequire(import.meta.url)('miniflare')
 const qr = createRequire(new URL('../public/package.json',import.meta.url))('qrcode-generator')
-const origin = 'https://wut-scan-qr.fixture.workers.dev'
+const origin = JSON.parse(await readFile(new URL('../../web/dist/network/network.json',import.meta.url),'utf8')).relay
+assert.match(origin,/^https:\/\/wut-scan-qr\.[a-z0-9-]+\.workers\.dev$/)
 const hash = v=>createHash('sha256').update(v).digest('hex')
 const root = new URL('../../web/dist/',import.meta.url)
 const script = await readFile(new URL('./worker.mjs',import.meta.url),'utf8')
@@ -27,6 +28,25 @@ async function local(t) {
   const connect = (key,fields={})=>mf.dispatchFetch(path,{headers:{upgrade:'websocket',authorization:'Bearer '+key,...fields}})
   return {pool,peer,post,connect}
 }
+
+test('desktop registration uses its own route proof and the same active invitation filter',
+  {timeout:20000}, async t=>{
+    const {peer,connect} = await local(t)
+    const protocol = 'wut2.'+peer.routeKey
+    const response = await connect('',{'Sec-WebSocket-Protocol':protocol})
+    assert.equal(response.status,101)
+    assert.ok(response.headers.get('sec-websocket-protocol') === protocol)
+    const ws = response.webSocket
+    ws.accept()
+    try {
+      assert.equal(peer.relayHandles(),'')
+      const first = peer.issue([],true,hash(origin)).code
+      const ticket = JSON.parse(Buffer.from(first.slice(5),'base64url'))
+      assert.ok(peer.relayHandles() === hash(hash(ticket.token)))
+      peer.issue([],true,hash(origin))
+      assert.ok(peer.relayHandles() !== hash(hash(ticket.token)))
+    } finally { ws.close() }
+  })
 
 test('relay rejects a wrong host proof, web registration, foreign origins, oversized requests and inactive handles',
   {timeout:20000}, async t=>{
@@ -100,6 +120,13 @@ test('one camera scan pairs through the isolated Worker and selects the host wit
     },{size,pixels:Array.from({length:size*size},(_,i)=>matrix.isDark(Math.floor(i/size),i%size))})
     await page.goto(origin)
     await page.waitForSelector('#scan-now')
+    await page.tap('[data-nav=settings]')
+    await page.selectOption('#input-method','system')
+    await page.reload()
+    await page.tap('[data-nav=settings]')
+    assert.equal(await page.inputValue('#input-method'),'system')
+    await page.selectOption('#input-method','wut')
+    await page.tap('[data-nav=home]')
     const check = value=>page.evaluate(async code=>{
       const trace = {}
       try { await window.WutDirect('pair',code,'/network/direct-worker.js',s=>{trace[s.stage]=s.state}) }
