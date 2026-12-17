@@ -67,6 +67,7 @@ import dev.wut.browser.core.*
 import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.engine.RoomActions
+import dev.wut.browser.engine.RoomStep
 import dev.wut.browser.engine.CloudMachine
 import dev.wut.browser.engine.DirectFailure
 import dev.wut.browser.engine.DirectIssue
@@ -159,18 +160,21 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         focusOrigin?.let(engine::focusVisiblePane)
         focusOrigin = null
     }
-    var roomBusy by remember { mutableStateOf(false) }
+    var roomStep by remember { mutableStateOf<RoomStep?>(null) }
     DisposableEffect(visible, selected?.id, full, panel, nativeCloud, cloudPlay, newTab, tabMenu, splitPicker, confirm,
         chooserSlot, activity.fullscreenPicker, activity.customView, reviewing) {
         onDispose { engine.cancelRoomGesture() }
     }
     fun roomCommand(command: RoomCommand) {
-        if (roomBusy || reviewing) return
-        roomBusy = true
+        if (roomStep != null || reviewing) return
         val epoch = engine.roomEpoch
         // Snapshot all open game tabs on this tap, before yielding to the next frame.
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val dispatch = try { roomActions.send(command) } finally { roomBusy = false }
+            val dispatch = try {
+                roomActions.send(command) { roomStep = it }
+            } finally {
+                roomStep = null
+            }
             if (epoch != engine.roomEpoch) return@launch
             snackbar.currentSnackbarData?.dismiss()
             snackbar.showSnackbar(dispatch.summary(command, th))
@@ -241,7 +245,11 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         }
                     }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        SplitContent(engine, visible, if (reviewing) selected?.id else null, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                        // Enlarge in place. Hidden tabs use their private display and
+                        // never replace the selected tab or change the saved split.
+                        val step = roomStep
+                        val enlarged = if (reviewing) selected?.id else step?.id?.takeIf { it in visible }
+                        SplitContent(engine, visible, enlarged, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                         val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
                         val receiver = engine.selectedReceiver()
                         val keyboardHeight = maxOf(localHeight, receiver?.deckPixels ?: 0)
@@ -259,8 +267,13 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                             }
                         }
                         if (!reviewing && activity.customView == null && !roomPanel) {
-                            if (roomBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
-                            else RoomBall(th, keyboardHeight) {
+                            if (step != null) {
+                                Surface(Modifier.align(Alignment.TopCenter), shape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp),
+                                    color = MaterialTheme.colorScheme.inverseSurface) {
+                                    Text(t("Checking", "กำลังตรวจ") + " ${step.number}/${step.total}",
+                                        Modifier.padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp)
+                                }
+                            } else RoomBall(th, keyboardHeight) {
                                 focusManager.clearFocus()
                                 website?.dismissKeys()
                                 snackbar.currentSnackbarData?.dismiss()
@@ -574,7 +587,7 @@ private fun MenuHeading(text: String) {
 @Composable
 private fun SplitContent(engine: BrowserEngine, ids: List<String>, review: String?, th: Boolean, gaming: Boolean, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
     PaneGrid(ids, review, engine.splitRatio, engine.rowRatio, { engine.splitRatio = it }, { engine.rowRatio = it }) { id ->
-        WebPane(engine, id, th, !gaming && ids.size > 1 && review != id, Modifier.fillMaxSize(),
+        WebPane(engine, id, th, !gaming && ids.size > 1 && review != id, review == id, Modifier.fillMaxSize(),
             { onChoose(ids.indexOf(id)) }, { onExpand(id) })
     }
 }
@@ -642,11 +655,12 @@ internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio
 /** Keep loading chrome out of the measured viewport, including on a single screen. */
 @Composable
 internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.Context) -> android.view.View?,
-    onDown: () -> Unit) {
+    onDown: () -> Unit, enlarged: Boolean = false) {
     val down by rememberUpdatedState(onDown)
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { PaneFrame(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
             frame.split = split
+            frame.enlarged = enlarged
             val view = page(frame.context)
             if (view != null && view.parent !== frame) {
                 (view.parent as? ViewGroup)?.removeView(view)
@@ -662,7 +676,7 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
     }
 }
 
-@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit) {
+@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, enlarged: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit) {
     val tab = engine.tab(id) ?: return
     val active = engine.selectedId == id
     val pending = id in engine.pendingTabIds
@@ -677,10 +691,10 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
             IconButton(onClick = onExpand, Modifier.size(30.dp)) { Icon(Icons.Default.OpenInFull, if (th) "ขยาย" else "Expand", Modifier.size(16.dp)) }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            PaneSurface(engine.visibleIds.size > 1, tab.progress, { engine.webView(id) }) {
+            PaneSurface(engine.visibleIds.size > 1, tab.progress, { engine.webView(id) }, onDown = {
                 engine.cancelRoomGesture()
                 if (engine.selectedId != id) engine.selectTab(id)
-            }
+            }, enlarged = enlarged)
             if (operation != null) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(20.dp)) {
                     Text(operation.profileName, fontWeight = FontWeight.SemiBold)

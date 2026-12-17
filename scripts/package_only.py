@@ -1,4 +1,4 @@
-"""Owner-approved packaging of 0.4.8 only. No test or upgrade pass is implied."""
+"""Owner-approved packaging of 0.4.9 only. No test or upgrade pass is implied."""
 import json
 import os
 from pathlib import Path
@@ -11,18 +11,18 @@ from android_versions import VERSION, CODE
 from desktop_evidence import WEB_ARCHIVE, package_names, package_hashes
 from merge_evidence import Evidence, REPO, api, check, digest, git, verify_run
 
-BASE = "1e894f32019660a40689547c7649f6064447bd85"
-TITLE = "[publish-stable-v0.4.8] Check every open Wolvesville tab for Android game buttons"
-IMAGE = "wut-cloud-host-0.4.8.docker.tar.gz"
+BASE = "c1a91146766faffa8040d4bb7baa63e96a0b0ca3"
+TITLE = "[publish-stable-v0.4.9] Inspect Android game buttons one full-size tab at a time"
+IMAGE = "wut-cloud-host-0.4.9.docker.tar.gz"
 PLATFORMS = ("linux", "windows", "cloud")
 
 
 def source():
     sha = os.environ["GITHUB_SHA"]
-    check((VERSION, CODE) == ("0.4.8", 24) and os.environ["GITHUB_REPOSITORY"] == REPO
+    check((VERSION, CODE) == ("0.4.9", 25) and os.environ["GITHUB_REPOSITORY"] == REPO
           and os.environ["GITHUB_REF"] == "refs/heads/main" and git("rev-parse", "HEAD") == sha
           and git("log", "-1", "--format=%P") == BASE and git("log", "-1", "--format=%s") == TITLE,
-          "Not the approved one-time 0.4.8 packaging commit")
+          "Not the approved one-time 0.4.9 packaging commit")
     return {"source": sha, "tree": git("rev-parse", "HEAD^{tree}"), "version": VERSION, "code": CODE}
 
 
@@ -66,7 +66,7 @@ def stage():
     dist.mkdir()
     packages = {}
     for platform in PLATFORMS:
-        job = "package-048-" + platform
+        job = "package-049-" + platform
         owner = evidence.for_job(job)
         with tempfile.TemporaryDirectory() as directory:
             src = Path(directory)
@@ -82,7 +82,7 @@ def stage():
             packages[platform] = dict(receipt, artifactId=artifact["id"], digest=artifact["digest"])
     report = dict(ctx, releaseChannel="stable", mainRunId=run_id, mainRunAttempt=run["run_attempt"],
                   mode="packaging_only", tests="not_run", signedUpgrade="not_run", cloudEndurance="not_run",
-                  packages=packages, testScope="Focused Android game controls, hidden WebView, Cloud frame recovery and packaging checks. Full test suites and signed installation skipped.")
+                  packages=packages, testScope="Focused local checks of Android room controls, sequential pane expansion, visual matching and release metadata. GitHub test suites and signed installation skipped.")
     (dist / "ci-evidence.json").write_text(json.dumps(report, indent=2) + "\n")
     # This binding records only the package producers, never a successful test suite.
     Path("checkpoint/tested.json").write_text(json.dumps([["ci", run_id, run["run_attempt"], ctx["source"], "push"]]))

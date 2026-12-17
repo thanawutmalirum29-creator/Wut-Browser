@@ -34,6 +34,37 @@ class FlickerTest {
         override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) { sizes++ }
     }
 
+    @Test fun eachPaneCanUseTheWholeGridAndReturnWithoutDetaching() {
+        val ids = List(12) { "tab$it" }
+        var enlarged by mutableStateOf<String?>(null)
+        val probes = mutableMapOf<String, Probe>()
+        ui.setContent {
+            Box(Modifier.width(360.dp).height(720.dp)) {
+                PaneGrid(ids, enlarged, .5f, .5f, {}, {}) { id ->
+                    PaneSurface(true, 100, { context -> probes.getOrPut(id) { Probe(context) } },
+                        onDown = {}, enlarged = id == enlarged)
+                }
+            }
+        }
+        val normal = ui.runOnIdle { probes.mapValues { it.value.scaleX } }
+        for (id in ids) {
+            ui.runOnIdle { enlarged = id }
+            ui.runOnIdle {
+                val view = probes.getValue(id)
+                val frame = view.parent as PaneFrame
+                assertEquals(360, frame.width)
+                assertEquals(720, frame.height)
+                assertTrue(view.scaleX > normal.getValue(id))
+                assertEquals(listOf(id), probes.filterValues { (it.parent as PaneFrame).enlarged }.keys.toList())
+            }
+        }
+        ui.runOnIdle { enlarged = null }
+        ui.runOnIdle {
+            assertEquals(normal, probes.mapValues { it.value.scaleX })
+            assertTrue(probes.values.all { it.detaches == 0 && it.sizes == 1 })
+        }
+    }
+
     @Test fun resizeAndFocus() {
         var ids by mutableStateOf(listOf("a","b"))
         var loading by mutableStateOf(false)

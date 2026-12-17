@@ -2,11 +2,14 @@ package dev.wut.browser.core
 
 import org.junit.Assert.*
 import org.junit.Test
+import java.awt.Color
+import java.awt.Graphics2D
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 class RoomControlsTest {
     @Test fun onlyApprovedOrigin() {
@@ -82,6 +85,105 @@ class RoomControlsTest {
             assertNull(find(missingCancel, offset))
             assertNull(find(wrongLabel, offset))
             assertNull(find(missingWolf, offset))
+        }
+    }
+
+    private fun image(w: Int, h: Int, draw: Graphics2D.() -> Unit) =
+        BufferedImage(w, h, BufferedImage.TYPE_INT_RGB).apply {
+            val g = createGraphics()
+            try {
+                g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+                g.color = Color(0x85c3e1)
+                g.fillRect(0, 0, w, h)
+                g.draw()
+            } finally { g.dispose() }
+        }
+
+    private fun BufferedImage.resize(w: Int): BufferedImage {
+        val h = (w * height.toFloat() / width).roundToInt()
+        return image(w, h) { drawImage(this@resize, 0, 0, w, h, null) }
+    }
+
+    private fun BufferedImage.hit(command: RoomCommand = RoomCommand.INVITE) =
+        RoomVision.find(getRGB(0, 0, width, height, null, 0, width), width, height, command)
+
+    @Test fun portraitIconsAndDialogSurviveSplitPaneResampling() {
+        // The portrait seal spans about 8% of the game width. Use only anonymous
+        // masks, with a separate resize for the displayed pane and for PixelCopy.
+        val stamp = roomTestFrame("lobby").getSubimage(10, 129 + 575, 100, 91)
+        val card = roomTestFrame("invitation")
+        fun lobby(wolf: Boolean, envelope: Boolean) = image(720, 1600) {
+            drawImage(stamp, 40, 1085, 72, 65, null)
+            if (!wolf) {
+                color = Color(0xe43c74)
+                fillRect(63, 1093, 28, 24)
+            }
+            if (!envelope) fillRect(40, 1128, 72, 22)
+        }
+        fun invitation(cancel: Boolean) = image(720, 888) {
+            color = Color.WHITE
+            fillRect(7, 303, 706, 282)
+            drawImage(card.getSubimage(85, 129 + 317, 168, 36), 40, 337, 176, 42, null)
+            if (cancel) drawImage(card.getSubimage(290, 129 + 463, 80, 24), 396, 534, 101, 26, null)
+            drawImage(card.getSubimage(445, 129 + 463, 100, 24), 565, 533, 114, 28, null)
+        }
+        val mail = lobby(true, true)
+        val noMark = lobby(false, true)
+        val noWhite = lobby(true, false)
+        val join = invitation(true)
+        val noCancel = invitation(false)
+        for (width in listOf(176, 200, 240, 262, 300, 360)) {
+            for (sample in listOf(width, 608)) {
+                fun scan(source: BufferedImage) = source.resize(width).resize(sample).hit()
+                val where = "pane=$width sample=$sample"
+                assertTrue(where, RoomPoint(RoomTarget.ENVELOPE, .106f, .692f).agrees(scan(mail)))
+                assertTrue(where, RoomPoint(RoomTarget.JOIN, .864f, .616f).agrees(scan(join)))
+                assertNull(where, scan(noMark))
+                assertNull(where, scan(noWhite))
+                assertNull(where, scan(noCancel))
+            }
+        }
+    }
+
+    @Test fun portraitWaitingRoomAndResultScreensTargetOnlyTheRequestedAction() {
+        // Relative positions from the game area, excluding Android and browser controls.
+        // Reuse the existing anonymous text masks. No chat or player data.
+        val room = image(720, 888) {
+            color = Color(0x292d2e)
+            fillRect(0, 0, 720, 888)
+            color = Color(0xe43c74)
+            stroke = java.awt.BasicStroke(6f)
+            drawRoundRect(30, 647, 115, 76, 18, 18) // Invite
+            color = Color.WHITE
+            drawRoundRect(182, 647, 324, 76, 18, 18) // Allow/block invitations
+            fillRoundRect(541, 644, 152, 82, 22, 22)
+            drawImage(roomTestFrame("room").getSubimage(450, 129 + 571, 84, 28), 575, 667, null)
+        }
+        val result = image(720, 1210) {
+            color = Color.WHITE
+            fillRoundRect(210, 712, 300, 74, 18, 18)
+            drawImage(roomTestFrame("continue").getSubimage(179, 129 + 580, 216, 36), 279, 737, 162, 23, null)
+            fillRect(0, 970, 720, 240) // Chat below the results
+        }
+        val replay = image(720, 1210) {
+            color = Color.WHITE
+            fillOval(160, 1112, 82, 76) // Home
+            fillRoundRect(257, 1112, 303, 76, 20, 20)
+            drawImage(roomTestFrame("replay").getSubimage(225, 129 + 897, 240, 42), 313, 1130, 230, 31, null)
+            color = Color(0xe57999)
+            stroke = java.awt.BasicStroke(3f)
+            drawPolygon(intArrayOf(274, 299, 274), intArrayOf(1134, 1148, 1162), 3)
+        }
+        val cases = listOf(room to RoomPoint(RoomTarget.START, .857f, .771f),
+            result to RoomPoint(RoomTarget.CONTINUE, .5f, .619f),
+            replay to RoomPoint(RoomTarget.REPLAY, .567f, .95f))
+        for ((source, button) in cases) for (width in listOf(360, 480, 608, 640)) {
+            val frame = source.resize(width)
+            for (command in RoomCommand.entries) {
+                val hit = frame.hit(command)
+                if (command.name == button.target.name) assertTrue("$command at $width", button.agrees(hit))
+                else assertNull("$command on ${button.target} at $width", hit)
+            }
         }
     }
 

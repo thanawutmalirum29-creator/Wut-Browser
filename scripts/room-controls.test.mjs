@@ -45,6 +45,16 @@ try {
   await load(room)
   assert.equal((await inspect('START'))[0],'START')
   assert.equal(await inspect('INVITE'),null)
+  for (const state of ['ปิดการเชิญจากทุกคน','เปิดการเชิญจากทุกคน','ปิด การเชิญจากทุกคน','เปิด<br>การเชิญจากทุกคน']) {
+    await load('<p>ผู้เล่น เข้าร่วม</p><button>'+state+'</button>' +
+      '<div tabindex="0" style="cursor:pointer">เริ่มเกม</div>')
+    const [kind,x,y] = await inspect('START')
+    assert.equal(kind,'START')
+    assert.equal(await page.evaluate(([x,y]) => document.elementFromPoint(x*innerWidth,y*innerHeight).innerText,[x,y]),'เริ่มเกม')
+    assert.equal(await inspect('INVITE'),null)
+    await load('<button>'+state+'</button>')
+    assert.equal(await inspect('START'),null)
+  }
   for(const html of [
     '<button>เริ่มเล่น</button><button>เล่นทันที</button>', '<span>เริ่มเกม</span>', '<button>เริ่มเกม</button>',
     room+'<button>เริ่มเกม</button>', room+'<iframe></iframe>', room.replace('>เริ่มเกม',' disabled>เริ่มเกม'),
@@ -88,6 +98,33 @@ try {
   await load(join)
   assert.equal((await inspect('INVITE'))[0],'JOIN')
   await load(join.replace('คำเชิญใหม่','อื่น ๆ'))
+  assert.equal(await inspect('INVITE'),null)
+  // Local HTML games can paint the envelope as an unnamed image without a canvas.
+  // Only request visual recognition here. The native result must hit that image again.
+  const icon = '<div tabindex="0" style="position:absolute;left:18px;top:520px;width:40px;height:40px;cursor:pointer">' +
+    '<img alt="" style="display:block;width:40px;height:40px;pointer-events:none"></div>'
+  const picture = ['FRAME',0,0,1,1,'ENVELOPE']
+  for (const html of [icon, icon.replace(/<img[^>]+>/,'<div style="width:40px;height:40px;background-image:url(data:,x)"></div>')]) {
+    await load(html)
+    assert.deepEqual(await inspect('INVITE'),picture)
+    assert.deepEqual(await inspect('INVITE',false,.105,.67),picture)
+    assert.equal(await inspect('INVITE',false,.8,.67),null,'tap must stay on the icon')
+    assert.equal(await inspect('START'),null)
+    await load(html+'<div style="position:fixed;inset:0"></div>')
+    assert.equal(await inspect('INVITE',false,.105,.67),null,'covered image')
+  }
+  for (const html of [icon.replace('tabindex','aria-disabled="true" tabindex'),
+    icon.replace('alt=""','alt="ข้อความ"'), icon.replace('tabindex','aria-label="ข้อความ" tabindex'),
+    icon+'<iframe></iframe>', icon+'<div role="dialog">อื่น ๆ</div>',
+    '<div>ผู้เล่น เข้าร่วม</div>', '<div tabindex="0">เข้าร่วม</div>']) {
+    await load(html)
+    assert.equal(await inspect('INVITE'),null,html)
+  }
+  const webJoin = '<div role="dialog"><div>คำเชิญใหม่</div><div>เชิญคุณให้เล่น</div>' +
+    '<div tabindex="0" style="cursor:pointer">ยกเลิก</div><div tabindex="0" style="cursor:pointer">เข้าร่วม</div></div>'
+  await load(webJoin)
+  assert.equal((await inspect('INVITE'))?.[0],'JOIN')
+  await load(webJoin.replace('ยกเลิก','ปิด'))
   assert.equal(await inspect('INVITE'),null)
   await load('<canvas width="360" height="800"></canvas>')
   assert.deepEqual(await inspect('START'),['FRAME',0,0,1,1])

@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '1e894f32019660a40689547c7649f6064447bd85' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.8] Check every open Wolvesville tab for Android game buttons')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'c1a91146766faffa8040d4bb7baa63e96a0b0ca3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.9] Inspect Android game buttons one full-size tab at a time')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

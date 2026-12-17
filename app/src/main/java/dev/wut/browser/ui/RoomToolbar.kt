@@ -139,7 +139,8 @@ internal fun RoomDispatch.summary(command: RoomCommand, th: Boolean): String {
         when {
             sent > 0 -> t("Tapped “$button” in $sent", "แตะ “$button” $sent จอ")
             awaitingJoin > 0 || checked == 0 -> null
-            invite -> t("No invitation envelope or Join button found", "ไม่พบซองคำเชิญหรือปุ่ม “เข้าร่วม”")
+            invite -> t("Couldn’t confirm the invitation. Open the pink envelope and retry.",
+                "ยังยืนยันคำเชิญไม่ได้ ลองเปิดซองชมพูแล้วกด “รับคำเชิญ” อีกครั้ง")
             else -> t("No “$button” button found", "ไม่พบปุ่ม “$button”")
         },
         if (awaitingJoin > 0) t("Envelope only in $awaitingJoin", "แตะได้เฉพาะซอง $awaitingJoin จอ") else null,

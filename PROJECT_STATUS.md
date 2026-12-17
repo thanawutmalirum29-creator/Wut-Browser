@@ -1,3 +1,11 @@
+# Wut Browser 0.4.9 · Stable update
+
+[PR #54](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/54) checks each open game tab in sequence. Visible panes temporarily use the full grid. Background tabs keep the private display path. The image matcher uses only local, in-memory data.
+
+Focused local checks on the Android changes passed. RoomControlsTest covered nine cases, RoomGestureTest five, RoomMenuLocalTest four and FlickerTest two. These include 17 simulated targets, a 12-pane Compose layout and anonymous button masks. A separate offline Chromium check sent rendered pixels to RoomVision at five viewport sizes. No live match, physical device, Redfinger session or production-signed installation was tested.
+
+Android code 25 uses the five published 0.4.8 (24) packages. See [release controls](docs/RELEASE_PIPELINE.md) and confirm [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) and the production Web pin before claiming publication.
+
 # Wut Browser 0.4.8 · Stable update
 
 [PR #53](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/53) extends all four Android game buttons to every open Wolvesville tab. The [focused API 37 run](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49993120054) on 6e7d5c4 used offline HTML and a canvas mask in WebView 145. Three hidden invitations were accepted in four game tabs. No live game or physical phone was used. The Cloud receiver checks used a simulated Host.

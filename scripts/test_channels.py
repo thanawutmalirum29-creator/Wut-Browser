@@ -76,12 +76,12 @@ class Channels(unittest.TestCase):
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "smoke"), ("cloud", "stable")]:
-            pr = {"title": "[qualify-" + marker + "-v0.4.8] candidate", "head": {"repo": {"full_name": REPO}}}
+            pr = {"title": "[qualify-" + marker + "-v0.4.9] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")
         for tier in ("preview", "stable"):
-            policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.4.8] ship"}})
+            policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.4.9] ship"}})
             self.assertEqual(policy, "stable" if tier == "stable" else "smoke")
             self.assertEqual(remaining(policy), [30, 60, 120] if tier == "stable" else [])
         with self.assertRaises(SystemExit):
