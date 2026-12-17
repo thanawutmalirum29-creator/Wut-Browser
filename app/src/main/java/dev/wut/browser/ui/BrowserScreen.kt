@@ -68,6 +68,7 @@ import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.engine.GameHealth
 import dev.wut.browser.engine.RoomActions
+import dev.wut.browser.engine.RoomDispatch
 import dev.wut.browser.engine.RoomStep
 import dev.wut.browser.engine.CloudMachine
 import dev.wut.browser.engine.DirectFailure
@@ -150,6 +151,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val visible = engine.visibleIds.filter { engine.tab(it) != null }
+    val roomNotice = remember { SnackbarHostState() }
+    var lastCommand by remember { mutableStateOf<Pair<RoomCommand, RoomDispatch>?>(null) }
+    var showResults by remember { mutableStateOf(false) }
     val roomActions = remember(activity, engine) { RoomActions(activity, engine) }
     val focusManager = LocalFocusManager.current
     var roomPanel by remember(visible, selected?.id, full, panel, cloudPlay, newTab, activity.customView) {
@@ -224,7 +228,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
             }
             if (epoch != engine.roomEpoch) return@launch
             snackbar.currentSnackbarData?.dismiss()
-            snackbar.showSnackbar(dispatch.summary(command, th))
+            lastCommand = command to dispatch
+            val details = t("Details", "ดูผล")
+            if (roomNotice.showSnackbar(dispatch.summary(command, th), actionLabel = details,
+                    duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) showResults = true
         }
     }
     fun openIndependent(url: String, isGame: Boolean) {
@@ -296,7 +303,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         // never replace the selected tab or change the saved split.
                         val step = roomStep
                         val enlarged = if (reviewing) selected?.id else step?.id?.takeIf { it in visible }
-                        SplitContent(engine, visible, enlarged, th, full, onReviewTouch = { if (reviewing) touched++ }, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                        SplitContent(engine, visible, enlarged, th, full, scanning = step != null, onReviewTouch = { if (reviewing) touched++ }, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                         val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
                         val receiver = engine.selectedReceiver()
                         val keyboardHeight = maxOf(localHeight, receiver?.deckPixels ?: 0)
@@ -323,6 +330,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                             } else RoomBall(th, keyboardHeight) {
                                 focusManager.clearFocus()
                                 website?.dismissKeys()
+                                roomNotice.currentSnackbarData?.dismiss()
                                 snackbar.currentSnackbarData?.dismiss()
                                 roomPanel = true
                             }
@@ -340,6 +348,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         // A notice over the phone toolbar can clip its accessibility nodes.
                         // Overlay only the page without changing the WebView's measured size.
                         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+                        SnackbarHost(roomNotice, Modifier.align(Alignment.TopCenter))
                     }
                     if (reviewing) {
                         val ids = review?.ids.orEmpty().filter { engine.tab(it) != null }
@@ -372,11 +381,15 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         full, dismiss = { roomPanel = false }, command = ::roomCommand,
                         focusPanes = { inspectScreens(true) }, checkScreens = { inspectScreens(false) }, split = { splitPicker = true },
                         fullscreen = { if (full) activity.leaveFullscreen() else activity.requestFullscreen() },
-                        menu = { panel = "menu" })
+                        menu = { panel = "menu" },
+                        lastResults = if (lastCommand != null) ({ showResults = true }) else null)
                 }
             }
         }
 
+        if (showResults) lastCommand?.let { (command, result) ->
+            RoomResults(engine, th, command, result) { showResults = false }
+        }
         if (engine.rendererFailed && !dismissedFailure && activity.engines.report.capabilities.gecko &&
             !nativeCloud && !cloudPlay && panel == null && !full) {
             AlertDialog(onDismissRequest = { dismissedFailure = true },
@@ -644,10 +657,10 @@ private fun MenuHeading(text: String) {
 }
 
 @Composable
-private fun SplitContent(engine: BrowserEngine, ids: List<String>, review: String?, th: Boolean, gaming: Boolean, onReviewTouch: () -> Unit, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
+private fun SplitContent(engine: BrowserEngine, ids: List<String>, review: String?, th: Boolean, gaming: Boolean, scanning: Boolean, onReviewTouch: () -> Unit, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
     PaneGrid(ids, review, engine.splitRatio, engine.rowRatio, { engine.splitRatio = it }, { engine.rowRatio = it }) { id ->
         WebPane(engine, id, th, !gaming && ids.size > 1 && review != id, review == id, Modifier.fillMaxSize(),
-            { onChoose(ids.indexOf(id)) }, { onExpand(id) }, onReviewTouch)
+            { onChoose(ids.indexOf(id)) }, { onExpand(id) }, onReviewTouch, scanning && review == id)
     }
 }
 
@@ -714,12 +727,13 @@ internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio
 /** Keep loading chrome out of the measured viewport, including on a single screen. */
 @Composable
 internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.Context) -> android.view.View?,
-    onDown: () -> Unit, enlarged: Boolean = false) {
+    onDown: () -> Unit, enlarged: Boolean = false, scanning: Boolean = false) {
     val down by rememberUpdatedState(onDown)
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { PaneFrame(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
             frame.split = split
             frame.enlarged = enlarged
+            frame.scanning = scanning
             val view = page(frame.context)
             if (view != null && view.parent !== frame) {
                 (view.parent as? ViewGroup)?.removeView(view)
@@ -735,7 +749,7 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
     }
 }
 
-@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, enlarged: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit, onReviewTouch: () -> Unit) {
+@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, enlarged: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit, onReviewTouch: () -> Unit, scanning: Boolean) {
     val tab = engine.tab(id) ?: return
     val active = engine.selectedId == id
     val pending = id in engine.pendingTabIds
@@ -754,7 +768,7 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
                 engine.cancelRoomGesture()
                 if (enlarged) onReviewTouch()
                 if (engine.selectedId != id) engine.selectTab(id)
-            }, enlarged = enlarged)
+            }, enlarged = enlarged, scanning = scanning)
             if (operation != null) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(20.dp)) {
                     Text(operation.profileName, fontWeight = FontWeight.SemiBold)

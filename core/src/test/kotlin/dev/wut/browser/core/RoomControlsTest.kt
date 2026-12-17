@@ -187,6 +187,29 @@ class RoomControlsTest {
         }
     }
 
+    @Test fun mutedReplayOutlineStillNeedsAnIconAndTheCorrectLabel() {
+        fun result(color: Int?, label: Boolean = true) = image(720, 1210) {
+            this.color = Color(0x25282b)
+            fillRect(0, 0, 720, 1210)
+            this.color = Color.WHITE
+            fillRoundRect(257, 1112, 303, 76, 20, 20)
+            if (label) drawImage(roomTestFrame("replay").getSubimage(225, 129 + 897, 240, 42),
+                313, 1130, 230, 31, null)
+            if (color != null) {
+                this.color = Color(color)
+                stroke = java.awt.BasicStroke(5f)
+                drawPolygon(intArrayOf(274, 299, 274), intArrayOf(1134, 1148, 1162), 3)
+            }
+        }
+        for (w in listOf(270, 360, 540, 608)) {
+            assertEquals("w=$w", RoomTarget.REPLAY, result(0xeebfd0).resize(w).hit(RoomCommand.REPLAY)?.target)
+            assertNull(result(null).resize(w).hit(RoomCommand.REPLAY))
+            assertNull(result(0xc0c0c0).resize(w).hit(RoomCommand.REPLAY))
+            assertNull(result(0xeebfd0, false).resize(w).hit(RoomCommand.REPLAY))
+            assertNull(result(0xeebfd0).resize(w).hit(RoomCommand.CONTINUE))
+        }
+    }
+
     @Test fun scaledCanvasControlsRejectOtherActionsAndDamagedLabels() {
         val cases = listOf("lobby" to RoomTarget.ENVELOPE, "invitation" to RoomTarget.JOIN,
             "room" to RoomTarget.START, "continue" to RoomTarget.CONTINUE,

@@ -71,10 +71,10 @@ object RoomVision {
                 else -> 0
             }.toByte()
         }
-        return Frame(ink, width, height).locate(command)
+        return Frame(ink, pixels, width, height).locate(command)
     }
 
-    private class Frame(val ink: ByteArray, val width: Int, val height: Int) {
+    private class Frame(val ink: ByteArray, val pixels: IntArray, val width: Int, val height: Int) {
         fun locate(command: RoomCommand): RoomPoint? {
             val white = mutableListOf<Box>()
             val pink = mutableListOf<Box>()
@@ -140,8 +140,7 @@ object RoomVision {
                         button.w > width*.80f) return@singleOrNull false
                     if (replay) {
                         val label = bounds(button.part(.17f,.10f,.98f,.92f), DARK) ?: return@singleOrNull false
-                        val triangle = bounds(button.part(.01f,.10f,.16f,.90f), ROSE) ?: return@singleOrNull false
-                        button.b > height*.76f && triangle.h > button.h*.2f &&
+                        button.b > height*.76f && hasReplayIcon(button) &&
                             label.w.toFloat() in button.w*.63f..button.w*.86f &&
                             matches(label, DARK, REPLAY, 40, .265, small = label.w < 96)
                     } else {
@@ -188,6 +187,31 @@ object RoomVision {
                 matches(seal, ROSE, SEAL, 14, .24, coarseLimit = if (seal.w < 42 || folds) .21 else 0.0)
             } ?: return null
             return point(envelope, RoomTarget.ENVELOPE)
+        }
+
+        // Scaling can blend a thin pink outline into its white button. Only allow
+        // muted ink in the replay icon slot, never in the envelope or Join text.
+        private fun hasReplayIcon(button: Box): Boolean {
+            val slot = button.part(.01f,.10f,.16f,.90f)
+            if ((bounds(slot, ROSE)?.h ?: 0) > button.h * .2f) return true
+            var count = 0
+            var left = slot.r
+            var right = slot.l
+            var top = slot.b
+            var bottom = slot.t
+            for (y in slot.t..slot.b) for (x in slot.l..slot.r) {
+                val p = pixels[y*width+x]
+                val r = p ushr 16 and 255
+                val g = p ushr 8 and 255
+                val b = p and 255
+                if (p ushr 24 < 200 || r < 157 || r-g < 20 || b-g < 2 || r-b < 9) continue
+                left = minOf(left,x); right = maxOf(right,x)
+                top = minOf(top,y); bottom = maxOf(bottom,y)
+                count++
+            }
+            return count >= maxOf(6, slot.w*slot.h/30) &&
+                bottom-top+1 > button.h*.25f && right-left+1 > button.h*.18f &&
+                abs(top+bottom-button.t-button.b) < button.h*.35f
         }
 
         private fun point(box: Box, target: RoomTarget) =

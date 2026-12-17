@@ -1,3 +1,11 @@
+# Wut Browser 0.5.1 · Stable update
+
+Android keeps each game’s viewport steady during a quick action, checks for a consistent target across two samples and reports the last result per tab. The replay matcher accepts a subdued icon only in its expected position beside a label. Quick actions do not request the Wut keyboard. Real input taps still open it.
+
+Local checks cover moving and delayed buttons, single presses, split layout and status text. Offline Replay recognition improved from 24 to 42 detections on the same 42 cropped frames. These frames include adjacent samples of the same screens. No recordings are included in the repository. Live games and remote phone rendering still need on-device verification.
+
+See [release controls](docs/RELEASE_PIPELINE.md) for Android 0.5.0 (26) → 0.5.1 (27). Confirm GitHub Latest and the live Web pin before reporting publication.
+
 # Wut Browser 0.5.0 · Stable update
 
 Android System WebView hosts can share the Local Wolvesville panes in their grid with one paired Android, web or desktop receiver. The host retains the session and can approve one additional screen per request. Access stops on host pause or revocation. The Android game menu checks each screen, offers manual verification and can reload a selected game. Zoom is locked in the app and each pane uses its own dimensions.

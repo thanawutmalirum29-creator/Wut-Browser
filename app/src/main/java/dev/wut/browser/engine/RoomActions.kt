@@ -21,6 +21,7 @@ import dev.wut.browser.core.RoomVision
 import dev.wut.browser.core.TabLifecycle
 import dev.wut.browser.ui.PaneFrame
 import dev.wut.browser.ui.ReceiverView
+import dev.wut.browser.ui.WebsiteView
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.android.awaitFrame
@@ -36,9 +37,32 @@ import org.json.JSONArray
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
-internal data class RoomDispatch(val sent: Int, val awaitingJoin: Int, val total: Int, val unavailable: Int)
+internal data class RoomDispatch(val sent: Int, val awaitingJoin: Int, val total: Int, val unavailable: Int,
+                                 val details: Map<String, RoomInspection> = emptyMap())
 internal data class RoomStep(val id: String, val number: Int, val total: Int)
-internal data class RoomInspection(val tapped: RoomTarget?, val inspected: Boolean)
+internal data class RoomInspection(val tapped: RoomTarget?, val inspected: Boolean,
+                                   val manual: Boolean = false, val next: RoomTarget? = null)
+
+// Retry observations only. Once a press starts, no missing acknowledgement
+// or slow transition can re-enter the dispatch path for that button.
+internal suspend fun stableRoomPoint(command: RoomCommand, joinOnly: Boolean, current: () -> Boolean,
+                                     wait: suspend (Long) -> Unit = { delay(it) },
+                                     find: suspend (RoomPoint?) -> RoomPoint?): RoomPoint? {
+    // After opening mail the outer gesture already polls for Join.
+    val intervals = if (joinOnly) listOf(0L) else listOf(0L, 150L, 300L, 500L)
+    for (ms in intervals) {
+        if (!current()) return null
+        if (ms > 0L) wait(ms)
+        if (!current()) return null
+        val first = find(null) ?: continue
+        if (!RoomControls.accepts(command, first.target, joinOnly)) continue
+        wait(90)
+        if (!current()) return null
+        val second = find(first)
+        if (first.agrees(second) && current()) return second
+    }
+    return null
+}
 
 // Finish the entire gesture (including Join) and release the display before advancing.
 internal suspend fun <T> inspectInOrder(targets: List<T>, active: () -> Boolean,
@@ -64,6 +88,11 @@ internal suspend fun <T> inspectInOrder(targets: List<T>, active: () -> Boolean,
 internal class RoomGesture {
     var touched: RoomTarget? = null
         private set
+    private var joinAttempted = false
+
+    fun beginTouch(target: RoomTarget) {
+        if (target == RoomTarget.JOIN) joinAttempted = true
+    }
 
     suspend fun send(current: () -> Boolean, wait: suspend (Long) -> Unit = { delay(it) },
                      tap: suspend (joinOnly: Boolean) -> RoomTarget?) {
@@ -78,6 +107,8 @@ internal class RoomGesture {
                 touched = RoomTarget.JOIN
                 return
             }
+            // A failed DOWN/UP acknowledgement is not a missing dialog.
+            if (joinAttempted) return
         }
     }
 }
@@ -111,13 +142,15 @@ internal class RoomActions(private val activity: Activity, private val engine: B
             layout == engine.visibleIds.toList() && !activity.isFinishing && !activity.isDestroyed &&
             activity.hasWindowFocus()
 
-        return inspectInOrder(targets, ::active) { target, number ->
+        val details = linkedMapOf<String, RoomInspection>()
+        val dispatch = inspectInOrder(targets, ::active) { target, number ->
             onStep(RoomStep(target.tab.id, number, targets.size))
             val tab = target.tab
             report?.put(tab.id, if (tab.state == TabLifecycle.Disconnected || tab.error != null)
                 GameHealth.OFFLINE else GameHealth.UNKNOWN)
-            inspect(target, command, tab.id !in layout, ::active, report)
+            inspect(target, command, tab.id !in layout, ::active, report).also { details[tab.id] = it }
         }
+        return dispatch.copy(details = details)
     }
 
     private suspend fun inspect(target: Target, command: RoomCommand?, background: Boolean,
@@ -125,6 +158,8 @@ internal class RoomActions(private val activity: Activity, private val engine: B
         val id = target.tab.id
         val gesture = RoomGesture()
         var inspected = false
+        var manual = false
+        var next: RoomTarget? = null
         fun valid() = active() && engine.sameRoomTab(target.tab) &&
             (target.resident == null || engine.roomResident(id) === target.resident) &&
             (target.resident == null || target.tab.progress != 100 || engine.roomDocument(id) == target.document)
@@ -161,8 +196,26 @@ internal class RoomActions(private val activity: Activity, private val engine: B
                 val page = view.url
                 val width = view.width
                 val height = view.height
-                fun current() = attached() && document == engine.roomDocument(id) && page == view.url &&
+                val scaleX = view.scaleX
+                val scaleY = view.scaleY
+                fun current() = attached() && !view.isLayoutRequested &&
+                    view.scaleX == scaleX && view.scaleY == scaleY && document == engine.roomDocument(id) && page == view.url &&
                     view.width == width && view.height == height
+                // document.readyState does not imply that the newly laid-out
+                // WebView has submitted its next frame. Wait for the compositor.
+                if (withTimeoutOrNull(1800L) {
+                    view.invalidate()
+                    suspendCancellableCoroutine { pending ->
+                        view.postVisualStateCallback(0L, object : WebView.VisualStateCallback() {
+                            override fun onComplete(requestId: Long) {
+                                if (pending.isActive) pending.resume(true)
+                            }
+                        })
+                    }
+                } != true) return
+                awaitFrame()
+                awaitFrame()
+                if (!current()) return
                 if (command == null) {
                     // A health request has no path to touch dispatch or recovery.
                     val state = withTimeoutOrNull(2800L) {
@@ -176,11 +229,35 @@ internal class RoomActions(private val activity: Activity, private val engine: B
                     }
                     return
                 }
-                withTimeoutOrNull(4500L) {
+                // Allow the fit handler and the game animation to settle.
+                delay(260)
+                if (!current()) return
+                withTimeoutOrNull(6500L) {
                     gesture.send(::current) { joinOnly ->
-                        action(window, view, command, joinOnly, ::current)
+                        action(window, view, command, joinOnly, ::current, gesture)
                     }
-                    inspected = true
+                    inspected = current()
+                }
+                if (current()) {
+                    // Observe a positive next state only. A disappearing button
+                    // or blank frame alone never proves that a game accepted input.
+                    val follow = when (gesture.touched) {
+                        RoomTarget.CONTINUE -> RoomCommand.REPLAY
+                        RoomTarget.REPLAY, RoomTarget.JOIN -> RoomCommand.START
+                        else -> null
+                    }
+                    withTimeoutOrNull(1350L) {
+                        if (gesture.touched != null) delay(220)
+                        if (current() && follow != null) {
+                            next = locate(window, view, follow, ::current)?.target
+                            if (next == null && current()) {
+                                delay(320)
+                                next = locate(window, view, follow, ::current)?.target
+                            }
+                        }
+                        if (current() && next == null)
+                            manual = screenState(window, view) == GameHealth.VERIFY
+                    }
                 }
                 if (background && gesture.touched != null) {
                     // Allow the site's event loop to handle ACTION_UP before detaching.
@@ -210,7 +287,7 @@ internal class RoomActions(private val activity: Activity, private val engine: B
         } catch (_: Exception) {
             // One lost renderer or unavailable display must not abort the remaining tabs.
         }
-        return RoomInspection(gesture.touched, inspected || gesture.touched != null)
+        return RoomInspection(gesture.touched, inspected || gesture.touched != null, manual, next)
     }
 
     private suspend fun screenState(window: Window, view: WebView): GameHealth {
@@ -266,14 +343,10 @@ internal class RoomActions(private val activity: Activity, private val engine: B
     }
 
     private suspend fun action(window: Window, view: WebView, command: RoomCommand, opened: Boolean,
-                               current: () -> Boolean): RoomTarget? {
-        if (!current()) return null
-        val first = locate(window, view, command, current) ?: return null
-        if (!RoomControls.accepts(command, first.target, opened)) return null
-        delay(65)
-        if (!current()) return null
-        val stable = locate(window, view, command, current, first) ?: return null
-        if (!first.agrees(stable) || !current()) return null
+                               current: () -> Boolean, gesture: RoomGesture): RoomTarget? {
+        val stable = stableRoomPoint(command, opened, current) { previous ->
+            locate(window, view, command, current, previous)
+        } ?: return null
         currentCoroutineContext().ensureActive()
         val down = SystemClock.uptimeMillis()
         // Coordinates are relative to the original WebView, before the pane's scale/translation.
@@ -282,8 +355,11 @@ internal class RoomActions(private val activity: Activity, private val engine: B
             val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), type,
                 stable.x * view.width, stable.y * view.height, 0)
             event.source = InputDevice.SOURCE_TOUCHSCREEN
-            return try { view.onTouchEvent(event) } finally { event.recycle() }
+            return try {
+                if (view is WebsiteView) view.roomTouch(event) else view.onTouchEvent(event)
+            } finally { event.recycle() }
         }
+        gesture.beginTouch(stable.target)
         if (!touch(MotionEvent.ACTION_DOWN)) return null
         if (!current()) {
             touch(MotionEvent.ACTION_CANCEL)
