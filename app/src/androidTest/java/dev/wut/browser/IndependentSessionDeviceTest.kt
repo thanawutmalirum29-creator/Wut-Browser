@@ -432,6 +432,31 @@ class IndependentSessionDeviceTest {
         } finally { configuration.waitForIdleTimeout = originalIdleTimeout }
     }
 
+    @Test fun closingRecyclesOnlyTheNumberAndKeepsTheOtherLogin() {
+        val first = open()
+        val second = open()
+        val a = profile(first)
+        val b = profile(second)
+        fun number(id: String) = main { requireNotNull(engine.profiles.first { it.id == id }.sessionNumber) }
+        val slot = number(a)
+        val otherSlot = number(b)
+        assertNotEquals(slot, otherSlot)
+        val markerA = "removed-${UUID.randomUUID()}"
+        val markerB = "kept-${UUID.randomUUID()}"
+        assertStored(call(first, "window.profileFixture.seed(${JSONObject.quote(markerA)})"), markerA)
+        assertStored(call(second, "window.profileFixture.seed(${JSONObject.quote(markerB)})"), markerB)
+        main { assertTrue(engine.closeTab(first, confirmed = true)) }
+        val replacement = open()
+        assertNotEquals(a, profile(replacement))
+        assertEquals(slot, number(profile(replacement)))
+        assertEmpty(read(replacement))
+        assertEquals(b, profile(second))
+        assertEquals(otherSlot, number(b))
+        assertStored(read(second), markerB)
+        assertTrue(SessionStore(context).awaitIdle())
+        assertFalse(SessionStore(context).load().profiles.any { it.id == a })
+    }
+
     @Test fun renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile() {
         record("retained_profile_lifecycle", JSONObject().put("status", "running"))
         val a = open()
@@ -464,7 +489,7 @@ class IndependentSessionDeviceTest {
         assertNotEquals(profileB, profile(duplicate))
         assertEquals("Owned manual label", main { engine.tab(duplicate)?.userTitle })
         assertEmpty(read(duplicate))
-        main { assertTrue(engine.closeTab(duplicate, confirmed = true)); assertTrue(engine.closeTab(a, confirmed = true)) }
+        main { assertTrue(engine.closeTab(duplicate, confirmed = true)); assertTrue(engine.detachTab(a)) }
         assertTrue(SessionStore(context).awaitIdle())
         val closed = SessionStore(context).load()
         assertFalse(closed.tabs.any { it.id == a })

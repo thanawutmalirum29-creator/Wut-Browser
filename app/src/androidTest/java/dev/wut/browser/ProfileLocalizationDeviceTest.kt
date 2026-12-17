@@ -170,7 +170,7 @@ class ProfileLocalizationDeviceTest {
                 "localStorage.setItem('wut-profile-localization-owned', ${JSONObject.quote(marker)}); localStorage.getItem('wut-profile-localization-owned')"))
             markerSeeded = true
         } else assertEquals("Previous owned marker survives Activity recreation", JSONObject.quote(marker), saved)
-        main { engine.selectTab(anchor); assertTrue(engine.closeTab(id, confirmed = true)) }
+        main { engine.selectTab(anchor); assertTrue(engine.detachTab(id)) }
         assertTrue(store.awaitIdle())
         val savedProfile = store.load().profiles.single { it.id == ownedProfile }
         assertEquals(ownedName, savedProfile.name)
@@ -214,7 +214,7 @@ class ProfileLocalizationDeviceTest {
         else t("Update Android System WebView to create isolated tabs. Saved profiles are retained.", "อัปเดต Android System WebView เพื่อสร้างแท็บแยกโปรไฟล์ ระบบเก็บโปรไฟล์เดิมไว้")
         profileLabels.put(revealText(device, profileExplanation, profileScroll, gestures).text)
         profileLabels.put(revealText(device,
-            t("Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.", "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่"),
+            t("Closing an independent tab removes its profile from Wut. New tabs reuse free numbers with fresh profiles.", "ปิดแท็บแยกแล้วจะลบโปรไฟล์นั้นออกจาก Wut แท็บใหม่ใช้เลขว่างต่ำสุดพร้อมโปรไฟล์ใหม่"),
             profileScroll, gestures).text)
         val openLabel = t("Open profile", "เปิดโปรไฟล์")
         val open = revealProfileAction(device, openLabel, profileScroll, gestures)

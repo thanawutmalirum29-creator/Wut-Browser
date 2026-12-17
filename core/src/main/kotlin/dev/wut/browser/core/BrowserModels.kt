@@ -55,7 +55,27 @@ data class BrowserProfile(
     val siteQuality: Map<String, LocalQuality> = emptyMap(),
     val gameId: String? = null,
     val instanceId: String? = null,
+    // Presentation only. Never use a recyclable number as a storage or transport key.
+    val sessionNumber: Int? = null,
 )
+
+object SessionNumbers {
+    fun firstFree(numbers: Iterable<Int>): Int {
+        val used = numbers.toHashSet()
+        var candidate = 1
+        while (candidate in used) candidate++
+        return candidate
+    }
+
+    // Keep 0.4.6 names and identities intact, including after a language change.
+    private val previous = Regex("""(?:Session |เซสชัน |.+ · )([1-9][0-9]*)""")
+
+    fun next(profiles: List<BrowserProfile>, gameId: String?): Int = firstFree(
+        profiles.filter { it.id != DEFAULT_PROFILE && it.gameId == gameId }.mapNotNull {
+            it.sessionNumber ?: previous.matchEntire(it.name)?.groupValues?.get(1)?.toIntOrNull()
+        }
+    )
+}
 
 enum class ProfileOperationKind { CLEAR, DELETE }
 enum class ProfileOperationStatus { SAVING, CLEARING, FINALIZING, PENDING_RESTART, UNSUPPORTED, FAILED }

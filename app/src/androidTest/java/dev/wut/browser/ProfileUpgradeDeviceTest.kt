@@ -131,7 +131,7 @@ class ProfileUpgradeDeviceTest {
             val closed = rows.getJSONObject(7)
             main {
                 engine.selectTab(firstTab.id)
-                assertTrue(engine.closeTab(closed.getString("tabId"), confirmed = true))
+                assertTrue(engine.detachTab(closed.getString("tabId")))
             }
             closed.put("retainedClosed", true)
             assertRetainedProfile(engine, closed)
@@ -303,7 +303,7 @@ class ProfileUpgradeDeviceTest {
                     .put("temporaryPageStateContinuityRequired", false).put("readOnlyStorageOperation", true))
                 record()
                 if (retainedClosed) {
-                    main { engine.selectTab(firstOpen); assertTrue(engine.closeTab(id, confirmed = true)) }
+                    main { engine.selectTab(firstOpen); assertTrue(engine.detachTab(id)) }
                     assertRetainedProfile(engine, row)
                 }
             }

@@ -76,6 +76,7 @@ import dev.wut.browser.core.ResourcePolicy
 import dev.wut.browser.core.LocalPreset
 import dev.wut.browser.core.ResourceGuidance
 import dev.wut.browser.core.TabLifecycle
+import dev.wut.browser.core.SessionNumbers
 import dev.wut.browser.core.TabOrder
 import dev.wut.browser.core.BLANK_PAGE
 import dev.wut.browser.core.UrlPolicy
@@ -410,9 +411,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             if (!multiProfileSupported) { independentProfileUnavailable(); return "" }
             val game = favorites.firstOrNull { it.id == gameId && it.url == safeUrl }
             if (gameId != null && game == null) return ""
-            val label = if (game == null) nextSessionName() else
-                "${game.name} · ${1 + profiles.count { it.gameId == game.id }}"
-            reserveProfile(label, lastUrl = safeUrl, cloud = cloud, gameId = gameId)
+            val number = SessionNumbers.next(profiles, gameId)
+            val label = if (game == null) sessionName(number) else "${game.name.take(144)} · $number"
+            reserveProfile(label, lastUrl = safeUrl, cloud = cloud, gameId = gameId, number = number)
         } else {
             if (!canUseProfile(profileId)) return ""
             profiles.firstOrNull { it.id == profileId && it.cloud == null } ?: return ""
@@ -433,17 +434,17 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     /** Reserve metadata only. The provider first sees this ID after a tab mapping is durable. */
     private fun reserveProfile(name: String, colorArgb: Long = 0xFF8576FF, lastUrl: String = BLANK_PAGE,
-                               cloud: CloudTarget? = null, gameId: String? = null): BrowserProfile {
+                               cloud: CloudTarget? = null, gameId: String? = null, number: Int? = null): BrowserProfile {
         var id: String
         do { id = "wut_" + UUID.randomUUID().toString().replace("-", "") }
         while (profiles.any { it.id == id } || id in profileOperationStates || id in retiredProfileIds)
-        return BrowserProfile(id, name.trim().take(160).ifEmpty { nextSessionName() }, colorArgb,
+        return BrowserProfile(id, name.trim().take(160).ifEmpty { sessionName(SessionNumbers.next(profiles, null)) }, colorArgb,
+            sessionNumber = number,
             gameId = gameId, instanceId = gameId?.let { UUID.randomUUID().toString() },
             lastUrl = lastUrl, lastTitle = Uri.parse(lastUrl).host ?: "New tab", cloud = cloud).also(profiles::add)
     }
 
-    private fun nextSessionName(): String = if (settings.language == "th") "เซสชัน ${profiles.count { it.id != DEFAULT_PROFILE } + 1}"
-        else "Session ${profiles.count { it.id != DEFAULT_PROFILE } + 1}"
+    private fun sessionName(number: Int) = if (settings.language == "th") "เซสชัน $number" else "Session $number"
 
     private fun checkpointTab(id: String, requestLoad: Boolean) {
         val record = tab(id) ?: return
@@ -642,6 +643,18 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (!usable()) return false
         val record = tab(id) ?: return false
         if (!confirmed && (settings.protectTabs || record.pinned || record.keepAlive)) return false
+        if (retiresProfile(record)) return deleteProfile(record.profileId)
+        return detachTab(id)
+    }
+
+    // A sign-in popup belongs to its opener. Legacy shared profiles survive until
+    // the final top-level tab closes. Never authorize deletion of the default store.
+    fun retiresProfile(record: BrowserTab) = record.openerTabId == null &&
+        record.profileId != DEFAULT_PROFILE && profiles.any { it.id == record.profileId } &&
+        tabs.none { it.id != record.id && it.profileId == record.profileId && it.openerTabId == null }
+
+    internal fun detachTab(id: String): Boolean {
+        if (!usable() || tab(id) == null) return false
         removeTabRecord(id)
         if (selectedId == null) selectedId = tabs.firstOrNull()?.id
         if (visibleIds.isEmpty()) visibleIds = setOfNotNull(selectedId)
@@ -683,7 +696,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val original = tab(id) ?: return null
         val url = tabUrl(original.url, original.cloud) ?: return null
         if (!multiProfileSupported) { independentProfileUnavailable(); return null }
-        val profile = reserveProfile(nextSessionName(), lastUrl = url, cloud = original.cloud)
+        val number = SessionNumbers.next(profiles, null)
+        val profile = reserveProfile(sessionName(number), lastUrl = url, cloud = original.cloud, number = number)
         val duplicate = BrowserTab(url = url, title = original.title, profileId = profile.id, cloud = original.cloud,
             isGame = original.isGame, userTitle = original.userTitle)
         addTabRecord(duplicate, select = true)

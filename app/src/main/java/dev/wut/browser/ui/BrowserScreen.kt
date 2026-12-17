@@ -440,10 +440,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         activity.closeRequested?.let { id ->
             LaunchedEffect(id) { if (engine.closeTab(id)) activity.closeRequested = null }
             if (engine.tab(id) != null) AlertDialog(onDismissRequest = { activity.closeRequested = null }, title = { Text(t("Close this game tab?", "ปิดแท็บเกมนี้หรือไม่?")) },
-                text = { Text(if (engine.tab(id)?.cloud != null)
-                    t("This ends only this remote session. The site address is retained. Remote website data may be deleted.",
-                        "การปิดจะจบเฉพาะเซสชันคลาวด์นี้ เก็บที่อยู่เว็บไซต์ไว้ ข้อมูลบนเครื่องคลาวด์อาจถูกลบ")
-                    else t("The live connection will close. Profile data and the saved website remain available in Profiles → Open profile. Closing a tab does not erase its profile.", "การเชื่อมต่อปัจจุบันจะปิด ข้อมูลโปรไฟล์และเว็บไซต์ที่บันทึกยังเปิดคืนได้จาก โปรไฟล์ → เปิดโปรไฟล์ การปิดแท็บไม่ลบข้อมูลโปรไฟล์")) },
+                text = { Text(if (engine.tab(id)?.let(engine::retiresProfile) == true)
+                    t("Closing removes this tab’s profile and sign-in data from Wut. Your website account remains active.",
+                        "ปิดแล้วจะลบโปรไฟล์และข้อมูลเข้าสู่ระบบของแท็บนี้ออกจาก Wut บัญชีบนเว็บไซต์ยังคงอยู่")
+                    else t("Close this tab and keep the shared profile?", "ปิดแท็บนี้และเก็บโปรไฟล์ที่ใช้ร่วมกันไว้หรือไม่")) },
                 confirmButton = { TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) { Text(t("Close tab", "ปิดแท็บ")) } },
                 dismissButton = { TextButton(onClick = { activity.closeRequested = null }) { Text(t("Keep playing", "เล่นต่อ")) } })
         }
@@ -980,8 +980,8 @@ private fun WorkspacePanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> 
         if (engine.visibleIds.isEmpty()) Text(t("Open a tab to save a layout.", "เปิดแท็บก่อนบันทึกชุดจอ"))
         else Text(describe(engine.visibleIds.mapNotNull { engine.tab(it)?.profileId },
             engine.visibleIds.indexOf(engine.selectedId)), fontSize = 14.sp)
-        if (engine.visibleIds.isNotEmpty()) Text(t("● Controlled pane. Reuses open tabs. Closed tabs reopen at the profile’s last page. Cloud may start a new session.",
-            "● จอที่ควบคุมอยู่ ใช้แท็บเดิมถ้ายังเปิดอยู่ แท็บที่ปิดจะเปิดหน้าล่าสุดของโปรไฟล์ คลาวด์อาจเริ่มเซสชันใหม่"), fontSize = 12.sp)
+        if (engine.visibleIds.isNotEmpty()) Text(t("● Controlled pane. Reuses open tabs. Closing a session removes it from the workspace.",
+            "● จอที่ควบคุมอยู่ ใช้แท็บเดิมถ้ายังเปิดอยู่ การปิดเซสชันจะนำเซสชันนั้นออกจากชุดจอ"), fontSize = 12.sp)
         OutlinedTextField(value = label, onValueChange = {
             label = it.filterNot(Char::isISOControl).take(60)
             invalid = false
@@ -1041,8 +1041,8 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
     val list = engine.favorites.filter { group !in groups || it.group == group }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Text(t("Open a saved instance or create a fresh profile. Cloud data may expire after closing.",
-                "เปิดอินสแตนซ์เดิมหรือสร้างโปรไฟล์ใหม่ ข้อมูลบนคลาวด์อาจหมดอายุหลังปิดแท็บ"), fontSize = 12.sp)
+            Text(t("Open a saved instance or create a fresh profile. Closing the tab removes its profile.",
+                "เปิดเซสชันเดิมหรือสร้างโปรไฟล์ใหม่ เมื่อปิดแท็บจะลบโปรไฟล์ของเซสชันนั้น"), fontSize = 12.sp)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(group !in groups, { group = null }, label = { Text(t("All", "ทั้งหมด")) })
                 groups.forEach { label -> FilterChip(group == label, { group = label }, label = { Text(label) }) }
@@ -1120,7 +1120,7 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
     }
     if (deleting != null || closing != null) {
         val title = if (deleting != null) t("Delete ${deleting?.name} and its stored website data?", "ลบ ${deleting?.name} และข้อมูลเว็บไซต์ของอินสแตนซ์นี้หรือไม่")
-            else t("Close this session? Remote data may be lost.", "ปิดเซสชันนี้หรือไม่ ข้อมูลบนเครื่องระยะไกลอาจหายไป")
+            else t("Close this session and remove its profile from Wut?", "ปิดเซสชันและลบโปรไฟล์นี้ออกจาก Wut หรือไม่")
         fun cancel() { deleting = null; closing = null }
         AlertDialog(onDismissRequest = ::cancel, title = { Text(title) }, confirmButton = {
             TextButton(onClick = {
@@ -1144,7 +1144,7 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
                 t("Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.", "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม")
             else t("Update Android System WebView to create isolated tabs. Saved profiles are retained.", "อัปเดต Android System WebView เพื่อสร้างแท็บแยกโปรไฟล์ ระบบเก็บโปรไฟล์เดิมไว้"),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)
-            Text(t("Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.", "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่"),
+            Text(t("Closing an independent tab removes its profile from Wut. New tabs reuse free numbers with fresh profiles.", "ปิดแท็บแยกแล้วจะลบโปรไฟล์นั้นออกจาก Wut แท็บใหม่ใช้เลขว่างต่ำสุดพร้อมโปรไฟล์ใหม่"),
                 fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
         }
         items(engine.profiles, key = { it.id }) { profile ->
