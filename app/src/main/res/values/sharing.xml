@@ -1,0 +1,5 @@
+<resources>
+    <bool name="app_windows_enabled">false</bool>
+    <string name="window_title">Wut · Share selected apps</string>
+    <string name="window_sharing">Allows window images and button actions. Separately approve a paired device and apps in Cloud Host. The viewer sees the app and can act as you if you allow control. Stop from the notification or lock the screen.</string>
+</resources>

@@ -37,6 +37,7 @@ class CloudHostService : Service() {
         const val START = "dev.wut.browser.host.START"
         const val BOOT = "dev.wut.browser.host.BOOT"
         const val STOP = "dev.wut.browser.host.STOP"
+        private const val STOP_APPS = "dev.wut.browser.host.STOP_APPS"
         private const val NOTICE = 1701
         const val MODE = "hostMode"
     }
@@ -69,6 +70,11 @@ class CloudHostService : Service() {
     }
     private val observer = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_SCREEN_OFF) {
+                peer?.stopApps()
+                report()
+                return
+            }
             if (intent.action == Intent.ACTION_SCREEN_ON || intent.action == Intent.ACTION_USER_PRESENT) {
                 if (!terminating) sessions?.wakeDisplay()
                 return
@@ -77,6 +83,9 @@ class CloudHostService : Service() {
             val value = intent.getStringExtra("value").orEmpty()
             if (terminating) return
             when (op) {
+                "shareApps" -> peer?.allowApps(value,intent.getStringExtra("apps").orEmpty(),
+                    intent.getBooleanExtra("control",false))
+                "stopApps" -> peer?.stopApps()
                 "boot" -> if (recoverable) owner.option(op, value == "true")
                 "wake" -> owner.option(op, value == "true")
                 "stopTab", "pauseTab", "resumeTab" -> {
@@ -108,6 +117,7 @@ class CloudHostService : Service() {
         super.onCreate()
         ContextCompat.registerReceiver(this, observer, IntentFilter(QUERY).apply {
             addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT)
         }, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
@@ -115,6 +125,12 @@ class CloudHostService : Service() {
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == STOP_APPS) {
+            peer?.stopApps()
+            if (state == "off") { stopSelf(); return START_NOT_STICKY }
+            report()
+            return restart
+        }
         if (intent?.action == STOP || !owner.notifications) {
             stopByOwner()
             return START_NOT_STICKY
@@ -184,9 +200,22 @@ class CloudHostService : Service() {
             "failed" -> if (th) "เริ่มไม่ได้" else "Unavailable"
             else -> if (th) "กำลังเชื่อมต่อ · $count แท็บ" else "Connecting · $count tabs"
         }
+        val apps = peer?.share
+        val label = if (apps == null) message else {
+            val mode = if (apps.mode == "control") (if (th) "ควบคุมแอป" else "Controlling apps")
+                else (if (th) "ดูแอป" else "Viewing apps")
+            mode + " · " + apps.owner.take(10)
+        }
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher).setContentTitle("Wut Cloud Host")
-            .setOnlyAlertOnce(true).setContentText(message)
+            .setOnlyAlertOnce(true).setContentText(label)
+            .apply {
+                if (apps != null) {
+                    val end = PendingIntent.getService(this@CloudHostService, 3,
+                        Intent(this@CloudHostService, CloudHostService::class.java).setAction(STOP_APPS),immutable)
+                    addAction(Notification.Action.Builder(null, if (th) "หยุดแชร์แอป" else "Stop sharing apps", end).build())
+                }
+            }
             .addAction(Notification.Action.Builder(null, if (th) "หยุด" else "Stop", stop).build())
             .setContentIntent(open).setOngoing(true).build()
     }
@@ -313,7 +342,7 @@ class CloudHostService : Service() {
     }
 
     private fun report() {
-        val label = state + (sessions?.count ?: 0)
+        val label = state + (sessions?.count ?: 0) + peer?.share?.owner + peer?.share?.mode
         if (!terminating && state != "off" && lastNotice != label && owner.notifications) {
             getSystemService(NotificationManager::class.java).notify(NOTICE,notification())
             lastNotice = label
