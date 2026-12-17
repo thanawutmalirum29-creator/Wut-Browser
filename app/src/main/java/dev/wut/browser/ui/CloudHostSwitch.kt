@@ -305,6 +305,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
             val paused = row.getBoolean("paused")
             Text(row.getString("name") + " · " + handle.take(10) + " · " +
                 if (row.getBoolean("active")) t("Active", "เชื่อมต่ออยู่") else t("Idle", "ไม่ได้เชื่อมต่อ"), fontSize = 12.sp)
+            if (!paused && activity.systemBrowser != null) GameShareButton(activity, th, handle)
             if (!paused && Build.VERSION.SDK_INT >= 34) AppSharing(activity, th, handle, details)
             Row {
                 TextButton({ if (paused) manage("resume",handle) else confirm = "disconnect" to handle }) {

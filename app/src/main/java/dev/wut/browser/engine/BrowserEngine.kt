@@ -1433,8 +1433,6 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                 mediaPlaybackRequiresUserGesture = true
                 javaScriptCanOpenWindowsAutomatically = false
                 setSupportMultipleWindows(true)
-                builtInZoomControls = true
-                displayZoomControls = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 cacheMode = WebSettings.LOAD_DEFAULT
@@ -1445,6 +1443,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             view.isFocusableInTouchMode = true
             cookieManager(record.profileId).setAcceptThirdPartyCookies(view, settings.thirdPartyCookies)
             configureServiceWorker(record.profileId)
+            view.fitOnResize()
             view.webViewClient = client(record.id)
             view.webChromeClient = chromeClient(record.id)
             view.setDownloadListener { url, _, _, _, _ ->
@@ -1602,9 +1601,13 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             }) }
             persistSoon()
         }
+        override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) {
+            if (views[id] === view && newScale != oldScale) view.restorePageFit()
+        }
         override fun onPageFinished(view: WebView, url: String?) {
             if (views[id] !== view) return
             if (!matchesPendingMainFrame(id, url)) return
+            view.restorePageFit()
             (view as? WebsiteView)?.loaded(editor)
             clearMatchingMainFrame(id, url)
             update(id) { it.copy(url = url ?: it.url, progress = 100) }

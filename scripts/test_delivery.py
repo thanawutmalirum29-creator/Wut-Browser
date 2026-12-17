@@ -50,7 +50,7 @@ class DeliveryTest(unittest.TestCase):
         bundle = b'x'*1200000
         digest = hashlib.sha256(bundle).hexdigest()
         old, new = 'sha256:'+'b'*64, 'sha256:'+'c'*64
-        receipt = dict(version="0.4.9", imageSha256=digest, imageSize=len(bundle))
+        receipt = dict(version="0.5.0", imageSha256=digest, imageSize=len(bundle))
         info = {"Image":old, "Config":{"Env":["WUT_DIRECT_ORIGIN=https://wut.example.test", "PRIVATE=excluded"]},
                 "Mounts":[{"Destination":"/opt/wut/desktop/public/direct.mjs"}]}
         def fake(*args, **kwargs):

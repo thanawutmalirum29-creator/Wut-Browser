@@ -66,6 +66,7 @@ import dev.wut.browser.MainActivity
 import dev.wut.browser.core.*
 import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.engine.GameHealth
 import dev.wut.browser.engine.RoomActions
 import dev.wut.browser.engine.RoomStep
 import dev.wut.browser.engine.CloudMachine
@@ -154,16 +155,62 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     var roomPanel by remember(visible, selected?.id, full, panel, cloudPlay, newTab, activity.customView) {
         mutableStateOf(false)
     }
-    var focusOrigin by remember(visible, full) { mutableStateOf<String?>(null) }
-    val reviewing = focusOrigin != null && selected != null && selected.id in visible && activity.customView == null
+    var report by remember { mutableStateOf<Map<String,GameHealth>?>(null) }
+    var review by remember { mutableStateOf<ScreenReview?>(null) }
+    var touched by remember { mutableIntStateOf(0) }
+    val reviewing = review != null && selected != null && selected.id in visible && activity.customView == null
     fun leaveReview() {
-        focusOrigin?.let(engine::focusVisiblePane)
-        focusOrigin = null
+        val previous = review ?: return
+        review = null
+        touched = 0
+        if (engine.visibleIds.toList() != previous.layout) engine.setVisibleTabs(previous.layout)
+        engine.focusVisiblePane(previous.focus)
+    }
+    fun showReview(id: String) {
+        touched = 0
+        if (id in engine.visibleIds) engine.focusVisiblePane(id) else engine.selectTab(id)
+    }
+    fun beginReview(ids: List<String>, automatic: Boolean) {
+        val valid = ids.distinct().filter { engine.tab(it) != null }
+        val origin = engine.selectedId ?: return
+        report = null
+        if (valid.isEmpty()) return
+        review = ScreenReview(visible, origin, valid, automatic)
+        showReview(valid.first())
+    }
+    LaunchedEffect(review, selected?.id, touched, reviewing) {
+        val queue = review ?: return@LaunchedEffect
+        val id = selected?.id ?: return@LaunchedEffect
+        if (!reviewing || !queue.automatic || touched == 0 || id !in queue.ids) return@LaunchedEffect
+        var clear = 0
+        repeat(60) {
+            delay(550)
+            clear = if (roomActions.reviewState(id) == GameHealth.NORMAL) clear + 1 else 0
+            if (clear >= 2 && review === queue && engine.selectedId == id) {
+                val next = queue.ids.dropWhile { it != id }.drop(1).firstOrNull { engine.tab(it) != null }
+                if (next == null) leaveReview() else showReview(next)
+                return@LaunchedEffect
+            }
+        }
     }
     var roomStep by remember { mutableStateOf<RoomStep?>(null) }
     DisposableEffect(visible, selected?.id, full, panel, nativeCloud, cloudPlay, newTab, tabMenu, splitPicker, confirm,
         chooserSlot, activity.fullscreenPicker, activity.customView, reviewing) {
         onDispose { engine.cancelRoomGesture() }
+    }
+    fun inspectScreens(verify: Boolean) {
+        if (roomStep != null || reviewing) return
+        val epoch = engine.roomEpoch
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val result = try { roomActions.checkScreens { roomStep = it } } finally { roomStep = null }
+            if (epoch != engine.roomEpoch) return@launch
+            val queue = result.filterValues { it == GameHealth.VERIFY }.keys.toList()
+            when {
+                verify && queue.isNotEmpty() -> beginReview(queue, true)
+                result.isEmpty() -> beginReview(visible, false)
+                else -> report = result
+            }
+        }
     }
     fun roomCommand(command: RoomCommand) {
         if (roomStep != null || reviewing) return
@@ -249,7 +296,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         // never replace the selected tab or change the saved split.
                         val step = roomStep
                         val enlarged = if (reviewing) selected?.id else step?.id?.takeIf { it in visible }
-                        SplitContent(engine, visible, enlarged, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                        SplitContent(engine, visible, enlarged, th, full, onReviewTouch = { if (reviewing) touched++ }, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                         val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
                         val receiver = engine.selectedReceiver()
                         val keyboardHeight = maxOf(localHeight, receiver?.deckPixels ?: 0)
@@ -295,7 +342,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                     }
                     if (reviewing) {
-                        PaneFocusBar(visible, requireNotNull(selected).id, th, engine::focusVisiblePane, ::leaveReview)
+                        val ids = review?.ids.orEmpty().filter { engine.tab(it) != null }
+                        val current = requireNotNull(selected).id
+                        PaneFocusBar(if (current in ids) ids else visible,current,th,::showReview,::leaveReview)
                     } else if (!full && !tablet) {
                         tabs()
                         AddressBar(engine, th)
@@ -311,10 +360,17 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     WebsiteKeyboard(website, th, Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                         .onSizeChanged { deckHeight = it.height })
                 }
+                if (activity.gameShare.active) {
+                    ScreenRequestDialog(activity.gameShare,th)
+                    TextButton(onClick = activity.gameShare::stop, modifier = Modifier.align(Alignment.TopEnd)
+                        .background(MaterialTheme.colorScheme.errorContainer)) {
+                        Text(t("Stop sharing games", "หยุดแชร์เกม"))
+                    }
+                }
                 if (roomPanel) {
                     RoomPanel(th, visible.size, RoomControls.targets(engine.tabs).size,
                         full, dismiss = { roomPanel = false }, command = ::roomCommand,
-                        focusPanes = { focusOrigin = engine.selectedId }, split = { splitPicker = true },
+                        focusPanes = { inspectScreens(true) }, checkScreens = { inspectScreens(false) }, split = { splitPicker = true },
                         fullscreen = { if (full) activity.leaveFullscreen() else activity.requestFullscreen() },
                         menu = { panel = "menu" })
                 }
@@ -330,6 +386,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 confirmButton = { TextButton({ dismissedFailure = true; panel = "settings" }) {
                     Text(t("Engine settings", "ตั้งค่าเอนจิน"))
                 } }, dismissButton = { TextButton({ dismissedFailure = true }) { Text(t("Stay", "ใช้ต่อ")) } })
+        }
+        report?.let { results ->
+            HealthDialog(engine,th,results,{ report = null },::beginReview)
         }
         if (nativeCloud) NativeCloudPanel(activity, th, engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) {
             nativeCloud = false
@@ -585,10 +644,10 @@ private fun MenuHeading(text: String) {
 }
 
 @Composable
-private fun SplitContent(engine: BrowserEngine, ids: List<String>, review: String?, th: Boolean, gaming: Boolean, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
+private fun SplitContent(engine: BrowserEngine, ids: List<String>, review: String?, th: Boolean, gaming: Boolean, onReviewTouch: () -> Unit, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
     PaneGrid(ids, review, engine.splitRatio, engine.rowRatio, { engine.splitRatio = it }, { engine.rowRatio = it }) { id ->
         WebPane(engine, id, th, !gaming && ids.size > 1 && review != id, review == id, Modifier.fillMaxSize(),
-            { onChoose(ids.indexOf(id)) }, { onExpand(id) })
+            { onChoose(ids.indexOf(id)) }, { onExpand(id) }, onReviewTouch)
     }
 }
 
@@ -629,7 +688,7 @@ internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio
                 val top = if (horizontal && r > 0) y + dy else h * r / rows
                 val right = if (vertical && c == 0) x else w * (c + 1) / count
                 val bottom = if (horizontal && r == 0) y else h * (r + 1) / rows
-                // Only the chosen pane is enlarged. Its standard split viewport is unchanged.
+                // Only the chosen pane expands. The other pages retain their measured sizes.
                 if (id == review) Triple(children[i].measure(Constraints.fixed(w, h)), 0, 0)
                 else Triple(children[i].measure(Constraints.fixed(right - left, bottom - top)), if (reviewing) w else left, top)
             }
@@ -676,7 +735,7 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
     }
 }
 
-@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, enlarged: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit) {
+@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, enlarged: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit, onReviewTouch: () -> Unit) {
     val tab = engine.tab(id) ?: return
     val active = engine.selectedId == id
     val pending = id in engine.pendingTabIds
@@ -693,6 +752,7 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
         Box(Modifier.weight(1f).fillMaxWidth()) {
             PaneSurface(engine.visibleIds.size > 1, tab.progress, { engine.webView(id) }, onDown = {
                 engine.cancelRoomGesture()
+                if (enlarged) onReviewTouch()
                 if (engine.selectedId != id) engine.selectTab(id)
             }, enlarged = enlarged)
             if (operation != null) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
@@ -881,7 +941,10 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             source(host.target, "☁ " + host.target.name, available && host.available,
                 listOf(status, host.details).filter { it.isNotBlank() }.joinToString(" · "))
             if (available && host.issue == null && host.appShare != null) {
-                key(host.target.id, host.deviceCode) { SharedAppReceiver(engine.cloudDirectory.direct, host, th) }
+                key(host.target.id, host.deviceCode) {
+                    if (host.gameScreens) GameScreenReceiver(engine.cloudDirectory.direct, host, th)
+                    SharedAppReceiver(engine.cloudDirectory.direct, host, th)
+                }
             }
             if (host.canUpdate) {
                 var confirm by remember(host.target.id) { mutableStateOf(false) }

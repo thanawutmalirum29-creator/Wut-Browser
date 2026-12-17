@@ -77,6 +77,7 @@ class CloudHostService : Service() {
     private val observer = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == Intent.ACTION_SCREEN_OFF) {
+                peer?.stopScreens()
                 peer?.stopApps()
                 report()
                 return
@@ -89,6 +90,12 @@ class CloudHostService : Service() {
             val value = intent.getStringExtra("value").orEmpty()
             if (terminating) return
             when (op) {
+                "shareGames" -> {
+                    @Suppress("DEPRECATION")
+                    val endpoint = intent.getParcelableExtra<android.os.Messenger>("games")
+                    if (endpoint != null) peer?.allowScreens(value, endpoint)
+                }
+                "stopGames" -> peer?.stopScreens()
                 "shareApps" -> peer?.allowApps(value,intent.getStringExtra("apps").orEmpty(),
                     intent.getBooleanExtra("control",false))
                 "stopApps" -> peer?.stopApps()

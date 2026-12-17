@@ -1,3 +1,11 @@
+# Wut Browser 0.5.0 · Stable update
+
+Android System WebView hosts can share the Local Wolvesville panes in their grid with one paired Android, web or desktop receiver. The host retains the session and can approve one additional screen per request. Access stops on host pause or revocation. The Android game menu checks each screen, offers manual verification and can reload a selected game. Zoom is locked in the app and each pane uses its own dimensions.
+
+Focused local checks cover simulated screen requests, reconnects, view-only access, pane sizing, health signals, zoom and package metadata. A Chromium fixture starts with 12 screens and recovers a 13th after a lost reply. No physical device pair, Redfinger, live match or signed upgrade test was used.
+
+Follow [release controls](docs/RELEASE_PIPELINE.md) for 0.4.9 (25) → 0.5.0 (26) and the live Web pin. Follow the decimal carry rule in scripts/android_versions.py for later releases.
+
 # Wut Browser 0.4.9 · Stable update
 
 [PR #54](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/54) checks each open game tab in sequence. Visible panes temporarily use the full grid. Background tabs keep the private display path. The image matcher uses only local, in-memory data.

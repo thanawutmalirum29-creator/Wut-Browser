@@ -1,3 +1,4 @@
+import { gameButton } from './game-screens';
 import { appButton } from './shared-apps';
 import { connectionReport, explanation, type Step } from './direct-diagnostics';
 import { diagnosticParameters } from './update-center';
@@ -76,7 +77,7 @@ const validHost = (value: unknown): value is string =>
   typeof value === 'string' && (value === 'auto' || /^[a-f0-9]{64}$/.test(value));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type Host = { appShare?: string; updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
+type Host = { gameScreens?: boolean; appShare?: string; updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
   version?: string; swapMiB?: number; freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
@@ -403,6 +404,9 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         get<HTMLDetailsElement>('#cloud-play').open = false;
       };
       row.append(label);
+      if (online && h.peer && h.gameScreens && h.device) {
+        row.append(gameButton(h.id, h.name, h.device, value => direct('gameScreens', value)));
+      }
       if (online && h.peer && h.appShare && h.device && !desktop) {
         row.append(appButton(h.id, h.name, h.device, h.appShare, value => direct('sharedApp', value)));
       }

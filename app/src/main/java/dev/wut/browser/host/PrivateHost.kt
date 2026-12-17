@@ -63,6 +63,18 @@ internal class PrivateHost(
     private var lastProblem: DirectIssue? = null
     private var sharing: AppShare? = null
     val share get() = sharing?.takeIf { it.active }
+    private var screens: PeerScreens? = null
+    fun stopScreens() {
+        screens?.stop()
+        screens = null
+    }
+
+    fun allowScreens(handle: String, endpoint: android.os.Messenger) {
+        if (grants.devices[handle]?.paused != false) return
+        stopScreens()
+        screens = PeerScreens(handle, endpoint)
+    }
+
     fun stopApps() {
         sharing?.stop()
         sharing = null
@@ -184,7 +196,7 @@ internal class PrivateHost(
 
     private fun info(handle: String) = tabs.availability().put("id", grants.id).put("name", name).put("status", "Online")
         .put("appShare", share?.takeIf { it.owner == handle }?.mode ?: if (android.os.Build.VERSION.SDK_INT >= 34) "off" else "unsupported")
-        .put("rtc", false)
+        .put("rtc", false).put("gameScreens", true)
         .put("platform", "Android").put("cores", Runtime.getRuntime().availableProcessors())
 
     private class Reply(val bytes: ByteArray, val receipt: FrameReceipt?)
@@ -217,6 +229,9 @@ internal class PrivateHost(
                         info(device.handle).put("grant", device.key)
                     }
                     body.getString("op") == "info" -> info(device.handle)
+                    body.getString("op") == "gameScreens" -> withTimeout(5000) {
+                        (screens ?: throw HostRejection("denied")).execute(req, grants, persist)
+                    }
                     body.getString("op") == "sharedApp" -> withTimeout(6000) {
                         (share ?: throw HostRejection("denied")).execute(req,grants,persist)
                     }
@@ -275,6 +290,7 @@ internal class PrivateHost(
                 settings.edit().putString("name", it).apply()
             }
             "disconnect", "resume", "revoke" -> grants.devices[value]?.let { device ->
+                if (screens?.owner == value) stopScreens()
                 if (sharing?.owner == value) stopApps()
                 device.paused = action != "resume"
                 if (device.paused) tabs.disconnect(value)
@@ -329,6 +345,7 @@ internal class PrivateHost(
     }
 
     fun releaseForRestart() {
+        stopScreens()
         stopApps()
         scope.cancel()
         listener.close()

@@ -1,5 +1,8 @@
 package dev.wut.browser.host
 
+import dev.wut.browser.engine.fitOnResize
+import dev.wut.browser.engine.restorePageFit
+
 import android.annotation.SuppressLint
 import android.app.Presentation
 import android.content.Context
@@ -173,6 +176,7 @@ internal class HostedWebView(
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             mediaPlaybackRequiresUserGesture = true
         }
+        page.fitOnResize()
         page.isSaveEnabled = false
         page.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         page.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -194,6 +198,9 @@ internal class HostedWebView(
             }
         }
         page.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) = view.restorePageFit()
+            override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) = view.restorePageFit()
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                 !HostEgress.allowed(request.url.toString())
 

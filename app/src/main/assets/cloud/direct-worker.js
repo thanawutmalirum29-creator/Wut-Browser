@@ -330,6 +330,7 @@
         name:row.alias || String(info.name||'Wut').slice(0,48),ping:Math.round(performance.now()-start),
         unbounded:info.unbounded===true,device:(await sha(await sha(row.token))).slice(0,16) }
       if (!native && info.platform==='Android') {
+        summary.gameScreens = info.gameScreens === true
         summary.appShare = ['off','control','view','unsupported'].includes(info.appShare) ? info.appShare : 'legacy'
         summary.device = (await sha(row.token)).slice(0,10)
       }
@@ -391,12 +392,13 @@
       try { return await rows(['saved', 'list', 'inspect', 'retry', 'select'].includes(op)) }
       catch { problem('storage') }
     })
-    if (op === 'sharedApp' && !native) {
-      check(hex(value?.host) && ['list','open','input','frame','leave'].includes(value.action))
+    if ((op === 'sharedApp' || op === 'gameScreens') && !native) {
+      const actions = op === 'gameScreens' ? ['list','frame','tap','request'] : ['list','open','input','frame','leave']
+      check(hex(value?.host) && actions.includes(value.action))
       const row = saved.find(r => !r.pending && r.peer && r.id === value.host)
       check(row && (await sha(row.token)).slice(0,10) === value.device)
       const {device,...body} = value
-      return webPeer(row,{...body,op:'sharedApp'})
+      return webPeer(row,{...body,op})
     }
     if (op === 'update' && !native && hex(value)) {
       const row = saved.find(r => r.id === value && !r.pending && !r.peer)

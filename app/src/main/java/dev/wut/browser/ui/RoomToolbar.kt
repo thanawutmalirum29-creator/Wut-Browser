@@ -185,7 +185,8 @@ internal fun RoomBall(th: Boolean, deckHeight: Int, open: () -> Unit) {
 @Composable
 internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                        dismiss: () -> Unit, command: (RoomCommand) -> Unit, focusPanes: () -> Unit,
-                       split: () -> Unit, fullscreen: () -> Unit, menu: () -> Unit) {
+                       split: () -> Unit, fullscreen: () -> Unit, menu: () -> Unit,
+                       checkScreens: () -> Unit = {}) {
     fun t(en: String, thai: String) = if (th) thai else en
     val colors = MaterialTheme.colorScheme
     val close = t("Close quick actions", "ปิดคำสั่งด่วน")
@@ -231,6 +232,8 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                 }
                 action(Icons.Default.Shield, t("Cloudflare · Enlarge to tap", "Cloudflare · ขยายเพื่อแตะเอง"),
                     panes > 0, run = focusPanes)
+                action(Icons.Default.MonitorHeart, t("Check game screens", "ตรวจสุขภาพจอเกม"),
+                    gameTabs > 0, run = checkScreens)
                 action(Icons.Default.VerticalSplit, t("Split view", "แบ่งหน้าจอ"), run = split)
                 action(if (full) Icons.Default.CloseFullscreen else Icons.Default.Fullscreen,
                     if (full) t("Exit full screen", "ออกจากเต็มจอ") else t("Gaming mode", "โหมดเกม"), run = fullscreen)

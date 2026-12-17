@@ -1,8 +1,23 @@
 """Reviewed Android release pair. Keep debug, production and evidence consumers in lockstep."""
-BASELINE_SOURCE = "4c675e4c21b7efc3a8ae4474f8fc9f223bd6abbc"
-BASELINE_SHA256 = "0b10490490cbcdec876c13c72d9d893239d41c893018907805ef6fd26c0d98a9"
-BASELINE_VERSION, BASELINE_CODE = "0.4.8", 24
-VERSION, CODE = "0.4.9", 25
+import re
+
+
+def next_stable(version: str) -> str:
+    """Carry patch and minor after 9. The major component may grow."""
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.[0-9]\.[0-9]", version):
+        raise ValueError(f"Invalid Wut stable version {version!r}")
+    major, minor, patch = map(int, version.split("."))
+    carry, patch = divmod(patch + 1, 10)
+    carry, minor = divmod(minor + carry, 10)
+    return f"{major + carry}.{minor}.{patch}"
+
+
+BASELINE_SOURCE = "a0c500796db450f121037a1fc15b2669354b8224"
+BASELINE_SHA256 = "54df0c60eb745de163d5822ebccdb73e0176aec6b80024b86974b5b52dfab4ee"
+BASELINE_VERSION, BASELINE_CODE = "0.4.9", 25
+VERSION, CODE = "0.5.0", 26
+if VERSION != next_stable(BASELINE_VERSION) or CODE != BASELINE_CODE + 1:
+    raise ValueError("Stable version and Android code must follow the last published release")
 NEXT_CODE = CODE + 1  # Disposable same-source upgrade only. Never a production APK.
 SEQUENCE = [
     f"full-suite-code{CODE}",

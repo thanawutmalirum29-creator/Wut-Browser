@@ -110,11 +110,17 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
             route = "HTTPS + WSS", canUpdate = sessions == 0 && h.optBoolean("updateAllowed") && h.optString("updateState") != "pending")
     }
 
-    suspend fun sharedApp(host: CloudMachine, action: String, args: JSONObject) = withContext(Dispatchers.IO) {
+    suspend fun sharedApp(host: CloudMachine, action: String, args: JSONObject) =
+        pairedRequest(host, "sharedApp", action, args)
+
+    suspend fun gameScreens(host: CloudMachine, action: String, args: JSONObject) =
+        pairedRequest(host, "gameScreens", action, args)
+
+    private suspend fun pairedRequest(host: CloudMachine, op: String, action: String, args: JSONObject) = withContext(Dispatchers.IO) {
         val id = host.target.id
         val row = saved().single { it.getString("id") == id && it.optString("protocol") == "wut-peer-v2" }
         require(host.appShare != null && host.deviceCode == PeerWire.hash(row.getString("token")).take(10))
-        val body = JSONObject(args.toString()).put("op","sharedApp").put("host",id).put("action",action)
+        val body = JSONObject(args.toString()).put("op",op).put("host",id).put("action",action)
         PeerWire.call(row,body,relay,settings::socketFor)
     }
 
@@ -282,6 +288,7 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
             val code = PeerWire.hash(row.getString("token")).take(10)
             return CloudMachine(CloudTarget(info.getString("id"), row.optString("alias").ifBlank { hostName(info) }),
                 "$route · $sessions/${capacity ?: "∞"} · $code", available, true, route = route, deviceCode = code,
+                gameScreens = info.optBoolean("gameScreens"),
                 appShare = if (info.optString("platform") == "Android") info.optString("appShare", "legacy") else null)
         }
 

@@ -90,7 +90,17 @@ internal class RoomActions(private val activity: Activity, private val engine: B
 
     private data class Target(val tab: BrowserTab, val resident: WebView?, val document: Long)
 
-    suspend fun send(command: RoomCommand, onStep: (RoomStep) -> Unit = {}): RoomDispatch {
+    suspend fun send(command: RoomCommand, onStep: (RoomStep) -> Unit = {}): RoomDispatch =
+        walk(command, onStep, null)
+
+    suspend fun checkScreens(onStep: (RoomStep) -> Unit): Map<String, GameHealth> {
+        val report = linkedMapOf<String, GameHealth>()
+        walk(null, onStep, report)
+        return report
+    }
+
+    private suspend fun walk(command: RoomCommand?, onStep: (RoomStep) -> Unit,
+                             report: MutableMap<String, GameHealth>?): RoomDispatch {
         val epoch = engine.roomEpoch
         val layout = engine.visibleIds.toList()
         val focus = engine.selectedId
@@ -103,12 +113,15 @@ internal class RoomActions(private val activity: Activity, private val engine: B
 
         return inspectInOrder(targets, ::active) { target, number ->
             onStep(RoomStep(target.tab.id, number, targets.size))
-            inspect(target, command, target.tab.id !in layout, ::active)
+            val tab = target.tab
+            report?.put(tab.id, if (tab.state == TabLifecycle.Disconnected || tab.error != null)
+                GameHealth.OFFLINE else GameHealth.UNKNOWN)
+            inspect(target, command, tab.id !in layout, ::active, report)
         }
     }
 
-    private suspend fun inspect(target: Target, command: RoomCommand, background: Boolean,
-                                active: () -> Boolean): RoomInspection {
+    private suspend fun inspect(target: Target, command: RoomCommand?, background: Boolean,
+                                active: () -> Boolean, report: MutableMap<String, GameHealth>?): RoomInspection {
         val id = target.tab.id
         val gesture = RoomGesture()
         var inspected = false
@@ -140,13 +153,29 @@ internal class RoomActions(private val activity: Activity, private val engine: B
                     }
                     false
                 }
-                if (ready != true || !attached()) return
+                if (ready != true || !attached()) {
+                    if (ready == null && attached()) report?.put(id,GameHealth.UNRESPONSIVE)
+                    return
+                }
                 val document = engine.roomDocument(id)
                 val page = view.url
                 val width = view.width
                 val height = view.height
                 fun current() = attached() && document == engine.roomDocument(id) && page == view.url &&
                     view.width == width && view.height == height
+                if (command == null) {
+                    // A health request has no path to touch dispatch or recovery.
+                    val state = withTimeoutOrNull(2800L) {
+                        val first = screenState(window,view)
+                        delay(240)
+                        if (!current()) GameHealth.UNKNOWN else GameHealth.confirm(first,screenState(window,view))
+                    } ?: GameHealth.UNRESPONSIVE
+                    if (current()) {
+                        report?.put(id,state)
+                        inspected = true
+                    }
+                    return
+                }
                 withTimeoutOrNull(4500L) {
                     gesture.send(::current) { joinOnly ->
                         action(window, view, command, joinOnly, ::current)
@@ -182,6 +211,50 @@ internal class RoomActions(private val activity: Activity, private val engine: B
             // One lost renderer or unavailable display must not abort the remaining tabs.
         }
         return RoomInspection(gesture.touched, inspected || gesture.touched != null)
+    }
+
+    private suspend fun screenState(window: Window, view: WebView): GameHealth {
+        if (view !is ReceiverView) {
+            val prompt = suspendCancellableCoroutine<Boolean?> { pending ->
+                view.evaluateJavascript("""
+                    (() => {
+                      if (document.hidden || document.readyState !== 'complete') return null;
+                      return Array.from(document.querySelectorAll(
+                        'iframe[src^="https://challenges.cloudflare.com/"],.cf-turnstile,#challenge-form,#cf-challenge-running'
+                      )).some(node => {
+                        const r = node.getBoundingClientRect(), s = getComputedStyle(node);
+                        return r.width > 10 && r.height > 10 && r.bottom > 0 && r.right > 0 &&
+                          r.top < innerHeight && r.left < innerWidth && s.visibility === 'visible' && +s.opacity > 0;
+                      });
+                    })()
+                """.trimIndent()) { result ->
+                    if (pending.isActive) pending.resume(result?.toBooleanStrictOrNull())
+                }
+            }
+            if (prompt == true) return GameHealth.VERIFY
+            if (prompt == null) return GameHealth.UNKNOWN
+        } else if (!pageReady(view)) return GameHealth.UNKNOWN
+        return capture.withLock {
+            val w = 144
+            val h = 192
+            val frame = windowFrame(window,view,Rect(0,0,view.width,view.height),w,h) ?: return@withLock GameHealth.UNKNOWN
+            val pixels = IntArray(w*h)
+            try { frame.getPixels(pixels,0,w,0,0,w,h) } finally { frame.recycle() }
+            withContext(Dispatchers.Default) { GameHealth.sample(pixels,w,h) }
+        }
+    }
+
+    // Only used after a human touch. A lost frame, blank, or broken page is
+    // never interpreted as a completed check.
+    suspend fun reviewState(id: String): GameHealth {
+        val view = engine.roomResident(id) ?: return GameHealth.UNKNOWN
+        val tab = engine.tab(id) ?: return GameHealth.UNKNOWN
+        if (!engine.sameRoomTab(tab) || engine.selectedId != id || !engine.roomReady(id,view) ||
+            !activity.hasWindowFocus()) return GameHealth.UNKNOWN
+        return try {
+            withTimeoutOrNull(1200L) { screenState(activity.window,view) } ?: GameHealth.UNKNOWN
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { GameHealth.UNKNOWN }
     }
 
     private suspend fun pageReady(view: WebView): Boolean = suspendCancellableCoroutine { pending ->
