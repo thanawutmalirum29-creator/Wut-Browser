@@ -97,7 +97,8 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
             val route = PeerWire.lastRoute(h.getString("id"))
             return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { hostName(h) }),
                 "$route · " + h.getInt("sessions") + "/∞ · " + PeerWire.hash(row.getString("token")).take(10),
-                true, true, route = route)
+                true, true, route = route, deviceCode = PeerWire.hash(row.getString("token")).take(10),
+                appShare = if (h.optString("platform") == "Android") h.optString("appShare", "legacy") else null)
         }
         prove(row)
         val hosts = send(row, "/v1/hosts").getJSONArray("hosts")
@@ -111,6 +112,14 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
                 h.optString("updateState")).filter { it.isNotBlank() }.joinToString(" · "),
             (capacity == null || sessions < capacity) && h.optString("updateState") != "pending", true,
             route = "HTTPS + WSS", canUpdate = sessions == 0 && h.optBoolean("updateAllowed") && h.optString("updateState") != "pending")
+    }
+
+    suspend fun sharedApp(host: CloudMachine, action: String, args: JSONObject) = withContext(Dispatchers.IO) {
+        val id = host.target.id
+        val row = saved().single { it.getString("id") == id && it.optString("protocol") == "wut-peer-v2" }
+        require(host.appShare != null && host.deviceCode == PeerWire.hash(row.getString("token")).take(10))
+        val body = JSONObject(args.toString()).put("op","sharedApp").put("host",id).put("action",action)
+        PeerWire.call(row,body,relay,settings::socketFor)
     }
 
     private fun persist(edit: dev.wut.browser.data.DirectGrants.() -> Unit) {

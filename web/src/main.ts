@@ -134,11 +134,11 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           </summary>
           <div class="cloud-body">
             <div id="direct-status" role="status"></div>
+            <div id="direct-saved"></div>
             <div class="ready-actions" hidden>
               <button type="button" class="primary" id="play-now"></button>
               <button type="button" id="test-host" hidden>${text('testHost')}</button>
             </div>
-            <div id="direct-saved"></div>
             <div class="pair-tools">
               <button type="button" class="primary" id="direct-camera">${text('camera')}</button>
               <button type="button" id="direct-qr">${text('directQR')}</button>

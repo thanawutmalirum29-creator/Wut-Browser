@@ -1,3 +1,4 @@
+import { appButton } from './shared-apps';
 import { connectionReport, explanation, type Step } from './direct-diagnostics';
 import { diagnosticParameters } from './update-center';
 import { scanCamera } from './direct-camera';
@@ -75,7 +76,7 @@ const validHost = (value: unknown): value is string =>
   typeof value === 'string' && (value === 'auto' || /^[a-f0-9]{64}$/.test(value));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type Host = { updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
+type Host = { appShare?: string; updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
   version?: string; swapMiB?: number; freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
@@ -401,7 +402,11 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         picker.dispatchEvent(new Event('change'));
         get<HTMLDetailsElement>('#cloud-play').open = false;
       };
-      row.append(label, use, test, edit, remove);
+      row.append(label);
+      if (online && h.peer && h.appShare && h.device && !desktop) {
+        row.append(appButton(h.id, h.name, h.device, h.appShare, value => direct('sharedApp', value)));
+      }
+      row.append(use, test, edit, remove);
       if (online && h.updateAllowed === true && !h.peer) {
         const th = document.documentElement.lang === 'th';
         const update = document.createElement('button');

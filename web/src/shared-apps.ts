@@ -1,0 +1,171 @@
+import './shared-apps.css';
+
+type Send = (data: Record<string,unknown>) => Promise<unknown>;
+type App = {id: string, name: string};
+const valid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
+
+export function appButton(host: string, name: string, device: string, mode: string, send: Send) {
+  const tr = (en: string, th: string) => document.documentElement.lang === 'th' ? th : en;
+  const button = (text: string, click: () => void) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.onclick = click;
+    return b;
+  };
+  const entry = button(tr('Open shared apps', 'เข้าแอปที่แชร์'), show);
+  entry.className = 'primary app-entry';
+  function show() {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'shared-apps';
+    const bar = document.createElement('div'), heading = document.createElement('strong');
+    const message = document.createElement('p'), list = document.createElement('div');
+    message.setAttribute('role','status');
+    heading.textContent = name + ' · ' + device;
+    dialog.setAttribute('aria-label',entry.textContent!);
+    const back = button(tr('Choose another app','เปลี่ยนแอป'), () => { leave(); void load(); });
+    back.hidden = true;
+    bar.append(heading,back,button(tr('Close','ปิด'),()=>dialog.close()));
+    dialog.append(bar, message, list);
+    document.body.append(dialog);
+    let epoch = 0, timer = 0, expires = 0;
+    let session: Record<string,string> | undefined;
+    let picture: HTMLImageElement | undefined;
+    const call = (action: string, data: Record<string,unknown> = {}) => send({action, host, device, ...data});
+    function leave() {
+      epoch++;
+      clearTimeout(timer);
+      clearTimeout(expires);
+      picture?.removeAttribute('src');
+      picture = undefined;
+      list.replaceChildren();
+      if (session) void call('leave',session).catch(()=>{});
+      session = undefined;
+      back.hidden = true;
+    }
+    const hide = () => { if (document.hidden) dialog.close(); };
+    const close = () => dialog.close();
+    document.addEventListener('visibilitychange',hide);
+    window.addEventListener('pagehide',close);
+    dialog.onclose = () => {
+      leave();
+      dialog.remove();
+      document.removeEventListener('visibilitychange',hide);
+      window.removeEventListener('pagehide',close);
+    };
+    const current = (n: number) => dialog.open && !document.hidden && epoch === n;
+    const waiting = tr('On Android, go to Cloud Host → Manage host → Paired devices. Match the code above, choose Share apps with this device, then allow opening and control.',
+      'บน Android เปิด Cloud Host → จัดการโฮสต์ → อุปกรณ์ที่จับคู่ ตรวจรหัสด้านบนแล้วกด “แชร์แอปให้เครื่องนี้” เลือกแอปและเปิด “อนุญาตให้เปิดและควบคุม”');
+    function retry(error: string) {
+      leave();
+      message.textContent = error;
+      list.append(button(tr('Refresh apps','โหลดรายการอีกครั้ง'),()=>void load()));
+    }
+    async function load() {
+      list.replaceChildren();
+      const n = ++epoch;
+      message.textContent = tr('Checking access…','กำลังตรวจสิทธิ์…');
+      if (mode === 'legacy' || mode === 'unsupported') {
+        message.textContent = mode === 'legacy' ? tr('Update the Android host to 0.4.7 first.','อัปเดต Wut ที่เครื่องโฮสต์ Android เป็น 0.4.7 ก่อน')
+          : tr('The host needs Android 14 or later.','เครื่องโฮสต์ต้องใช้ Android 14 ขึ้นไป');
+        return;
+      }
+      try {
+        const data = await call('list') as {apps: App[], lease:string, mode:string};
+        if (!current(n)) return;
+        if (!valid(data.lease) || !Array.isArray(data.apps) || !data.apps.length || data.apps.length>24) throw Error();
+        const allow = data.mode==='control';
+        message.textContent = allow ? tr('Choose an app to open on the host.','เลือกแอปเพื่อเปิดบนเครื่องโฮสต์')
+          : tr('View only. The owner must open the app first.','ดูอย่างเดียว เจ้าของต้องเปิดแอปก่อน');
+        for (const app of data.apps) {
+          if (!valid(app.id) || typeof app.name !== 'string') throw Error();
+          list.append(button(app.name.slice(0,64),()=>void launch(app,data.lease,allow)));
+        }
+      } catch { if (current(n)) retry(waiting); }
+    }
+    async function launch(app: App, lease: string, control: boolean) {
+      const n = ++epoch;
+      list.replaceChildren();
+      message.textContent = tr('Opening…','กำลังเปิด…');
+      back.hidden = false;
+      const gone = tr('Check the connection and app permission on the host.','ตรวจการเชื่อมต่อและสิทธิ์แชร์แอปที่โฮสต์');
+      try {
+        const opened = await call('open',{lease,app:app.id}) as {stream: string};
+        if (!valid(opened.stream)) throw Error();
+        const binding = {lease,app:app.id,stream:opened.stream};
+        if (!current(n)) { void call('leave',binding).catch(()=>{}); return; }
+        session = binding;
+        const img = document.createElement('img');
+        img.alt = app.name;
+        img.draggable = false;
+        img.hidden = true;
+        picture = img;
+        list.append(img);
+        const help = control ? tr('Tap a button, hold or swipe to scroll.','แตะปุ่ม กดค้าง หรือปัดเพื่อเลื่อน')
+          : tr('View only','ดูอย่างเดียว');
+        let token = '', busy = false, hint = '', hintUntil = 0;
+        let start: {x:number,y:number,at:number,id:number}|undefined;
+        const clear = () => { token=''; img.hidden=true; img.removeAttribute('src'); start=undefined; };
+        img.oncontextmenu = e=>e.preventDefault();
+        img.onpointerdown = e=>{
+          if (!control || !token || busy || !e.isPrimary || e.button !== 0) return;
+          img.setPointerCapture(e.pointerId);
+          start = {x:e.clientX,y:e.clientY,at:performance.now(),id:e.pointerId};
+        };
+        img.onpointercancel = () => { start = undefined; };
+        img.onpointerup = async e=>{
+          if (!start || start.id!==e.pointerId || !current(n) || !token || busy) return;
+          const p = start;
+          start = undefined;
+          const rect = img.getBoundingClientRect();
+          const x = (p.x - rect.left)/rect.width, y = (p.y-rect.top)/rect.height;
+          const dy = e.clientY-p.y;
+          const kind = Math.abs(dy)>22 ? dy<0 ? 'forward' : 'backward' : performance.now()-p.at>520 ? 'hold' : 'tap';
+          if (Math.abs(e.clientX-p.x)>24 && Math.abs(dy)<=22) return;
+          busy = true;
+          try {
+            const result = await call('input',{...binding,frame:token,x,y,kind}) as {accepted:boolean};
+            if (!result.accepted) throw Error();
+          } catch {
+            if (current(n)) {
+              hint = tr('Action unavailable. Try a visible Android button.','สั่งงานไม่ได้ ลองแตะปุ่มที่แอปรองรับ');
+              message.textContent=hint;
+              hintUntil=performance.now()+2200;
+            }
+          } finally { busy = false; token = ''; }
+        };
+        async function refresh() {
+          if (!current(n)) return;
+          if (start || busy) { timer = window.setTimeout(refresh,120); return; }
+          try {
+            const next = await call('frame',binding) as {state:string,frame:string,jpeg:string};
+            if (!current(n)) return;
+            if (next.state==='ready' && valid(next.frame) && typeof next.jpeg==='string' && next.jpeg.length < 1_500_000) {
+              const decoded = new Image();
+              decoded.src = 'data:image/jpeg;base64,' + next.jpeg;
+              await decoded.decode();
+              if (!current(n)) return;
+              if (!start && !busy) {
+                img.src = decoded.src;
+                img.hidden=false;
+                token=next.frame;
+                message.textContent=performance.now()<hintUntil ? hint : app.name+' · '+help;
+                clearTimeout(expires);
+                expires=window.setTimeout(()=>{clear();message.textContent=gone;},4500);
+              }
+            } else if (next.state!=='wait') {
+              clear();
+              message.textContent=tr('Waiting for the selected app. Protected or hidden windows cannot be shown.',
+                'กำลังรอแอปที่เลือก หน้าต่างที่ซ่อนอยู่หรือป้องกันภาพจะแสดงไม่ได้');
+            }
+            timer=window.setTimeout(refresh,600);
+          } catch { if (current(n)) retry(gone); }
+        }
+        await refresh();
+      } catch { if (current(n)) retry(gone); }
+    }
+    dialog.showModal();
+    void load();
+  }
+  return entry;
+}

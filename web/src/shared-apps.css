@@ -1,0 +1,9 @@
+#direct-saved .app-entry { flex: 1 0 100%; min-height: 44px; }
+dialog.shared-apps { width: min(680px, 95vw); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--text); padding: 16px; max-height: 96dvh; }
+dialog.shared-apps::backdrop { background: rgb(4 5 14 / 78%); }
+.shared-apps > div { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.shared-apps > div:last-child { justify-content: center; }
+.shared-apps strong { flex: 1 1 170px; overflow-wrap: anywhere; }
+.shared-apps p { margin-block: 12px; color: var(--muted); }
+.shared-apps > div:last-child button { flex: 1 1 190px; background: var(--accent-soft); min-height: 58px; overflow-wrap: anywhere; }
+.shared-apps img { max-width: 100%; max-height: 64dvh; touch-action: none; user-select: none; -webkit-touch-callout: none; }

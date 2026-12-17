@@ -885,6 +885,9 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             }
             source(host.target, "☁ " + host.target.name, available && host.available,
                 listOf(status, host.details).filter { it.isNotBlank() }.joinToString(" · "))
+            if (available && host.available && host.appShare != null) {
+                key(host.target.id, host.deviceCode) { SharedAppReceiver(engine.cloudDirectory.direct, host, th) }
+            }
             if (host.canUpdate) {
                 var confirm by remember(host.target.id) { mutableStateOf(false) }
                 var requestFailed by remember(host.target.id) { mutableStateOf(false) }
