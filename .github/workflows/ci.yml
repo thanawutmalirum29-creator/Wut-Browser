@@ -617,7 +617,8 @@ jobs:
         lane: ${{ fromJSON(needs.build.outputs.lanes || '["canonical"]') }}
     if: needs.evidence.outputs.android == 'test'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # The canonical run includes the complete instrumentation suite and three upgrades.
+    timeout-minutes: ${{ matrix.lane == 'canonical' && 85 || 40 }}
     steps:
       - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -687,7 +688,7 @@ jobs:
       WUT_BUILD_DIGEST: ${{ needs.build.outputs.digest }}
     if: ${{ needs.evidence.outputs.android == 'test' && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - *checkRunner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

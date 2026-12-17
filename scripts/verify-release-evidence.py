@@ -154,7 +154,7 @@ def validate_api35_device(evidence, source_sha, group="all"):
             and result.get("group", "all") == group
             and result.get("lane") == "api35-regression" and result.get("androidApi") == 35 and result.get("abi") == "x86_64"
             and result.get("fullControlledSuite") is False and result.get("externalGameNavigation") is False
-            and result.get("instrumentationTimeoutSeconds") == 1200
+            and result.get("instrumentationTimeoutSeconds") == 2100
             and result.get("appVersion") == VERSION and result.get("versionCode") == CODE,
             "API35 regression is incomplete or belongs to another source/version")
     image_path = evidence / "emulator-image-package.xml"

@@ -7,9 +7,9 @@ out=evidence/api35-regression
 mkdir -p "$out"
 if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then cp app/build/build-inputs.json "$out/"; fi
 stage=initialization
-# Run49003827047 exhausted720s after two passing locale cases took509.236s.
+# Run 50052582006 needed nearly the previous 1200 seconds for 45 cases.
 # This is the whole-suite execution budget; per-control waits and actions stay unchanged.
-runner_timeout_seconds=1200
+runner_timeout_seconds=2100
 metrics_pid=
 runner_started=0
 evidence_collected=0

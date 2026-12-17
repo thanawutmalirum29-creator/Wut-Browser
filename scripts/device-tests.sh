@@ -253,7 +253,11 @@ suite_started=1
 runner_status=0
 selection=()
 if [[ -n "$selectors" ]]; then selection=(-e class "$selectors"); fi
-timeout 1200s adb shell am instrument -w -r "${selection[@]}" -e wutUploadFixture true -e wutRequireProfileOperations true \
+# Run 50052582006 reached only 33/76 passing tests at the old 20-minute
+# deadline. Keep each assertion and the existing per-control waits intact.
+runner_timeout_seconds=1200
+if [[ "$lane" == canonical || "$lane" == full-suite ]]; then runner_timeout_seconds=3600; fi
+timeout "${runner_timeout_seconds}s" adb shell am instrument -w -r "${selection[@]}" -e wutUploadFixture true -e wutRequireProfileOperations true \
   dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner 2>&1 |
   tee "$out/instrumentation-raw.txt" | python3 scripts/android_progress.py || runner_status=$?
 parser_status=0
