@@ -26,8 +26,32 @@ async function local(t) {
   const post = (body,site=origin)=>mf.dispatchFetch(origin+'/route/'+peer.id,{
     method:'POST',headers:{'Content-Type':'application/octet-stream',Origin:site},body})
   const connect = (key,fields={})=>mf.dispatchFetch(path,{headers:{upgrade:'websocket',authorization:'Bearer '+key,...fields}})
-  return {pool,peer,post,connect}
+  return {pool,peer,post,connect,mf}
 }
+
+test('only production Pages can preflight the binary route and read its length',async t=>{
+  const {peer,post,connect,mf}=await local(t)
+  const pages='https://wut-browser-web.pages.dev'
+  const check=(site=pages,method='POST',headers='content-type',route='route')=>
+    mf.dispatchFetch(origin+'/'+route+'/'+peer.id,{method:'OPTIONS',headers:{Origin:site,
+      'Access-Control-Request-Method':method,'Access-Control-Request-Headers':headers}})
+  const preflight=await check()
+  assert.equal(preflight.status,204)
+  assert.equal(preflight.headers.get('access-control-allow-origin'),pages)
+  assert.equal(preflight.headers.get('access-control-allow-credentials'),null)
+  for (const site of ['null','https://branch.wut-browser-web.pages.dev',pages+'.example.org']) {
+    assert.equal((await check(site)).status,403)
+    assert.equal((await post(Buffer.alloc(60),site)).status,403)
+  }
+  assert.equal((await check(pages,'GET')).status,403)
+  assert.equal((await check(pages,'POST','authorization')).status,403)
+  assert.equal((await check(pages,'POST','content-type','host')).status,403)
+  assert.equal((await connect(peer.routeKey,{origin:pages})).status,403)
+  const result=await post(Buffer.alloc(60),pages)
+  assert.equal(result.status,503)
+  assert.equal(result.headers.get('access-control-allow-origin'),pages)
+  assert.equal(result.headers.get('access-control-expose-headers'),'X-Wut-Length')
+})
 
 test('desktop registration uses its own route proof and the same active invitation filter',
   {timeout:20000}, async t=>{

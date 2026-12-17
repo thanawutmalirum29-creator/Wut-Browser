@@ -118,10 +118,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         ${text('playOptions','h2','id="play-options" class="sr-only"')}
         <div id="cloud-shade" hidden></div>
         <div class="cloud-tile">
-        ${useScannerSite ? `<a id="scan-now" class="button" ${scanner}>` : '<button id="scan-now" type="button">'}
+        <button id="scan-now" type="button">
           ${glyph('M3 9V3h6v6zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM21 15v2M15 21h2M21 21h.1')}
           ${text('scanNow')}
-        ${useScannerSite ? '</a>' : '</button>'}
+        </button>
         <details id="cloud-play">
           <summary>
             <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
@@ -134,11 +134,6 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           </summary>
           <div class="cloud-body">
             <div id="direct-status" role="status"></div>
-            ${useScannerSite ? `<div id="scanner-help">
-              <a class="button primary" ${scanner}>${text('scannerLink')}</a>
-              ${text('peerInvite','p','class="hint"')}
-              ${text('scannerHint','p','class="hint"')}
-            </div>` : ''}
             <div class="ready-actions" hidden>
               <button type="button" class="primary" id="play-now"></button>
               <button type="button" id="test-host" hidden>${text('testHost')}</button>
@@ -162,6 +157,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
               <label for="peer-relay">${text('relayTrusted')}</label>
               <input id="peer-relay" type="url" spellcheck="false" autocomplete="off" maxlength="261" placeholder="https://relay.example.org">
               <p class="hint">${text('relayScope')}</p></details>`}
+            ${useScannerSite ? `<div id="scanner-help">
+              <a class="button quiet" ${scanner}>${text('scannerLink')}</a>
+              ${text('scannerHint','p','class="hint"')}
+            </div>` : ''}
             <section id="direct-report" hidden>
               <button type="button" id="show-report" aria-expanded="false" aria-controls="report-body">${text('diagnoseHost')}</button>
               <div id="report-body" hidden><small></small>
@@ -994,7 +993,7 @@ cloudPanel.addEventListener('toggle', () => {
     $<HTMLInputElement>('#direct-code').value = '';
   }
 });
-if (!useScannerSite) $('#scan-now').onclick = () => {
+$('#scan-now').onclick = () => {
   cloudPanel.open = true;
   const camera = $('#direct-camera');
   (camera.hidden ? $('#direct-qr') : camera).click();

@@ -260,14 +260,6 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         if (profile !== hooks.profile()) return;
         peerCode = op === 'pair' && input.startsWith('WUT2.');
         if (peerCode) report.begin(id, true);
-        if (peerCode && useScannerSite && !get<HTMLInputElement>('#peer-relay').value.trim()) {
-          // The isolated scanner accepts browser packets only from its own origin.
-          // Stop before creating a pending grant or spending this invitation.
-          status.textContent = hooks.text('useScanner');
-          get('#direct-report').hidden = true;
-          panel.scrollTop = 0;
-          return;
-        }
         const host = await direct(op, input, step => {
           if (step.state === 'FAIL') failedStep = step;
           if (profile === hooks.profile()) report.update(step);
