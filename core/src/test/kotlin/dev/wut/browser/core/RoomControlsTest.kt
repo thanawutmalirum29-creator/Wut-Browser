@@ -16,15 +16,20 @@ class RoomControlsTest {
             .forEach { assertFalse(RoomControls.allowed(it)) }
     }
 
-    @Test fun everyReadyVisiblePaneOncePerTap() {
-        val ids = mutableListOf("a","b","c","a")
-        val ready = setOf("a","c","background")
-        val targets = RoomControls.targets(ids, ready::contains)
-        ids.add("background")
-        assertEquals(listOf("a","c"), targets)
-        assertEquals(listOf("a"), RoomControls.targets(listOf("a"), ready::contains))
-        assertTrue(RoomControls.targets(ids) { false }.isEmpty())
-        assertTrue(RoomControls.targets(emptyList(), ready::contains).isEmpty())
+    @Test fun everyOpenGameOnceIncludingBackgroundCloudAndSuspendedTabs() {
+        val active = BrowserTab(id = "a", url = WOLVESVILLE_URL, state = TabLifecycle.Active)
+        val hidden = active.copy(id = "b", state = TabLifecycle.Background)
+        val cloud = hidden.copy(id = "c", cloud = CloudTarget("auto", "Cloud"))
+        val sleeping = hidden.copy(id = "d", state = TabLifecycle.Suspended)
+        val cold = hidden.copy(id = "e", state = TabLifecycle.Unloaded)
+        val tabs = mutableListOf(active, hidden, cloud, sleeping, cold, active,
+            hidden.copy(id = "popup", openerTabId = "b"), hidden.copy(id = "other", url = TEST_URL))
+        val targets = RoomControls.targets(tabs)
+        tabs.clear()
+        assertEquals(listOf(active, hidden, cloud, sleeping, cold), targets)
+        assertTrue(RoomControls.targets(tabs).isEmpty())
+        val games = List(129) { hidden.copy(id = it.toString()) }
+        assertEquals(games, RoomControls.targets(games))
     }
 
     @Test fun inviteCanOnlyContinueToJoin() {
@@ -43,6 +48,39 @@ class RoomControlsTest {
         for (cmd in RoomCommand.entries) {
             for (c in listOf(0, -1, 0xffeb3974.toInt())) assertNull(RoomVision.find(IntArray(400*600){c},400,600,cmd))
             assertNull(RoomVision.find(intArrayOf(0),400,600,cmd))
+        }
+    }
+
+    @Test fun smallPortraitPanesSeparateEnvelopeAndJoinWithoutGuessing() {
+        // At this size the Join label is only about seven pixels high. Vary
+        // the crop alignment without changing the meaning of the buttons.
+        val width = 176
+        val height = 395
+        fun find(source: BufferedImage, offset: Int): RoomTarget? {
+            val pixels = IntArray(width * height) { i ->
+                val y = 373 + (i / width - height / 2) * 574 / width
+                if (y in 0..745) source.getRGB(((i % width + offset / 8.0) * 574 / width).toInt(), 129 + y)
+                else 0xff719cbf.toInt()
+            }
+            return RoomVision.find(pixels, width, height, RoomCommand.INVITE)?.target
+        }
+        val letter = roomTestFrame("lobby")
+        val join = roomTestFrame("invitation")
+        val missingCancel = roomTestFrame("invitation").apply {
+            for (x in 290 until 370) for (y in 463 until 487) setRGB(x, 129 + y, 0xffffff)
+        }
+        val wrongLabel = roomTestFrame("invitation").apply {
+            for (x in 445 until 545) for (y in 463 until 487) setRGB(x, 129 + y, 0xe43c74)
+        }
+        val missingWolf = roomTestFrame("lobby").apply {
+            for (x in 45 until 76) for (y in 588 until 618) setRGB(x, 129 + y, 0xe43c74)
+        }
+        repeat(8) { offset ->
+            assertEquals(RoomTarget.ENVELOPE, find(letter, offset))
+            assertEquals(RoomTarget.JOIN, find(join, offset))
+            assertNull(find(missingCancel, offset))
+            assertNull(find(wrongLabel, offset))
+            assertNull(find(missingWolf, offset))
         }
     }
 

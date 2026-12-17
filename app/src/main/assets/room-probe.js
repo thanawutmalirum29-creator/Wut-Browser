@@ -13,7 +13,8 @@
   if (cloud) {
     if (location.origin !== 'https://wut-cloud.invalid' || location.pathname !== '/receiver/unified.html') return null
     const info = window.wutTab?.info()
-    if (!game(info?.url) || info.status !== 'Online' || !document.querySelector('#details')?.hidden) return null
+    if (!game(info?.url) || info.status !== 'Online' || !window.wutTab?.roomReady?.() ||
+        !document.querySelector('#details')?.hidden) return null
   } else if (!game(location.href)) return null
   const vp = window.visualViewport
   const w = vp?.width || innerWidth, h = vp?.height || innerHeight
@@ -66,10 +67,13 @@
         return room && starts.length === 1 ? candidate(starts[0], 'START') : null
       }
     } else if (command === 'INVITE') {
+      const names = ['คำเชิญใหม่','คำเชิญเล่นเกม','รับคำเชิญ','Game invitation','New invitation']
       const letters = controls.filter(el => {
-        const img = el.querySelector('img')
-        return ['คำเชิญใหม่','คำเชิญเล่นเกม','Game invitation','New invitation'].includes(label(el)) ||
-          /(?:wolf[-_]?invitation|invite[-_]?envelope|game[-_]?invite)/i.test(img?.getAttribute('src')?.split('?')[0] || '')
+        if (names.includes(label(el))) return true
+        const img = el.querySelector('img,[role="img"]')
+        if (!img || !shown(img) || label(el)) return false
+        return names.includes(label(img)) ||
+          /(?:wolf[-_]?invitation|invite[-_]?envelope|game[-_]?invite)/i.test(img.getAttribute('src')?.split('?')[0] || '')
       })
       if (letters.length) return letters.length === 1 ? candidate(letters[0], 'ENVELOPE') : null
     }

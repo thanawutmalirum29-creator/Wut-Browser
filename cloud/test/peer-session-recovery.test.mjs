@@ -426,3 +426,24 @@ test('paired video stays unavailable with a shared snapshot budget',async t => {
   assert.equal((await r.calls()).some(c=>c.op==='rtc'),false)
   await r.unchanged()
 })
+
+test('room commands wait for a fresh picture on the same Cloud session after a hidden tab wakes',
+  {timeout:20000}, async t => {
+    const r = await receiver(t, {limit:0, video:true})
+    await r.page.waitForFunction(() => window.wutTab.roomReady())
+    const previous = await r.page.evaluate(() => {
+      window.wutTab.visible(false)
+      window.receiverFixture.pendingDraws = 2
+      return document.querySelector('#snapshot').dataset.frame
+    })
+    assert.equal(await r.page.evaluate(() => window.wutTab.roomReady()), false)
+    await r.page.waitForFunction(() => window.receiverFixture.calls.some(x => x.suspend))
+    assert.equal(await r.page.evaluate(() => {
+      window.wutTab.visible(true)
+      return window.wutTab.roomReady()
+    }), false)
+    await r.page.waitForFunction(() => window.receiverFixture.pendingDraws < 2)
+    await r.page.waitForFunction(old => window.wutTab.roomReady() &&
+      document.querySelector('#snapshot').dataset.frame !== old, previous)
+    await r.unchanged()
+  })

@@ -37,7 +37,7 @@ class RoomMenuLocalTest {
                 var open by remember { mutableStateOf(false) }
                 Box(Modifier.fillMaxSize()) {
                     if (!open) RoomBall(true, 0) { open = true }
-                    else RoomPanel(true, 4, true, false, { open = false }, calls::add,
+                    else RoomPanel(true, 1, 4, false, { open = false }, calls::add,
                         { shield++ }, {}, {}, {})
                 }
             }
@@ -52,7 +52,7 @@ class RoomMenuLocalTest {
         assertTrue(calls.isEmpty())
         for ((idx, title) in listOf("รับคำเชิญ", "เริ่มเกม", "ดำเนินการต่อ", "เล่นกับเพื่อนอีกครั้ง").withIndex()) {
             ball().performTouchInput { click() }
-            ui.onNodeWithText("ปุ่มเกม · ทุกจอที่แสดง (4)").assertIsDisplayed()
+            ui.onNodeWithText("ปุ่มเกม · ทุกแท็บเกม (4)").assertIsDisplayed()
             ui.onNodeWithText("จอนี้").assertDoesNotExist()
             assertEquals(idx, calls.size)
             ui.onNodeWithText(title).assertIsDisplayed().performTouchInput { click() }
@@ -76,7 +76,7 @@ class RoomMenuLocalTest {
         ui.setContent {
             MaterialTheme {
                 Box(Modifier.size(320.dp, 250.dp)) {
-                    RoomPanel(false, 0, false, true, {}, { calls.add(it.name) }, {}, {},
+                    RoomPanel(false, 0, 0, true, {}, { calls.add(it.name) }, {}, {},
                         { calls.add("exit") }, { calls.add("menu") })
                 }
             }

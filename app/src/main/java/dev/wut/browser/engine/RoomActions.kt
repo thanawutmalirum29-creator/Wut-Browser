@@ -1,6 +1,12 @@
 package dev.wut.browser.engine
 
 import android.app.Activity
+import android.app.ActivityManager
+import android.view.Window
+import dev.wut.browser.core.BrowserTab
+import dev.wut.browser.core.TabLifecycle
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
@@ -36,63 +42,152 @@ import org.json.JSONArray
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
+internal data class RoomDispatch(val sent: Int, val awaitingJoin: Int, val total: Int, val unavailable: Int)
+
+// Track the last confirmed tap even if the renderer disappears after opening mail.
+internal class RoomGesture {
+    var touched: RoomTarget? = null
+        private set
+
+    suspend fun send(current: () -> Boolean, wait: suspend (Long) -> Unit = { delay(it) },
+                     tap: suspend (joinOnly: Boolean) -> RoomTarget?) {
+        if (!current()) return
+        touched = tap(false)
+        if (touched != RoomTarget.ENVELOPE) return
+        // A slow animation or Cloud frame can outlast the first few observations.
+        for (ms in listOf(210L, 260L, 350L, 450L, 550L, 650L, 750L)) {
+            wait(ms)
+            if (!current()) return
+            if (tap(true) == RoomTarget.JOIN) {
+                touched = RoomTarget.JOIN
+                return
+            }
+        }
+    }
+}
+
 /** Called by the foreground toolbar only. No service, timer, page callback or stored gesture. */
 internal class RoomActions(private val activity: Activity, private val engine: BrowserEngine) {
     private val probeScript by lazy { activity.assets.open("room-probe.js").bufferedReader().use { it.readText() } }
-    // Bound transient memory even with eight panes. No frames leave RAM or cross between sessions.
+    // Serialize bitmap allocation across all tabs. No frames leave RAM or cross between sessions.
     private val capture = Mutex()
 
-    suspend fun send(command: RoomCommand): Int = coroutineScope {
+    private data class Target(val tab: BrowserTab, val resident: WebView?, val document: Long)
+    private data class Result(val tapped: RoomTarget?, val inspected: Boolean)
+
+    suspend fun send(command: RoomCommand): RoomDispatch = coroutineScope {
         val epoch = engine.roomEpoch
         val layout = engine.visibleIds.toList()
         val focus = engine.selectedId
-        RoomControls.targets(layout) { engine.roomView(it) != null }.map { id ->
+        val targets = RoomControls.targets(engine.tabs).map {
+            Target(it, engine.roomResident(it.id), engine.roomDocument(it.id))
+        }
+        fun active() = epoch == engine.roomEpoch && focus == engine.selectedId &&
+            layout == engine.visibleIds.toList() && !activity.isFinishing && !activity.isDestroyed &&
+            activity.hasWindowFocus()
+
+        // Reuse rendering capacity across the whole list. Time spent in the queue
+        // never consumes the next tab's preparation or invitation window.
+        val workers = Semaphore(if (activity.getSystemService(ActivityManager::class.java).isLowRamDevice) 1 else 3)
+        val results = targets.map { target ->
             async(start = CoroutineStart.UNDISPATCHED) {
-                val view = engine.roomView(id) ?: return@async false
-                val url = engine.tab(id)?.url
+                workers.withPermit {
+                    inspect(target, command, target.tab.id !in layout, ::active)
+                }
+            }
+        }.awaitAll()
+        RoomDispatch(results.count { it.tapped != null && it.tapped != RoomTarget.ENVELOPE },
+            results.count { it.tapped == RoomTarget.ENVELOPE }, results.size, results.count { !it.inspected })
+    }
+
+    private suspend fun inspect(target: Target, command: RoomCommand, background: Boolean,
+                                active: () -> Boolean): Result {
+        val id = target.tab.id
+        val gesture = RoomGesture()
+        var inspected = false
+        fun valid() = active() && engine.sameRoomTab(target.tab) &&
+            (target.resident == null || engine.roomResident(id) === target.resident) &&
+            (target.tab.progress != 100 || engine.roomDocument(id) == target.document)
+        try {
+            if (!valid()) return Result(null, false)
+            // Give an in-flight profile checkpoint time to finish before loading a cold tab.
+            val view = withTimeoutOrNull(5000L) {
+                while (valid() && id in engine.pendingTabIds) delay(50)
+                if (valid()) engine.prepareRoomView(target.tab) else null
+            } ?: return Result(null, false)
+
+            suspend fun scan(window: Window) {
+                fun attached() = valid() && engine.roomResident(id) === view &&
+                    view.rootView === window.decorView && engine.roomReady(id, view)
+                val ready = withTimeoutOrNull(if (target.resident == null) 15000L else 6000L) {
+                    // Remove the overlay, finish layout and wait for the receiver's
+                    // own current picture instead of tapping the image from before sleep.
+                    awaitFrame()
+                    awaitFrame()
+                    while (valid() && engine.roomResident(id) === view) {
+                        if (attached() && (view !is ReceiverView || receiverReady(view))) return@withTimeoutOrNull true
+                        delay(65)
+                    }
+                    false
+                }
+                if (ready != true || !attached()) return
                 val document = engine.roomDocument(id)
                 val page = view.url
                 val width = view.width
                 val height = view.height
-                fun current() = epoch == engine.roomEpoch && focus == engine.selectedId &&
-                    layout == engine.visibleIds.toList() && !activity.isFinishing && !activity.isDestroyed &&
-                    engine.roomView(id) === view && document == engine.roomDocument(id) &&
-                    url == engine.tab(id)?.url && view.url == page &&
+                fun current() = attached() && document == engine.roomDocument(id) && page == view.url &&
                     view.width == width && view.height == height
-                try {
-                    withTimeoutOrNull(4500L) {
-                        // Let Compose remove the overlay before reading any pixels. Recheck
-                        // the same view, document and layout even if a frame was delayed.
-                        awaitFrame()
-                        awaitFrame()
-                        val first = action(view, command, false, ::current) ?: return@withTimeoutOrNull false
-                        if (first != RoomTarget.ENVELOPE) return@withTimeoutOrNull true
-                        // Only wait for the newly opened invitation. Never click the envelope twice.
-                        for (wait in listOf(280L, 440L, 760L)) {
-                            delay(wait)
-                            if (!current()) break
-                            if (action(view, command, true, ::current) == RoomTarget.JOIN) return@withTimeoutOrNull true
-                        }
-                        false
-                    } ?: false
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    // A renderer, surface or tab may disappear between two observations.
-                    false
+                withTimeoutOrNull(4500L) {
+                    gesture.send(::current) { joinOnly ->
+                        action(window, view, command, joinOnly, ::current)
+                    }
+                    inspected = true
+                }
+                if (background && gesture.touched != null) {
+                    // Allow the site's event loop to handle ACTION_UP before detaching.
+                    delay(120)
+                    if (view is ReceiverView) withTimeoutOrNull(2000L) {
+                        while (current() && !receiverReady(view)) delay(50)
+                    }
                 }
             }
-        }.awaitAll().count { it }
+
+            if (background) {
+                // An outgoing Compose pane can still own the view for one frame.
+                withTimeoutOrNull(1000L) {
+                    while (valid() && (view.parent != null || view.isAttachedToWindow)) delay(32)
+                }
+                if (!valid() || view.parent != null || view.isAttachedToWindow) return Result(null, false)
+                try {
+                    withRoomDisplay(activity, view) { window ->
+                        if (target.tab.state == TabLifecycle.Suspended) view.onResume()
+                        if (view is ReceiverView) view.setPaneVisible(true)
+                        scan(window)
+                    }
+                } finally { engine.finishRoomRender(id, view) }
+            } else scan(activity.window)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // One lost renderer or unavailable display must not abort the remaining tabs.
+        }
+        return Result(gesture.touched, inspected || gesture.touched != null)
     }
 
-    private suspend fun action(view: WebView, command: RoomCommand, opened: Boolean,
+    private suspend fun receiverReady(view: ReceiverView): Boolean = suspendCancellableCoroutine { pending ->
+        view.evaluateJavascript("window.wutTab?.roomReady?.() === true") {
+            if (pending.isActive) pending.resume(it == "true")
+        }
+    }
+
+    private suspend fun action(window: Window, view: WebView, command: RoomCommand, opened: Boolean,
                                current: () -> Boolean): RoomTarget? {
         if (!current()) return null
-        val first = locate(view, command, current) ?: return null
+        val first = locate(window, view, command, current) ?: return null
         if (!RoomControls.accepts(command, first.target, opened)) return null
         delay(65)
         if (!current()) return null
-        val stable = locate(view, command, current, first) ?: return null
+        val stable = locate(window, view, command, current, first) ?: return null
         if (!first.agrees(stable) || !current()) return null
         currentCoroutineContext().ensureActive()
         val down = SystemClock.uptimeMillis()
@@ -120,7 +215,7 @@ internal class RoomActions(private val activity: Activity, private val engine: B
         return if (result == null || result.length > 200 || !result.startsWith("[")) null else JSONArray(result)
     }
 
-    private suspend fun locate(view: WebView, command: RoomCommand, current: () -> Boolean,
+    private suspend fun locate(window: Window, view: WebView, command: RoomCommand, current: () -> Boolean,
                                previous: RoomPoint? = null): RoomPoint? {
         val data = probe(view, command, previous) ?: return null
         if (!current()) return null
@@ -157,7 +252,7 @@ internal class RoomActions(private val activity: Activity, private val engine: B
                 bitmap.recycle()
             }
             if (software != null || !current()) return@withLock software
-            val hardware = windowFrame(view, crop, width, height) ?: return@withLock null
+            val hardware = windowFrame(window, view, crop, width, height) ?: return@withLock null
             try { recognize(hardware, command) } finally { hardware.recycle() }
         } ?: return null
         val result = hit.copy(x=x+hit.x*w, y=y+hit.y*h)
@@ -174,16 +269,17 @@ internal class RoomActions(private val activity: Activity, private val engine: B
         RoomVision.find(pixels,w,h,command)
     }
 
-    private suspend fun windowFrame(view: WebView, crop: Rect, width: Int, height: Int): Bitmap? {
+    private suspend fun windowFrame(window: Window, view: WebView, crop: Rect, width: Int, height: Int): Bitmap? {
         val pos = IntArray(2)
         view.getLocationInWindow(pos)
         val src = Rect(pos[0]+(crop.left*view.scaleX).roundToInt(), pos[1]+(crop.top*view.scaleY).roundToInt(),
             pos[0]+(crop.right*view.scaleX).roundToInt(), pos[1]+(crop.bottom*view.scaleY).roundToInt())
-        val decor = activity.window.decorView
+        val decor = window.decorView
+        if (view.rootView !== decor) return null
         if (!Rect(0,0,decor.width,decor.height).contains(src) || src.width()<140 || src.height()<140) return null
         return suspendCancellableCoroutine { pending ->
             val frame = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            PixelCopy.request(activity.window,src,frame,{ status ->
+            PixelCopy.request(window,src,frame,{ status ->
                 if (pending.isActive && status == PixelCopy.SUCCESS) pending.resume(frame)
                 else {
                     frame.recycle()

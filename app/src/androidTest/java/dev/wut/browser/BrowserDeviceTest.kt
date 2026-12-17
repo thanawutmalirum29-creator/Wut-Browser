@@ -20,6 +20,12 @@ import dev.wut.browser.core.BrowserSettings
 import dev.wut.browser.core.BrowserTab
 import dev.wut.browser.core.DEFAULT_PROFILE
 import dev.wut.browser.core.TEST_URL
+import dev.wut.browser.core.WOLVESVILLE_URL
+import dev.wut.browser.core.RoomCommand
+import dev.wut.browser.engine.RoomActions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import dev.wut.browser.core.PerformanceMode
 import dev.wut.browser.core.TabLifecycle
 import dev.wut.browser.data.SessionStore
@@ -74,6 +80,75 @@ class BrowserDeviceTest {
     @After fun finish() {
         if (::scenario.isInitialized) scenario.close()
         assertTrue("Final encrypted session checkpoint completed", SessionStore(context).awaitIdle())
+    }
+
+    @Test fun roomButtonsReachHiddenAndSuspendedGamesWithoutSwitchingTabs() {
+        lateinit var activity: MainActivity
+        scenario.onActivity { activity = it }
+        val actions = RoomActions(activity, engine)
+        fun send(command: RoomCommand) = runBlocking {
+            withContext(Dispatchers.Main) { actions.send(command) }
+        }
+        // Local HTML only. Disable network access before assigning the allowed origin.
+        fun game(body: String): String {
+            val id = main { engine.addTab(TEST_URL, isGame = true) }
+            ready(id)
+            val html = """<!doctype html><html><head>
+              <meta name="viewport" content="width=device-width,initial-scale=1">
+              <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+              <style>button{display:block;width:160px;height:60px}</style></head>
+              <body><script>window.taps = []</script>$body</body></html>"""
+            main {
+                val view = requireNotNull(engine.webView(id))
+                view.settings.blockNetworkLoads = true
+                view.loadDataWithBaseURL(WOLVESVILLE_URL, html, "text/html", "UTF-8", WOLVESVILLE_URL)
+            }
+            waitFor("Offline game fixture ready") {
+                main { engine.tab(id)?.url == WOLVESVILLE_URL && engine.tab(id)?.progress == 100 } &&
+                    javascript(id, "Array.isArray(window.taps)") == "true"
+            }
+            return id
+        }
+        val invitation = """<div id="dialog" role="dialog"><h2>คำเชิญใหม่</h2>
+            <button onclick="taps.push('cancel')">ยกเลิก</button>
+            <button onclick="taps.push('join')">เข้าร่วม</button></div>"""
+        val mail = game("""<button aria-label="คำเชิญใหม่"
+            onclick="taps.push('mail');this.remove();document.getElementById('dialog').hidden=false">✉</button>""" +
+            invitation.replace("role=", "hidden role="))
+        val opened = game(invitation)
+        val room = game("""<button>เชิญ</button><button onclick="taps.push('start')">เริ่มเกม</button>""")
+        waitFor("No background view is attached to the visible window") {
+            main { activity.hasWindowFocus() && engine.roomResident(mail)?.parent == null &&
+                engine.roomResident(opened)?.parent == null && engine.roomResident(room)?.isShown == true }
+        }
+        main { assertTrue(engine.suspendTab(opened)) }
+        val views = main { listOf(mail, opened, room, seed).associateWith { engine.roomResident(it) } }
+        val result = send(RoomCommand.INVITE)
+        assertEquals("All game tabs, excluding the non-game tab", 3, result.total)
+        assertEquals("Hidden invitation dispatch: $result", 2, result.sent)
+        waitFor("Envelope before Join, with no repeated touches") {
+            javascript(mail, "taps.join(',')") == "\"mail,join\"" &&
+                javascript(opened, "taps.join(',')") == "\"join\""
+        }
+        assertEquals("\"\"", javascript(room, "taps.join(',')"))
+        main {
+            assertEquals(room, engine.selectedId)
+            assertEquals(setOf(room), engine.visibleIds)
+            assertEquals(TabLifecycle.Suspended, engine.tab(opened)?.state)
+            for (id in listOf(mail, opened)) assertNull(engine.roomResident(id)?.parent)
+            engine.selectTab(seed)
+        }
+        waitFor("All games are now in the background") {
+            main { engine.roomResident(room)?.parent == null && engine.roomResident(seed)?.isShown == true }
+        }
+        val start = send(RoomCommand.START)
+        assertEquals("Start on hidden room: $start", 1, start.sent)
+        assertEquals("\"start\"", javascript(room, "taps.join(',')"))
+        main {
+            assertEquals(seed, engine.selectedId)
+            assertEquals(setOf(seed), engine.visibleIds)
+            views.forEach { (id, before) -> assertSame(before, engine.roomResident(id)) }
+        }
     }
 
     @Test fun lastTabAndNewLocalTabsStayBlankUntilNavigation() {
