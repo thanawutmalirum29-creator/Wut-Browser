@@ -6,6 +6,10 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ตรวจแฮชของหน้าแรก รายการไฟล์ Service Worker การตั้งค่าเครือข่าย ตัวรับและไฟล์อัปเดตที่ลงลายเซ็น เก็บผลใน `web-live.json` หากเว็บยังเป็นรุ่นเก่า ให้ตรวจสถานะ Pages แล้วรันเฉพาะงานที่ล้มเหลวซ้ำ ใช้ไฟล์เดิมและไม่เลื่อน main ระหว่างรอ การเปิดใช้รุ่นใหม่บนแท็บที่ใช้อยู่ยังต้องให้เจ้าของเครื่องเลือกเอง
 
+## 0.4.9 · Stable
+
+[PR #54](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/54) ทดสอบเฉพาะส่วนที่เปลี่ยนตามคำสั่งเจ้าของ งานประกอบแพ็กเกจใช้เฉพาะ commit บน main ที่มี parent `c1a91146766faffa8040d4bb7baa63e96a0b0ca3` และชื่อ `[publish-stable-v0.4.9] Inspect Android game buttons one full-size tab at a time` ใช้ Android code 25 และฐานที่เผยแพร่แล้ว 0.4.8 code 24 ทั้งห้าแบบ ตรวจลายเซ็น แฮชไฟล์และการประกอบแพตช์ตามเดิม รายงานการทดสอบเต็มชุดบน GitHub การติดตั้งทับด้วย APK ที่ลงนาม และการทดสอบ Cloud ต่อเนื่องเป็น `not_run` ตรวจ GitHub Latest และเว็บหลักจาก ZIP ที่ตรวจแล้วหลังเผยแพร่
+
 ## 0.4.8 · Stable
 
 สำหรับ [PR #53](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/53) ใช้การตรวจเฉพาะส่วนที่แก้ตามคำสั่งเจ้าของ ประกอบแพ็กเกจจาก main เฉพาะ parent `1e894f32019660a40689547c7649f6064447bd85` และหัวข้อ `[publish-stable-v0.4.8] Check every open Wolvesville tab for Android game buttons` ใช้ Android code 24 กับฐาน 0.4.7 code 23 ทั้งห้าแบบ ตรวจคีย์เดิม แฮชแพ็กเกจและเวอร์ชันทุกแพลตฟอร์ม คงสถานะการทดสอบเต็มชุดและการติดตั้งทับ APK ที่ลงนามเป็น `not_run` ตรวจ GitHub Latest และเว็บหลักหลังเปลี่ยน pin จาก ZIP ที่ตรวจแล้ว
