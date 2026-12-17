@@ -2,6 +2,7 @@
 // independent Chromium profiles, input and snapshots without a gateway.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:https'
@@ -504,12 +505,20 @@ try {
     socket.send(Buffer.concat([packet.subarray(0,16),answer]))
   })
   await once(socket,'open')
-  const voucher=peer.issue([],true).code
+  // Pin the loopback relay so a missing override never sends a test packet
+  // to the bundled service and is rejected before spending this ticket.
+  const relayHash = createHash('sha256').update(origin).digest('hex')
+  const voucher=peer.issue([],true,relayHash).code
   const webPeer = (op,value)=>page.evaluate(([op,value])=>window.WutDirect(op,value,'/network/direct-worker.js'),[op,value])
-  await assert.rejects(webPeer('pair',voucher))
+  await assert.rejects(webPeer('pair',voucher), /Direct host unavailable/)
   assert.equal(peer.active,true)
   await page.locator('#peer-relay').evaluate((el,v)=>{ el.value=v },origin)
-  await assert.rejects(webPeer('pair',voucher))
+  // The first response is cut off after the host spends the ticket. The
+  // receiver must prove its saved grant in this scan, before a reload.
+  const recovered = await webPeer('pair',voucher)
+  assert.equal(recovered.id,peer.id)
+  assert.equal(recovered.status,'Online')
+  assert.ok(!('token' in recovered || 'grant' in recovered || 'addresses' in recovered))
   assert.equal(peer.active,false)
   assert.equal(losePairAck,false)
   await assert.rejects(peer.processPacket(consumedPacket))
@@ -534,7 +543,7 @@ try {
   await page.evaluate(()=>{ document.querySelector('#cloud-play').open=true; document.querySelector('#peer-settings').open=true })
   await page.fill('#peer-relay',origin)
   await page.locator('#manual-pair').evaluate(el=>{ el.open=true })
-  await page.fill('#direct-code',peer.issue([],true).code)
+  await page.fill('#direct-code',peer.issue([],true,relayHash).code)
   await page.click('#direct-connect')
   await page.waitForFunction(id=>document.querySelector('#compute-source')?.value===id,peer.id)
   assert.equal(await page.inputValue('#direct-code'),'')

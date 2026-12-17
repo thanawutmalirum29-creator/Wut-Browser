@@ -400,6 +400,9 @@ jobs:
         run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Scan with the production Pages route and a local WUT2 host
         if: matrix.engine == 'chromium'
+        env:
+          WUT_CHROMIUM: /usr/bin/google-chrome
+          WUT_TEST_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
         run: |
           npm --prefix ../cloud/scan ci --ignore-scripts
           npm --prefix ../cloud/public ci --ignore-scripts
