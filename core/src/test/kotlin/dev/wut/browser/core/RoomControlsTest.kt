@@ -2,6 +2,7 @@ package dev.wut.browser.core
 
 import org.junit.Assert.*
 import org.junit.Test
+import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
@@ -81,6 +82,44 @@ class RoomControlsTest {
             assertNull(find(missingCancel, offset))
             assertNull(find(wrongLabel, offset))
             assertNull(find(missingWolf, offset))
+        }
+    }
+
+    @Test fun scaledCanvasControlsRejectOtherActionsAndDamagedLabels() {
+        val cases = listOf("lobby" to RoomTarget.ENVELOPE, "invitation" to RoomTarget.JOIN,
+            "room" to RoomTarget.START, "continue" to RoomTarget.CONTINUE,
+            "replay" to RoomTarget.REPLAY, "overlay" to null)
+        for ((state, expected) in cases) {
+            val height = if (state == "continue" || state == "replay") 966 else 746
+            val original = roomTestFrame(state).getSubimage(0, 129, 574, height)
+            fun checkControls(target: RoomTarget?) {
+                for (w in listOf(176, 200, 240, 300, 360, 480, 520, 574, 640)) {
+                    val h = (w * height + 287) / 574
+                    val image = BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB)
+                    val g = image.createGraphics()
+                    try {
+                        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+                        g.drawImage(original, 0, 0, w, h, null)
+                    } finally { g.dispose() }
+                    val pixels = image.getRGB(0, 0, w, h, null, 0, w)
+                    for (command in RoomCommand.entries) {
+                        val want = target?.takeIf { RoomControls.accepts(command, it, false) }
+                        assertEquals("$state $target $w $command", want, RoomVision.find(pixels, w, h, command)?.target)
+                    }
+                }
+            }
+            checkControls(expected)
+            // Preserve the position, color and size but remove the letter shapes.
+            val rect = when (state) {
+                "room" -> listOf(450, 571, 84, 28)
+                "continue" -> listOf(179, 580, 216, 36)
+                "replay" -> listOf(225, 897, 240, 42)
+                else -> continue
+            }
+            val (left, top, width, rows) = rect
+            for (x in left until left + width) for (y in top until top + rows)
+                original.setRGB(x, y, if ((x-left)%12 < 6) 0x222536 else 0xffffff)
+            checkControls(null)
         }
     }
 

@@ -138,13 +138,13 @@ object RoomVision {
                         val triangle = bounds(button.part(.01f,.10f,.16f,.90f), ROSE) ?: return@singleOrNull false
                         button.b > height*.76f && triangle.h > button.h*.2f &&
                             label.w.toFloat() in button.w*.63f..button.w*.86f &&
-                            matches(label, DARK, REPLAY, 40, .265)
+                            matches(label, DARK, REPLAY, 40, .265, small = label.w < 96)
                     } else {
                         val label = bounds(button.part(.05f,.08f,.95f,.92f), DARK) ?: return@singleOrNull false
                         abs(button.l+button.r-width) < width*.16f &&
                             label.w.toFloat() in button.w*.44f..button.w*.65f &&
                             abs(label.l+label.r-button.l-button.r) < button.w*.12f &&
-                            matches(label, DARK, CONTINUE, 36, .26)
+                            matches(label, DARK, CONTINUE, 36, .26, small = label.w < 86)
                     }
                 } ?: return null
                 return point(action, if (replay) RoomTarget.REPLAY else RoomTarget.CONTINUE)
@@ -154,11 +154,18 @@ object RoomVision {
                     if (box.aspect !in 1.58f..2.25f || box.l < width*.50f || box.t < height*.42f ||
                         box.w < 39 || box.w > width*.36f) return@singleOrNull false
                     val label = bounds(box.part(.065f,.13f,.935f,.87f), DARK) ?: return@singleOrNull false
-                    label.aspect in 2.34f..3.5f && label.w.toFloat() in box.w*.43f..box.w*.70f &&
+                    // Downscaling can erase isolated Thai tone marks. In a compact
+                    // pane require the expected label width and adjacent invite button.
+                    val small = label.w < 36 && label.w.toFloat() in box.w*.51f..box.w*.62f
+                    val startLabel = if (small && label.aspect > 3.5f) {
+                        val expected = (label.w + 1) / 3
+                        label.copy(t = maxOf(box.t, label.b + 1 - minOf(expected, label.h + 3)))
+                    } else label
+                    startLabel.aspect in 2.34f..3.5f && label.w.toFloat() in box.w*.43f..box.w*.70f &&
                         abs(label.l+label.r-box.l-box.r) < box.w*.14f &&
                         pink.any { it.r < box.l && it.aspect in 1.08f..2.1f &&
                             abs(it.t-box.t) < box.h*.27 && abs(it.h-box.h) < box.h*.30 } &&
-                        matches(label, DARK, START, 21, .26)
+                        matches(startLabel, DARK, START, 21, .26, small)
                 } ?: return null
                 return point(button, RoomTarget.START)
             }
