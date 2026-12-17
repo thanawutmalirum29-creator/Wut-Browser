@@ -383,7 +383,8 @@ export async function call(row, body, relay) {
     // The installed relay must match the invitation when the host supplies a digest.
     check(!row.relayHash || row.relayHash === handle(relay))
     const response = await fetch(relay + '/route/' + row.id, {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20000), body: packet
+      method: 'POST', headers: { 'Content-Type': 'application/octet-stream' },
+      redirect: 'error', signal: AbortSignal.timeout(20000), body: packet
     })
     reply = open(row, await readRelayResponse(response), packet)
   }

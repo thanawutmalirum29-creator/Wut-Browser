@@ -32,7 +32,10 @@ export default {
           'Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'600'}})
       }
       if (request.method !== 'POST' || (origin !== null && origin !== url.origin && origin !== pages)) return reply(403)
-      if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/octet-stream') return reply(415)
+      // Desktop through 0.5.1 posted a raw Buffer without a media type.
+      // Browsers must still preflight the binary request from Pages.
+      const mediaType = request.headers.get('Content-Type')
+      if (mediaType === null ? origin !== null : mediaType.split(';')[0] !== 'application/octet-stream') return reply(415)
       const len = Number(request.headers.get('Content-Length'))
       if (!Number.isSafeInteger(len) || len < 60 || len > MAX_IN) return reply(413)
     }

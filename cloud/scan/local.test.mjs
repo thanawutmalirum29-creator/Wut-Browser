@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { cameraQR, localRelay, origin, root } from './local-fixture.mjs'
+import { cameraQR, fileQR, localPages, localRelay, origin, root } from './local-fixture.mjs'
 import { chromium } from 'playwright-core'
 import { authority } from '../../desktop/host/peer.mjs'
 const hash = v=>createHash('sha256').update(v).digest('hex')
@@ -38,6 +38,12 @@ test('only production Pages can preflight the binary route and read its length',
   assert.equal(result.status,503)
   assert.equal(result.headers.get('access-control-allow-origin'),pages)
   assert.equal(result.headers.get('access-control-expose-headers'),'X-Wut-Length')
+  const route = origin + '/route/' + peer.id
+  const raw = headers => mf.dispatchFetch(route, {method:'POST', headers, body:Buffer.alloc(60)})
+  assert.equal((await raw({})).status,503) // Installed Desktop sent no Content-Type.
+  assert.equal((await raw({'Content-Type':'text/plain'})).status,415)
+  assert.equal((await raw({Origin:pages})).status,415)
+  assert.equal((await raw({Origin:origin})).status,415)
 })
 
 test('desktop registration uses its own route proof and the same active invitation filter',
@@ -76,9 +82,35 @@ test('relay rejects a wrong host proof, web registration, foreign origins, overs
     } finally { ws.close() }
   })
 
-test('one camera scan pairs through the isolated Worker and selects the host without typing',
+const main = 'https://wut-browser-web.pages.dev'
+test('the Pages function only accepts sealed same-origin requests to a single relay', async t=>{
+  const {mf,peer} = local(t)
+  const bridge = localPages(t,mf,peer.id)
+  const path = '/route/' + peer.id
+  const post = (headers={},suffix='',len=60,site=main)=>bridge.dispatchFetch(site+path+suffix,{
+    method:'POST', headers:{Origin:main, 'Content-Type':'application/octet-stream', ...headers},
+    body:Buffer.alloc(len)
+  })
+  assert.equal((await bridge.dispatchFetch(main + path)).status,403)
+  assert.equal((await post({Origin:'null'})).status,403)
+  assert.equal((await post({Origin:origin})).status,403)
+  assert.equal((await post({},'',60,'https://preview.wut-browser-web.pages.dev')).status,404)
+  assert.equal((await post({},'?next=elsewhere')).status,404)
+  assert.equal((await post({},'0')).status,404)
+  assert.equal((await post({'Content-Type':'text/plain'})).status,415)
+  assert.equal((await post({},'',59)).status,413)
+  assert.equal((await post({},'',131073)).status,413)
+  const response = await post({Cookie:'test=value', Authorization:'Bearer fixture', Referer:main+'/'})
+  assert.equal(response.status,503)
+  assert.equal(response.headers.get('access-control-allow-origin'),null)
+  assert.match(response.headers.get('cache-control'),/no-store/)
+})
+
+for (const [site, camera] of [[origin,true],[main,true],[main,false]]) {
+  test('one '+(camera?'camera':'file')+' scan selects the host without typing on '+site,
   {timeout:32000}, async t=>{
-    const {pool,peer,post,connect} = await local(t)
+    const {pool,peer,post,connect,mf} = await local(t)
+    const bridge = site === origin ? null : localPages(t,mf,peer.id)
     const ws = (await connect(peer.routeKey)).webSocket
     const code = peer.issue([],true,hash(origin)).code
     let forwarded = 0
@@ -99,12 +131,19 @@ test('one camera scan pairs through the isolated Worker and selects the host wit
     await context.route('**/*',async route=>{
       const request = route.request()
       const url = new URL(request.url())
-      if (url.origin !== origin) return route.abort()
+      if (url.origin !== site) return route.abort()
       if (url.pathname === '/network/network.json' && relay !== undefined) return route.fulfill({json:{relay}})
       if (url.pathname === '/route/'+peer.id) {
-        const result = await post(request.postDataBuffer(), request.headers().origin)
+        if (bridge && !requests.length) {
+          requests.push(503)
+          return route.fulfill({status:503}) // Host socket is still opening.
+        }
+        const result = bridge
+          ? await bridge.dispatchFetch(url.href,{method:request.method(),headers:await request.allHeaders(),body:request.postDataBuffer()})
+          : await post(request.postDataBuffer(), request.headers().origin)
         const body = Buffer.from(await result.arrayBuffer())
         requests.push(result.status)
+        if (bridge && result.status===200 && forwarded===1) return route.abort() // Lost pair acknowledgement.
         return route.fulfill({status:result.status,body,headers:{'X-Wut-Length':result.headers.get('x-wut-length')||'0'}})
       }
       const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1)
@@ -113,8 +152,8 @@ test('one camera scan pairs through the isolated Worker and selects the host wit
     })
     const page = await context.newPage()
     page.setDefaultTimeout(8000)
-    await cameraQR(page,code)
-    await page.goto(origin)
+    if (camera) await cameraQR(page,code)
+    await page.goto(site)
     await page.waitForSelector('#scan-now')
     await page.tap('[data-nav=settings]')
     await page.selectOption('#input-method','system')
@@ -139,7 +178,10 @@ test('one camera scan pairs through the isolated Worker and selects the host wit
     assert.deepEqual((await check(code)).slice(0,3),['mismatch','PASS','FAIL'])
     assert.equal(forwarded,0)
     relay = undefined
-    await page.tap('#scan-now')
+    if (!camera) {
+      await page.tap('#cloud-play summary')
+      await fileQR(page,code)
+    } else await page.tap('#scan-now')
     try {
       await page.waitForFunction(()=>document.querySelector('#direct-status')?.textContent==='Phone fixture')
     } catch {
@@ -185,3 +227,4 @@ test('one camera scan pairs through the isolated Worker and selects the host wit
     assert.deepEqual(outcome,[true,320,180,true])
     assert.deepEqual(operations,['open','frame','control','close'])
   })
+}

@@ -22,6 +22,7 @@ async function withRelay(response, verify) {
     assert.equal(requests.length, 1)
     assert.equal(requests[0].url, relay + '/route/' + row.id)
     assert.equal(requests[0].options.method, 'POST')
+    assert.equal(new Headers(requests[0].options.headers).get('content-type'), 'application/octet-stream')
     assert.equal(requests[0].options.redirect, 'error')
     assert.ok(requests[0].options.signal instanceof AbortSignal)
   }

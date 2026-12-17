@@ -14,7 +14,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const planPath = process.env.WUT_PLATFORM_UPGRADE_PLAN;
 if (!planPath || !isAbsolute(planPath)) throw new Error('Set WUT_PLATFORM_UPGRADE_PLAN to an absolute JSON plan path.');
 const planBytes = await readFile(planPath), plan = JSON.parse(planBytes);
-const versions = ['0.1.1', '0.1.2', '0.5.1'];
+const versions = ['0.1.1', '0.1.2', '0.5.2'];
 assert.equal(plan.schema, 1, 'known upgrade plan schema');
 assert.deepEqual(plan.distributions.map(item => item.version), versions, 'explicit three-version order');
 const output = resolve(process.env.WUT_PLATFORM_UPGRADE_EVIDENCE || join(root, '../../web-test-tools', `platform-upgrade-${Date.now()}`));
@@ -24,7 +24,7 @@ assert.equal((await readdir(output)).length, 0, 'use a fresh evidence directory;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const report = {
   schema: 1, status: 'running', started: new Date().toISOString(),
-  scope: 'Immutable built same-origin Web 0.1.1 → 0.1.2 → 0.5.1; actual manual Service Worker update UI, owned launcher/lab/local-file data, browser-process restarts and stopped-origin reads. No accounts, public games, physical Safari or installed-device claim.',
+  scope: 'Immutable built same-origin Web 0.1.1 → 0.1.2 → 0.5.2; actual manual Service Worker update UI, owned launcher/lab/local-file data, browser-process restarts and stopped-origin reads. No accounts, public games, physical Safari or installed-device claim.',
   planSha256: hash(planBytes), harnessSha256: hash(await readFile(fileURLToPath(import.meta.url))),
   distributions: [], engines: [], externalNavigationAllowed: false, storageResultsMocked: false,
 };
@@ -342,15 +342,15 @@ try {
         libraryBaseline = await localSnapshot(page); equal(libraryBaseline.games.map(game => game.profileId), ['local-owner', 'local-owner'], 'only the two owned local namespaces'); result.librarySeed = { gameIds, backend: libraryBaseline.meta[0].backend, snapshotSha256: hash(Buffer.from(JSON.stringify(libraryBaseline))), archiveSha256: archives.map(hash), files: [{ path: 'saves/owned.bin', sha256: hash(fileBytes) }, { path: 'saves/orbit-v1.json', sha256: hash(orbitBytes) }] };
         await writeFile(join(output, `${name}-0.1.2-library-snapshot.json`), JSON.stringify(libraryBaseline, null, 2) + '\n'); await verifyLibrary('baseline-0.1.2'); await capture(page, result, '0.1.2-library');
       });
-      await step('actual manual 0.1.2 → 0.5.1 update and unchanged old live panes', () => upgrade(distributions[2], distributions[1]));
-      await step('0.5.1 actual UI reads exact older files/archives and opens the imported bounded save', async () => {
-        result.candidateFiles = await verifyLibrary('after-0.5.1'); result.runtimeMigration = await verifyRuntime('after-0.5.1'); await capture(page, result, '0.5.1-library');
+      await step('actual manual 0.1.2 → 0.5.2 update and unchanged old live panes', () => upgrade(distributions[2], distributions[1]));
+      await step('0.5.2 actual UI reads exact older files/archives and opens the imported bounded save', async () => {
+        result.candidateFiles = await verifyLibrary('after-0.5.2'); result.runtimeMigration = await verifyRuntime('after-0.5.2'); await capture(page, result, '0.5.2-library');
         await assertLiveReceipt(sibling, originalSibling, 'original 0.1.1 live document survives both accepted requester updates', result.liveIdentityObservations);
         result.shellCacheInventory = await page.evaluate(async () => { const result = []; for (const name of await caches.keys()) if (name.startsWith('wut-web-shell:')) result.push({ name, urls: (await (await caches.open(name)).keys()).map(request => request.url) }); return result; });
         check(result.shellCacheInventory.every(cache => cache.urls.every(url => new URL(url).origin === origin && !url.includes('/owned-upgrade-target'))), 'shell caches contain only owned static resources, never history target or external game');
       });
       await step('whole browser process restart preserves durable data and recreates documents honestly', async () => {
-        await context.close(); await launch(true); await page.goto(origin + '/'); await launcherReady(page, '0.5.1'); await readyShell(page, distributions[2].build);
+        await context.close(); await launch(true); await page.goto(origin + '/'); await launcherReady(page, '0.5.2'); await readyShell(page, distributions[2].build);
         equal(await page.locator('#panes iframe').count(), 0, 'process restart does not claim live pane survival'); result.processRestart = { launcher: await verifyLauncher('process-restart'), files: await verifyLibrary('process-restart') };
         const frames = await openPanes(page); result.processRestart.lab = await readLab(frames[0], marker, true); result.processRestart.runtime = await verifyRuntime('process-restart');
       });
@@ -359,7 +359,7 @@ try {
         let unreachable = false; try { await fetch(origin + '/uncached-host-control-' + randomUUID(), { signal: AbortSignal.timeout(5000) }); } catch { unreachable = true; } equal(unreachable, true, 'independent uncached host request cannot reach origin');
         // No request interception during offline navigation: it bypasses the real
         // Service Worker path in the qualified Firefox protocol. No offline mock.
-        await launch(false); const response = await page.goto(origin + '/'); equal(response.status(), 200, 'cold offline navigation is served by actual retained shell'); await launcherReady(page, '0.5.1'); await readyShell(page, distributions[2].build);
+        await launch(false); const response = await page.goto(origin + '/'); equal(response.status(), 200, 'cold offline navigation is served by actual retained shell'); await launcherReady(page, '0.5.2'); await readyShell(page, distributions[2].build);
         const uncached = await page.evaluate(async () => { try { await fetch('/uncached-browser-control-' + crypto.randomUUID(), { cache: 'no-store', signal: AbortSignal.timeout(5000) }); return { failed: false }; } catch (error) { return { failed: true, name: error.name }; } }); equal(uncached.failed, true, 'uncached browser request fails while cached product works');
         result.offline = { method: 'cold-process-unrouted-stopped-owned-listener-and-sockets', hostNegative: unreachable, browserNegative: uncached, navigatorOnLine: await page.evaluate(() => navigator.onLine), launcher: await verifyLauncher('cold-offline'), files: await verifyLibrary('cold-offline') };
         const frames = await openPanes(page); result.offline.lab = await readLab(frames[0], marker, true); result.offline.runtime = await verifyRuntime('cold-offline'); await showLibrary(page); await capture(page, result, 'cold-offline-library');

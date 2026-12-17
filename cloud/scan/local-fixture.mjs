@@ -9,6 +9,7 @@ export const origin = JSON.parse(await readFile(new URL('../../web/dist/network/
 assert.match(origin,/^https:\/\/wut-scan-qr\.[a-z0-9-]+\.workers\.dev$/)
 export const root = new URL('../../web/dist/',import.meta.url)
 const script = await readFile(new URL('./worker.mjs',import.meta.url),'utf8')
+const pagesFunction = await readFile(new URL('../../web/functions/route/[id].js',import.meta.url),'utf8')
 
 export function localRelay(t,id) {
   const mf = new Miniflare(convertV4MiniflareOptions({modules:true, script, compatibilityDate:'2026-05-01',
@@ -19,6 +20,22 @@ export function localRelay(t,id) {
     method:'POST',headers:{'Content-Type':'application/octet-stream',Origin:site},body})
   const connect = (key,fields={})=>mf.dispatchFetch(path,{headers:{upgrade:'websocket',authorization:'Bearer '+key,...fields}})
   return {post,connect,mf}
+}
+
+// Run the actual Pages handler with its only upstream replaced by the local room.
+export function localPages(t, mf, id) {
+  const pages = new Miniflare(convertV4MiniflareOptions({
+    modules:true, compatibilityDate:'2026-05-01',
+    script: pagesFunction + '\nexport default { fetch(request) { return onRequest({request}) } }',
+    async outboundService(request) {
+      assert.equal(request.url,'https://wut-scan-qr.thanawutmalirum29.workers.dev/route/'+id)
+      for (const name of ['origin','authorization','cookie','referer']) assert.equal(request.headers.get(name),null)
+      assert.equal(request.headers.get('content-type'),'application/octet-stream')
+      return mf.dispatchFetch(origin+'/route/'+id,{method:'POST',headers:request.headers,body:await request.arrayBuffer()})
+    }
+  }))
+  t.after(()=>pages.dispose())
+  return pages
 }
 
 function qrGrid(code) {

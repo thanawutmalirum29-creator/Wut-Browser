@@ -398,6 +398,14 @@ jobs:
           npm run build
       - name: Install the selected browser
         run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Scan with the production Pages route and a local WUT2 host
+        if: matrix.engine == 'chromium'
+        run: |
+          npm --prefix ../cloud/scan ci --ignore-scripts
+          npm --prefix ../cloud/public ci --ignore-scripts
+          npm --prefix ../desktop ci --omit=dev --ignore-scripts
+          node --test ../cloud/scan/local.test.mjs
+          node tests/pages-scanner.mjs chromium
       - name: Check local touch keyboard with a stopped origin
         if: matrix.engine == 'chromium' || matrix.engine == 'webkit'
         run: node tests/keyboard.mjs "${{ matrix.engine }}"

@@ -133,8 +133,8 @@ jobs:
         if: matrix.platform == 'cloud'
         run: |
           mkdir packaged
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.1 .
-          docker save wut-cloud-host:0.5.1 | gzip -1 > packaged/wut-cloud-host-0.5.1.docker.tar.gz
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.2 .
+          docker save wut-cloud-host:0.5.2 | gzip -1 > packaged/wut-cloud-host-0.5.2.docker.tar.gz
       - name: Bind packages to exact main
         run: python scripts/package_only.py "$PLATFORM"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -384,9 +384,9 @@ jobs:
             node cloud/public/test/direct-e2e.mjs | tee evidence/host/direct.log
       - name: Build and restart the container host
         run: |
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.1 .
-          docker image inspect --format '{{.Id}}' wut-cloud-host:0.5.1 > evidence/host/image.txt
-          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.5.1 | tee evidence/host/container.log
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.2 .
+          docker image inspect --format '{{.Id}}' wut-cloud-host:0.5.2 > evidence/host/image.txt
+          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.5.2 | tee evidence/host/container.log
           bash cloud/deploy/direct-smoke.sh | tee evidence/host/caddy.log
       - name: Check Cloud Host evidence
         if: needs.evidence.outputs.host == 'test'
@@ -405,9 +405,9 @@ jobs:
       - name: Export the tested Docker image
         run: |
           mkdir -p evidence/image
-          docker save wut-cloud-host:0.5.1 | gzip -1 > evidence/image/wut-cloud-host-0.5.1.docker.tar.gz
+          docker save wut-cloud-host:0.5.2 | gzip -1 > evidence/image/wut-cloud-host-0.5.2.docker.tar.gz
           cp evidence/host/{source.txt,image.txt,container.log} evidence/image/
-          (cd evidence/image && sha256sum wut-cloud-host-0.5.1.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+          (cd evidence/image && sha256sum wut-cloud-host-0.5.2.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cloud-image-${{ github.run_attempt }}
@@ -585,8 +585,8 @@ jobs:
             ${{ (github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
                  (startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.5.1] '))) ||
-                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.1] ')) }}
+                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.5.2] '))) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.2] ')) }}
         run: |
           bash scripts/prepare-device-inputs.sh
           echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -770,8 +770,8 @@ jobs:
             ${{ contains(needs.build.outputs.lanes, 'controls') ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
                  (startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.5.1] '))) ||
-                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.1] ')) }}
+                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.5.2] '))) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.2] ')) }}
         run: python3 scripts/verify-ci.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

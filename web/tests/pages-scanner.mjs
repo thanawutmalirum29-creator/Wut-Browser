@@ -18,6 +18,7 @@ for (const name of selectEngines(process.argv[2])) {
       const request = route.request(), url = new URL(request.url());
       if (url.origin !== main || request.method() !== 'GET') {
         traffic.push([request.method(), request.url(), request.headers().referer]);
+        if (request.method() === 'POST' && url.origin === main) return route.fulfill({status:403});
         if (request.url() !== scanner+'/') return route.abort();
         return route.fulfill({contentType:'text/html',body:'<h1>Owned scanner page</h1>'});
       }
@@ -39,11 +40,11 @@ for (const name of selectEngines(process.argv[2])) {
     await page.waitForFunction(()=>!document.querySelector('#direct-connect').disabled);
     assert.equal(await page.inputValue('#direct-code'),'');
     assert.equal(await page.locator('#scanner-help a').getAttribute('href'),scanner+'/');
-    assert.ok(traffic.length >= 1)
-    for(const [method,url,referrer] of traffic) {
-      assert.ok(['OPTIONS','POST'].includes(method))
-      assert.equal(url,scanner+'/route/'+'a'.repeat(64))
-      assert.equal(referrer,undefined)
+    assert.ok(traffic.length > 0);
+    for (const [method,url,referrer] of traffic) {
+      assert.equal(method,'POST');
+      assert.equal(url,main+'/route/'+'a'.repeat(64));
+      assert.ok(!referrer || referrer===main+'/');
     }
     traffic.length=0;
     const opened = context.waitForEvent('page');

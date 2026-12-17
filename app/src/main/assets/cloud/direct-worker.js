@@ -70,7 +70,13 @@
     packet.set(unhex(await sha(row.token)))
     packet.set(iv,32)
     packet.set(new Uint8Array(cipher),44)
-    const response = await fetch(row.origin+'/route/'+row.id,{...options,method:'POST',
+    // Keep the signed relay identity in the grant. Only the official Pages
+    // receiver can use its same-origin route to that exact service.
+    const viaPages = self.location.origin === 'https://wut-browser-web.pages.dev' &&
+      row.origin === 'https://wut-scan-qr.thanawutmalirum29.workers.dev'
+    const endpoint = viaPages ? self.location.origin : row.origin
+    const response = await fetch(endpoint+'/route/'+row.id,{...options,method:'POST',
+      ...(viaPages ? {mode:'same-origin',referrerPolicy:'origin'} : {}),
       headers:{'Content-Type':'application/octet-stream'},body:packet,signal:AbortSignal.timeout(22000)})
     if (!response.ok) throw Object.assign(Error('Relay unavailable'),{status:response.status,reason:'peer'})
     const size=Number(response.headers.get('content-length') ?? response.headers.get('x-wut-length'))
@@ -124,8 +130,25 @@
     })
     retry={id:row.id}
     await measure(trace,'pair',async()=>{
-      const ack=await webPeer(row,{op:'pair',name:'Wut Web',seed})
-      if (ack.id!==row.id || ack.grant!==grant.token) problem('response')
+      // The host can display the invitation while its relay socket is opening.
+      // Reuse this scan's seed. A lost acknowledgement may already have spent the ticket.
+      const deadline = Math.min(ticket.expires, Date.now() + 6000)
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const ack = await webPeer(row, { op:'pair', name:'Wut Web', seed })
+          if (ack.id !== row.id || ack.grant !== grant.token) problem('response')
+          break
+        } catch (error) {
+          const disconnected = error.name === 'TypeError' || error.name === 'TimeoutError'
+          if (!disconnected && ![502,503,504].includes(error.status)) throw error
+          const info = await webPeer(grant, { op:'info' }).catch(() => null)
+          if (info?.id === row.id) break
+          const wait = 600 * 2 ** attempt
+          if (attempt >= 3 || Date.now() + wait >= deadline) throw error
+          await new Promise(resolve => setTimeout(resolve, wait))
+          if (Date.now() >= deadline) throw error
+        }
+      }
     })
     // Use the same compare-and-promote transaction as a reload after a
     // dropped reply. A concurrent Forget must not be undone.

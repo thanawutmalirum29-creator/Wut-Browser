@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
 import { setTimeout as delay } from 'node:timers/promises'
-import { cameraQR, fileQR, localRelay, origin, root } from './local-fixture.mjs'
+import { cameraQR, fileQR, localPages, localRelay, origin, root } from './local-fixture.mjs'
 import { pagesHeaders } from '../../web/tests/helpers/pages-headers.mjs'
 import { engines, selectEngines } from '../../web/tests/local-runtime-support.mjs'
 
@@ -46,6 +46,7 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     })
     const {code,id,routeKey,handles} = await host('start',{origin,jpeg})
     const {connect,mf} = localRelay(t,id)
+    const bridge = localPages(t,mf,id)
     const {webSocket:ws,status} = await connect(routeKey)
     assert.equal(status,101)
     let active = handles
@@ -73,15 +74,13 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
         }
         return route.fulfill({path:new URL(file,root).pathname,headers}).catch(()=>route.abort())
       }
-      if (url.href!==origin+'/route/'+id || !['OPTIONS','POST'].includes(req.method())) {
+      if (url.href!==pages+'/route/'+id || req.method()!=='POST') {
         errors.push('unexpected network request')
         return route.abort()
       }
-      const headers = req.headers()
+      const headers = await req.allHeaders()
       assert.equal(headers.origin,pages)
-      assert.equal(headers.referer,undefined)
-      const result = await mf.dispatchFetch(url.href,{method:req.method(),headers,body:req.postDataBuffer()})
-      assert.equal(result.headers.get('access-control-allow-origin'),pages)
+      const result = await bridge.dispatchFetch(url.href,{method:req.method(),headers,body:req.postDataBuffer()})
       return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),
         body:Buffer.from(await result.arrayBuffer())})
     })

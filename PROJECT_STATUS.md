@@ -1,3 +1,9 @@
+# Wut Browser 0.5.2 · QR pairing
+
+The primary site forwards sealed WUT2 requests to its fixed relay through a same-origin Pages Function. Web pairing handles a starting host or a lost acknowledgement. Desktop sends the same binary media type as Android. The scanner Worker can also accept older Desktop requests. Its deployment is independent of Pages.
+
+Use the [release controls](docs/RELEASE_PIPELINE.md) for the signed update from Android 0.5.1 (27) to 0.5.2 (28).
+
 # Wut Browser 0.5.1 · Stable update
 
 Android keeps each game’s viewport steady during a quick action, checks for a consistent target across two samples and reports the last result per tab. The replay matcher accepts a subdued icon only in its expected position beside a label. Quick actions do not request the Wut keyboard. Real input taps still open it.

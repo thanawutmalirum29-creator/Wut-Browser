@@ -1,4 +1,4 @@
-name: Create isolated Wut QR service
+name: Deploy Wut QR service
 on:
   push:
     branches: ['ops/wut-scan-qr']
@@ -20,25 +20,21 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Resolve the new Workers service only
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Use the verified Web release served by Pages
+        run: python3 web/scripts/production.py
+      - name: Verify the existing Wut QR service
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
         run: node cloud/scan/prepare.mjs
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Bundle the scanner and its receiver
-        working-directory: web
-        run: |
-          npm ci --ignore-scripts --no-fund --no-audit
-          node node_modules/vite/bin/vite.js build
-          node scripts/build-local-runtime.mjs
-          WUT_WEB_CHANNEL=stable node scripts/build-shell.mjs
-          npm ci --prefix ../cloud/scan --ignore-scripts --no-fund --no-audit
-      - name: Publish only the new QR service
+      - run: npm ci --prefix cloud/scan --ignore-scripts --no-fund --no-audit
+      - name: Deploy the QR relay and scanner
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
         run: |
           cloud/scan/node_modules/.bin/wrangler deploy --config cloud/scan/wrangler.jsonc
-          echo "Wut QR $WUT_SCAN_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify pairing access from the primary website
+        run: node cloud/scan/verify.mjs
