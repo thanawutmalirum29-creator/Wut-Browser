@@ -1,4 +1,8 @@
-# Wut Browser 0.4.5 · Stable
+# Wut Browser 0.4.6 · Stable
+
+The [focused report](docs/CLOUD_HOST_046.md) covers QR pairing, the isolated scanner, menus, persistent keyboard choices and known limitations. Keep dev.wut.browser, code 22, the production signing identity and the existing Web 0.4.3 Pages pin.
+
+## 0.4.5
 
 Cloud Host and Android pairing corrections are documented in [the local report](docs/CLOUD_HOST_045.md). Android dev.wut.browser code 21 uses the existing production signer and five signed 0.4.4 (20) patch bases. Keep production Web on its existing v0.4.3 pin. No Cloudflare deployment. The owner authorized the exact packaging-only main commit for this version. No GitHub test suites or signed installation test. Check [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) for publication status.
 

@@ -46,7 +46,9 @@ internal fun WutTextField(
     val clipboard = LocalContext.current.getSystemService(ClipboardManager::class.java)
     val owner = remember { Any() }
     var focused by remember { mutableStateOf(false) }
-    var manual by remember { mutableStateOf(false) }
+    val system = preferSystemKeyboard()
+    var manual by remember(system) { mutableStateOf(false) }
+    val useIme = system || manual
     var editor by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     val field = editor.copy(text = value)
     // Parent fields may sanitize e.g. a port number or cap a URL. Reconcile
@@ -55,9 +57,9 @@ internal fun WutTextField(
     val secret = keyboardOptions.keyboardType in setOf(KeyboardType.Password, KeyboardType.NumberPassword)
     val transformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None
     val shown = WindowInsets.isImeVisible
-    val interceptor = remember(manual) {
+    val interceptor = remember(useIme) {
         PlatformTextInputInterceptor { request, next ->
-            if (manual) next.startInputMethod(request) else awaitCancellation()
+            if (useIme) next.startInputMethod(request) else awaitCancellation()
         }
     }
     fun change(next: TextFieldValue) {
@@ -66,7 +68,7 @@ internal fun WutTextField(
         if (changed) onValueChange(next.text)
     }
     fun dismiss() {
-        if (manual) ime?.hide()
+        if (useIme) ime?.hide()
         manual = false
         focus.clearFocus()
     }
@@ -126,7 +128,7 @@ internal fun WutTextField(
                     visualTransformation = transformation)
             }
         }
-        if (focused && enabled && !manual) {
+        if (focused && enabled && !useIme) {
             BackHandler { dismiss() }
             Popup(popupPositionProvider = KeyboardPosition, properties = PopupProperties(focusable = false,
                 dismissOnClickOutside = false)) {

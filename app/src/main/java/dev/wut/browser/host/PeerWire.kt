@@ -403,6 +403,12 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         return code
     }
     fun forgetInvite() { ticket = null; expires = 0 }
+    // Hash the opaque wire handles once more. A relay cannot reconstruct
+    // the invitation or a device credential from this in-memory filter.
+    fun relayHandles(): String = buildList {
+        ticket?.takeIf { now() < expires }?.let { add(PeerWire.hash(PeerWire.hash(it))) }
+        devices.values.filterNot { it.paused }.forEach { add(PeerWire.hash(it.handle)) }
+    }.joinToString(",")
     data class Request(val device: Device, val body: JSONObject, val key: String, val paired: Boolean,
         val at: Long, val nonce: String?)
     // Only a valid AES-GCM packet under a current key may receive an encrypted

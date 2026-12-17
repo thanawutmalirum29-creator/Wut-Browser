@@ -157,6 +157,7 @@ try {
   await page.goto(playerOrigin)
   await page.click('#cloud-play summary')
   const code = pairs.issue()
+  await page.click('#manual-pair > summary')
   // No Playwright tracing and no code in locator action logs.
   await page.locator('#direct-code').evaluate((field, value) => { field.value = value }, code)
   await page.click('#direct-connect')
@@ -532,6 +533,7 @@ try {
   await assert.rejects(session('frame'))
   await page.evaluate(()=>{ document.querySelector('#cloud-play').open=true; document.querySelector('#peer-settings').open=true })
   await page.fill('#peer-relay',origin)
+  await page.locator('#manual-pair').evaluate(el=>{ el.open=true })
   await page.fill('#direct-code',peer.issue([],true).code)
   await page.click('#direct-connect')
   await page.waitForFunction(id=>document.querySelector('#compute-source')?.value===id,peer.id)

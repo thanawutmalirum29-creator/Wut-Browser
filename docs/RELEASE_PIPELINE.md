@@ -1,5 +1,9 @@
 # การเผยแพร่ Wut Browser และการรันต่อเมื่อบางขั้นตอนไม่ผ่าน
 
+## 0.4.6 · Stable
+
+ใช้ parent `d5b4310a4ff7a14bb1e60367033bb1d4b4582c73` และหัวข้อ `[publish-stable-v0.4.6] Enable one-scan hosting and keyboard preferences` สำหรับการประกอบแพ็กเกจครั้งเดียวเท่านั้น ใช้ฐาน 0.4.5 (21) ทั้งห้าแบบ ตรวจใบรับรองเดิมกับไฟล์ใหม่ และตรวจการประกอบแพตช์ตามเดิม บันทึก tests, signedUpgrade และ cloudEndurance เป็น not_run เพราะตรวจเฉพาะส่วนที่เปลี่ยนในเครื่อง ไม่เปลี่ยน production-web.json หรือเผยแพร่เว็บหลักรุ่นใหม่
+
 ## 0.4.5 · Stable
 
 ใช้ [ผลตรวจในเครื่อง](CLOUD_HOST_045.md) และสร้างแพ็กเกจบน main จาก parent `a1f1a8250e7745f365c0385dca1502f58e884739` โดยใช้หัวข้อ `[publish-stable-v0.4.5] Repair Android Cloud Host and paired screen sharing` เท่านั้น บันทึก tests, signedUpgrade และ cloudEndurance เป็น not_run ตรวจแฮชฐาน 0.4.4 (20) ทั้งห้าแบบ ใบรับรองเดิม และการประกอบแพตช์ก่อนเผยแพร่ เก็บ Web ZIP เป็นไฟล์ดาวน์โหลด ไม่เปลี่ยน production-web.json และไม่ Deploy Cloudflare

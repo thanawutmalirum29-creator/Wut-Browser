@@ -15,6 +15,19 @@ import org.robolectric.annotation.Config
 class CloudShellLocalTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
+    @Test fun keyboardChoiceInNativeSettingsSurvivesReopening() {
+        ui.onNodeWithText("ตั้งค่า").performClick()
+        ui.onNodeWithText("แป้นพิมพ์ระบบ").performClick()
+        ui.onNodeWithContentDescription("ปิด").performClick()
+        ui.onNodeWithText("ตั้งค่า").performClick()
+        ui.onNodeWithText("แป้นพิมพ์ระบบ").assertIsSelected()
+        ui.onNodeWithText("แป้นพิมพ์ Wut").performClick()
+        ui.onNodeWithText("English").performClick()
+        ui.onNodeWithContentDescription("ปิด").performClick()
+        ui.onNodeWithText("ตั้งค่า").performClick()
+        ui.onNodeWithText("English").assertIsSelected()
+    }
+
     @Test fun updatesOpenWithoutAnyBrowserEngine() {
         ui.waitUntil(timeoutMillis = 10000) {
             ui.onAllNodes(hasText("Wut Update Center") and isEnabled()).fetchSemanticsNodes().isNotEmpty()

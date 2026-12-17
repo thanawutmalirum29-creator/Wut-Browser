@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'a1f1a8250e7745f365c0385dca1502f58e884739' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.5] Repair Android Cloud Host and paired screen sharing')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'd5b4310a4ff7a14bb1e60367033bb1d4b4582c73' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.6] Enable one-scan hosting and keyboard preferences')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

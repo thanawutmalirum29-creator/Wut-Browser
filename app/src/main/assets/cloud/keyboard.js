@@ -56,6 +56,7 @@
   ].join('')
   let host, root, deck, info, preview, proxy, back, owner, native = false, composing = false, hardwareMode = false
   let lang = /^th/i.test(document.documentElement.lang || navigator.language) ? 'th' : 'en'
+  let appLanguage, systemDefault = false
   let mode = lang, shift = 0, ctrl = false, alt = false, lastShift = 0
   let repeat, notification, wasSmall = false, baseline = 0, compact = false
   const thai = () => document.documentElement.lang === 'th'
@@ -82,6 +83,7 @@
       if (['compact','standard','tall'].includes(stored.height)) preferences.height = stored.height
       preferences.haptics = stored.haptics === true
       preferences.sound = stored.sound === true
+      if (stored.language === 'en' || stored.language === 'th') preferences.language = stored.language
     } catch { /* Storage unavailable or corrupt. Use local defaults. */ }
   }
   function setPreference(key, value) {
@@ -122,7 +124,6 @@
     notification = setTimeout(() => { info.textContent = '' }, 3000)
   }
   function init() {
-    lang = thai() ? 'th' : 'en'
     readPreferences()
     host = document.createElement('wut-keyboard')
     host.hidden = true
@@ -185,7 +186,7 @@
     input.tabIndex = -1
     input.inputMode = ['number','pin'].includes(target.kind) ? 'numeric' : 'text'
     const active = () => native && input === proxy && valid(target)
-    input.onblur = () => { if (active()) hardwareMode ? hide() : returnToDeck() }
+    input.onblur = () => { if (active()) hardwareMode || systemDefault ? hide() : returnToDeck() }
     input.addEventListener('compositionstart', () => { if (active()) composing = true })
     input.addEventListener('compositionend', () => {
       if (!active()) return
@@ -273,6 +274,15 @@
     owner.model = reconcile(null, next.caret)
     owner.masked = !!next.caret?.masked
   }
+  // The Android receiver calls this on load and after a setting changes.
+  // Only switch keyboards on the next activation. Never migrate an active composition.
+  function configure(system, language) {
+    systemDefault = system === true
+    appLanguage = language === 'th' || language === 'en' ? language : undefined
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === preferencesKey) readPreferences()
+  })
   function open(next) {
     if (native && next.el && next.el === owner?.el) return
     activate(next)
@@ -281,8 +291,11 @@
     if (host.parentNode !== parent) parent.append(host)
     shift = lastShift = 0
     ctrl = alt = false
+    lang = appLanguage || preferences.language || (thai() ? 'th' : 'en')
     mode = ['number','pin'].includes(owner.kind) ? 'num' : lang
-    deck.hidden = host.hidden = false
+    host.hidden = false
+    if (systemDefault) { manual(); place(); return }
+    deck.hidden = false
     back.hidden = true
     render()
     refresh(next)
@@ -330,13 +343,13 @@
     } else clearInput()
     window.WutIme?.postMessage('hide')
     navigator.virtualKeyboard?.hide?.()
-    if (owner === old) { back.hidden = true; deck.hidden = false; refresh(old) }
+    if (owner === old) { back.hidden = true; deck.hidden = false; render(); refresh(old) }
   }
   function visualHeight() { return window.visualViewport?.height || innerHeight }
   function resize() {
     if (!native || hardwareMode) { place(); return }
     if (baseline - visualHeight() > 90) wasSmall = true
-    if (wasSmall && baseline - visualHeight() < 50) returnToDeck()
+    if (wasSmall && baseline - visualHeight() < 50) systemDefault ? hide() : returnToDeck()
   }
   window.visualViewport?.addEventListener('resize', resize)
   window.addEventListener('resize', resize)
@@ -674,7 +687,15 @@
     })
     line()
     button('Numbers', () => { mode = numbers ? lang : 'num'; shift = 0; render() }, 'tool wide', numbers ? (lang === 'en' ? 'ABC' : 'กขค') : '?123')
-    button('Language', () => { mode = lang = lang === 'en' ? 'th' : 'en'; shift = 0; render() })
+    button('Language', () => {
+      mode = lang = lang === 'en' ? 'th' : 'en'
+      shift = 0
+      if (window.WutIme) {
+        appLanguage = lang
+        window.WutIme.postMessage(lang)
+      }
+      setPreference('language', lang)
+    })
     button(',', () => press(',', true), '')
     button('Space', () => press(' ', true), 'tool space', lang === 'en' ? 'English' : 'ไทย')
     button('.', () => press('.', true), '')
@@ -682,10 +703,23 @@
     place()
   }
   function local(el) {
-    if (!el || !localFields || el === proxy || el === owner?.el) return
+    if (!el || !localFields || systemDefault || el === proxy || el === owner?.el) return
     open({ el, kind: dom.kind(el), send: cmd => dom.edit(cmd, el) })
   }
+  const methodKey = 'wut.keyboard.system.v1'
+  function selectSystem(system, save = true) {
+    if (hardwareDefault || window.WutIme) return
+    systemDefault = system === true
+    if (save) {
+      try { localStorage.setItem(methodKey, systemDefault ? '1' : '0') } catch { /* Session only. */ }
+    }
+    if (localFields) dom.preferSystem(systemDefault)
+  }
   if (localFields) dom.install()
+  try { selectSystem(localStorage.getItem(methodKey) === '1', false) } catch { /* Session only. */ }
+  window.addEventListener('storage', event => {
+    if (event.key === methodKey) selectSystem(event.newValue === '1', false)
+  })
   // Suppress automatic IME even for programmatic focus, but only cover the
   // page when the user actually activates a field (or its associated label).
   let tapped
@@ -711,5 +745,5 @@
     if (!el || el !== owner?.el) hide()
     if (el && el === dom.current()) local(el)
   }, true)
-  window.WutKeyboard = { version: standard.version, open, hardware, hardwareDefault, hide, returnToDeck, get target() { return owner } }
+  window.WutKeyboard = { version: standard.version, configure, selectSystem, get useSystem() { return systemDefault }, open, hardware, hardwareDefault, hide, returnToDeck, get target() { return owner } }
 })()

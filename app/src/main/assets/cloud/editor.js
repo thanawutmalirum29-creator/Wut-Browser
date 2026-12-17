@@ -6,7 +6,7 @@
   const original = new WeakMap()
   const ranges = new WeakMap()
   const secrets = new WeakSet()
-  let manual
+  let manual, nativeDefault = false
   function field(el) {
     if (!el || el.hasAttribute?.('data-wut-proxy') || el.disabled || el.readOnly || el.closest?.('[inert]')) return
     if (el.isContentEditable) {
@@ -21,8 +21,24 @@
     while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement
     return field(el)
   }
+  function restoreMode(el) {
+    if (!el || !original.has(el)) return
+    if (original.get(el) == null) el.removeAttribute('inputmode')
+    else el.setAttribute('inputmode', original.get(el))
+    if ('virtualKeyboardPolicy' in el) el.virtualKeyboardPolicy = 'auto'
+    original.delete(el)
+  }
+  // Website tabs can use Android's normal focus path. Do not blur, refocus or
+  // synthesize a click when changing preferences or scrolling past a field.
+  function preferSystem(enabled) {
+    nativeDefault = enabled === true
+    const el = current()
+    if (nativeDefault) restoreMode(el)
+    else suppress(el)
+  }
   function suppress(el) {
     if (!el || el === manual) return
+    if (nativeDefault) return restoreMode(el)
     sensitive(el)
     if (el.inputMode !== 'none' || !original.has(el)) original.set(el, el.getAttribute('inputmode'))
     el.inputMode = 'none'
@@ -182,5 +198,5 @@
     } else position(el, from + data.length)
     return true
   }
-  window.WutEditor = { field, current, kind, edit, install, system, suppress, preview }
+  window.WutEditor = { field, current, kind, edit, install, system, preferSystem, suppress, preview }
 })()

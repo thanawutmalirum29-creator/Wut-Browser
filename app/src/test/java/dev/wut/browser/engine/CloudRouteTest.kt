@@ -41,6 +41,24 @@ class CloudRouteTest {
         assertEquals(grants.id, PeerWire.decode(code).getString("id"))
     }
 
+    @Test fun scanFilterOnlyContainsDoubleHashesOfCurrentActiveCapabilities() {
+        val ticket = PeerWire.decode(grants.invite(emptyList(), true, PeerWire.hash(origin))).getString("token")
+        assertEquals(PeerWire.hash(PeerWire.hash(ticket)), grants.relayHandles())
+        val request = PeerWire.seal(grants.id, ticket, JSONObject().put("at", now)
+            .put("body", JSONObject().put("op","pair")))
+        val device = grants.accept(request).device
+        assertEquals(PeerWire.hash(device.handle), grants.relayHandles())
+        device.paused = true
+        assertEquals("", grants.relayHandles())
+        grants.invite(emptyList(), true, PeerWire.hash(origin))
+        now += 300000
+        assertEquals("", grants.relayHandles())
+        device.paused = false
+        assertEquals(PeerWire.hash(device.handle), grants.relayHandles())
+        grants.devices.remove(device.handle)
+        assertEquals("", grants.relayHandles())
+    }
+
     @Test fun routeRefreshPreservesExpiryAndSingleUse() {
         val initial = PeerWire.decode(grants.invite(listOf(lan), false))
         now += 290000

@@ -1,4 +1,5 @@
 {
   "gateway": "",
-  "backup": ""
+  "backup": "",
+  "relay": "https://wut-scan-qr.thanawutmalirum29.workers.dev"
 }

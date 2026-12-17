@@ -27,6 +27,8 @@ try {
       await tap('[data-nav=home]');
       assert.equal(await page.locator('#scan-now').isVisible(), true);
       await tap('#cloud-play > summary');
+      assert.equal(await page.locator('#direct-code').isVisible(), false);
+      await tap('#manual-pair > summary');
       await page.fill('#direct-code', 'WUT1.invalid-test-only');
       await tap('#direct-connect');
       await page.waitForSelector('#direct-report li[data-state=FAIL]');
