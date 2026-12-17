@@ -28,7 +28,7 @@ concurrency:
 env:
   RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.4.7' || inputs.tag }}
   RELEASE_CHANNEL: stable
-  WUT_PACKAGE_047: ${{ github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.7] Update installed Web builds and repair QR pairing') && 'yes' || 'no' }}
+  WUT_PACKAGE_047: ${{ github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.7] Open Android Cloud screens without a tab quota') && 'yes' || 'no' }}
   EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
 
 # Use "Re-run failed jobs" on the same run. The restore step checks each producer's
@@ -256,7 +256,7 @@ jobs:
       - *upload
 
   upgrade:
-    if: ${{ !(github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.7] Update installed Web builds and repair QR pairing')) }}
+    if: ${{ !(github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.7] Open Android Cloud screens without a tab quota')) }}
     needs: [sign]
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -294,7 +294,7 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.sign.result == 'success' &&
           (needs.upgrade.result == 'success' ||
-           (needs.upgrade.result == 'skipped' && github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.7] Update installed Web builds and repair QR pairing'))) }}
+           (needs.upgrade.result == 'skipped' && github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.4.7] Open Android Cloud screens without a tab quota'))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

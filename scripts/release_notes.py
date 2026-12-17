@@ -106,7 +106,7 @@ if __name__ == '__main__':
               and ci["tests"] == ci["signedUpgrade"] == "not_run" and continuity["status"] == "verified",
               "Wrong packaging report")
         report = (f"## Build and signing\n\n"
-                  f"Focused Web update, QR, peer protocol and packaging checks ran locally. Full GitHub suites and the signed upgrade test were skipped. "
+                  f"Focused tab session, reconnection and packaging checks ran locally. Full GitHub suites and the signed upgrade test were skipped. "
                   f"[Source](https://github.com/{REPO}/commit/{ci['source']}) · "
                   f"[Packages](https://github.com/{REPO}/actions/runs/{ci['mainRunId']})\n\n"
                   f"APK SHA-256 `{continuity['candidate']['sha256']}`\n\n"

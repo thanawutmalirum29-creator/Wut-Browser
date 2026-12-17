@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'eb0fb69d252e889fb8f097da8821d76da271e751' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.7] Update installed Web builds and repair QR pairing')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'f83461839aac16991bf1e1c5cb73ac405e7ec2fb' && startsWith(github.event.head_commit.message, '[publish-stable-v0.4.7] Open Android Cloud screens without a tab quota')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:
