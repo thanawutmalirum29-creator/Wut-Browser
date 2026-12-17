@@ -145,6 +145,46 @@ class RoomControlsTest {
         }
     }
 
+    @Test fun tallChatBelowTheResultDoesNotHideContinueButAnOverlappingCardStillBlocksIt() {
+        val label = roomTestFrame("continue").getSubimage(179, 129 + 580, 216, 36)
+        fun frame(top: Int, left: Int, text: Boolean = true) = image(720, 1510) {
+            color = Color(0x293642)
+            fillRect(0, 0, 720, 1510)
+            color = Color.WHITE
+            fillRoundRect(210, 674, 300, 74, 18, 18)
+            if (text) drawImage(label, 279, 697, 162, 23, null)
+            fillRect(left, top, 720 - 2*left, 1510 - top)
+        }
+        for (w in listOf(360, 540, 608)) {
+            val full = frame(896, 3).resize(w)
+            assertEquals(RoomTarget.CONTINUE, full.hit(RoomCommand.CONTINUE)?.target)
+            assertNull(full.hit(RoomCommand.REPLAY))
+            assertNull(full.hit(RoomCommand.INVITE))
+            assertNull(frame(896, 3, false).resize(w).hit(RoomCommand.CONTINUE))
+            assertNull(frame(710, 3).resize(w).hit(RoomCommand.CONTINUE))
+            assertNull(frame(896, 52).resize(w).hit(RoomCommand.CONTINUE))
+        }
+    }
+
+    @Test fun compressedStartLabelStillRequiresAnAlignedInviteOutline() {
+        val label = roomTestFrame("room").getSubimage(450, 129 + 571, 84, 28)
+        fun room(inviteY: Int, text: Boolean = true) = image(720, 1510) {
+            color = Color(0x292d2e)
+            fillRect(0, 0, 720, 1510)
+            color = Color(0x902d45)
+            stroke = java.awt.BasicStroke(6f)
+            drawRoundRect(30, inviteY, 115, 76, 18, 18)
+            color = Color.WHITE
+            fillRoundRect(541, 1264, 152, 82, 22, 22)
+            if (text) drawImage(label, 575, 1294, 84, 20, null)
+        }
+        for (w in listOf(360, 540, 608)) {
+            assertEquals("width $w", RoomTarget.START, room(1267).resize(w).hit(RoomCommand.START)?.target)
+            assertNull(room(1120).resize(w).hit(RoomCommand.START))
+            assertNull(room(1267, false).resize(w).hit(RoomCommand.START))
+        }
+    }
+
     @Test fun portraitWaitingRoomAndResultScreensTargetOnlyTheRequestedAction() {
         // Relative positions from the game area, excluding Android and browser controls.
         // Reuse the existing anonymous text masks. No chat or player data.

@@ -13,6 +13,27 @@ import release_pipeline as pipeline
 
 
 class SignedUpgradeKeyboard(unittest.TestCase):
+    def test_compact_host_requires_exact_url_and_native_toolbar(self):
+        from xml.etree import ElementTree as ET
+        harness = pipeline.import_module("signed-upgrade-smoke")
+        device = harness.Device.__new__(harness.Device)
+        tree = ET.Element("hierarchy")
+        attrs = {"package": harness.PACKAGE, "bounds": "[1,1][50,50]", "enabled": "true"}
+        page = ET.SubElement(tree, "node", dict(attrs, **{"class": "android.webkit.WebView"}))
+        ET.SubElement(page, "node", dict(attrs, text="Read marker"))
+        ET.SubElement(page, "node", dict(attrs, text=harness.FIXTURE_HOST))
+        address = ET.SubElement(tree, "node", dict(attrs, text=harness.FIXTURE_HOST))
+        with self.assertRaises(RuntimeError):
+            device.fixture_view(tree)
+        device.verified_address = harness.FIXTURE + "?other"
+        with self.assertRaises(RuntimeError):
+            device.fixture_view(tree)
+        device.verified_address = harness.FIXTURE
+        self.assertIs(page, device.fixture_view(tree))
+        tree.remove(address)
+        with self.assertRaises(RuntimeError):
+            device.fixture_view(tree)
+
     def test_saved_fixture_selected_once_after_each_cold_launch(self):
         from xml.etree import ElementTree as ET
         harness = pipeline.import_module("signed-upgrade-smoke")
