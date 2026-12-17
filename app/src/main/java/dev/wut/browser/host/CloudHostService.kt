@@ -284,7 +284,6 @@ class CloudHostService : Service() {
             val capabilities = withContext(Dispatchers.Default) { HostVideoCapabilities.discover() }
             if (sessions === tabs) tabs.videoCapabilities = capabilities
         }
-        tabs.allowRecovery = mode == HostMode.FULL
         tabs.persist = { checkpoint() }
         checkpoint()
         interrupted.forEach { (id, op) -> owner.recorded(id, op) }

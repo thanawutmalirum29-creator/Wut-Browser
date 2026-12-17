@@ -80,7 +80,6 @@ internal class HostSessions(
     private val dormant = mutableMapOf<String, JSONObject>()
     private val ended = mutableMapOf<String, Long>()
     var persist: suspend () -> Unit = {}
-    var allowRecovery = false
     val resting get() = dormant.size
     fun health() = tabs.values.forEach { it.page.health() }
     fun wakeDisplay() = tabs.values.filterNot { it.muted }.forEach { it.page.wakeDisplay() }
@@ -272,7 +271,7 @@ internal class HostSessions(
                 val profile = saved.getString("profile")
                 val h = saved.getInt("height")
                 val view = saved.optJSONObject("view")?.let { HostViewport.from(it) }
-                val page = create(profile, h, website(saved))
+                val page = newPage(owner, profile, h, website(saved))
                 Tab(page, now(), owner, profile, saved.getString("id"), h, view).also {
                     it.seq = saved.getLong("seq")
                     it.muted = saved.optBoolean("muted")
@@ -417,9 +416,9 @@ internal class HostSessions(
         val time = now()
         ended.entries.removeAll { time - it.value >= 180_000 }
         tabs.entries.toList().forEach { (id, tab) ->
-            if (time - tab.seen >= 180_000 && tab.pending == 0 && allowRecovery && PeerWire.hex.matches(tab.owner)) {
-                // Release the virtual display after a long outage but retain the
-                // encrypted profile binding for this exact paired owner only.
+            if (time - tab.seen >= 180_000 && tab.pending == 0 && mode != HostMode.TEXT && PeerWire.hex.matches(tab.owner)) {
+                // Sleep can outlast the display lease. Reattach the same profile for this
+                // paired receiver. Only FULL can restore it across host process restarts.
                 dormant[id] = record(id,tab)
                 tabs.remove(id)
                 tab.page.preserve()

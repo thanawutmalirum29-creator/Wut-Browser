@@ -65,7 +65,7 @@ android {
     lint { abortOnError = true }
     // System picker tests require the separate chart fixture on a disposable API 35 emulator.
     if (providers.gradleProperty("wutProjectionTests").orNull == "true") {
-        sourceSets.getByName("androidTest").java.srcDir("src/projectionTest/java")
+        sourceSets.getByName("androidTest").kotlin.srcDir("src/projectionTest/java")
     }
     if (networkFixtures) {
         sourceSets.getByName("debug") {

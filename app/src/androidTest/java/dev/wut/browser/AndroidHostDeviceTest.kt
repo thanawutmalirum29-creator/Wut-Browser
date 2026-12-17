@@ -2,6 +2,8 @@ package dev.wut.browser
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.os.Build
 import android.os.SystemClock
 import android.util.Base64
 import android.view.ViewGroup
@@ -11,6 +13,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
 import dev.wut.browser.fixtures.LocalNetworkFixture
 import dev.wut.browser.host.HostGateway
 import dev.wut.browser.host.HostMode
@@ -61,24 +65,34 @@ class AndroidHostDeviceTest {
             tabs.execute(body.put("op", op).put("session", id))
         }
         fun label(id: String) = id.take(1)
-        val slow = androidx.test.platform.app.InstrumentationRegistry.getArguments()
+        val slow = InstrumentationRegistry.getArguments()
             .getString("wutSlowAvd") == "true"
         suspend fun picture(id: String, title: String) {
             var frame = JSONObject()
+            fun correctPixels(): Boolean {
+                if (frame.isNull("data")) return false
+                val bytes = Base64.decode(frame.getString("data"), Base64.DEFAULT)
+                val image = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+                try {
+                    assertEquals(360, image.height)
+                    val pixel = image.getPixel(image.width / 2, image.height / 2)
+                    // The fixture switches from green to purple on tap. A JPEG alone
+                    // cannot distinguish a working tab from a black or stale surface.
+                    return if (title == "tapped") Color.blue(pixel) > Color.green(pixel) + 60
+                        else Color.green(pixel) > Color.red(pixel) + 35
+                } finally { image.recycle() }
+            }
             val ready = withTimeoutOrNull(if (slow) 180_000 else 30_000) {
                 do {
                     delay(if (slow) 1000 else 200)
                     frame = send(id, "frame")
-                } while (frame.optString("title") != title || frame.isNull("data"))
+                } while (frame.optString("title") != title || !correctPixels())
                 true
             }
             check(ready == true) {
                 "${label(id)} guest expected $title, matchedTitle=${frame.optString("title") == title}, " +
                     "hasImage=${!frame.isNull("data")}, pending=${frame.optBoolean("framePending")}"
             }
-            val bytes = Base64.decode(frame.getString("data"), Base64.DEFAULT)
-            val image = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
-            try { assertEquals(360, image.height) } finally { image.recycle() }
             android.util.Log.i("GuestTest", "${label(id)} guest verified $title and JPEG")
         }
         try {
@@ -91,6 +105,21 @@ class AndroidHostDeviceTest {
             val tap = JSONObject().put("op", "game").put("type", "tap").put("x", 0.5).put("y", 0.5)
             val response = send(second, "control", JSONObject().put("seq", 1).put("commands", JSONArray().put(tap)))
             assertTrue(response.getJSONArray("results").getJSONObject(0).getBoolean("ok"))
+            picture(second, "tapped")
+            send(second, "frame", JSONObject().put("metadataOnly", true).put("suspend", true))
+            picture(first, "fresh")
+            if (Build.HARDWARE in listOf("ranchu", "goldfish")) {
+                val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+                try {
+                    device.sleep()
+                    assertFalse(device.isScreenOn)
+                } finally {
+                    device.wakeUp()
+                    device.executeShellCommand("wm dismiss-keyguard")
+                }
+                assertTrue(device.isScreenOn)
+                withContext(Dispatchers.Main) { tabs.wakeDisplay() }
+            }
             picture(second, "tapped")
             picture(first, "fresh")
             send(second, "reload")

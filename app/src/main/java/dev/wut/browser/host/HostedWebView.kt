@@ -235,6 +235,8 @@ internal class HostedWebView(
 
     override fun wakeDisplay() {
         if (closed) return
+        // An outstanding PixelCopy from before sleep must not refill the cache.
+        generation++
         cache = null
         view?.postInvalidateOnAnimation()
     }

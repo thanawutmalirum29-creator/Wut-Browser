@@ -97,6 +97,38 @@ class HostSessionsTest {
         tabs.close()
     }
 
+    @Test fun pairedGuestAndCompatResumeAfterDisplayExpiryOnlyForTheSameReceiver() = runBlocking {
+        for (mode in listOf(HostMode.COMPAT, HostMode.GUEST)) {
+            val opened = mutableListOf<Page>()
+            val tabs = HostSessions({ now }, mode) { profile, h, url ->
+                Page(profile, h, url).also { it.allowCapture.complete(Unit); opened.add(it) }
+            }
+            val id = java.util.UUID.randomUUID().toString()
+            fun request(op: String) = task(op).put("id", id)
+            tabs.execute(request("open"), first)
+            tabs.execute(control(1).put("id", id), first)
+            now += 180_001
+            tabs.sweep()
+            assertTrue(opened.single().closed)
+            assertEquals(1, tabs.resting)
+            val denied = runCatching { tabs.execute(request("frame"), second) }.exceptionOrNull()
+            assertEquals("gone", (denied as HostRejection).code)
+            tabs.execute(request("frame").put("metadataOnly", true).put("suspend", true), first)
+            assertEquals(1, opened.size)
+            assertEquals(1L, tabs.execute(request("frame"), first).getLong("seq"))
+            assertEquals(2, opened.size)
+            assertEquals(opened.first().profile, opened.last().profile)
+            assertEquals(0, opened.last().edits)
+            assertTrue(runCatching { tabs.execute(control(1).put("id", id), first) }.isFailure)
+            tabs.execute(control(2).put("id", id), first)
+            assertEquals(1, opened.last().edits)
+            tabs.disconnect(first)
+            assertEquals(0, tabs.count)
+            assertEquals(0, tabs.resting)
+            tabs.close()
+        }
+    }
+
     @Test fun failedAllocationCanRetryWithoutClosingAnotherTab() = runBlocking {
         var attempt = 0
         val tabs = HostSessions({ now }, HostMode.GUEST) { profile, h, url ->

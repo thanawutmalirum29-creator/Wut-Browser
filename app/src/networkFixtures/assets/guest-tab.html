@@ -4,7 +4,11 @@
 <style>body { background: #276549 }</style>
 <script>
   const key = location.search
-  document.title = localStorage.getItem(key) || 'fresh'
+  const cookie = 'guest_' + key.slice(1) + '=seen'
+  const stored = localStorage.getItem(key) || 'fresh'
+  const hasCookie = document.cookie.split('; ').includes(cookie)
+  document.title = hasCookie === (stored === 'seen') ? stored : 'inconsistent'
+  document.cookie = cookie + '; Secure; SameSite=Strict; Path=/'
   localStorage.setItem(key, 'seen')
   window.addEventListener('click', () => {
     document.title = 'tapped'
