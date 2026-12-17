@@ -7,7 +7,7 @@ import './library/navigation.css';
 import './runtime-launcher.css';
 import { bindCloudPlay } from './cloud-play';
 import './app-shell.css';
-import { bindBrowserTabs, desktop, supportsLocal } from './browser-tabs';
+import { bindBrowserTabs, desktop, supportsLocal, useScannerSite } from './browser-tabs';
 import { desktopQuality } from './desktop-quality';
 import './browser-tabs.css';
 import './android-shell.css';
@@ -24,6 +24,8 @@ import { isOrbitSave } from './runtime/session';
 declare const __DESKTOP_VERSION__: string;
 declare const __LOCAL_RUNTIME_LAB_PATH__: string;
 const REPO = 'https://github.com/thanawutmalirum29-creator/Wut-Browser';
+// Never copy a code, grant, referrer or host ID to the scanner origin.
+const scanner = 'href="https://wut-scan-qr.thanawutmalirum29.workers.dev/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"';
 let profiles = profileList();
 let activeId = initialProfile(profiles);
 let store = createLauncherStore(activeId);
@@ -116,10 +118,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         ${text('playOptions','h2','id="play-options" class="sr-only"')}
         <div id="cloud-shade" hidden></div>
         <div class="cloud-tile">
-        <button id="scan-now" type="button">
+        ${useScannerSite ? `<a id="scan-now" class="button" ${scanner}>` : '<button id="scan-now" type="button">'}
           ${glyph('M3 9V3h6v6zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM21 15v2M15 21h2M21 21h.1')}
           ${text('scanNow')}
-        </button>
+        ${useScannerSite ? '</a>' : '</button>'}
         <details id="cloud-play">
           <summary>
             <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
@@ -132,6 +134,11 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           </summary>
           <div class="cloud-body">
             <div id="direct-status" role="status"></div>
+            ${useScannerSite ? `<div id="scanner-help">
+              <a class="button primary" ${scanner}>${text('scannerLink')}</a>
+              ${text('peerInvite','p','class="hint"')}
+              ${text('scannerHint','p','class="hint"')}
+            </div>` : ''}
             <div class="ready-actions" hidden>
               <button type="button" class="primary" id="play-now"></button>
               <button type="button" id="test-host" hidden>${text('testHost')}</button>
@@ -987,7 +994,7 @@ cloudPanel.addEventListener('toggle', () => {
     $<HTMLInputElement>('#direct-code').value = '';
   }
 });
-$('#scan-now').onclick = () => {
+if (!useScannerSite) $('#scan-now').onclick = () => {
   cloudPanel.open = true;
   const camera = $('#direct-camera');
   (camera.hidden ? $('#direct-qr') : camera).click();

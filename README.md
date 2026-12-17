@@ -1,5 +1,11 @@
 # Wut Browser
 
+## 0.4.7 · Stable ทุกแพลตฟอร์ม
+
+เปิด [เว็บหลัก](https://wut-browser-web.pages.dev/) จากไอคอนเดิม เลือก **ตั้งค่า → ตรวจการอัปเดต → อัปเดตหน้านี้** แล้วกดยืนยัน ใน 0.4.6 ให้เลื่อนลงไปที่ส่วนติดตั้ง เมื่อขึ้น 0.4.7 ปุ่มจะอยู่ด้านบน พร้อมเลขบิลด์สำหรับการแก้ไขภายในรุ่นเดิม
+
+ดู [วิธีจับคู่ QR และอัปเดตแต่ละแพลตฟอร์ม](docs/RELEASE_NOTES.md) และตรวจ [รุ่นที่เผยแพร่ล่าสุด](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest)
+
 ## 0.4.6 · Stable ทุกแพลตฟอร์ม
 
 ใช้ [เว็บหลักและ PWA](https://wut-browser-web.pages.dev/) หรือ [ดาวน์โหลดรุ่น 0.4.6](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.4.6) สำหรับ Android, Windows, Linux และ Cloud Host หากมีแท็บเดิมเปิดอยู่ให้บันทึกงานก่อนเปิดใช้รุ่นใหม่ ไม่ต้องล้างข้อมูล

@@ -15,8 +15,8 @@ android {
         applicationId = "dev.wut.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 22
-        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.4.6"
+        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 23
+        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.4.7"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Keep instrumentation and older clients on the universal package.

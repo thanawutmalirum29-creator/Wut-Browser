@@ -32,8 +32,8 @@ class Scheduling(unittest.TestCase):
             return {g for g, same in ci.compare_sources(tree, dict(tree, **{path: "new-content-or-mode"}),
                                                        (*self.diff, "web", "web-experiments")).items() if not same}
         self.assertEqual(impacted("app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt"), {"android"})
-        self.assertEqual(impacted("web/src/main.ts"), {"host", "web", "windows", "linux"})
-        self.assertEqual(impacted("app/src/main/assets/clock/source.js"), {"android", "host", "web", "windows", "linux"})
+        self.assertEqual(impacted("web/src/main.ts"), {"host", "cloud", "web", "windows", "linux"})
+        self.assertEqual(impacted("app/src/main/assets/clock/source.js"), {"android", "host", "cloud", "web", "windows", "linux"})
         self.assertEqual(impacted("desktop/installer.nsh"), {"windows"})
         self.assertEqual(impacted("scripts/api35-regression-tests.sh"), {"android"})
         self.assertEqual(impacted("cloud/deploy/Direct.Caddyfile"), {"host", "web"})
@@ -41,7 +41,7 @@ class Scheduling(unittest.TestCase):
         self.assertIn("android", impacted("core/src/main/New.kt"))
         for path in ("app/src/main/assets/cloud/editor.js", "cloud/public/protocol.mjs", "cloud/runtime.mjs"):
             self.assertEqual(impacted(path), set(self.diff) | {"web"})
-        self.assertEqual(impacted("web/package-lock.json"), {"web", "web-experiments", "host", "linux", "windows"})
+        self.assertEqual(impacted("web/package-lock.json"), {"web", "web-experiments", "host", "cloud", "linux", "windows"})
         self.assertEqual(impacted("unclassified-build-rule"), set(self.diff) | {"web", "web-experiments"})
         self.assertEqual(impacted("docs/HANDOVER_0.1.8.md"), set())
         self.assertEqual(impacted(".github/workflows/pr-retire.yml"), set())

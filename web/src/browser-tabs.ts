@@ -68,6 +68,7 @@ declare global {
   }
 }
 export const desktop = window.wutDesktop;
+export const useScannerSite = location.origin === 'https://wut-browser-web.pages.dev';
 export const supportsLocal = Boolean(desktop) || 'credentialless' in HTMLIFrameElement.prototype;
 const network = import.meta.env.BASE_URL + 'network/';
 const validHost = (value: unknown): value is string =>
@@ -248,12 +249,27 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       status.textContent = hooks.text('findingHosts');
       lastTest = id;
       report.begin(id);
+      let peerCode = false;
+      let failedStep: Step | undefined;
       get('.ready-actions').hidden = get('#test-host').hidden = true;
       const toggle = get('#show-report');
       const detailed = op === 'inspect';
       if (detailed !== !get('#report-body').hidden) toggle.click();
       try {
-        const host = await direct(op, id || (file ? await readQR(file) : code), step => {
+        const input = id || (file ? await readQR(file) : code);
+        if (profile !== hooks.profile()) return;
+        peerCode = op === 'pair' && input.startsWith('WUT2.');
+        if (peerCode) report.begin(id, true);
+        if (peerCode && useScannerSite && !get<HTMLInputElement>('#peer-relay').value.trim()) {
+          // The isolated scanner accepts browser packets only from its own origin.
+          // Stop before creating a pending grant or spending this invitation.
+          status.textContent = hooks.text('useScanner');
+          get('#direct-report').hidden = true;
+          panel.scrollTop = 0;
+          return;
+        }
+        const host = await direct(op, input, step => {
+          if (step.state === 'FAIL') failedStep = step;
           if (profile === hooks.profile()) report.update(step);
         }) as Host;
         if (profile !== hooks.profile()) return;
@@ -274,7 +290,8 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         if (profile !== hooks.profile()) return;
         const failure = error as { status?: number; reason?: string };
         if (['invalid','qr','worker'].includes(failure.reason ?? '')) report.update({ stage: 'code', state: 'FAIL', reason: failure.reason });
-        status.textContent = directIssue(failure);
+        const pairing = peerCode && failedStep?.stage === 'pair';
+        status.textContent = pairing && failedStep?.reason === 'peer' ? explanation(failedStep) : directIssue(failure);
         if (get('#report-body').hidden) toggle.click();
         panel.scrollTop = 0;
         void refresh();

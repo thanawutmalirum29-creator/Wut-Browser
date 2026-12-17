@@ -35,7 +35,15 @@ const reasons: Record<string, [string, string]> = {
 };
 export type Step = { stage: string; state: 'PASS' | 'FAIL'; ms?: number; status?: number; reason?: string };
 const th = () => document.documentElement.lang === 'th';
-export function explanation(error: { reason?: string; status?: number }) {
+export function explanation(error: { reason?: string; status?: number; stage?: string }) {
+  if (error.stage === 'pair' && error.reason === 'peer') {
+    if (error.status === 403) return th()
+      ? 'โฮสต์ไม่รับรหัสนี้ สร้าง QR ใหม่สำหรับเครื่องนี้ รหัสที่จับคู่แล้วใช้ซ้ำไม่ได้'
+      : 'The host rejected this invitation. Generate a fresh QR for this device. A used code cannot be reused.';
+    if (error.status === 503) return th()
+      ? 'ยังติดต่อโฮสต์ไม่ได้ เปิด Cloud Host รอให้เชื่อมต่อ Relay แล้วสร้าง QR ใหม่'
+      : 'Host unavailable. Open Cloud Host, wait for the relay to connect, then generate a fresh QR.';
+  }
   return (reasons[String(error.status)] ?? reasons[error.reason ?? ''] ?? reasons.network)[Number(th())];
 }
 
@@ -94,8 +102,8 @@ export function connectionReport() {
   };
   return {
     update, render,
-    begin(id = '') {
-      target = id; peer = false; currentTab = ''; records.clear(); hostVersion = '—';
+    begin(id = '', isPeer = false) {
+      target = id; peer = isPeer; currentTab = ''; records.clear(); hostVersion = '—';
       panel.hidden = false;
       panel.querySelector('output')!.textContent = '';
       panel.querySelector('textarea')!.hidden = true;

@@ -201,12 +201,24 @@ self.addEventListener('install', event => {
     // Keep verified files in this build's isolated cache after a dropped
     // connection. A retry downloads only missing or corrupted files.
     const cache = await caches.open(CACHE);
+    const previous = (await caches.keys()).reverse().find(name =>
+      name !== CACHE && name.startsWith(PREFIX) && /^[a-f0-9]{24}$/.test(name.slice(PREFIX.length)));
     const queue = [...previewAssets.entries()];
     async function fetchFiles() {
       while (queue.length) {
         const [url, asset] = queue.shift();
         const staged = await cache.match(url);
         if (staged?.ok && await verified(await staged.arrayBuffer(), asset.integrity)) continue;
+        // Reuse unchanged static files only after checking the NEW digest.
+        // Refresh documents and the network worker with their current CSP.
+        if (previous && /\.(?:css|js|mjs|woff2?|wasm|png|svg|json)$/.test(asset.path) &&
+            !asset.path.endsWith('/network/direct-worker.js')) {
+          const old = await caches.match(url, {cacheName:previous});
+          if (old?.status === 200 && old.url === url && await verified(await old.clone().arrayBuffer(),asset.integrity)) {
+            await cache.put(url, old);
+            continue;
+          }
+        }
         await cache.add(new Request(url, {
           cache:'reload', credentials:'same-origin', redirect:'error', integrity:asset.integrity,
         }));

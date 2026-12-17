@@ -143,7 +143,7 @@ class Checkpoints(unittest.TestCase):
 
     def test_workflow_edges_match_checkpoint_dependencies(self):
         workflow = Path(".github/workflows/release.yml").read_text().split("\njobs:\n")[1]
-        jobs = re.findall(r"^  (\w+):\n(?:    needs: \[(.+?)\]\n)?", workflow, flags=re.M)
+        jobs = re.findall(r"^  (\w+):\n(?:    if: .*\n)?(?:    needs: \[(.+?)\]\n)?", workflow, flags=re.M)
         self.assertEqual({name: tuple(filter(None, needs.split(", "))) for name, needs in jobs}, pipeline.NEEDS)
         self.assertEqual(pipeline.dependency_names("post"), set(pipeline.NEEDS) - {"post"})
 

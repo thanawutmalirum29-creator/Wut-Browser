@@ -1,4 +1,8 @@
-# Wut Browser 0.4.6 · Stable
+# Wut Browser 0.4.7 · Stable
+
+The Web launcher checks build identity independently of the version and activates updates after confirmation. See [release notes](docs/RELEASE_NOTES.md) for pairing and data retention and [local results](docs/WEB_047.md) for the test scope. Android dev.wut.browser code 23 keeps the existing production key and uses the five verified 0.4.6 (22) bases. Publish Web, Android, Windows, Linux and Cloud Host together. The [one-time packaging approval](docs/RELEASE_PIPELINE.md) covers this release only. Check GitHub Latest and the production pin for publication status.
+
+## 0.4.6 · Stable
 
 The [focused report](docs/CLOUD_HOST_046.md) covers QR pairing, the isolated scanner, menus, persistent keyboard choices and known limitations. Keep dev.wut.browser, code 22 and the production signing identity. Publish Android, Windows, Linux, Web/PWA and Cloud Host together for every Stable release. The [primary site](https://wut-browser-web.pages.dev/) uses the verified Web archive of the same release. The deployment rules below for older versions are historical.
 
