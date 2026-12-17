@@ -118,14 +118,19 @@ object RoomVision {
                 val cancel = bounds(card.part(.35f,.68f,.734f,.99f), ROSE) ?: return null
                 // At low resolutions the tone marks can disappear. Require the
                 // relative widths of both labels as well as their ink patterns.
-                val small = card.w < 232 && heading.w.toFloat()/card.w in 0.21f..0.40f &&
+                val aligned = heading.w.toFloat()/card.w in 0.21f..0.40f &&
                     join.w.toFloat()/card.w in 0.14f..0.24f && abs(cancel.h - join.h) <= 3
+                val small = aligned && (card.w < 232 || join.w < 50)
                 val headingRange = if (small) 3.4f..7.4f else 3.6f..6.4f
                 val joinRange = if (small) 3.25f..5.6f else 3.55f..5.3f
                 if (heading.aspect !in headingRange || join.aspect !in joinRange ||
                     abs(cancel.t-join.t) > join.h*.42f || cancel.w.toFloat() !in join.w*.52f..join.w*1.2f ||
                     !matches(heading, DARK, INVITATION, 28, .26, small) ||
-                    !matches(join, ROSE, JOIN, 25, .28, small)) return null
+                    !matches(join, ROSE, JOIN, 25, .28, coarseLimit = when {
+                        small -> .28
+                        aligned -> .22
+                        else -> 0.0
+                    })) return null
                 return point(join, RoomTarget.JOIN)
             }
             if (command == RoomCommand.CONTINUE || command == RoomCommand.REPLAY) {
@@ -170,11 +175,17 @@ object RoomVision {
                 return point(button, RoomTarget.START)
             }
             val envelope = pink.singleOrNull { seal ->
-                seal.w >= 18 && seal.w < width*.24f && seal.aspect in 1.17f..1.66f &&
-                    seal.l < width*.27f && seal.t > height*.27f &&
-                    fill(seal.part(-.05f,1.03f,1.05f,1.42f), WHITE) > .75f &&
-                    fill(seal.part(.31f,.22f,.73f,.75f), DARK) > .40f &&
-                    matches(seal, ROSE, SEAL, 14, .24)
+                if (seal.w >= width*.24f || seal.aspect !in 1.17f..1.66f ||
+                    seal.l >= width*.27f || seal.t <= height*.27f ||
+                    fill(seal.part(-.05f,1.03f,1.05f,1.42f), WHITE) <= .75f) return@singleOrNull false
+                // PixelCopy can enlarge a small pane. Check the two white folds
+                // beside the tapered tip before trusting a coarser seal match.
+                val folds = fill(seal.part(.02f,.85f,.15f,.99f), WHITE) > .5f &&
+                    fill(seal.part(.85f,.85f,.98f,.99f), WHITE) > .5f
+                val dark = fill(seal.part(.31f,.22f,.73f,.75f), DARK)
+                val minDark = if (folds && seal.w < 28) .32f else .40f
+                if (dark <= minDark || (seal.w < 18 && !folds)) return@singleOrNull false
+                matches(seal, ROSE, SEAL, 14, .24, coarseLimit = if (seal.w < 42 || folds) .21 else 0.0)
             } ?: return null
             return point(envelope, RoomTarget.ENVELOPE)
         }
@@ -202,7 +213,8 @@ object RoomVision {
             return n.toFloat() / (box.w*box.h)
         }
 
-        private fun matches(box: Box, color: Int, template: String, cols: Int, limit: Double, small: Boolean = false): Boolean {
+        private fun matches(box: Box, color: Int, template: String, cols: Int, limit: Double,
+                            small: Boolean = false, coarseLimit: Double = if (small) limit else 0.0): Boolean {
             val rows = template.length / cols
             if (box.w < cols || box.h < rows) return false
             var diff = 0.0
@@ -219,7 +231,7 @@ object RoomVision {
             // Several source pixels can collapse into a single pixel in a small
             // pane. Compare ink density in pairs of adjacent cells, preserving
             // the independent heading, cancel, seal and hit-test checks.
-            if (!small && (template != SEAL || box.w >= 3*cols)) return false
+            if (coarseLimit == 0.0) return false
             var error = 0.0
             var count = 0
             for (y in 0 until rows step 2) for (x in 0 until cols step 2) {
@@ -233,7 +245,7 @@ object RoomVision {
                 error += delta * delta
                 count++
             }
-            return sqrt(error/count) < if (small) limit else .21
+            return sqrt(error/count) < coarseLimit
         }
     }
 }

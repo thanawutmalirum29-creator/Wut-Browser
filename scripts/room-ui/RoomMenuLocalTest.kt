@@ -34,7 +34,7 @@ class RoomMenuLocalTest {
         val mixed = RoomDispatch(sent = 2, awaitingJoin = 1, total = 6, unavailable = 1)
         assertEquals("ตรวจแล้ว 5/6 แท็บเกม · แตะ “เข้าร่วม” 2 จอ · แตะได้เฉพาะซอง 1 จอ · ยังไม่พร้อม 1 จอ",
             mixed.summary(RoomCommand.INVITE, true))
-        assertEquals("ตรวจแล้ว 4/4 แท็บเกม · ไม่พบซองคำเชิญหรือปุ่ม “เข้าร่วม”",
+        assertEquals("ตรวจแล้ว 4/4 แท็บเกม · ยังยืนยันคำเชิญไม่ได้ ลองเปิดซองชมพูแล้วกด “รับคำเชิญ” อีกครั้ง",
             RoomDispatch(0, 0, 4, 0).summary(RoomCommand.INVITE, true))
         assertEquals("Checked 0/2 game tabs · 2 unavailable",
             RoomDispatch(0, 0, 2, 2).summary(RoomCommand.START, false))

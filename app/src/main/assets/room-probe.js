@@ -31,11 +31,15 @@
   const visible = selector => Array.from(document.querySelectorAll(selector)).filter(shown)
   // Verification always belongs to the person using the enlarged pane.
   if (visible('iframe,object,embed,.cf-turnstile,#challenge-form,#cf-challenge-running').length) return null
+  let imageButton = false
   if (!cloud) {
     const label = el => (el.innerText?.trim() || el.getAttribute('aria-label')?.trim() || el.alt || el.value || '').trim()
-    const controls = visible('button,[role="button"],input[type="button"],a[href],[role="menuitem"],flt-semantics')
+    const buttons = 'button,[role="button"],input[type="button"],a[href],[role="menuitem"],flt-semantics'
+    const controls = visible(buttons + ',[tabindex="0"],[onclick]')
+      .filter(el => el.matches(buttons) || el.hasAttribute('onclick') || getComputedStyle(el).cursor === 'pointer')
+    const disabled = ':disabled,[disabled],[aria-disabled="true"],[inert]'
     const candidate = (element, kind) => {
-      if (element.closest(':disabled,[disabled],[aria-disabled="true"],[inert]')) return null
+      if (element.closest(disabled)) return null
       const r = element.getBoundingClientRect()
       const u = r.left + r.width / 2, v = r.top + r.height / 2
       if (u <= 0 || v <= 0 || u >= w || v >= h || !element.contains(document.elementFromPoint(u,v))) return null
@@ -63,7 +67,9 @@
     if (command === 'START') {
       const starts = controls.filter(el => label(el) === 'เริ่มเกม')
       if (starts.length) {
-        const room = controls.some(el => ['เชิญ','ปิดการเชิญจากทุกคน','เปิดการเชิญจากทุกคน'].includes(label(el)))
+        // The invitation setting changes text when toggled. It only identifies
+        // the waiting room and must never become the Start target.
+        const room = controls.some(el => /^(?:เชิญ|(?:ปิด|เปิด)การเชิญจากทุกคน)$/.test(label(el).replace(/[\s\u200b]+/g,'')))
         return room && starts.length === 1 ? candidate(starts[0], 'START') : null
       }
     } else if (command === 'INVITE') {
@@ -78,6 +84,21 @@
           /(?:wolf[-_]?invitation|invite[-_]?envelope|game[-_]?invite)/i.test(img.getAttribute('src')?.split('?')[0] || '')
       })
       if (letters.length) return letters.length === 1 ? candidate(letters[0], 'ENVELOPE') : null
+      // A web-rendered icon can have no accessible name and an opaque asset URL.
+      // Request pixels only. Both the first and the repeated native match must
+      // land on a visible, enabled graphic, even if the image ignores pointer events.
+      imageButton = controls.some(el => {
+        if (label(el) || el.closest(disabled + ',a[href]')) return false
+        const graphic = 'img,[role="img"],svg,[style*="background-image"]'
+        const img = el.matches(graphic) ? el : el.querySelector(graphic)
+        if (!img || !shown(img) || label(img)) return false
+        const r = img.getBoundingClientRect()
+        const u = x == null ? r.left + r.width/2 : x*w
+        const v = y == null ? r.top + r.height/2 : y*h
+        const at = document.elementFromPoint(u,v)
+        return u >= r.left && u < r.right && v >= r.top && v < r.bottom &&
+          el.contains(at) && (img.contains(at) || at.contains(img))
+      })
     }
   }
   const surfaces = visible(cloud ? 'main > video,main > canvas#snapshot' : 'canvas,flutter-view,flt-glass-pane')
@@ -85,6 +106,7 @@
       const r = el.getBoundingClientRect()
       return r.width >= .5*w && r.height >= .46*h
     })
+  if (!surfaces.length && imageButton) return ['FRAME',0,0,1,1,'ENVELOPE']
   const surface = surfaces.find(el => !surfaces.some(parent => parent !== el && parent.contains(el)))
   if (!surface || surfaces.some(el => !surface.contains(el))) return null
   const r = surface.getBoundingClientRect()

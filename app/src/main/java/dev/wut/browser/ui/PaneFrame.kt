@@ -11,6 +11,8 @@ import kotlin.math.roundToInt
  * Keep headers and split handles outside the scaled view.
  */
 internal class PaneFrame(context: Context) : FrameLayout(context) {
+    // Set by the grid only for the pane receiving the full available area.
+    var enlarged = false
     var split = false
         set(value) {
             if (field == value) return

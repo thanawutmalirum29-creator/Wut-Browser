@@ -1,7 +1,6 @@
 package dev.wut.browser.engine
 
 import android.app.Activity
-import android.app.ActivityManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
@@ -20,22 +19,17 @@ import dev.wut.browser.core.RoomPoint
 import dev.wut.browser.core.RoomTarget
 import dev.wut.browser.core.RoomVision
 import dev.wut.browser.core.TabLifecycle
+import dev.wut.browser.ui.PaneFrame
 import dev.wut.browser.ui.ReceiverView
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.android.awaitFrame
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
@@ -43,6 +37,28 @@ import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
 internal data class RoomDispatch(val sent: Int, val awaitingJoin: Int, val total: Int, val unavailable: Int)
+internal data class RoomStep(val id: String, val number: Int, val total: Int)
+internal data class RoomInspection(val tapped: RoomTarget?, val inspected: Boolean)
+
+// Finish the entire gesture (including Join) and release the display before advancing.
+internal suspend fun <T> inspectInOrder(targets: List<T>, active: () -> Boolean,
+                                       inspect: suspend (T, Int) -> RoomInspection): RoomDispatch {
+    var sent = 0
+    var awaitingJoin = 0
+    var checked = 0
+    for ((index, target) in targets.withIndex()) {
+        currentCoroutineContext().ensureActive()
+        if (!active()) break
+        val result = inspect(target, index + 1)
+        if (result.inspected) checked++
+        when (result.tapped) {
+            null -> Unit
+            RoomTarget.ENVELOPE -> awaitingJoin++
+            else -> sent++
+        }
+    }
+    return RoomDispatch(sent, awaitingJoin, targets.size, targets.size - checked)
+}
 
 // Track the last confirmed tap even if the renderer disappears after opening mail.
 internal class RoomGesture {
@@ -73,9 +89,8 @@ internal class RoomActions(private val activity: Activity, private val engine: B
     private val capture = Mutex()
 
     private data class Target(val tab: BrowserTab, val resident: WebView?, val document: Long)
-    private data class Result(val tapped: RoomTarget?, val inspected: Boolean)
 
-    suspend fun send(command: RoomCommand): RoomDispatch = coroutineScope {
+    suspend fun send(command: RoomCommand, onStep: (RoomStep) -> Unit = {}): RoomDispatch {
         val epoch = engine.roomEpoch
         val layout = engine.visibleIds.toList()
         val focus = engine.selectedId
@@ -86,22 +101,14 @@ internal class RoomActions(private val activity: Activity, private val engine: B
             layout == engine.visibleIds.toList() && !activity.isFinishing && !activity.isDestroyed &&
             activity.hasWindowFocus()
 
-        // Reuse rendering capacity across the whole list. Time spent in the queue
-        // never consumes the next tab's preparation or invitation window.
-        val workers = Semaphore(if (activity.getSystemService(ActivityManager::class.java).isLowRamDevice) 1 else 3)
-        val results = targets.map { target ->
-            async(start = CoroutineStart.UNDISPATCHED) {
-                workers.withPermit {
-                    inspect(target, command, target.tab.id !in layout, ::active)
-                }
-            }
-        }.awaitAll()
-        RoomDispatch(results.count { it.tapped != null && it.tapped != RoomTarget.ENVELOPE },
-            results.count { it.tapped == RoomTarget.ENVELOPE }, results.size, results.count { !it.inspected })
+        return inspectInOrder(targets, ::active) { target, number ->
+            onStep(RoomStep(target.tab.id, number, targets.size))
+            inspect(target, command, target.tab.id !in layout, ::active)
+        }
     }
 
     private suspend fun inspect(target: Target, command: RoomCommand, background: Boolean,
-                                active: () -> Boolean): Result {
+                                active: () -> Boolean): RoomInspection {
         val id = target.tab.id
         val gesture = RoomGesture()
         var inspected = false
@@ -109,15 +116,18 @@ internal class RoomActions(private val activity: Activity, private val engine: B
             (target.resident == null || engine.roomResident(id) === target.resident) &&
             (target.resident == null || target.tab.progress != 100 || engine.roomDocument(id) == target.document)
         try {
-            if (!valid()) return Result(null, false)
+            if (!valid()) return RoomInspection(null, false)
             // Give an in-flight profile checkpoint time to finish before loading a cold tab.
             val view = withTimeoutOrNull(5000L) {
                 while (valid() && id in engine.pendingTabIds) delay(50)
                 if (valid()) engine.prepareRoomView(target.tab) else null
-            } ?: return Result(null, false)
+            } ?: return RoomInspection(null, false)
 
             suspend fun scan(window: Window) {
-                fun attached() = valid() && engine.roomResident(id) === view &&
+                // Never sample a small tile while Compose is expanding the requested pane.
+                fun fullSize() = background || engine.visibleIds.size == 1 ||
+                    (view.parent as? PaneFrame)?.let { it.enlarged && !it.isLayoutRequested } == true
+                fun attached() = valid() && fullSize() && engine.roomResident(id) === view &&
                     view.rootView === window.decorView && engine.roomReady(id, view)
                 val ready = withTimeoutOrNull(if (target.resident == null) 15000L else 6000L) {
                     // Remove the overlay, finish layout and wait for the receiver's
@@ -157,7 +167,7 @@ internal class RoomActions(private val activity: Activity, private val engine: B
                 withTimeoutOrNull(1000L) {
                     while (valid() && (view.parent != null || view.isAttachedToWindow)) delay(32)
                 }
-                if (!valid() || view.parent != null || view.isAttachedToWindow) return Result(null, false)
+                if (!valid() || view.parent != null || view.isAttachedToWindow) return RoomInspection(null, false)
                 try {
                     withRoomDisplay(activity, view) { window ->
                         if (target.tab.state == TabLifecycle.Suspended) view.onResume()
@@ -171,7 +181,7 @@ internal class RoomActions(private val activity: Activity, private val engine: B
         } catch (_: Exception) {
             // One lost renderer or unavailable display must not abort the remaining tabs.
         }
-        return Result(gesture.touched, inspected || gesture.touched != null)
+        return RoomInspection(gesture.touched, inspected || gesture.touched != null)
     }
 
     private suspend fun pageReady(view: WebView): Boolean = suspendCancellableCoroutine { pending ->
@@ -257,6 +267,8 @@ internal class RoomActions(private val activity: Activity, private val engine: B
             val hardware = windowFrame(window, view, crop, width, height) ?: return@withLock null
             try { recognize(hardware, command) } finally { hardware.recycle() }
         } ?: return null
+        // An unnamed HTML icon only permits the visual envelope check, never a dialog tap.
+        if (data.length() > 5 && data.getString(5) != hit.target.name) return null
         val result = hit.copy(x=x+hit.x*w, y=y+hit.y*h)
         if (!current() || result.x !in 0f..1f || result.y !in 0f..1f) return null
         val top = probe(view, command, result) ?: return null

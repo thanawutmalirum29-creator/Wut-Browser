@@ -4,10 +4,45 @@ import dev.wut.browser.core.RoomCommand
 import dev.wut.browser.core.RoomControls
 import dev.wut.browser.core.RoomTarget
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.Assert.*
 import org.junit.Test
 
 class RoomGestureTest {
+    @Test fun everyCommandFinishesOneTabBeforeCheckingTheNext() = runBlocking {
+        val tabs = (1..17).toList()
+        for (command in RoomCommand.entries) {
+            val finished = mutableListOf<Int>()
+            val dispatch = inspectInOrder(tabs, { true }) { id, number ->
+                assertEquals(id, number)
+                assertEquals(number - 1, finished.size)
+                yield()
+                finished += id
+                when (id) {
+                    3 -> RoomInspection(null, false)
+                    7 -> RoomInspection(null, true)
+                    else -> RoomInspection(when (command) {
+                        RoomCommand.INVITE -> if (id == 1) RoomTarget.ENVELOPE else RoomTarget.JOIN
+                        else -> RoomTarget.valueOf(command.name)
+                    }, true)
+                }
+            }
+            assertEquals(tabs, finished)
+            val onlyMail = if (command == RoomCommand.INVITE) 1 else 0
+            assertEquals(RoomDispatch(15 - onlyMail, onlyMail, 17, 1), dispatch)
+        }
+    }
+
+    @Test fun stopBeforeTheNextTabWhenTheUserSwitchesAway() = runBlocking {
+        var current = true
+        val result = inspectInOrder((1..12).toList(), { current }) { id, _ ->
+            assertEquals(1, id)
+            current = false
+            RoomInspection(null, true)
+        }
+        assertEquals(RoomDispatch(0, 0, 12, 11), result)
+    }
+
     @Test fun tapEnvelopeOnceThenJoinOnlyWhenTheDialogArrives() = runBlocking {
         val taps = mutableListOf<RoomTarget>()
         var elapsed = 0L
