@@ -381,6 +381,8 @@ class HostSessionsTest {
         val restored = HostSessions({ now }) { profile, h, url ->
             Page(profile, h, url).also(pages::add)
         }
+        val retired = mutableListOf<String>()
+        restored.retireDormant = { retired.add(it) }
         restored.restore(saved, setOf(owner, otherOwner))
         assertEquals(2, restored.resting)
         assertTrue(runCatching { restored.execute(task("close").put("id", id), otherOwner) }.isFailure)
@@ -394,7 +396,9 @@ class HostSessionsTest {
             val replay = runCatching { restored.execute(task("open").put("id", id), owner) }
             assertEquals("gone", (replay.exceptionOrNull() as? HostRejection)?.code)
         }
+        assertTrue(retired.isEmpty())
         restored.execute(task("close").put("id", id), owner)
+        assertEquals(listOf(pages.first().profile), retired)
         assertEquals(1, restored.resting)
         assertEquals(second, durable.getJSONObject(0).getString("session"))
         for (op in listOf("open", "frame")) {

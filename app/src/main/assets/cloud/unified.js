@@ -962,8 +962,7 @@
       // The pane may be removed synchronously by the parent.
       const body = JSON.stringify({ op: 'close', host: session.host, id, token: session.token })
       if (session.direct) {
-        void window.WutDirect('session', JSON.parse(body)).catch(() => {})
-        return
+        return window.WutDirect('session', JSON.parse(body)).catch(() => {})
       }
       for (const origin of endpoints) fetch(origin + '/v1/session', {
         method: 'POST', keepalive: true, credentials: 'omit', redirect: 'error',

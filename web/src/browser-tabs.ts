@@ -49,7 +49,7 @@ interface Receiver {
   back(): void;
   forward(): void;
   reload(): void;
-  close(): void;
+  close(): void | Promise<unknown>;
   keyboard(): void;
   connection(): Promise<void>;
   visible(value: boolean): void;
@@ -665,7 +665,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     if (pane.dataset.kind === 'cloud') {
       if (action === 'close') { displayFrames.unobserve(frame); cloud.delete(id); save(); }
       const receiver = frame.contentWindow?.wutTab;
-      if (receiver) void Promise.resolve(receiver[action](url)).catch(failed);
+      if (receiver) return Promise.resolve(receiver[action](url)).catch(failed);
       else if (action === 'reload') frame.src = frame.src;
       else if (action !== 'close') failed();
       return;

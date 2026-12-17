@@ -284,6 +284,7 @@ class CloudHostService : Service() {
             val capabilities = withContext(Dispatchers.Default) { HostVideoCapabilities.discover() }
             if (sessions === tabs) tabs.videoCapabilities = capabilities
         }
+        tabs.retireDormant = { HostedWebView.retireProfile(it, mode) }
         tabs.persist = { checkpoint() }
         checkpoint()
         interrupted.forEach { (id, op) -> owner.recorded(id, op) }

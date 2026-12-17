@@ -80,6 +80,7 @@ internal class HostSessions(
     private val dormant = mutableMapOf<String, JSONObject>()
     private val ended = mutableMapOf<String, Long>()
     var persist: suspend () -> Unit = {}
+    var retireDormant: (String) -> Unit = {}
     val resting get() = dormant.size
     fun health() = tabs.values.forEach { it.page.health() }
     fun wakeDisplay() = tabs.values.filterNot { it.muted }.forEach { it.page.wakeDisplay() }
@@ -192,7 +193,10 @@ internal class HostSessions(
     }
 
     fun disconnect(owner: String) {
-        dormant.entries.removeAll { it.value.getString("owner") == owner }
+        dormant.filterValues { it.getString("owner") == owner }.forEach { (id, row) ->
+            dormant.remove(id)
+            retireDormant(row.getString("profile"))
+        }
         tabs.filterValues { it.owner == owner }.keys.toList().forEach(::remove)
     }
 
@@ -264,6 +268,7 @@ internal class HostSessions(
                     // replacement while the encrypted removal is being saved.
                     ended[session] = now()
                     persist()
+                    retireDormant(saved.getString("profile"))
                     return JSONObject()
                 }
                 // Do not open any website on boot or replay an input on reconnect.
@@ -434,6 +439,7 @@ internal class HostSessions(
     }
     override fun close() {
         stopped = true
+        dormant.values.forEach { retireDormant(it.getString("profile")) }
         dormant.clear()
         tabs.keys.toList().forEach(::remove)
         ended.clear()

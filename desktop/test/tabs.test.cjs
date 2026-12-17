@@ -195,3 +195,24 @@ test('a library instance reopens only its own persistent partition', t => {
   assert.equal(reopened.profileId, first.profileId)
   assert.notEqual(reopened.sessionId, first.sessionId)
 })
+
+test('explicit close retires only its partition and a failed write preserves the binding', t => {
+  const saved = store(t)
+  const instance = randomUUID()
+  const first = saved.create(randomUUID(), 'https://game.example', 'main', instance)
+  const sibling = saved.create(randomUUID(), first.url, 'main', randomUUID())
+  const write = saved.save
+  saved.save = () => { throw Error('disk full') }
+  assert.throws(() => saved.retire(first.id), /disk full/)
+  assert.equal(saved.instances.get('main/' + instance), first.profileId)
+  assert.equal(saved.rows.get(first.id), first)
+  saved.save = write
+  assert.equal(saved.retire(first.id), first)
+  assert.equal(saved.retire(first.id), undefined)
+  const restored = new TabStore(path.dirname(saved.file))
+  assert.deepEqual(restored.rows.get(sibling.id), sibling)
+  assert.equal(restored.rows.has(first.id), false)
+  const replacement = restored.create(randomUUID(), first.url, 'main', instance)
+  assert.notEqual(replacement.profileId, first.profileId)
+  assert.notEqual(replacement.sessionId, first.sessionId)
+})
