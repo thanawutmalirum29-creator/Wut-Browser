@@ -150,16 +150,20 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text("Cloud Host")
-            if (mode != HostMode.FULL) Text(if (mode == HostMode.SINGLE) t("Single tab", "โหมดจอเดียว")
+            if (mode != HostMode.FULL) Text(if (mode == HostMode.GUEST) t("Two isolated tabs per start", "โหมดแยก 2 แท็บต่อการเปิดโฮสต์")
                 else t("Text only", "โหมดข้อความ"), color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
             Text(when {
+                state == "ready" && mode == HostMode.GUEST && details.has("capacity") -> {
+                    val free = (details.getInt("capacity") - sessions).coerceAtLeast(0)
+                    t("$sessions open · $free more available this start", "ใช้อยู่ $sessions แท็บ · รอบนี้เปิดเพิ่มได้อีก $free แท็บ")
+                }
                 state == "ready" -> t("Listening · $sessions tabs", "รอการเชื่อมต่อ · $sessions แท็บ")
                 state == "connecting" && listenFailed -> DirectIssue.LISTEN.message(th)
                 state == "connecting" -> t("Preparing private host…", "กำลังเตรียมโฮสต์ส่วนตัว…")
                 state == "failed" -> t("Cannot start this host. Check the network and restart Wut.", "เปิดโฮสต์ไม่ได้ ตรวจเครือข่ายแล้วเปิด Wut ใหม่")
                 state == "permission" -> t("Allow notifications to show Stop.", "อนุญาตการแจ้งเตือนเพื่อแสดงปุ่มหยุด")
-                mode == HostMode.SINGLE -> t("One isolated game tab per start. Stop and turn on again for another tab.",
-                    "โฮสต์เกมได้ครั้งละหนึ่งแท็บในพื้นที่แยก ปิดแล้วเปิดโฮสต์ใหม่เพื่อเปลี่ยนแท็บ")
+                mode == HostMode.GUEST -> t("Two isolated tabs per start. Closing a tab retires its storage until the host restarts.",
+                    "เปิดได้ 2 แท็บแยกข้อมูลกันต่อรอบ แท็บที่ปิดแล้วจะใช้ซ้ำได้เมื่อเปิดโฮสต์รอบใหม่")
                 mode == HostMode.TEXT -> t("No WebView required. One public HTTPS page in text mode. No scripts, games or sign-in.",
                     "ไม่ใช้ WebView เปิดเว็บ HTTPS สาธารณะแบบข้อความได้หนึ่งหน้า ไม่รองรับสคริปต์ เกม หรือการเข้าสู่ระบบ")
                 else -> t("Only paired devices can use your IP, data and battery. Silent tab images or direct video. Stop revokes access.",

@@ -240,13 +240,13 @@ internal class HostedWebView(
         view?.postInvalidateOnAnimation()
     }
 
-    override fun navigate(url: String) {
+    override suspend fun navigate(url: String) {
         require(HostEgress.allowed(url))
         current().loadUrl(url)
         location = url
     }
 
-    override fun history(op: String) {
+    override suspend fun history(op: String) {
         val page = current()
         when (op) {
             "back" -> if (page.canGoBack()) page.goBack()
@@ -255,7 +255,7 @@ internal class HostedWebView(
         }
     }
 
-    override fun resize(height: Int, viewport: HostViewport?) {
+    override suspend fun resize(height: Int, viewport: HostViewport?) {
         if (height == this.height && (viewport == null || viewport == this.viewport)) return
         publisher?.close()
         if (viewport != null && viewport != this.viewport) {

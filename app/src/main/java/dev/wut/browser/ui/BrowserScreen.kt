@@ -880,12 +880,13 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             val status = when {
                 !host.direct -> ""
                 host.issue != null -> host.issue.message(th)
+                host.tabLimit != null -> host.tabLimit.message(th)
                 host.available -> t("Ready", "พร้อมใช้งาน")
                 else -> t("Full", "เต็ม")
             }
             source(host.target, "☁ " + host.target.name, available && host.available,
                 listOf(status, host.details).filter { it.isNotBlank() }.joinToString(" · "))
-            if (available && host.available && host.appShare != null) {
+            if (available && host.issue == null && host.appShare != null) {
                 key(host.target.id, host.deviceCode) { SharedAppReceiver(engine.cloudDirectory.direct, host, th) }
             }
             if (host.canUpdate) {

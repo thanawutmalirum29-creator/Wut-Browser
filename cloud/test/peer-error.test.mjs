@@ -44,7 +44,7 @@ test('browser worker forwards recovery only after authenticating the response to
       else {
         if (mode==='http') return route.fulfill({status:503,headers,json:{error:'recovering'}})
         if (mode==='replayed') return route.fulfill({headers:{...headers,'content-length':String(previous.length)},body:previous})
-        result = {ok:false,error:mode==='unknown' ? 'other' : 'recovering'}
+        result = {ok:false,error:mode==='tampered' ? 'recovering' : mode}
       }
       const iv = randomBytes(12), cipher = createCipheriv('aes-256-gcm',key('response'),iv)
       cipher.setAAD(hash(packet))
@@ -64,6 +64,7 @@ test('browser worker forwards recovery only after authenticating the response to
       catch (error) { return {status:error.status ?? null,error:error.error ?? null} }
     },id)
     assert.deepEqual(await failure(),{status:503,error:'recovering'})
+    for (mode of ['single','guestFull','occupied']) assert.deepEqual(await failure(),{status:429,error:mode})
     for (mode of ['replayed','http','tampered','unknown']) {
       const result = await failure()
       assert.ok(result,mode+' must fail')
@@ -86,6 +87,10 @@ test('native worker forwards the bounded recovery enum but never creates it from
   await window.WutDirect('select',id)
   reply = {status:503,error:'recovering'}
   await assert.rejects(window.WutDirect('session',{op:'frame',host:id}),error => error.error==='recovering')
+  for (const code of ['single','guestFull','occupied']) {
+    reply = {status:429,error:code}
+    await assert.rejects(window.WutDirect('session',{op:'open',host:id}),e => e.status===429 && e.error===code)
+  }
   for (reply of [{status:503},{status:410},{status:503,error:'unknown'}]) {
     await assert.rejects(window.WutDirect('session',{op:'frame',host:id}),error => error.error===undefined)
   }

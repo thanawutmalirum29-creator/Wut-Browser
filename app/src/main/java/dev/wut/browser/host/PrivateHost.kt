@@ -182,9 +182,9 @@ internal class PrivateHost(
         }
     }
 
-    private fun info(handle: String) = JSONObject().put("id", grants.id).put("name", name).put("status", "Online")
+    private fun info(handle: String) = tabs.availability().put("id", grants.id).put("name", name).put("status", "Online")
         .put("appShare", share?.takeIf { it.owner == handle }?.mode ?: if (android.os.Build.VERSION.SDK_INT >= 34) "off" else "unsupported")
-        .put("sessions", tabs.count).put("unbounded", true).put("capacity", JSONObject.NULL).put("rtc", false)
+        .put("rtc", false)
         .put("platform", "Android").put("cores", Runtime.getRuntime().availableProcessors())
 
     private class Reply(val bytes: ByteArray, val receipt: FrameReceipt?)
@@ -311,7 +311,7 @@ internal class PrivateHost(
         }
         val battery = context.getSystemService(android.os.BatteryManager::class.java)
             .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
-        return JSONObject().put("name", name).put("devices", devices).put("tabs", tabs.describe())
+        return tabs.availability().put("name", name).put("devices", devices).put("tabs", tabs.describe())
             .put("appService", android.os.Build.VERSION.SDK_INT >= 34 && AppWindowService.current != null)
             .put("appOwner", share?.owner).put("appMode", share?.mode)
             .put("battery", battery).put("displays", tabs.count).put("dormant", tabs.resting)

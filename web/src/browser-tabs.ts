@@ -76,7 +76,7 @@ const validHost = (value: unknown): value is string =>
   typeof value === 'string' && (value === 'auto' || /^[a-f0-9]{64}$/.test(value));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type Host = { appShare?: string; updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
+type Host = { appShare?: string; tabLimit?: 'guestFull'; updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
   version?: string; swapMiB?: number; freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
@@ -157,12 +157,14 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   let origins: string[] | undefined;
   let discovery: CopyKey = 'findingHosts';
   let available = 0;
+  const tabStatus = (h: Host) => hooks.text(h.unbounded || h.sessions! < h.capacity! ? 'directReady'
+    : h.peer && h.tabLimit === 'guestFull' ? 'guestFull' : 'directBusy');
   const showStatus = () => {
     const summary = hooks.text(discovery) + (available ? ' · ' + available : '');
     get('#cloud-status').textContent = summary;
     const selected = paired.find(h => h.id === picker.value);
     get('#cloud-mode').textContent = selected ? selected.name + ' · ' +
-      (selected.status === 'Online' ? hooks.text('directReady') : hooks.text('directUnavailable')) : summary;
+      (selected.status === 'Online' ? tabStatus(selected) : hooks.text('directUnavailable')) : summary;
     if (!get('#direct-report').hidden) report.render();
     picker.title = hooks.text('compute') + ' · ' + summary;
   };
@@ -380,7 +382,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       };
       const label = document.createElement('span');
       const online = hosts.some(r => r.id === h.id);
-      const ready = online ? hooks.text(h.unbounded || h.sessions! < h.capacity! ? 'directReady' : 'directBusy')
+      const ready = online ? tabStatus(h)
         : h.reason ? directIssue({ reason: h.reason }) : hooks.text('networkOffline');
       label.textContent = [h.name.slice(0, 60), ready].join(' · ');
       if (h.device) {
@@ -682,7 +684,9 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     if (target) inspect(target.id);
     else report.begin();
   }
-  return { attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
+  const guestFull = (id: string) => paired.some(h => h.id === id && h.status === 'Online' &&
+    h.peer && !h.unbounded && h.tabLimit === 'guestFull' && h.sessions! >= h.capacity!);
+  return { attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, guestFull, tested: () => lastTest };
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {

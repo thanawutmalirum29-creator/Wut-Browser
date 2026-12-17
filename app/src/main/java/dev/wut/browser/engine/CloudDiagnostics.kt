@@ -12,6 +12,8 @@ internal enum class DirectIssue(val en: String, val th: String) {
         "ไม่ได้รับคำตอบที่ยืนยันได้ QR อาจถูกใช้แล้ว ถูกสร้างใหม่ หรือคำตอบสูญหาย ตรวจเครื่องที่บันทึกไว้ก่อน"),
     DENIED("Authentication failed. Check device access on the host.", "ยืนยันสิทธิ์ไม่สำเร็จ ตรวจสิทธิ์อุปกรณ์ที่โฮสต์"),
     WSS("Check WebSocket (WSS) access.", "ตรวจว่าเครือข่ายอนุญาต WebSocket (WSS)"),
+    GUEST_FULL("Both isolated tabs have been used. Return to an existing tab. A new QR cannot add another.",
+        "ใช้ครบ 2 แท็บในรอบนี้แล้ว ให้กลับไปแท็บเดิม สแกน QR ใหม่จะไม่เพิ่มแท็บ"),
     RATE("Host busy. Try again later.", "โฮสต์ไม่ว่าง โปรดลองอีกครั้งภายหลัง"),
     STORAGE("Cannot read or save pairing data.", "อ่านหรือบันทึกข้อมูลจับคู่ไม่ได้"),
     OFFLINE("Cannot contact host. Check its connection.", "ติดต่อโฮสต์ไม่ได้ ตรวจเครือข่ายของโฮสต์"),
@@ -45,6 +47,7 @@ internal fun Throwable.directIssue(fallback: DirectIssue = DirectIssue.OFFLINE):
         "recovering" -> DirectIssue.RECOVERING
         "storage" -> DirectIssue.STORAGE
         "denied" -> DirectIssue.DENIED
+        "guestFull" -> DirectIssue.GUEST_FULL
         "busy", "single", "occupied" -> DirectIssue.RATE
         "gone" -> DirectIssue.GONE
         "open" -> DirectIssue.OPEN

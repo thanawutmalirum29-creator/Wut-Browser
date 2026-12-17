@@ -29,8 +29,8 @@ import java.util.concurrent.TimeUnit
 internal fun JSONObject.peerFailure(cause: Exception): JSONObject {
     val code = (cause as? dev.wut.browser.host.HostRejection)?.code
     remove("error")
-    put("status", when (code) { "gone" -> 410; "busy", "single", "occupied" -> 429; "denied" -> 403; else -> 503 })
-    if (code in setOf("recovering", "single", "occupied")) put("error", code)
+    put("status", when (code) { "gone" -> 410; "busy", "single", "guestFull", "occupied" -> 429; "denied" -> 403; else -> 503 })
+    if (code in setOf("recovering", "single", "guestFull", "occupied")) put("error", code)
     return this
 }
 
@@ -94,11 +94,7 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
         if (row.optString("protocol") == "wut-peer-v2") {
             val h = PeerWire.call(row, JSONObject().put("op", "info"), relay, settings::socketFor)
             require(h.getString("id") == row.getString("id") && h.getString("status") == "Online")
-            val route = PeerWire.lastRoute(h.getString("id"))
-            return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { hostName(h) }),
-                "$route · " + h.getInt("sessions") + "/∞ · " + PeerWire.hash(row.getString("token")).take(10),
-                true, true, route = route, deviceCode = PeerWire.hash(row.getString("token")).take(10),
-                appShare = if (h.optString("platform") == "Android") h.optString("appShare", "legacy") else null)
+            return peerMachine(row, h, PeerWire.lastRoute(h.getString("id")))
         }
         prove(row)
         val hosts = send(row, "/v1/hosts").getJSONArray("hosts")
@@ -243,7 +239,8 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
     fun bindNative(id: String): NativeBinding {
         val row = saved().single { it.getString("id") == id }
         val peer = row.optString("protocol") == "wut-peer-v2"
-        check(describe(row).available)
+        val machine = describe(row)
+        if (!machine.available) throw DirectFailure(machine.tabLimit ?: DirectIssue.RATE)
         return NativeBinding(id, peer) { body ->
             val current = saved().single { it.getString("id") == id }
             check(current.getString("token") == row.getString("token") &&
@@ -277,6 +274,18 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
     }
 
     companion object {
+        internal fun peerMachine(row: JSONObject, info: JSONObject, route: String): CloudMachine {
+            val sessions = info.getInt("sessions")
+            val capacity = if (info.optBoolean("unbounded", true)) null else info.getInt("capacity")
+            require(sessions >= 0 && (capacity == null || capacity >= 0))
+            val available = capacity == null || sessions < capacity
+            val code = PeerWire.hash(row.getString("token")).take(10)
+            return CloudMachine(CloudTarget(info.getString("id"), row.optString("alias").ifBlank { hostName(info) }),
+                "$route · $sessions/${capacity ?: "∞"} · $code", available, true, route = route, deviceCode = code,
+                appShare = if (info.optString("platform") == "Android") info.optString("appShare", "legacy") else null,
+                tabLimit = if (!available && info.optString("tabLimit") == "guestFull") DirectIssue.GUEST_FULL else null)
+        }
+
         internal fun hostName(reply: JSONObject) = reply.optString("name")
             .filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }.trim().take(48).ifBlank { "Wut" }
 

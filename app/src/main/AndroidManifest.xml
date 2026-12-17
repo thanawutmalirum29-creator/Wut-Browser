@@ -77,6 +77,7 @@
         </receiver>
         <service android:name=".update.UpdateJobs" android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="false" />
+        <service android:name=".host.GuestPageService" android:process=":cloud_guest" android:exported="false" />
         <service android:name=".host.CloudHostService" android:process=":cloud_host"
             android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"

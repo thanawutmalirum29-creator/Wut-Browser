@@ -13,7 +13,7 @@ import java.util.UUID
 
 /** Choose a renderer before starting the private host process. A remote peer cannot select it. */
 internal enum class HostMode {
-    FULL, SINGLE, TEXT;
+    FULL, GUEST, TEXT;
 
     companion object {
         fun detect(context: Context): HostMode = runCatching {
@@ -27,38 +27,39 @@ internal enum class HostMode {
             if (listOf(WebViewFeature.MULTI_PROFILE, WebViewFeature.DELETE_BROWSING_DATA,
                     WebViewFeature.SERVICE_WORKER_BASIC_USAGE, WebViewFeature.SERVICE_WORKER_FILE_ACCESS,
                     WebViewFeature.SERVICE_WORKER_CONTENT_ACCESS, WebViewFeature.SERVICE_WORKER_BLOCK_NETWORK_LOADS)
-                    .all(WebViewFeature::isFeatureSupported)) FULL else SINGLE
+                    .all(WebViewFeature::isFeatureSupported)) FULL else GUEST
         }.getOrDefault(TEXT)
     }
 }
 
-/** Only :cloud_host may install a process-wide directory or proxy. */
+/** The browser and the two private renderers must never use the same WebView storage. */
 internal object HostDirectory {
     private var configured: HostMode? = null
 
-    private fun inHostProcess(context: Context): Boolean {
-        val process = if (Build.VERSION.SDK_INT >= 28) Application.getProcessName()
-            else context.getSystemService(ActivityManager::class.java).runningAppProcesses
-                ?.firstOrNull { it.pid == Process.myPid() }?.processName
-        return process == context.packageName + ":cloud_host"
-    }
+    private fun processName(context: Context): String? =
+        if (Build.VERSION.SDK_INT >= 28) Application.getProcessName()
+        else context.getSystemService(ActivityManager::class.java).runningAppProcesses
+            ?.firstOrNull { it.pid == Process.myPid() }?.processName
 
     fun prepare(context: Context, mode: HostMode) {
-        check(mode != HostMode.TEXT && inHostProcess(context))
+        val process = processName(context)
+        val second = process == context.packageName + ":cloud_guest"
+        check(if (second) mode == HostMode.GUEST
+            else process == context.packageName + ":cloud_host" && mode != HostMode.TEXT)
         if (configured != null) {
             check(configured == HostMode.FULL && mode == HostMode.FULL)
             return
         }
         // This process has not touched WebView yet. Only retire an exact,
         // previously issued guest namespace. Never walk the owner's directories.
-        val issued = context.getSharedPreferences("wut-guest-storage", Context.MODE_PRIVATE)
+        val issued = context.getSharedPreferences(if (second) "wut-guest-storage-2" else "wut-guest-storage", Context.MODE_PRIVATE)
         val old = issued.getString("suffix", null)
         if (old != null && old.matches(Regex("wut_guest_[0-9a-f]{32}"))) {
             context.getDir("webview_$old", Context.MODE_PRIVATE).deleteRecursively()
             File(context.cacheDir, "webview_$old").deleteRecursively()
             issued.edit().remove("suffix").apply()
         }
-        val suffix = if (mode == HostMode.SINGLE) {
+        val suffix = if (mode == HostMode.GUEST) {
             val name = "wut_guest_" + UUID.randomUUID().toString().replace("-", "")
             check(issued.edit().putString("suffix", name).commit())
             name
@@ -74,6 +75,7 @@ internal object HostDirectory {
     fun finishGuest(context: Context) {
         // A directory suffix is immutable for the lifetime of a WebView process.
         // After service teardown, end only the disposable process, never the browser.
-        if (configured == HostMode.SINGLE && inHostProcess(context)) Process.killProcess(Process.myPid())
+        if (configured == HostMode.GUEST && processName(context) in setOf(
+                context.packageName + ":cloud_host", context.packageName + ":cloud_guest")) Process.killProcess(Process.myPid())
     }
 }

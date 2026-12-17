@@ -1,0 +1,13 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<style>body { background: #276549 }</style>
+<script>
+  const key = location.search
+  document.title = localStorage.getItem(key) || 'fresh'
+  localStorage.setItem(key, 'seen')
+  window.addEventListener('click', () => {
+    document.title = 'tapped'
+    document.body.style.background = '#663399'
+  })
+</script>

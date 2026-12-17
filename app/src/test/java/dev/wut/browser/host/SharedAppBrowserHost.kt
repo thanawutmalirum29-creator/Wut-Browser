@@ -1,0 +1,87 @@
+package dev.wut.browser.host
+
+import java.util.Base64
+import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Local pipe for cloud/scan/shared-apps.mjs. No socket or Android device is required. */
+private class SharedAppBrowserHost : AppWindows {
+    private val grants = PeerGrants()
+    private val apps = mapOf("fixture.clock" to "Clock", "fixture.notes" to "Notes")
+    private val events = JSONArray()
+    private var sharing: AppShare? = null
+    private var visible = false
+    private lateinit var jpeg: String
+    override val ready = true
+
+    override fun open(pkg: String) {
+        events.put("open:$pkg")
+    }
+
+    override suspend fun capture(pkg: String): AppImage? =
+        if (visible) AppImage(1, 320, 180, System.currentTimeMillis(), jpeg) else null
+
+    override fun act(pkg: String, frame: AppImage, x: Double, y: Double, kind: String): Boolean {
+        check(visible && x in 0.45..0.55 && y in 0.45..0.55)
+        events.put("$kind:$pkg")
+        return true
+    }
+
+    private fun info() = JSONObject().put("id", grants.id).put("name", "Phone fixture")
+        .put("platform", "Android").put("status", "Online").put("sessions", 2).put("unbounded", false)
+        .put("capacity", 2).put("tabLimit", "guestFull")
+        .put("appShare", sharing?.mode ?: "off")
+
+    private suspend fun reply(packet: ByteArray): ByteArray {
+        val req = grants.accept(packet)
+        grants.authorize(req)
+        val value = when (req.body.getString("op")) {
+            "pair" -> {
+                check(req.paired)
+                info().put("grant", req.device.key)
+            }
+            "info" -> info()
+            "sharedApp" -> sharing?.execute(req, grants) { grants.checkpoint() }?.also {
+                if (req.body.getString("action") == "leave") events.put("leave")
+            }
+            else -> error("Unexpected browser operation")
+        }
+        val result = if (value == null) JSONObject().put("ok", false).put("error", "denied")
+            else JSONObject().put("ok", true).put("value", value)
+        return PeerWire.seal(grants.id, req.key, result, packet)
+    }
+
+    // Only the test driver can grant or stop sharing. Browser packets always go through PeerGrants.
+    suspend fun command(input: JSONObject): JSONObject {
+        val result = JSONObject()
+        when (val op = input.getString("op")) {
+            "start" -> {
+                jpeg = input.getString("jpeg")
+                val qr = grants.invite(emptyList(), true, PeerWire.hash(input.getString("origin")))
+                result.put("code", qr).put("id", grants.id).put("routeKey", grants.routeKey)
+            }
+            "packet" -> {
+                val bytes = reply(Base64.getDecoder().decode(input.getString("bytes")))
+                result.put("bytes", Base64.getEncoder().encodeToString(bytes))
+            }
+            "view", "control" -> {
+                sharing?.stop()
+                sharing = AppShare(grants.devices.keys.single(), apps, op == "control", this, System::currentTimeMillis)
+            }
+            "visible" -> visible = input.getBoolean("value")
+            "stop" -> { sharing?.stop(); sharing = null }
+            "status" -> result.put("events", events).put("device", grants.devices.keys.single().take(10))
+            else -> error("Unexpected fixture operation")
+        }
+        return result.put("handles", grants.relayHandles())
+    }
+}
+
+fun main() = runBlocking {
+    val host = SharedAppBrowserHost()
+    while (true) {
+        val line = readlnOrNull() ?: break
+        println(host.command(JSONObject(line)))
+    }
+}

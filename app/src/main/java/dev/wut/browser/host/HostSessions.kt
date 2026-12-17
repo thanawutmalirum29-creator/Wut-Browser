@@ -36,14 +36,16 @@ internal data class HostViewport(val width: Int, val height: Int) {
 internal interface HostPage : AutoCloseable {
     val title: String
     val url: String
+    val supportsVideo: Boolean get() = true
+    suspend fun ready() {}
     fun preserve() = close()
     fun health() {}
     fun wakeDisplay() {}
     fun publisher(plan: VideoPlan): TabPublisher = throw HostRejection("unsupported")
     suspend fun thumbnail(): String? = null
-    fun navigate(url: String)
-    fun history(op: String)
-    fun resize(height: Int, viewport: HostViewport?)
+    suspend fun navigate(url: String)
+    suspend fun history(op: String)
+    suspend fun resize(height: Int, viewport: HostViewport?)
     suspend fun input(command: JSONObject): JSONObject
     suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject
 }
@@ -56,6 +58,8 @@ internal class HostRejection(val code: String) : Exception()
  */
 internal class HostSessions(
     private val now: () -> Long,
+    private val mode: HostMode = HostMode.FULL,
+    private val secondGuest: ((String, Int, String) -> HostPage)? = null,
     private val create: (profile: String, height: Int, url: String) -> HostPage,
 ) : AutoCloseable {
     private inner class Tab(val page: HostPage, var seen: Long, val owner: String, val profile: String,
@@ -95,7 +99,7 @@ internal class HostSessions(
         }
     }
     fun restore(saved: JSONArray, owners: Set<String>): Set<String> {
-        check(tabs.isEmpty() && dormant.isEmpty())
+        check(mode == HostMode.FULL && tabs.isEmpty() && dormant.isEmpty())
         val profiles = mutableSetOf<String>()
         val validated = mutableMapOf<String,JSONObject>()
         repeat(saved.length()) { i ->
@@ -134,14 +138,14 @@ internal class HostSessions(
     }
 
     private fun videoRates(tab: Tab, size: HostViewport = tab.videoSize): List<Int> {
-        if (tab.muted || load.level == 2 || tabs.values.any { it !== tab && it.video.active }) return emptyList()
+        if (!tab.page.supportsVideo || tab.muted || load.level == 2 || tabs.values.any { it !== tab && it.video.active }) return emptyList()
         return listOf(15, 30).filter { videoCapabilities.encoders(size, it).isNotEmpty() }
     }
 
     fun dashboard() = JSONArray().apply {
         tabs.forEach { (key,t) ->
             val size = t.videoSize
-            val mode = videoCapabilities.best(size)
+            val mode = if (t.page.supportsVideo) videoCapabilities.best(size) else null
             put(JSONObject().put("key",key).put("title",t.page.title.take(80))
                 .put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)
                 .put("sentFps",if (t.video.active) null else t.sentFrames.rate()).put("video",t.video.active)
@@ -156,6 +160,32 @@ internal class HostSessions(
     }
     private var stopped = false
     val count get() = tabs.size
+
+    // A guest directory is single-use, even after a close or a partial startup.
+    // Reserve synchronously before binding so concurrent opens cannot share it.
+    private var guestsUsed = 0
+    val capacity: Int? get() = when (mode) {
+        HostMode.FULL -> null
+        HostMode.TEXT -> 1
+        HostMode.GUEST -> count + (2 - guestsUsed)
+    }
+    val tabLimit: String? get() = when {
+        mode == HostMode.GUEST && guestsUsed == 2 -> "guestFull"
+        mode == HostMode.TEXT && count > 0 -> "occupied"
+        else -> null
+    }
+
+    fun availability() = JSONObject().put("sessions", count).put("unbounded", capacity == null)
+        .put("capacity", capacity ?: JSONObject.NULL).put("tabLimit", tabLimit)
+
+    private fun newPage(profile: String, height: Int, url: String): HostPage {
+        tabLimit?.let { throw HostRejection(it) }
+        if (mode == HostMode.GUEST) {
+            guestsUsed++
+            if (guestsUsed == 2) return checkNotNull(secondGuest)(profile, height, url)
+        }
+        return create(profile, height, url)
+    }
 
     private fun website(task: JSONObject) = task.getString("url").also { require(HostEgress.allowed(it)) }
     private fun height(task: JSONObject) = task.getInt("height").also {
@@ -263,7 +293,7 @@ internal class HostSessions(
                 if (op != "open") throw HostRejection("gone")
                 val profile = "host-${UUID.randomUUID()}"
                 val h = height(task)
-                val page = create(profile, h, website(task))
+                val page = newPage(profile, h, website(task))
                 Tab(page, now(), owner, profile, task.optString("id"), h).also { tabs[session] = it }
             }
         }
@@ -278,6 +308,8 @@ internal class HostSessions(
         tab.pending++
         try {
             val page = tab.page
+            page.ready()
+            if (tabs[session] !== tab) throw HostRejection("gone")
             val reply = if (op == "frame") {
                 if (hiddenMetadata(task)) tab.video.stop()
                 if (task.has("videoId") && task.optBoolean("metadataOnly")) {
@@ -350,6 +382,9 @@ internal class HostSessions(
                 result.put("sentFps", tab.sentFrames.rate()).put("snapshotLoad", load.level).put("paused", tab.muted)
             }
             return result
+        } catch (e: HostRejection) {
+            if (e.code == "gone" && tabs[session] === tab) remove(session)
+            throw e
         } finally { tab.pending-- }
     }
 

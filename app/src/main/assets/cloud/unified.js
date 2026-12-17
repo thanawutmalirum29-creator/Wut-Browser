@@ -477,7 +477,8 @@
   async function unavailable(error) {
     if (closed) return
     const gone = error?.status === 410
-    if (gone) retired = true
+    const exhausted = direct && ['single', 'guestFull'].includes(error?.error)
+    if (gone || exhausted) retired = true
     if (streaming?.videoId) streaming.fallback?.({ transportFailed:true })
     failures++
     const peerReason = nativePeer() && ({
@@ -496,6 +497,8 @@
       : direct && error?.error === 'recovering' ? tr('Host is restoring this tab. Retrying the same session…', 'Host กำลังกู้คืนแท็บนี้ กำลังลองเซสชันเดิมอีกครั้ง…')
       : direct && error?.error === 'single' ? tr('This host allows one tab per start. Return to its original tab. A new QR cannot free it.',
           'โฮสต์นี้เปิดได้หนึ่งแท็บต่อการเริ่มโฮสต์ ให้กลับไปแท็บแรก สแกน QR ใหม่จะไม่เพิ่มที่ว่าง')
+      : direct && error?.error === 'guestFull' ? tr('Both isolated tabs have been used. Return to an existing tab. A new QR cannot add another.',
+          'ใช้ครบ 2 แท็บในรอบนี้แล้ว ให้กลับไปแท็บเดิม สแกน QR ใหม่จะไม่เพิ่มแท็บ')
       : direct && error?.error === 'occupied' ? tr('This text host already has a tab. Close that tab before retrying.',
           'โฮสต์โหมดข้อความเปิดแท็บอยู่แล้ว ปิดแท็บเดิมก่อนลองอีกครั้ง')
       : error?.status === 429 ? tr('Host busy. Retrying this tab with the saved pairing…', 'โฮสต์ไม่ว่าง กำลังต่อแท็บนี้ด้วยสิทธิ์เดิม ไม่ต้องสแกน QR ใหม่…')
@@ -507,7 +510,7 @@
         : error?.reason || tr('Waiting for the same host…', 'กำลังรอเครื่องเดิม…'))
     status(gone || failures >= 3 ? 'Unreachable' : !session ? 'Offline' : 'Recovering', reason)
     if (error?.status === 429) $('#retry').hidden = false
-    if (direct && error?.error === 'single') return
+    if (exhausted) return
     if (state === 'Unreachable') {
       try {
         const result = await request('/v1/hosts')

@@ -13,6 +13,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.wut.browser.fixtures.LocalNetworkFixture
 import dev.wut.browser.host.HostGateway
+import dev.wut.browser.host.GuestPage
+import dev.wut.browser.host.HostMode
 import dev.wut.browser.host.HostIdentity
 import dev.wut.browser.host.HostRejection
 import dev.wut.browser.host.PeerGrants
@@ -42,6 +44,52 @@ import org.junit.runner.RunWith
  * The gateway peer and the HTTPS document are owned fixtures. No public DNS or user data. */
 @RunWith(AndroidJUnit4::class)
 class AndroidHostDeviceTest {
+    @Test fun twoGuestTabsKeepSeparateStorageImagesAndTaps() = runBlocking {
+        check(BuildConfig.WUT_NETWORK_FIXTURES)
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val editor = context.assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
+        val site = "https://guest.example.test/?" + UUID.randomUUID()
+        val first = "a".repeat(64)
+        val second = "b".repeat(64)
+        val tabs = HostSessions(SystemClock::elapsedRealtime, HostMode.GUEST,
+            secondGuest = { profile, height, url -> GuestPage(context, profile, height, url) }
+        ) { profile, height, url ->
+            HostedWebView(context, profile, height, url, editor, guest = true) { target ->
+                check(target == site)
+                WebResourceResponse("text/html", "utf-8", context.assets.open("guest-tab.html"))
+            }
+        }
+        suspend fun send(id: String, op: String, body: JSONObject = JSONObject()) = withContext(Dispatchers.Main) {
+            tabs.execute(body.put("op", op).put("session", id))
+        }
+        suspend fun picture(id: String, title: String) = withTimeout(30_000) {
+            var frame: JSONObject
+            do {
+                delay(200)
+                frame = send(id, "frame")
+            } while (frame.optString("title") != title || frame.isNull("data"))
+            val bytes = Base64.decode(frame.getString("data"), Base64.DEFAULT)
+            val image = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+            try { assertEquals(360, image.height) } finally { image.recycle() }
+        }
+        try {
+            for (id in listOf(first, second)) {
+                send(id, "open", JSONObject().put("url", site).put("height", 360).put("fps", 1)
+                    .put("view", JSONObject().put("width", 360).put("height", 640)))
+                picture(id, "fresh")
+            }
+            val tap = JSONObject().put("op", "game").put("type", "tap").put("x", 0.5).put("y", 0.5)
+            val response = send(second, "control", JSONObject().put("seq", 1).put("commands", JSONArray().put(tap)))
+            assertTrue(response.getJSONArray("results").getJSONObject(0).getBoolean("ok"))
+            picture(second, "tapped")
+            picture(first, "fresh")
+            send(second, "reload")
+            picture(second, "seen")
+            send(second, "close")
+            picture(first, "fresh")
+        } finally { withContext(Dispatchers.Main) { tabs.close() } }
+    }
+
     @Test fun changingHostFramesSurviveActivityBackgroundAndReturn() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val editor = context.assets.open("cloud/editor.js").bufferedReader().use { it.readText() }

@@ -33,9 +33,9 @@ class HostSessionsTest {
         var rate = 0
         var closed = false
         val allowCapture = CompletableDeferred<Unit>()
-        override fun navigate(url: String) { this.url = url }
-        override fun history(op: String) { error("unexpected") }
-        override fun resize(height: Int, viewport: HostViewport?) {
+        override suspend fun navigate(url: String) { this.url = url }
+        override suspend fun history(op: String) { error("unexpected") }
+        override suspend fun resize(height: Int, viewport: HostViewport?) {
             this.height = height
             if (viewport != null) this.viewport = viewport
         }
@@ -59,6 +59,35 @@ class HostSessionsTest {
 
     private fun control(seq: Int, value: String = "ไทย") = task("control").put("seq", seq)
         .put("commands", JSONArray().put(JSONObject().put("op", "insert").put("text", value)))
+
+    @Test fun failedGuestBindingCannotReplaceOrCloseTheFirstTab() = runBlocking {
+        val tabs = HostSessions({ now }, HostMode.GUEST, secondGuest = { _, _, _ -> throw HostRejection("gone") }) {
+            profile, h, url -> Page(profile, h, url).also(pages::add)
+        }
+        tabs.execute(task("open"))
+        assertTrue(runCatching { tabs.execute(task("open", second)) }.isFailure)
+        assertEquals("guestFull", tabs.tabLimit)
+        assertEquals(1, tabs.capacity)
+        tabs.execute(task("open"))
+        assertFalse(pages.single().closed)
+        tabs.execute(task("close"))
+        assertEquals(0, tabs.capacity)
+        assertTrue(runCatching { tabs.execute(task("open", second)) }.isFailure)
+        assertTrue(pages.single().closed)
+    }
+
+    @Test fun textCapacityReturnsOnCloseAndFullProfilesRemainUnbounded() = runBlocking {
+        assertNull(sessions.capacity)
+        val text = HostSessions({ now }, HostMode.TEXT) { profile, h, url -> Page(profile, h, url) }
+        assertEquals(1, text.capacity)
+        text.execute(task("open"))
+        assertEquals("occupied", text.tabLimit)
+        assertTrue(runCatching { text.execute(task("open", second)) }.isFailure)
+        text.execute(task("close"))
+        assertNull(text.tabLimit)
+        text.execute(task("open", second))
+        text.close()
+    }
 
     @Test fun countsOnlyAcceptedImageWritesOnTheirOwnTabAndExpiresIdleRates() = runBlocking {
         sessions.execute(task("open"))

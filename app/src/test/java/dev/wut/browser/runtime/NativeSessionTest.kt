@@ -39,9 +39,9 @@ class NativeSessionTest {
             object : HostPage {
                 override val title = "Offline"
                 override val url = initial
-                override fun navigate(url: String) = error("navigation")
-                override fun history(op: String) = error("history")
-                override fun resize(height: Int, viewport: HostViewport?) {}
+                override suspend fun navigate(url: String) = error("navigation")
+                override suspend fun history(op: String) = error("history")
+                override suspend fun resize(height: Int, viewport: HostViewport?) {}
                 override suspend fun input(command: JSONObject): JSONObject {
                     edits++
                     return JSONObject().put("ok",true)

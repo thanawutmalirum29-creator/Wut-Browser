@@ -28,6 +28,13 @@ import dev.wut.browser.MainActivity
 import dev.wut.browser.R
 import kotlinx.coroutines.*
 
+internal suspend fun HostTunnel.install(context: Context) {
+    val config = ProxyConfig.Builder().addProxyRule(proxy).removeImplicitRules().build()
+    val applied = CompletableDeferred<Unit>()
+    ProxyController.getInstance().setProxyOverride(config, ContextCompat.getMainExecutor(context)) { applied.complete(Unit) }
+    withTimeout(10_000) { applied.await() }
+}
+
 /** Private, owner-initiated foreground work. Only a local stop action can end the service. */
 class CloudHostService : Service() {
     companion object {
@@ -43,7 +50,6 @@ class CloudHostService : Service() {
     }
 
     private var mode = HostMode.FULL
-    private var singleUsed = false
     private val recoverable get() = Build.VERSION.SDK_INT >= 33 && mode == HostMode.FULL
     private val restart get() = if (recoverable) START_STICKY else START_NOT_STICKY
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -253,34 +259,18 @@ class CloudHostService : Service() {
         }
     }
 
-    private suspend fun applyHostProxy() {
-        val filter = HostTunnel().also { tunnel = it }
-        val config = ProxyConfig.Builder().addProxyRule(filter.proxy).removeImplicitRules().build()
-        val applied = CompletableDeferred<Unit>()
-        ProxyController.getInstance().setProxyOverride(config, ContextCompat.getMainExecutor(this)) { applied.complete(Unit) }
-        withTimeout(10_000) { applied.await() }
-    }
-
     private suspend fun startHost() {
-        if (mode != HostMode.TEXT) applyHostProxy()
+        if (mode != HostMode.TEXT) HostTunnel().also { tunnel = it }.install(this)
         val activation = requireNotNull(owner.activation)
         val saved = if (!recoverable) null else withContext(Dispatchers.IO) { store.hostCheckpoint(activation) }
         val interrupted = owner.interrupted
         if (saved != null) grants.restore(saved.getJSONObject("authority"), interrupted)
         val editor = if (mode == HostMode.TEXT) "" else assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
-        val tabs = HostSessions(SystemClock::elapsedRealtime) { profile, height, url ->
-            when (mode) {
-                HostMode.FULL -> HostedWebView(this, profile, height, url, editor)
-                HostMode.SINGLE -> {
-                    if (singleUsed) throw HostRejection("single")
-                    singleUsed = true
-                    HostedWebView(this, profile, height, url, editor, guest = true)
-                }
-                HostMode.TEXT -> {
-                    if (sessions?.count != 0) throw HostRejection("occupied")
-                    TextHostPage(height, url)
-                }
-            }
+        val tabs = HostSessions(SystemClock::elapsedRealtime, mode,
+            secondGuest = { profile, height, url -> GuestPage(this, profile, height, url) }
+        ) { profile, height, url ->
+            if (mode == HostMode.TEXT) TextHostPage(height, url)
+            else HostedWebView(this, profile, height, url, editor, guest = mode == HostMode.GUEST)
         }
         val retained = if (saved == null) emptySet() else tabs.restore(saved.getJSONArray("tabs"),
             grants.devices.filterValues { !it.paused }.keys)
@@ -374,6 +364,6 @@ class CloudHostService : Service() {
         report()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
-        if (mode == HostMode.SINGLE) HostDirectory.finishGuest(this)
+        if (mode == HostMode.GUEST) HostDirectory.finishGuest(this)
     }
 }

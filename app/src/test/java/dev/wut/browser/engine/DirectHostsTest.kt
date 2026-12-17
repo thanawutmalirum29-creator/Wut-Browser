@@ -10,6 +10,25 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DirectHostsTest {
+    @Test fun guestCapacityOnlyLimitsNewTabsAndKeepsVerifiedAppSharing() {
+        val row = JSONObject().put("token", "c".repeat(64))
+        val info = JSONObject().put("id", "d".repeat(64)).put("name", "Owned").put("platform", "Android")
+            .put("appShare", "view").put("sessions", 1)
+        fun describe() = DirectHosts.peerMachine(row, info, "TCP")
+        assertTrue(describe().available)
+        info.put("unbounded", false).put("capacity", 2)
+        assertTrue(describe().details.contains("1/2"))
+        assertTrue(describe().available)
+        info.put("sessions", 2).put("tabLimit", "guestFull")
+        val full = describe()
+        assertFalse(full.available)
+        assertEquals(null, full.issue)
+        assertEquals(DirectIssue.GUEST_FULL, full.tabLimit)
+        assertEquals("view", full.appShare)
+        assertEquals(429, JSONObject().peerFailure(HostRejection("guestFull")).getInt("status"))
+        assertFalse(JSONObject().peerFailure(Exception("guestFull")).has("error"))
+    }
+
     @Test fun qrReaderAcceptsOnlyWutInvitationsBeforePairing() {
         fun scan(text: String): String {
             val size = 600

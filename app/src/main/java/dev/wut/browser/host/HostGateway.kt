@@ -76,8 +76,7 @@ internal class HostGateway(
 
     private fun metrics(op: String): JSONObject {
         val memory = ActivityManager.MemoryInfo().also { activity.getMemoryInfo(it) }
-        return JSONObject().put("op", op).put("name", "Android · ${identity.id.take(6)}")
-            .put("capacity", JSONObject.NULL).put("unbounded", true).put("sessions", sessions.count)
+        return sessions.availability().put("op", op).put("name", "Android · ${identity.id.take(6)}")
             .put("platform", "Android").put("rtc", false)
             .put("cores", Runtime.getRuntime().availableProcessors())
             .put("totalMiB", memory.totalMem / 1048576).put("freeMiB", memory.availMem / 1048576)
