@@ -93,7 +93,7 @@ class BrowserDeviceTest {
         fun game(body: String): String {
             val id = main { engine.addTab(TEST_URL, isGame = true) }
             ready(id)
-            val html = """<!doctype html><html><head>
+            val html = """<!doctype html><html><head><meta charset="utf-8">
               <meta name="viewport" content="width=device-width,initial-scale=1">
               <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
               <style>button{display:block;width:160px;height:60px}</style></head>
@@ -116,6 +116,28 @@ class BrowserDeviceTest {
             onclick="taps.push('mail');this.remove();document.getElementById('dialog').hidden=false">✉</button>""" +
             invitation.replace("role=", "hidden role="))
         val opened = game(invitation)
+        // Supply only pixels on this tab, using the same anonymous mask as RoomControlsTest.
+        // A read from the foreground window would find the room instead of this envelope.
+        val canvas = game("""<canvas width="574" height="746"
+                style="position:fixed;top:0;left:0;width:min(100vw,76vh);height:auto"></canvas>
+            <script>
+              const page = document.querySelector('canvas'), ctx = page.getContext('2d')
+              ctx.fillStyle='#719cbf'; ctx.fillRect(0,0,574,746)
+              ctx.fillStyle='#fff'; ctx.fillRect(10,575,100,91)
+              ctx.fillStyle='#e43c74'; ctx.fillRect(18,575,84,60)
+              ctx.fillStyle='#fff'
+              for (const rect of [[18,575,32,2],[70,575,32,2],[18,575,2,23],[100,575,2,23]]) ctx.fillRect(...rect)
+              for (const [i,w] of [26,14,7,2].entries()) {
+                ctx.fillRect(18,629-6*i,w,6); ctx.fillRect(102-w,629-6*i,w,6)
+              }
+              ctx.fillStyle='#222536'
+              for (const rect of [[54,589,16,10],[51,593,24,20],[45,603,30,9],[60,609,12,8]]) ctx.fillRect(...rect)
+              page.onclick = event => {
+                const x=event.offsetX*574/page.clientWidth, y=event.offsetY*746/page.clientHeight
+                if (x<10 || x>110 || y<575 || y>666) return taps.push('miss')
+                taps.push('canvas'); page.remove(); document.getElementById('dialog').hidden=false
+              }
+            </script>""" + invitation.replace("role=", "hidden role="))
         val room = game("""<button>เชิญ</button><button id="go">เริ่มเกม</button>
             <script>document.getElementById('go').onclick = function () {
               taps.push(['start','continue','replay'][taps.length])
@@ -123,16 +145,19 @@ class BrowserDeviceTest {
             }</script>""")
         waitFor("No background view is attached to the visible window") {
             main { activity.hasWindowFocus() && engine.roomResident(mail)?.parent == null &&
+                engine.roomResident(canvas)?.parent == null &&
                 engine.roomResident(opened)?.parent == null && engine.roomResident(room)?.isShown == true }
         }
         main { assertTrue(engine.suspendTab(opened)) }
-        val views = main { listOf(mail, opened, room, seed).associateWith { engine.roomResident(it) } }
+        val views = main { listOf(mail, opened, canvas, room, seed).associateWith { engine.roomResident(it) } }
         val result = send(RoomCommand.INVITE)
-        assertEquals("All game tabs, excluding the non-game tab", 3, result.total)
+        assertEquals("All game tabs, excluding the non-game tab", 4, result.total)
         assertEquals("Hidden invitation dispatch: $result, envelope=" + javascript(mail, "taps.join(',')") +
-            ", dialog=" + javascript(opened, "taps.join(',')"), 2, result.sent)
+            ", dialog=" + javascript(opened, "taps.join(',')") +
+            ", canvas=" + javascript(canvas, "taps.join(',')"), 3, result.sent)
         waitFor("Envelope before Join, with no repeated touches") {
             javascript(mail, "taps.join(',')") == "\"mail,join\"" &&
+                javascript(canvas, "taps.join(',')") == "\"canvas,join\"" &&
                 javascript(opened, "taps.join(',')") == "\"join\""
         }
         assertEquals("\"\"", javascript(room, "taps.join(',')"))
@@ -140,7 +165,7 @@ class BrowserDeviceTest {
             assertEquals(room, engine.selectedId)
             assertEquals(setOf(room), engine.visibleIds)
             assertEquals(TabLifecycle.Suspended, engine.tab(opened)?.state)
-            for (id in listOf(mail, opened)) assertNull(engine.roomResident(id)?.parent)
+            for (id in listOf(mail, opened, canvas)) assertNull(engine.roomResident(id)?.parent)
             engine.selectTab(seed)
         }
         waitFor("All games are now in the background") {
@@ -150,10 +175,11 @@ class BrowserDeviceTest {
             RoomCommand.CONTINUE to "start,continue", RoomCommand.REPLAY to "start,continue,replay")) {
             val dispatch = send(command)
             assertEquals("$command on hidden room: $dispatch", 1, dispatch.sent)
-            assertEquals(3, dispatch.total)
+            assertEquals(4, dispatch.total)
             assertEquals("\"$expected\"", javascript(room, "taps.join(',')"))
         }
         assertEquals("\"mail,join\"", javascript(mail, "taps.join(',')"))
+        assertEquals("\"canvas,join\"", javascript(canvas, "taps.join(',')"))
         assertEquals("\"join\"", javascript(opened, "taps.join(',')"))
         main {
             assertEquals(TabLifecycle.Suspended, engine.tab(opened)?.state)
