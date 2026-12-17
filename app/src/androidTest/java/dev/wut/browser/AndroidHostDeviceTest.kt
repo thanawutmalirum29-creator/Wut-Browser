@@ -62,18 +62,30 @@ class AndroidHostDeviceTest {
         suspend fun send(id: String, op: String, body: JSONObject = JSONObject()) = withContext(Dispatchers.Main) {
             tabs.execute(body.put("op", op).put("session", id))
         }
-        suspend fun picture(id: String, title: String) = withTimeout(30_000) {
-            var frame: JSONObject
-            do {
-                delay(200)
-                frame = send(id, "frame")
-            } while (frame.optString("title") != title || frame.isNull("data"))
+        fun label(id: String) = if (id == first) "first" else "second"
+        val slow = androidx.test.platform.app.InstrumentationRegistry.getArguments()
+            .getString("wutSlowAvd") == "true"
+        suspend fun picture(id: String, title: String) {
+            var frame = JSONObject()
+            val ready = withTimeoutOrNull(if (slow) 180_000 else 30_000) {
+                do {
+                    delay(if (slow) 1000 else 200)
+                    frame = send(id, "frame")
+                } while (frame.optString("title") != title || frame.isNull("data"))
+                true
+            }
+            check(ready == true) {
+                "${label(id)} guest expected $title, matchedTitle=${frame.optString("title") == title}, " +
+                    "hasImage=${!frame.isNull("data")}, pending=${frame.optBoolean("framePending")}"
+            }
             val bytes = Base64.decode(frame.getString("data"), Base64.DEFAULT)
             val image = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
             try { assertEquals(360, image.height) } finally { image.recycle() }
+            android.util.Log.i("GuestTest", "${label(id)} guest verified $title and JPEG")
         }
         try {
             for (id in listOf(first, second)) {
+                android.util.Log.i("GuestTest", "Opening ${label(id)} guest")
                 send(id, "open", JSONObject().put("url", site).put("height", 360).put("fps", 1)
                     .put("view", JSONObject().put("width", 360).put("height", 640)))
                 picture(id, "fresh")
