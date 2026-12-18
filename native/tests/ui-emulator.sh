@@ -13,6 +13,12 @@ name="Native_${ANDROID_AVD_HOME##*.}"
 adb start-server
 [[ -z "$(adb devices | tail -n +2 | tr -d '[:space:]')" ]]
 echo no | avdmanager create avd --name "$name" --package "$image" --device pixel_2
+# The default data partition filled during the first Google APIs boot,
+# crashing system_server before the test APK was installed. New lab AVD only.
+config="$ANDROID_AVD_HOME/$name.avd/config.ini"
+sed -i '/^disk.dataPartition.size[[:space:]]*=/d' "$config"
+echo 'disk.dataPartition.size=6144M' >> "$config"
+df -h "$ANDROID_AVD_HOME"
 emulator -accel-check
 emulator -avd "$name" -accel on -port 5554 -cores 2 -memory 4096 -no-window -gpu software \
   -no-snapshot -no-audio -no-boot-anim -no-metrics -camera-back none > "$ANDROID_AVD_HOME/boot.log" 2>&1 &
@@ -25,6 +31,7 @@ previous=
 while ((ready < 8)); do
   if ((SECONDS >= deadline)) || ! kill -0 "$pid" 2>/dev/null; then
     echo "API 37 emulator failed to stabilize"
+    "${device[@]}" shell df -h /data || true
     grep -Ei 'ERROR|PANIC|FATAL|space|accel' "$ANDROID_AVD_HOME/boot.log" | tail -10 || true
     "${device[@]}" logcat -d -b crash | grep -E 'FATAL|system_server|Exception|Caused by' | tail -15 || true
     exit 1
@@ -51,6 +58,9 @@ while ((ready < 8)); do
 done
 [[ "$("${device[@]}" emu avd name | tr -d '\r' | head -1)" == "$name" ]]
 echo "Stable system services on API 37"
+"${device[@]}" shell df -h /data
+free=$("${device[@]}" shell df -k /data | awk 'NR==2 {print $4}')
+[[ $free =~ ^[0-9]+$ ]] && ((free > 524288)) || { echo "Insufficient guest data space"; exit 1; }
 "${device[@]}" shell input keyevent KEYCODE_WAKEUP
 "${device[@]}" shell wm dismiss-keyguard
 bash native/tests/receiver-ui.sh

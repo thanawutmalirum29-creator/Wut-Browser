@@ -32,4 +32,7 @@ curl --retry-connrefused --retry 5 --cacert app/build/generated/networkFixtures/
 "${device[@]}" reverse tcp:18435 tcp:18435
 timeout 180 "${device[@]}" shell am instrument -w -e class dev.wut.browser.NativeReceiverTest \
   dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner | tee "$tmp/result"
-grep -F 'OK (1 test)' "$tmp/result"
+if ! grep -F 'OK (1 test)' "$tmp/result"; then
+  "${device[@]}" logcat -d -s NativeTest:I | tail -12
+  exit 1
+fi

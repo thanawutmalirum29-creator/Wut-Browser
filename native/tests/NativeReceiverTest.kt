@@ -59,6 +59,11 @@ class NativeReceiverTest {
             element(By.text("Android host · Local"))
             element(By.clazz("android.widget.EditText")).text = origin
             element(By.text("Open")).click()
+            var lastStep = "starting receiver"
+            fun progress(step: String) {
+                if (lastStep != step) android.util.Log.i("NativeTest", step)
+                lastStep = step
+            }
             waitUntil("Receiver invitation on the owned TLS origin in a separate Local tab") {
                 val done = CountDownLatch(1)
                 var verified = false
@@ -67,8 +72,15 @@ class NativeReceiverTest {
                     val view = row?.let { tab -> engine.webView(tab.id) }
                     if (row == null || view == null || row.cloud != null || row.profileId == DEFAULT_PROFILE ||
                         row.id != engine.selectedId || row.url != "$origin/#wut-native") {
+                        progress(when {
+                            row == null -> "waiting for new tab"
+                            view == null -> "waiting for WebView"
+                            row.url != "$origin/#wut-native" -> "waiting for receiver URL"
+                            else -> "waiting for separate selected profile"
+                        })
                         done.countDown()
                     } else {
+                        progress("checking invitation field on test origin")
                         view.evaluateJavascript(
                             "location.href === '$origin/#wut-native' && !!document.querySelector('#native-center[open] input[type=password]')"
                         ) { result -> verified = result == "true"; done.countDown() }

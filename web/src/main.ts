@@ -1744,9 +1744,18 @@ $('#import-file').addEventListener('change',async()=>{
   catch{toast(t('importInvalid'));}
 });
 $('#dialog-form').addEventListener('submit',event=>{event.preventDefault();const action=dialogAction;const data=new FormData($<HTMLFormElement>('#dialog-form'));$<HTMLDialogElement>('#dialog').close();if(action)void Promise.resolve(action(data)).catch(()=>toast(t('storageProblem')));});
+// Opening the touch keyboard can move the input before WebKit dispatches
+// click. Only a press that started on the backdrop may dismiss the dialog.
+let pressedBackdrop=false;
+$('#dialog').addEventListener('pointerdown', event => {
+  pressedBackdrop=event.isPrimary && event.target===event.currentTarget;
+},true);
+$('#dialog').addEventListener('pointercancel',()=>{pressedBackdrop=false;});
 $('#dialog').addEventListener('click', event => {
   const dialog = $<HTMLDialogElement>('#dialog');
-  if (event.target !== dialog) return;
+  const backdrop=pressedBackdrop;
+  pressedBackdrop=false;
+  if (event.target !== dialog || !backdrop) return;
   const rect = dialog.getBoundingClientRect();
   if (dialog.querySelector('#new-tab-fields') || event.clientX < rect.left || event.clientX > rect.right ||
       event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
