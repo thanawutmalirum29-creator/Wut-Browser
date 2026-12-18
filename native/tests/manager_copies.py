@@ -40,7 +40,7 @@ async def main():
     users = [int(value) for value in matches[1].split(b",")]
     if len(set(users)) != len(users) or len(users) != (2 if many else 1) or any(not 0 < u < 21474 for u in users):
         raise RuntimeError("Unexpected profile allocation")
-    print("New managed profile" if not many else "New AUTO batch", users, flush=True)
+    print("New managed profile" if not many else "New CLONE + WORK profiles", users, flush=True)
 
     async def marker(uid):
         for _ in range(5):
@@ -63,9 +63,11 @@ async def main():
         proc = await asyncio.create_subprocess_exec(*cmd, approved["pin"], "400", "720", "160", "-",
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE)
         processes.append(proc)
+        owners[proc] = uid
         info, _ = await read_packet(proc.stdout)
         if info["display"] <= 0:
             raise RuntimeError("No private display")
+        print(f"Counter user {uid} on private display {info['display']}", flush=True)
         return proc, info["display"]
 
     async def video(proc, gen):
@@ -79,6 +81,7 @@ async def main():
                 while asyncio.get_running_loop().time() < end:
                     msg, data = await read_packet(proc.stdout)
                     if msg.get("generation") == gen and msg.get("format") == "jpeg" and data.startswith(b"\xff\xd8"):
+                        print(f"Counter JPEG user {owners[proc]}, check {gen}", flush=True)
                         return
 
     async def close(proc):
@@ -87,6 +90,7 @@ async def main():
         processes.remove(proc)
 
     processes = []
+    owners = {}
     try:
         identities = [0, *users]
 
