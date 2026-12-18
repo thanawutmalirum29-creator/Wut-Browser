@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
-internal data class Launchable(val label: String, val installed: Long)
+internal data class Launchable(val label: String, val installed: Long, val game: Boolean = false)
 
 /** The owner picks from launcher apps only. No system UI, home, Wut or arbitrary intents. */
 internal fun launchableApps(context: Context): Map<String, Launchable> {
@@ -40,7 +40,8 @@ internal fun launchableApps(context: Context): Map<String, Launchable> {
             runCatching {
                 val name = activity.applicationInfo.loadLabel(pm).toString()
                     .filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }.trim().take(48)
-                pkg to Launchable(name.ifBlank { pkg },pm.getPackageInfo(pkg,0).lastUpdateTime)
+                pkg to Launchable(name.ifBlank { pkg },pm.getPackageInfo(pkg,0).lastUpdateTime,
+                    activity.applicationInfo.category == ApplicationInfo.CATEGORY_GAME)
             }.getOrNull()
         }.toMap()
 }

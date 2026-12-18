@@ -124,7 +124,7 @@ try {
     const signal = tools.locator('[data-connection]');
     for (const selector of ['[data-connection]', '[data-keys]', '[data-close-pane]']) {
       const b = await tools.locator(selector).boundingBox();
-      assert.ok(b.y >= surface.y + surface.height - 1 && b.x >= 0 && b.x + b.width <= width, 'controls outside the game');
+      assert.ok((b.y >= surface.y + surface.height - 1 || b.y + b.height <= surface.y + 1) && b.x >= 0 && b.x + b.width <= width, 'controls outside the game');
     }
     await signal.click();
     assert.ok(await visible.locator('#details').isVisible());

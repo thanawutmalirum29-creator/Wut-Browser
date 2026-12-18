@@ -15,6 +15,9 @@ const { browserControls, orderedControl } = await import(controls.href).catch(er
 
 export const heights = [144, 240, 360, 480, 720, 1080]
 export const rates = [1, 5, 10, 15, 20, 24, 30, 60]
+const gameView = Object.freeze({width:360, height:800})
+const isPreset = view => ['360x800','360x640','400x720','800x360'].includes(view?.width + 'x' + view?.height)
+const isGame = url => /^https:\/\/(?:[a-z0-9-]+\.)*wolvesville\.com(?=[:/?#]|$)/i.test(url)
 // Older clients do not advertise their CSS pane size.
 function viewport(height, view) {
   if (!view) return { height, width: Math.round(height * 16 / 9) }
@@ -155,6 +158,8 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
   try {
     // Separate process, HOME, user-data directory, site history, worker
     // registration and cache for every tab, including simultaneous opens.
+    let fixedGame = isGame(state.url) || state.view?.fixed === true
+    if (fixedGame && !(state.view?.fixed && isPreset(state.view))) state.view = gameView
     context = await chromium.launchPersistentContext(join(profile, 'data'), {
       ...browserOptions(executablePath, profile, proxy),
       hasTouch: true, viewport: viewport(state.height, state.view), acceptDownloads: false,
@@ -290,6 +295,14 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
         case 'navigate': {
           const url = website(task.url)
           if (!url) throw new Error('invalid')
+          if (isGame(url) && !fixedGame) {
+            await onSurface(async () => {
+              await page.setViewportSize(gameView)
+              fixedGame = true
+              state.view = gameView
+              lastFrame = undefined
+            })
+          }
           await page.goto(url, load)
           break
         }
@@ -298,13 +311,17 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
         case 'reload': await page.reload(load); break
         case 'quality': {
           if (!heights.includes(task.height) || !rates.includes(task.fps)) throw new Error('invalid')
-          const next = viewport(task.height, task.view ?? state.view)
+          const requested = viewport(task.height, task.view ?? state.view)
+          const manual = task.view?.fixed === true
+          if (manual && !isPreset(requested)) throw Error('invalid')
+          const next = manual ? requested : fixedGame ? viewport(task.height, state.view) : isGame(state.url) ? gameView : requested
+          fixedGame ||= isGame(state.url) || manual
           await onSurface(async () => {
             const current = page.viewportSize()
             const changed = current.width !== next.width || current.height !== next.height
             if (changed) await page.setViewportSize(next)
             await measureSurface(cdp, next, changed)
-            if (task.view) state.view = next
+            if (fixedGame || task.view) state.view = fixedGame ? {...next, fixed:true} : next
             state.fps = task.fps
             state.height = task.height
             lastFrame = undefined

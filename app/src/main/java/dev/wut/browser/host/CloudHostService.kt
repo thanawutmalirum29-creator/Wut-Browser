@@ -64,6 +64,7 @@ class CloudHostService : Service() {
     private val network by lazy { getSystemService(ConnectivityManager::class.java) }
     private val writeLock = Mutex()
     private var grants = PeerGrants()
+    private var reusableStart = false
     private var wake: PowerManager.WakeLock? = null
     private var terminating = false
     private var lastSaved: String? = null
@@ -97,8 +98,13 @@ class CloudHostService : Service() {
                 }
                 "stopGames" -> peer?.stopScreens()
                 "shareApps" -> peer?.allowApps(value,intent.getStringExtra("apps").orEmpty(),
-                    intent.getBooleanExtra("control",false))
-                "stopApps" -> peer?.stopApps()
+                    intent.getBooleanExtra("control",false), intent.getBooleanExtra("remember",false))
+                "stopApps" -> revokeApps()
+                "invite" -> {
+                    val host = peer ?: return
+                    if (runCatching { owner.resetPending = true }.isFailure) { stopByOwner(); return }
+                    host.manage(op,value) { owner.resetPending = false; report() }
+                }
                 "boot" -> if (recoverable) owner.option(op, value == "true")
                 "wake" -> owner.option(op, value == "true")
                 "stopTab", "pauseTab", "resumeTab" -> {
@@ -139,7 +145,7 @@ class CloudHostService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == STOP_APPS) {
-            peer?.stopApps()
+            revokeApps()
             if (state == "off") { stopSelf(); return START_NOT_STICKY }
             report()
             return restart
@@ -152,6 +158,7 @@ class CloudHostService : Service() {
         if (state != "off") return restart
         when (intent?.action) {
             START -> {
+                reusableStart = intent.getBooleanExtra("reusable",false)
                 mode = HostMode.entries.firstOrNull { it.name == intent.getStringExtra(MODE) } ?: HostMode.FULL
                 runCatching { owner.start(recoverable) }.getOrElse { stopSelf(); return START_NOT_STICKY }
             }
@@ -184,6 +191,15 @@ class CloudHostService : Service() {
             return START_NOT_STICKY
         }
         return restart
+    }
+
+    private fun revokeApps() {
+        if (runCatching { owner.stopAppsPending = true }.isFailure) { stopByOwner(); return }
+        peer?.stopApps()
+        grants.appApproval = null
+        if (sessions != null) scope.launch {
+            runCatching { checkpoint() }.onSuccess { owner.stopAppsPending = false }
+        }
     }
 
     private fun stopByOwner() {
@@ -272,6 +288,12 @@ class CloudHostService : Service() {
         val saved = if (!recoverable) null else withContext(Dispatchers.IO) { store.hostCheckpoint(activation) }
         val interrupted = owner.interrupted
         if (saved != null) grants.restore(saved.getJSONObject("authority"), interrupted)
+        if (owner.resetPending) {
+            grants.devices.clear()
+            grants.appApproval = null
+            grants.rotateInvitation()
+        } else if (saved == null && reusableStart) grants.rotateInvitation()
+        if (owner.stopAppsPending) grants.appApproval = null
         val editor = if (mode == HostMode.TEXT) "" else assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
         val tabs = HostSessions(SystemClock::elapsedRealtime, mode) { profile, height, url ->
             if (mode == HostMode.TEXT) TextHostPage(height, url)
@@ -294,6 +316,8 @@ class CloudHostService : Service() {
         tabs.retireDormant = { HostedWebView.retireProfile(it, mode) }
         tabs.persist = { checkpoint() }
         checkpoint()
+        if (owner.resetPending) owner.resetPending = false
+        if (owner.stopAppsPending) owner.stopAppsPending = false
         interrupted.forEach { (id, op) -> owner.recorded(id, op) }
         var failures = 0
         while (currentCoroutineContext().isActive && !terminating) {

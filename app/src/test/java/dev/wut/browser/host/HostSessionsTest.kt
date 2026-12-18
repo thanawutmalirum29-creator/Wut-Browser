@@ -60,6 +60,20 @@ class HostSessionsTest {
     private fun control(seq: Int, value: String = "ไทย") = task("control").put("seq", seq)
         .put("commands", JSONArray().put(JSONObject().put("op", "insert").put("text", value)))
 
+    @Test fun onlyExplicitPresetChangesTheGameSize() = runBlocking {
+        fun view(w: Int,h: Int) = JSONObject().put("width",w).put("height",h)
+        sessions.execute(task("open").put("url","https://www.wolvesville.com/?play").put("view",view(610,500)))
+        val page = pages.single()
+        assertEquals(HostViewport(360,800),page.viewport)
+        sessions.execute(task("quality").put("view",view(800,360)))
+        assertEquals(HostViewport.game,page.viewport)
+        sessions.execute(task("quality").put("view",view(800,360).put("fixed",true)))
+        assertEquals(HostViewport(800,360),page.viewport)
+        sessions.execute(task("quality").put("view",view(520,600)).put("height",144))
+        assertEquals(HostViewport(800,360),page.viewport)
+        assertEquals(HostViewport(324,720),HostViewport.game.image(1080))
+    }
+
     @Test fun allRenderersAdmitNewScreensWithoutAnActivationQuota() = runBlocking {
         for (mode in HostMode.entries) {
             val opened = mutableListOf<Page>()

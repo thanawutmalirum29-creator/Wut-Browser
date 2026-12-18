@@ -130,8 +130,9 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
         windowFullscreen = (await desktop.fullscreen('enter')).window;
         if (!windowFullscreen) return;
       } else {
-        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-        if (document.fullscreenElement !== document.documentElement) return;
+        if (document.fullscreenEnabled && !document.fullscreenElement) {
+          await document.documentElement.requestFullscreen().catch(() => {});
+        }
       }
       active = true;
       split = !tabs.current();
@@ -143,7 +144,7 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
       // Let Chromium commit the new hit-test regions of cross-origin frames
       // before exposing a draggable target on top of them.
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-      if (!(desktop ? windowFullscreen : document.fullscreenElement === document.documentElement) || !tabs.panes().size) return;
+      if (!active || desktop && !windowFullscreen || !tabs.panes().size) return;
       ready = true;
       resize();
     } catch { exit(); tabs.failed(); }
@@ -155,11 +156,12 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
   window.addEventListener('wut-keyboard-height', resize);
   window.addEventListener('keydown', event => { if (active && event.key === 'Escape') exit(); });
   return {
+    exit: () => exit(),
     label(text: string) {
       trigger.title = text;
       trigger.setAttribute('aria-label', text);
       ball.setAttribute('aria-label', text);
-      trigger.disabled = !desktop && !document.fullscreenEnabled;
+      trigger.disabled = false;
     },
     update() {
       trigger.hidden = !tabs.panes().size;

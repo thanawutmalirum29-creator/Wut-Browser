@@ -51,6 +51,36 @@ class PeerWireTest {
             PeerWire.grant("45".repeat(32), "ab".repeat(32), seed))
     }
 
+    @Test fun reusableInviteSurvivesRestartButCannotOverwriteOrTransferAppControl() {
+        grants.rotateInvitation()
+        val addresses = listOf("192.168.1.5")
+        val qr = requireNotNull(grants.refreshInvite(addresses,false))
+        val ticket = PeerWire.decode(qr)
+        assertTrue(ticket.getBoolean("reusable"))
+        assertEquals(0,ticket.getLong("expires"))
+        val key = ticket.getString("token")
+        fun pair(seed: String) = PeerWire.seal(grants.id,key,JSONObject().put("at",now)
+            .put("body",JSONObject().put("op","pair").put("seed",seed)))
+        grants.appApproval = PeerGrants.AppApproval("","{}",true)
+        now += 24*60*60*1000
+        val first = grants.accept(pair("01".repeat(32))).device
+        val second = grants.accept(pair("02".repeat(32))).device
+        assertNotEquals(first.handle,second.handle)
+        assertEquals(first.handle,grants.appApproval?.device)
+        assertTrue(runCatching { grants.accept(pair("01".repeat(32))) }.isFailure)
+        assertTrue(runCatching { grants.accept(packet(key,"pair")) }.isFailure)
+        val state = grants.checkpoint()
+        assertFalse(state.toString().contains(key))
+        val restored = PeerGrants { now }
+        restored.restore(state)
+        assertEquals(qr,restored.refreshInvite(addresses,false))
+        assertEquals(first.handle,restored.appApproval?.device)
+        now++
+        restored.rotateInvitation()
+        assertTrue(runCatching { restored.accept(pair("03".repeat(32))) }.isFailure)
+        assertEquals(2,restored.devices.size)
+    }
+
     @Test fun desktopFramesAndUntrustedMetadata() {
         // desktop/host/peer.mjs seal(), 12-byte IVs filled with 19 and 20, respectively.
         val b64 = java.util.Base64.getDecoder()

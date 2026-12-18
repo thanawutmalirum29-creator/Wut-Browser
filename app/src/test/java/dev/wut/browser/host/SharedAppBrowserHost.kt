@@ -58,7 +58,8 @@ private class SharedAppBrowserHost : AppWindows {
         when (val op = input.getString("op")) {
             "start" -> {
                 jpeg = input.getString("jpeg")
-                val qr = grants.invite(emptyList(), true, PeerWire.hash(input.getString("origin")))
+                grants.rotateInvitation()
+                val qr = grants.refreshInvite(emptyList(), true, PeerWire.hash(input.getString("origin")))
                 result.put("code", qr).put("id", grants.id).put("routeKey", grants.routeKey)
             }
             "packet" -> {

@@ -117,7 +117,7 @@ export function command(body) {
       const { width, height } = body.view
       if (![width, height].every(n => Number.isInteger(n) && n >= 64 && n <= 2048) ||
           width * height > 2400000 || width > height * 8 || height > width * 8) return
-      cmd.view = { width, height }
+      cmd.view = { width, height, ...(body.view.fixed === true ? {fixed:true} : {}) }
     }
     cmd.height = body.height ?? 360
     cmd.fps = body.fps ?? 1

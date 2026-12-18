@@ -110,15 +110,21 @@
         const data=JSON.parse(atob(value.peerCode.slice(5).replace(/-/g,'+').replace(/_/g,'/')))
         check(data.protocol==='wut-peer-v2' && data.scope==='tabs' && hex(data.id) && hex(data.token))
         check(Number.isSafeInteger(data.expires) && (data.relayHash === undefined || hex(data.relayHash)))
+        if ('reusable' in data) check(data.reusable === true && data.expires === 0 && data.seededGrant === true)
         return data
       } catch { problem('invalid') }
     })
     await measure(trace,'clock',()=>{
-      if (ticket.expires<=Date.now() || ticket.expires>Date.now()+330000) problem('expired')
+      if (!ticket.reusable && (ticket.expires<=Date.now() || ticket.expires>Date.now()+330000)) problem('expired')
     })
     const origin=await measure(trace,'endpoint',()=>approvedRelay(ticket,value.relay))
-    if (ticket.expires<=Date.now()) await measure(trace,'clock',()=>problem('expired'))
+    if (!ticket.reusable && ticket.expires<=Date.now()) await measure(trace,'clock',()=>problem('expired'))
     const row={id:ticket.id,token:ticket.token,origin,peer:true}
+    // Re-scanning a reusable code keeps the device's current app permissions.
+    if (ticket.reusable && saved.some(r=>r.peer && r.id===row.id && r.origin===origin)) {
+      const prior = await handle({op:'inspect',value:row.id},trace).catch(()=>null)
+      if (prior?.status === 'Online') return prior
+    }
     const seed=toHex(crypto.getRandomValues(new Uint8Array(32)))
     const grant={...row,token:await sha(['wut-peer-v2','grant',row.id,row.token,seed].join('|')),
       alias:saved.find(h=>h.id===row.id)?.alias}
@@ -132,7 +138,7 @@
     await measure(trace,'pair',async()=>{
       // The host can display the invitation while its relay socket is opening.
       // Reuse this scan's seed. A lost acknowledgement may already have spent the ticket.
-      const deadline = Math.min(ticket.expires, Date.now() + 6000)
+      const deadline = ticket.reusable ? Date.now() + 6000 : Math.min(ticket.expires, Date.now() + 6000)
       for (let attempt = 0; ; attempt++) {
         try {
           const ack = await webPeer(row, { op:'pair', name:'Wut Web', seed })

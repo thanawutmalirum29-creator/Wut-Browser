@@ -22,11 +22,20 @@ function detached(executable, directory, launcher) {
 function createSupervisor({ userData, executable, packaged }) {
   const store = state(path.join(userData, 'supervisor'))
   let service, queue = Promise.resolve()
-  const invite = () => store.write('invite-request', { nonce: require('node:crypto').randomUUID() })
+  const invite = () => store.write('invite-request', { nonce: store.intent(), reusable:true })
   const hostStatus = async () => {
     const state = { ...store.status(), service: service ?? null }
     const item = store.read('invite')
-    if (state.status === 'Listening' && item?.revision === store.intent() && item.expires > Date.now() &&
+    if (state.status === 'Listening' && item?.reusable && item.revision === store.intent()) {
+      const {hostState} = await import('../host/state.mjs')
+      const {reusableInvite} = await import('../host/peer.mjs')
+      const machine = await hostState(path.join(store.directory,'machine'))
+      const saved = await machine.loadPeerAuthority(item.revision)
+      if (saved && item.revision === store.intent()) {
+        item.code = reusableInvite(saved.route,item.revision,item.addresses,item.relay,item.relayHash).code
+      }
+    }
+    if (state.status === 'Listening' && item?.revision === store.intent() && (item.reusable || item.expires > Date.now()) &&
         typeof item.code === 'string' && /^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(item.code)) {
       const qr = require('qrcode-generator')(0, 'M')
       qr.addData(item.code)
@@ -51,7 +60,11 @@ function createSupervisor({ userData, executable, packaged }) {
   }
   if (store.intent()) enqueue().catch(() => {})
   return { hostStatus, async inviteHost() {
-    if (store.intent()) invite()
+    if (store.intent()) {
+      // Rotating owner consent stops the old worker and revokes its grants and tabs.
+      store.write('intent',{enabled:true,revision:require('node:crypto').randomUUID()})
+      invite()
+    }
   }, async setHost(enabled) {
     // Persist the owner's revocation synchronously, even while registration is pending.
     store.set(enabled)

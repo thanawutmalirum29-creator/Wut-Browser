@@ -3,15 +3,21 @@ package dev.wut.browser.ui
 import android.content.Context
 import android.view.MotionEvent
 import android.widget.FrameLayout
+import dev.wut.browser.host.HostViewport
 import kotlin.math.roundToInt
 
 /**
- * Keep the virtual page at the aspect ratio of its own slot. The shorter edge
- * of a small tile gets a phone-sized viewport. Android maps all pointers back
- * through the same transform. No clipping, stretch or fixed phone-shaped bars.
+ * Local games use the same logical phone size as Cloud. Android maps touches
+ * through the inverse scale. Ordinary pages can still follow their own slot.
  */
 internal class PaneFrame(context: Context) : FrameLayout(context) {
     var enlarged = false
+    var gameSize: HostViewport? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
     // Command scans last only a few frames. Keep the last laid-out page dimensions
     // so an automatic enlargement never makes a game rebuild its canvas twice.
     var scanning = false
@@ -30,6 +36,13 @@ internal class PaneFrame(context: Context) : FrameLayout(context) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
+        val game = gameSize
+        if (game != null && childCount > 0) {
+            fun dp(size: Int) = MeasureSpec.makeMeasureSpec((size * resources.displayMetrics.density).roundToInt(), MeasureSpec.EXACTLY)
+            getChildAt(0).measure(dp(game.width), dp(game.height))
+            setMeasuredDimension(width, height)
+            return
+        }
         if (!split || childCount == 0 || width == 0 || height == 0) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             return
@@ -58,7 +71,7 @@ internal class PaneFrame(context: Context) : FrameLayout(context) {
         page.pivotY = 0f
         val sx = if (w > 0) width.toFloat() / w else 1f
         val sy = if (h > 0) height.toFloat() / h else 1f
-        val fit = scanning && split
+        val fit = gameSize != null || (scanning && split)
         page.scaleX = if (fit) minOf(sx, sy) else sx
         page.scaleY = if (fit) minOf(sx, sy) else sy
         page.translationX = if (fit) (width - w * page.scaleX) / 2f else 0f

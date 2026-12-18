@@ -136,7 +136,8 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     await button('ปิด').tap()
     await dialog.waitFor({state:'detached'})
     await host('control')
-    await page.tap('#direct-saved .app-entry')
+    await page.tap('#close-cloud')
+    await page.tap('#host-apps-home')
     await button('Clock').tap()
     await picture.tap()
     const tapped = ['leave','open:fixture.clock','tap:fixture.clock']

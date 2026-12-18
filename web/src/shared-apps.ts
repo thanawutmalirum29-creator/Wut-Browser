@@ -13,7 +13,7 @@ export function appButton(host: string, name: string, device: string, mode: stri
     b.onclick = click;
     return b;
   };
-  const entry = button(tr('Open shared apps', 'เข้าแอปที่แชร์'), show);
+  const entry = button(tr('Play host apps', 'เล่นแอปบนโฮสต์'), show);
   entry.className = 'primary app-entry';
   function show() {
     const dialog = document.createElement('dialog');
@@ -77,6 +77,14 @@ export function appButton(host: string, name: string, device: string, mode: stri
         const allow = data.mode==='control';
         message.textContent = allow ? tr('Choose an app to open on the host.','เลือกแอปเพื่อเปิดบนเครื่องโฮสต์')
           : tr('View only. The owner must open the app first.','ดูอย่างเดียว เจ้าของต้องเปิดแอปก่อน');
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.placeholder = tr('Find game or app','ค้นหาเกมหรือแอป');
+        search.setAttribute('aria-label',search.placeholder);
+        if (data.apps.length > 4) list.append(search);
+        search.oninput = () => list.querySelectorAll('button').forEach(b => {
+          b.hidden = !b.textContent?.toLowerCase().includes(search.value.trim().toLowerCase());
+        });
         for (const app of data.apps) {
           if (!valid(app.id) || typeof app.name !== 'string') throw Error();
           list.append(button(app.name.slice(0,64),()=>void launch(app,data.lease,allow)));

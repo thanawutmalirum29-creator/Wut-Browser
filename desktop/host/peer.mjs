@@ -49,7 +49,8 @@ function validate(row) {
     (row.addresses.length || row.relay === true) && row.addresses.every(validAddress))
   const { protocol, scope, id, token, expires, addresses, relay, relayHash } = row
   check(relayHash === undefined || (relay === true && hex(relayHash)))
-  return { protocol, scope, id, token, expires, addresses, relay: relay === true, ...(relayHash ? {relayHash} : {}), seededGrant: row.seededGrant === true }
+  if (row.reusable !== undefined) check(row.reusable === true && expires === 0 && row.seededGrant === true)
+  return { protocol, scope, id, token, expires, addresses, ...(row.reusable ? {reusable:true} : {}), relay: relay === true, ...(relayHash ? {relayHash} : {}), seededGrant: row.seededGrant === true }
 }
 
 function cipherKey(row, replyTo) {
@@ -98,12 +99,24 @@ function frame(packet) {
   return Buffer.concat([size, packet])
 }
 
+// Only the encrypted route secret and owner consent revision can reproduce this invitation.
+export function reusableInvite(route, revision, addresses, relay, relayHash) {
+  check(hex(route) && typeof revision === 'string' && /^[a-f0-9-]{36}$/.test(revision))
+  const key = handle(['wut-peer-v2', 'invitation', route, revision].join('|'))
+  const data = validate({protocol:'wut-peer-v2',scope:'tabs',id:handle(route), token:key, expires:0,
+    seededGrant:true, reusable:true, addresses, relay, relayHash})
+  const code = 'WUT2.' + Buffer.from(JSON.stringify(data)).toString('base64url')
+  check(code.length <= 1205)
+  return {code, expires:0}
+}
+
 export function authority({ pool, metrics, now = Date.now, saved, checkpoint = async () => {}, authorized = () => true }) {
   const routeKey = saved == null ? token() : saved.route
   check(hex(routeKey))
   const id = handle(routeKey)
   const devices = new Map()
   let ticket, expires
+  const validTicket = () => !!ticket && (expires === 0 || expires > now())
   let closed = false, pending = Promise.resolve()
   if (saved != null) {
     check(saved.replayVersion === 2 && hex(routeKey) && Array.isArray(saved.devices))
@@ -145,7 +158,7 @@ export function authority({ pool, metrics, now = Date.now, saved, checkpoint = a
     check(packet.length >= 60 && packet.length <= maxRequest)
     const key = packet.subarray(0, 32).toString('hex')
     const guest = devices.get(key)
-    check(guest || (ticket && key === handle(ticket) && expires > now()))
+    check(guest || (validTicket() && key === handle(ticket)))
     const row = { id, token: guest?.token ?? ticket }
     const { at, body } = open(row, packet)
     check(Number.isSafeInteger(at) && Math.abs(now() - at) <= clockSkew)
@@ -153,9 +166,10 @@ export function authority({ pool, metrics, now = Date.now, saved, checkpoint = a
     let value
     try {
       if (!guest) {
-        check(body.op === 'pair')
+        check(body.op === 'pair' && (expires !== 0 || hex(body.seed)))
         const grant = body.seed === undefined ? token() : peerGrant(id, ticket, body.seed)
-        ticket = null
+        check(!devices.has(handle(grant)))
+        if (expires !== 0) ticket = null
         const device = { token: grant, nonces: new Map(), mutations: new Map(), frameThrough: 0, recoveredFrameThrough: 0 }
         devices.set(handle(grant), device)
         try { await persist() }
@@ -210,8 +224,16 @@ export function authority({ pool, metrics, now = Date.now, saved, checkpoint = a
     id, routeKey, processPacket,
     relayHandles() {
       const handles = [...devices.keys()]
-      if (ticket && expires > now()) handles.push(handle(ticket))
+      if (validTicket()) handles.push(handle(ticket))
       return handles.map(handle).join(',')
+    },
+    async issueReusable(revision, addresses, relay = false, relayHash) {
+      const issued = reusableInvite(routeKey,revision,addresses,relay,relayHash)
+      await persist()
+      check(!closed && authorized())
+      ticket = parseCode(issued.code).token
+      expires = 0
+      return issued
     },
     issue(addresses, relay = false, relayHash) {
       check(!closed && authorized())
@@ -222,7 +244,7 @@ export function authority({ pool, metrics, now = Date.now, saved, checkpoint = a
       check(code.length <= 1205)
       return { code, expires }
     },
-    get active() { return !!ticket && expires > now() },
+    get active() { return validTicket() },
     clear({ forget = true } = {}) {
       closed = true
       devices.clear()
@@ -285,8 +307,9 @@ export async function servePeers({ pool, metrics, owner, relay, report, store })
   }
   register()
   let last, issued
-  const refresh = () => {
-    const request = owner.store.read('invite-request')?.nonce
+  const refresh = async () => {
+    const requestRow = owner.store.read('invite-request')
+    const request = requestRow?.nonce
     if (request !== last || !host.active && issued) {
       const create = request && request !== last
       last = request
@@ -296,14 +319,21 @@ export async function servePeers({ pool, metrics, owner, relay, report, store })
         const ips = [...new Set(Object.values(networkInterfaces()).flat().filter(n => n && !n.internal)
           .map(n => n.address).filter(validAddress))]
         try {
-          issued = host.issue(ips.slice(0,10), !!relay, relay ? handle(relay) : undefined)
-          owner.store.write('invite', { ...issued, revision: owner.revision })
-        } catch { report('Unreachable') }
+          const addresses = ips.slice(0,10), relayHash = relay ? handle(relay) : undefined
+          if (requestRow.reusable === true && request === owner.revision) {
+            issued = await host.issueReusable(request,addresses,!!relay,relayHash)
+            if (stopped || owner.store.intent() !== request) return
+            owner.store.write('invite', {reusable:true, addresses, relay:!!relay, relayHash, revision:request})
+          } else {
+            issued = host.issue(addresses, !!relay, relayHash)
+            owner.store.write('invite', { ...issued, revision: owner.revision })
+          }
+        } catch { if (!stopped) { last = null; report('Unreachable') } }
       }
     }
   }
   report('Listening')
-  const timer = setInterval(() => { refresh(); syncRelay() }, 1000)
+  const timer = setInterval(() => { refresh().catch(() => report('Unreachable')); syncRelay() }, 1000)
   return ({ forget = true } = {}) => {
     stopped = true
     clearInterval(timer)
@@ -396,6 +426,6 @@ export async function call(row, body, relay) {
 export function parseCode(code) {
   check(/^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(code))
   const row = validate(JSON.parse(Buffer.from(code.slice(5), 'base64url')))
-  check(Number.isSafeInteger(row.expires) && row.expires > Date.now() && row.expires <= Date.now() + 660000)
+  if (!row.reusable) check(Number.isSafeInteger(row.expires) && row.expires > Date.now() && row.expires <= Date.now() + 660000)
   return row
 }

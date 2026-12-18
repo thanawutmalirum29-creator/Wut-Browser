@@ -26,10 +26,12 @@ import org.json.JSONObject
 import kotlin.math.abs
 
 @Composable
-internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Boolean) {
+internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Boolean, onExit: (() -> Unit)? = null) {
     fun t(en: String, thai: String) = if (th) thai else en
-    var show by remember { mutableStateOf(false) }
-    Button({ show = true },Modifier.fillMaxWidth()) { Text(t("Open shared apps","เข้าแอปที่แชร์")) }
+    var show by remember { mutableStateOf(onExit != null) }
+    if (onExit == null) Button({ show = true },Modifier.fillMaxWidth()) {
+        Text(t("Play host apps","เล่นแอปบนโฮสต์") + " · " + host.target.name)
+    }
     if (!show) return
     var list by remember { mutableStateOf(emptyList<Pair<String,String>>()) }
     var control by remember { mutableStateOf(false) }
@@ -56,7 +58,7 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
         pressing = false
         reload++
     }
-    fun dismiss() { leave(); show = false }
+    fun dismiss() { leave(); show = false; onExit?.invoke() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { dismiss() }
     LaunchedEffect(reload,selected) {
         if (selected.isEmpty()) {

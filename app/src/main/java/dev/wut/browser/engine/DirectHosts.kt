@@ -166,16 +166,23 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
                 PeerWire.decode(code)
             } catch (_: Exception) { throw DirectFailure(DirectIssue.INVALID) }
             val now = System.currentTimeMillis()
-            if (peer.optLong("expires") <= now) throw DirectFailure(DirectIssue.EXPIRED)
+            if (!peer.optBoolean("reusable") && peer.optLong("expires") <= now) throw DirectFailure(DirectIssue.EXPIRED)
             if (peer.optLong("expires") > now + 660000) throw DirectFailure(DirectIssue.CLOCK)
             if (peer.getJSONArray("addresses").length() == 0) {
                 PeerWire.relayProblem(peer, relay)?.let { throw DirectFailure(it) }
             }
             val id = peer.getString("id")
+            if (peer.optBoolean("reusable")) {
+                saved().find { it.optString("protocol") == "wut-peer-v2" && it.optString("id") == id }?.let {
+                    val existing = discover(it)
+                    if (existing.issue == null) return@withContext existing
+                }
+            }
             val seed = PeerWire.token()
             val seeded = peer.optBoolean("seededGrant")
             val candidate = PeerWire.validate(peer)
             candidate.remove("expires")
+            candidate.remove("reusable")
             candidate.remove("seededGrant")
             candidate.put("token", PeerWire.grant(id, peer.getString("token"), seed))
             saved().find { it.getString("id") == id }?.optString("alias")?.takeIf { it.isNotBlank() }

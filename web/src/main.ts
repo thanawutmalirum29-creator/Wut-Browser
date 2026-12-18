@@ -14,6 +14,7 @@ import './browser-tabs.css';
 import './android-shell.css';
 import { arrange, splitControls } from './split-view';
 import { floatingTabs } from './floating-tabs';
+import { roomActions, setLocalSize } from './room-actions';
 import { initialProfile, observeProfiles, profileList, saveProfile, selectProfile } from './profiles';
 import { createLauncherStore, validateUrl } from './model';
 import { APP_VERSION, createPwaController } from './pwa';
@@ -138,6 +139,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             <div id="direct-saved"></div>
             <div class="ready-actions" hidden>
               <button type="button" class="primary" id="play-now"></button>
+              <button type="button" id="host-apps-now" hidden>${text('hostApps')}</button>
               <button type="button" id="test-host" hidden>${text('testHost')}</button>
             </div>
             <div class="pair-tools">
@@ -208,6 +210,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           </div>
         </details>
         </div>
+        <button type="button" class="quick-tile" id="host-apps-home">
+          ${glyph('M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1')}
+          ${text('hostApps','strong')}
+        </button>
         <button class="quick-tile" id="open-owned-runtime">
           <span class="tile-art orbit" aria-hidden="true"><i></i></span>
           ${glyph('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M9 7C3 10 1 15 3 18s8 2 13-2 7-8 5-10c-1-1-3-1-5-1 M6 6h.01 M19 20h.01')}
@@ -229,6 +235,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       <section data-views="history" hidden><div class="section-heading"><div>${text('history', 'h2')}${text('historyHint', 'p')}</div><button id="clear-history" class="quiet">${text('clearHistory')}</button></div><div class="panel"><ol id="history-list" class="history-list"></ol><p id="history-empty" class="empty" data-i18n="emptyHistory"></p></div></section>
       <section id="workspace-view" data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div id="pane-tabs" class="row" hidden></div>
         <div class="tab-tools">
+          <button type="button" id="change-size" class="icon">${glyph('M3 4h18v16H3zM6 12V7h5M18 12v5h-5')}${text('screenSize','span','class="sr-only"')}</button>
           <button type="button" id="pick-layout" class="icon">${gridIcon}${text('splitLabel','span','class="sr-only"')}</button>
           <button id="floating-screen" class="icon" hidden>${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0')}</button>
           <button id="new-tab" class="icon primary">${glyph('M12 5v14M5 12h14')}${text('newTab','span','class="sr-only"')}</button>
@@ -288,13 +295,18 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
     <div class="handle"></div>
     <form method="dialog"><h2 id="menu-title" tabindex="-1" autofocus>WUT BROWSER</h2><button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
     ${text('menuHint','p')}
-    ${menuItem('library','gameLibrary','M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1')}
-    ${menuItem('cloud','cloudTitle','M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19')}
+    ${menuItem('settings','settings','M3 7h8m4 0h6M3 17h5m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0')}
     ${menuItem('profiles','profileTitle','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a8 5 0 1 1 16 0v2Z')}
     <button data-menu="workspace">${gridIcon}${text('splitLabel')}</button>
     ${menuItem('gaming','gaming','M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6')}
+    ${menuItem('size','screenSize','M3 4h18v16H3zM6 12V7h5M18 12v5h-5')}
+    ${text('gamesHeading','h3')}
+    ${menuItem('library','gameLibrary','M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1')}
+    ${text('cloudHeading','h3')}
+    ${menuItem('apps','hostApps','M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1')}
+    ${menuItem('cloud','cloudTitle','M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19')}
+    ${text('diagnosticHeading','h3')}
     ${menuItem('diagnostics','diagnoseHost','M2 9q10-9 20 0M5 13q7-7 14 0M9 17q3-3 6 0M12 20h.1')}
-    ${menuItem('settings','settings','M3 7h8m4 0h6M3 17h5m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0')}
     ${menuItem('lab','playground','M8 3h8M10 3v8L4 20h16l-6-9V3M7 16h10')}
     <small>${desktop ? 'v' + esc(__DESKTOP_VERSION__) + ' · Desktop' : 'v' + esc(APP_VERSION) + ' · Web Edition'}</small>
   </dialog>
@@ -464,7 +476,19 @@ function renderPanes(): void {
 
   const add = (id: string, label: string) => {
     const button = document.createElement('button');
-    button.textContent = label;
+    const pane = panes.get(id);
+    if (pane) {
+      const title = document.createElement('strong'), subtitle = document.createElement('small');
+      const pieces = label.split(' · ');
+      title.textContent = pieces.at(-1) ?? label;
+      subtitle.textContent = (pane.dataset.kind === 'cloud' ? '☁ ' : '') + pieces.slice(1,-1).join(' · ') + ' · ' + (profiles.find(p=>p.id===activeId)?.name ?? '');
+      button.append(title,subtitle);
+      button.oncontextmenu = e => {
+        e.preventDefault();
+        const target = pane.querySelector<HTMLButtonElement>('[data-close-pane]');
+        if (target) target.click();
+      };
+    } else button.textContent = label;
     button.setAttribute('aria-pressed', String(focusedPane === id));
     button.onclick = () => {
       if (id) focusPane(id); else split.all();
@@ -488,7 +512,8 @@ async function commit(action: () => Promise<unknown>, success?: CopyKey): Promis
 function navigate(next: View): void {
   if (next !== view) {
     $<HTMLDetailsElement>('#cloud-play').open = false;
-    document.body.classList.remove('gaming');
+    if (document.body.classList.contains('floating-tabs')) switcher.exit();
+    document.body.classList.remove('gaming','full-tabs');
     $('#main').scrollTop = 0;
     if (view === 'workspace') $<HTMLInputElement>('#address').value = '';
     window.WutKeyboard.hide();
@@ -747,7 +772,9 @@ function applyPresentation(): void {
   const fullscreen = $<HTMLButtonElement>('#fullscreen');
   fullscreen.disabled = !desktop && !document.fullscreenEnabled;
   fullscreen.title = t((desktop || document.fullscreenEnabled) ? 'fullscreen' : 'fullscreenUnavailable');
-  switcher.label(t((desktop || document.fullscreenEnabled) ? 'floatingScreen' : 'fullscreenUnavailable'));
+  switcher.label(t('floatingScreen'));
+  $('#change-size').title = t('screenSize');
+  $('#change-size').hidden = !panes.size;
   tabs.showStatus();
   $('#play-now').textContent = store.state.cards.some(c => c.id === 'wolvesville' && c.url === 'https://www.wolvesville.com/?play')
     ? t('playWolves') : t('gameLibrary');
@@ -866,6 +893,7 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   pane.querySelector('[data-keys]')?.addEventListener('click', () => tabs.command(pane, 'keyboard'));
   tabs.attach(pane, id, group, url, target, !!restored);
   $('#panes').append(pane);
+  if (target === 'local' && /^https:\/\/(?:[a-z0-9-]+\.)*wolvesville\.com\//i.test(url)) setLocalSize(pane,360,800);
   session.panes.set(id, pane);
   if (group === activeId && (panes.size > 2 || focusedPane)) focusedPane = id;
   if (!restored) {
@@ -884,7 +912,7 @@ async function restoreTabs() {
       }
     } catch { toast(t('tabUnavailable')); }
   }
-  if (desktop && panes.size && view === 'home' && !$<HTMLInputElement>('#address').value) navigate('workspace');
+  if (panes.size && view === 'home' && !$<HTMLInputElement>('#address').value) navigate('workspace');
   else render();
 }
 
@@ -1040,6 +1068,28 @@ for (const sheet of document.querySelectorAll<HTMLDialogElement>('dialog.sheet')
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top) sheet.close();
   });
 }
+function hostApps(host = currentPane()?.dataset.target) {
+  if (view !== 'workspace' && view !== 'home') navigate('home');
+  tabs.hostApps(host);
+}
+const quick = roomActions({
+  panes:()=>panes, current:()=>focusedPane, select:focusPane,
+  workspace:()=>navigate('workspace'), notice:toast, apps:()=>hostApps(),
+  menu:()=>$('#open-menu').click(), split:()=>{ navigate('workspace'); split.show(); },
+  game(mode) {
+    if (mode==='exit') {
+      if (document.body.classList.contains('floating-tabs')) switcher.exit();
+      document.body.classList.remove('gaming','full-tabs');
+      return;
+    }
+    navigate('workspace');
+    if (mode==='floating') $('#floating-screen').click();
+    else document.body.classList.add(mode==='plain'?'gaming':'full-tabs');
+  }
+});
+$('#change-size').onclick = quick.chooseSize;
+$('#host-apps-home').onclick = ()=>hostApps();
+$('#host-apps-now').onclick = ()=>hostApps(tabs.tested());
 $('#pick-layout').onclick = split.show;
 $('#open-menu').onclick = () => {
   window.WutKeyboard.hide();
@@ -1054,7 +1104,9 @@ menu.onclick = event => {
   const action = (event.target as Element).closest<HTMLElement>('[data-menu]')?.dataset.menu;
   if (!action) return;
   menu.close();
-  if (action === 'cloud' || action === 'diagnostics') {
+  if (action === 'apps') hostApps();
+  else if (action === 'size') quick.chooseSize();
+  else if (action === 'cloud' || action === 'diagnostics') {
     if (view !== 'workspace') navigate('home');
     cloudPanel.open = true;
     if (action === 'diagnostics') {
@@ -1074,7 +1126,7 @@ menu.onclick = event => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (cloudPanel.open) cloudPanel.open = false;
-  else document.body.classList.remove('gaming');
+  else document.body.classList.remove('gaming','full-tabs');
 });
 $('#exit-game').onclick = gaming;
 $('#test-host').addEventListener('click', () => {

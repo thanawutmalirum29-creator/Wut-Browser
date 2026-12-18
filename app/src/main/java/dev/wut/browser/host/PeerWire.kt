@@ -43,7 +43,7 @@ internal object PeerWire {
     fun token() = ByteArray(32).also(random::nextBytes).toByteString().hex()
     fun hash(value: String) = value.encodeUtf8().sha256().hex()
     // The receiver can retain this grant before the single-use invitation is spent.
-    // Never persist the ticket or the independently generated receiver seed.
+    // Receivers persist their own grant, never the invitation or the random seed.
     fun grant(id: String, ticket: String, seed: String): String {
         require(hex.matches(id) && hex.matches(ticket) && hex.matches(seed))
         return hash("wut-peer-v2|grant|$id|$ticket|$seed")
@@ -112,6 +112,11 @@ internal object PeerWire {
                 }
                 if (row.has("expires")) it.put("expires", row.getLong("expires"))
                 if (row.opt("seededGrant") == true) it.put("seededGrant", true)
+                if (row.has("reusable")) {
+                    require(row.opt("reusable") == true && row.opt("seededGrant") == true &&
+                        row.opt("expires") is Number && row.getDouble("expires") == 0.0)
+                    it.put("reusable", true)
+                }
             }
     }
 
@@ -277,9 +282,16 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         val mutations = mutableMapOf<String, Long>()
     }
     private var ticket: String? = null
+    private var generation: String? = null
+    val reusable get() = generation != null
+    private fun validTicket() = ticket?.takeIf { reusable || now() < expires }
     var expires = 0L
         private set
     val devices = mutableMapOf<String, Device>()
+    // Local owner choice. An unbound selection is claimed once, by the next
+    // receiver. A second scan cannot take the first device's app permission.
+    data class AppApproval(val device: String, val packages: String, val control: Boolean)
+    var appApproval: AppApproval? = null
     private var recoveredAt = 0L
     private var mutationAfter = 0L
 
@@ -302,7 +314,9 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
                 .put("paused", device.paused).put("nonces", nonces))
         }
         // Never persist one-use invitations or the payloads of user commands.
-        return JSONObject().put("route", routeKey).put("devices", rows)
+        return JSONObject().put("route", routeKey).put("devices", rows).put("qrGeneration", generation)
+            .put("apps",appApproval?.let { JSONObject().put("device", it.device)
+                .put("packages", JSONObject(it.packages)).put("control", it.control) })
             .put("replayVersion", 1).put("mutationAfter", mutationAfter)
     }
 
@@ -349,9 +363,19 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
             require(valid.put(device.handle, device) == null)
         }
         routeKey = route
+        if (state.has("qrGeneration")) {
+            val generation = state.getString("qrGeneration").also { require(PeerWire.hex.matches(it)) }
+            if (interrupted.containsValue("revoke")) rotateInvitation() else useGeneration(generation)
+        }
         recoveredAt = time
         mutationAfter = cutoff
         devices.putAll(valid)
+        state.optJSONObject("apps")?.let {
+            val owner = it.getString("device")
+            if ((owner.isEmpty() && reusable && interrupted.isEmpty()) || devices[owner]?.paused == false) {
+                appApproval = AppApproval(owner, it.getJSONObject("packages").toString(), it.getBoolean("control"))
+            }
+        }
     }
 
     private fun exactLong(value: Any): Long = when (value) {
@@ -391,22 +415,30 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         catch (e: Exception) { forgetInvite(); throw e }
     }
 
+    private fun useGeneration(value: String) {
+        generation = value
+        ticket = PeerWire.hash("wut-peer-v2|invitation|$routeKey|$value")
+        expires = 0L
+    }
+    fun rotateInvitation() = useGeneration(PeerWire.token())
+
     // A changed address list may change the QR image, never its authority or expiry.
     fun refreshInvite(ips: List<String>, relay: Boolean, relayHash: String? = null): String? {
-        val secret = ticket?.takeIf { now() < expires } ?: return null
+        val secret = validTicket() ?: return null
         if (ips.isEmpty() && !relay) return null
         val code = PeerWire.encode(JSONObject().put("protocol", "wut-peer-v2").put("scope", "tabs")
             .put("id", id).put("token", secret).put("expires", expires).put("seededGrant", true)
+            .apply { if (reusable) put("reusable", true) }
             .put("addresses", JSONArray(ips)).put("relay", relay).put("relayHash", relayHash))
         require(code.length <= 1205)
         PeerWire.decode(code)
         return code
     }
-    fun forgetInvite() { ticket = null; expires = 0 }
+    fun forgetInvite() { ticket = null; generation = null; expires = 0 }
     // Hash the opaque wire handles once more. A relay cannot reconstruct
     // the invitation or a device credential from this in-memory filter.
     fun relayHandles(): String = buildList {
-        ticket?.takeIf { now() < expires }?.let { add(PeerWire.hash(PeerWire.hash(it))) }
+        validTicket()?.let { add(PeerWire.hash(PeerWire.hash(it))) }
         devices.values.filterNot { it.paused }.forEach { add(PeerWire.hash(it.handle)) }
     }.joinToString(",")
     data class Request(val device: Device, val body: JSONObject, val key: String, val paired: Boolean,
@@ -419,7 +451,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         require(packet.size in 60..PeerWire.REQUEST)
         val handle = packet.toByteString(0, 32).hex()
         val device = devices[handle]
-        val key = device?.key ?: requireNotNull(ticket?.takeIf { now() < expires && PeerWire.hash(it) == handle })
+        val key = device?.key ?: requireNotNull(validTicket()?.takeIf { PeerWire.hash(it) == handle })
         val message = PeerWire.open(id, key, packet)
         val at = message.getLong("at")
         val time = now()
@@ -427,12 +459,18 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         val body = message.getJSONObject("body")
         if (device == null) {
             require(body.getString("op") == "pair")
+            if (reusable) require(body.has("seed"))
             val grantKey = if (body.has("seed")) PeerWire.grant(id, key, body.get("seed") as String)
                 else PeerWire.token() // pre-0.2.1 receivers
-            forgetInvite()
+            // A replay must never replace a paused grant or clear its nonce history.
+            require(!devices.containsKey(PeerWire.hash(grantKey)))
+            if (!reusable) forgetInvite()
             val name = body.optString("name").filterNot(Char::isISOControl).take(48).ifBlank { "Wut" }
             val grant = Device(grantKey, name, time)
             devices[grant.handle] = grant
+            appApproval?.takeIf { reusable && it.device.isEmpty() }?.let {
+                appApproval = it.copy(device = grant.handle)
+            }
             return Request(grant, body, key, true, at, null)
         }
         // Reject stale requests as before. Durable mutation nonces additionally

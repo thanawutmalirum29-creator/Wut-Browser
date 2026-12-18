@@ -46,6 +46,10 @@ interface Desktop {
 }
 type RemoteState = { url: string; title: string; host: string; status: string };
 interface Receiver {
+  roomReady(): boolean;
+  roomTap(x:number,y:number): Promise<boolean>;
+  gameSize(): {width:number;height:number}|null;
+  setGameSize(width:number,height:number): boolean;
   navigate(url: string): void;
   back(): void;
   forward(): void;
@@ -407,7 +411,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       if (online && h.peer && h.gameScreens && h.device) {
         row.append(gameButton(h.id, h.name, h.device, value => direct('gameScreens', value)));
       }
-      if (online && h.peer && h.appShare && h.device && !desktop) {
+      if (online && h.peer && h.appShare && h.device) {
         row.append(appButton(h.id, h.name, h.device, h.appShare, value => direct('sharedApp', value)));
       }
       row.append(use, test, edit, remove);
@@ -459,6 +463,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       get('.ready-actions').hidden = get('#test-host').hidden =
         !paired.some(h => h.id === lastTest && h.status === 'Online') || !hosts.some(h => h.id === lastTest);
     }
+    get('#host-apps-now').hidden = !paired.some(h => h.id===lastTest && h.appShare && h.status==='Online');
     showStatus();
   }
 
@@ -686,7 +691,37 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     if (target) inspect(target.id);
     else report.begin();
   }
-  return { attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
+  function hostApps(preferred = picker.value) {
+    const rows = paired.filter(h => h.status === 'Online' && h.peer && h.device && h.appShare);
+    const requested = rows.find(h => h.id === preferred);
+    if (!requested && (paired.some(h => h.id === preferred) || !rows.length)) {
+      get<HTMLDetailsElement>('#cloud-play').open = true;
+      void refresh();
+      return;
+    }
+    const entry = (h:Host) => appButton(h.id,h.name,h.device!,h.appShare!,value => direct('sharedApp',value));
+    get<HTMLDetailsElement>('#cloud-play').open = false;
+    if (requested || rows.length === 1) { entry(requested ?? rows[0]).click(); return; }
+    const dialog = document.createElement('dialog');
+    dialog.className = 'room-dialog';
+    const title = document.createElement('h2');
+    title.textContent = document.documentElement.lang === 'th' ? 'เล่นแอปบนโฮสต์' : 'Play host apps';
+    dialog.append(title);
+    for (const row of rows) {
+      const button = document.createElement('button');
+      button.textContent = row.name + ' · ' + row.device;
+      button.onclick = () => { dialog.close(); entry(row).click(); };
+      dialog.append(button);
+    }
+    const close = document.createElement('button');
+    close.textContent = document.documentElement.lang === 'th' ? 'ปิด' : 'Close';
+    close.onclick = () => dialog.close();
+    dialog.append(close);
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+  return { hostApps, attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {
@@ -724,8 +759,11 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
   image.alt = 'QR';
   image.width = 264;
   const buttonInvite = document.createElement('button');
-  buttonInvite.textContent = document.documentElement.lang === 'th' ? 'สร้างรหัสและ QR ใหม่' : 'Generate code and QR';
-  buttonInvite.onclick = () => void bridge.inviteHost().then(() => setTimeout(refresh, 1300));
+  buttonInvite.textContent = document.documentElement.lang === 'th' ? 'เปลี่ยน QR และตัดทุกเครื่อง' : 'Replace QR and revoke all';
+  buttonInvite.onclick = () => {
+    if (confirm(document.documentElement.lang === 'th' ? 'เปลี่ยน QR ตัดทุกเครื่อง และปิดแท็บของผู้รับทั้งหมดใช่ไหม' :
+      'Replace the QR, revoke every device and close all guest tabs?')) void bridge.inviteHost().then(() => setTimeout(refresh, 1300));
+  };
   panel.append(image, code, buttonInvite);
   panel.hidden = true;
   status.after(panel);
