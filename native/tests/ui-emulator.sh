@@ -23,7 +23,9 @@ echo 'vm.heapSize=512' >> "$config"
 echo 'disk.dataPartition.size=6144M' >> "$config"
 df -h "$ANDROID_AVD_HOME"
 emulator -accel-check
-emulator -avd "$name" -accel on -port 5554 -cores 2 -memory 4096 -no-window -gpu swiftshader_indirect -feature -Vulkan \
+graphics=(-gpu swiftshader_indirect -feature -Vulkan)
+if [[ $api == 37.0 ]]; then graphics=(-gpu swangle); fi
+emulator -avd "$name" -accel on -port 5554 -cores 2 -memory 4096 -no-window "${graphics[@]}" \
   -no-snapshot -no-audio -no-boot-anim -no-metrics -camera-back none > "$ANDROID_AVD_HOME/boot.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
@@ -31,11 +33,13 @@ device=(adb -s emulator-5554)
 deadline=$((SECONDS+240))
 ready=0
 previous=
+navigation_ready=0
 while ((ready < 8)); do
   if ((SECONDS >= deadline)) || ! kill -0 "$pid" 2>/dev/null; then
     echo "API $api emulator failed to stabilize"
     "${device[@]}" shell df -h /data || true
     grep -Ei 'ERROR|PANIC|FATAL|space|accel' "$ANDROID_AVD_HOME/boot.log" | tail -10 || true
+    "${device[@]}" logcat -d -b crash | grep -E 'Abort message|Fatal signal|#[0-4]+[[:space:]]+pc' | tail -16 || true
     "${device[@]}" logcat -d -b all | grep -Ei 'Fatal signal|system_server.*died|FATAL EXCEPTION IN SYSTEM PROCESS|SurfaceFlinger.*(fatal|died|failed)|SQLiteFullException|[Ee]rror during boot' | tail -18 || true
     "${device[@]}" logcat -d -b crash | grep -E 'FATAL|system_server|Exception|Caused by' | tail -15 || true
     exit 1
@@ -46,6 +50,19 @@ while ((ready < 8)); do
     ready=0
     echo "Waiting for a stable Android system_server"
     previous=$current
+  fi
+  # API 37 repeatedly aborted surfaceflinger in the
+  # RegionSampling thread on this headless host. Select Android's stock
+  # three-button navigation on this new, name-checked test AVD only.
+  if [[ $api == 37.0 && $navigation_ready == 0 && $current =~ ^[0-9]+$ ]] &&
+      [[ "$(timeout 5 "${device[@]}" emu avd name 2>/dev/null | tr -d '\r' | head -1)" == "$name" ]] &&
+      timeout 6 "${device[@]}" shell cmd overlay list --user 0 2>/dev/null | grep -F 'com.android.internal.systemui.navbar.threebutton' >/dev/null; then
+    if timeout 8 "${device[@]}" shell cmd overlay enable-exclusive --category --user 0 com.android.internal.systemui.navbar.threebutton &&
+        "${device[@]}" shell cmd overlay list --user 0 | grep -F '[x] com.android.internal.systemui.navbar.threebutton'; then
+      navigation_ready=1
+      ready=0
+      echo "Using Android three-button navigation for the empty API 37 test AVD"
+    fi
   fi
   if [[ $current =~ ^[0-9]+$ ]] && timeout 10 "${device[@]}" shell 'test "$(getprop sys.boot_completed)" = 1 &&
        service check power | grep -q ": found" &&
