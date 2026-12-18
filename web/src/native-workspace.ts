@@ -3,8 +3,11 @@ import {proof} from './native-device';
 import {validateUrl} from './model';
 import './native.css';
 
-export function receiverAddress(value:string):string|undefined {
+export function receiverAddress(value:string,desktop=false):string|undefined {
   const raw=value.trim();
+  if(desktop && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/?$/.test(raw)) {
+    try { return new URL(raw).origin+'/#wut-native'; } catch { return; }
+  }
   if(!/^https:\/\/[^/?#@\s]+\/?$/i.test(raw) || /:\/?$/.test(raw) || raw.length>2048) return;
   try {
     const url=new URL(validateUrl(raw));

@@ -571,13 +571,14 @@ async function openNative(){
     window.WutKeyboard.hide();
     if(here){ native.show(); return; }
     const thai=store.state.settings.lang==='th';
-    const hint=thai?'กรอกเฉพาะที่อยู่ HTTPS ของโฮสต์คุณ ตรวจที่อยู่ในแท็บใหม่ก่อนใส่รหัสเครื่องรับ':
-      'Enter only your host’s HTTPS address. Verify it in the new tab before entering your invitation code.';
+    const hint=(thai?'กรอกที่อยู่ HTTPS ของโฮสต์คุณ ตรวจที่อยู่ในแท็บใหม่ก่อนใส่รหัสเครื่องรับ':
+      'Enter your host’s HTTPS address. Verify it in the new tab before entering your invitation code.')+
+      (desktop ? (thai?' โฮสต์ในเครื่องใช้ ':' On this computer you can use ')+'http://127.0.0.1:8341' : '');
     showDialog('Android · Native',
       '<label for="native-host">'+hint+'</label><input id="native-host" name="host" inputmode="url" '+
       'placeholder="https://192.168.1.20:8341" dir="ltr" autocomplete="off" spellcheck="false" maxlength="2048" required>',
       data=>{
-        const url=receiverAddress(String(data.get('host') || ''));
+        const url=receiverAddress(String(data.get('host') || ''),!!desktop);
         if(!url || profile!==activeId) return;
         if(desktop) addPane(url,'Android · Native','local');
         else window.open(url,'_blank','noopener,noreferrer');
@@ -585,7 +586,7 @@ async function openNative(){
     const address=$<HTMLInputElement>('#native-host');
     const submit=$<HTMLButtonElement>('#dialog-form button[type=submit]');
     submit.disabled=true;
-    address.oninput=()=>{submit.disabled=!receiverAddress(address.value);};
+    address.oninput=()=>{submit.disabled=!receiverAddress(address.value,!!desktop);};
   } finally { openingNative=false; }
 }
 $('#native-home').onclick=()=>void openNative();

@@ -36,7 +36,7 @@ try {
   const address=page.locator('#native-host');
   await address.waitFor();
   const submit=page.locator('#dialog-form button[type=submit]');
-  for(const value of ['http://host.lan','https://host.lan:0','https://host.lan:',
+  for(const value of ['http://host.lan','http://127.0.0.1:8341','https://host.lan:0','https://host.lan:',
     'https://user@host.lan','https://host.lan/#secret','https://host.lan/?secret',
     'https://host.lan/../','https://host.lan:99999','https://appassets.androidplatform.net']){
     await address.fill(value);

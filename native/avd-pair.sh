@@ -102,6 +102,9 @@ if ((${#profiles[@]})); then
   python -u qualify.py "${targets[@]}"
 fi
 python -u qualify.py --minutes "${MINUTES:-0}" "${targets[@]}" "${profiles[@]}"
+if [[ ${DESKTOP:-false} == true && $count -ge 2 ]]; then
+  xvfb-run -a node ../desktop/test/native-android.cjs "${targets[@]:0:2}"
+fi
 if [[ ${RECEIVER:-false} == true && $count -ge 2 ]]; then
   for engine in chromium webkit; do
     WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-android.mjs "${targets[@]:0:2}"
