@@ -21,6 +21,13 @@
 | PWA ทั่วไป | test:pwa ผ่านเกณฑ์บน Chromium 156 และ Firefox 153 ทั้งแบบออฟไลน์ที่ไม่ดัก request และแบบปิด HTTP server จริง กรณีวินิจฉัยของ Firefox ที่เปิดการดัก request แล้วจำลองออฟไลน์ล้มเหลว ตามชุดทดสอบเดิมกรณีนี้บันทึกแยก ห้ามนับเป็นผล iPad หรือการเล่นออฟไลน์ |
 | Multi-Host และ PWA | ที่ 53ce60c ใน Cloud ผ่าน Linux Chromium และ WebKit ใช้ Playwright ขนาดหน้าจอ iPad Pro 11 แนวนอน เปิดสอง origin บน loopback ในเบราว์เซอร์เดียวกัน แต่ละ origin มี service worker ที่ active, broker และ AVD Android 11 ของตัวเอง รับภาพได้ทั้งสองหน้า หลังหยุดโปรเซสแรก อีกชุดยังมี launch กับ marker เดิมและรับการแตะได้ ผลนี้ไม่ครอบคลุม LAN ต่างเครื่องหรือ iPadOS |
 
+### ตรวจซ้ำและสิ่งที่กำลังแก้
+
+- [53ce60c](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50303551170) ผ่าน 22 unit tests และ Android 15 หนึ่งและสอง AVD บน KVM ยืนยันการระบุ UID ทั้ง 2 ชุด ขณะเริ่มมี keyboard focus 0 ชุด และหลังแตะตรวจสลับปุ่มได้ เป้า JPEG 5 FPS ช่วงวัด 15 วินาทีที่ broker ได้ 4.47 กับ 4.53 FPS ตรวจบน Chromium ด้วย WebRTC และ WebKit ด้วย JPEG แยกต่างหาก ผ่านตรวจภาพ อินพุต ต่อ WebSocket ใหม่ หยุด bridge แรก รับอินพุตในชุดที่สอง เปิดชุดแรกใหม่ และทดสอบ PWA สอง origin แยกโปรเซสใน runner เดียวกันทั้งสองเอนจิน
+- [b938873](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50303463248) เปิด 8 AVD สดเพื่อทดสอบ 16 ชุด พบ UUID เครื่องว่างขณะลงทะเบียนสองโปรไฟล์พร้อมกัน ก่อนเริ่มส่งภาพ [fdec8ce](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304548845) ใช้ lock และย้ายไฟล์ UUID เมื่อเขียนเสร็จโดยไม่แทนรหัสเดิม ส่ง bridge.jar ผ่านไฟล์ชั่วคราวแยกก่อนย้ายเข้าที่
+- ตรวจเว็บเพิ่มเติมที่ e6eeb9b บน Linux ผ่าน test:storage และ test:browser (130 ข้อ) บน Chromium กับ Firefox และ multi-quality.mjs ด้วย 8 ภาพจำลองบน Chromium กับ WebKit
+- [สถานะงานรายเรื่อง](../PROJECT_STATUS.md) เป็นประมาณการเพื่อวางแผน ตรวจผลจากหลักฐานแต่ละรุ่นก่อนนำไปใช้
+
 ### ขอบเขตของรุ่นในสาขา
 
 - ที่ b938873 ปรับให้ใช้ bitmap ซ้ำเฉพาะระหว่างส่ง JPEG ล้างภาพพื้นหลังก่อนวาดและคืนทรัพยากรเมื่อพัก เพิ่มรายละเอียดวินิจฉัยภาพขาด ใน Cloud ทดสอบ Python ผ่าน 22 ข้อ และ Android 11 สอง AVD บน TCG ตรงกันทุกขั้นตอน รวมถึง restart ช่วงวัด 15 วินาทีได้ 3.67 และ 3.87 FPS

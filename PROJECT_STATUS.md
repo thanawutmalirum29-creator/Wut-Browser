@@ -1,3 +1,19 @@
+# Native Multi-Instance · work/native-multi-instance
+
+**18 ธันวาคม 2569 · ประเมินความคืบหน้ารวมประมาณ 60%** จากขอบเขตที่เจ้าของระบุ รวมงานเชื่อมระบบและตรวจรับที่ยังเหลือ ตัวเลขด้านล่างแสดงประมาณการพัฒนาแต่ละเรื่อง น้ำหนักงานต่างกัน จึงไม่ควรเฉลี่ยเท่ากัน ยังไม่มีเกณฑ์ Master Task ราย Phase ฉบับเต็มในสาขา ดู [หลักฐานตาม commit](native/RESULTS.md) และ [วิธีทดสอบ](native/README.md)
+
+| งาน | ประมาณ | ยืนยันได้แล้ว | งานค้างสำคัญ |
+| --- | ---: | --- | --- |
+| Emulator และ Virtual Display | 90% | Android 11 และ 15 เปิดจอ private สอง AVD พร้อมกันได้ | ตรวจรอบเริ่มต้นหลายโปรไฟล์พร้อมกันและการกู้เมื่อ ADB หลุด |
+| แยกข้อมูล อินพุต และกู้จอ | 85% | รหัสข้อมูลตรงกับภาพ แตะสองนิ้ว ค้างและปล่อยปุ่ม พักภาพ และเริ่มใหม่เฉพาะชุด | ตรวจหน้าต่างข้ามแอป การสลับผู้ใช้ และการหยุดผิดปกติ |
+| ขยาย 1/2/4/8/12/16+ จอ | 65% | ผ่านช่วงสั้นถึง 12 ชุดด้วย Counter | 16 ชุดเคยมีภาพขาดสองจอ ต้องตรวจซ้ำหลังแก้การเริ่มพร้อมกัน ตรวจความสามารถส่งภาพถึงผู้รับหลายจอ |
+| Android Non-root | 65% | ใช้ shell ผ่าน ADB ได้ Android 15 ระบุ UID ปลายทางได้ทั้งสองจอ | ยังต้องเตรียมโปรไฟล์และ ADB เอง ถ้า Android ระบุ UID ไม่ได้จะดูแอปทั่วไปได้อย่างเดียว |
+| Root | 25% | แยกตัวอ่าน zRAM ออกจาก bridge ทดสอบกับ AOSP userdebug | การจัดการโปรไฟล์และทรัพยากรด้วยบริการรูทและการจำกัดสิทธิ์ |
+| Desktop และ Multi-Host | 60% | Electron Linux แสดงภาพ Counter และเว็บรับจากสอง broker ในเครื่องเดียวได้ | Windows เครือข่ายข้ามเครื่องและผังเดียวที่รวมหลาย broker |
+| Web และ iPad PWA | 65% | Chromium และ WebKit ในขนาดจอ iPad กู้การเชื่อมต่อและใช้สอง origin ได้ | ตรวจการติดตั้งและข้อจำกัดบน iPadOS เมื่ออยู่ในขอบเขตที่อนุญาต |
+
+เจ้าของข้ามการทดสอบเครื่องจริงและรอบ 30/60/120 นาที ยังไม่มีผลเกมจริงหรือการตรวจรับ Stable สำหรับงานนี้ ไม่มีการ merge, tag หรือนำขึ้น production รุ่นเผยแพร่เดิมยังเป็น 0.5.6
+
 # Wut Browser 0.5.6 · Live Cloud picture controls
 
 Web and PWA use one capture target per Cloud tab. The shell applies height changes on the existing session to one screen, a selection or all visible streams. Android Snapshot targets 720p in automatic mode on the web. Optional touch priority requests 480p on secondary screens. Data budgets and manual targets retain precedence. Shared Android app windows advertise an optional long-edge limit on the existing grant.
