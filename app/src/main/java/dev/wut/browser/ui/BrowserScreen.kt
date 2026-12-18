@@ -1029,6 +1029,25 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     }
     var game by remember { mutableStateOf(initialGame) }
     var background by remember { mutableStateOf(false) }
+    var nativeHost by remember { mutableStateOf<String?>(null) }
+    nativeHost?.let { address ->
+        val receiver = UrlPolicy.nativeReceiver(address)
+        AlertDialog(onDismissRequest = { nativeHost = null },
+            title = { Text(t("Android host · Local", "โฮสต์ Android · Local")) },
+            text = { Column {
+                Text(t("Enter your host’s HTTPS address. Check the address in the new tab before entering the invitation code.",
+                    "กรอกที่อยู่ HTTPS ของโฮสต์คุณ ตรวจที่อยู่ในแท็บใหม่ก่อนใส่รหัสเครื่องรับ"))
+                WutTextField(th, address, { nativeHost = it }, label = { Text("https://192.168.1.20:8341") },
+                    singleLine = true, isError = address.isNotBlank() && receiver == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
+            } },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (receiver != null && engine.addTab(receiver, isGame = false, cloud = null).isNotBlank()) onDismiss()
+                }, enabled = receiver != null && engine.multiProfileSupported) { Text(t("Open", "เปิด")) }
+            },
+            dismissButton = { TextButton(onClick = { nativeHost = null }) { Text(t("Cancel", "ยกเลิก")) } })
+    }
     val blank = machine == null && libraryGame == null && url.isBlank()
     val validUrl = blank || UrlPolicy.normalize(url) != null
     val selected = machine
@@ -1039,6 +1058,10 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             if (engine.addTab(WOLVESVILLE_URL, isGame = true, select = !background, cloud = selected).isNotBlank()) onDismiss()
         }, Modifier.fillMaxWidth(), enabled = profileAvailable) {
             Text(t("Play Wolvesville", "เล่น Wolvesville") + " · " + (selected?.name ?: "Local"))
+        }
+        if (libraryGame == null) OutlinedButton(onClick = { nativeHost = "" },
+            modifier = Modifier.fillMaxWidth(), enabled = engine.multiProfileSupported) {
+            Text(t("Connect to Android host · Local", "เชื่อมต่อโฮสต์ Android · Local"))
         }
         if (available) machines.orEmpty().filter { it.issue == null && it.appShare != null }.forEach { host ->
             key(host.target.id, host.deviceCode) { SharedAppReceiver(engine.cloudDirectory.direct, host, th, { onDismiss(); playApp(it) }) }

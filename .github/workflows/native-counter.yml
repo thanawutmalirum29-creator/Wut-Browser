@@ -2,10 +2,28 @@ name: Native Android Counter
 on:
   push:
     branches: [work/native-multi-instance]
-    paths: ['native/**', '.github/workflows/native-counter.yml']
+    paths: ['native/**', 'core/**', 'app/**', 'web/**', '.github/workflows/native-counter.yml']
 permissions:
   contents: read
 jobs:
+  android-app:
+    if: contains(github.event.head_commit.message, '[app]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      - run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0' 'platforms;android-36'
+      - run: bash gradlew --console=plain :core:test :app:testDebugUnitTest :app:assembleDebug
   counter:
     if: contains(github.event.head_commit.message, '[counter]')
     runs-on: ubuntu-24.04

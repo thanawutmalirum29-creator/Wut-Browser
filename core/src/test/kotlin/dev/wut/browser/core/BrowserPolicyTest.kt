@@ -4,6 +4,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class BrowserPolicyTest {
+    @Test fun `native receiver accepts only a bare HTTPS origin`() {
+        assertEquals("https://192.168.1.20:8341/#wut-native", UrlPolicy.nativeReceiver("https://192.168.1.20:8341/"))
+        assertEquals("https://host.lan/#wut-native", UrlPolicy.nativeReceiver("HTTPS://HOST.lan:443"))
+        for (url in listOf("localhost", "http://192.168.1.20", "https://appassets.androidplatform.net",
+            "https://name@host.lan", "https://host.lan:0", "https://host.lan:", "https://host.lan:99999",
+            "https://host.lan/?key", "https://host.lan/#secret", "https://host.lan/path",
+            "https://host.lan/../", "file:///tmp")) assertNull(url, UrlPolicy.nativeReceiver(url))
+    }
+
     @Test fun `link upgrades remove the parsed HTTP port without rewriting the URL suffix`() {
         assertEquals("https://example.org/a%2Fb?v=:80#p", UrlPolicy.externalLink("http://example.org:080/a%2Fb?v=:80#p"))
         assertEquals("https://[2001:db8::1]/", UrlPolicy.externalLink("HTTP://[2001:db8::1]:80/"))

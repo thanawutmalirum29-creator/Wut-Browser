@@ -5,6 +5,18 @@ import java.util.Locale
 
 /** App navigation never accepts executable, local-file, credential-bearing or cleartext URLs. */
 object UrlPolicy {
+    /** Receiver invitations are entered inside the owner's site, never in a tab URL. */
+    fun nativeReceiver(input: String): String? {
+        val candidate = input.trim()
+        if (candidate.length > 2048 || !candidate.startsWith("https://", ignoreCase = true)) return null
+        val origin = origin(candidate) ?: return null
+        val uri = URI(candidate)
+        if (uri.rawAuthority.endsWith(':') || uri.host.equals("appassets.androidplatform.net", true) ||
+            uri.host.endsWith(".invalid", true) || uri.rawPath !in listOf("", "/") ||
+            uri.rawQuery != null || uri.rawFragment != null) return null
+        return "$origin/#wut-native"
+    }
+
     /** External intents are untrusted. Never send a cleartext request or open a private asset origin. */
     fun externalLink(input: String): String? {
         if (input.length !in 1..8192 || input != input.trim()) return null
