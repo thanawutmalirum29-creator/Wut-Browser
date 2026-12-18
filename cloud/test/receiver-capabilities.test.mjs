@@ -18,7 +18,7 @@ const v2 = maximum => ({ snapshotV2:true, maxSnapshot:maximum, autoFit:true, tou
 // the shipped receiver's actual requests. It is not a physical Host benchmark.
 // The same suite can run with WUT_RECEIVER_ENGINE=firefox or webkit locally;
 // the existing Cloud CI test glob runs Chromium with its sandbox enabled.
-async function receiver(t, capabilities, preferences = {}, rtc = false, standalone = false, disableDatabase = false, frameDelay = 0) {
+async function receiver(t, capabilities, {target = website, ...preferences} = {}, rtc = false, standalone = false, disableDatabase = false, frameDelay = 0) {
   const browser = await browserType.launch({
     ...(engine === 'chromium' ? { executablePath:process.env.WUT_CHROMIUM, chromiumSandbox:true } : {})
   })
@@ -32,22 +32,22 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
   page.setDefaultTimeout(5000)
   const errors = [], calls = [], serverErrors = [], frames = [], captures = new EventEmitter(), holds = new Set()
   page.on('pageerror',error => errors.push(error.message))
-  const images = await page.evaluate(() => {
+  const images = await page.evaluate(sizes => {
     const canvas = document.createElement('canvas')
     const context = canvas.getContext('2d')
-    return Object.fromEntries([900,960].map(width => {
-      canvas.width = width / 5; canvas.height = 140
-      return [width,['#31a487','#ba7631'].map(color => {
+    return Object.fromEntries(sizes.map(([width,height]) => {
+      canvas.width = width / 5; canvas.height = height / 5
+      return [width+'x'+height,['#31a487','#ba7631'].map(color => {
         context.fillStyle = color; context.fillRect(0,0,canvas.width,canvas.height)
         return canvas.toDataURL('image/jpeg').split(',')[1]
       })]
     }))
-  })
-  for (const [width,values] of Object.entries(images)) images[width] = values.map(data => ({
+  }, target === website ? [[900,700],[960,700]] : [[360,800],[360,640],[400,720],[800,360]])
+  for (const [size,values] of Object.entries(images)) images[size] = values.map(data => ({
     data, hash:createHash('sha256').update(Buffer.from(data,'base64')).digest('base64url') }))
   const nextHold = new Map()
   const sessions = new Map()
-  let offer = capabilities, revision = 0, currentUrl = website, view = {width:900,height:700}
+  let offer = capabilities, revision = 0, currentUrl = target, view = {width:900,height:700}
   t.after(() => { for (const hold of holds) hold.release() })
   const server = createServer((request,response) => {
     const reply = (status,contentType,body) => {
@@ -73,7 +73,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         const capture = body.op === 'frame' && !body.metadataOnly && !body.probe
         // The held image retains the geometry at request time. A retry after
         // a real viewport resize receives an image for the newly fitted view.
-        const variants = images[view.width]
+        const variants = images[view.width+'x'+view.height]
         assert.ok(variants, 'the fixture must generate the requested viewport geometry')
         const image = capture ? variants[tab.frame++ % variants.length] : body.probe ? {hash:variants[tab.frame % variants.length].hash} : {}
         const serialized = JSON.stringify({seq:tab.seq,url:currentUrl,title:'Retained owned page · '+revision,...offer,...image,
@@ -115,7 +115,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
     const storage = standalone ? localStorage : sessionStorage
     if (!storage.getItem(key)) storage.setItem(key,JSON.stringify(saved))
   },{key,saved,standalone})
-  await page.goto(origin+'/unified.html#'+new URLSearchParams({id,host,url:website,lang:'en'}))
+  await page.goto(origin+'/unified.html#'+new URLSearchParams({id,host,url:target,lang:'en'}))
   await page.waitForFunction(() => window.wutTab?.info().status === 'Online')
   await page.locator('#signal').click()
   const document = await page.evaluateHandle(() => window.document)
@@ -325,6 +325,37 @@ test('video availability requires an actual boolean even when the streaming poli
       assert.equal((await r.offered('#rate')).includes('60'),rtc===true)
       await r.unchanged()
     })
+  })
+
+test('fixed game geometry starts on open, follows only deliberate choices and survives receiver reload',
+  {timeout:30000}, async t => {
+    const r = await receiver(t,v2(720),{target:'https://www.wolvesville.com/?play'})
+    // The host retains the view between quality changes. Frame requests
+    // carry capture preferences only, so check the gateway's frame receipt.
+    const capturedView = async () => {
+      const request = await r.capture()
+      return r.frames.find(frame=>frame.request===request).view
+    }
+    const fixed = (width,height)=>({width,height,fixed:true})
+    const initial = fixed(360,800)
+    assert.deepEqual(r.calls.find(call=>call.op==='open').view,initial)
+    assert.equal(await r.page.evaluate(()=>window.wutTab.setGameSize(390,844)),false)
+    for (const [width,height] of [[390,844],[844,390],[768,1024]]) {
+      await r.page.setViewportSize({width,height})
+      assert.deepEqual(await capturedView(),initial)
+    }
+    for (const [width,height] of [[360,640],[400,720],[800,360]]) {
+      const change = await r.operation(body=>body.op==='quality' && body.view?.height===height,
+        ()=>r.page.evaluate(([w,h])=>window.wutTab.setGameSize(w,h),[width,height]))
+      assert.deepEqual(change.view,fixed(width,height))
+      assert.deepEqual(await capturedView(),change.view)
+    }
+    await r.page.reload()
+    await r.page.waitForFunction(()=>window.wutTab?.info().status==='Online')
+    await r.page.locator('#signal').click()
+    assert.deepEqual(await capturedView(),fixed(800,360))
+    assert.deepEqual((await r.stored()).gameSize,fixed(800,360))
+    await r.retained()
   })
 
 test('saved targets survive a receiver reload without replacing the session or the website viewport',
