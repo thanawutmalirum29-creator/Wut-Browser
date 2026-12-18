@@ -4,7 +4,7 @@
 
 ## สรุปสำหรับเจ้าของ
 
-เปิด Counter พร้อมกันได้ 18 ชุดบนเครื่องจำลอง 9 ตัว แต่ละตัวมีสองพื้นที่เก็บข้อมูลแยกกัน ตรวจภาพและการแตะจากเครื่องรับแล้ว ตัวเลขนี้บอกจำนวนชุดของแอปทดสอบ ไม่ได้บอกว่าเปิดเกมจริงพร้อมกันได้กี่ชุด บน Android 15 เคยลองรีบูตเครื่องจำลองหนึ่งตัวแล้วข้อมูลเดิมกลับมา อีกตัวไม่เริ่มใหม่ตาม
+[ผลล่าสุดผ่าน](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312070175/job/155192615202) เปิด Counter พร้อมกันได้ 18 ชุดบนเครื่องจำลอง 9 ตัว แต่ละตัวมีสองพื้นที่เก็บข้อมูลแยกกัน สลับจำนวนจอที่เห็นจาก 18 → 16 → 12 → 8 → 4 → 2 → 1 → 18 ได้ทั้ง Chromium และ WebKit ขณะทั้ง 18 ชุดทำงานอยู่ตลอด แตะจอสุดท้ายแล้วเพิ่มเฉพาะยอดของจอนั้น ตัวเลขนี้บอกจำนวนชุดของแอปทดสอบ ไม่ได้บอกว่าเปิดเกมจริงพร้อมกันได้กี่ชุด บน Android 15 เคยลองรีบูตเครื่องจำลองหนึ่งตัวแล้วข้อมูลเดิมกลับมา อีกตัวไม่เริ่มใหม่ตาม
 
 เมนูเชื่อมต่อใน Wut เปิดถึงช่องรหัสเชิญได้แล้วบนเครื่องจำลอง Android API 35 และ 37.0 ขั้นตอนนี้ตรวจการเปิดหน้าเว็บด้วยโปรไฟล์ใหม่ ส่วนการส่งภาพและการแตะตรวจแยกต่างหากบนเครื่องรับที่ระบุในแต่ละรอบ
 
@@ -23,8 +23,9 @@
 | --- | --- | --- | --- | --- |
 | [22810f3](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50306659026) | 16 ชุด / 8 AVD | 3.67–4.07 FPS | 35–41 ภาพต่อจอ ห่างสูงสุด 618 ms | 13–17 ภาพต่อจอ ห่างสูงสุด 1,277 ms |
 | [ec4dc50](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50307610526) | 18 ชุด / 9 AVD | 3.60–4.00 FPS | 31–41 ภาพต่อจอ ห่างสูงสุด 766 ms | 14–17 ภาพต่อจอ ห่างสูงสุด 1,358 ms |
+| [9343260](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312070175) | 18 ชุด / 9 AVD เปลี่ยนผังครบ | 3.33–4.07 FPS | 34–39 ภาพต่อจอ ห่างสูงสุด 780 ms | 12–15 ภาพต่อจอ ห่างสูงสุด 1,428 ms |
 
-ทั้งสองรอบใช้ Android 11 เครื่องละ user 0 กับ managed profile รหัสภาพตรงครบทุกจอ ช่วงวัดไม่มีจอหยุด ไม่มีช่องว่างเกิน 5 วินาทีที่ broker ผ่านการเริ่มใหม่เฉพาะชุดแรก ส่วนการแตะที่เครื่องรับเพิ่มยอดเฉพาะชุดสุดท้าย การควบคุม Android 11 จำกัดเฉพาะ APK ทดสอบที่ตรวจตรงทุกไบต์ ไม่มีผลเกมหรือ hardware encoder จากตารางนี้
+ทั้งสามรอบใช้ Android 11 เครื่องละ user 0 กับ managed profile รหัสภาพตรงครบทุกจอ ช่วงวัดไม่มีจอหยุด ไม่มีช่องว่างเกิน 5 วินาทีที่ broker ผ่านการเริ่มใหม่เฉพาะชุดแรก ส่วนการแตะที่เครื่องรับเพิ่มยอดเฉพาะชุดสุดท้าย การควบคุม Android 11 จำกัดเฉพาะ APK ทดสอบที่ตรวจตรงทุกไบต์ ไม่มีผลเกมหรือ hardware encoder จากตารางนี้
 
 - [b352753](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50307059969) ผ่าน Android 15 บน KVM สอง AVD ระบุ UID ได้ 2/2 ตัด transport ด้วย `adb -s emulator-5554 reconnect` กู้จอผ่านสิทธิ์เดิมทั้ง Chromium (WebRTC) และ WebKit (JPEG) marker กับยอดแตะเดิม ไม่ส่งอินพุตซ้ำ อีกจอมี launch เดิมและ frames เพิ่ม ตรวจการปิด bridge แล้วเปิดเองแยกต่างหาก ทั้งสองเอนจินผ่านการหยุด broker แรกในสองหน้า PWA บน loopback งาน Windows 2025 ผ่าน Electron ใน Local partition กับ **ภาพจำลอง** 18 จอและพักเฉพาะจอแรก
 - [30567e5](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50307465795) ผ่าน Counter 1/2/4 ชุด Android 11, ปิดบัง FLAG_SECURE และหยุดภาพกับอินพุตเมื่อดับจอ ตัวอ่านแยกอ่าน zRAM 77,824 ไบต์แล้วปิดได้ ไม่พบ GPU ที่รองรับ ใช้ AOSP su สร้าง managed profile บน AVD แรกและ shell บน AVD ที่สอง ติดตั้งด้วยสิทธิ์ shell เท่านั้น ADB เป็น UID 2000 และ SELinux Enforcing
@@ -49,6 +50,7 @@
 - [c88cc0b · API 37.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50310969263/job/155188829448) ล้มก่อนเริ่มทดสอบเมนู SurfaceFlinger ได้รับ SIGABRT ใน RegionSampling ทำให้ workflow ที่มีสองรุ่นแสดง failure แม้งานย่อย API 35 ผ่าน
 - [0a6df95 · API 37.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312597096/job/155194407052) ผ่าน NativeReceiverTest 1 ข้อ 25.351 วินาทีด้วยเงื่อนไขเดียวกับ API 35 ใช้ ANGLE software และเปิดแถบนำทางสามปุ่มของ Android เฉพาะ AVD ใหม่ที่ตรวจชื่อแล้ว ระบบรายงานบริการพร้อมและ /data ว่าง 4.8 GiB ไม่ได้แยกทดสอบว่าการตั้งค่าข้อใดเป็นสาเหตุของผลที่เปลี่ยนไป ไม่มีการเปลี่ยนการตั้งค่าเครื่องผู้ใช้หรือ workflow เผยแพร่
 - [361bb04](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50309821842) ช่วงวัด 18 จอและการเปลี่ยนผังเป็น 16 จอใน Chromium ผ่าน ขั้นถัดไปตัวตรวจ HTMLImageElement.decode() ได้ EncodingError ขณะสลับ JPEG จึงไม่บันทึกรอบนี้ในตารางผ่าน ปรับที่ 9343260 ให้อ่านเฟรมแรกที่โหลดใหม่หลังเปลี่ยนผังโดยตรงใน load หรือ requestVideoFrameCallback หากโหลดผิด รหัสไม่ตรง หรือไม่ได้เฟรมใหม่ยังถือว่าไม่ผ่าน
+- [9343260 · รอบแก้ไข](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312070175/job/155192615202) ผ่าน Android 11 และ Counter ที่เปิดพร้อมกัน 18 ชุดตลอดการสลับผัง ตรวจภาพที่เครื่องรับจากทั้งสองเอนจินครบทุกขนาด ไม่พบ marker ผิดช่อง ทั้ง 18 ชุดมี launch เดิมและ frames เพิ่มหลังสลับผัง ไม่มีปุ่มหรือนิ้วค้าง ทดสอบเริ่มชุดแรกใหม่แยกต่างหากที่ broker ใช้เวลาเตรียม AVD และบิลด์แยกจากช่วงวัด 15 และประมาณ 10 วินาทีต่อเอนจิน WebKit ได้ประมาณ 1.2–1.5 ภาพต่อวินาทีต่อจอในผัง 18 จอ ยังสรุปความลื่นของเกมไม่ได้
 - Cloud Linux ที่ 9343260 ผ่านการสลับโปรไฟล์ที่เครื่องรับสอง broker จำลองบน Chromium และ WebKit ล้างรายการโฮสต์ที่ค้นพบ ชื่อชุดในกล่องจัดการ และภาพเดิม โดยยังไม่ส่งคำขอยืนยันตัวตนของโปรไฟล์ใหม่ ผ่าน test:keyboard ทั้งสองเอนจิน, test:tabs, test:storage และ test:hosting ส่วน multi-quality.mjs ที่ c88cc0b ใช้แหล่งภาพจำลอง 8 ชุด ผ่านการสลับแท็บ คีย์บอร์ด หมุนจอ เต็มจอและตั้งค่าคุณภาพในสองเอนจิน
 
 - [786522e](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312352355/job/155193571890) ผ่าน Android 15 บนสอง AVD สี่ Counter ระบุ UID 4/4 ผ่านการปิดบังหน้าต่างปลอดภัย ดับจอ หยุดและเปิดโปรไฟล์ใหม่โดยรักษาข้อมูล ตัวแรกสร้างโปรไฟล์ด้วย AOSP su และอ่าน zRAM 8,003,584 ไบต์ ไม่พบข้อมูล GPU ตัวที่สองสร้างด้วย shell ทั้งสองยังใช้ ADB UID 2000 ตรวจ SELinux Enforcing ที่ตัวอ่านสถิติ การจำกัดหนึ่งจอและการตั้ง RAM ขั้นต่ำสูงกว่า RAM รวมของ AVD ปฏิเสธการเริ่มจอที่สองก่อนเปิดจริง จอแรกยังทำงานและเปิดคู่ได้เมื่อปรับงบให้เพียงพอ ไม่มีการทดลองใช้หน่วยความจำจนเต็ม
@@ -79,11 +81,11 @@
 | PWA ทั่วไป | test:pwa ผ่านเกณฑ์บน Chromium 156 และ Firefox 153 ทั้งแบบออฟไลน์ที่ไม่ดัก request และแบบปิด HTTP server จริง กรณีวินิจฉัยของ Firefox ที่เปิดการดัก request แล้วจำลองออฟไลน์ล้มเหลว ตามชุดทดสอบเดิมกรณีนี้บันทึกแยก ห้ามนับเป็นผล iPad หรือการเล่นออฟไลน์ |
 | Multi-Host และ PWA | ที่ 53ce60c ใน Cloud ผ่าน Linux Chromium และ WebKit ใช้ Playwright ขนาดหน้าจอ iPad Pro 11 แนวนอน เปิดสอง origin บน loopback ในเบราว์เซอร์เดียวกัน แต่ละ origin มี service worker ที่ active, broker และ AVD Android 11 ของตัวเอง รับภาพได้ทั้งสองหน้า หลังหยุดโปรเซสแรก อีกชุดยังมี launch กับ marker เดิมและรับการแตะได้ ผลนี้ไม่ครอบคลุม LAN ต่างเครื่องหรือ iPadOS |
 
-### ส่งต่อก่อนผลสองงานล่าสุดออก
+### ประวัติก่อนทราบผลสองงานเดิม
 
 เจ้าของขอเก็บงานทั้งหมดเมื่อโควตาใกล้หมด อ่าน [คำสั่งส่งต่อ](../AI_HANDOFF.md) แล้วตรวจ [รอบ 16 ชุด fdec8ce](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304548845) และ [Android UI 472863e](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304953815) ก่อนสรุปผล ทั้งสองงานยังไม่ยืนยัน ณ เวลาส่งต่อ [Android UI f798a5b](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50303845790) บิลด์ผ่านแต่ emulator-runner ได้ Broken pipe ขณะสั่งเปลี่ยน animation ก่อนเข้าเครื่องมือทดสอบ จึงปิดขั้นเปลี่ยนการตั้งค่านั้นและรอ system services ในรอบใหม่
 
-### ตรวจซ้ำและสิ่งที่กำลังแก้
+### การตรวจและงานค้างในรอบก่อน ec5893b
 
 - [53ce60c](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50303551170) ผ่าน 22 unit tests และ Android 15 หนึ่งและสอง AVD บน KVM ยืนยันการระบุ UID ทั้ง 2 ชุด ขณะเริ่มมี keyboard focus 0 ชุด และหลังแตะตรวจสลับปุ่มได้ เป้า JPEG 5 FPS ช่วงวัด 15 วินาทีที่ broker ได้ 4.47 กับ 4.53 FPS ตรวจบน Chromium ด้วย WebRTC และ WebKit ด้วย JPEG แยกต่างหาก ผ่านตรวจภาพ อินพุต ต่อ WebSocket ใหม่ หยุด bridge แรก รับอินพุตในชุดที่สอง เปิดชุดแรกใหม่ และทดสอบ PWA สอง origin แยกโปรเซสใน runner เดียวกันทั้งสองเอนจิน
 - [b938873](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50303463248) เปิด 8 AVD สดเพื่อทดสอบ 16 ชุด พบ UUID เครื่องว่างขณะลงทะเบียนสองโปรไฟล์พร้อมกัน ก่อนเริ่มส่งภาพ [fdec8ce](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304548845) ใช้ lock และย้ายไฟล์ UUID เมื่อเขียนเสร็จโดยไม่แทนรหัสเดิม ส่ง bridge.jar ผ่านไฟล์ชั่วคราวแยกก่อนย้ายเข้าที่

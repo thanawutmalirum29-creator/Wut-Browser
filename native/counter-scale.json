@@ -1,7 +1,7 @@
 {
   "workload": "dev.wut.fixture",
   "platform": "GitHub Actions Ubuntu 24.04 KVM, AOSP Android 11 x86_64, two profiles per AVD",
-  "scope": "Short JPEG checks only. Broker FPS and decoded receiver image counts come from separate observations. No game or iPadOS measurement.",
+  "scope": "Short Counter checks. Broker JPEG FPS and decoded receiver image counts come from separate observations. Layout checks include the next decoded JPEG or video frame. No game or iPadOS measurement.",
   "runs": [
     {
       "commit": "fdec8ceeb5ebe4dab33e087c359aa4e2e210abdd",
@@ -93,6 +93,44 @@
           "mismatches": 0,
           "lastPaneTapIsolated": true,
           "layouts": []
+        }
+      ]
+    },
+    {
+      "commit": "934326061e425c8581441f7614dd1da0c8ae659c",
+      "job": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312070175/job/155192615202",
+      "bridgeSha256": "893ba2d7ad7fe210058a4c2698b8b8b6a0258760d737b9c5efd1428b82f4ee91",
+      "counterSha256": "790174ff494a81816ca08f918153bece72e5ffedd4a3aab04b71cb83dc0ce2a2",
+      "avds": 9,
+      "sessions": 18,
+      "broker": {
+        "seconds": 15,
+        "receivedFps": [3.67, 4.07, 3.67, 3.6, 3.8, 3.8, 3.73, 3.6, 3.33, 3.73, 4, 3.87, 3.93, 3.87, 3.73, 3.8, 3.67, 3.4],
+        "stallsOver5s": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "stopped": 0,
+        "uidTargeted": 0,
+        "independentRestart": true
+      },
+      "receivers": [
+        {
+          "engine": "chromium",
+          "seconds": 10.095,
+          "pictures": [38, 36, 34, 37, 37, 37, 38, 35, 36, 36, 36, 38, 35, 34, 39, 37, 34, 39],
+          "changes": [38, 36, 34, 37, 37, 37, 38, 35, 36, 36, 36, 38, 35, 34, 39, 37, 34, 39],
+          "maxGapMs": [518, 555, 702, 625, 640, 531, 476, 659, 463, 700, 626, 584, 600, 677, 617, 737, 780, 560],
+          "mismatches": 0,
+          "lastPaneTapIsolated": true,
+          "layouts": [16, 12, 8, 4, 2, 1, 18]
+        },
+        {
+          "engine": "webkit",
+          "seconds": 10.204,
+          "pictures": [13, 12, 15, 15, 13, 12, 15, 13, 14, 14, 15, 13, 13, 13, 14, 13, 13, 13],
+          "changes": [13, 12, 15, 15, 13, 12, 15, 13, 14, 14, 15, 13, 13, 13, 14, 13, 13, 13],
+          "maxGapMs": [1330, 1318, 1020, 1428, 1033, 1184, 839, 1214, 1034, 1396, 1215, 1193, 1317, 1035, 976, 972, 1244, 1146],
+          "mismatches": 0,
+          "lastPaneTapIsolated": true,
+          "layouts": [16, 12, 8, 4, 2, 1, 18]
         }
       ]
     }
