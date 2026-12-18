@@ -93,6 +93,42 @@ try {
     assert.equal(r.taps||0,(initial[i].taps||0)+Number(i===after.length-1));
     assert.equal(r.contacts,0);
   }
+  // Keep all Android launches alive and exercise the receiver's normal
+  // layout controls. Check the pixels of each visible pane, including video
+  // after switching out of JPEG overview. Do not retry any input.
+  for(const count of [16,12,8,4,2,1,0]){
+    if(count>=marks.length) continue;
+    await page.click('#room-ball');
+    await page.locator('#room-panel button').filter({hasText:'แบ่งหน้าจอ'}).click();
+    await page.click('#split-sheet [data-count="'+count+'"]');
+    const expected=marks.slice(0,count || marks.length);
+    await page.waitForFunction(n=>{
+      const shown=document.querySelectorAll('.pane:not([hidden]) .native-stage :is(video,img):not([hidden])');
+      const hidden=document.querySelectorAll('.pane[hidden] .native-stage :is(video,img):not([hidden])');
+      return shown.length===n && hidden.length===0;
+    },expected.length);
+    const values=await page.evaluate(async ()=>{
+      const media=[...document.querySelectorAll('.pane:not([hidden]) .native-stage :is(video,img):not([hidden])')];
+      const canvas=document.createElement('canvas');
+      canvas.width=120; canvas.height=240;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      return Promise.all(media.map(async el=>{
+        if(el.tagName==='IMG' && !el.complete) await el.decode();
+        ctx.drawImage(el,0,0,120,240);
+        const row=ctx.getImageData(0,40,120,1).data;
+        let actual=0;
+        for(let bit=0;bit<18;bit++) if(row[4*Math.floor((2*bit+1)*120/36)+1]>127) actual|=1<<bit;
+        return actual;
+      }));
+    });
+    assert.ok(values.every((value,i)=>value===expected[i]) && values.length===expected.length,
+      'Unexpected Counter picture after layout change to '+expected.length);
+    console.log(engine,'Counter grid pixels verified',expected.length);
+  }
+  const final=JSON.parse(await reply('sample'));
+  assert.equal(final.length,after.length);
+  assert.ok(final.every((r,i)=>r.launch===after[i].launch && r.marker===after[i].marker &&
+    r.frames>after[i].frames && r.taps===after[i].taps && r.keys===0 && r.contacts===0));
   assert.deepEqual(errors,[]);
   console.log(engine,'All Counter markers advanced, isolated last-pane tap verified');
 } finally {
