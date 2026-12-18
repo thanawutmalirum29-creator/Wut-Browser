@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { randomBytes, randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -46,6 +46,34 @@ test('a reusable QR creates distinct grants, rejects repeat seeds and survives h
   const rotated = authority({pool:{},metrics})
   await rotated.issueReusable(randomUUID(),ips)
   await assert.rejects(rotated.processPacket(request(ticket,{op:'pair',seed:'03'.repeat(32)})))
+})
+
+test('removing A rotates the invitation without revoking B, even after restart', async () => {
+  const revision = randomUUID(), ips = ['192.168.1.8']
+  const revoked = []
+  let saved
+  const start = () => authority({pool:{revoke:id=>revoked.push(id)},metrics,saved,checkpoint:async record=>{saved=record}})
+  const host = start()
+  const ticket = parseCode((await host.issueReusable(revision,ips)).code)
+  const join = async seed => {
+    const ack = await exchange(host,ticket,request(ticket,{op:'pair',seed}))
+    return {id:ticket.id,token:ack.value.grant}
+  }
+  const [a,b] = await Promise.all([join('01'.repeat(32)),join('02'.repeat(32))])
+  const hash = value=>createHash('sha256').update(value).digest('hex')
+  const device = hash(hash(a.token))
+  assert.equal(await host.revoke(device),true)
+  assert.equal(await host.revoke(device),false)
+  assert.deepEqual(revoked,[device])
+  const replacement = await host.issueReusable(revision,ips)
+  assert.notEqual(parseCode(replacement.code).token,ticket.token)
+  for (const current of [host,start()]) {
+    assert.deepEqual(await current.issueReusable(revision,ips),replacement)
+    await assert.rejects(current.processPacket(request(ticket,{op:'pair',seed:'03'.repeat(32)})))
+    await assert.rejects(current.processPacket(request(a,{op:'info'})))
+    assert.equal((await exchange(current,b,request(b,{op:'info'}))).ok,true)
+    assert.equal(saved.devices.length,1)
+  }
 })
 
 test('same-consent encrypted peer reconstruction retains grants and mutation replay without tickets or typed payloads', async t => {

@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto'
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomUUID } from 'node:crypto'
 import { connect, createServer, isIP } from 'node:net'
 import { networkInterfaces } from 'node:os'
 import { once } from 'node:events'
@@ -115,7 +115,8 @@ export function authority({ pool, metrics, now = Date.now, saved, checkpoint = a
   check(hex(routeKey))
   const id = handle(routeKey)
   const devices = new Map()
-  let ticket, expires
+  let ticket, expires, invitationRevision = saved?.invitationRevision
+  if (invitationRevision !== undefined) check(typeof invitationRevision === 'string' && /^[a-f0-9-]{36}$/.test(invitationRevision))
   const validTicket = () => !!ticket && (expires === 0 || expires > now())
   let closed = false, pending = Promise.resolve()
   if (saved != null) {
@@ -148,7 +149,7 @@ export function authority({ pool, metrics, now = Date.now, saved, checkpoint = a
     check(!closed && authorized())
     trim()
     // Invitations and user commands never enter this encrypted checkpoint.
-    const snapshot = { replayVersion: 2, route: routeKey, devices: [...devices.values()].map(guest =>
+    const snapshot = { replayVersion: 2, route: routeKey, ...(invitationRevision ? {invitationRevision} : {}), devices: [...devices.values()].map(guest =>
       ({ token: guest.token, nonces: Object.fromEntries(guest.mutations), frameThrough: guest.frameThrough })) }
     pending = Promise.resolve(checkpoint(snapshot))
     return pending
@@ -210,7 +211,12 @@ export function authority({ pool, metrics, now = Date.now, saved, checkpoint = a
           }
           check(!closed && authorized() && devices.get(key) === guest)
           const session = handle([id, key, body.id, body.token].join('|'))
-          value = result(cmd, await pool.execute({ ...cmd, session }))
+          const peerOwner = handle(key)
+          try { value = result(cmd, await pool.execute({ ...cmd, session, peerOwner })) }
+          finally {
+            // A revocation may race a slow launch. Retire only that receiver's tabs.
+            if (devices.get(key) !== guest && !closed) await pool.revoke?.(peerOwner)
+          }
           check(value && devices.get(key) === guest)
         }
       }
@@ -227,10 +233,22 @@ export function authority({ pool, metrics, now = Date.now, saved, checkpoint = a
       if (validTicket()) handles.push(handle(ticket))
       return handles.map(handle).join(',')
     },
-    async issueReusable(revision, addresses, relay = false, relayHash) {
-      const issued = reusableInvite(routeKey,revision,addresses,relay,relayHash)
+    async revoke(peerOwner) {
+      check(!closed && authorized() && hex(peerOwner))
+      const key = [...devices.keys()].find(k=>handle(k)===peerOwner)
+      if (!key) return false
+      devices.delete(key)
+      ticket = null
+      invitationRevision = randomUUID()
       await persist()
-      check(!closed && authorized())
+      await pool.revoke?.(peerOwner)
+      return true
+    },
+    async issueReusable(revision, addresses, relay = false, relayHash) {
+      const generation = invitationRevision
+      const issued = reusableInvite(routeKey,generation ?? revision,addresses,relay,relayHash)
+      await persist()
+      check(!closed && authorized() && invitationRevision === generation)
       ticket = parseCode(issued.code).token
       expires = 0
       return issued
@@ -306,8 +324,17 @@ export async function servePeers({ pool, metrics, owner, relay, report, store })
     ws.onclose = () => { if (!stopped) reconnect = setTimeout(register, 5000) }
   }
   register()
-  let last, issued
+  let last, issued, refreshing = false
   const refresh = async () => {
+    const removal = owner.store.read('remove-request')
+    if (removal?.revision === owner.revision && hex(removal.device) && hex(removal.id) &&
+        removal.id !== owner.store.read('remove-result')?.id) {
+      owner.store.write('invite',null)
+      last = null
+      const removed = await host.revoke(removal.device)
+      if (stopped || owner.store.intent() !== owner.revision) return
+      owner.store.write('remove-result',{id:removal.id,removed})
+    }
     const requestRow = owner.store.read('invite-request')
     const request = requestRow?.nonce
     if (request !== last || !host.active && issued) {
@@ -333,7 +360,13 @@ export async function servePeers({ pool, metrics, owner, relay, report, store })
     }
   }
   report('Listening')
-  const timer = setInterval(() => { refresh().catch(() => report('Unreachable')); syncRelay() }, 1000)
+  const timer = setInterval(() => {
+    if (!refreshing) {
+      refreshing = true
+      refresh().catch(() => report('Unreachable')).finally(()=>{ refreshing=false })
+    }
+    syncRelay()
+  }, 1000)
   return ({ forget = true } = {}) => {
     stopped = true
     clearInterval(timer)

@@ -172,10 +172,22 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
                 PeerWire.relayProblem(peer, relay)?.let { throw DirectFailure(it) }
             }
             val id = peer.getString("id")
-            if (peer.optBoolean("reusable")) {
-                saved().find { it.optString("protocol") == "wut-peer-v2" && it.optString("id") == id }?.let {
-                    val existing = discover(it)
-                    if (existing.issue == null) return@withContext existing
+            val invitation = if (peer.optBoolean("reusable"))
+                PeerWire.hash("WUT2|invite|" + peer.getString("token")) else null
+            if (invitation != null) {
+                val (active, pending) = candidates().find { (old, next) ->
+                    (old ?: next)?.optString("id") == id
+                } ?: (null to null)
+                // Retry the existing device, even during a network interruption.
+                // Never replace a proven app grant just because discovery timed out.
+                if (pending?.optString("invitation") == invitation) {
+                    val recovered = discover(pending, pending = true)
+                    if (recovered.issue == null) return@withContext recovered
+                }
+                if (active?.optString("protocol") == "wut-peer-v2") {
+                    val existing = discover(active)
+                    if (existing.issue == null || active.optString("invitation") == invitation)
+                        return@withContext existing
                 }
             }
             val seed = PeerWire.token()
@@ -184,6 +196,7 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
             candidate.remove("expires")
             candidate.remove("reusable")
             candidate.remove("seededGrant")
+            if (invitation != null) candidate.put("invitation",invitation)
             candidate.put("token", PeerWire.grant(id, peer.getString("token"), seed))
             saved().find { it.getString("id") == id }?.optString("alias")?.takeIf { it.isNotBlank() }
                 ?.let { candidate.put("alias", it) }
@@ -348,6 +361,7 @@ internal class DirectHosts(private val store: SessionStore, val settings: PeerSe
 
         internal fun validate(row: JSONObject): JSONObject {
             if (row.optString("protocol") == "wut-peer-v2") return PeerWire.validate(row).also {
+                if (hex.matches(row.optString("invitation"))) it.put("invitation",row.getString("invitation"))
                 if (row.has("alias")) it.put("alias", CloudTarget(row.getString("id"), row.getString("alias")).name)
             }
             val origin = row.getString("origin")

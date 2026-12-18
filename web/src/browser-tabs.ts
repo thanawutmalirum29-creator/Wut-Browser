@@ -12,7 +12,7 @@ interface LocalTab {
   status?: string; canGoBack?: boolean; canGoForward?: boolean;
 }
 type Control = Record<string, unknown>;
-type HostState = { code?: string; qr?: string; enabled: boolean; status: string; reason?: string };
+type HostState = { receivers?: {id:string;code:string}[]; code?: string; qr?: string; enabled: boolean; status: string; reason?: string };
 type Update = { available: boolean; verified: boolean; version: string; url?: string; reason?: string };
 type FullscreenState = { window: boolean; website: boolean };
 interface Desktop {
@@ -38,6 +38,7 @@ interface Desktop {
   onKeyboard(callback: (id: string, kind: string) => void): void;
   setHost(enabled: boolean): Promise<HostState>;
   inviteHost(): Promise<void>;
+  revokeHostDevice(device:string): Promise<void>;
   hostStatus(): Promise<HostState>;
   checkUpdates(): Promise<Update>;
   downloadUpdate(): Promise<void>;
@@ -774,7 +775,10 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
     if (confirm(document.documentElement.lang === 'th' ? 'เปลี่ยน QR ตัดทุกเครื่อง และปิดแท็บของผู้รับทั้งหมดใช่ไหม' :
       'Replace the QR, revoke every device and close all guest tabs?')) void bridge.inviteHost().then(() => setTimeout(refresh, 1300));
   };
-  panel.append(image, code, buttonInvite);
+  const receivers = document.createElement('div');
+  panel.append(image, code, buttonInvite, receivers);
+  let removing = false;
+  let receiverList = '';
   panel.hidden = true;
   status.after(panel);
   const render = (state: HostState) => {
@@ -782,6 +786,27 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
     image.hidden = code.hidden = !state.code;
     if (state.code !== code.value) code.value = state.code ?? '';
     if (state.qr && image.src !== state.qr) image.src = state.qr;
+    const thai = document.documentElement.lang === 'th';
+    const signature = JSON.stringify([state.receivers,thai]);
+    if (receiverList !== signature && !removing) {
+      receiverList = signature;
+      receivers.replaceChildren();
+      for (const device of state.receivers ?? []) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = (thai ? 'ลบเครื่องรับ ' : 'Remove receiver ') + device.code + ' · Web ' + device.id.slice(0,16);
+        remove.onclick = async () => {
+          if (removing || !confirm(thai ? 'ลบเครื่องนี้และเปลี่ยน QR หรือไม่ เครื่องอื่นยังใช้งานได้' :
+              'Remove this receiver and rotate the QR? Other paired devices retain access.')) return;
+          removing = true;
+          remove.disabled = true;
+          try { await bridge.revokeHostDevice(device.id); refresh(); }
+          catch { status.textContent = thai ? 'ยังยืนยันการลบไม่ได้' : 'Removal unconfirmed'; }
+          finally { removing = false; remove.disabled = false; }
+        };
+        receivers.append(remove);
+      }
+    }
     sharing.checked = state.enabled;
     status.textContent = [state.status, state.reason].filter(Boolean).join(' · ');
   };

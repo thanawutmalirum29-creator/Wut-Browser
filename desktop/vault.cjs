@@ -183,14 +183,16 @@ function peers(directory, storage, transport) {
     const ids = [...new Set([...rows.keys(), ...pending.keys()])]
     if (op === 'pair') {
       const ticket = parseCode(value)
+      const invitation = ticket.reusable ? require('node:crypto').createHash('sha256')
+        .update('WUT2|invite|' + ticket.token).digest('hex') : undefined
       if (ticket.reusable && (rows.has(ticket.id) || pending.has(ticket.id))) {
         const previous = await info(ticket.id)
-        if (previous?.status === 'Online') return previous
+        if (previous?.status === 'Online' || rows.get(ticket.id)?.invitation === invitation) return previous
       }
       const seed = randomBytes(32).toString('hex')
       const token = peerGrant(ticket.id, ticket.token, seed)
       const device = token => require('node:crypto').createHash('sha256').update(token).digest('hex').slice(0,10)
-      const row = { ...ticket, token, alias:rows.get(ticket.id)?.alias, device:device(token) }
+      const row = { ...ticket, token, invitation, alias:rows.get(ticket.id)?.alias, device:device(token) }
       delete row.expires
       delete row.reusable
       delete row.seededGrant

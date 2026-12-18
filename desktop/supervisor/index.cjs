@@ -1,5 +1,7 @@
 'use strict'
 const path = require('node:path')
+const {createHash,randomBytes} = require('node:crypto')
+const hash = value=>createHash('sha256').update(value).digest('hex')
 const { spawn } = require('node:child_process')
 const { state } = require('./state.cjs')
 const { startup, portableLauncher } = require('./startup.cjs')
@@ -32,7 +34,11 @@ function createSupervisor({ userData, executable, packaged }) {
       const machine = await hostState(path.join(store.directory,'machine'))
       const saved = await machine.loadPeerAuthority(item.revision)
       if (saved && item.revision === store.intent()) {
-        item.code = reusableInvite(saved.route,item.revision,item.addresses,item.relay,item.relayHash).code
+        item.code = reusableInvite(saved.route,saved.invitationRevision ?? item.revision,item.addresses,item.relay,item.relayHash).code
+        state.receivers = saved.devices.map(({token})=>{
+          const key = hash(token)
+          return {id:hash(key), code:key.slice(0,10)}
+        })
       }
     }
     if (state.status === 'Listening' && item?.revision === store.intent() && (item.reusable || item.expires > Date.now()) &&
@@ -59,7 +65,18 @@ function createSupervisor({ userData, executable, packaged }) {
     return queue.then(hostStatus)
   }
   if (store.intent()) enqueue().catch(() => {})
-  return { hostStatus, async inviteHost() {
+  return { hostStatus, async revokeHostDevice(device) {
+    const revision = store.intent()
+    if (!revision || typeof device !== 'string' || !/^[0-9a-f]{64}$/.test(device)) throw Error('Invalid receiver')
+    const id = randomBytes(32).toString('hex')
+    store.write('remove-request',{revision,device,id})
+    for (let i=0; i<40 && revision===store.intent(); i++) {
+      await new Promise(resolve=>setTimeout(resolve,200))
+      const result = store.read('remove-result')
+      if (result?.id===id && result.removed) return
+    }
+    throw Error('Removal unconfirmed')
+  }, async inviteHost() {
     if (store.intent()) {
       // Rotating owner consent stops the old worker and revokes its grants and tabs.
       store.write('intent',{enabled:true,revision:require('node:crypto').randomUUID()})

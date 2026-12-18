@@ -50,6 +50,31 @@ test('Desktop reopens a sealed pending WUT2 grant without the QR, even after los
   assert.deepEqual(await peers(root, storage, send)('list'), [])
 })
 
+test('an offline rescan of the same reusable QR cannot replace a trusted grant', async t => {
+  const { authority, seal, open } = await import('../host/peer.mjs')
+  const host = authority({metrics:()=>({name:'Phone', unbounded:true, sessions:0})})
+  const {root,storage} = vault(t)
+  let offline = false, pairs = 0
+  const send = async (row,body) => {
+    if (body.op==='pair') pairs++
+    if (offline) throw Error('offline')
+    const packet = seal(row,{at:Date.now(),body})
+    return open(row,await host.processPacket(packet),packet).value
+  }
+  const {code} = await host.issueReusable(require('node:crypto').randomUUID(),['192.168.1.2'])
+  const api = peers(root,storage,send)
+  const a = await api('pair',code)
+  assert.equal(a.status,'Online')
+  offline = true
+  assert.equal((await api('pair',code)).status,'Unreachable')
+  offline = false
+  const restarted = peers(root,storage,send)
+  const recovered = await restarted('pair',code)
+  assert.equal(recovered.status,'Online')
+  assert.equal(recovered.device,a.device)
+  assert.equal(pairs,1)
+})
+
 test('Forgetting a pending WUT2 host wins over a delayed success', async t => {
   const { authority } = await import('../host/peer.mjs')
   const host = authority({})
