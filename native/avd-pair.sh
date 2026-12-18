@@ -30,6 +30,8 @@ count=${COUNT:-2}
 [[ $count =~ ^[1-9][0-9]*$ ]] || exit 2
 ram=${AVD_MEMORY_MIB:-2048}
 [[ $ram =~ ^[1-9][0-9]*$ ]] || exit 2
+options=()
+if ((ram < 2048)); then options+=(-lowram); fi
 for ((n=0; n<count; ++n)); do
   if [[ -r /proc/meminfo ]]; then
     available=$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
@@ -50,7 +52,7 @@ for ((n=0; n<count; ++n)); do
   # Avoid reserving a phone-sized data partition for each empty test VM.
   echo 'disk.dataPartition.size=2048M' >> "$ANDROID_AVD_HOME/$name.avd/config.ini"
   emulator -accel-check
-  emulator -avd "$name" -port "$port" -accel on -cores 2 -memory "$ram" -skin 360x640 \
+  emulator -avd "$name" -port "$port" -accel on -cores 2 -memory "$ram" "${options[@]}" -skin 360x640 \
     -gpu swiftshader_indirect -no-window -no-boot-anim -no-audio -no-snapshot -no-metrics \
     >"$ANDROID_AVD_HOME/$name.log" 2>&1 &
   pids+=("$!")
@@ -65,6 +67,12 @@ for ((n=0; n<count; ++n)); do
     sleep 2
   done
   [[ "$("${device[@]}" emu avd name | tr -d '\r' | head -1)" == "$name" ]]
+  # New emulator versions may clamp -memory. Budget the following VM
+  # from observed RAM instead of assuming the requested size was honored.
+  actual=$("${device[@]}" shell cat /proc/meminfo | awk '/^MemTotal:/ {print int(($2+131071)/131072)*128}')
+  [[ $actual =~ ^[1-9][0-9]*$ ]] || exit 1
+  echo "Guest RAM rounded up to 128 MiB: $actual MiB"
+  if ((actual > ram)); then ram=$actual; fi
   "${device[@]}" shell svc power stayon true
   "${device[@]}" shell wm dismiss-keyguard
   "${device[@]}" install --no-incremental build/fixture.apk

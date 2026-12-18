@@ -51,7 +51,7 @@ jobs:
         env:
           PROFILES: ${{ contains(github.event.head_commit.message, '[profiles]') }}
           COUNT: ${{ contains(github.event.head_commit.message, '[eight]') && '8' || contains(github.event.head_commit.message, '[four]') && '4' || '2' }}
-          AVD_MEMORY_MIB: ${{ contains(github.event.head_commit.message, '[eight]') && '1536' || '2048' }}
+          AVD_MEMORY_MIB: ${{ contains(github.event.head_commit.message, '[eight]') && '1024' || '2048' }}
           RECEIVER: ${{ contains(github.event.head_commit.message, '[receiver]') }}
           PRIVACY: ${{ contains(github.event.head_commit.message, '[privacy]') }}
         run: |
