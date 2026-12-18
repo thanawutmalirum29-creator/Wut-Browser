@@ -28,6 +28,12 @@ fi
 timeout 180 "${device[@]}" shell am instrument -w -e class dev.wut.browser.GameManagerDeviceTest \
   dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/manager-test"
 grep -F 'OK (1 test)' "$RUNNER_TEMP/manager-test"
+# Wait for the owner launcher to finish its cold transition after instrumentation.
+if [[ "$MANAGER_API" == 37.0 ]]; then
+  "${device[@]}" shell input keyevent KEYCODE_HOME
+  sleep 8
+  "${device[@]}" shell pm path android | grep -q '^package:'
+fi
 # Finish both displays before replacing the APK from which the shell
 # process loads its classes. A package update can tear down that process.
 if (( ${MANAGER_API%%.*} < 30 )); then
@@ -37,6 +43,7 @@ elif ! WUT_COUNTER_DIAGNOSTICS=1 timeout 420 python native/tests/manager_copies.
   # from this freshly created Counter-only emulator.
   "${device[@]}" shell cat /proc/meminfo | grep -E '^(MemAvailable|SwapFree):' || true
   "${device[@]}" shell pm list users | grep -c 'UserInfo{' || true
+  "${device[@]}" logcat -d -b crash | grep -oE 'Fatal signal [0-9]+|FATAL EXCEPTION IN SYSTEM PROCESS|RegionSampling|system_server|[A-Za-z.]+Exception|[A-Za-z.]+Error' | sort | uniq -c | tail -12 || true
   for tag in lmkd ActivityManager; do
     count=$("${device[@]}" logcat -d -t 1000 "$tag:I" '*:S' | grep -ciE 'kill|low memory' || true)
     echo "Guest process pressure ($tag): $count events"
