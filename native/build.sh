@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 sdk=${ANDROID_HOME:?Set ANDROID_HOME}
 tools="$sdk/build-tools/${BUILD_TOOLS:-35.0.0}"
 platform="$sdk/platforms/android-${API:-35}/android.jar"
-for part in android fixture; do
+for part in android fixture cover; do
   dst=build/$part
   rm -rf "$dst"
   mkdir -p "$dst/classes"
@@ -16,12 +16,15 @@ done
 # A rebuild with identical tools, classes and local test key should keep them.
 epoch=2000-01-01T00:00:00Z
 (cd build/android && jar --create --file ../bridge.jar --date="$epoch" classes.dex)
-"$tools/aapt2" link -I "$platform" --manifest fixture/AndroidManifest.xml -o build/unsigned.apk
-(cd build/fixture && jar --update --file ../unsigned.apk --date="$epoch" classes.dex)
-"$tools/zipalign" -f 4 build/unsigned.apk build/aligned.apk
 if [ ! -e build/fixture.jks ]; then
   keytool -genkeypair -keystore build/fixture.jks -alias fixture -keyalg RSA -validity 3650 \
     -dname CN=LocalWutFixture -storepass android -keypass android
 fi
-"$tools/apksigner" sign --ks build/fixture.jks --ks-pass pass:android --out build/fixture.apk build/aligned.apk
-"$tools/apksigner" verify build/fixture.apk
+for part in fixture cover; do
+  "$tools/aapt2" link -I "$platform" --manifest "$part/AndroidManifest.xml" -o "build/$part-unsigned.apk"
+  (cd "build/$part" && jar --update --file "../$part-unsigned.apk" --date="$epoch" classes.dex)
+  "$tools/zipalign" -f 4 "build/$part-unsigned.apk" "build/$part-aligned.apk"
+  "$tools/apksigner" sign --ks build/fixture.jks --ks-pass pass:android \
+    --out "build/$part.apk" "build/$part-aligned.apk"
+  "$tools/apksigner" verify "build/$part.apk"
+done

@@ -165,6 +165,18 @@ class Capture:
         return result
 
 
+async def verify_apk(serial, user, package, filename):
+    # A package name alone cannot establish that this is our test program.
+    adb = ("adb", "-s", serial)
+    raw = await execute(*adb, "shell", "pm", "path", "--user", str(user), package)
+    path = raw.decode().strip().removeprefix("package:")
+    if not re.fullmatch(r"/data/app/[a-zA-Z0-9_=/~.+-]+/base[.]apk", path):
+        raise ValueError("Expected a single installed test APK")
+    installed = await execute(*adb, "exec-out", "cat", path)
+    if installed != (ROOT / "build" / filename).read_bytes():
+        raise ValueError("Test APK does not match this build")
+
+
 async def setup(target):
     serial, user = target.rsplit(":", 1)
     args = argparse.Namespace(
@@ -177,15 +189,7 @@ async def setup(target):
         height=480,
         density=120,
     )
-    # A package name alone cannot establish that this is our test program.
-    adb = ("adb", "-s", serial)
-    raw = await execute(*adb, "shell", "pm", "path", "--user", str(args.user), FIXTURE)
-    path = raw.decode().strip().removeprefix("package:")
-    if not re.fullmatch(r"/data/app/[a-zA-Z0-9_=/~.+-]+/base[.]apk", path):
-        raise ValueError("Expected a single installed Counter APK")
-    installed = await execute(*adb, "exec-out", "cat", path)
-    if installed != (ROOT / "build/fixture.apk").read_bytes():
-        raise ValueError("Counter does not match this build")
+    await verify_apk(serial, args.user, FIXTURE, "fixture.apk")
     return Instance(await provision(args), AndroidRuntime())
 
 

@@ -80,6 +80,7 @@ for ((n=0; n<count; ++n)); do
   "${device[@]}" install --no-incremental build/fixture.apk
   targets+=("$serial:0")
   if [[ ${PRIVACY:-false} == true && $n == 0 ]]; then
+    "${device[@]}" install --no-incremental build/cover.apk
     python -u tests/private_display.py "$serial" "$name"
   fi
   if [[ ${PROFILES:-false} == true ]]; then
@@ -93,6 +94,9 @@ for ((n=0; n<count; ++n)); do
     [[ $profile =~ ^[1-9][0-9]*$ ]]
     echo "Verified new $mode managed profile on AVD $((n+1))"
     profiles+=("$serial:$profile")
+    if [[ ${PRIVACY:-false} == true && $n == 0 ]]; then
+      python -u tests/profile_pause.py "$serial" "$name" "$profile"
+    fi
   fi
   if [[ ${FINAL_ONLY:-false} == true ]]; then continue; fi
   if ((n+1 == 6 && count > 6 && ${#profiles[@]} == 6)); then

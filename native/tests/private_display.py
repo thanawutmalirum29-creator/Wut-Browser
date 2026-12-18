@@ -9,7 +9,7 @@ from pathlib import Path
 import av
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from qualify import Capture, read, ready, setup, wait_for
+from qualify import Capture, read, ready, setup, verify_apk, wait_for
 from runtime import execute
 
 
@@ -54,6 +54,7 @@ async def verify(serial, name):
             raise ValueError("Lab AVD changed")
         await execute(*adb, "shell", "input", "keyevent", key)
 
+    await verify_apk(serial, 0, "dev.wut.cover", "cover.apk")
     instance = await setup(serial + ":0")
 
     async def ping():
@@ -103,6 +104,44 @@ async def verify(serial, name):
             "taps", 0
         ) == after.get("taps", 0)
         print("Screen-off blocked input and video. Counter resumed.", flush=True)
+
+        # Put a real second application's ordinary task on this private
+        # display, without granting overlay permissions or using FLAG_SECURE.
+        cover = Privacy(instance)
+        cover.watch(240)
+        await wait_for(lambda: cover.size == 240, 15)
+        await execute(*adb, "shell", "am", "start", "--display", str(instance.display),
+                      "-n", "dev.wut.cover/.Cover")
+        await wait_for(lambda: not instance.visible and cover.blanks, 5)
+        expected = f"drawn-{instance.display}".encode()
+
+        async def witness():
+            return await execute(*adb, "shell", "run-as", "dev.wut.cover", "cat", "files/result")
+
+        async with asyncio.timeout(4):
+            while True:
+                try:
+                    if (await witness()).strip() == expected:
+                        break
+                except RuntimeError:
+                    pass  # first draw has not written the witness yet
+                await asyncio.sleep(0.1)
+        received = cover.received
+        for kind in ("down", "up"):
+            instance.write("event", kind=kind, pointer=0, x=0.5, y=0.5)
+        await asyncio.sleep(1)
+        assert not instance.visible and cover.received == received
+        assert (await witness()).strip() == expected, "Foreign task received input"
+        await wait_for(lambda: instance.visible, 15)
+        assert not cover.leaked, "Foreign task was visible in the stream"
+        preview.size = 0
+        preview.expected = 0x10000 | int(before["marker"][:4], 16)
+        preview.watch(240)
+        await wait_for(lambda: preview.size == 240, 15)
+        restored = await read(instance)
+        assert not preview.bad and before["marker"] == restored["marker"]
+        assert after.get("taps", 0) == restored.get("taps", 0)
+        print("Separate UID task blocked video and input, Counter marker restored", flush=True)
     finally:
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
