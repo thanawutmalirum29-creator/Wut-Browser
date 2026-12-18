@@ -25,23 +25,34 @@ async def wait_for(predicate, timeout=180):
 
 async def read(instance):
     s = instance.slot
-    raw = await execute(
-        "adb",
-        "-s",
-        s.serial,
-        "shell",
-        "run-as",
-        FIXTURE,
-        "--user",
-        str(s.user),
-        "cat",
-        "shared_prefs/probe.xml",
-        timeout=90,
-    )
-    return {
-        e.attrib["name"]: e.text if e.tag == "string" else int(e.attrib["value"])
-        for e in xml.fromstring(raw)
-    }
+    # SharedPreferences replaces probe.xml on a background thread. An ADB
+    # reader can observe the create/truncate window. Retry only incomplete
+    # reads, never retry the input or a mismatching test assertion.
+    for attempt in range(4):
+        try:
+            raw = await execute(
+                "adb",
+                "-s",
+                s.serial,
+                "shell",
+                "run-as",
+                FIXTURE,
+                "--user",
+                str(s.user),
+                "cat",
+                "shared_prefs/probe.xml",
+                timeout=15,
+            )
+            return {
+                e.attrib["name"]: e.text
+                if e.tag == "string"
+                else int(e.attrib["value"])
+                for e in xml.fromstring(raw)
+            }
+        except (xml.ParseError, RuntimeError):
+            if attempt == 3:
+                raise
+            await asyncio.sleep(0.1 * (attempt + 1))
 
 
 def stripe(frame):

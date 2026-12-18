@@ -1,0 +1,113 @@
+// Real Counter -> private display -> broker -> built receiver. No external requests.
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {createInterface} from 'node:readline';
+import {fileURLToPath} from 'node:url';
+import {chromium, webkit} from 'playwright';
+
+const engine = process.env.WUT_RECEIVER_ENGINE || 'chromium';
+const host = spawn(process.env.WUT_PYTHON || 'python3', [
+  fileURLToPath(new URL('../../native/tests/android_broker.py', import.meta.url)), ...process.argv.slice(2)
+], {stdio:['pipe','pipe','inherit']});
+const lines = createInterface({input:host.stdout})[Symbol.asyncIterator]();
+const reply = async command => {
+  if (command) host.stdin.write(command+'\n');
+  const line = await lines.next();
+  if (line.done) throw Error('Counter broker stopped');
+  return line.value;
+};
+const sample = async () => JSON.parse(await reply('sample'));
+const observer = async (predicate, timeout=15000) => {
+  const end = Date.now()+timeout;
+  do {
+    const rows = await sample();
+    if (predicate(rows)) return rows;
+    await new Promise(resolve=>setTimeout(resolve,250));
+  } while (Date.now()<end);
+  throw Error('Missing Android Counter transition');
+};
+let browser;
+try {
+  const token = await reply();
+  browser = await ({chromium,webkit})[engine].launch({
+    executablePath:process.env['WUT_TEST_'+engine.toUpperCase()+'_EXECUTABLE']
+  });
+  const page = await browser.newPage({viewport:{width:1180,height:820}, locale:'th-TH',
+    hasTouch:true, serviceWorkers:'block'});
+  page.setDefaultTimeout(30000);
+  const base = 'http://127.0.0.1:18432';
+  await page.route(/^https?:/,r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+  const errors = [];
+  page.on('pageerror',e=>errors.push(e.name));
+  await page.addInitScript(()=>{
+    const WS=window.WebSocket;
+    window.WebSocket = class extends WS {
+      constructor(...args){
+        super(...args);
+        if (new URL(this.url).pathname==='/native') window.counterSocket=this;
+      }
+    };
+  });
+  await page.goto(base);
+  const center = page.locator('#native-center');
+  const menu = async () => { await page.click('#new-tab'); await page.click('#native-open'); };
+  const open = n=>center.locator('article').nth(n).getByText('เปิดจอ',{exact:true}).click();
+  await menu();
+  await center.locator('input').fill(token);
+  await center.getByRole('button',{name:'เชื่อมต่อ',exact:true}).click();
+  await open(0);
+  const panes = page.locator('[data-kind=native]');
+  const first = panes.nth(0), second = panes.nth(1);
+  const picture = p=>p.locator('.native-stage :is(video,img):not([hidden])').waitFor({state:'visible'});
+  await picture(first);
+  await menu();
+  await open(1);
+  const split = async n=>{
+    await page.click('#room-ball');
+    await page.locator('#room-panel button').filter({hasText:'แบ่งหน้าจอ'}).click();
+    await page.click('#split-sheet [data-count="'+n+'"]');
+  };
+  await split(2);
+  await Promise.all([picture(first),picture(second)]);
+  const initial = await sample();
+  assert.ok(initial[0].marker!==initial[1].marker);
+  const taps = r=>r.taps||0;
+  const stable = rows => rows.every((r,n)=>r.marker===initial[n].marker && r.launch===initial[n].launch);
+  await first.locator('.native-stage').tap();
+  await page.keyboard.down('a');
+  const held=await observer(([a])=>a.keys===1);
+  assert.ok(stable(held) && taps(held[0])===taps(initial[0])+1 && taps(held[1])===taps(initial[1]) && held[1].keys===0);
+  await second.locator('.native-stage').tap();
+  await page.keyboard.up('a');
+  const switched=await observer(([a,b])=>a.keys===0 && taps(b)===taps(initial[1])+1);
+  assert.ok(stable(switched) && taps(switched[0])===taps(held[0]) && switched[1].keys===0);
+  console.log(engine,'Android input and focus switch verified');
+  await first.getByText('พักภาพ',{exact:true}).click();
+  await picture(second);
+  const resumed = await observer(rows=>rows.every((r,n)=>r.frames>switched[n].frames));
+  assert.ok(stable(resumed));
+  await first.getByText('ส่งภาพ',{exact:true}).click();
+  await picture(first);
+  await page.evaluate(()=>window.counterSocket.close());
+  await first.locator('.native-stage :is(video,img):visible').waitFor({state:'hidden'});
+  await Promise.all([picture(first),picture(second)]);
+  assert.ok(stable(await sample()));
+  assert.equal(await panes.count(),2);
+  console.log(engine,'Counter runs retained through viewer reconnect');
+  assert.equal(await reply('detach'),'detached');
+  await first.getByText('โฮสต์หลุด',{exact:true}).waitFor();
+  await picture(second);
+  await second.locator('.native-stage').tap();
+  const unaffected = await observer(([,b])=>taps(b)===taps(switched[1])+1);
+  assert.ok(unaffected[1].launch===initial[1].launch);
+  await menu();
+  await open(0);
+  await picture(first);
+  const final=await sample();
+  assert.ok(final[0].marker===initial[0].marker && final[1].launch===initial[1].launch);
+  assert.deepEqual(errors,[]);
+  console.log(engine,'Independent bridge detach, survivor input and manual reopen verified');
+} finally {
+  host.stdin.end();
+  await browser?.close();
+}

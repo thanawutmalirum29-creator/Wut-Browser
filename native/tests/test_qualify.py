@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, patch
 
 import av
 
-from qualify import Capture, check_sample, setup, stripe
+from qualify import Capture, check_sample, read, setup, stripe
 
 
 class Evidence(unittest.IsolatedAsyncioTestCase):
@@ -47,6 +47,14 @@ class Evidence(unittest.IsolatedAsyncioTestCase):
             viewer.frame({}, b"b")
             self.assertFalse(viewer.live(viewer.last))
             self.assertEqual(viewer.frames, 2)
+
+    async def test_partial_prefs_read(self):
+        inst = SimpleNamespace(slot=SimpleNamespace(user=0, serial="test"))
+        xml = b'<map><int name="contacts" value="1" /></map>'
+        with patch("qualify.execute", new_callable=AsyncMock) as adb:
+            adb.side_effect = [b"", xml]
+            self.assertEqual(await read(inst), {"contacts": 1})
+            self.assertEqual(adb.await_count, 2)
 
     async def test_never_exercise_an_unverified_apk(self):
         with (

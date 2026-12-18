@@ -1,0 +1,54 @@
+"""Loopback-only companion for web/tests/native-android.mjs. No mock media."""
+
+import asyncio
+import json
+import secrets
+import sys
+from pathlib import Path
+
+from aiohttp import web
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from host import Manager, application
+from qualify import read, setup, wait_for
+from runtime import ROOT, AndroidRuntime, Catalog
+
+
+async def main(targets):
+    if len(targets) != 2:
+        raise ValueError("Pass two distinct Counter SERIAL:USER targets")
+    catalog = Catalog(":memory:")
+    manager = Manager(catalog, AndroidRuntime())
+    pair = await asyncio.gather(*(setup(t) for t in targets))
+    for index, instance in enumerate(pair):
+        catalog.add(instance.slot)
+        key = catalog.create(instance.slot.id, f"Counter {index + 1}", "")
+        manager.live[key] = instance
+    secret = secrets.token_urlsafe(32)
+    catalog.invite("loopback", secret, "control", list(catalog.slots()))
+    server = application(manager, "http://127.0.0.1:18432", ROOT.parent / "web/dist")
+    runner = web.AppRunner(server, access_log=None)
+    await runner.setup()
+    try:
+        await web.TCPSite(runner, "127.0.0.1", 18432).start()
+        await asyncio.gather(*(i.start() for i in pair))
+        await wait_for(lambda: all(i.visible for i in pair))
+        # Pipe to one child, never pass an invitation in arguments, logs or URLs.
+        print(secret, flush=True)
+        while line := await asyncio.to_thread(sys.stdin.readline):
+            if line.strip() == "detach":
+                await pair[0].detach()
+                pair[0].status = "disconnected"
+                print("detached", flush=True)
+            elif line.strip() == "sample":
+                samples = await asyncio.gather(*(read(i) for i in pair))
+                print(json.dumps(samples), flush=True)
+            else:
+                break
+    finally:
+        await runner.cleanup()
+        catalog.db.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main(sys.argv[1:]))

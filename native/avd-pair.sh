@@ -59,3 +59,8 @@ for n in 0 1; do
   if ((n == 0)); then python -u qualify.py "${targets[0]}"; fi
 done
 python -u qualify.py --minutes "${MINUTES:-0}" "${targets[@]}"
+if [[ ${RECEIVER:-false} == true ]]; then
+  for engine in chromium webkit; do
+    WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-android.mjs "${targets[@]}"
+  done
+fi
