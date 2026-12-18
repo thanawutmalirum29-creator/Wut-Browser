@@ -11,11 +11,45 @@ const reply = (status, body = null) => new Response(body, { status, headers: {
   'X-Content-Type-Options':'nosniff'
 }})
 
+// Pages is promoted from the verified Stable archive on main. Serve those
+// bytes on the scanner's existing origin so its IndexedDB grants still work.
+const staticRoots = new Set(['assets', 'channels', 'diagnostics', 'direct-test', 'icons', 'lab',
+  'local-runtime', 'network', 'runtime', 'session-lab'])
+const staticFiles = new Set(['/', '/index.html', '/manifest.webmanifest', '/sw.js', '/shell-manifest.json',
+  '/direct-host.json', '/qr-license.txt', '/update-center.js', '/wut-release.pub', '/wut-update.json'])
+async function scanner(request, path) {
+  if (!['GET','HEAD'].includes(request.method) || request.headers.has('Upgrade') ||
+      path.length > 512 || !/^\/[a-zA-Z0-9._/-]*$/.test(path) || path.includes('//')) return reply(404)
+  const folder = path.split('/')[1]
+  if (!staticFiles.has(path) && !staticRoots.has(folder)) return reply(404)
+  // Use canonical Pages paths without redirecting the browser to a new origin.
+  if (path === '/'+folder && staticRoots.has(folder)) return Response.redirect(new URL(path+'/',request.url),308)
+  path = path.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+  // No query string, request headers, credentials, cross-site redirects or
+  // API paths. All /host and /route traffic stays with the relay below.
+  let asset
+  try {
+    asset = await fetch(pages + path, {method:request.method, redirect:'manual'})
+  } catch { return reply(502) }
+  if (asset.status !== 200) {
+    await asset.body?.cancel()
+    return reply(asset.status === 404 ? 404 : 502)
+  }
+  const headers = new Headers({'Cache-Control':'no-cache', 'X-Content-Type-Options':'nosniff',
+    'Referrer-Policy':'no-referrer'})
+  for (const key of ['Content-Type','Content-Security-Policy','Permissions-Policy','X-Frame-Options']) {
+    const value = asset.headers.get(key)
+    if (value) headers.set(key,value)
+  }
+  return new Response(asset.body, {headers})
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
     const path = /^\/(host|route)\/([0-9a-f]{64})$/.exec(url.pathname)
-    if (!path || url.search) return reply(404)
+    if (!path) return scanner(request, url.pathname)
+    if (url.search) return reply(404)
     const [,type,id] = path
     const origin = request.headers.get('Origin')
     if (type === 'host') {

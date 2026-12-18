@@ -332,6 +332,7 @@ jobs:
       # workload during hosted runner rollouts. The aggregate checks this step too.
       - &checkRunner
         name: Matching runner image
+        id: runner_image
         shell: bash
         working-directory: .
         env:
@@ -396,7 +397,7 @@ jobs:
           print(validate_cloud_host(Path("evidence/host"), git("rev-parse", "HEAD")))
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && needs.evidence.outputs.host == 'test'
+        if: always() && steps.runner_image.outcome == 'success' && needs.evidence.outputs.host == 'test'
         with:
           name: cloud-host-${{ github.run_attempt }}
           path: evidence/host
@@ -529,7 +530,7 @@ jobs:
       - name: Run Android check
         run: bash gradlew --console=plain ${{ matrix.task }}
       - name: Upload Android reports
-        if: always()
+        if: always() && steps.runner_image.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: android-${{ matrix.check }}-${{ github.run_attempt }}
@@ -665,7 +666,7 @@ jobs:
           disable-animations: true
           script: ${{ github.event_name == 'workflow_dispatch' && inputs.migration_only && 'bash scripts/targeted-migration-smoke.sh' || 'bash scripts/device-tests.sh' }}
       - name: Upload device evidence
-        if: always()
+        if: always() && steps.runner_image.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ matrix.lane == 'canonical' && 'android-device-test-evidence' || format('shadow-{0}', matrix.lane) }}-${{ github.run_attempt }}
@@ -733,7 +734,7 @@ jobs:
           disable-animations: true
           script: bash scripts/api35-regression-tests.sh
       - name: Upload focused API35 evidence
-        if: always()
+        if: always() && steps.runner_image.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ matrix.group == 'all' && 'android-api35-regression-evidence' || format('draft-api35-{0}', matrix.group) }}-${{ github.run_attempt }}

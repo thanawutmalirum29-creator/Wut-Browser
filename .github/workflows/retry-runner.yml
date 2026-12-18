@@ -1,0 +1,73 @@
+name: Retry CI on a matching runner
+
+on:
+  workflow_run:
+    workflows: ['Android build and device tests']
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  retry:
+    if: >-
+      github.repository == 'thanawutmalirum29-creator/Wut-Browser' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_sha == github.sha &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 6
+    permissions:
+      actions: write
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    concurrency: retry-runner-${{ github.event.workflow_run.id }}
+    steps:
+      # This job never checks out code, downloads artifacts or runs a third-party action.
+      - name: Retry failed jobs only if every failure was the runner image check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, subprocess
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          sha = os.environ["GITHUB_SHA"]
+          run_id, attempt = int(os.environ["CI_RUN"]), int(os.environ["ATTEMPT"])
+          base = f"actions/runs/{run_id}"
+
+          def api(path):
+              return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/{path}"], timeout=30))
+
+          def eligible():
+              page = api(f"{base}/attempts/{attempt}/jobs?per_page=100")
+              jobs = page["jobs"]
+              if len(jobs) != page["total_count"] or not any(j["conclusion"] == "failure" for j in jobs):
+                  return False
+              for job in jobs:
+                  if (job["run_id"], job["run_attempt"], job["head_sha"], job["status"]) != (run_id, attempt, sha, "completed"):
+                      return False
+                  if job["conclusion"] in ("success", "skipped"):
+                      continue
+                  failed = [s["name"] for s in job["steps"] if s["conclusion"] == "failure"]
+                  if job["conclusion"] != "failure" or failed != ["Matching runner image"]:
+                      return False
+              # The owner may have already started another attempt or advanced main.
+              run = api(base)
+              return (run["path"] == ".github/workflows/ci.yml" and run["event"] == "push" and
+                      run["repository"]["full_name"] == run["head_repository"]["full_name"] == repo and
+                      run["head_branch"] == "main" and run["id"] == run_id and
+                      run["status"] == "completed" and run["conclusion"] == "failure" and
+                      run["run_attempt"] == attempt < 6 and
+                      run["head_sha"] == sha == api("branches/main")["commit"]["sha"])
+
+          if eligible():
+              print(f"Retrying jobs stopped by the runner image check on run {run_id}, attempt {attempt}.")
+              subprocess.run(["gh", "api", "--method", "POST", "--silent", f"repos/{repo}/{base}/rerun-failed-jobs"],
+                             check=True, timeout=30)
+          else:
+              print("No automatic retry for this result.")
+          PY

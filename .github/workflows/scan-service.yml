@@ -1,16 +1,32 @@
-name: Deploy Wut QR service
+name: Verify Wut QR service
 on:
   push:
-    branches: ['ops/wut-scan-qr']
+    branches: [main]
+    paths: ['web/production-web.json', 'cloud/scan/**', '.github/workflows/scan-service.yml']
+  # A pin pushed by GITHUB_TOKEN does not start another push workflow.
+  workflow_run:
+    workflows: ['Signed Wut Browser release']
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
+    inputs:
+      deploy_relay:
+        description: 'Deploy backend changes to the existing Worker before verification'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: create-wut-scan-qr
   cancel-in-progress: false
 jobs:
-  publish:
-    if: github.repository == 'thanawutmalirum29-creator/Wut-Browser' && github.actor == github.repository_owner && github.ref == 'refs/heads/ops/wut-scan-qr'
+  verify:
+    if: >-
+      github.repository == 'thanawutmalirum29-creator/Wut-Browser' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+       (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -19,6 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -26,15 +43,20 @@ jobs:
       - name: Use the verified Web release served by Pages
         run: python3 web/scripts/production.py
       - name: Verify the existing Wut QR service
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_relay
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
         run: node cloud/scan/prepare.mjs
       - run: npm ci --prefix cloud/scan --ignore-scripts --no-fund --no-audit
-      - name: Deploy the QR relay and scanner
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_relay
+      - name: Deploy the QR relay
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_relay
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
         run: |
           cloud/scan/node_modules/.bin/wrangler deploy --config cloud/scan/wrangler.jsonc
-      - name: Verify pairing access from the primary website
+      - name: Verify both websites against the same release and check pairing access
+        env:
+          WUT_SCAN_ORIGIN: https://wut-scan-qr.thanawutmalirum29.workers.dev
         run: node cloud/scan/verify.mjs

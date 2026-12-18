@@ -6,7 +6,11 @@ The operator approves this separate deployment. A registration must prove owners
 
 ## Release
 
-The owner runs the GitHub workflow on ops/wut-scan-qr to update the existing wut-scan-qr Worker. It uses the same verified Web archive as Pages and checks that the release, account and Worker agree on the relay address. It needs an account-scoped CLOUDFLARE_API_TOKEN for Workers scripts and read access to the account's workers.dev subdomain. Use CLOUDFLARE_ACCOUNT_ID to select the account when needed. After deployment it verifies the Pages preflight and the scanner build.
+Publish Stable from `main` as described in [the release procedure](../../docs/RELEASE_PIPELINE.md). The release workflow promotes the verified Web archive in `web/production-web.json`. Pages follows that pin. The scanner serves the same static files from Pages on its existing origin, preserving grants and installed PWA data. Routine updates require no Cloudflare credentials or additional Worker deployment.
+
+The [Verify Wut QR service workflow](../../.github/workflows/scan-service.yml) checks both sites against the pinned archive and signed update receipt after a successful release. It also checks pairing access with an OPTIONS request. After adding a new top-level asset or folder, check the scanner allowlist in `worker.mjs` and run the local tests before release. The scanner forwards only static GET and HEAD requests. The relay handles `/host/` and `/route/` itself.
+
+For backend changes only, the repository owner can run the workflow on `main` with `deploy_relay` enabled. This requires an account-scoped `CLOUDFLARE_API_TOKEN` for Workers scripts and read access to the account's workers.dev subdomain. Use `CLOUDFLARE_ACCOUNT_ID` to select the account when needed. The deployment checks the existing Worker against the signed release and account before updating it.
 
 Bundle the exact HTTPS origin of the created service as relay in the Android assets cloud/network.json and the desktop distribution before signing the next Stable release. Do not ship a fixture value. A disabled or custom owner preference must take precedence. The old static relay retains its original separate host and origin lists.
 

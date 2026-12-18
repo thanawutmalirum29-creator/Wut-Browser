@@ -11,9 +11,9 @@ export const root = new URL('../../web/dist/',import.meta.url)
 const script = await readFile(new URL('./worker.mjs',import.meta.url),'utf8')
 const pagesFunction = await readFile(new URL('../../web/functions/route/[id].js',import.meta.url),'utf8')
 
-export function localRelay(t,id) {
+export function localRelay(t,id,outboundService=()=>{ throw Error('Unexpected external request') }) {
   const mf = new Miniflare(convertV4MiniflareOptions({modules:true, script, compatibilityDate:'2026-05-01',
-    durableObjects:{ ROOMS:{ className:'Room', useSQLite:true } }}))
+    outboundService, durableObjects:{ ROOMS:{ className:'Room', useSQLite:true } }}))
   t.after(()=>mf.dispose())
   const path = origin+'/host/'+id
   const post = (body,site=origin)=>mf.dispatchFetch(origin+'/route/'+id,{

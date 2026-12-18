@@ -83,6 +83,43 @@ test('relay rejects a wrong host proof, web registration, foreign origins, overs
   })
 
 const main = 'https://wut-browser-web.pages.dev'
+test('scanner follows a Pages update without forwarding secrets or switching origin',async t=>{
+  let version = 'first'
+  const outbound = []
+  const {mf} = localRelay(t,'a'.repeat(64),async req=>{
+    outbound.push(req.url)
+    for (const header of ['origin','cookie','authorization','referer','x-private']) assert.equal(req.headers.get(header),null)
+    if (req.url===main+'/assets/redirect.js') return Response.redirect('https://example.org/',302)
+    return new Response(req.method==='HEAD' ? null : version,{
+      headers:{'Set-Cookie':'test=blocked','Content-Type':'application/javascript',
+        'Content-Security-Policy':"default-src 'self'",'Cache-Control':'max-age=3600'}
+    })
+  })
+  const get = (path,method='GET')=>mf.dispatchFetch(origin+path,{method, redirect:'manual',
+    headers:{Origin:origin,Cookie:'a=b',Authorization:'Bearer test',Referer:origin+'/','X-Private':'fixture'}})
+  const prior = await get('/sw.js?ignore=private')
+  assert.equal(await prior.text(),'first')
+  assert.equal(prior.headers.get('cache-control'),'no-cache')
+  assert.equal(prior.headers.get('set-cookie'),null)
+  assert.equal(prior.headers.get('content-security-policy'),"default-src 'self'")
+  version = 'next'
+  assert.equal(await (await get('/sw.js')).text(),'next')
+  assert.equal((await get('/network/unified.html')).status,200)
+  assert.equal((await get('/index.html','HEAD')).status,200)
+  assert.deepEqual(outbound,[main+'/sw.js',main+'/sw.js',main+'/network/unified',main+'/'])
+  assert.equal((await get('/assets/redirect.js')).status,502)
+  for(const path of ['/host/no','/route/no','/other/api','/assets//example.org','/network/%2f%2fsite']) {
+    assert.equal((await get(path)).status,404)
+  }
+  assert.equal((await get('/shell-manifest.json','POST')).status,404)
+  assert.equal(outbound.length,5)
+  const manifest = JSON.parse(await readFile(new URL('shell-manifest.json',root),'utf8'))
+  for(const {path} of manifest.assets) {
+    assert.equal((await get(path)).status,200,path)
+    assert.equal(outbound.at(-1),main+path,path)
+  }
+})
+
 test('the Pages function only accepts sealed same-origin requests to a single relay', async t=>{
   const {mf,peer} = local(t)
   const bridge = localPages(t,mf,peer.id)
