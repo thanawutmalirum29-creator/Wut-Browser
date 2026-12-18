@@ -22,6 +22,7 @@ internal data class HostViewport(val width: Int, val height: Int) {
             val w = view.get("width") as Int
             val h = view.get("height") as Int
             require(w in 64..2048 && h in 64..2048 && w * h <= 2_400_000 && w <= h * 8 && h <= w * 8)
+            if (view.optBoolean("fixed")) require(HostViewport(w,h) in presets)
             if (w == game.width && h == game.height) return game
             val scale = minOf(1.0, display.width.toDouble() / w, display.height.toDouble() / h)
             return HostViewport((w * scale).roundToInt(), (h * scale).roundToInt())
@@ -64,8 +65,13 @@ internal class HostRejection(val code: String) : Exception()
 internal class HostSessions(
     private val now: () -> Long,
     private val mode: HostMode = HostMode.FULL,
-    private val create: (profile: String, height: Int, url: String) -> HostPage,
+    private val create: (profile: String, height: Int, url: String, viewport: HostViewport?) -> HostPage,
 ) : AutoCloseable {
+    constructor(now: () -> Long, mode: HostMode = HostMode.FULL,
+        create: (String, Int, String) -> HostPage) : this(now, mode, { profile, height, url, _ ->
+            create(profile, height, url)
+        })
+
     private inner class Tab(val page: HostPage, var seen: Long, val owner: String, val profile: String,
         val tabId: String, var height: Int, var viewport: HostViewport? = null) {
         val sentFrames = SentFrames(now)
@@ -175,13 +181,13 @@ internal class HostSessions(
     // an anonymous gateway. Profile-capable providers isolate every tab.
     private var compatibilityOwner: String? = null
 
-    private fun newPage(owner: String, profile: String, height: Int, url: String): HostPage {
+    private fun newPage(owner: String, profile: String, height: Int, url: String, viewport: HostViewport?): HostPage {
         if (mode == HostMode.COMPAT) {
             if (!PeerWire.hex.matches(owner) || (compatibilityOwner != null && compatibilityOwner != owner))
                 throw HostRejection("denied")
             compatibilityOwner = owner
         }
-        return create(profile, height, url)
+        return create(profile, height, url, viewport)
     }
 
     private fun website(task: JSONObject) = task.getString("url").also { require(HostEgress.allowed(it)) }
@@ -284,7 +290,7 @@ internal class HostSessions(
                 val savedView = saved.optJSONObject("view")?.let { HostViewport.from(it) }
                 val view = if (saved.optBoolean("fixedGame") && savedView in HostViewport.presets) savedView
                     else if (isKnownGameUrl(website(saved))) HostViewport.game else savedView
-                val page = newPage(owner, profile, h, website(saved))
+                val page = newPage(owner, profile, h, website(saved), view)
                 Tab(page, now(), owner, profile, saved.getString("id"), h, view).also {
                     if (saved.optBoolean("fixedGame")) it.fixedGame = true
                     it.seq = saved.getLong("seq")
@@ -297,8 +303,16 @@ internal class HostSessions(
                 if (op != "open") throw HostRejection("gone")
                 val profile = "host-${UUID.randomUUID()}"
                 val h = height(task)
-                val page = newPage(owner, profile, h, website(task))
-                Tab(page, now(), owner, profile, task.optString("id"), h).also { tabs[session] = it }
+                val url = website(task)
+                // Page construction can start scripts synchronously. Apply the
+                // preset before the first navigation, including after a restart.
+                val initial = when {
+                    task.optJSONObject("view")?.optBoolean("fixed") == true -> requestedView
+                    isKnownGameUrl(url) -> HostViewport.game
+                    else -> requestedView
+                }
+                val page = newPage(owner, profile, h, url, initial)
+                Tab(page, now(), owner, profile, task.optString("id"), h, initial).also { tabs[session] = it }
             }
         }
         if (tab.owner != owner) throw HostRejection("gone")

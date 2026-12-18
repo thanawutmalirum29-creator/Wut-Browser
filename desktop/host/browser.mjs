@@ -15,7 +15,7 @@ const { browserControls, orderedControl } = await import(controls.href).catch(er
 
 export const heights = [144, 240, 360, 480, 720, 1080]
 export const rates = [1, 5, 10, 15, 20, 24, 30, 60]
-const gameView = Object.freeze({width:360, height:800})
+const gameView = Object.freeze({width:360, height:800, fixed:true})
 const isPreset = view => ['360x800','360x640','400x720','800x360'].includes(view?.width + 'x' + view?.height)
 const isGame = url => /^https:\/\/(?:[a-z0-9-]+\.)*wolvesville\.com(?=[:/?#]|$)/i.test(url)
 // Older clients do not advertise their CSS pane size.
@@ -297,7 +297,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
           if (!url) throw new Error('invalid')
           if (isGame(url) && !fixedGame) {
             await onSurface(async () => {
-              await page.setViewportSize(gameView)
+              await page.setViewportSize(viewport(state.height,gameView))
               fixedGame = true
               state.view = gameView
               lastFrame = undefined

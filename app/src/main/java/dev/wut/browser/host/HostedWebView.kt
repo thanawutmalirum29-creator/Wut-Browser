@@ -50,6 +50,7 @@ internal class HostedWebView(
     private var location: String,
     editor: String,
     private val mode: HostMode = HostMode.FULL,
+    initialViewport: HostViewport? = null,
     private val mainResponse: ((String) -> WebResourceResponse?)? = null,
 ) : HostPage {
     companion object {
@@ -112,7 +113,7 @@ internal class HostedWebView(
     private val script = guards + "\n" + editor + "\n;window.WutEditor.install();"
     private var view: WebView? = null
     // Set the first layout before loadUrl, including after a renderer restart.
-    private var viewport = if (dev.wut.browser.core.isKnownGameUrl(location)) HostViewport.game else HostViewport.display
+    private var viewport = initialViewport ?: if (dev.wut.browser.core.isKnownGameUrl(location)) HostViewport.game else HostViewport.display
     private var controls: RemoteViewInput? = null
     private var publisher: TabPublisher? = null
     private var closed = false

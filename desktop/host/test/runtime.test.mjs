@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { command } from '../../../cloud/public/protocol.mjs'
 import { createGateway } from '../../../cloud/public/server.mjs'
 import { captureJpeg, launchTab } from '../browser.mjs'
 import { startHost } from '../index.mjs'
@@ -66,6 +67,56 @@ async function gateway(t, port = 0) {
     }
   }
 }
+
+test('fixed game layout survives fitting, touch, capture and restart through the gateway protocol', async t => {
+  const profile = await mkdtemp(join(tmpdir(),'wut-game-'))
+  let tab, page, loads=0
+  t.after(async () => {
+    try { await tab?.close() }
+    finally { await rm(profile,{recursive:true,force:true,maxRetries:4}) }
+  })
+  const auth = {id:randomUUID(), host:randomBytes(32).toString('hex'), token:randomBytes(32).toString('hex')}
+  const quality = view => command({...auth,op:'quality',height:360,fps:1,view})
+  assert.equal(quality({width:321,height:640,fixed:true}),undefined)
+  const start = command({...auth,op:'open',url:'https://www.wolvesville.com/?play',height:360,
+    fps:1,view:{width:1180,height:688}})
+  const state = {...start,profileId:randomUUID(),session:randomBytes(32).toString('hex'),seq:0}
+  const launch = () => launchTab({
+    state,profile,executablePath:process.env.WUT_CHROMIUM || '/usr/bin/chromium',
+    async save() {}, onFault() { assert.fail('lost session') },
+    async onPage(p) {
+      page=p
+      await page.route(state.url,route=>{
+        loads++
+        return route.fulfill({contentType:'text/html',body:'<!doctype html><script>window.first=[innerWidth,innerHeight];window.taps=[];onpointerdown=e=>taps.push([e.clientX,e.clientY])</script>'})
+      })
+    }
+  })
+  tab=await launch()
+  assert.deepEqual(await page.evaluate(()=>window.first),[360,800])
+  let seq=0
+  for (const [width,height] of [[360,800],[360,640],[400,720],[800,360]]) {
+    const fixed = {width,height,fixed:true}
+    assert.deepEqual(quality(fixed).view,fixed)
+    await tab.execute(quality(fixed))
+    await tab.execute(quality({width:980,height:554}))
+    await tab.execute({op:'frame',capture:{height:240,jpeg:67,fps:10}})
+    assert.deepEqual(await page.evaluate(()=>[innerWidth,innerHeight]),[width,height])
+    const commands = [[0,0],[1,0],[0,1],[1,1],[.5,.5]].map(([x,y])=>({op:'game',type:'tap',x,y}))
+    const request = command({...auth,op:'control',seq:++seq,commands})
+    await tab.execute(request)
+    const points = await page.evaluate(()=>window.taps.splice(0))
+    assert.equal(points.length,commands.length)
+    commands.forEach(({x,y},i)=>{
+      assert.ok(Math.abs(points[i][0]-x*(width-1))<=1 && Math.abs(points[i][1]-y*(height-1))<=1)
+    })
+  }
+  assert.equal(loads,1,'changing the preset or capture size never reloads the document')
+  await tab.close()
+  tab=await launch()
+  assert.deepEqual(await page.evaluate(()=>window.first),[800,360])
+  assert.equal(loads,2)
+})
 
 test('first paint retries a missing surface once without swallowing CDP failures', async () => {
   let reads = 0

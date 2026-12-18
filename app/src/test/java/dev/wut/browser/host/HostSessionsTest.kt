@@ -60,6 +60,37 @@ class HostSessionsTest {
     private fun control(seq: Int, value: String = "ไทย") = task("control").put("seq", seq)
         .put("commands", JSONArray().put(JSONObject().put("op", "insert").put("text", value)))
 
+    @Test fun presetReachesTheFirstLayoutAndSurvivesRestartWithoutChangingOtherTabs() = runBlocking {
+        val owner = "5".repeat(64)
+        val id = java.util.UUID.randomUUID().toString()
+        val initial = mutableListOf<HostViewport?>()
+        fun host() = HostSessions({ now }) { profile, height, url, view ->
+            initial.add(view)
+            Page(profile, height, url).also { it.allowCapture.complete(Unit); pages.add(it) }
+        }
+        val tabs = host()
+        val game = "https://www.wolvesville.com/?play"
+        fun view(w: Int, h: Int) = JSONObject().put("width",w).put("height",h).put("fixed",true)
+        val firstOpen = task("open").put("url",game).put("id",id)
+        // Reject non-presets even if display scaling would map them to a valid preset.
+        assertTrue(runCatching { tabs.execute(firstOpen.put("view",view(800,1440)),owner) }.isFailure)
+        assertTrue(initial.isEmpty())
+        tabs.execute(firstOpen.put("view",view(400,720)),owner)
+        tabs.execute(task("open",second).put("url",game).put("id",java.util.UUID.randomUUID().toString()),owner)
+        assertEquals(listOf(HostViewport(400,720),HostViewport.game),initial)
+        tabs.execute(task("quality").put("view",view(800,360)),owner)
+        assertEquals(HostViewport.game,pages.last().viewport)
+        val snapshot = tabs.snapshot()
+        tabs.releaseForRestart()
+        val restored = host()
+        restored.restore(snapshot,setOf(owner))
+        assertEquals(2,initial.size)
+        restored.execute(task("frame").put("id",id),owner)
+        assertEquals(HostViewport(800,360),initial.last())
+        assertEquals(HostViewport(800,360),pages.last().viewport)
+        restored.close()
+    }
+
     @Test fun onlyExplicitPresetChangesTheGameSize() = runBlocking {
         fun view(w: Int,h: Int) = JSONObject().put("width",w).put("height",h)
         sessions.execute(task("open").put("url","https://www.wolvesville.com/?play").put("view",view(610,500)))
