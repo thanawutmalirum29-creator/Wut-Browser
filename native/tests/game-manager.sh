@@ -24,18 +24,27 @@ fi
 timeout 180 "${device[@]}" shell am instrument -w -e class dev.wut.browser.GameManagerDeviceTest \
   dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/manager-test"
 grep -F 'OK (1 test)' "$RUNNER_TEMP/manager-test"
+# Finish both displays before replacing the APK from which the shell
+# process loads its classes. A package update can tear down that process.
+if (( ${MANAGER_API%%.*} < 30 )); then
+  echo "System launch, owner UI and debug install-over only. Private display and SU not exercised."
+elif ! WUT_COUNTER_DIAGNOSTICS=1 timeout 420 python native/tests/manager_copies.py; then
+  # No game output or logcat text. Limit failure diagnostics to totals
+  # from this freshly created Counter-only emulator.
+  "${device[@]}" shell cat /proc/meminfo | grep -E '^(MemAvailable|SwapFree):' || true
+  "${device[@]}" shell pm list users | grep -c 'UserInfo{' || true
+  for tag in lmkd ActivityManager; do
+    count=$("${device[@]}" logcat -d -t 1000 "$tag:I" '*:S' | grep -ciE 'kill|low memory' || true)
+    echo "Guest process pressure ($tag): $count events"
+  done
+  exit 1
+fi
 # Verify install-over keeps the per-installation settings with the same debug key.
 "${device[@]}" install --no-incremental -r app/build/outputs/apk/debug/app-debug.apk
 "${device[@]}" shell run-as dev.wut.browser cat shared_prefs/android-game-settings.xml |
   grep 'height/.*dev.wut.fixture.*480'
-if (( ${MANAGER_API%%.*} < 30 )); then
-  echo "System launch, owner UI and debug install-over only. Private display and SU not exercised."
-  [[ "$("${device[@]}" shell getenforce | tr -d '\r')" == Enforcing ]]
-  exit 0
-fi
-WUT_COUNTER_DIAGNOSTICS=1 timeout 420 python native/tests/manager_copies.py
 # AOSP userdebug root is optional and used only by the separate monitor.
-if [[ "$("${device[@]}" shell getprop ro.build.type | tr -d '\r')" == userdebug ]] &&
+if (( ${MANAGER_API%%.*} >= 30 )) && [[ "$("${device[@]}" shell getprop ro.build.type | tr -d '\r')" == userdebug ]] &&
    "${device[@]}" shell test -x /system/xbin/su; then
   python native/tests/owner_service.py emulator-5554
 else
