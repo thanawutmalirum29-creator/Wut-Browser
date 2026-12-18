@@ -18,6 +18,7 @@ cleanup() {
 trap cleanup EXIT
 adb start-server
 emulator -accel-check
+export WUT_COUNTER_DIAGNOSTICS=1
 for n in 0 1; do
   port=$((5554+2*n))
   serial="emulator-$port"
@@ -27,6 +28,9 @@ for n in 0 1; do
     exit 1
   fi
   echo no | avdmanager create avd --name "$name" --package "$image"
+  # Avoid reserving a phone-sized data partition for each empty test VM.
+  echo 'disk.dataPartition.size=2048M' >> "$ANDROID_AVD_HOME/$name.avd/config.ini"
+  df -h "$ANDROID_AVD_HOME"
   emulator -avd "$name" -port "$port" -accel on -cores 2 -memory 2048 -skin 360x640 \
     -gpu swiftshader_indirect -no-window -no-boot-anim -no-audio -no-snapshot -no-metrics \
     >"$ANDROID_AVD_HOME/$name.log" 2>&1 &
@@ -36,6 +40,7 @@ for n in 0 1; do
   until [[ "$(timeout 10 "${device[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; do
     if ((SECONDS >= deadline)) || ! kill -0 "${pids[$n]}" 2>/dev/null; then
       echo "AVD $n failed to boot. Inspect the private emulator log." >&2
+      grep -Ei 'ERROR|PANIC|FATAL|space' "$ANDROID_AVD_HOME/$name.log" | tail -12 || true
       exit 1
     fi
     sleep 2
@@ -45,7 +50,6 @@ for n in 0 1; do
   "${device[@]}" shell wm dismiss-keyguard
   "${device[@]}" install --no-incremental build/fixture.apk
   targets+=("$serial:0")
+  if ((n == 0)); then python -u qualify.py "${targets[0]}"; fi
 done
-export WUT_COUNTER_DIAGNOSTICS=1
-python -u qualify.py "${targets[0]}"
 python -u qualify.py --minutes "${MINUTES:-0}" "${targets[@]}"
