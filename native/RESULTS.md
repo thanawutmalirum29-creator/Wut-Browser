@@ -2,6 +2,12 @@
 
 **WIP ยังไม่ผ่านตรวจรับ** พัฒนาต่อบน `work/native-multi-instance` จาก main `fccfb0937da4ca6ca5a133100824e95a98e056f2` เท่านั้น อ่าน AGENTS.md, PROJECT_STATUS.md, ROADMAP.md, docs/RELEASE_PIPELINE.md และ [คู่มือ](README.md) ก่อนเริ่ม ตรวจ PR, release และ recovery ใหม่ทุกครั้ง ห้าม merge, tag, publish หรือเปลี่ยน production pin จนมีหลักฐานและเจ้าของอนุมัติ รุ่นฐาน Stable 0.5.6 code 32 dev.wut.browser มีหลักฐาน version-and-signer-continuity.json ตรงกับ 0.5.5 ห้ามเปลี่ยนคีย์ ระบบอัปเดต ข้อมูลหรือ Local/Cloud เดิม
 
+## สรุปสำหรับเจ้าของ
+
+เปิด Counter พร้อมกันได้ 18 ชุดบนเครื่องจำลอง 9 ตัว แต่ละตัวมีสองพื้นที่เก็บข้อมูลแยกกัน ตรวจภาพและการแตะจากเครื่องรับแล้ว ตัวเลขนี้บอกจำนวนชุดของแอปทดสอบ ไม่ได้บอกว่าเปิดเกมจริงพร้อมกันได้กี่ชุด บน Android 15 เคยลองรีบูตเครื่องจำลองหนึ่งตัวแล้วข้อมูลเดิมกลับมา อีกตัวไม่เริ่มใหม่ตาม
+
+ถ้าใช้ Android 11 ทั่วไปที่ระบบระบุปลายทางการแตะไม่ได้ Wut จะให้ดูอย่างเดียวเพื่อป้องกันการแตะผิดแอป การแตะในผล Android 11 ด้านล่างใช้ได้กับ Counter ที่ยืนยันไฟล์ทดสอบแล้วเท่านั้น
+
 ## ตรวจงานค้างจาก ec5893b
 
 - [50304548845](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304548845) ที่ `fdec8ceeb5ebe4dab33e087c359aa4e2e210abdd` ผ่านบน KVM, Android 11, 8 AVD × 2 โปรไฟล์ CPU และ RAM ของแต่ละคู่ใช้ร่วมกัน ทดสอบ Counter พร้อมกัน **16 ชุดถึง broker** ผ่านการอ่าน marker จากภาพครบทุกจอ สองนิ้ว กดปุ่ม ปล่อย ย่อและพักภาพแยกกัน ช่วงวัด 15 วินาที JPEG 240p เป้า 5 FPS ได้ 3.53–3.93 FPS ต่อชุด หยุด 0/16 ไม่มีช่วงขาดเกิน 5 วินาที ไม่พบ Interrupted เริ่มชุดแรกใหม่แล้ว marker กับยอดแตะคงเดิม อีก 15 ชุดมี launch เดิมและ frames เพิ่ม รองรับระบุ UID 0/16 จึงใช้การควบคุมได้เฉพาะ Counter ที่ตรวจ APK ตรงแล้ว ยังไม่ยืนยันสาเหตุของภาพขาดชุด 6 และ 14 ในรอบก่อน
@@ -33,6 +39,16 @@
 - [32558f0](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50309021198) เมนู Android ยังไม่ถึงตัวแอป แม้พื้นที่ว่าง /data 4.9 GiB พบ DEAD_OBJECT และข้อผิดพลาด removeRegionSamplingListener บน API 37 จึงเปลี่ยน renderer ของ AVD และกำหนด heap ในการตรวจถัดไป
 - บน Cloud Linux ณ c88cc0b ตรวจออฟไลน์ 62 ข้อใน test_android_versions, test_release_pipeline, test_apk_delta, test_android_development, test_delivery, test_packaging_attempts และ test_channels ผ่านจาก root ของ repo ไม่มีการเซ็นหรืออัปเกรดแอป Stable จริง
 - ทดสอบ Native ใน Cloud Linux รวม 34 ข้อหลังเพิ่ม test_tls_peers ตรวจ HTTPS และ WSS ต่างที่อยู่บน 127.0.0.1 กับ 127.0.0.2 ตรวจ TLS ด้วยใบรับรองชั่วคราว การปฏิเสธ origin นอกสิทธิ์ กุญแจคนละชุด และถอนสิทธิ์ B โดย A ยังตอบได้ ชุดนี้ทดสอบเส้นทางควบคุมโดยไม่มี Android
+
+### การกู้เครื่อง การเปิดเมนู และการเปลี่ยนผัง
+
+- [f0572f5](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50310838645/job/155188377988) ผ่าน Android 15 ระบุ UID 2/2 ทั้ง Chromium WebRTC และ WebKit JPEG กู้หลังตัด ADB ได้ ตรวจเพิ่มใน Chromium โดยรีบูตเฉพาะ AVD ที่สร้างใหม่ตัวแรก ตรวจชื่อ AVD เดิมและ boot ID ใหม่ ระบบรอ sys.boot_completed แล้วเปิดด้วยข้อมูลอนุมัติเดิมครั้งเดียว Counter มี launch ใหม่แต่ marker กับยอดแตะเดิม ไม่พบค้างปุ่มหรือนิ้ว อีกจอยังคง launch และ frames เพิ่ม ทั้งสองเอนจินผ่านผังสอง broker ด้วย
+- [c88cc0b · API 35](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50310969263/job/155188830020) ผ่าน NativeReceiverTest 1 ข้อ 21.114 วินาที เปิดแอปหลัก Debug จากข้อมูลทดสอบ เลือก New tab → Connect to Android host · Local กรอก HTTPS แล้วเปิด WebView ในโปรไฟล์ใหม่ที่ไม่ใช่ Default ถึงช่องรหัสเชิญบน loopback ตรวจที่อยู่และ Local tab ที่เลือก ไม่กรอกรหัสจริง ไม่รับสตรีมในงานนี้ CA ทดสอบอยู่เฉพาะ Debug ที่เปิดการทดสอบไว้
+- [c88cc0b · API 37.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50310969263/job/155188829448) ล้มก่อนเริ่มทดสอบเมนู SurfaceFlinger ได้รับ SIGABRT ใน RegionSampling ทำให้ workflow ที่มีสองรุ่นแสดง failure แม้งานย่อย API 35 ผ่าน
+- [361bb04](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50309821842) ช่วงวัด 18 จอและการเปลี่ยนผังเป็น 16 จอใน Chromium ผ่าน ขั้นถัดไปตัวตรวจ HTMLImageElement.decode() ได้ EncodingError ขณะสลับ JPEG จึงไม่บันทึกรอบนี้ในตารางผ่าน ปรับที่ 9343260 ให้อ่านเฟรมแรกที่โหลดใหม่หลังเปลี่ยนผังโดยตรงใน load หรือ requestVideoFrameCallback หากโหลดผิด รหัสไม่ตรง หรือไม่ได้เฟรมใหม่ยังถือว่าไม่ผ่าน
+- Cloud Linux ที่ 9343260 ผ่านการสลับโปรไฟล์ที่เครื่องรับสอง broker จำลองบน Chromium และ WebKit ล้างรายการโฮสต์ที่ค้นพบ ชื่อชุดในกล่องจัดการ และภาพเดิม โดยยังไม่ส่งคำขอยืนยันตัวตนของโปรไฟล์ใหม่ ผ่าน test:keyboard ทั้งสองเอนจิน, test:tabs, test:storage และ test:hosting ส่วน multi-quality.mjs ที่ c88cc0b ใช้แหล่งภาพจำลอง 8 ชุด ผ่านการสลับแท็บ คีย์บอร์ด หมุนจอ เต็มจอและตั้งค่าคุณภาพในสองเอนจิน
+
+- [786522e](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312352355/job/155193571890) ผ่าน Android 15 บนสอง AVD สี่ Counter ระบุ UID 4/4 ผ่านการปิดบังหน้าต่างปลอดภัย ดับจอ หยุดและเปิดโปรไฟล์ใหม่โดยรักษาข้อมูล ตัวแรกสร้างโปรไฟล์ด้วย AOSP su และอ่าน zRAM 8,003,584 ไบต์ ไม่พบข้อมูล GPU ตัวที่สองสร้างด้วย shell ทั้งสองยังใช้ ADB UID 2000 ตรวจ SELinux Enforcing ที่ตัวอ่านสถิติ การจำกัดหนึ่งจอและการตั้ง RAM ขั้นต่ำสูงกว่า RAM รวมของ AVD ปฏิเสธการเริ่มจอที่สองก่อนเปิดจริง จอแรกยังทำงานและเปิดคู่ได้เมื่อปรับงบให้เพียงพอ ไม่มีการทดลองใช้หน่วยความจำจนเต็ม
 
 ## ประวัติรับช่วงจาก cc52062 · 18 ธันวาคม 2569
 

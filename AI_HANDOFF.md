@@ -1,8 +1,17 @@
 # Native Multi-Instance · work/native-multi-instance
 
-Use [current Native evidence](native/RESULTS.md) and the [setup instructions](native/README.md). The owner requested short Emulator checks only. Skip physical devices and the 30/60/120-minute runs. Keep work on this branch. No merge or publication has been approved. Stable remains 0.5.6. The Android Debug app builds, the Linux Desktop receiver has displayed Counter, and KVM has verified isolated Android 11 profiles. No game performance is established. Check the run IDs and outstanding work in the evidence before reporting coverage.
+ทำต่อจาก HEAD ของสาขานี้บน [Wut-Browser](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/work/native-multi-instance) ฐานรับช่วงล่าสุดคือ `ec5893b81d9606590301f142ef4a228645f822f1` อ่าน [ผลตรวจ](native/RESULTS.md), [คู่มือ](native/README.md), [ข้อกำหนดโครงการ](AGENTS.md), [สถานะ 7 ด้าน](PROJECT_STATUS.md), [แผนงาน](ROADMAP.md) และ [ระบบเผยแพร่](docs/RELEASE_PIPELINE.md) ก่อนแก้
 
-## คำสั่งส่งต่อเมื่อเจ้าของหยุดเพราะโควตา · 18 ธันวาคม 2569
+## ผลต่อจากรอบโควตา · 18 ธันวาคม 2569
+
+- ตรวจสองงานเดิมแล้ว 50304548845 ที่ fdec8ce ผ่าน Counter 16 ชุดถึง broker ส่วน 50304953815 ที่ 472863e หยุดก่อนทดสอบเมนู Android เพราะ input service ยังไม่พร้อม ลำดับการแก้และหลักฐานอยู่ใน native/RESULTS.md
+- ตรวจถึงเครื่องรับจริงด้วยแอปทดสอบ Counter บน Android 11 จำนวน 16 ชุดที่ 22810f3 และ 18 ชุดที่ ec4dc50 ดู [ตัวเลขรายจอ](native/counter-scale.json) และข้อจำกัด Android 11 ที่ระบุ UID ผู้รับอินพุตไม่ได้ จึงควบคุมได้เฉพาะ Counter ที่ตรวจไฟล์ตรงกัน ส่วนแอปอื่นดูอย่างเดียว
+- Android 15 ระบุ UID ได้ในรอบ b352753 รอบ c714769 บน Android 11 ผ่านการหยุดและเปิดโปรไฟล์ใหม่ การบังภาพต่าง UID และบริการอ่านค่ารูทของ AOSP รอบ cd5e0b6 ผ่านสอง broker ในผังเดียวด้วย Counter บน Linux Chromium กับ WebKit การตรวจ Windows ใช้ภาพจำลอง เครื่องรับขนาด iPad เป็น Linux WebKit
+- งานย่อย API 35 ที่ c88cc0b ผ่านเมนูแอป Debug ถึงช่องเชิญในโปรไฟล์ Local ใหม่ งาน API 37.0 ล้มที่ SurfaceFlinger ก่อนติดตั้งแอป ใน f0572f5 ใช้ Chromium ต่อ Counter บน Android 15 ยืนยันการรีบูต AVD และกู้ข้อมูลเดิมโดยจอที่สองไม่เปลี่ยน launch
+- ใช้ Emulator และการตรวจสั้นเท่านั้น ข้ามเครื่องจริงและ 30/60/120 นาที ไม่นำผลของงานเดิม 50297543331 มารวม ไม่มีผลเกมจริง ห้ามแก้ APK เกมหรือหลบระบบป้องกัน ห้ามเก็บรหัสหรือส่งออก userdata กุญแจ หรือ APK
+- ส่งงานขึ้นสาขานี้เป็นระยะ ตรวจ HEAD และ tree ทุกครั้ง เก็บ Local/Cloud, ข้อมูลโปรไฟล์, dev.wut.browser, ลายเซ็น ระบบอัปเดต และ production pin เดิม Stable ล่าสุด 0.5.6 ห้าม merge เข้า main, tag หรือ publish จนผ่านตรวจรับและได้รับอนุมัติจากเจ้าของ
+
+## ประวัติคำสั่งส่งต่อก่อนทราบผลสองงานเดิม · 18 ธันวาคม 2569
 
 ทำ Wut Native Multi-Instance ต่อจาก HEAD ล่าสุดของ `work/native-multi-instance` บน thanawutmalirum29-creator/Wut-Browser เริ่มจากฐานเดิม cc520622653813d3b46e5007cd12c8414cc09439 รอบนี้ทำงานต่อถึง 472863eda9fe0e7433f1e3ddfd8c198ad1d1ec8a ก่อนบันทึกคำสั่งนี้ ห้ามย้อนสาขาไปฐานเก่า ห้ามเริ่มใหม่ ก่อนแก้ให้อ่าน native/RESULTS.md, native/README.md, AGENTS.md, PROJECT_STATUS.md, ROADMAP.md, docs/RELEASE_PIPELINE.md ตรวจสถานะ GitHub และรักษางานคนอื่น
 
