@@ -35,6 +35,8 @@ public final class Bridge {
     private Video video;
     private int id;
     private long lastPing, nextErrorCheck;
+    private long ownedSince = -1;
+    private int ownershipChecks;
     private int approvedUid;
     private boolean visible, canInput;
 
@@ -128,6 +130,22 @@ public final class Bridge {
     }
 
     private boolean allowed() {
+        // ActivityManager can report the previous task as top again before
+        // SurfaceFlinger has finished removing the departing window. Require
+        // continuous ownership across multiple ticks before resuming either
+        // video or input. Keep draining the ImageReader during this interval.
+        if (!ownsDisplay()) {
+            ownedSince = -1;
+            ownershipChecks = 0;
+            return false;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (ownedSince < 0) ownedSince = now;
+        if (ownershipChecks < 3) ownershipChecks++;
+        return ownershipChecks >= 3 && now - ownedSince >= 1500;
+    }
+
+    private boolean ownsDisplay() {
         try {
             if (!unlocked() || !display.getDisplay().isValid() || !pin.equals(fingerprint())) return false;
             boolean found = false;
@@ -186,10 +204,17 @@ public final class Bridge {
         lastPing = SystemClock.elapsedRealtime();
     }
 
+    private void releaseControls() {
+        // Older Android can target only a display. Do not send even key-up
+        // or cancel events to a different app during a transition.
+        if (!controls.targeted() && !ownsDisplay()) controls.forget();
+        else controls.release();
+    }
+
     private void tick() throws Exception {
         boolean current = allowed();
         long age = SystemClock.elapsedRealtime() - lastPing;
-        if (!current || age > 3500) controls.release();
+        if (!current || age > 3500) releaseControls();
         if (!current || age > 6000) video.pause(display);
         if (current != visible || age > 6000) {
             visible = current;
@@ -214,8 +239,8 @@ public final class Bridge {
 
     private void command(JSONObject msg) throws Exception {
         String action = msg.getString("op");
-        if (action.equals("release")) controls.release();
-        else if (action.equals("pause")) { controls.release(); video.pause(display); }
+        if (action.equals("release")) releaseControls();
+        else if (action.equals("pause")) { releaseControls(); video.pause(display); }
         else if (action.equals("ping")) {
             lastPing = SystemClock.elapsedRealtime();
             JSONObject health = new JSONObject().put("alive",true).put("visible", allowed())
@@ -267,7 +292,7 @@ public final class Bridge {
                     handler.post(() -> {
                         try { command(msg); }
                         catch (Exception rejected) {
-                            controls.release();
+                            releaseControls();
                             if ("dev.wut.fixture".equals(pkg)) rejected.printStackTrace(System.err);
                         }
                     });
@@ -279,7 +304,7 @@ public final class Bridge {
     }
 
     private void shutdown() {
-        try { controls.release(); display.release(); video.close(); }
+        try { releaseControls(); display.release(); video.close(); }
         finally { System.exit(0); }
     }
 

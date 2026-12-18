@@ -139,7 +139,8 @@ async def verify(serial, name):
         preview.watch(240)
         await wait_for(lambda: preview.size == 240, 15)
         restored = await read(instance)
-        assert not preview.bad and before["marker"] == restored["marker"]
+        assert not preview.bad, f"{preview.bad} unverified picture(s) on return from foreign task"
+        assert before["marker"] == restored["marker"]
         assert after.get("taps", 0) == restored.get("taps", 0)
         print("Separate UID task blocked video and input, Counter marker restored", flush=True)
     finally:

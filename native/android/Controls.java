@@ -130,6 +130,12 @@ final class Controls {
         }
     }
 
+    void forget() {
+        fingers.clear();
+        held.clear();
+        joystick = mouse = false;
+    }
+
     void release() {
         if (!fingers.isEmpty()) {
             try { touch(MotionEvent.ACTION_CANCEL); } catch (Exception ignored) {}
