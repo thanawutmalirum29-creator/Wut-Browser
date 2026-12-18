@@ -58,6 +58,7 @@ async def read(instance):
 async def ready(instance):
     # Android can render a starting window and then recreate the activity
     # behind an InputSink. Establish a moving baseline before the first input.
+    # A private display need not have keyboard focus until its first touch.
     # Never retry an input or discard a restart after that baseline.
     async with asyncio.timeout(60):
         previous = await read(instance)
@@ -67,8 +68,9 @@ async def ready(instance):
             if (
                 instance.visible
                 and current.get("launch") == previous.get("launch")
+                and current["frames"] >= 21
                 and current["frames"] > previous["frames"]
-                and (not instance.targeted_input or current.get("focused") == 1)
+                and (not instance.targeted_input or current.get("resumed") == 1)
             ):
                 return current
             previous = current
@@ -229,6 +231,7 @@ async def qualify(instances, minutes, require_targeted=False):
             v.size = 0
         await wait_for(lambda: all(v.size == 240 for v in videos))
         print("Decoded Counter pictures match isolated storage", flush=True)
+        print("Initially focused windows", sum(r.get("focused", 0) for r in before))
 
         # Exercise every destination and check all peers on each transition.
         previous = before
@@ -293,7 +296,14 @@ async def qualify(instances, minutes, require_targeted=False):
             while time.monotonic() < until:
                 await asyncio.sleep(min(5, until - time.monotonic()))
                 for n, v in enumerate(videos):
-                    if not v.live(time.monotonic()) or v.gaps or v.blanks:
+                    now = time.monotonic()
+                    if not v.live(now) or v.gaps or v.blanks:
+                        print("Interrupted", n, v.instance.status, dict(
+                            visible=v.instance.visible, disconnected=v.disconnected,
+                            error=v.instance.observed_error, gaps=v.gaps, bad=v.bad,
+                            blanks=v.blanks, secondsSinceChange=round(now-(v.changed or started), 2),
+                            **v.instance.metrics,
+                        ))
                         stops.add(n)
                 if stops:
                     raise RuntimeError(

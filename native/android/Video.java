@@ -20,6 +20,10 @@ final class Video {
     private MediaCodec codec;
     private Surface encoderSurface;
     private byte[] headers;
+    // The callbacks and configuration changes all run on the bridge looper.
+    // Keep at most one pair per active JPEG stream, never across pauses.
+    private Bitmap raw, scaled;
+    private final Paint filter = new Paint(Paint.FILTER_BITMAP_FLAG);
     private int target, fps;
     private long next, generation;
 
@@ -50,8 +54,15 @@ final class Video {
         return 0;
     }
 
+    private void releaseImages() {
+        if (raw != null) raw.recycle();
+        if (scaled != null) scaled.recycle();
+        raw = scaled = null;
+    }
+
     void pause(VirtualDisplay display) {
         target = 0;
+        releaseImages();
         if (codec == null) return;
         display.setSurface(surface());
         MediaCodec old = codec;
@@ -69,18 +80,22 @@ final class Video {
             next=now+1000/fps;
             Image.Plane plane = img.getPlanes()[0];
             if (plane.getPixelStride()!=4) return;
-            Bitmap raw = Bitmap.createBitmap(plane.getRowStride()/4,height,Bitmap.Config.ARGB_8888);
-            Bitmap scaled = Bitmap.createBitmap(Math.max(2, Math.round((float)target*width/height/2)*2),
-                target, Bitmap.Config.ARGB_8888);
-            try {
-                raw.copyPixelsFromBuffer(plane.getBuffer());
-                new Canvas(scaled).drawBitmap(raw, new Rect(0,0,width,height),
-                    new Rect(0,0,scaled.getWidth(),target),new Paint(Paint.FILTER_BITMAP_FLAG));
-                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-                if (scaled.compress(Bitmap.CompressFormat.JPEG,78,bytes) && allowed.getAsBoolean())
-                    Bridge.send(new JSONObject().put("generation",generation).put("format","jpeg"),bytes.toByteArray());
-            } finally { scaled.recycle(); raw.recycle(); }
-        } catch (Exception lost) { target=0; }
+            int stride = plane.getRowStride()/4;
+            if (raw==null || raw.getWidth()!=stride || scaled==null || scaled.getHeight()!=target) {
+                releaseImages();
+                raw = Bitmap.createBitmap(stride,height,Bitmap.Config.ARGB_8888);
+                scaled = Bitmap.createBitmap(Math.max(2, Math.round((float)target*width/height/2)*2),
+                    target, Bitmap.Config.ARGB_8888);
+            }
+            raw.copyPixelsFromBuffer(plane.getBuffer());
+            // Transparent pixels must never expose content from the previous frame.
+            scaled.eraseColor(Color.BLACK);
+            new Canvas(scaled).drawBitmap(raw, new Rect(0,0,width,height),
+                new Rect(0,0,scaled.getWidth(),target),filter);
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            if (scaled.compress(Bitmap.CompressFormat.JPEG,78,bytes) && allowed.getAsBoolean())
+                Bridge.send(new JSONObject().put("generation",generation).put("format","jpeg"),bytes.toByteArray());
+        } catch (Exception lost) { target=0; releaseImages(); }
     }
 
     void play(VirtualDisplay display, int requested, int rate, boolean useHardware, long request) throws Exception {
@@ -147,6 +162,7 @@ final class Video {
     }
 
     void close() {
+        releaseImages();
         if (codec!=null) codec.release();
         if (encoderSurface!=null) encoderSurface.release();
         reader.close();

@@ -92,6 +92,7 @@ for ((n=0; n<count; ++n)); do
     "${device[@]}" shell cmd package install-existing --user "$profile" dev.wut.fixture
     profiles+=("$serial:$profile")
   fi
+  if [[ ${FINAL_ONLY:-false} == true ]]; then continue; fi
   if ((n+1 == 6 && count > 6 && ${#profiles[@]} == 6)); then
     "${check[@]}" "${targets[@]}" "${profiles[@]}"
   fi
@@ -100,7 +101,7 @@ for ((n=0; n<count; ++n)); do
       if ((n+1 < count)); then "${check[@]}" "${targets[@]}"; fi ;;
   esac
 done
-if ((${#profiles[@]})); then
+if [[ ${FINAL_ONLY:-false} != true ]] && ((${#profiles[@]})); then
   "${check[@]}" "${targets[@]}"
 fi
 "${check[@]}" "${targets[@]}" "${profiles[@]}"

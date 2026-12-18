@@ -25,7 +25,7 @@ public final class Counter extends Activity {
         // or crossed JPEG must not count as a picture from this installation.
         stripe = 0x10000 | Integer.parseInt(marker.substring(0,4), 16);
         prefs.edit().putString("marker", marker).putString("launch", launch)
-            .putInt("focused", 0).putInt("secureDraws", 0).putInt("peak", 0)
+            .putInt("resumed", 0).putInt("focused", 0).putInt("secureDraws", 0).putInt("peak", 0)
             .putInt("frames", 0).putInt("contacts", 0).putInt("keys", 0).apply();
         setContentView(new View(this) {
             final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -57,6 +57,16 @@ public final class Counter extends Activity {
             }
         });
     }
+    @Override protected void onResume() {
+        super.onResume();
+        prefs.edit().putInt("resumed", 1).apply();
+    }
+
+    @Override protected void onPause() {
+        prefs.edit().putInt("resumed", 0).apply();
+        super.onPause();
+    }
+
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         prefs.edit().putInt("focused", hasFocus ? 1 : 0).apply();

@@ -8,17 +8,17 @@ from qualify import Capture, check_sample, read, ready, setup, stripe
 
 
 class Evidence(unittest.IsolatedAsyncioTestCase):
-    async def test_wait_for_the_focused_moving_activity_before_input(self):
+    async def test_wait_for_resumed_activity_before_the_first_focus_touch(self):
         instance = SimpleNamespace(visible=True, targeted_input=True)
         with patch("qualify.read", new_callable=AsyncMock) as sample, patch(
             "qualify.asyncio.sleep", new_callable=AsyncMock
         ):
             sample.side_effect = [
-                dict(launch="a", frames=1, focused=0),
-                dict(launch="a", frames=11, focused=0),
-                dict(launch="b", frames=21, focused=1),
-                dict(launch="b", frames=21, focused=1),
-                dict(launch="b", frames=31, focused=1),
+                dict(launch="a", frames=11, resumed=1),
+                dict(launch="a", frames=21, resumed=0),
+                dict(launch="b", frames=21, resumed=1),
+                dict(launch="b", frames=21, resumed=1),
+                dict(launch="b", frames=31, resumed=1, focused=0),
             ]
             self.assertEqual((await ready(instance))["frames"], 31)
 
