@@ -61,33 +61,57 @@ async function check() {
       await guest.insertText(invite)
     }, [url,invite])
     await read('document.querySelector("#native-center section button").click()')
+    const count = mock ? 18 : 2
+    await wait(`document.querySelectorAll("#native-center article").length === ${count}`,'Missing receiver catalog')
+    await read('Array.from(document.querySelectorAll("#native-center section > button")).find(b=>b.textContent==="เปิดจอที่กำลังทำงานทั้งหมด").click()')
+    const media = '.pane:not([hidden]) .native-stage :is(img,video):not([hidden])'
+    const visible = n => wait(`document.querySelectorAll('${media}').length === ${n}`, 'Missing pictures for '+n+' panes')
+    await visible(count)
     if (mock) {
-      await wait('document.querySelectorAll("#native-center article").length === 18','Missing mock catalog')
-      await read('Array.from(document.querySelectorAll("#native-center section > button")).find(b=>b.textContent==="เปิดจอที่กำลังทำงานทั้งหมด").click()')
       await wait('Array.from(document.querySelectorAll(".native-stage img:not([hidden])")).filter(i=>i.naturalHeight===240).length===18','Missing overview pictures')
+      for (const n of [16,12,8,4,2,1,0]) {
+        await read('document.querySelector("#room-ball").click()')
+        await wait('!!document.querySelector("#room-panel[open] button")','Missing room controls')
+        await read('Array.from(document.querySelectorAll("#room-panel[open] button")).find(b=>/แบ่งหน้าจอ|Split view/i.test(b.textContent)).click()')
+        await wait('!!document.querySelector("#split-sheet[open]")','Missing split sheet')
+        await read(`document.querySelector('#split-sheet [data-count="${n}"]').click()`)
+        await visible(n || count)
+        assert.equal(await read('document.querySelectorAll(".pane[hidden] .native-stage :is(video,img):not([hidden])").length'),0)
+      }
       await read('document.querySelector(".native-player header button").click()')
-      await wait('document.querySelectorAll(".native-stage img:not([hidden])").length===17','Pause affected another tile')
+      await visible(17)
       assert.equal(await read('document.querySelector(".native-stage img").hidden'),true)
-      console.log(process.platform,'Electron isolated partition, 18 mock images, independent pause verified')
+      console.log(process.platform,'Electron isolated partition, mock layouts 18/16/12/8/4/2/1/18, independent pause verified')
       return
     }
-    await wait('document.querySelectorAll("#native-center article").length === 2','Missing Android catalog')
-    await read('document.querySelector("#native-center article button").click()')
-    await wait('!!document.querySelector(".native-stage :is(img,video):not([hidden])")','No Android picture')
-    host.stdin.write('sample\n')
-    const counters = JSON.parse((await lines.next()).value)
-    const stripe = await read(`(() => {
+    async function sample() {
+      host.stdin.write('sample\n')
+      return JSON.parse((await lines.next()).value)
+    }
+    const counters = await sample()
+    const stripes = await read(`Array.from(document.querySelectorAll('${media}'), picture => {
       const canvas=document.createElement('canvas')
       canvas.width=360
       canvas.height=720
       const ctx=canvas.getContext('2d')
-      ctx.drawImage(document.querySelector('.native-stage :is(img,video):not([hidden])'),0,0,360,720)
+      ctx.drawImage(picture,0,0,360,720)
       let value=0
       for (let n=0;n<18;n++) if (ctx.getImageData(n*20+10,120,1,1).data[1]>127) value|=1<<n
       return value
-    })()`)
-    assert.ok(stripe === (0x10000|parseInt(counters[0].marker.slice(0,4),16)), 'Wrong Android picture')
-    console.log('Desktop local partition, broker invitation, two Counter rows and first Android picture verified')
+    })`)
+    assert.equal(stripes.length,2)
+    assert.ok(stripes.every((value,i)=>value===(0x10000|parseInt(counters[i].marker.slice(0,4),16))),
+      'Android picture does not match its storage')
+    await read('document.querySelector(".native-player header button").click()')
+    await visible(1)
+    assert.equal(await read('document.querySelector(".native-stage").querySelector("img:not([hidden]),video:not([hidden])") === null'), true)
+    await delay(1200)
+    const after = await sample()
+    assert.ok(after.every((row,i)=>row.launch===counters[i].launch && row.marker===counters[i].marker &&
+      row.frames>counters[i].frames && row.taps===counters[i].taps))
+    await read('document.querySelector(".native-player header button").click()')
+    await visible(2)
+    console.log('Desktop isolated partition, two simultaneous Android Counter pictures, independent pause and resume verified')
   } finally {
     if (mock) host.kill()
     else host.stdin.end()
