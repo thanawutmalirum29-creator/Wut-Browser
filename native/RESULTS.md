@@ -2,6 +2,17 @@
 
 **WIP ยังไม่ผ่านตรวจรับ** พัฒนาต่อบน `work/native-multi-instance` จาก main `fccfb0937da4ca6ca5a133100824e95a98e056f2` เท่านั้น อ่าน AGENTS.md, PROJECT_STATUS.md, ROADMAP.md, docs/RELEASE_PIPELINE.md และ [คู่มือ](README.md) ก่อนเริ่ม ตรวจ PR, release และ recovery ใหม่ทุกครั้ง ห้าม merge, tag, publish หรือเปลี่ยน production pin จนมีหลักฐานและเจ้าของอนุมัติ รุ่นฐาน Stable 0.5.6 code 32 dev.wut.browser มีหลักฐาน version-and-signer-continuity.json ตรงกับ 0.5.5 ห้ามเปลี่ยนคีย์ ระบบอัปเดต ข้อมูลหรือ Local/Cloud เดิม
 
+## รับช่วงจาก cc52062 · 18 ธันวาคม 2569
+
+- [321eafb บน KVM](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50298615754) ผ่านหนึ่งและสอง AVD พร้อมเส้นทาง Web จริงบน Linux Chromium (WebRTC ทั้งสองจอ) และ WebKit (JPEG ทั้งสองจอ) พิกเซลตรงกับ marker ทั้งก่อนและหลังเชื่อม WebSocket ใหม่ ตรวจอินพุตและการหลุดเฉพาะ bridge หนึ่งชุดแล้วเปิดกลับ การวัด JPEG ที่ broker โดยตรงช่วง 15 วินาทีสองชุดรับ 4.53 และ 4.47 FPS ที่เป้า 5 PSS แอป 28,881 และ 28,899 KiB เป็นคนละช่วงกับการตรวจเว็บ ไม่ใช่ FPS เกมหรือความหน่วงของเครื่องรับ
+
+- [KVM 1/2/4 จอ บน e2ff495](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50298312093) ผ่าน Android 11 AOSP x86_64 ด้วย AVD คนละ userdata การตรวจสั้น 15 วินาทีแต่ละจำนวนใช้ **Counter เท่านั้น** ภาพมีแถบรหัสตรงกับ marker ของแอป ตรวจสองนิ้วและปุ่มค้างทีละเป้าหมาย ปล่อย พักภาพ ลด/คืนขนาดส่งภาพ และหยุดแล้วเริ่มเฉพาะชุดแรก marker กับยอดแตะยังอยู่ ชุดอื่นมี launch เดิมและ frames เพิ่ม ไม่มีผลเกมหรือ iPad จริง
+- [42e583c](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50297733547) ผ่าน Android สองชุดใน job ที่ล้มเหลวตอนตรวจเว็บ ตัวเล่นเริ่มต้นมีทั้ง img และ video ที่ไม่ถูกซ่อน ทำให้เลือกภาพคลุมเครือ แก้ใน 321eafb โดยซ่อนทั้งสองจนมีภาพจริง และเพิ่มการเทียบรหัสพิกเซลบนหน้ารับ นับเฟรมก่อนอ่าน ADB ใน commit เดียวกัน อย่าใช้ค่า receivedFps จากรุ่นก่อนหน้านี้เป็นเกณฑ์ความเร็ว
+- Cloud ไม่มี KVM บูต Wut1 กับ Wut2 บน TCG ด้วย Android 11 ได้ ทดสอบเส้นทาง Android จริงใน AVD → ADB → broker → เครื่องรับ Linux Chromium และ WebKit ด้วย JPEG บน loopback ผ่านการสลับอินพุต พักภาพ ปิดแล้วต่อ WebSocket และหยุด bridge หนึ่งชุดแล้วเปิดกลับ อีกชุดรับการแตะต่อได้ ทดสอบจาก 321eafb โดยใช้ fixture ที่สร้างไว้จาก b2b2178 (classes.dex และ manifest ตรงกัน) WebKit ครั้งแรกอ่านรหัสภาพไม่ตรง ครั้งถัดไปผ่านเมื่อเพิ่ม log วินิจฉัย ยังต้องตรวจความเสถียร ไม่ใช่ Wi-Fi หลุดจริง
+- เก็บประวัติ [sdkmanager ไม่อยู่ใน PATH](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50295997499), [เครื่องที่สองบูตไม่ขึ้น](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50296200922), [ไม่มี peak จากการแตะก่อนภาพพร้อม](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50296600575) และ [เครื่องที่สองขาด acceleration](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50297061572) แก้การติดตั้ง SDK, KVM udev สำหรับผู้ใช้ runner และรอภาพที่มีรหัสจริงก่อนแตะ บน TCG เคยอ่าน SharedPreferences ระหว่างเขียนได้ไฟล์ว่าง จึงอ่านใหม่แบบจำกัดครั้งโดยไม่ยิงอินพุตซ้ำ
+- [รอบต่อเนื่อง 6b24dcd](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50297543331) ติดตามแยกตาม SHA ตรวจ 30/60/120 นาทีในรอบเดียว ผลไม่ครอบคลุมการเปลี่ยนแปลงหลังจากนั้น
+- หลักฐานก่อนรับช่วงและแผนเดิมด้านล่างเป็นประวัติ ใช้สถานะข้างบนเมื่อขัดกัน
+
 ## ผลที่ได้ก่อนส่งต่อ
 
 - บิลด์ native/build.sh ด้วย JDK 21 และ Android SDK 35 ผ่าน ได้ bridge.jar และ Counter APK สำหรับทดสอบแยกจากแอปหลัก ติดตั้ง Counter บน AVD Android 11 x86_64 ด้วย adb install --no-incremental สำเร็จ การเปิดแอปบนจอเสมือนยังไม่ยืนยัน
