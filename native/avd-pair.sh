@@ -112,4 +112,7 @@ if [[ ${RECEIVER:-false} == true && $count -ge 2 ]]; then
   for engine in chromium webkit; do
     WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-android.mjs "${targets[@]:0:2}"
   done
+  for engine in chromium webkit; do
+    WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-multihost.mjs "${targets[@]:0:2}"
+  done
 fi

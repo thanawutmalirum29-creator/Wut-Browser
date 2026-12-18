@@ -15,7 +15,11 @@ from runtime import ROOT, AndroidRuntime, Catalog
 
 
 async def main(targets):
-    if len(targets) != 2:
+    port = 18432
+    if len(targets) == 2 and targets[0] in ("--host-a", "--host-b"):
+        port = 18433 if targets[0] == "--host-a" else 18434
+        targets = targets[1:]
+    elif len(targets) != 2:
         raise ValueError("Pass two distinct Counter SERIAL:USER targets")
     catalog = Catalog(":memory:")
     manager = Manager(catalog, AndroidRuntime())
@@ -26,11 +30,11 @@ async def main(targets):
         manager.live[key] = instance
     secret = secrets.token_urlsafe(32)
     catalog.invite("loopback", secret, "control", list(catalog.slots()))
-    server = application(manager, "http://127.0.0.1:18432", ROOT.parent / "web/dist")
+    server = application(manager, f"http://127.0.0.1:{port}", ROOT.parent / "web/dist")
     runner = web.AppRunner(server, access_log=None)
     await runner.setup()
     try:
-        await web.TCPSite(runner, "127.0.0.1", 18432).start()
+        await web.TCPSite(runner, "127.0.0.1", port).start()
         await asyncio.gather(*(i.start() for i in pair))
         await wait_for(lambda: all(i.visible for i in pair))
         await asyncio.gather(*(ready(i) for i in pair))
