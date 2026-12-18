@@ -39,17 +39,17 @@ try {
   console.log(engine, await page.locator('.native-stage video').evaluate(v=>v.videoHeight?'WebRTC':'JPEG fallback'));
   // Stress the JPEG fallback independently of browser WebRTC capabilities.
   await page.evaluate(()=>Object.defineProperty(window,'RTCPeerConnection',{value:undefined}));
-  for(let n=1;n<16;n++){
+  for(let n=1;n<18;n++){
     await menu();
     await center.locator('article').nth(n).locator('button').first().click();
   }
-  for(const n of [1,2,4,6,8,9,12,16]){
+  for(const n of [1,2,4,6,8,9,12,16,0]){
     await page.click('#room-ball');
     await page.locator('#room-panel button').filter({hasText:'แบ่งหน้าจอ'}).click();
     await page.click('#split-sheet [data-count="'+n+'"]');
-    await page.waitForFunction(n=>document.querySelectorAll('.pane:not([hidden]) .native-stage img:not([hidden])').length===n,n);
+    await page.waitForFunction(n=>document.querySelectorAll('.pane:not([hidden]) .native-stage img:not([hidden])').length===n,n||18);
   }
-  assert.equal(await pane.count(),16);
+  assert.equal(await pane.count(),18);
   const first=pane.first(), second=pane.nth(1);
   await first.locator('select').first().selectOption('144');
   await page.waitForFunction(()=>document.querySelector('.native-stage img').naturalHeight===144);
@@ -75,9 +75,9 @@ try {
   assert.equal(await pane.count(),0);
   await center.locator('input').fill(token);
   await center.getByRole('button',{name:'เชื่อมต่อ',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelectorAll('[data-kind=native]').length===16);
+  await page.waitForFunction(()=>document.querySelectorAll('[data-kind=native]').length===18);
   assert.deepEqual(await pane.evaluateAll(panes=>panes.map(p=>p.dataset.tabId)),ids);
   assert.equal(sent.filter(m=>['start','stop','restart','create'].includes(m.op)).length,0);
   assert.deepEqual(errors,[]);
-  console.log(engine,'16 fixture streams, 8 hosts, grid, input routing and independent pause passed');
+  console.log(engine,'18 simulated streams, 9 simulated hosts, grid, input routing and independent pause passed');
 } finally { mock.kill(); await browser?.close(); }

@@ -49,7 +49,7 @@ async def main():
         logging.basicConfig(level=logging.DEBUG)
     catalog = Catalog(":memory:")
     manager = Fixture(catalog, None)
-    for n in range(16):
+    for n in range(18):
         host = "host-" + str(n // 2)
         slot = Slot(
             str(uuid.uuid4()),

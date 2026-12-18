@@ -17,6 +17,17 @@ def root_path(serial):
     return ROOT / "private" / (digest(serial) + ".json")
 
 
+def root_sample(values):
+    # Never merge arbitrary JSON keys into public instance state.
+    if not isinstance(values, dict):
+        return {}
+    return {
+        key: value
+        for key, limit in (("zramBytes", 2**53 - 1), ("gpu", 100))
+        if type(value := values.get(key)) is int and 0 <= value <= limit
+    }
+
+
 def counters(text, previous):
     def field(name):
         match = re.search(r"(?m)^\s*" + name + r":\s+(\d+)", text)
@@ -51,8 +62,11 @@ async def monitor(serial, instances):
             ).decode(errors="replace")
             data, previous = counters(text, previous)
             path = root_path(serial)
-            if path.exists() and 0 <= time.time() - path.stat().st_mtime <= 45:
-                data.update(json.loads(path.read_text()))
+            try:
+                if 0 <= time.time() - path.stat().st_mtime <= 45:
+                    data.update(root_sample(json.loads(path.read_text())))
+            except (OSError, ValueError):
+                pass  # Missing root metrics must not suppress ordinary ADB samples.
             for inst in targets:
                 thermal = inst.metrics.get("thermal")
                 inst.metrics = dict(
