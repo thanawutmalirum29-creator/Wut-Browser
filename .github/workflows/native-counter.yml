@@ -44,21 +44,7 @@ jobs:
           sudo udevadm settle
       - name: Exercise the native host menu on an empty app emulator
         if: contains(github.event.head_commit.message, '[app-ui]')
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
-        with:
-          api-level: '37.0'
-          system-image-api-level: '37.0'
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          cores: 2
-          ram-size: 4096M
-          heap-size: 512M
-          emulator-boot-timeout: 300
-          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
-          # Avoid changing global settings while the API 37 system services start.
-          disable-animations: false
-          script: bash native/tests/receiver-ui.sh
+        run: bash native/tests/ui-emulator.sh
   counter:
     if: contains(github.event.head_commit.message, '[counter]')
     runs-on: ubuntu-24.04
