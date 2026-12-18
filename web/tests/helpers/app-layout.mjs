@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 
 const phone = {width:390,height:844};
-const viewports = [[390,844],[844,390],[768,1024],[1024,768],[1180,820]];
+const viewports = [[390,844],[844,390],[768,1024],[1024,768],[1180,820],[1280,870]];
 const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 const menu = async page => {
   await page.tap('#room-ball');
@@ -55,15 +55,18 @@ export async function appLayout(browser, name, origin, output) {
     assert.ok(Math.abs(restored.x-moved.x)<=1 && Math.abs(restored.y-moved.y)<=1);
     await page.tap('#new-tab');
     await page.locator('#new-apps').waitFor();
+    await page.screenshot({path:resolve(output,'new-tab.png')});
     assert.equal(await ball.isVisible(),false);
     await page.tap('#new-cloud');
     await page.waitForSelector('#direct-camera');
     assert.equal(await ball.isVisible(),false);
     await page.tap('#close-cloud');
     await menu(page);
-    for (const [key,control] of [['profiles','#new-profile'],['library','[data-launch="wolvesville"]'],['settings','#language']]) {
+    await page.screenshot({path:resolve(output,'menu.png')});
+    for (const [key,control] of [['profiles','#new-profile'],['monitor','#metric-cores'],['library','[data-launch="wolvesville"]'],['settings','#language']]) {
       await page.tap('[data-menu='+key+']');
       await page.locator('#sub-panel '+control).waitFor();
+      await page.screenshot({path:resolve(output,'panel-'+key+'.png')});
       await page.tap('#menu-back');
     }
     await page.tap('[data-menu=lab]');
@@ -73,6 +76,29 @@ export async function appLayout(browser, name, origin, output) {
     const documents = () => Promise.all(page.frames().filter(f=>f.url().includes('/lab/')).map(f=>f.innerText('#document')));
     const before = await documents();
     assert.equal(new Set(before).size,2);
+    // Named layouts only reuse existing tabs. Switching and forgetting a
+    // layout must not reload an iframe or discard a profile.
+    await ball.tap();
+    await page.getByRole('button',{name:'แบ่งหน้าจอ',exact:true}).tap();
+    await page.tap('[data-count="2"]');
+    const workspaces = async () => { await menu(page); await page.tap('[data-menu=layouts]'); };
+    await workspaces();
+    await page.fill('#workspace-name','Pair');
+    await page.tap('#save-workspace');
+    await page.waitForSelector('#workspaces article');
+    await page.screenshot({path:resolve(output,'workspace.png')});
+    await page.tap('#sub-panel > form button:last-child');
+    await page.locator('#pane-tabs button').nth(1).tap();
+    assert.equal(await page.locator('.pane:visible').count(),1);
+    await workspaces();
+    await page.tap('#workspaces article button:first-of-type');
+    assert.equal(await page.locator('.pane:visible').count(),2);
+    await workspaces();
+    await page.tap('#workspaces article button:last-of-type');
+    await page.tap('#dialog-form button[type=submit]');
+    await page.waitForSelector('#workspaces article',{state:'detached'});
+    await page.tap('#sub-panel > form button:last-child');
+    assert.deepEqual(await documents(),before);
     await page.locator('#pane-tabs button').nth(1).click({delay:650});
     await page.waitForSelector('#tab-actions');
     await page.click('#tab-actions button:first-of-type');

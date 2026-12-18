@@ -13,6 +13,7 @@ import { desktopQuality } from './desktop-quality';
 import './browser-tabs.css';
 import './android-shell.css';
 import './app-layout.css';
+import { workspacePanel, removeFromWorkspaces } from './workspaces';
 import { arrange, splitControls } from './split-view';
 import { floatingTabs } from './floating-tabs';
 import { savedGames, gameAddress, forgetGame, rememberGame } from './game-tabs';
@@ -95,9 +96,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       <div class="top-actions"><span class="version">${desktop ? esc(__DESKTOP_VERSION__) + ' · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
     </header>
     <div class="profiles" data-views="home library history workspace settings">
+      ${text('profileScope','p','class="app-profile-scope"')}
       <div id="profile-tabs" role="tablist"></div>
-      <button id="new-profile" class="icon">${glyph('M12 5v14M5 12h14')}</button>
-      <button id="edit-profile" class="icon quiet">${glyph('m15 5 4 4 M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Z')}</button>
+      <button id="new-profile" class="icon">${text('addProfile')}${glyph('M12 5v14M5 12h14')}</button>
+      <button id="edit-profile" class="icon quiet">${text('renameProfile')}${glyph('m15 5 4 4 M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Z')}</button>
       <label class="sr-only" for="compute-source" data-i18n="compute"></label>
       <select id="compute-source">
         <option value="local">Local</option>
@@ -307,9 +309,9 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
     <div class="menu-content">
     ${text('menuHint','p')}
     ${menuItem('settings','settingsUpdates','M10 2h4l.7 3 2 .9 3-1 2 3.5-2.2 2.1v3l2.2 2.1-2 3.5-3-1-2 .9-.7 3h-4l-.7-3-2-.9-3 1-2-3.5 2.2-2.1v-3L2.3 8.4l2-3.5 3 1 2-.9zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0')}
-    ${menuItem('profiles','profileTitle','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a8 5 0 1 1 16 0v2Z')}
+    ${menuItem('profiles','profileTitle','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20v-2c0-2.7 5.3-4 8-4s8 1.3 8 4v2z')}
     <button data-menu="workspace">${gridIcon}${text('splitLabel')}</button>
-    ${menuItem('gaming','gaming','M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6')}
+    ${menuItem('layouts','workspaces','M3 3h8v10H3zM13 3h8v6h-8zM3 15h8v6H3zM13 11h8v10h-8z')}
     ${text('gamesHeading','h3')}
     ${menuItem('library','gameLibrary','M12 3l2.8 5.8L21 10l-4.5 4.4 1 6.1L12 17.6l-5.5 2.9 1-6.1L3 10l6.2-1.2Z')}
     ${text('cloudHeading','h3')}
@@ -318,8 +320,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
     ${menuItem('scan','scanNow','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 15v2M15 21h2M21 21h.1')}
     ${menuItem('cloud','cloudTitle','M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19')}
     ${text('diagnosticHeading','h3')}
+    ${menuItem('monitor','monitor','M4 19a10 10 0 1 1 16 0H4Z M11 14l7-6-5 8a1.5 1.5 0 1 1-2-2Z')}
     ${menuItem('diagnostics','quickNetwork','M2 9q10-9 20 0M5 13q7-7 14 0M9 17q3-3 6 0M12 20h.1')}
-    ${menuItem('lab','playground','M8 3h8M10 3v8L4 20h16l-6-9V3M7 16h10')}
+    ${menuItem('lab','testLab','M8 3h8M10 3v8L4 20h16l-6-9V3M7 16h10')}
+    ${menuItem('gaming','gaming','M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6')}
     ${desktop ? '' : menuItem('tools','webTools','M4 5h16v12H4zM8 21h8M12 17v4')}
     <small>${desktop ? 'v' + esc(__DESKTOP_VERSION__) + ' · Desktop' : 'v' + esc(APP_VERSION) + ' · Web Edition'}</small>
     </div>
@@ -389,11 +393,21 @@ function renderProfiles(): void {
     avatar.textContent = String(i + 1).padStart(2, '0');
     const name = document.createElement('span');
     name.textContent = profileName(p);
-    button.append(avatar, name);
+    const number = document.createElement('small');
+    number.className = 'profile-count';
+    button.append(avatar, number, name);
     button.onclick = () => switchProfile(p.id);
     return button;
   }));
+  updateProfileCounts();
   list.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function updateProfileCounts() {
+  for (const button of document.querySelectorAll<HTMLElement>('#sub-content .profile-tab')) {
+    const count = sessions.get(button.dataset.profile!)?.panes.size ?? 0;
+    button.querySelector('small')!.textContent = t('tabTotal') + ' · ' + count;
+  }
 }
 
 function launcherSession(id: string) {
@@ -694,7 +708,7 @@ function showDialog(title: string, content: string, action: (data: FormData) => 
   if (dialog.open) dialog.close();
   lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   dialogAction = action;
-  $('#dialog-form').innerHTML = `<h2 id="dialog-title">${esc(title)}</h2>${content}<div class="dialog-actions"><button type="button" data-cancel>${esc(t('cancel'))}</button><button type="submit" class="primary">${esc(confirmLabel)}</button></div>`;
+  $('#dialog-form').innerHTML = `<h2 id="dialog-title" ${content.includes('id="new-tab-fields"') ? 'tabindex="-1" autofocus' : ''}>${esc(title)}</h2>${content}<div class="dialog-actions"><button type="button" data-cancel>${esc(t('cancel'))}</button><button type="submit" class="primary">${esc(confirmLabel)}</button></div>`;
   dialog.setAttribute('aria-labelledby', 'dialog-title');
   dialog.showModal();
 }
@@ -1040,6 +1054,7 @@ document.addEventListener('click', event => {
       const closing = ['blank','deferred'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
       panes.delete(id);
       forgetGame(id);
+      if (!desktop) removeFromWorkspaces(activeId,id);
       try { (desktop ? localStorage : sessionStorage).removeItem(numberKey(id)); } catch {}
       if (focusedPane === id) focusedPane = [...panes.keys()].at(-1) ?? '';
       // Keep Direct's transport alive until the close has reached the host.
@@ -1086,22 +1101,47 @@ const cloudPanel = $<HTMLDetailsElement>('#cloud-play');
 // between containers destroys its document on Safari.
 const subPanel = $<HTMLDialogElement>('#sub-panel');
 let restorePanel: (() => void) | undefined;
-function showPanel(action: 'settings'|'profiles'|'library') {
+function showPanel(action: 'settings'|'profiles'|'library'|'layouts'|'monitor') {
   restorePanel?.();
-  const panel = $(action === 'profiles' ? '.profiles' : action === 'library' ? '#saved-section' : 'section[data-views=settings]');
-  const anchor = document.createComment(action);
-  panel.before(anchor);
+  const titles = {profiles:'profile',library:'yourGames',settings:'settings',layouts:'workspaces',monitor:'monitor'} as const;
   const title = $('#sub-title');
-  title.dataset.i18n = action === 'profiles' ? 'profileTitle' : action === 'library' ? 'gameLibrary' : 'settingsUpdates';
-  title.textContent = t(title.dataset.i18n as CopyKey);
-  $('#sub-content').append(panel);
-  panel.hidden = false;
-  restorePanel = () => {
-    anchor.replaceWith(panel);
-    panel.hidden = !panel.dataset.views!.split(' ').includes(view);
-    restorePanel = undefined;
-  };
-  if (action === 'settings') void readBattery();
+  title.dataset.i18n = titles[action];
+  title.textContent = t(titles[action]);
+  const content = $('#sub-content');
+  if (action === 'layouts') {
+    const owner = panes;
+    content.append(workspacePanel({
+      profile:activeId, panes, t, current:split.snapshot(focusedPane), confirm:confirmAction,
+      open(space) {
+        if (panes !== owner) return;
+        subPanel.close();
+        // Reuse every running iframe. Only an explicit Open may start an unstarted tab.
+        for (const id of space.ids) {
+          const pane = panes.get(id);
+          if (pane) deferred.get(pane)?.();
+        }
+        split.restore(space);
+      }
+    }));
+    restorePanel = () => { content.replaceChildren(); restorePanel = undefined; };
+  } else {
+    const panel = action === 'monitor' ? $('#metric-cores').closest('details')! :
+      $(action === 'profiles' ? '.profiles' : action === 'library' ? '#saved-section' : 'section[data-views=settings]');
+    const anchor = document.createComment(action);
+    panel.before(anchor);
+    const wasOpen = panel instanceof HTMLDetailsElement && panel.open;
+    if (panel instanceof HTMLDetailsElement) panel.open = true;
+    content.append(panel);
+    panel.hidden = false;
+    restorePanel = () => {
+      anchor.replaceWith(panel);
+      if (panel instanceof HTMLDetailsElement) panel.open = wasOpen;
+      if (panel.dataset.views) panel.hidden = !panel.dataset.views.split(' ').includes(view);
+      restorePanel = undefined;
+    };
+    if (action === 'settings' || action === 'monitor') void readBattery();
+    if (action === 'profiles') updateProfileCounts();
+  }
   subPanel.showModal();
   title.focus();
   subPanel.scrollTop = 0;
@@ -1122,13 +1162,16 @@ function newTab(card?:Card) {
     (option.value === compute.value ? ' checked' : '') + (option.disabled ? ' disabled' : '') + '>' +
     esc(option.textContent) + '</label>').join('');
   showDialog(t('newTab'),
-    '<div id="new-tab-fields"><button type="button" id="new-apps">' + esc(t('hostApps')) + '</button>' +
-    '<label for="new-url">HTTPS URL</label><input id="new-url" name="url" inputmode="url" autocomplete="off" maxlength="2048" value="' +
+    '<div id="new-tab-fields">' +
+    '<input aria-label="HTTPS URL" placeholder="HTTPS URL" id="new-url" name="url" inputmode="url" autocomplete="off" maxlength="2048" value="' +
     esc(card?.url) + '"' + (card ? ' readonly' : '') + '>' +
-    '<label><input type="checkbox" name="game"' + (card && isGameAddress(card.url) ? ' checked' : '') + '>' + esc(t('protectGame')) + '</label>' +
-    '<label><input type="checkbox" name="defer">' + esc(t('deferred')) + '</label>' +
+    '<label><input type="checkbox" role="switch" name="game"' + (card && isGameAddress(card.url) ? ' checked' : '') + '>' + esc(t('protectGame')) + '</label>' +
+    '<label><input type="checkbox" role="switch" name="defer">' + esc(t('deferred')) + '</label>' +
     '<strong>' + esc(t('independent')) + '</strong><small>' + esc(t('localScope')) + '</small>' + sources +
-    '<button type="button" id="new-scan">' + esc(t('scanNow')) + '</button>' +
+    '<button type="button" id="new-apps">' + esc(t('hostApps')) + '</button>' +
+    '<div class="new-pair"><button type="button" id="new-pair">' + esc(t('pairingOptions')) + '</button>' +
+    '<button type="button" id="new-scan">' + esc(t('camera')) + '</button>' +
+    '<button type="button" id="new-image">' + esc(t('directQR')) + '</button></div>' +
     '<button type="button" id="new-cloud">' + esc(t('cloudTitle')) + '</button></div>',
     data => {
       const raw = String(data.get('url') || '').trim();
@@ -1140,11 +1183,19 @@ function newTab(card?:Card) {
       if (target === 'external') { requestPane(url, card?.name || new URL(url).hostname, target, card?.id); return; }
       if (!url.startsWith('https://')) { toast(t('embedHttps')); return; }
       addPane(url, card?.name || new URL(url).hostname, target, undefined, card?.id, data.has('defer'), data.has('game'));
-    },t('open'));
+    },t('openTab'));
   const dialog = $<HTMLDialogElement>('#dialog');
   $('#new-apps').onclick = () => { dialog.close(); hostApps(); };
   $('#new-cloud').onclick = () => { dialog.close(); cloudPanel.open = true; };
+  $('#new-pair').onclick = () => {
+    dialog.close();
+    cloudPanel.open = true;
+    $<HTMLDetailsElement>('#manual-pair').open = true;
+    $('#direct-code').focus();
+  };
+  $('#new-scan').hidden = $('#direct-camera').hidden;
   $('#new-scan').onclick = () => { dialog.close(); cloudPanel.open = true; $('#scan-now').click(); };
+  $('#new-image').onclick = () => { dialog.close(); cloudPanel.open = true; $('#direct-qr').click(); };
   const field = $<HTMLInputElement>('#new-url');
   const update = () => {
     const target = document.querySelector<HTMLInputElement>('#new-tab-fields input[name=target]:checked');
@@ -1304,7 +1355,7 @@ menu.onclick = event => {
     document.body.classList.toggle('app-layout', appLayout);
     try { localStorage.setItem(toolsKey, appLayout ? '0' : '1'); } catch { /* Session only. */ }
     navigate(appLayout ? 'workspace' : 'home');
-  } else if (appLayout && (action === 'settings' || action === 'profiles' || action === 'library')) {
+  } else if (appLayout && (action === 'settings' || action === 'profiles' || action === 'library' || action === 'layouts' || action === 'monitor')) {
     showPanel(action);
   } else if (action === 'scan') { cloudPanel.open = true; $('#scan-now').click(); }
   else if (action === 'apps') hostApps();

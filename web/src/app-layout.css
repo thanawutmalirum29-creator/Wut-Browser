@@ -98,3 +98,49 @@
 #new-apps { background:var(--accent); color:var(--room-ink); min-height:44px; border-radius:22px }
 #tab-actions h2 { font-size:21px; margin:8px }
 #tab-actions p { overflow-wrap:anywhere }
+
+/* Keep the extra Web-only actions out of the Android toolbar. */
+.shell :is(.app-profile-scope, .profile-count, #new-profile span, #edit-profile span),
+body:not(.app-layout) #app-menu :is([data-menu=layouts],[data-menu=monitor]),
+.app-layout #app-menu [data-menu=gaming] { display:none }
+.app-layout #app-menu :is([data-menu=layouts],[data-menu=settings],[data-menu=profiles],[data-menu=library],[data-menu=cloud],[data-menu=apps]) svg {
+  fill:currentColor; fill-rule:evenodd; stroke:none;
+}
+.app-layout #app-menu [data-menu=apps] svg { fill:none; stroke:currentColor }
+.app-layout #app-menu .menu-content [data-menu] { font-size:16px; font-weight:400 }
+#sub-content .app-profile-scope { color:var(--mint); font-size:13px; line-height:1.7; margin:0 }
+#sub-content .profile-tab {
+  background:var(--raised); display:grid; grid-template-columns:14px minmax(0,1fr);
+  padding:16px; border:0; border-radius:16px; text-align:start; color:var(--text);
+}
+#sub-content .profile-tab[aria-selected=true] { box-shadow:inset 0 0 0 1px var(--accent) }
+#sub-content .profile-tab .avatar { font-size:0; width:12px; height:12px; border-radius:50%; background:var(--accent) }
+#sub-content .profile-tab span:last-child { max-width:100%; font-size:16px; font-weight:600 }
+#sub-content .profile-count { grid-column:1/-1; grid-row:2; font-size:13px; color:var(--muted) }
+#sub-content :is(#new-profile,#edit-profile) { font-size:14px; color:var(--accent); flex-direction:row-reverse }
+#workspaces { display:grid; gap:12px; margin:12px 0; font-size:14px; overflow-wrap:anywhere }
+#workspaces article { background:var(--raised); padding:16px; margin:12px 0; border-radius:16px }
+#workspaces p { white-space:pre-line; font-size:13px; margin:6px 0; color:var(--muted) }
+#workspaces p:empty { display:none }
+#workspace-name { width:100%; min-width:0; font-size:16px }
+#workspaces article button, #new-tab-fields button, #dialog:has(#new-tab-fields) .dialog-actions button {
+  color:var(--accent); border:0; min-height:44px; padding:6px 10px; font-size:14px; background:none;
+}
+#save-workspace { background:var(--accent); color:var(--room-ink); border-radius:24px; justify-self:start }
+#dialog:has(#new-tab-fields) { width:min(360px,calc(100% - 48px)); padding:24px; max-height:94dvh }
+#dialog:has(#new-tab-fields) h2 { margin:0 0 20px; font-size:24px; font-weight:400; outline:none }
+#new-tab-fields { gap:4px; font-weight:400 }
+#new-tab-fields #new-url { padding:0 14px; color:var(--text); border:1px solid var(--muted); height:56px; background:transparent }
+#new-tab-fields label { min-height:48px; font-weight:400; color:var(--text) }
+#new-tab-fields label:has(input[type=radio]) { padding:0 12px; gap:16px }
+#new-tab-fields input[role=switch] {
+  appearance:none; margin:0 0 0 auto; order:1; width:52px; height:32px; border-radius:24px;
+  border:2px solid var(--muted); padding:0; background:radial-gradient(circle at 14px 50%,var(--muted) 8px,transparent 8.5px);
+}
+#new-tab-fields input[role=switch]:checked {
+  border-color:var(--accent); background:radial-gradient(circle at 34px 50%,var(--room-ink) 11px,transparent 11.5px) var(--accent);
+}
+#new-tab-fields input:disabled { opacity:.45 }
+#new-tab-fields .new-pair { display:flex; justify-content:space-between; flex-wrap:wrap }
+#new-tab-fields .new-pair button { padding-inline:4px }
+#new-tab-fields #new-apps { border:1px solid var(--accent); border-radius:24px }
