@@ -22,8 +22,20 @@ class GameManagerDeviceTest {
         val store = SessionStore(context)
         store.save(BrowserSnapshot(settings = BrowserSettings(language = "en", orientation = "portrait")))
         assertTrue(store.awaitIdle())
+        fun dialogState(): String {
+            val known = listOf("Cancel","Save","480p","5 FPS","Manage","Apps","Open","Create another copy","Refresh","Set up access","Next Native display","Group")
+            val views = device.findObjects(By.pkg(context.packageName))
+            return views.mapNotNull { view ->
+                runCatching {
+                    val label = known.firstOrNull { view.text?.contains(it, ignoreCase = true) == true }
+                    if (label != null || view.isClickable) {
+                        "${label ?: "-"}.${view.className.orEmpty().substringAfterLast('.')}@${view.visibleBounds.toShortString()}"
+                    } else null
+                }.getOrNull()
+            }.take(40).joinToString(",")
+        }
         fun find(selector: BySelector) = requireNotNull(device.wait(Until.findObject(selector), 15000)) {
-            "Missing $selector in ${device.currentPackageName}"
+            "Missing $selector in ${device.currentPackageName}: ${dialogState()}"
         }
         fun tap(label: String) {
             // Wait for the last dialog to finish moving before using screen coordinates.
@@ -56,7 +68,9 @@ class GameManagerDeviceTest {
             find(By.text("Set up access"))
             tap("Cancel")
             tap("Manage")
+            find(By.text("Save"))
             tap("480p")
+            find(By.textContains("× 480"))
             tap("5 FPS")
             tap("Save")
             tap("Open")

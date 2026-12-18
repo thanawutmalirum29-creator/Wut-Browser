@@ -6,14 +6,14 @@ permissions:
   contents: read
 jobs:
   manager-device:
-    if: contains(github.event.head_commit.message, '[manager-many]') || contains(github.event.head_commit.message, '[manager-legacy]') || contains(github.event.head_commit.message, '[manager]') || contains(github.event.head_commit.message, '[wolvesville]') || contains(github.event.head_commit.message, '[manager-17]')
+    if: contains(github.event.head_commit.message, '[manager-8]') || contains(github.event.head_commit.message, '[manager-many]') || contains(github.event.head_commit.message, '[manager-legacy]') || contains(github.event.head_commit.message, '[manager]') || contains(github.event.head_commit.message, '[wolvesville]') || contains(github.event.head_commit.message, '[manager-17]')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       max-parallel: 7
       matrix:
-        api: ${{ fromJSON(contains(github.event.head_commit.message, '[manager-many]') && '["34"]' || contains(github.event.head_commit.message, '[manager-legacy]') && '["26","28","29"]' || contains(github.event.head_commit.message, '[manager]') && '["30","31","33","34","35","36","37.0"]' || '["37.0"]') }}
+        api: ${{ fromJSON(contains(github.event.head_commit.message, '[manager-8]') && '["26"]' || contains(github.event.head_commit.message, '[manager-many]') && '["34"]' || contains(github.event.head_commit.message, '[manager-legacy]') && '["26","28","29"]' || contains(github.event.head_commit.message, '[manager]') && '["30","31","33","34","35","36","37.0"]' || '["37.0"]') }}
     env:
       OFFICIAL_HOST_SMOKE: ${{ contains(github.event.head_commit.message, '[wolvesville]') && matrix.api == '37.0' }}
       MANAGER_MANY: ${{ contains(github.event.head_commit.message, '[manager-many]') && matrix.api == '34' }}
