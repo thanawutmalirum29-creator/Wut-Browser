@@ -277,6 +277,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                     style = MaterialTheme.typography.bodySmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     WutTextField(th, search, { search = it.take(100) }, modifier = Modifier.weight(1f),
+                        enabled = settings == null && clone == null && confirm == null,
                         label = { Text(t("Find game or app", "ค้นหาเกมหรือแอป")) }, singleLine = true)
                     TextButton({ refresh++ }) { Text(t("Refresh", "โหลดใหม่")) }
                 }
@@ -499,12 +500,19 @@ private fun GameOptions(app: GameApp, group: String, quality: ScreenQuality, th:
                         save: (String, ScreenQuality) -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     var name by remember(app) { mutableStateOf(group) }
+    var editGroup by remember(app) { mutableStateOf(false) }
     var q by remember(app) { mutableStateOf(quality) }
     AlertDialog(onDismissRequest = dismiss, title = { Text("${app.label} · #${app.serial}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(app.pkg)
-                WutTextField(th, name, { name = it.take(40) }, label = { Text(t("Group", "กลุ่ม")) }, singleLine = true)
+                // Some Android 8 dialogs focus their first editor on creation.
+                // Only create the group editor after the owner selects it.
+                if (editGroup) {
+                    WutTextField(th, name, { name = it.take(40) }, label = { Text(t("Group", "กลุ่ม")) }, singleLine = true)
+                } else TextButton({ editGroup = true }) {
+                    Text(if (name.isBlank()) t("Set group", "กำหนดกลุ่ม") else t("Edit group · $name", "แก้ไขกลุ่ม · $name"))
+                }
                 if (app.nativeEligible) {
                     Text(t("Next Native display", "จอ Native ครั้งถัดไป") + " · ${q.width} × ${q.height}")
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
