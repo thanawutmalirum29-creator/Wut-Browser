@@ -26,6 +26,14 @@
 - Cloud Linux ที่ 3972bdf ทดสอบสอง broker จำลองใช้ UUID ซ้ำในผังเดียวบน Chromium และ WebKit ผ่านการแยกกุญแจ เปลี่ยนแนวจอ ปิด broker แรก แล้วรับอินพุตเฉพาะอีกจอ ผ่าน test:tabs, test:browser 130 ข้อ, test:storage, test:pwa-compat 172 ข้อบน Chromium กับ Firefox และ 87 ข้อบน WebKit 26.5, test:pwa ผ่านเกณฑ์เดิม Firefox เฉพาะกรณี offlineWithRouting รายงาน failed ส่วน offlineWithoutRouting และ originUnavailable ผ่าน
 - WebKit ขนาด 844×390 เคยตีความการแตะช่อง URL เป็นกดปิดหน้าต่างหลังคีย์บอร์ดเปลี่ยนผัง แก้ใน 32558f0 ตรวจตำแหน่งเริ่มกดก่อนปิด `ipad-launcher.mjs` ผ่าน 6 ขนาดทั้ง WebKit และ Chromium ใช้ HTML ทดสอบแบบออฟไลน์แทนเว็บเกมเท่านั้น
 
+### ผลการตรวจเพิ่มบนสาขา
+
+- [c714769](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50309714093) ผ่าน 4 Counter บน 2 AVD หลังแก้คำสั่งหยุดเฉพาะ managed profile ที่สร้างใน AVD เปล่ารอบนี้ โปรไฟล์ที่หยุดไม่รับภาพและอินพุต เมื่อเปิดกลับมา marker และยอดแตะคงเดิม ขณะที่จอเจ้าของมี launch เดิมและ frame เพิ่ม ผ่าน task คนละ UID, FLAG_SECURE และปิดจอ เครื่องแรกใช้ AOSP su อ่าน zRAM 53,248 ไบต์และสร้างโปรไฟล์ เครื่องที่สองใช้ ADB shell ไม่มีผล GPU
+- [cd5e0b6](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50309484774) ผ่าน Android 11 และสอง AVD ทั้ง Chromium WebRTC และ WebKit JPEG ตรวจ focus, ปล่อยปุ่มข้ามจอ, กลับหลังปิด WebSocket, กู้ ADB และเปิด bridge ใหม่ ทั้งสองเอนจินผ่าน Counter สอง broker ทั้งแบบแยกหน้าและแบบผังเดียว ใช้กุญแจแยกกัน หมุนจอแล้วปิดโปรเซสแรก จอที่สองยังรับการแตะครั้งเดียวและมี launch เดิม แต่ละ broker อยู่บน loopback เครื่องเดียวกัน Electron Linux ตรวจภาพ Counter จอแรก ส่วน Windows 2025 ใช้ภาพจำลอง 18 จอ
+- [32558f0](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50309021198) เมนู Android ยังไม่ถึงตัวแอป แม้พื้นที่ว่าง /data 4.9 GiB พบ DEAD_OBJECT และข้อผิดพลาด removeRegionSamplingListener บน API 37 จึงเปลี่ยน renderer ของ AVD และกำหนด heap ในการตรวจถัดไป
+- บน Cloud Linux ณ c88cc0b ตรวจออฟไลน์ 62 ข้อใน test_android_versions, test_release_pipeline, test_apk_delta, test_android_development, test_delivery, test_packaging_attempts และ test_channels ผ่านจาก root ของ repo ไม่มีการเซ็นหรืออัปเกรดแอป Stable จริง
+- ทดสอบ Native ใน Cloud Linux รวม 34 ข้อหลังเพิ่ม test_tls_peers ตรวจ HTTPS และ WSS ต่างที่อยู่บน 127.0.0.1 กับ 127.0.0.2 ตรวจ TLS ด้วยใบรับรองชั่วคราว การปฏิเสธ origin นอกสิทธิ์ กุญแจคนละชุด และถอนสิทธิ์ B โดย A ยังตอบได้ ชุดนี้ทดสอบเส้นทางควบคุมโดยไม่มี Android
+
 ## ประวัติรับช่วงจาก cc52062 · 18 ธันวาคม 2569
 
 ใช้เฉพาะ Emulator และการตรวจสั้นตามขอบเขตที่เจ้าของปรับระหว่างพัฒนา ข้ามเครื่องจริงและ 30/60/120 นาที [งานเก่าที่เริ่มก่อนเปลี่ยนขอบเขต](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50297543331) สั่งยกเลิกผ่าน GitHub ไม่สำเร็จ (HTTP 403) ไม่รอและไม่นำผลมานับ ถอดตัวเลือกทดสอบยาวใน workflow ของสาขานี้แล้ว

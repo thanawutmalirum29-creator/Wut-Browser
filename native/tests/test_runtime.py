@@ -49,6 +49,23 @@ def target(n):
     )
 
 
+def sign(key, nonce, token="a"):
+    point = key.public_key().public_bytes(
+        serialization.Encoding.X962,
+        serialization.PublicFormat.UncompressedPoint,
+    )
+    r, s = utils.decode_dss_signature(
+        key.sign(("Wut Native v1 " + nonce).encode(), ec.ECDSA(hashes.SHA256()))
+    )
+    return dict(
+        token=token,
+        key=base64.b64encode(point).decode(),
+        signature=base64.b64encode(
+            r.to_bytes(32, "big") + s.to_bytes(32, "big")
+        ).decode(),
+    )
+
+
 class Tests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -80,22 +97,6 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         return msg
 
     def test_receiver_binding_and_replay(self):
-        def sign(key, nonce):
-            point = key.public_key().public_bytes(
-                serialization.Encoding.X962,
-                serialization.PublicFormat.UncompressedPoint,
-            )
-            r, s = utils.decode_dss_signature(
-                key.sign(("Wut Native v1 " + nonce).encode(), ec.ECDSA(hashes.SHA256()))
-            )
-            return dict(
-                token="a",
-                key=base64.b64encode(point),
-                signature=base64.b64encode(
-                    r.to_bytes(32, "big") + s.to_bytes(32, "big")
-                ),
-            )
-
         key = ec.generate_private_key(ec.SECP256R1())
         auth = sign(key, "first")
         verify_device(self.catalog, "first", auth)
