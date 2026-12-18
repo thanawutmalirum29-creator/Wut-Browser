@@ -267,3 +267,68 @@ for (const [site, camera] of [[origin,true],[main,true],[main,false]]) {
     assert.deepEqual(operations,['open','frame','control','close'])
   })
 }
+
+test('reusable QR recovers a pending device after reload and preserves the other receiver on revocation',
+  {timeout:30000}, async t=>{
+    let state
+    const peer = authority({pool:{},metrics:()=>({name:'Fixture',sessions:0,unbounded:true}),checkpoint:s=>{state=s}})
+    const invite = async ()=>(await peer.issueReusable(crypto.randomUUID(),[],true,hash(origin))).code
+    const code = await invite()
+    const browser = await chromium.launch({executablePath:process.env.WUT_CHROMIUM,chromiumSandbox:true})
+    t.after(()=>browser.close())
+    let truncate = true, offline = false
+    async function receiver() {
+      const context = await browser.newContext({serviceWorkers:'block'})
+      await context.route('**/*',async route=>{
+        const url = new URL(route.request().url())
+        if (url.origin!==main) return route.abort()
+        if (url.pathname==='/') return route.fulfill({contentType:'text/html',body:'<script src="/network/direct-client.js"></script>'})
+        if (url.pathname==='/route/'+peer.id) {
+          if (offline) return route.fulfill({status:503})
+          const packet = route.request().postDataBuffer()
+          if (!peer.relayHandles().split(',').includes(hash(packet.subarray(0,32).toString('hex'))))
+            return route.fulfill({status:403})
+          const answer = await peer.processPacket(packet)
+          const body = truncate ? answer.subarray(0,1) : answer
+          return route.fulfill({body,headers:{'content-length':String(body.length)}})
+        }
+        if (!['/network/direct-client.js','/network/direct-worker.js','/network/network.json'].includes(url.pathname))
+          return route.abort()
+        return route.fulfill({path:new URL(url.pathname.slice(1),root).pathname})
+      })
+      const page = await context.newPage()
+      await page.goto(main)
+      return {
+        page,
+        scan:qr=>page.evaluate(value=>window.WutDirect('pair',value,'/network/direct-worker.js').then(h=>h.device,()=>null),qr),
+        inspect:()=>page.evaluate(id=>window.WutDirect('inspect',id,'/network/direct-worker.js').then(h=>h.device,()=>null),peer.id)
+      }
+    }
+    const a = await receiver()
+    assert.equal(await a.scan(code),null)
+    assert.equal(state.devices.length,1)
+    truncate = false
+    await a.page.reload()
+    offline = true
+    assert.equal(await a.scan(code),null)
+    offline = false
+    const first = await a.scan(code)
+    assert.ok(first)
+    assert.equal(state.devices.length,1,'recover the accepted device instead of spending another invitation')
+    assert.equal(await a.scan(code),first)
+    const b = await receiver()
+    const [second,again] = await Promise.all([b.scan(code),b.scan(code)])
+    assert.equal(second,again)
+    assert.ok(second && first!==second)
+    assert.equal(state.devices.length,2)
+    assert.equal(await peer.revoke(hash(hash(state.devices[0].token))),true)
+    const rotated = await invite()
+    assert.equal(await a.inspect(),null)
+    assert.equal(await a.scan(code),null)
+    assert.equal(await b.inspect(),second)
+    assert.equal(state.devices.length,1)
+    const replacement = await a.scan(rotated)
+    assert.ok(replacement && replacement!==first)
+    assert.equal(await b.scan(rotated),second)
+    assert.equal(state.devices.length,2)
+  })

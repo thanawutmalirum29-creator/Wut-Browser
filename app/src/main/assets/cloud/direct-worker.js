@@ -103,7 +103,7 @@
       ...(result.ok===false ? hostError(result.error) : {})})
     return result.value
   }
-  async function webPair(value,saved,trace) {
+  async function webPair(value,trace) {
     const ticket = await measure(trace,'code',()=>{
       try {
         check(!native && /^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(value.peerCode))
@@ -118,19 +118,31 @@
       if (!ticket.reusable && (ticket.expires<=Date.now() || ticket.expires>Date.now()+330000)) problem('expired')
     })
     const origin=await measure(trace,'endpoint',()=>approvedRelay(ticket,value.relay))
+    // Two tabs may scan the same invitation at once. Read the latest vault
+    // only after the first scan has confirmed or staged this device.
+    const pair = () => redeemPeer(ticket,origin,trace)
+    if (ticket.reusable && globalThis.navigator?.locks) {
+      return navigator.locks.request('wut.direct.pair.' + ticket.id,pair)
+    }
+    return pair()
+  }
+  async function redeemPeer(ticket,origin,trace) {
+    const saved = await savedRows(ticket.reusable === true,trace)
     if (!ticket.reusable && ticket.expires<=Date.now()) await measure(trace,'clock',()=>problem('expired'))
     const row={id:ticket.id,token:ticket.token,origin,peer:true}
     // Re-scanning a reusable code keeps the device's current app permissions.
     const invitation = ticket.reusable ? await sha('WUT2|invite|' + ticket.token) : undefined
-    const existing = saved.find(r=>r.peer && r.id===row.id && r.origin===origin)
-    if (ticket.reusable && existing) {
+    const matches = r=>r.peer && r.id===row.id && r.origin===origin
+    const existing = saved.find(r=>matches(r) && !r.pending)
+    const staged = saved.find(r=>matches(r) && r.pending && r.invitation===invitation)
+    if (ticket.reusable && (existing || staged)) {
+      retry={id:row.id}
       try {
         return await handle({op:'inspect',value:row.id},trace)
       } catch (error) {
-        // Losing connectivity is not a new pairing. Keep A's grant and device ID.
-        // A rotated invitation may pair again after the owner revoked the old one.
-        if (existing.invitation === invitation ||
-            (!existing.invitation && ![401,403].includes(error.status))) throw error
+        // Preserve unconfirmed grants on transport failure too. Only retry
+        // enrollment after a denial, never for a confirmed, unchanged QR.
+        if (existing?.invitation === invitation || ![401,403].includes(error.status)) throw error
       }
     }
     const seed=toHex(crypto.getRandomValues(new Uint8Array(32)))
@@ -404,6 +416,12 @@
     }
     return proofInFlight
   }
+  function savedRows(includePending,trace) {
+    return measure(trace, 'storage', async () => {
+      try { return await rows(includePending) }
+      catch { problem('storage') }
+    })
+  }
   async function handle({ op, value }, trace) {
     if (op === 'metrics') {
       check(active && value === active.id)
@@ -425,10 +443,11 @@
     if (op === 'retry' && !native && retry?.code) {
       return handle({ op: 'pair', value: retry.code }, trace)
     }
-    const saved = await measure(trace, 'storage', async () => {
-      try { return await rows(['saved', 'list', 'inspect', 'retry', 'select'].includes(op)) }
-      catch { problem('storage') }
-    })
+    if (op === 'pair' && !native && value?.peerCode) {
+      clearRetry()
+      return webPair(value,trace)
+    }
+    const saved = await savedRows(['saved', 'list', 'inspect', 'retry', 'select'].includes(op),trace)
     if ((op === 'sharedApp' || op === 'gameScreens') && !native) {
       const actions = op === 'gameScreens' ? ['list','frame','tap','request'] : ['list','open','input','frame','leave']
       check(hex(value?.host) && actions.includes(value.action))
@@ -454,7 +473,6 @@
     }
     if (op === 'pair' && !native) {
       clearRetry()
-      if (value?.peerCode) return webPair(value,saved,trace)
       const row = await measure(trace, 'code', () => {
         try {
           check(typeof value === 'string' && /^WUT1\.[A-Za-z0-9_-]{1,1200}$/.test(value))
