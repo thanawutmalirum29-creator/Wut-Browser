@@ -51,7 +51,12 @@ export function nativePlayer(pane:HTMLElement, id:string, send:Send, manage:()=>
   const height=select('ความละเอียด',[144,240,360,480,720,1080],'p');
   const fps=select('อัตราเฟรม',[1,5,10,15,30,60],' FPS');
   height.value='720'; fps.value='15';
-  const quality=()=>({height:+height.value,fps:+fps.value});
+  // Avoid one software video encoder per tile in a large overview. Keep
+  // the user's ceilings so focusing the pane restores its original quality.
+  let overview=false;
+  const quality=()=>overview
+    ? {height:Math.min(+height.value,240),fps:Math.min(+fps.value,5)}
+    : {height:+height.value,fps:+fps.value};
   const bar=document.createElement('header');
   const toggle=button('พักภาพ',()=>{
     paused=!paused;
@@ -81,7 +86,7 @@ export function nativePlayer(pane:HTMLElement, id:string, send:Send, manage:()=>
     run=row.run;
     const current=token=crypto.randomUUID();
     let offer:string|undefined;
-    if(!fallback && typeof RTCPeerConnection==='function'){
+    if(!overview && !fallback && typeof RTCPeerConnection==='function'){
       try {
         const connection=pc=new RTCPeerConnection({iceServers:[]});
         connection.addTransceiver('video',{direction:'recvonly'});
@@ -135,7 +140,12 @@ export function nativePlayer(pane:HTMLElement, id:string, send:Send, manage:()=>
   image.onerror=()=>{ pending=false; };
   return {
     get token(){return token;}, snapshots,
-    show(value:boolean){shown=value;update();},
+    show(value:boolean,large=false){
+      if(overview!==large && token) stop();
+      overview=large;
+      shown=value;
+      update();
+    },
     state(row:Instance|undefined, canControl:boolean){
       control=canControl && row?.canInput===true; instance=row;
       if(!row) { fallback=false; stop(); }

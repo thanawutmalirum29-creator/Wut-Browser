@@ -116,3 +116,8 @@ if [[ ${RECEIVER:-false} == true && $count -ge 2 ]]; then
     WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-multihost.mjs "${targets[@]:0:2}"
   done
 fi
+if [[ ${GRID:-false} == true ]]; then
+  for engine in chromium webkit; do
+    WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-grid.mjs "${targets[@]}" "${profiles[@]}"
+  done
+fi

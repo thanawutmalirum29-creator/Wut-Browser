@@ -76,17 +76,17 @@ jobs:
           bash native/build.sh
           (cd native && python -m unittest discover -s tests -v)
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        if: contains(github.event.head_commit.message, '[receiver]') || contains(github.event.head_commit.message, '[desktop]')
+        if: contains(github.event.head_commit.message, '[receiver]') || contains(github.event.head_commit.message, '[grid]') || contains(github.event.head_commit.message, '[desktop]')
         with:
           node-version: '24'
       - name: Prepare the local Web receiver
-        if: contains(github.event.head_commit.message, '[receiver]') || contains(github.event.head_commit.message, '[desktop]')
+        if: contains(github.event.head_commit.message, '[receiver]') || contains(github.event.head_commit.message, '[grid]') || contains(github.event.head_commit.message, '[desktop]')
         working-directory: web
         run: |
           npm ci
           npm run build
       - name: Prepare Playwright engines
-        if: contains(github.event.head_commit.message, '[receiver]')
+        if: contains(github.event.head_commit.message, '[receiver]') || contains(github.event.head_commit.message, '[grid]')
         working-directory: web
         run: npx playwright install --with-deps chromium webkit
       - name: Prepare sandboxed Electron as in Desktop CI
@@ -107,8 +107,9 @@ jobs:
         env:
           PROFILES: ${{ contains(github.event.head_commit.message, '[profiles]') }}
           FINAL_ONLY: ${{ contains(github.event.head_commit.message, '[final-only]') }}
-          COUNT: ${{ contains(github.event.head_commit.message, '[eight]') && '8' || contains(github.event.head_commit.message, '[four]') && '4' || '2' }}
-          AVD_MEMORY_MIB: ${{ contains(github.event.head_commit.message, '[eight]') && '1024' || '2048' }}
+          GRID: ${{ contains(github.event.head_commit.message, '[grid]') }}
+          COUNT: ${{ contains(github.event.head_commit.message, '[nine]') && '9' || contains(github.event.head_commit.message, '[eight]') && '8' || contains(github.event.head_commit.message, '[four]') && '4' || '2' }}
+          AVD_MEMORY_MIB: ${{ (contains(github.event.head_commit.message, '[eight]') || contains(github.event.head_commit.message, '[nine]')) && '1024' || '2048' }}
           RECEIVER: ${{ contains(github.event.head_commit.message, '[receiver]') }}
           DESKTOP: ${{ contains(github.event.head_commit.message, '[desktop]') }}
           PRIVACY: ${{ contains(github.event.head_commit.message, '[privacy]') }}

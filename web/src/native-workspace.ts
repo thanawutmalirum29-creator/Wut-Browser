@@ -32,7 +32,7 @@ export async function hasReceiver():Promise<boolean> {
 }
 
 type State={mode:'control'|'view';slots:Slot[];instances:Instance[]};
-type Hooks={open:(row:Instance,slot:Slot,restore:boolean)=>void; changed:()=>void; notice:(text:string)=>void};
+type Hooks={grid:(ids:string[])=>void;open:(row:Instance,slot:Slot,restore:boolean)=>void; changed:()=>void; notice:(text:string)=>void};
 const title=(slot:Slot,row:Instance)=>slot.app+' · '+row.name;
 const describe=(s:Slot)=>s.host+' · '+(s.vm || s.model)+' · Android '+s.user;
 const input=(label:string)=>{
@@ -195,6 +195,15 @@ export function nativeWorkspace(hooks:Hooks){
       ' · '+(mode==='control'?'ควบคุม':'ดูอย่างเดียว')+(latency?' · '+latency+' ms':'');
     if(rebuild){
       content.append(button('ตัดการเชื่อมต่อ',()=>{disconnect();draw();}));
+      const available=instances.filter(i=>i.status==='running' && !i.busy);
+      if(available.length>1) content.append(button('เปิดจอที่กำลังทำงานทั้งหมด',()=>{
+        dialog.close();
+        for(const row of available) {
+          remember(row.id,true);
+          hooks.open(row,slots.find(s=>s.id===row.slot)!,true);
+        }
+        hooks.grid(available.map(row=>row.id));
+      }));
       for(const slot of slots){
         const row=instances.find(i=>i.slot===slot.id);
         const card=document.createElement('article'), name=document.createElement('strong');
@@ -254,7 +263,9 @@ export function nativeWorkspace(hooks:Hooks){
       players.get(pane)?.close();players.delete(pane);
     },
     display(active:boolean){
-      for(const [pane,player] of players) player.show(active && !pane.hidden && pane.dataset.launcherId===profile);
+      const visible=(pane:HTMLElement)=>active && !pane.hidden && pane.dataset.launcherId===profile;
+      const large=[...players.keys()].filter(visible).length>4;
+      for(const [pane,player] of players) player.show(visible(pane),large);
     },
   };
 }

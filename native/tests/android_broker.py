@@ -19,6 +19,8 @@ async def main(targets):
     if len(targets) == 2 and targets[0] in ("--host-a", "--host-b"):
         port = 18433 if targets[0] == "--host-a" else 18434
         targets = targets[1:]
+    elif targets and targets[0] == "--grid" and len(targets) > 1:
+        targets = targets[1:]
     elif len(targets) != 2:
         raise ValueError("Pass two distinct Counter SERIAL:USER targets")
     catalog = Catalog(":memory:")

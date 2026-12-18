@@ -537,6 +537,10 @@ observeProfiles(() => {
 const players = new Map<HTMLElement,ReturnType<typeof appPlayer>>();
 const native = nativeWorkspace({
   notice:toast, changed:renderPanes,
+  grid:ids=>{
+    navigate('workspace');
+    split.restore({ids,ratio:50});
+  },
   open:(row,slot,restore)=>{
     const id=row.id;
     if(!panes.has(id)){

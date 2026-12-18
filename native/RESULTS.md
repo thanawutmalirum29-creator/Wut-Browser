@@ -2,6 +2,11 @@
 
 **WIP ยังไม่ผ่านตรวจรับ** พัฒนาต่อบน `work/native-multi-instance` จาก main `fccfb0937da4ca6ca5a133100824e95a98e056f2` เท่านั้น อ่าน AGENTS.md, PROJECT_STATUS.md, ROADMAP.md, docs/RELEASE_PIPELINE.md และ [คู่มือ](README.md) ก่อนเริ่ม ตรวจ PR, release และ recovery ใหม่ทุกครั้ง ห้าม merge, tag, publish หรือเปลี่ยน production pin จนมีหลักฐานและเจ้าของอนุมัติ รุ่นฐาน Stable 0.5.6 code 32 dev.wut.browser มีหลักฐาน version-and-signer-continuity.json ตรงกับ 0.5.5 ห้ามเปลี่ยนคีย์ ระบบอัปเดต ข้อมูลหรือ Local/Cloud เดิม
 
+## ตรวจงานค้างจาก ec5893b
+
+- [50304548845](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304548845) ที่ `fdec8ceeb5ebe4dab33e087c359aa4e2e210abdd` ผ่านบน KVM, Android 11, 8 AVD × 2 โปรไฟล์ CPU และ RAM ของแต่ละคู่ใช้ร่วมกัน ทดสอบ Counter พร้อมกัน **16 ชุดถึง broker** ผ่านการอ่าน marker จากภาพครบทุกจอ สองนิ้ว กดปุ่ม ปล่อย ย่อและพักภาพแยกกัน ช่วงวัด 15 วินาที JPEG 240p เป้า 5 FPS ได้ 3.53–3.93 FPS ต่อชุด หยุด 0/16 ไม่มีช่วงขาดเกิน 5 วินาที ไม่พบ Interrupted เริ่มชุดแรกใหม่แล้ว marker กับยอดแตะคงเดิม อีก 15 ชุดมี launch เดิมและ frames เพิ่ม รองรับระบุ UID 0/16 จึงใช้การควบคุมได้เฉพาะ Counter ที่ตรวจ APK ตรงแล้ว ยังไม่ยืนยันสาเหตุของภาพขาดชุด 6 และ 14 ในรอบก่อน
+- [50304953815](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304953815) ที่ `472863eda9fe0e7433f1e3ddfd8c198ad1d1ec8a` บิลด์สำเร็จ แต่ตัวเปิด Emulator เรียก `input keyevent 82` ก่อนบริการ input พร้อม ได้ exit 20 จึงยังไม่เข้า receiver-ui.sh [989074c](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50306239775) เปลี่ยนเป็นเปิด AVD เปล่าเอง รอ input, settings, package และ device_provisioned พร้อมติดกันก่อนเข้าทดสอบ
+
 ## รับช่วงจาก cc52062 · 18 ธันวาคม 2569
 
 ใช้เฉพาะ Emulator และการตรวจสั้นตามขอบเขตที่เจ้าของปรับระหว่างพัฒนา ข้ามเครื่องจริงและ 30/60/120 นาที [งานเก่าที่เริ่มก่อนเปลี่ยนขอบเขต](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50297543331) สั่งยกเลิกผ่าน GitHub ไม่สำเร็จ (HTTP 403) ไม่รอและไม่นำผลมานับ ถอดตัวเลือกทดสอบยาวใน workflow ของสาขานี้แล้ว
