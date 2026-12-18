@@ -1,3 +1,29 @@
+# Native Multi-Instance · work/native-multi-instance
+
+ทำต่อจาก HEAD ของสาขานี้บน [Wut-Browser](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/work/native-multi-instance) ฐานรับช่วงล่าสุดคือ `ec5893b81d9606590301f142ef4a228645f822f1` อ่าน [ผลตรวจ](native/RESULTS.md), [คู่มือ](native/README.md), [ข้อกำหนดโครงการ](AGENTS.md), [สถานะ 7 ด้าน](PROJECT_STATUS.md), [แผนงาน](ROADMAP.md) และ [ระบบเผยแพร่](docs/RELEASE_PIPELINE.md) ก่อนแก้
+
+## ผลต่อจากรอบโควตา · 18 ธันวาคม 2569
+
+- ล่าสุด [9343260](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312070175) ผ่านผัง 18 → 16 → 12 → 8 → 4 → 2 → 1 → 18 ทั้ง Chromium และ WebKit โดย 18 ชุดทำงานต่อเนื่อง ไม่พบ marker ข้ามจอ ทดสอบสั้นทั้งหมดของสาขานี้เสร็จแล้ว ดูขอบเขตและข้อจำกัดใน PROJECT_STATUS.md เจ้าของอนุมัติให้รวมและเผยแพร่ Stable 0.5.7 โดยข้ามชุดทดสอบรอบเผยแพร่ คงการตรวจไฟล์และลายเซ็นตาม [ขั้นตอนเผยแพร่](docs/RELEASE_PIPELINE.md)
+- ตรวจสองงานเดิมแล้ว 50304548845 ที่ fdec8ce ผ่าน Counter 16 ชุดถึง broker ส่วน 50304953815 ที่ 472863e หยุดก่อนทดสอบเมนู Android เพราะ input service ยังไม่พร้อม ลำดับการแก้และหลักฐานอยู่ใน native/RESULTS.md
+- ตรวจถึงเครื่องรับจริงด้วยแอปทดสอบ Counter บน Android 11 จำนวน 16 ชุดที่ 22810f3 และ 18 ชุดที่ ec4dc50 ดู [ตัวเลขรายจอ](native/counter-scale.json) และข้อจำกัด Android 11 ที่ระบุ UID ผู้รับอินพุตไม่ได้ จึงควบคุมได้เฉพาะ Counter ที่ตรวจไฟล์ตรงกัน ส่วนแอปอื่นดูอย่างเดียว
+- Android 15 ระบุ UID ได้ในรอบ b352753 รอบ c714769 บน Android 11 ผ่านการหยุดและเปิดโปรไฟล์ใหม่ การบังภาพต่าง UID และบริการอ่านค่ารูทของ AOSP รอบ cd5e0b6 ผ่านสอง broker ในผังเดียวด้วย Counter บน Linux Chromium กับ WebKit การตรวจ Windows ใช้ภาพจำลอง เครื่องรับขนาด iPad เป็น Linux WebKit
+- งานย่อย API 35 ที่ c88cc0b ผ่านเมนูแอป Debug ถึงช่องเชิญในโปรไฟล์ Local ใหม่ งาน API 37.0 รอบแรกหยุดที่ SurfaceFlinger ก่อนติดตั้งแอป แล้วผ่านเมนูเดียวกันที่ 0a6df95 โดยใช้ ANGLE และการนำทางสามปุ่มเฉพาะ AVD ใหม่ ใน f0572f5 ใช้ Chromium ต่อ Counter บน Android 15 ยืนยันการรีบูต AVD และกู้ข้อมูลเดิมโดยจอที่สองไม่เปลี่ยน launch
+- 786522e ผ่านการจำกัดจอและ RAM ใน AVD และตรวจ 4/4 UID บน Android 15 ส่วน 2921e79 ตรวจ Electron Linux เปิดภาพ Counter 2 จอพร้อมกันและ Windows สลับ 1–18 จอด้วยภาพจำลอง หลักฐานแยกตามระบบใน native/RESULTS.md
+- ใช้ Emulator และการตรวจสั้นเท่านั้น ข้ามเครื่องจริงและ 30/60/120 นาที ไม่นำผลของงานเดิม 50297543331 มารวม ไม่มีผลเกมจริง ห้ามแก้ APK เกมหรือหลบระบบป้องกัน ห้ามเก็บรหัสหรือส่งออก userdata กุญแจ หรือ APK
+- ส่งงานขึ้นสาขานี้เป็นระยะ ตรวจ HEAD และ tree ทุกครั้ง เก็บ Local/Cloud, ข้อมูลโปรไฟล์, dev.wut.browser, ลายเซ็น ระบบอัปเดต และ production pin เดิม รุ่นฐานคือ Stable 0.5.6 (32) รุ่น 0.5.7 (33) ได้รับอนุมัติให้ข้ามชุดทดสอบก่อนรวมและเผยแพร่ ข้อยกเว้นนี้ไม่ครอบคลุมรุ่นอื่น
+
+## ประวัติคำสั่งส่งต่อก่อนทราบผลสองงานเดิม · 18 ธันวาคม 2569
+
+ทำ Wut Native Multi-Instance ต่อจาก HEAD ล่าสุดของ `work/native-multi-instance` บน thanawutmalirum29-creator/Wut-Browser เริ่มจากฐานเดิม cc520622653813d3b46e5007cd12c8414cc09439 รอบนี้ทำงานต่อถึง 472863eda9fe0e7433f1e3ddfd8c198ad1d1ec8a ก่อนบันทึกคำสั่งนี้ ห้ามย้อนสาขาไปฐานเก่า ห้ามเริ่มใหม่ ก่อนแก้ให้อ่าน native/RESULTS.md, native/README.md, AGENTS.md, PROJECT_STATUS.md, ROADMAP.md, docs/RELEASE_PIPELINE.md ตรวจสถานะ GitHub และรักษางานคนอื่น
+
+1. ตรวจผล Actions สองงานที่ยังรันตอนส่งต่อก่อนสั่งซ้ำ [16 ชุด fdec8ce](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304548845) และ [เมนู Android 472863e](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304953815) บันทึกผลจริงพร้อม SHA ใน native/RESULTS.md และปรับ PROJECT_STATUS.md ห้ามนับว่างานผ่านเพราะเปิด job ได้
+2. ล่าสุดยืนยัน 12 ชุดด้วย Counter บน 6 AVD และแยกโปรไฟล์ รอบ 16 ชุดบน 8 AVD เคยภาพขาดที่ 6/14 และเจอปัญหาอ่าน UUID ก่อนเขียนเสร็จตอนเริ่มพร้อมกัน แก้การสร้างรหัสด้วย lock และ atomic move แล้ว ตรวจ log ของรอบล่าสุด โดยเฉพาะ Interrupted, จำนวนจอที่รับภาพต่อได้ และผล restart ห้ามลดเงื่อนไขเพื่อให้ผ่าน การรันซ้ำเฉพาะจำนวนสุดท้ายใช้ commit ที่แก้ไฟล์ตาม paths ของ workflow พร้อมข้อความ `[counter] [eight] [profiles] [final-only]` ไม่มีการทดสอบยาว
+3. Android 15 ผ่านการระบุ UID และตรวจ 2 จอ รวม Chromium, WebKit และ 2 broker บน loopback ที่ 53ce60c แอป Android หลักบิลด์ Debug ผ่าน แต่การตรวจผ่านเมนูจริงบน API 37 รอบแรกติด settings service ระหว่างบูต ดูผลรอบแก้ด้านบนก่อน เมนูนี้ต้องเปิด Local WebView โปรไฟล์ใหม่ถึงช่องรหัส HTTPS ด้วย CA ทดสอบชั่วคราวเฉพาะ Debug การตรวจนี้ไม่ได้ทดสอบการเล่นเกม
+4. งานต่อเนื่องคือ 16+ จอถึงฝั่งผู้รับ การกู้ ADB เมื่อเครื่องหลุด การจำกัดทรัพยากรและบริการ Root ที่เจ้าของอนุญาต ฝั่ง Non-root ยังคงใช้ ADB และใช้ดูอย่างเดียวหากไม่รองรับ UID ยกเว้น Counter ที่ตรวจ APK แล้ว ตรวจ Desktop Windows และ Multi-Host ข้ามเครื่องตามทรัพยากร ตรวจ Web/PWA ขนาด iPad ชุด Linux WebKit แยกจาก iPadOS จริง ดูงาน 7 หัวข้อที่ PROJECT_STATUS.md ประมาณ 60% ยังไม่มี Master Task ราย Phase ฉบับเต็มใน repo
+5. ทำตามคำสั่งล่าสุดของเจ้าของ ใช้การตรวจสั้นบน Emulator ข้ามเครื่องจริงและ 30/60/120 นาที ไม่รอหรือนับงานเก่า 50297543331 ที่เริ่มก่อนเปลี่ยนขอบเขตและยกเลิกผ่าน CLI ได้ HTTP 403 ไม่แก้ APK เกม ไม่หลบการป้องกัน ไม่อ้างผลจำลองหรือ Counter เป็นผลเกม คงลายเซ็น ข้อมูลผู้ใช้ Local/Cloud และระบบอัปเดตเดิม ส่ง checkpoint รวมงานค้างขึ้น GitHub เฉพาะสาขานี้เป็นระยะ ห้าม merge main, tag, publish, ปรับ production pin หรือออก Stable จนกว่าจะผ่านตรวจรับและเจ้าของอนุมัติ
+6. สภาพแวดล้อมเดิมปิด Wut1/Wut2 แล้ว หากใช้ Cloud เดิมมี /workspace/env และบันทึกส่วนตัว /workspace/scratch ในสภาพแวดล้อมใหม่ให้ตั้งเครื่องมือตาม native/README.md ไม่ส่งกุญแจ token, userdata, APK หรือไฟล์ build ขึ้น GitHub หาก CLI เขียนไม่ได้ รอบนี้ใช้ GitHub connector ของเจ้าของอัปเดต ref แบบไม่ force พร้อมตรวจ SHA และเทียบ tree หลัง fetch
+
 # Wut Browser 0.4.7 · PR #52
 
 Start with the [handoff](docs/HANDOFF_047.md) for the Android multi-screen fix, shared-app simulation, deployment status and release checks.

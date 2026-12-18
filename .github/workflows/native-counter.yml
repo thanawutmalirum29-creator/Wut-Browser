@@ -1,0 +1,151 @@
+name: Native Android Counter
+on:
+  push:
+    branches: [work/native-multi-instance]
+    paths: ['native/**', 'core/**', 'app/**', 'web/**', 'desktop/**', '.github/workflows/native-counter.yml']
+permissions:
+  contents: read
+jobs:
+  android-app:
+    if: contains(github.event.head_commit.message, '[app]') || contains(github.event.head_commit.message, '[app-ui]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        ui: ${{ contains(github.event.head_commit.message, '[ui-both]') && fromJSON('["35","37.0"]') || contains(github.event.head_commit.message, '[ui35]') && fromJSON('["35"]') || fromJSON('["37.0"]') }}
+    env:
+      NATIVE_UI_API: ${{ matrix.ui }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      - run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0' 'platforms;android-36'
+      - run: bash gradlew --console=plain :core:test :app:testDebugUnitTest :app:assembleDebug
+        if: contains(github.event.head_commit.message, '[app]')
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: contains(github.event.head_commit.message, '[app-ui]')
+        with:
+          node-version: '24'
+      - name: Build opted-in debug WebView and loopback receiver fixtures
+        if: contains(github.event.head_commit.message, '[app-ui]')
+        run: |
+          cp native/tests/NativeReceiverTest.kt app/src/androidTest/java/dev/wut/browser/
+          bash gradlew --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+          npm --prefix web ci
+          npm --prefix web run build
+          python3.12 -m venv native/private/venv
+          native/private/venv/bin/python -m pip install -r native/requirements.txt
+          echo "KERNEL==\"kvm\", OWNER=\"$(id -un)\", MODE=\"0600\"" | sudo tee /etc/udev/rules.d/99-counter-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+      - name: Exercise the native host menu on an empty app emulator
+        if: contains(github.event.head_commit.message, '[app-ui]')
+        run: bash native/tests/ui-emulator.sh
+  counter:
+    if: contains(github.event.head_commit.message, '[counter]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      API_LEVEL: ${{ contains(github.event.head_commit.message, '[api35]') && '35' || '30' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - name: Set up disposable AOSP test devices
+        run: |
+          # KVM change events on VM creation can reset a one-off ACL.
+          echo "KERNEL==\"kvm\", OWNER=\"$(id -un)\", MODE=\"0600\"" | sudo tee /etc/udev/rules.d/99-counter-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+          sdkmanager 'emulator' 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0' "system-images;android-${API_LEVEL};default;x86_64"
+          python3.12 -m venv native/private/venv
+          source native/private/venv/bin/activate
+          python -m pip install -r native/requirements.txt
+          bash native/build.sh
+          (cd native && python -m unittest discover -s tests -v)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: contains(github.event.head_commit.message, '[receiver]') || contains(github.event.head_commit.message, '[grid]') || contains(github.event.head_commit.message, '[desktop]')
+        with:
+          node-version: '24'
+      - name: Prepare the local Web receiver
+        if: contains(github.event.head_commit.message, '[receiver]') || contains(github.event.head_commit.message, '[grid]') || contains(github.event.head_commit.message, '[desktop]')
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+      - name: Prepare Playwright engines
+        if: contains(github.event.head_commit.message, '[receiver]') || contains(github.event.head_commit.message, '[grid]')
+        working-directory: web
+        run: npx playwright install --with-deps chromium webkit
+      - name: Prepare sandboxed Electron as in Desktop CI
+        if: contains(github.event.head_commit.message, '[desktop]')
+        run: |
+          npm --prefix cloud/public ci --ignore-scripts
+          npm --prefix desktop ci
+          npm --prefix desktop run sync
+          if [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]] &&
+             [[ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns)" == 1 ]]; then
+            sudo apparmor_parser -r <<EOF
+          profile wut-electron "$GITHUB_WORKSPACE/desktop/node_modules/electron/dist/electron" flags=(unconfined) {
+            userns,
+          }
+          EOF
+          fi
+      - name: Check independent Android Counters
+        env:
+          ROOT_CHECK: ${{ contains(github.event.head_commit.message, '[root]') }}
+          PROFILES: ${{ contains(github.event.head_commit.message, '[profiles]') }}
+          FINAL_ONLY: ${{ contains(github.event.head_commit.message, '[final-only]') }}
+          GRID: ${{ contains(github.event.head_commit.message, '[grid]') }}
+          COUNT: ${{ contains(github.event.head_commit.message, '[nine]') && '9' || contains(github.event.head_commit.message, '[eight]') && '8' || contains(github.event.head_commit.message, '[four]') && '4' || '2' }}
+          AVD_MEMORY_MIB: ${{ (contains(github.event.head_commit.message, '[eight]') || contains(github.event.head_commit.message, '[nine]')) && '1024' || '2048' }}
+          REBOOT_CHECK: ${{ contains(github.event.head_commit.message, '[reboot]') }}
+          RECEIVER: ${{ contains(github.event.head_commit.message, '[receiver]') }}
+          DESKTOP: ${{ contains(github.event.head_commit.message, '[desktop]') }}
+          PRIVACY: ${{ contains(github.event.head_commit.message, '[privacy]') }}
+        run: |
+          source native/private/venv/bin/activate
+          bash native/avd-pair.sh
+
+  windows-receiver:
+    if: contains(github.event.head_commit.message, '[windows]')
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Test the sandboxed Windows receiver with synthetic media
+        shell: bash
+        run: |
+          set -euo pipefail
+          py -3.12 -m venv native/private/venv
+          export WUT_PYTHON="$(cygpath -w "$PWD/native/private/venv/Scripts/python.exe")"
+          native/private/venv/Scripts/python.exe -m pip install -r native/requirements.txt
+          npm --prefix web ci
+          npm --prefix cloud/public ci --ignore-scripts
+          npm --prefix desktop ci
+          npm --prefix web run build
+          npm --prefix desktop run sync
+          node desktop/test/native-android.cjs --mock

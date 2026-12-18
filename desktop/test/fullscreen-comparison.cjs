@@ -104,7 +104,15 @@ async function run() {
       await fs.symlink(target,path.join(original,directory,'node_modules'),'junction')
       receipt.dependencies[directory]={lockSha256:digest(current),baselineLockSha256:digest(previous),target}
     }
-    const build=await command('cmd.exe',['/d','/s','/c','npm run build'],path.join(original,'web'),path.join(output,'baseline-build.log'))
+    // The frozen 0.3.6 shell optionally embeds the old Pages archive from
+    // v0.2.0, which is no longer published. Build its local source shell
+    // for the native fullscreen fixture. Keep CI and release builds intact.
+    const localShell={...process.env}
+    delete localShell.GITHUB_ACTIONS
+    delete localShell.CF_PAGES
+    delete localShell.WUT_STABLE_ARCHIVE
+    receipt.baseline.webBuild='source-only'
+    const build=await command('cmd.exe',['/d','/s','/c','npm run build'],path.join(original,'web'),path.join(output,'baseline-build.log'),localShell)
     assert.equal(build.code,0,'The original Web build must succeed before a native negative control')
     const sync=await command(process.execPath,['desktop/scripts/sync.cjs'],original,path.join(output,'baseline-sync.log'))
     assert.equal(sync.code,0,'The original Desktop sync must succeed')

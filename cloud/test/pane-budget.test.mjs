@@ -10,7 +10,7 @@ assert.ok(start >= 0 && end > start)
 
 function plan(budget, overrides = {}) {
   const env = vm.createContext({
-    joined: true, adaptiveFps: true, id: 'b', max: 1080, view: {}, latest: false, sharp: false,
+    joined: true, managed: false, secondary: false, adaptiveFps: true, id: 'b', max: 1080, view: {}, latest: false, sharp: false,
     shared: { budget: { config: { preferActive: true, focus: 'touch' }, usage: () => ({}), yieldToInput: () => false } },
     session: () => ({ mode: 'auto' }), active: () => true, delivery: () => 'adaptive',
     captureHeight: height => height, targetPeriod: 0, ...overrides
@@ -32,4 +32,11 @@ test('manual controls, explicit refresh, background and fixed focus take precede
     { shared: { budget: { config: { preferActive: true, focus: 'lock' }, usage: () => ({}), yieldToInput: () => false } } }]) {
     assert.deepEqual(plan(2, options), plan(0, options))
   }
+})
+
+test('managed Web panes keep text clear and preserve explicit per-pane choices', () => {
+  assert.deepEqual(plan(0, { managed: true }), { height: 720, jpeg: 72, period: 100 })
+  assert.deepEqual(plan(0, { managed: true, secondary: true }), { height: 480, jpeg: 72, period: 1000 })
+  assert.deepEqual(plan(0, { managed: true, secondary: true, view: { height: 360, jpeg: 65 } }),
+    { height: 360, jpeg: 65, period: 1000 })
 })

@@ -41,6 +41,8 @@ class Channels(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 workloads(bad)
 
+    @patch("android_versions.VERSION", "0.5.3")
+    @patch("android_versions.CODE", 29)
     @patch.dict(DURATIONS, stable=stable_minutes("0.5.3", 29))
     def test_only_053_uses_the_ten_minute_run(self):
         for version, code in [("0.5.2", 28), ("0.5.3", 30), ("0.5.4", 30)]:
@@ -70,15 +72,18 @@ class Channels(unittest.TestCase):
 
     def test_short_stable_release_requires_all_measurements_and_accurate_status(self):
         with patch("android_versions.VERSION", "0.4.6"), patch("android_versions.CODE", 22):
-            self.check_short_release()
-        with self.assertRaises(SystemExit):
-            require_release_measurements(self.short_report())
+            self.check_short_release("0.4.6")
+        self.check_short_release("0.5.7")
+        for version, code in (("0.5.6", 32), ("0.5.7", 34), ("0.5.8", 34)):
+            with patch("android_versions.VERSION", version), patch("android_versions.CODE", code):
+                with self.assertRaises(SystemExit):
+                    require_release_measurements(self.short_report())
 
     def short_report(self):
         proof = [dict(streams=n, minutes=m) for n, m in workloads("smoke")]
         return dict(cloudPlay=proof, cloudEndurance="not_run", baseChannel="smoke", releaseChannel="stable")
 
-    def check_short_release(self):
+    def check_short_release(self, version):
         report = self.short_report()
         proof = report["cloudPlay"]
         require_release_measurements(report)
@@ -88,21 +93,24 @@ class Channels(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(SystemExit):
                 require_release_measurements(dict(report, **bad))
         for event, payload in [
-            ("pull_request", {"pull_request": {"title": "[qualify-shards] 0.4.6", "head": {"repo": {"full_name": REPO}}}}),
-            ("push", {"head_commit": {"message": "[publish-stable-v0.4.6] ship"}}),
+            ("pull_request", {"pull_request": {"title": f"[qualify-shards] {version}", "head": {"repo": {"full_name": REPO}}}}),
+            ("push", {"head_commit": {"message": f"[publish-stable-v{version}] ship"}}),
         ]:
             self.assertEqual(remaining(channel_for(event, payload)), [])
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "smoke"), ("cloud", "stable")]:
-            pr = {"title": "[qualify-" + marker + "-v0.5.6] candidate", "head": {"repo": {"full_name": REPO}}}
+            pr = {"title": "[qualify-" + marker + "-v0.5.7] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")
-        for tier in ("preview", "stable"):
-            policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.5.6] ship"}})
-            self.assertEqual(policy, "stable" if tier == "stable" else "smoke")
-            self.assertEqual(remaining(policy), [30, 60, 120] if tier == "stable" else [])
+        for version in ("0.5.7", "0.5.8"):
+            with patch("android_versions.VERSION", version):
+                for tier in ("preview", "stable"):
+                    policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v{version}] ship"}})
+                    full = tier == "stable" and version == "0.5.8"
+                    self.assertEqual(policy, "stable" if full else "smoke")
+                    self.assertEqual(remaining(policy), [30, 60, 120] if full else [])
         with self.assertRaises(SystemExit):
             channel_for("workflow_dispatch", {"inputs": {"channel": "preview"}})
         self.assertEqual(channel_for("workflow_dispatch", {"inputs": {"channel": "stable"}}), "stable")

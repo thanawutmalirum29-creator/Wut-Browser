@@ -1,0 +1,138 @@
+{
+  "workload": "dev.wut.fixture",
+  "platform": "GitHub Actions Ubuntu 24.04 KVM, AOSP Android 11 x86_64, two profiles per AVD",
+  "scope": "Short Counter checks. Broker JPEG FPS and decoded receiver image counts come from separate observations. Layout checks include the next decoded JPEG or video frame. No game or iPadOS measurement.",
+  "runs": [
+    {
+      "commit": "fdec8ceeb5ebe4dab33e087c359aa4e2e210abdd",
+      "job": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304548845/job/155166820570",
+      "bridgeSha256": "089b0b47f5e01317df256f4741d90bf7ea1214ccdcbca4f95badc9ea0d18127b",
+      "counterSha256": "243e84c19108972b8704a7b9eb07a73347b8e4c7755deb88952d907c8f5283e8",
+      "avds": 8,
+      "sessions": 16,
+      "broker": {
+        "seconds": 15,
+        "receivedFps": [3.73, 3.67, 3.53, 3.8, 3.87, 3.6, 3.87, 3.87, 3.73, 3.87, 3.8, 3.87, 3.93, 3.67, 3.87, 3.73],
+        "stallsOver5s": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "stopped": 0,
+        "uidTargeted": 0,
+        "independentRestart": true
+      },
+      "receivers": []
+    },
+    {
+      "commit": "22810f3a79035ca63acedea15fb6ea826d074b66",
+      "job": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50306659026/job/155174053275",
+      "bridgeSha256": "089b0b47f5e01317df256f4741d90bf7ea1214ccdcbca4f95badc9ea0d18127b",
+      "counterSha256": "77f0e92be740ee0a4373a6ef9afb005230f92ff7343cba884012af10d205cadd",
+      "avds": 8,
+      "sessions": 16,
+      "broker": {
+        "seconds": 15,
+        "receivedFps": [3.8, 3.87, 4, 3.8, 4, 3.73, 3.67, 3.8, 3.8, 3.93, 4.07, 3.93, 3.93, 3.73, 3.87, 3.93],
+        "stallsOver5s": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "stopped": 0,
+        "uidTargeted": 0,
+        "independentRestart": true
+      },
+      "receivers": [
+        {
+          "engine": "chromium",
+          "seconds": 10.018,
+          "pictures": [39, 36, 40, 41, 35, 38, 39, 38, 40, 39, 40, 40, 37, 39, 37, 37],
+          "changes": [39, 36, 40, 41, 35, 38, 39, 38, 40, 39, 40, 40, 37, 39, 37, 37],
+          "maxGapMs": [421, 547, 421, 449, 474, 618, 518, 608, 482, 432, 395, 484, 458, 456, 459, 479],
+          "mismatches": 0,
+          "lastPaneTapIsolated": true,
+          "layouts": []
+        },
+        {
+          "engine": "webkit",
+          "seconds": 10.257,
+          "pictures": [15, 16, 15, 15, 16, 16, 15, 16, 13, 15, 16, 15, 16, 15, 14, 17],
+          "changes": [15, 16, 15, 15, 16, 16, 15, 16, 13, 15, 16, 15, 16, 15, 14, 17],
+          "maxGapMs": [1068, 986, 1071, 1069, 801, 991, 1046, 980, 1277, 1045, 1245, 1266, 1071, 1069, 1240, 984],
+          "mismatches": 0,
+          "lastPaneTapIsolated": true,
+          "layouts": []
+        }
+      ]
+    },
+    {
+      "commit": "ec4dc5065b2b9fe14c475b66b48885c6286f037d",
+      "job": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50307610526/job/155177334613",
+      "bridgeSha256": "089b0b47f5e01317df256f4741d90bf7ea1214ccdcbca4f95badc9ea0d18127b",
+      "counterSha256": "8fcb8209e73642769ab3200c15a977761df6c5ffde110f78dd32f8ac9710a423",
+      "avds": 9,
+      "sessions": 18,
+      "broker": {
+        "seconds": 15,
+        "receivedFps": [3.87, 3.67, 3.93, 3.8, 3.93, 3.93, 4, 3.8, 3.6, 3.87, 3.93, 3.93, 3.93, 3.67, 3.87, 3.87, 3.73, 3.8],
+        "stallsOver5s": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "stopped": 0,
+        "uidTargeted": 0,
+        "independentRestart": true
+      },
+      "receivers": [
+        {
+          "engine": "chromium",
+          "seconds": 10.011,
+          "pictures": [40, 33, 36, 31, 36, 39, 40, 36, 38, 37, 36, 34, 34, 38, 41, 39, 38, 39],
+          "changes": [40, 33, 36, 31, 36, 39, 40, 36, 38, 37, 36, 34, 34, 38, 41, 39, 38, 39],
+          "maxGapMs": [477, 685, 553, 766, 561, 631, 386, 514, 630, 439, 607, 473, 725, 503, 445, 443, 613, 417],
+          "mismatches": 0,
+          "lastPaneTapIsolated": true,
+          "layouts": []
+        },
+        {
+          "engine": "webkit",
+          "seconds": 10.285,
+          "pictures": [15, 15, 15, 15, 16, 16, 15, 14, 17, 16, 14, 16, 15, 15, 15, 16, 14, 17],
+          "changes": [15, 15, 15, 15, 16, 16, 15, 14, 17, 16, 14, 16, 15, 15, 15, 16, 14, 17],
+          "maxGapMs": [914, 995, 1145, 951, 957, 1034, 1322, 1126, 878, 1127, 1031, 957, 1314, 1009, 1144, 1125, 1358, 935],
+          "mismatches": 0,
+          "lastPaneTapIsolated": true,
+          "layouts": []
+        }
+      ]
+    },
+    {
+      "commit": "934326061e425c8581441f7614dd1da0c8ae659c",
+      "job": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312070175/job/155192615202",
+      "bridgeSha256": "893ba2d7ad7fe210058a4c2698b8b8b6a0258760d737b9c5efd1428b82f4ee91",
+      "counterSha256": "790174ff494a81816ca08f918153bece72e5ffedd4a3aab04b71cb83dc0ce2a2",
+      "avds": 9,
+      "sessions": 18,
+      "broker": {
+        "seconds": 15,
+        "receivedFps": [3.67, 4.07, 3.67, 3.6, 3.8, 3.8, 3.73, 3.6, 3.33, 3.73, 4, 3.87, 3.93, 3.87, 3.73, 3.8, 3.67, 3.4],
+        "stallsOver5s": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        "stopped": 0,
+        "uidTargeted": 0,
+        "independentRestart": true
+      },
+      "receivers": [
+        {
+          "engine": "chromium",
+          "seconds": 10.095,
+          "pictures": [38, 36, 34, 37, 37, 37, 38, 35, 36, 36, 36, 38, 35, 34, 39, 37, 34, 39],
+          "changes": [38, 36, 34, 37, 37, 37, 38, 35, 36, 36, 36, 38, 35, 34, 39, 37, 34, 39],
+          "maxGapMs": [518, 555, 702, 625, 640, 531, 476, 659, 463, 700, 626, 584, 600, 677, 617, 737, 780, 560],
+          "mismatches": 0,
+          "lastPaneTapIsolated": true,
+          "layouts": [16, 12, 8, 4, 2, 1, 18]
+        },
+        {
+          "engine": "webkit",
+          "seconds": 10.204,
+          "pictures": [13, 12, 15, 15, 13, 12, 15, 13, 14, 14, 15, 13, 13, 13, 14, 13, 13, 13],
+          "changes": [13, 12, 15, 15, 13, 12, 15, 13, 14, 14, 15, 13, 13, 13, 14, 13, 13, 13],
+          "maxGapMs": [1330, 1318, 1020, 1428, 1033, 1184, 839, 1214, 1034, 1396, 1215, 1193, 1317, 1035, 976, 972, 1244, 1146],
+          "mismatches": 0,
+          "lastPaneTapIsolated": true,
+          "layouts": [16, 12, 8, 4, 2, 1, 18]
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import './browser-tabs.css';
 import './android-shell.css';
 import './app-layout.css';
 import { workspacePanel, removeFromWorkspaces } from './workspaces';
+import { hasReceiver, nativeWorkspace, receiverAddress } from './native-workspace';
 import { arrange, splitControls } from './split-view';
 import { floatingTabs } from './floating-tabs';
 import { appPlayer, saveAppTab, forgetAppTab, savedAppTabs, type GameTab } from './shared-apps';
@@ -233,6 +234,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           ${glyph('M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1')}
           ${text('hostApps','strong')}
         </button>
+        <button type="button" class="quick-tile" id="native-home">
+          ${glyph('M3 4h18v12H3z M12 16v4 M8 20h8 M8 8v4 M6 10h4 M15 11h.01 M17 9h.01')}
+          <strong>Android · Native</strong>
+        </button>
         <button class="quick-tile" id="open-owned-runtime">
           <span class="tile-art orbit" aria-hidden="true"><i></i></span>
           ${glyph('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M9 7C3 10 1 15 3 18s8 2 13-2 7-8 5-10c-1-1-3-1-5-1 M6 6h.01 M19 20h.01')}
@@ -354,7 +359,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
   <dialog class="sheet" id="split-sheet" aria-labelledby="split-title">
     <div class="handle"></div>
     <form method="dialog">${text('splitLabel','h2','id="split-title" tabindex="-1" autofocus')}<button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
-    <div class="split-options">${[1,2,4,6,8].map(n => `<button data-count="${n}">${n}</button>`).join('')}<button data-count="0">${text('allScreens')}</button></div>
+    <div class="split-options">${[1,2,4,6,8,9,12,16].map(n => `<button data-count="${n}">${n}</button>`).join('')}<button data-count="0">${text('allScreens')}</button></div>
     ${text('resizeLabel','label','for="pane-size"')}<input type="range" id="pane-size" min="28" max="72" value="50">
     <div class="swap-controls"><select id="swap-a" aria-label="A"></select><select id="swap-b" aria-label="B"></select><button id="swap">${text('swapLabel')}</button></div>
   </dialog>
@@ -482,6 +487,7 @@ function switchProfile(id: string): void {
   window.WutKeyboard.hide();
   compute.value = supportsLocal ? 'local' : 'external';
   activeId = id;
+  native.profile(id);
   selectProfile(id);
   ({ store, panes, focusedPane } = next);
   filter = 'all'; shown = 24; dragId = null;
@@ -529,7 +535,70 @@ observeProfiles(() => {
 });
 
 const players = new Map<HTMLElement,ReturnType<typeof appPlayer>>();
+const native = nativeWorkspace({
+  notice:toast, changed:renderPanes,
+  grid:ids=>{
+    navigate('workspace');
+    split.restore({ids,ratio:50});
+  },
+  open:(row,slot,restore,origin,instanceId)=>{
+    const id=row.id;
+    if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)) return;
+    const existing=panes.get(id);
+    if(existing && (existing.dataset.nativeOrigin!==origin || existing.dataset.nativeInstance!==instanceId)) return;
+    if(!panes.has(id)){
+      const pane=document.createElement('article');
+      pane.className='pane';
+      Object.assign(pane.dataset,{kind:'native',tabId:id,launcherId:activeId,
+        caption:slot.app+' · '+row.name,sessionNumber:sessionNumber(id,panes)});
+      pane.innerHTML='<div class="pane-head"><button class="native-handle" aria-label="ลากสลับจอ">⠿</button>'+
+        '<div class="pane-label"><strong></strong></div><button class="icon" data-close-pane="'+id+
+        '" aria-label="'+esc(t('closePane'))+'">×</button></div>';
+      pane.querySelector('strong')!.textContent=pane.dataset.caption!;
+      pane.querySelector<HTMLElement>('.pane-label')!.onclick=()=>focusPane(id);
+      split.drag(pane.querySelector<HTMLElement>('.native-handle')!,id);
+      panes.set(id,pane);
+      $('#panes').append(pane);
+      native.attach(pane,instanceId,origin);
+    }
+    if(restore) return;
+    navigate('workspace');
+    focusPane(id);
+  }
+});
+native.profile(activeId);
+let openingNative=false;
+async function openNative(){
+  if(openingNative) return;
+  openingNative=true;
+  try {
+    const profile=activeId;
+    const here=!desktop && (native.connected() || await hasReceiver());
+    if(profile!==activeId || document.querySelector('dialog[open]')) return;
+    window.WutKeyboard.hide();
+    if(here){ native.show(); return; }
+    const thai=store.state.settings.lang==='th';
+    const hint=(thai?'กรอกที่อยู่ HTTPS ของโฮสต์คุณ ตรวจที่อยู่ในแท็บใหม่ก่อนใส่รหัสเครื่องรับ':
+      'Enter your host’s HTTPS address. Verify it in the new tab before entering your invitation code.')+
+      (desktop ? (thai?' โฮสต์ในเครื่องใช้ ':' On this computer you can use ')+'http://127.0.0.1:8341' : '');
+    showDialog('Android · Native',
+      '<label for="native-host">'+hint+'</label><input id="native-host" name="host" inputmode="url" '+
+      'placeholder="https://192.168.1.20:8341" dir="ltr" autocomplete="off" spellcheck="false" maxlength="2048" required>',
+      data=>{
+        const url=receiverAddress(String(data.get('host') || ''),!!desktop);
+        if(!url || profile!==activeId) return;
+        if(desktop) addPane(url,'Android · Native','local');
+        else window.open(url,'_blank','noopener,noreferrer');
+      }, t('openTab'));
+    const address=$<HTMLInputElement>('#native-host');
+    const submit=$<HTMLButtonElement>('#dialog-form button[type=submit]');
+    submit.disabled=true;
+    address.oninput=()=>{submit.disabled=!receiverAddress(address.value,!!desktop);};
+  } finally { openingNative=false; }
+}
+$('#native-home').onclick=()=>void openNative();
 function displayPlayers() {
+  native.display(!document.hidden && view==='workspace');
   for (const [pane,player] of players) {
     const id = pane.dataset.tabId!;
     player.show(!document.hidden && view==='workspace' && panes.get(id)===pane && !pane.hidden && focusedPane===id);
@@ -766,7 +835,7 @@ function syncAddress() {
     address.value = appLayout && url ? new URL(url).host : url;
   }
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-page]')) {
-    button.disabled = !pane || ['blank','deferred'].includes(pane.dataset.kind!) || (button.dataset.page !== 'reload' && ['lab', 'embed','app'].includes(pane.dataset.kind!));
+    button.disabled = !pane || ['blank','deferred','native'].includes(pane.dataset.kind!) || (button.dataset.page !== 'reload' && ['lab', 'embed','app'].includes(pane.dataset.kind!));
   }
 }
 
@@ -786,7 +855,7 @@ function openAddress(): void {
     return;
   }
   if (pane?.dataset.kind === 'deferred') { deferred.get(pane)?.(); }
-  if (pane && pane.dataset.kind !== 'lab' && pane.dataset.kind !== 'app') {
+  if (pane && pane.dataset.kind !== 'lab' && pane.dataset.kind !== 'app' && pane.dataset.kind !== 'native') {
     if (pane.dataset.kind !== 'desktop' && !url.startsWith('https://')) { toast(t('embedHttps')); return; }
     $('#address').blur();
     if (pane.dataset.kind === 'embed' && !pane.dataset.size && isGameAddress(url)) setLocalSize(pane,360,800);
@@ -1191,10 +1260,11 @@ document.addEventListener('click', event => {
     confirmAction(t('closePane'), t('closePaneBody'), () => {
       const pane = panes.get(id);
       if (!pane) return;
+      native.close(pane);
       players.get(pane)?.close();
       players.delete(pane);
       forgetAppTab(id);
-      const closing = ['blank','deferred','app'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
+      const closing = ['blank','deferred','app','native'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
       panes.delete(id);
       if (!desktop) saveOrder(activeId,panes);
       forgetGame(id);
@@ -1320,6 +1390,7 @@ function newTab(card?:Card) {
     esc(option.textContent) + '</label>').join('');
   showDialog(t('newTab'),
     '<div id="new-tab-fields"><section class="new-address">' +
+    (card ? '' : '<div class="new-pair"><button type="button" id="new-site">เปิดเว็บไซต์</button><button type="button" id="new-web-game">เปิดเกมเว็บ</button></div>') +
     (card ? '' : '<button type="button" id="new-wolves">' + wolfIcon + esc(t('playWolves')) + '</button>') +
     '<input aria-label="HTTPS URL" placeholder="HTTPS URL" id="new-url" name="url" inputmode="url" autocomplete="off" maxlength="2048" value="' +
     esc(card?.url) + '"' + (card ? ' readonly' : '') + '>' +
@@ -1330,6 +1401,9 @@ function newTab(card?:Card) {
     '<button type="button" id="new-pair">' + esc(t('pairingOptions')) + '</button></section>' +
     '<section class="new-device"><strong>' + esc(t('independent')) + '</strong>' + sources +
     '<small>' + esc(t('localScope')) + '</small>' +
+    (card ? '' : '<button type="button" id="native-open" class="primary">เปิดเกม Android</button>'+
+      '<div class="new-pair"><button type="button" id="native-create">สร้างชุดเกมใหม่</button>'+
+      '<button type="button" id="native-connect">เชื่อมต่อโฮสต์</button></div>') +
     '<div id="new-games" class="app-links"></div>' +
     '<button type="button" id="new-apps">' + esc(t('hostApps')) + '</button>' +
     '<button type="button" id="new-cloud">' + esc(t('cloudTitle')) + '</button></section></div>',
@@ -1354,6 +1428,14 @@ function newTab(card?:Card) {
     dialog.close();
     playWolves(target, defer && target !== 'external');
   };
+  if(!card){
+    for(const id of ['#native-open','#native-create','#native-connect'])
+      $(id).onclick=()=>{dialog.close();void openNative();};
+    for(const id of ['#new-site','#new-web-game']) $(id).onclick=()=>{
+      $<HTMLInputElement>('#new-tab-fields input[name=game]').checked=id==='#new-web-game';
+      $('#new-url').focus();
+    };
+  }
   $('#new-apps').onclick = () => { dialog.close(); hostApps(selectedTarget()); };
   $('#new-cloud').onclick = () => { dialog.close(); cloudPanel.open = true; };
   $('#new-pair').onclick = () => {
@@ -1662,9 +1744,18 @@ $('#import-file').addEventListener('change',async()=>{
   catch{toast(t('importInvalid'));}
 });
 $('#dialog-form').addEventListener('submit',event=>{event.preventDefault();const action=dialogAction;const data=new FormData($<HTMLFormElement>('#dialog-form'));$<HTMLDialogElement>('#dialog').close();if(action)void Promise.resolve(action(data)).catch(()=>toast(t('storageProblem')));});
+// Opening the touch keyboard can move the input before WebKit dispatches
+// click. Only a press that started on the backdrop may dismiss the dialog.
+let pressedBackdrop=false;
+$('#dialog').addEventListener('pointerdown', event => {
+  pressedBackdrop=event.isPrimary && event.target===event.currentTarget;
+},true);
+$('#dialog').addEventListener('pointercancel',()=>{pressedBackdrop=false;});
 $('#dialog').addEventListener('click', event => {
   const dialog = $<HTMLDialogElement>('#dialog');
-  if (event.target !== dialog) return;
+  const backdrop=pressedBackdrop;
+  pressedBackdrop=false;
+  if (event.target !== dialog || !backdrop) return;
   const rect = dialog.getBoundingClientRect();
   if (dialog.querySelector('#new-tab-fields') || event.clientX < rect.left || event.clientX > rect.right ||
       event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
@@ -1681,4 +1772,5 @@ void primaryStore.ready.then(()=>{if(store!==primaryStore)return;shown=store.sta
 void pwa.ready.then(renderPwa).catch(()=>renderPwa());
 if (appLayout) navigate('workspace'); else render();
 void restoreTabs();
+if (!desktop && location.hash==='#wut-native') void openNative();
 if (appLayout && location.origin === 'https://wut-scan-qr.thanawutmalirum29.workers.dev') void tabs.scanIfNew();

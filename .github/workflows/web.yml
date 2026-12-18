@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'b18b62efd27f9532c04ea39bcaab27d413518533' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.6] Keep eight Cloud tabs sharp with live per-screen controls')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'fccfb0937da4ca6ca5a133100824e95a98e056f2' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.7] Connect independent Android screens in Wut Browser')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:
