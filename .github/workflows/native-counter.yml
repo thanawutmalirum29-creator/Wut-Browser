@@ -23,7 +23,11 @@ jobs:
           packages: platform-tools
       - name: Set up two fresh AOSP test devices
         run: |
-          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          # KVM change events on VM creation can reset a one-off ACL.
+          echo "KERNEL==\"kvm\", OWNER=\"$(id -un)\", MODE=\"0600\"" | sudo tee /etc/udev/rules.d/99-counter-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
           sdkmanager 'emulator' 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0' 'system-images;android-30;default;x86_64'
           python3.12 -m venv native/private/venv
           source native/private/venv/bin/activate

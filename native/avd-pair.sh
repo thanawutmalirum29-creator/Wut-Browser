@@ -15,7 +15,7 @@ cleanup() {
   if (( $? != 0 )); then
     # Only gather diagnostics from the ephemeral AVDs that passed the name check.
     for target in "${targets[@]}"; do
-      adb -s "${target%:*}" logcat -d -s InputDispatcher:W InputManager:W ActivityTaskManager:W AndroidRuntime:E | tail -25 || true
+      adb -s "${target%:*}" logcat -d -s InputDispatcher:W InputManager:W AndroidRuntime:E | tail -25 || true
     done
   fi
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
@@ -36,7 +36,7 @@ for n in 0 1; do
   echo no | avdmanager create avd --name "$name" --package "$image"
   # Avoid reserving a phone-sized data partition for each empty test VM.
   echo 'disk.dataPartition.size=2048M' >> "$ANDROID_AVD_HOME/$name.avd/config.ini"
-  df -h "$ANDROID_AVD_HOME"
+  emulator -accel-check
   emulator -avd "$name" -port "$port" -accel on -cores 2 -memory 2048 -skin 360x640 \
     -gpu swiftshader_indirect -no-window -no-boot-anim -no-audio -no-snapshot -no-metrics \
     >"$ANDROID_AVD_HOME/$name.log" 2>&1 &
@@ -46,7 +46,7 @@ for n in 0 1; do
   until [[ "$(timeout 10 "${device[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; do
     if ((SECONDS >= deadline)) || ! kill -0 "${pids[$n]}" 2>/dev/null; then
       echo "AVD $n failed to boot. Inspect the private emulator log." >&2
-      grep -Ei 'ERROR|PANIC|FATAL|space' "$ANDROID_AVD_HOME/$name.log" | tail -12 || true
+      grep -Ei 'ERROR|PANIC|FATAL|space|KVM|accel|permission' "$ANDROID_AVD_HOME/$name.log" | tail -12 || true
       exit 1
     fi
     sleep 2
