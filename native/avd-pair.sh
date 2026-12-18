@@ -69,6 +69,9 @@ for ((n=0; n<count; ++n)); do
   "${device[@]}" shell wm dismiss-keyguard
   "${device[@]}" install --no-incremental build/fixture.apk
   targets+=("$serial:0")
+  if [[ ${PRIVACY:-false} == true && $n == 0 ]]; then
+    python -u tests/private_display.py "$serial" "$name"
+  fi
   if [[ ${PROFILES:-false} == true ]]; then
     # Only on this fresh test AVD, after confirming its random console name.
     created=$("${device[@]}" shell pm create-user --profileOf 0 --managed CounterProfile | tr -d '\r')

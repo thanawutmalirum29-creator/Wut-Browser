@@ -1,6 +1,7 @@
 package dev.wut.fixture;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -24,7 +25,7 @@ public final class Counter extends Activity {
         // or crossed JPEG must not count as a picture from this installation.
         stripe = 0x10000 | Integer.parseInt(marker.substring(0,4), 16);
         prefs.edit().putString("marker", marker).putString("launch", launch)
-            .putInt("peak", 0).putInt("frames", 0).putInt("contacts", 0).putInt("keys", 0).apply();
+            .putInt("secureDraws", 0).putInt("peak", 0).putInt("frames", 0).putInt("contacts", 0).putInt("keys", 0).apply();
         setContentView(new View(this) {
             final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(Canvas c) {
@@ -55,7 +56,30 @@ public final class Counter extends Activity {
             }
         });
     }
+    // One self-contained privacy probe. Its magenta surface must never be
+    // visible to the non-secure ImageReader. Never request a secure display.
+    private void showProtectedWindow() {
+        Dialog overlay = new Dialog(this, android.R.style.Theme_Material_NoActionBar_Fullscreen);
+        overlay.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        overlay.setContentView(new View(this) {
+            boolean drawn;
+            @Override protected void onDraw(Canvas canvas) {
+                canvas.drawColor(0xffff00ff);
+                if (drawn) return;
+                drawn = true;
+                prefs.edit().putInt("secureDraws", 1).apply();
+                postDelayed(() -> {
+                    overlay.dismiss();
+                    prefs.edit().putInt("secureDraws", 2).apply();
+                }, 4000);
+            }
+        });
+        overlay.show();
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.KEYCODE_F12 && e.getAction() == KeyEvent.ACTION_UP)
+            showProtectedWindow();
         prefs.edit().putInt("keys", e.getAction()==KeyEvent.ACTION_UP ? 0 : 1).apply();
         return true;
     }

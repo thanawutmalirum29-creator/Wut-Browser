@@ -9,7 +9,7 @@ jobs:
   counter:
     if: contains(github.event.head_commit.message, '[counter]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 155
+    timeout-minutes: 40
     env:
       API_LEVEL: ${{ contains(github.event.head_commit.message, '[api35]') && '35' || '30' }}
     steps:
@@ -53,7 +53,7 @@ jobs:
           COUNT: ${{ contains(github.event.head_commit.message, '[eight]') && '8' || contains(github.event.head_commit.message, '[four]') && '4' || '2' }}
           AVD_MEMORY_MIB: ${{ contains(github.event.head_commit.message, '[eight]') && '1536' || '2048' }}
           RECEIVER: ${{ contains(github.event.head_commit.message, '[receiver]') }}
-          MINUTES: ${{ contains(github.event.head_commit.message, '[soak]') && '120' || '0' }}
+          PRIVACY: ${{ contains(github.event.head_commit.message, '[privacy]') }}
         run: |
           source native/private/venv/bin/activate
           bash native/avd-pair.sh
