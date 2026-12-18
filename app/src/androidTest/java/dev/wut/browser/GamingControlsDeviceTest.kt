@@ -423,15 +423,31 @@ class GamingControlsDeviceTest {
     private fun revealSignIn(label: String) {
         requireControl(By.text("Games & favorites"), "native menu content")
         device.waitForIdle()
-        if (observed(By.text(label), label, actionable = true) != null) return
+        val target = By.text(label)
+        if (observed(target, label, actionable = true)?.enabled == true) return
         val menu = By.pkg(context.packageName).scrollable(true).hasDescendant(By.text("Games & favorites"))
         val bounds = requireControl(menu, "scrollable native menu", actionable = false).bounds
-        val gesture = JSONObject().put("target", label).put("panel", bounds.flattenToString())
-        current.put("menuScroll", gesture)
-        assertTrue("Scroll inside the menu once", swipePanel(bounds.centerX(),
-            bounds.bottom - bounds.height() / 4, bounds.top + bounds.height() / 4, gesture))
-        device.waitForIdle()
-        // The caller reacquires the exact enabled control before the only tap.
+        // Keep the sheet bounds, never the node. Compose drops off-screen descendants.
+        // Track rows at different depths so wrapped notices and shorter displays work too.
+        fun position() = listOf("Games & favorites", "Play host apps", "Cloud Host",
+            "Network & connection checks", "Open local test lab").map {
+            observed(By.text(it), it)?.bounds
+        }
+        val gestures = JSONArray()
+        current.put("menuScroll", gestures)
+        var before = position()
+        repeat(6) {
+            val gesture = JSONObject().put("target", label).put("panel", bounds.flattenToString())
+            gestures.put(gesture)
+            assertTrue("Scroll inside the menu", swipePanel(bounds.centerX(),
+                bounds.bottom - bounds.height() / 4, bounds.top + bounds.height() / 4, gesture))
+            device.waitForIdle()
+            if (observed(target, label, actionable = true)?.enabled == true) return
+            val after = position()
+            if (after == before) fail("Menu stopped scrolling before reaching $label")
+            before = after
+        }
+        fail("No enabled $label after six menu swipes")
     }
 
     private fun requireControl(selector: BySelector, description: String, actionable: Boolean = true): Control {
