@@ -15,7 +15,7 @@ case "$serial" in
   *) printf '%s\n' 'Profile upgrade requires a disposable emulator.' >&2; exit 1 ;;
 esac
 adb_device() { command adb -s "$serial" "$@"; }
-test "$(adb_device shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+test "$(adb_device shell getprop ro.kernel.qemu | tr -d '\r')" = 1 || test "$(adb_device shell getprop ro.boot.qemu | tr -d '\r')" = 1
 stage=initialization
 python3 - "$out" "$run_token" "$serial" <<'PY'
 import json, sys, time

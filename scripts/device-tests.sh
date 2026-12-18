@@ -9,7 +9,7 @@ selectors=$(python3 scripts/android_shards.py selectors "$lane")
 serial=$(adb get-serialno)
 [[ "$serial" == emulator-* ]]
 export ANDROID_SERIAL="$serial"
-test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1 || test "$(adb shell getprop ro.boot.qemu | tr -d '\r')" = 1
 if [[ "$lane" != canonical ]]; then
   # Each shadow lane gets its own fresh emulator and evidence directory.
   # Do not uninstall a pre-existing package to make the check pass.
