@@ -4,7 +4,16 @@ set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${GITHUB_REF:-} == refs/heads/work/native-multi-instance ]]
 [[ "$(adb devices | awk '$2=="device"{print $1}')" == emulator-5554 ]]
 device=(adb -s emulator-5554)
-[[ "$("${device[@]}" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+[[ "$("${device[@]}" shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ||
+   "$("${device[@]}" shell getprop ro.boot.qemu | tr -d '\r')" == 1 ]]
+deadline=$((SECONDS+90))
+until [[ "$("${device[@]}" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] &&
+      "${device[@]}" shell pm path android | grep -q '^package:' &&
+      "${device[@]}" shell settings get global device_provisioned | grep -q '^1'; do
+  if ((SECONDS>=deadline)); then echo 'System services unavailable'; exit 1; fi
+  sleep 2
+done
+echo "System services ready on the empty UI emulator"
 for pkg in dev.wut.browser dev.wut.browser.test; do
   [[ -z "$("${device[@]}" shell pm path "$pkg")" ]]
 done
