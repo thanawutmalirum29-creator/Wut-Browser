@@ -6,6 +6,8 @@
 
 เปิด Counter พร้อมกันได้ 18 ชุดบนเครื่องจำลอง 9 ตัว แต่ละตัวมีสองพื้นที่เก็บข้อมูลแยกกัน ตรวจภาพและการแตะจากเครื่องรับแล้ว ตัวเลขนี้บอกจำนวนชุดของแอปทดสอบ ไม่ได้บอกว่าเปิดเกมจริงพร้อมกันได้กี่ชุด บน Android 15 เคยลองรีบูตเครื่องจำลองหนึ่งตัวแล้วข้อมูลเดิมกลับมา อีกตัวไม่เริ่มใหม่ตาม
 
+เมนูเชื่อมต่อใน Wut เปิดถึงช่องรหัสเชิญได้แล้วบนเครื่องจำลอง Android API 35 และ 37.0 ขั้นตอนนี้ตรวจการเปิดหน้าเว็บด้วยโปรไฟล์ใหม่ ส่วนการส่งภาพและการแตะตรวจแยกต่างหากบนเครื่องรับที่ระบุในแต่ละรอบ
+
 ถ้าใช้ Android 11 ทั่วไปที่ระบบระบุปลายทางการแตะไม่ได้ Wut จะให้ดูอย่างเดียวเพื่อป้องกันการแตะผิดแอป การแตะในผล Android 11 ด้านล่างใช้ได้กับ Counter ที่ยืนยันไฟล์ทดสอบแล้วเท่านั้น
 
 ## ตรวจงานค้างจาก ec5893b
@@ -45,10 +47,18 @@
 - [f0572f5](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50310838645/job/155188377988) ผ่าน Android 15 ระบุ UID 2/2 ทั้ง Chromium WebRTC และ WebKit JPEG กู้หลังตัด ADB ได้ ตรวจเพิ่มใน Chromium โดยรีบูตเฉพาะ AVD ที่สร้างใหม่ตัวแรก ตรวจชื่อ AVD เดิมและ boot ID ใหม่ ระบบรอ sys.boot_completed แล้วเปิดด้วยข้อมูลอนุมัติเดิมครั้งเดียว Counter มี launch ใหม่แต่ marker กับยอดแตะเดิม ไม่พบค้างปุ่มหรือนิ้ว อีกจอยังคง launch และ frames เพิ่ม ทั้งสองเอนจินผ่านผังสอง broker ด้วย
 - [c88cc0b · API 35](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50310969263/job/155188830020) ผ่าน NativeReceiverTest 1 ข้อ 21.114 วินาที เปิดแอปหลัก Debug จากข้อมูลทดสอบ เลือก New tab → Connect to Android host · Local กรอก HTTPS แล้วเปิด WebView ในโปรไฟล์ใหม่ที่ไม่ใช่ Default ถึงช่องรหัสเชิญบน loopback ตรวจที่อยู่และ Local tab ที่เลือก ไม่กรอกรหัสจริง ไม่รับสตรีมในงานนี้ CA ทดสอบอยู่เฉพาะ Debug ที่เปิดการทดสอบไว้
 - [c88cc0b · API 37.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50310969263/job/155188829448) ล้มก่อนเริ่มทดสอบเมนู SurfaceFlinger ได้รับ SIGABRT ใน RegionSampling ทำให้ workflow ที่มีสองรุ่นแสดง failure แม้งานย่อย API 35 ผ่าน
+- [0a6df95 · API 37.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312597096/job/155194407052) ผ่าน NativeReceiverTest 1 ข้อ 25.351 วินาทีด้วยเงื่อนไขเดียวกับ API 35 ใช้ ANGLE software และเปิดแถบนำทางสามปุ่มของ Android เฉพาะ AVD ใหม่ที่ตรวจชื่อแล้ว ระบบรายงานบริการพร้อมและ /data ว่าง 4.8 GiB ไม่ได้แยกทดสอบว่าการตั้งค่าข้อใดเป็นสาเหตุของผลที่เปลี่ยนไป ไม่มีการเปลี่ยนการตั้งค่าเครื่องผู้ใช้หรือ workflow เผยแพร่
 - [361bb04](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50309821842) ช่วงวัด 18 จอและการเปลี่ยนผังเป็น 16 จอใน Chromium ผ่าน ขั้นถัดไปตัวตรวจ HTMLImageElement.decode() ได้ EncodingError ขณะสลับ JPEG จึงไม่บันทึกรอบนี้ในตารางผ่าน ปรับที่ 9343260 ให้อ่านเฟรมแรกที่โหลดใหม่หลังเปลี่ยนผังโดยตรงใน load หรือ requestVideoFrameCallback หากโหลดผิด รหัสไม่ตรง หรือไม่ได้เฟรมใหม่ยังถือว่าไม่ผ่าน
 - Cloud Linux ที่ 9343260 ผ่านการสลับโปรไฟล์ที่เครื่องรับสอง broker จำลองบน Chromium และ WebKit ล้างรายการโฮสต์ที่ค้นพบ ชื่อชุดในกล่องจัดการ และภาพเดิม โดยยังไม่ส่งคำขอยืนยันตัวตนของโปรไฟล์ใหม่ ผ่าน test:keyboard ทั้งสองเอนจิน, test:tabs, test:storage และ test:hosting ส่วน multi-quality.mjs ที่ c88cc0b ใช้แหล่งภาพจำลอง 8 ชุด ผ่านการสลับแท็บ คีย์บอร์ด หมุนจอ เต็มจอและตั้งค่าคุณภาพในสองเอนจิน
 
 - [786522e](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312352355/job/155193571890) ผ่าน Android 15 บนสอง AVD สี่ Counter ระบุ UID 4/4 ผ่านการปิดบังหน้าต่างปลอดภัย ดับจอ หยุดและเปิดโปรไฟล์ใหม่โดยรักษาข้อมูล ตัวแรกสร้างโปรไฟล์ด้วย AOSP su และอ่าน zRAM 8,003,584 ไบต์ ไม่พบข้อมูล GPU ตัวที่สองสร้างด้วย shell ทั้งสองยังใช้ ADB UID 2000 ตรวจ SELinux Enforcing ที่ตัวอ่านสถิติ การจำกัดหนึ่งจอและการตั้ง RAM ขั้นต่ำสูงกว่า RAM รวมของ AVD ปฏิเสธการเริ่มจอที่สองก่อนเปิดจริง จอแรกยังทำงานและเปิดคู่ได้เมื่อปรับงบให้เพียงพอ ไม่มีการทดลองใช้หน่วยความจำจนเต็ม
+
+### ผล Desktop และการตรวจข้อมูลเดิม
+
+- [2921e79 · Linux](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312918535/job/155195504023) เปิด Electron ในพื้นที่ Local แยกต่างหากและรับภาพ Counter สองจอพร้อมกันจาก Android 15 บน KVM เทียบรหัสภาพกับข้อมูลจริงทั้งสองชุด พักเฉพาะจอแรกแล้วเปิดกลับมา ทั้งสองชุดมี launch และ marker เดิม frames เพิ่ม ยอดแตะไม่เปลี่ยน
+- [2921e79 · Windows 2025](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50312918535/job/155195504440) Electron ใช้ภาพ JPEG จำลอง เปิด 18 จอแล้วสลับผัง 16 → 12 → 8 → 4 → 2 → 1 → 18 จากเมนูจริง พักจอแรกแล้วยังเห็นจออื่น 17 จอ ไม่มี Android ในงาน Windows
+- Linux ที่ 9343260 ใช้เว็บที่บิลด์จากซอร์ส ผ่าน `npm test` ทั้ง 7 ชุด รวม test:hosting 421 ข้อ, test:browser 130 ข้อ, test:pwa-compat 237 ข้อ, test:local-files 306 ข้อ, test:local-files-ui 204 ข้อ และ test:storage กับ test:pwa เบราว์เซอร์ที่ใช้รวม Chromium 156, Firefox 153 และ WebKit 26.5 แต่ละชุดมีรายชื่อเอนจินต่างกัน ข้อสังเกต Firefox offlineWithRouting ยังเป็น failed ตามเดิม ขณะ offlineWithoutRouting และ originUnavailable ผ่าน ตัวทดสอบใช้สองรายการหลังเป็นเกณฑ์ ไม่ได้แก้เกณฑ์
+- ที่ 2921e79 รันซ้ำ unittest ฝั่ง Native 34 ข้อและสคริปต์ตรวจเวอร์ชันกับระบบอัปเดต 62 ข้อ ผ่านทั้งหมด ไฟล์ใต้ app, core, scripts, เวอร์ชันเว็บและ Desktop และ workflow เผยแพร่ไม่มีการแก้จาก ec5893b
 
 ## ประวัติรับช่วงจาก cc52062 · 18 ธันวาคม 2569
 
