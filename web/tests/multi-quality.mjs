@@ -26,7 +26,7 @@ const images=await p.evaluate(()=>{
 })
 const tabs=Array.from({length:n},()=>({id:randomUUID(),launcherId:'main',target:host,url}))
 const calls=[], errors=[];
-let load=2; const sequence=new Map()
+let failSecond=true, load=2; const sequence=new Map()
 const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://127.0.0.1').pathname
  const send=(type,data)=>{res.setHeader('content-type',type);res.end(data)}
@@ -40,6 +40,7 @@ const server=createServer(async(req,res)=>{
   const img=images[capture?.height]||images[360]
   if (op==='control') sequence.set(id,body.seq)
   let result={seq:sequence.get(id)||0,url,title:'Wolvesville',snapshotV2:true,maxSnapshot:720,autoFit:true,touchScroll:true,adaptiveFps:10,snapshotLoad:load}
+  if(op==='frame'&&failSecond&&id===tabs[1].id) result.serverError=500
   if(op==='frame'&&!body.metadataOnly)Object.assign(result,{data:img,hash:createHash('sha256').update(Buffer.from(img,'base64')).digest('base64url')})
   if(op==='control')result.results=body.commands.map(()=>({ok:true}))
   return json(result)
@@ -82,8 +83,14 @@ async function verify(heights){
 }
 const held=async (num,text)=>{
   const tab=p.locator('#pane-tabs button[data-tab-id="'+tabs[num-1].id+'"]')
-  await tab.click({delay:650})
-  await p.locator('#tab-actions button').filter({hasText:text}).first().click()
+  // Wait for the actual long-press menu while the pointer is still
+  // down. The eight active decoders can delay the main thread's timer.
+  await tab.hover()
+  const menu = p.locator('#tab-actions[open]')
+  await p.mouse.down()
+  try { await menu.waitFor({state:'visible'}) }
+  finally { await p.mouse.up() }
+  await menu.getByRole('button',{name:text,exact:true}).click()
 }
 const touch=async i=>{
   const box=await pane(i).locator('iframe').boundingBox()
@@ -119,6 +126,14 @@ try {
   await dismiss()
   await split(8)
   await verify(all(720))
+  await head(2).tap()
+  await p.waitForFunction(()=>document.querySelector('#picture-quality .picture-status')?.textContent.includes('HTTP 500'))
+  const initial=await state()
+  assert.equal(initial.filter(s=>s.serverError===500).length,1)
+  assert.equal(initial[1].serverError,500)
+  failSecond=false
+  await p.waitForFunction(()=>!document.querySelector('#picture-quality .picture-status')?.textContent.includes('HTTP 500'))
+  await dismiss()
   const frames=p.locator('.pane iframe')
   const original=await frames.evaluateAll(list=>list.map(f=>f.contentWindow.performance.timeOrigin))
   assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.pane-head')].every(el=>{

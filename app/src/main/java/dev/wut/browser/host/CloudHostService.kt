@@ -381,6 +381,9 @@ class CloudHostService : Service() {
             .putExtra("paths", tunnel?.active ?: 0)
             .putExtra("busyPaths", tunnel?.busy ?: 0)
             .putExtra("failedPaths", tunnel?.failures ?: 0)
+            .putExtra("dnsFailures", tunnel?.dnsFailures ?: 0)
+            .putExtra("rejectedPaths", tunnel?.rejected ?: 0)
+            .putExtra("abandonedPaths", tunnel?.abandoned ?: 0)
             .putExtra("details", peer?.report()?.put("boot",owner.boot)?.put("wake",owner.wake)
                 ?.put("saving",power.isPowerSaveMode)?.put("locked",wake?.isHeld == true)?.toString()))
     }

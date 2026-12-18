@@ -18,17 +18,29 @@ if [[ ${OFFICIAL_HOST_SMOKE:-false} == true ]]; then
     tee "$RUNNER_TEMP/official-tabs"
   grep -F 'OK (1 test)' "$RUNNER_TEMP/official-tabs"
   "${device[@]}" shell run-as dev.wut.browser cat files/official-tabs.txt |
-    grep -E '^tab=[12] official=(true|false) gameTitle=(true|false) frameChars=[0-9]+ http5xx=[0-9]+ active=[0-9]+ full=[0-9]+ failures=[0-9]+[[:space:]]*$'
+    grep -E '^tab=[12] official=(true|false) gameTitle=(true|false) frameChars=[0-9]+ http5xx=[0-9]+ active=[0-9]+ full=[0-9]+ failures=[0-9]+ dns=[0-9]+ rejected=[0-9]+ idle=[0-9]+[[:space:]]*$'
   exit 0
 fi
 timeout 180 "${device[@]}" shell am instrument -w -e class dev.wut.browser.GameManagerDeviceTest \
   dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/manager-test"
 grep -F 'OK (1 test)' "$RUNNER_TEMP/manager-test"
+# Finish both displays before replacing the APK from which the shell
+# process loads its classes. A package update can tear down that process.
+if ! WUT_COUNTER_DIAGNOSTICS=1 timeout 420 python native/tests/manager_copies.py; then
+  # No game output or logcat text. Limit failure diagnostics to totals
+  # from this freshly created Counter-only emulator.
+  "${device[@]}" shell cat /proc/meminfo | grep -E '^(MemAvailable|SwapFree):' || true
+  "${device[@]}" shell pm list users | grep -c 'UserInfo{' || true
+  for tag in lmkd ActivityManager; do
+    count=$("${device[@]}" logcat -d -t 1000 "$tag:I" '*:S' | grep -ciE 'kill|low memory' || true)
+    echo "Guest process pressure ($tag): $count events"
+  done
+  exit 1
+fi
 # Verify install-over keeps the per-installation settings with the same debug key.
 "${device[@]}" install --no-incremental -r app/build/outputs/apk/debug/app-debug.apk
 "${device[@]}" shell run-as dev.wut.browser cat shared_prefs/android-game-settings.xml |
   grep 'height/.*dev.wut.fixture.*480'
-WUT_COUNTER_DIAGNOSTICS=1 timeout 420 python native/tests/manager_copies.py
 # AOSP userdebug root is optional and used only by the separate monitor.
 if [[ "$("${device[@]}" shell getprop ro.build.type | tr -d '\r')" == userdebug ]] &&
    "${device[@]}" shell test -x /system/xbin/su; then

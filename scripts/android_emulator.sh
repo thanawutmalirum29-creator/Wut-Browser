@@ -39,7 +39,11 @@ df -h "$ANDROID_AVD_HOME"
 emulator -accel-check
 graphics=(-gpu swiftshader_indirect -feature -Vulkan)
 if [[ $api == 37.0 ]]; then graphics=(-gpu swangle); fi
-emulator -avd "$name" -accel on -port 5554 -cores 2 -memory 4096 -no-window "${graphics[@]}" \
+ram=4096
+# The API 37 Google image runs two users, system launchers and WebView.
+# Reserve memory for both users during the manager check on its fresh guest.
+if [[ $1 == manager && $api == 37.0 ]]; then ram=6144; fi
+emulator -avd "$name" -accel on -port 5554 -cores 2 -memory "$ram" -no-window "${graphics[@]}" \
   -no-snapshot -no-audio -no-boot-anim -no-metrics -camera-back none > "$ANDROID_AVD_HOME/boot.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT

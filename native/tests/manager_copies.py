@@ -31,7 +31,7 @@ async def main():
         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE)
     response, _ = await asyncio.wait_for(probe.communicate(), 180)
     if probe.returncode:
-        raise RuntimeError("Test profile allocation failed on disposable guest")
+        raise RuntimeError(f"Test profile allocation failed on disposable guest (exit {probe.returncode})")
     user = int(re.fullmatch(rb"WUT_PROFILE=(\d+)", response.strip())[1])
     if not 0 < user < 21474:
         raise RuntimeError("Missing isolated installation")

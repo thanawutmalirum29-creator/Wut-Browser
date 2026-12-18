@@ -36,7 +36,8 @@ class OfficialHostTabsTest {
                         val bytes = try { page.snapshot("", 720, 75, 1).getString("data").length }
                             catch (_: HostRejection) { 0 }
                         output.appendText("tab=${index + 1} official=$official gameTitle=$gameTitle frameChars=$bytes " +
-                            "http5xx=${page.serverError ?: 0} active=${proxy.active} full=${proxy.busy} failures=${proxy.failures}\n")
+                            "http5xx=${page.serverError ?: 0} active=${proxy.active} full=${proxy.busy} failures=${proxy.failures} " +
+                            "dns=${proxy.dnsFailures} rejected=${proxy.rejected} idle=${proxy.abandoned}\n")
                     }
                 }
                 repeat(2) {
