@@ -60,7 +60,7 @@ public final class Bridge {
         profile = (Context) Context.class.getMethod("createContextAsUser", UserHandle.class, int.class)
             .invoke(shell, user, 0);
         tasks = shell.getSystemService(ActivityManager.class);
-        keyguard = profile.getSystemService(KeyguardManager.class);
+        keyguard = requireKeyguard(profile);
         users = shell.getSystemService(UserManager.class);
         power = shell.getSystemService(PowerManager.class);
         pkg = args[1];
@@ -68,6 +68,20 @@ public final class Bridge {
         // a headless process to read another application's secure settings.
         device = deviceIdentity(args.length == 2 || "owner".equals(args[2]));
         pin = fingerprint();
+    }
+
+    private static KeyguardManager requireKeyguard(Context context) {
+        try {
+            return Objects.requireNonNull(context.getSystemService(KeyguardManager.class));
+        } catch (IllegalStateException e) {
+            // Android 17 can cache the WindowManager binder before the first
+            // KeyguardManager lookup fails reading the animator scale. A shell
+            // process does not receive the normal app's shared-memory binding.
+            // Ask the OS for the service once more. Never fake shared memory
+            // or proceed without a real keyguard service and both lock checks.
+            if (!"ApplicationSharedMemory not initialized".equals(e.getMessage())) throw e;
+            return Objects.requireNonNull(context.getSystemService(KeyguardManager.class));
+        }
     }
 
     private static String deviceIdentity(boolean approving) throws IOException {

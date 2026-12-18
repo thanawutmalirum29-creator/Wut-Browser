@@ -6,15 +6,20 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.Timeout
 
 class TunnelPoolTest {
+    // Keep test methods discoverable by the release evidence inventory.
+    @get:Rule val timeout: Timeout = Timeout.seconds(30)
+
     private val local = InetAddress.getByName("127.0.0.1")
     private val request = "CONNECT game.example:443 HTTP/1.1\r\nHost: game.example:443\r\n\r\n".toByteArray()
     private val reply = "HTTP/1.1 200 Connection Established\r\n\r\n".toByteArray()
     private fun read(socket: Socket, size: Int) = ByteArray(size).also { DataInputStream(socket.getInputStream()).readFully(it) }
 
-    @Test(timeout = 30000) fun independentLongLivedConnectionsAndDuplexBackPressure() {
+    @Test fun independentLongLivedConnectionsAndDuplexBackPressure() {
         ServerSocket(0, 128, local).use { origin ->
             origin.soTimeout = 5000
             val clients = mutableListOf<Socket>()
@@ -54,7 +59,7 @@ class TunnelPoolTest {
         }
     }
 
-    @Test(timeout = 5000) fun emptyPreconnectAndDnsFailureAreNotUpstreamErrors() {
+    @Test fun emptyPreconnectAndDnsFailureAreNotUpstreamErrors() {
         TunnelPool { throw java.net.UnknownHostException() }.use { pool ->
             for (data in listOf(byteArrayOf(), request)) {
                 Socket(local, pool.port).use { client ->
@@ -71,7 +76,7 @@ class TunnelPoolTest {
         }
     }
 
-    @Test(timeout = 5000) fun invalidMethodAndPrivateAddressesStayBlocked() {
+    @Test fun invalidMethodAndPrivateAddressesStayBlocked() {
         HostTunnel().use { tunnel ->
             for (message in listOf("GET / HTTP/1.1", "CONNECT localhost:443 HTTP/1.1", "CONNECT 127.0.0.1:443 HTTP/1.1")) {
                 Socket(local, tunnel.proxy.substringAfterLast(':').toInt()).use {

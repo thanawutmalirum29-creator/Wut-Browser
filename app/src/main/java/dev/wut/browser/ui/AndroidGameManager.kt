@@ -13,11 +13,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.*
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -34,13 +36,14 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                                close: () -> Unit, hosts: (() -> Unit)?, cloud: () -> Unit, textOnly: Boolean = false) {
     fun t(en: String, thai: String) = if (th) thai else en
     val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
     val prefs = remember { activity.getSharedPreferences("android-game-settings", 0) }
     val connection = remember { ShellConnection(activity) }
     var section by remember { mutableStateOf(Section.APPS) }
     var foreground by remember { mutableStateOf(true) }
     var catalog by remember { mutableStateOf<GameInventory?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
-    var search by remember { mutableStateOf("") }
+    var search by rememberSaveable { mutableStateOf("") }
     var group by remember { mutableStateOf("") }
     var settings by remember { mutableStateOf<GameApp?>(null) }
     var clone by remember { mutableStateOf<GameApp?>(null) }
@@ -60,6 +63,12 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
     var columns by remember { mutableIntStateOf(2) }
     val pressure = load?.pressure == true
 
+    // Wut Keyboard uses a popup. Release the search editor before opening
+    // a different window so it cannot cover the dialog's Save or Cancel.
+    fun showOptions(app: GameApp, copying: Boolean = false) {
+        focusManager.clearFocus(force = true)
+        if (copying) clone = app else settings = app
+    }
     fun groupOf(app: GameApp) = prefs.getString("group/${app.key}", "").orEmpty()
     fun quality(app: GameApp) = ScreenQuality(prefs.getInt("height/${app.key}", 720), prefs.getInt("fps/${app.key}", 10))
     fun launch(intent: Intent) {
@@ -87,6 +96,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
         panes.remove(pane)
     }
     fun open(app: GameApp, restart: Boolean = false) {
+        focusManager.clearFocus(force = true)
         val existing = panes.firstOrNull { it.app.key == app.key }
         if (!restart && existing != null && existing.state != PaneState.LOST) {
             focus = app.key
@@ -135,10 +145,13 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
             section = Section.SCREENS
         }
     }
-    fun create(app: GameApp, kind: ProfileKind, count: Int) {
+    fun create(app: GameApp, plan: List<ProfileKind>) {
+        val count = plan.size
         val root = shell != ShellState.READY
-        val method = (if (root) "SU" else "Shizuku · ADB") + " · " + kind.name
-        val purpose = when (kind) {
+        val method = if (root) "SU" else "Shizuku · ADB"
+        val purpose = when (plan.distinct().singleOrNull()) {
+            null -> t("One clone, then one work profile. The first is kept if the second fails. Total",
+                "โปรไฟล์โคลนหนึ่งชุด ตามด้วยโปรไฟล์งานหนึ่งชุด หากสร้างชุดที่สองไม่ได้จะเก็บชุดแรกไว้ รวม")
             ProfileKind.AUTO -> t("Clone profiles or separate Android users", "โปรไฟล์โคลนหรือผู้ใช้ Android แยก")
             ProfileKind.CLONE -> t("Clone profiles", "โปรไฟล์โคลน")
             ProfileKind.WORK -> t("Work profile", "โปรไฟล์งาน")
@@ -150,7 +163,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                 "ยังยืนยันไม่ได้ ตรวจผู้ใช้ Android ก่อนลองอีกครั้ง")) {
                 try {
                     val service = if (root) null else connection.get()
-                    val result = createCopies(count, allocate = { slot ->
+                    val result = createProfiles(plan, allocate = { kind, slot ->
                         withContext(Dispatchers.IO) {
                             check(inventory(activity).apps.contains(app))
                             val id = if (root) OwnerAccess.provision(app.pkg, true, kind, slot)
@@ -168,6 +181,8 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                             "สร้างแล้ว ${result.completed}/$count ชุด เก็บผู้ใช้ ${result.incomplete} ไว้ ให้ตั้งค่าต่อใน Android")
                         result.completed < count -> t("Created ${result.completed}/$count. Check profile quota, permissions and Android users before retrying. Existing copies were kept.",
                             "สร้างได้ ${result.completed}/$count ชุด ตรวจโควตาโปรไฟล์ สิทธิ์และผู้ใช้ Android ก่อนลองอีกครั้ง เก็บชุดเดิมไว้แล้ว")
+                        root -> t("Created $count. Use Android users & profiles to switch. To see all copies here, allow Shizuku in ADB mode under Access.",
+                            "สร้าง $count ชุดแล้ว สลับได้ที่ผู้ใช้และโปรไฟล์ Android หากต้องการเห็นทุกชุดที่นี่ ให้ไปที่สิทธิ์แล้วอนุญาต Shizuku โหมด ADB")
                         else -> t("Created $count. Unlock them in Android if needed, then choose Open all.",
                             "สร้าง $count ชุดแล้ว ปลดล็อกใน Android หากจำเป็น แล้วกดเปิดทุกชุด")
                     }
@@ -265,6 +280,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                     style = MaterialTheme.typography.bodySmall)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     WutTextField(th, search, { search = it.take(100) }, modifier = Modifier.weight(1f),
+                        enabled = settings == null && clone == null && confirm == null,
                         label = { Text(t("Find game or app", "ค้นหาเกมหรือแอป")) }, singleLine = true)
                     TextButton({ refresh++ }) { Text(t("Refresh", "โหลดใหม่")) }
                 }
@@ -284,12 +300,12 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                     }
                     items(rows, key = { it.key }) { app ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f).clickable { settings = app }.padding(vertical = 10.dp)) {
+                            Column(Modifier.weight(1f).clickable { showOptions(app) }.padding(vertical = 10.dp)) {
                                 Text(app.label, style = MaterialTheme.typography.titleSmall)
                                 Text("#${app.serial} · " + groupOf(app).ifBlank { app.pkg },
                                     style = MaterialTheme.typography.bodySmall, maxLines = 2)
                             }
-                            TextButton({ settings = app }) { Text(t("Manage", "จัดการ")) }
+                            TextButton({ showOptions(app) }) { Text(t("Manage", "จัดการ")) }
                             FilledTonalButton({ open(app) }, enabled = !busy && app.unlocked) {
                                 Text(if (app.unlocked) t("Open", "เปิด") else t("Locked", "ล็อก"))
                             }
@@ -305,7 +321,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                                 }
                             }
                             Row(Modifier.horizontalScroll(rememberScrollState())) {
-                                TextButton({ clone = app }, enabled = !busy) { Text(t("Create another copy", "สร้างชุดเพิ่ม")) }
+                                TextButton({ showOptions(app, copying = true) }, enabled = !busy) { Text(t("Create another copy", "สร้างชุดเพิ่ม")) }
                                 if (copies.size > 1) TextButton({
                                     if (shell == ShellState.READY) openCopies(copies) else section = Section.ACCESS
                                 }, enabled = !busy) { Text(t("Open all", "เปิดทุกชุด") + " · " + copies.size) }
@@ -328,7 +344,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(panes, key = { it.app.key }) { pane ->
                             GameDisplay(pane, pane === focused, th, busy, { focus = pane.app.key },
-                                { remove(pane) }, { stop(pane, it) }, { settings = pane.app })
+                                { remove(pane) }, { stop(pane, it) }, { showOptions(pane.app) })
                         }
                     }
                 }
@@ -439,17 +455,26 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                         Text("  $count  ")
                         OutlinedButton({ count++ }, enabled = count < 16) { Text("+") }
                     }
-                    Button({ clone = null; create(app, ProfileKind.AUTO, count) }, Modifier.fillMaxWidth()) {
+                    Button({ clone = null; create(app, List(count) { ProfileKind.AUTO }) }, Modifier.fillMaxWidth()) {
                         Text(t("Clone × $count", "โคลน $count ชุด"))
                     }
                     Text(t("Uses Clone Profile first. If refused, tries a new Android user. Some phones require user switching.",
                         "ใช้โปรไฟล์โคลนก่อน หากระบบไม่รองรับจะลองผู้ใช้ใหม่ บางเครื่องต้องสลับผู้ใช้"))
+                    if (count == 2) {
+                        OutlinedButton({
+                            clone = null
+                            create(app, listOf(ProfileKind.CLONE, ProfileKind.WORK))
+                        }, Modifier.fillMaxWidth()) { Text(t("One clone + one work profile", "โปรไฟล์โคลน 1 + โปรไฟล์งาน 1")) }
+                        Text(t("Both stay in your profile group where supported. Check existing profiles first.",
+                            "ทั้งคู่จะอยู่ในกลุ่มของผู้ใช้หลักบนเครื่องที่รองรับ ตรวจโปรไฟล์เดิมก่อนสร้าง"),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                     TextButton({ advanced = !advanced }) { Text(t("Choose method", "เลือกวิธีเอง")) }
                     if (advanced) for ((kind, label) in listOf(
                         ProfileKind.CLONE to t("Clone profile · supported ROMs", "โปรไฟล์โคลน · เฉพาะ ROM ที่รองรับ"),
                         ProfileKind.WORK to t("Work profile", "โปรไฟล์งาน"),
                         ProfileKind.USER to t("Secondary user · may need switching", "ผู้ใช้แยก · อาจต้องสลับผู้ใช้")
-                    )) OutlinedButton({ clone = null; create(app, kind, if (kind == ProfileKind.WORK) 1 else count) }, Modifier.fillMaxWidth()) { Text(label) }
+                    )) OutlinedButton({ clone = null; create(app, List(if (kind == ProfileKind.WORK) 1 else count) { kind }) }, Modifier.fillMaxWidth()) { Text(label) }
                     if (shell != ShellState.READY) Text(t("For private displays, connect Shizuku in ADB mode.",
                         "หากต้องการจอแยก ให้เชื่อม Shizuku โหมด ADB"))
                 } else {
@@ -487,12 +512,19 @@ private fun GameOptions(app: GameApp, group: String, quality: ScreenQuality, th:
                         save: (String, ScreenQuality) -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     var name by remember(app) { mutableStateOf(group) }
+    var editGroup by remember(app) { mutableStateOf(false) }
     var q by remember(app) { mutableStateOf(quality) }
     AlertDialog(onDismissRequest = dismiss, title = { Text("${app.label} · #${app.serial}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(app.pkg)
-                WutTextField(th, name, { name = it.take(40) }, label = { Text(t("Group", "กลุ่ม")) }, singleLine = true)
+                // Some Android 8 dialogs focus their first editor on creation.
+                // Only create the group editor after the owner selects it.
+                if (editGroup) {
+                    WutTextField(th, name, { name = it.take(40) }, label = { Text(t("Group", "กลุ่ม")) }, singleLine = true)
+                } else TextButton({ editGroup = true }) {
+                    Text(if (name.isBlank()) t("Set group", "กำหนดกลุ่ม") else t("Edit group · $name", "แก้ไขกลุ่ม · $name"))
+                }
                 if (app.nativeEligible) {
                     Text(t("Next Native display", "จอ Native ครั้งถัดไป") + " · ${q.width} × ${q.height}")
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
@@ -545,10 +577,16 @@ private fun GameDisplay(pane: NativePane, focused: Boolean, th: Boolean, busy: B
             if (frame == null || pane.paused) {
                 Text(when {
                     pane.paused -> t("Paused", "พักภาพ")
+                    pane.state == PaneState.LOST && pane.app.slot.isNotEmpty() -> t(
+                        "Check Shizuku in ADB mode and unlock this user in Android. If private displays are unavailable, switch users in Android.",
+                        "ตรวจ Shizuku โหมด ADB แล้วปลดล็อกผู้ใช้นี้ใน Android หากใช้จอส่วนตัวไม่ได้ให้สลับผู้ใช้ใน Android")
                     pane.state == PaneState.LOST -> t("Display unavailable. Check ADB access, profile lock and display support. Use Settings → Open via Android.",
                         "เปิดจอไม่ได้ ตรวจสิทธิ์ ADB การล็อกโปรไฟล์และการรองรับจอ หรือเลือกตั้งค่า → เปิดผ่าน Android")
                     pane.state == PaneState.ANR -> t("Not responding", "เกมไม่ตอบสนอง")
                     pane.state == PaneState.CRASH -> t("Game crashed", "เกมขัดข้อง")
+                    pane.state == PaneState.HIDDEN && pane.app.slot.isNotEmpty() -> t(
+                        "Unlock this profile. Android may require switching users to show this game.",
+                        "ปลดล็อกโปรไฟล์นี้ บางเครื่องต้องสลับผู้ใช้ใน Android จึงจะแสดงเกมได้")
                     pane.state == PaneState.HIDDEN -> t("Unlock and keep only the selected app on this screen.", "ปลดล็อกและให้จอนี้แสดงเฉพาะแอปที่เลือก")
                     else -> t("Waiting for picture…", "กำลังรอภาพ…")
                 }, Modifier.padding(8.dp), color = Color.White, style = MaterialTheme.typography.bodySmall)

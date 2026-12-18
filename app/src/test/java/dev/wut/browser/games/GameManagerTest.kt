@@ -101,6 +101,27 @@ class GameManagerTest {
         assertEquals(BatchResult(0, 15), createCopies(8, { -15 }, {}))
     }
 
+    @Test fun twoProfileKindsRequireExplicitSelectionAndKeepPartialSuccess() = kotlinx.coroutines.runBlocking {
+        val plan = mutableListOf(ProfileKind.CLONE, ProfileKind.WORK)
+        val sent = mutableListOf<ProfileKind>()
+        val result = createProfiles(plan, { kind, _ ->
+            sent.add(kind)
+            if (kind == ProfileKind.WORK) error("work quota")
+            10
+        }, { plan[1] = ProfileKind.USER })
+        assertEquals(listOf(ProfileKind.CLONE, ProfileKind.WORK), sent)
+        assertEquals(BatchResult(1), result)
+        assertTrue(runCatching {
+            createProfiles(listOf(ProfileKind.AUTO, ProfileKind.WORK), { _, _ -> 12 }, {})
+        }.exceptionOrNull() is IllegalArgumentException)
+        val automatic = mutableListOf<ProfileKind>()
+        assertEquals(BatchResult(2), createProfiles(List(2) { ProfileKind.AUTO }, { kind, _ ->
+            automatic.add(kind)
+            10 + automatic.size
+        }, {}))
+        assertEquals(listOf(ProfileKind.AUTO, ProfileKind.AUTO), automatic)
+    }
+
     @Test fun refusalIsNotAnInvitationToRetryWithMorePrivileges() {
         assertTrue(OwnerAccess.unsupportedClone(CommandResult(1,"Error: couldn't create User.")))
         assertTrue(OwnerAccess.unsupportedClone(CommandResult(1,"Error: unknown option --user-type")))
@@ -108,6 +129,20 @@ class GameManagerTest {
             CommandResult(1,"Error: couldn't create user. Not allowed by policy"),
             CommandResult(1,"Error: couldn't create user. Success: id 12"),
             CommandResult(1,"Error: inaccessible service"))) assertFalse(OwnerAccess.unsupportedClone(response))
+    }
+
+    @Test fun cloneQuotaIsDistinctFromSystemLimitsAndUserRestrictions() {
+        val prefix = "Error: android.os.ServiceSpecificException: "
+        val suffix = " (code 6)\nError: couldn't create User."
+        val clone = "android.os.usertype.profile.CLONE"
+        fun rejected(message: String) = OwnerAccess.unsupportedClone(CommandResult(1, prefix + message + suffix))
+        assertTrue(rejected("Cannot add more profiles of type $clone for user 0"))
+        assertTrue(rejected("Cannot add more users of type $clone. Maximum number of that type already exists."))
+        assertFalse(rejected("Cannot add more profiles of type $clone for user 10"))
+        assertFalse(rejected("Cannot add more profiles of type android.os.usertype.profile.MANAGED for user 0"))
+        assertFalse(rejected("Cannot add user. Maximum user limit is reached."))
+        assertFalse(rejected("Cannot add more profiles of type $clone for user 0 (blocked by policy)"))
+        assertFalse(rejected("Cannot add more profiles of type $clone for user 0 success: id 12"))
     }
 
     @Test fun fallbackRequiresExplicitRefusalAndAnUnchangedInventory() {

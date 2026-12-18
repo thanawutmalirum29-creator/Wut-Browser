@@ -23,11 +23,17 @@ class GameManagerDeviceTest {
         store.save(BrowserSnapshot(settings = BrowserSettings(language = "en", orientation = "portrait")))
         assertTrue(store.awaitIdle())
         fun find(selector: BySelector) = requireNotNull(device.wait(Until.findObject(selector), 15000)) {
-            "Missing $selector"
+            "Missing $selector in ${device.currentPackageName}"
         }
-        fun tap(label: String) = find(By.text(label)).click()
+        fun tap(label: String) {
+            // Wait for the last dialog to finish moving before using screen coordinates.
+            device.waitForIdle(1500)
+            find(By.text(label)).click()
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        }
         ActivityScenario.launch(MainActivity::class.java).use {
-            if (!device.wait(Until.hasObject(By.text("Android Game Manager")), 10000)) {
+            assertTrue("Wut unavailable in ${device.currentPackageName}", device.wait(Until.hasObject(By.pkg(context.packageName)), 45000))
+            if (!device.wait(Until.hasObject(By.text("Android Game Manager")), 30000)) {
                 find(By.desc("Quick actions, drag to move")).click()
                 tap("Menu")
             }
@@ -50,16 +56,28 @@ class GameManagerDeviceTest {
             find(By.text("Set up access"))
             tap("Cancel")
             tap("Manage")
+            find(By.text("Save"))
             tap("480p")
+            find(By.textContains("× 480"))
             tap("5 FPS")
             tap("Save")
             tap("Open")
             assertTrue(device.wait(Until.hasObject(By.pkg("dev.wut.fixture")), 15000))
             // The Counter fixture consumes every key, including Android Back.
             device.executeShellCommand("am force-stop --user 0 dev.wut.fixture")
+            // Some launchers return to Home after force-stop. Select Wut's existing
+            // task just as the owner would, then verify the saved game options.
+            if (!device.wait(Until.hasObject(By.pkg(context.packageName)), 5000)) {
+                context.startActivity(requireNotNull(context.packageManager.getLaunchIntentForPackage(context.packageName)))
+            }
             find(By.text("Wut Counter"))
+            tap("Manage")
+            find(By.textContains("× 480"))
+            tap("Cancel")
         }
         val prefs = context.getSharedPreferences("android-game-settings", 0)
-        assertTrue(prefs.all.any { (key, value) -> key.endsWith("/dev.wut.fixture") && value == 480 })
+        val height = prefs.all.keys.single { it.startsWith("height/") && it.endsWith("/dev.wut.fixture") }
+        assertEquals(480, prefs.getInt(height, -1))
+        assertEquals(5, prefs.getInt("fps/" + height.removePrefix("height/"), -1))
     }
 }
