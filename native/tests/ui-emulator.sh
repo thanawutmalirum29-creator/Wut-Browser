@@ -21,14 +21,25 @@ trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
 device=(adb -s emulator-5554)
 deadline=$((SECONDS+360))
 ready=0
-while ((ready < 3)); do
+previous=
+while ((ready < 8)); do
   if ((SECONDS >= deadline)) || ! kill -0 "$pid" 2>/dev/null; then
     echo "API 37 emulator failed to stabilize"
     grep -Ei 'ERROR|PANIC|FATAL|space|accel' "$ANDROID_AVD_HOME/boot.log" | tail -10 || true
+    "${device[@]}" logcat -d -b crash | grep -E 'FATAL|system_server|Exception|Caused by' | tail -15 || true
     exit 1
   fi
   sleep 3
-  if timeout 10 "${device[@]}" shell 'test "$(getprop sys.boot_completed)" = 1 &&
+  current=$(timeout 8 "${device[@]}" shell pidof system_server 2>/dev/null | tr -d '\r' || true)
+  if [[ "$previous" != "$current" ]]; then
+    ready=0
+    echo "Waiting for a stable Android system_server"
+    previous=$current
+  fi
+  if [[ $current =~ ^[0-9]+$ ]] && timeout 10 "${device[@]}" shell 'test "$(getprop sys.boot_completed)" = 1 &&
+       service check power | grep -q ": found" &&
+       service check window | grep -q ": found" &&
+       wm size | grep -q "Physical size" &&
        service check input | grep -q ": found" &&
        service check settings | grep -q ": found" &&
        pm path android | grep -q "^package:" &&
@@ -39,6 +50,7 @@ while ((ready < 3)); do
   fi
 done
 [[ "$("${device[@]}" emu avd name | tr -d '\r' | head -1)" == "$name" ]]
-"${device[@]}" shell svc power stayon true
+echo "Stable system services on API 37"
+"${device[@]}" shell input keyevent KEYCODE_WAKEUP
 "${device[@]}" shell wm dismiss-keyguard
 bash native/tests/receiver-ui.sh
