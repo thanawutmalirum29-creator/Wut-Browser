@@ -1,6 +1,6 @@
 # Native Multi-Instance · work/native-multi-instance
 
-Continue from [the Android test log](native/RESULTS.md) and [setup](native/README.md). The KVM smoke run on e2ff495 covers 1, 2 and 4 independent AOSP Counter devices. Keep this work on the feature branch. Stable remains 0.5.6. No production release or merge is approved.
+Use [current Native evidence](native/RESULTS.md) and the [setup instructions](native/README.md). The owner requested short Emulator checks only. Skip physical devices and the 30/60/120-minute runs. Keep work on this branch. No merge or publication has been approved. Stable remains 0.5.6. The Android Debug app builds, the Linux Desktop receiver has displayed Counter, and KVM has verified isolated Android 11 profiles. No game performance is established. Check the run IDs and outstanding work in the evidence before reporting coverage.
 
 # Wut Browser 0.4.7 · PR #52
 

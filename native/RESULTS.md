@@ -4,16 +4,41 @@
 
 ## รับช่วงจาก cc52062 · 18 ธันวาคม 2569
 
+ใช้เฉพาะ Emulator และการตรวจสั้นตามขอบเขตที่เจ้าของปรับระหว่างพัฒนา ข้ามเครื่องจริงและ 30/60/120 นาที [งานเก่าที่เริ่มก่อนเปลี่ยนขอบเขต](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50297543331) สั่งยกเลิกผ่าน GitHub ไม่สำเร็จ (HTTP 403) ไม่รอและไม่นำผลมานับ ถอดตัวเลือกทดสอบยาวใน workflow ของสาขานี้แล้ว
+
+**ผลทั้งหมดด้านล่างใช้แอป Counter ของโครงการหรือระบุว่าเป็น mock** ไม่มีการติดตั้งหรือดัดแปลง APK เกม ไม่มีหลักฐานว่าเกมหรือบัญชีเกมใช้งานได้ ไม่มีผลจาก iPad จริง ไม่มีการปรับการลงนาม ระบบอัปเดต เวอร์ชันแอป หรือ production pin
+
+| ส่วนที่ตรวจ | หลักฐานและขอบเขต |
+| --- | --- |
+| Android 11 บน KVM | [7068656](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50299336494) ผ่าน 1, 2, 4 และ 8 ชุด ช่วง 8 ชุดใช้ 4 AVD และ managed profile อีกเครื่องละหนึ่งชุด ตรวจทั้ง 8 จอพร้อมกันที่ broker รับ JPEG 240p 4.33–4.53 FPS ในช่วงวัด 15 วินาทีที่เป้า 5 ไม่มีชุดหยุดในช่วงวัด |
+| ขยายจำนวนจอ | [b120b49](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50299720256) หยุดก่อน AVD ลำดับ 6 เมื่อ RAM ไม่พอ [5772db6](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50300805972) ใช้ -lowram 1024 MiB ผ่าน 1/2/4/8 AVD และ 12 ชุดบน 6 AVD × 2 โปรไฟล์ โดย 12 ชุดรับ 3.93–4.20 FPS ช่วง 15 วินาที ตรวจ restart ผ่าน จากนั้น 16 ชุดบน 8 AVD ผ่านการจับคู่ภาพและอินพุตทุกชุดรวมถึงพักภาพ แล้วตรวจพบ Counter หรือภาพขาดช่วงที่ index 6 และ 14 ซึ่งอยู่ AVD เดียวกัน งานนี้จึงล้มเหลวที่ 16 ยังไม่ทราบสาเหตุแน่ชัด |
+| Android 15 บน KVM | [450af26](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50299613957) ผ่าน 1 และ 2 AVD ต่อมา [49b3ae5](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50301702290) พบ Android สร้าง Activity ใหม่ขณะเริ่มต้นและปฏิเสธการแตะผ่าน InputSink ของ UID 1000 [e51fc43](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50302539579) ยืนยันว่ามี API ระบุ UID แต่รอ keyboard focus ก่อนแตะครั้งแรกแล้วหมดเวลา จอเสมือนอาจยังไม่มีโฟกัสก่อนรับการแตะ จึงตรวจสถานะ resumed และเฟรมใหม่ใน launch เดิมก่อนเก็บ baseline ไม่ส่งอินพุตซ้ำและไม่ลดการตรวจ UID |
+| หน้าต่างป้องกันการจับภาพ | [8ab5f98](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50300559667) ตรวจกลางภาพ JPEG พบสีดำและไม่พบสีทดสอบขณะ Counter แสดง FLAG_SECURE บน AVD Android 11 ดับจอแล้วหยุดส่งเฟรมและยอดแตะไม่เพิ่ม ปลุกแล้วรับภาพต่อได้ ไม่ได้ทดสอบ PIN หรือการซ้อนหน้าต่างข้ามแอป |
+| Android หลัก | [f9cb6f1](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50301318368) ผ่าน :core:test, :app:testDebugUnitTest และ :app:assembleDebug เพิ่มทางเข้าโฮสต์ในเมนูแท็บใหม่ ยังไม่ได้ตรวจการเชื่อมต่อผ่าน Android WebView ของแอปหรือการอัปเกรดด้วยลายเซ็นจริง |
+| Desktop | [650e110](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50301967169) เปิด Electron Linux ในโปรไฟล์ชั่วคราว ใช้เมนู Android · Native เปิดแท็บ Local เชื่อม broker ที่ 127.0.0.1 ตรวจว่าหน้าเว็บไม่มีสิทธิ์ wutDesktop เห็นรายการจาก 2 AVD และแถบรหัสจอแรกตรงกับพื้นที่ข้อมูล ยังไม่ได้ทดสอบ Windows |
+| Root และ Non-root | บน AOSP Android 11 userdebug ใน Cloud ตัวส่งภาพทำงานเป็น shell UID 2000 โดยไม่ใช้ adb root ตัวอ่าน root_monitor.py --aosp แยกต่างหากอ่าน zRAM 4096 ไบต์ ทั้ง --once และแบบบริการ ไม่พบ GPU ที่รองรับ SELinux ยัง Enforcing ไม่มีการเปลี่ยนนโยบายเครื่อง ไม่มีผลระบบจัดการโปรไฟล์ด้วยรูท |
+| เว็บจำลอง | บน Linux ที่ 650e110 บิลด์เว็บและทดสอบ native.mjs ผ่าน Chromium และ WebKit 18 ภาพจำลอง 9 โฮสต์จำลอง ตรวจผัง 1/2/4/6/8/9/12/16/ทั้งหมด พักภาพ เปลี่ยนเป้าหมายอินพุต กู้แท็บเมื่ออนุมัติซ้ำและปฏิเสธ URL ที่มีรหัส ผ่าน test:tabs บน Chromium และ test:hosting 421 ข้อบน Chromium กับ Firefox |
+| PWA ทั่วไป | test:pwa ผ่านเกณฑ์บน Chromium 156 และ Firefox 153 ทั้งแบบออฟไลน์ที่ไม่ดัก request และแบบปิด HTTP server จริง กรณีวินิจฉัยของ Firefox ที่เปิดการดัก request แล้วจำลองออฟไลน์ล้มเหลว ตามชุดทดสอบเดิมกรณีนี้บันทึกแยก ห้ามนับเป็นผล iPad หรือการเล่นออฟไลน์ |
+| Multi-Host และ PWA | ที่ 53ce60c ใน Cloud ผ่าน Linux Chromium และ WebKit ใช้ Playwright ขนาดหน้าจอ iPad Pro 11 แนวนอน เปิดสอง origin บน loopback ในเบราว์เซอร์เดียวกัน แต่ละ origin มี service worker ที่ active, broker และ AVD Android 11 ของตัวเอง รับภาพได้ทั้งสองหน้า หลังหยุดโปรเซสแรก อีกชุดยังมี launch กับ marker เดิมและรับการแตะได้ ผลนี้ไม่ครอบคลุม LAN ต่างเครื่องหรือ iPadOS |
+
+### ขอบเขตของรุ่นในสาขา
+
+- ที่ b938873 ปรับให้ใช้ bitmap ซ้ำเฉพาะระหว่างส่ง JPEG ล้างภาพพื้นหลังก่อนวาดและคืนทรัพยากรเมื่อพัก เพิ่มรายละเอียดวินิจฉัยภาพขาด ใน Cloud ทดสอบ Python ผ่าน 22 ข้อ และ Android 11 สอง AVD บน TCG ตรงกันทุกขั้นตอน รวมถึง restart ช่วงวัด 15 วินาทีได้ 3.67 และ 3.87 FPS
+- ที่ e51fc43 ทดสอบ Python ผ่าน 22 ข้อ และทดสอบใน Cloud ด้วย TCG, AOSP Android 11 สอง AVD แต่ละเครื่องมี user 0 และ managed profile 10 ผ่าน 4 ชุด รวมถึงการเริ่มชุดแรกใหม่และตรวจข้อมูลอีก 3 ชุด ช่วงวัด 15 วินาทีรับ 1.67–3.73 FPS, CPU ใน guest 96.4–99.3% ไม่มีช่วงภาพขาดเกิน 5 วินาที ความสามารถระบุ UID เป็น 0/4 จึงใช้การควบคุมได้เฉพาะ Counter ที่ตรวจ APK แล้ว แอปทั่วไปดูได้อย่างเดียวบนระบบนี้
+- ใช้ชื่อ host แยก Android ที่เชื่อมผ่าน ADB แต่ละ serial ใน broker เดียว หรือเปิดเว็บของแต่ละ broker แยกแท็บ ไม่มีระบบรวมภาพหลาย broker ในผังเดียวโดยตรง ต้องเตรียม AVD หรือโปรไฟล์ก่อนอนุมัติเอง ยังไม่มีบริการรูทจัดการทรัพยากรหรือสร้างโปรไฟล์อัตโนมัติ ยังขาดผลหลายคอมพิวเตอร์ผ่าน LAN, เพดาน MediaCodec ฮาร์ดแวร์, ความหน่วงปลายทาง, การกู้ ADB หลุดจริงและการตรวจรับระบบอัปเดต
+- ไม่พบ Master Task ที่แจกแจงเกณฑ์ Native ทั้งเจ็ด Phase ฉบับเต็มในสาขานี้ ใช้เป้าหมายเจ้าของและรายการค้างจาก cc52062 ในการพัฒนาต่อ ยังไม่สรุปว่าทุก Phase ผ่านเกณฑ์
+
+### รายละเอียดและประวัติการแก้ไข
+
 - [321eafb บน KVM](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50298615754) ผ่านหนึ่งและสอง AVD พร้อมเส้นทาง Web จริงบน Linux Chromium (WebRTC ทั้งสองจอ) และ WebKit (JPEG ทั้งสองจอ) พิกเซลตรงกับ marker ทั้งก่อนและหลังเชื่อม WebSocket ใหม่ ตรวจอินพุตและการหลุดเฉพาะ bridge หนึ่งชุดแล้วเปิดกลับ การวัด JPEG ที่ broker โดยตรงช่วง 15 วินาทีสองชุดรับ 4.53 และ 4.47 FPS ที่เป้า 5 PSS แอป 28,881 และ 28,899 KiB เป็นคนละช่วงกับการตรวจเว็บ ไม่ใช่ FPS เกมหรือความหน่วงของเครื่องรับ
 
 - [KVM 1/2/4 จอ บน e2ff495](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50298312093) ผ่าน Android 11 AOSP x86_64 ด้วย AVD คนละ userdata การตรวจสั้น 15 วินาทีแต่ละจำนวนใช้ **Counter เท่านั้น** ภาพมีแถบรหัสตรงกับ marker ของแอป ตรวจสองนิ้วและปุ่มค้างทีละเป้าหมาย ปล่อย พักภาพ ลด/คืนขนาดส่งภาพ และหยุดแล้วเริ่มเฉพาะชุดแรก marker กับยอดแตะยังอยู่ ชุดอื่นมี launch เดิมและ frames เพิ่ม ไม่มีผลเกมหรือ iPad จริง
 - [42e583c](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50297733547) ผ่าน Android สองชุดใน job ที่ล้มเหลวตอนตรวจเว็บ ตัวเล่นเริ่มต้นมีทั้ง img และ video ที่ไม่ถูกซ่อน ทำให้เลือกภาพคลุมเครือ แก้ใน 321eafb โดยซ่อนทั้งสองจนมีภาพจริง และเพิ่มการเทียบรหัสพิกเซลบนหน้ารับ นับเฟรมก่อนอ่าน ADB ใน commit เดียวกัน อย่าใช้ค่า receivedFps จากรุ่นก่อนหน้านี้เป็นเกณฑ์ความเร็ว
 - Cloud ไม่มี KVM บูต Wut1 กับ Wut2 บน TCG ด้วย Android 11 ได้ ทดสอบเส้นทาง Android จริงใน AVD → ADB → broker → เครื่องรับ Linux Chromium และ WebKit ด้วย JPEG บน loopback ผ่านการสลับอินพุต พักภาพ ปิดแล้วต่อ WebSocket และหยุด bridge หนึ่งชุดแล้วเปิดกลับ อีกชุดรับการแตะต่อได้ ทดสอบจาก 321eafb โดยใช้ fixture ที่สร้างไว้จาก b2b2178 (classes.dex และ manifest ตรงกัน) WebKit ครั้งแรกอ่านรหัสภาพไม่ตรง ครั้งถัดไปผ่านเมื่อเพิ่ม log วินิจฉัย ยังต้องตรวจความเสถียร ไม่ใช่ Wi-Fi หลุดจริง
 - เก็บประวัติ [sdkmanager ไม่อยู่ใน PATH](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50295997499), [เครื่องที่สองบูตไม่ขึ้น](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50296200922), [ไม่มี peak จากการแตะก่อนภาพพร้อม](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50296600575) และ [เครื่องที่สองขาด acceleration](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50297061572) แก้การติดตั้ง SDK, KVM udev สำหรับผู้ใช้ runner และรอภาพที่มีรหัสจริงก่อนแตะ บน TCG เคยอ่าน SharedPreferences ระหว่างเขียนได้ไฟล์ว่าง จึงอ่านใหม่แบบจำกัดครั้งโดยไม่ยิงอินพุตซ้ำ
-- [รอบต่อเนื่อง 6b24dcd](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50297543331) ติดตามแยกตาม SHA ตรวจ 30/60/120 นาทีในรอบเดียว ผลไม่ครอบคลุมการเปลี่ยนแปลงหลังจากนั้น
 - หลักฐานก่อนรับช่วงและแผนเดิมด้านล่างเป็นประวัติ ใช้สถานะข้างบนเมื่อขัดกัน
 
-## ผลที่ได้ก่อนส่งต่อ
+## ประวัติก่อนรับช่วงจาก cc52062
 
 - บิลด์ native/build.sh ด้วย JDK 21 และ Android SDK 35 ผ่าน ได้ bridge.jar และ Counter APK สำหรับทดสอบแยกจากแอปหลัก ติดตั้ง Counter บน AVD Android 11 x86_64 ด้วย adb install --no-incremental สำเร็จ การเปิดแอปบนจอเสมือนยังไม่ยืนยัน
 - Python 3.12 unittest ผ่าน 9 รายการ ครอบคลุมแค็ตตาล็อก การตัดสิทธิ์ ลายเซ็นเครื่องรับ การเลือกเป้าหมาย 18 ชุดจำลอง และ WebRTC H.264 แบบซอฟต์แวร์
@@ -21,7 +46,7 @@
 - ระหว่างพัฒนาทดสอบ multi-quality.mjs ผ่านทั้งสองเอนจินด้วยข้อมูลจำลอง และ test:tabs ผ่าน Chromium ควรรันซ้ำที่ commit ที่จะตรวจรับ
 - **Not Tested** สำหรับการรัน Android จริงครบวงจร 1/2/4/8/12/16+ ชุด ความคงอยู่ของบัญชี แยกอินพุต การหลุดของโฮสต์เดียว อัตราเฟรมจริง RAM/PSS อุณหภูมิ ความหน่วง จำนวนเกมหยุด ฮาร์ดแวร์เข้ารหัส รูท มือถือปกติ iPad จริง Wolvesville และรอบ 30/60/120 นาที ห้ามอ้างผลจำลองเป็นผลเกม
 
-## คำสั่งทำต่อ เริ่มที่ Phase 2
+## แผนเดิมก่อนปรับขอบเขต เก็บไว้เพื่ออ้างอิงเท่านั้น
 
 1. ตรวจ native/android/Bridge.java, Controls.java, Video.java และ native/runtime.py ให้ Counter บน AVD ที่มี KVM หรือเครื่องทดสอบที่ปลดล็อกแล้วแสดงภาพจริงหนึ่งจอก่อน ใช้ native/qualify.py ตามคู่มือ รันบน Counter เท่านั้น เครื่อง Cloud เดิมไม่มี /dev/kvm ใช้ TCG ช้ามาก มี Android watchdog รีสตาร์ต system_server ระหว่างบูตและติดตั้ง หลีกเลี่ยง incremental install ตัวช่วยรุ่นแรกเจอ SecurityException จาก Settings.Secure จึงเปลี่ยนเป็น UUID ของเครื่องใน /data/local/tmp ต้องยืนยันผลใหม่ หากใช้เครื่องเดิมตรวจ /workspace/scratch/again*.log และ probe*.log ก่อน ห้าม commit ข้อมูลเครื่อง กุญแจ token หรือ APK
 2. ยืนยันสองชุดด้วยโปรไฟล์คนละ user หรือ AVD ที่มี userdata คนละชุด เก็บ marker, launch ID, frames และ touch counters ก่อน/หลังสลับผัง พักภาพ ปล่อยปุ่ม หลุดเครือข่าย และ restart ตรวจหน้าต่างซ้อน FLAG_SECURE จอล็อก และ race ตอนเปลี่ยนแอป โดยเฉพาะ API 30 ที่ไม่มี targeted UID ปฏิเสธเมื่อไม่มั่นใจ ห้ามส่งกลับจอหลัก
