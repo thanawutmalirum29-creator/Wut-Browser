@@ -397,10 +397,10 @@ def validate_evidence(evidence, source_sha, source_root):
 
 
 def require_endurance(channel, run):
-    require(channel == "stable" and (VERSION, CODE) == ("0.5.2", 28)
+    require(channel == "stable" and (VERSION, CODE) == ("0.5.3", 29)
             and run.get("event") == "push" and run.get("head_branch") == "main"
             and (run.get("head_commit") or {}).get("message", "").startswith(f"[publish-stable-v{VERSION}] "),
-            "Stable publication requires the designated v0.5.2/code 28 main push")
+            "Stable publication requires the designated v0.5.3/code 29 main push")
     return release_workload(channel)
 
 
@@ -440,7 +440,7 @@ def main():
     else:
         require(receipt["mode"] == "test", "No full test run")
     base = receipt.get("baseChannel", endurance)
-    supplement = (base, endurance) == ("preview", "stable")
+    supplement = (base, endurance) == ("preview", "stable") and (8, 120) in workloads(endurance)
     require(base == endurance or (supplement and receipt["mode"] == "reuse"), "Wrong base channel")
     result = validate_run(evidence, tested, args.download_dir, base, args.channel)
     if supplement:
@@ -492,7 +492,8 @@ def validate_run(evidence, tested, root, endurance, channel):
     verification = read_json(root / "verified" / "verified.json")
     recorded = verification.get("channel")
     if endurance == "promote":
-        require(recorded in {"preview", "stable"}, "Missing endurance in PR")
+        require(recorded == "stable" or (recorded == "preview" and (8, 120) in workloads("stable")),
+                "Missing required endurance in PR")
         endurance = recorded
     require(recorded == endurance, "Qualification channel mismatch")
     build = job("build")

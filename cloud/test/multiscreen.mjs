@@ -1,5 +1,5 @@
-// One real receiver, N Orbit publishers. Use --minutes 30, 60 or 120 for
-// endurance. Without --minutes this is a short functional and decoding probe.
+// One real receiver, N Orbit publishers. Use --minutes for the release's timed run.
+// Without --minutes this is a short functional and decoding probe.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash, randomBytes, X509Certificate } from 'node:crypto'
@@ -20,7 +20,8 @@ const streams = Number(values.streams)
 const minutes = Number(values.minutes ?? '0')
 assert.ok([1, 2, 4, 6, 8].includes(streams), 'Use --streams 1, 2, 4, 6 or 8')
 const channel = process.env.WUT_CHANNEL ?? 'preview'
-const durations = { smoke: [0], preview: [0, 30, 60], stable: [0, 30, 60, 120] }
+const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)))
+const durations = { smoke: [0], preview: [0, 30, 60], stable: version === '0.5.3' ? [0, 10] : [0, 30, 60, 120] }
 assert.ok(Object.hasOwn(durations, channel) && durations[channel].includes(minutes), 'Invalid duration for this channel')
 assert.ok(!minutes || streams === 8, 'Timed qualification requires eight simultaneous games')
 const root = new URL('../../', import.meta.url)

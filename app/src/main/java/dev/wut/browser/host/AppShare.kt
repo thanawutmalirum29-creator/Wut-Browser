@@ -9,11 +9,14 @@ internal class AppShare(
     private val apps: Map<String, String>,
     private val control: Boolean,
     private val windows: AppWindows,
+    remembered: Boolean,
     private val now: () -> Long,
 ) {
+    constructor(owner: String, apps: Map<String,String>, control: Boolean, windows: AppWindows, now: () -> Long) :
+        this(owner, apps, control, windows, false, now)
     private val lease = PeerWire.token()
     private val ids = apps.keys.associateBy { PeerWire.token() }
-    private val expires = now() + 30 * 60_000
+    private val expires = if (remembered) Long.MAX_VALUE else now() + 30 * 60_000
     private var deadline = expires
     private var selected: String? = null
     private var stream: String? = null

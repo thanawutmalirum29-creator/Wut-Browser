@@ -56,6 +56,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
     var monitor by remember { mutableStateOf("manage") }
     var selected by remember { mutableStateOf("") }
     var previewPeriod by remember { mutableLongStateOf(1000L) }
+    var stopping by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<Pair<String,String>?>(null) }
     val running = state in setOf("ready", "connecting")
     fun manage(op: String, value: String = "") {
@@ -142,7 +143,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         show = true
         lastReport = SystemClock.elapsedRealtime()
         state = "connecting"
-        runCatching { ContextCompat.startForegroundService(activity, service.setAction(CloudHostService.START).putExtra(CloudHostService.MODE, offered.name)) }.onFailure { state = "failed" }
+        runCatching { ContextCompat.startForegroundService(activity, service.setAction(CloudHostService.START).putExtra(CloudHostService.MODE, offered.name).putExtra("reusable",true)) }.onFailure { state = "failed" }
     }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) start() else state = "permission"
@@ -150,6 +151,8 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text("Cloud Host")
+            if (!running) Text(t("Allow notifications for Stop. Anyone with your reusable QR can open remote browser tabs. Keep it private.",
+                "อนุญาตแจ้งเตือนเพื่อแสดงปุ่มหยุด ทุกคนที่มี QR ใช้ซ้ำจะเปิดแท็บบนโฮสต์ได้ เก็บ QR เป็นความลับ"),fontSize=12.sp)
             if (mode == HostMode.TEXT) Text(t("Text only", "โหมดข้อความ"),
                 color = MaterialTheme.colorScheme.primary, fontSize = 12.sp)
             Text(when {
@@ -166,16 +169,22 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         }
         Switch(checked = running, onCheckedChange = { enabled ->
             if (!enabled) {
-                // Explicit owner stop invalidates the activation and stored grants.
-                runCatching { activity.startService(service.setAction(CloudHostService.STOP)) }
-                    .onFailure { state = "failed"; return@Switch }
-                state = "off"
-                show = false
+                stopping = true
             } else if (Build.VERSION.SDK_INT >= 33) {
                 notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else start()
         })
     }
+    if (stopping && running) AlertDialog(onDismissRequest = { stopping = false },
+        title = { Text(t("Stop Cloud Host?", "หยุด Cloud Host ใช่ไหม")) },
+        text = { Text(t("This closes remote tabs, revokes all paired devices and ends app sharing. To reconnect, scan a new QR.",
+            "แท็บระยะไกลจะปิด สิทธิ์ทุกเครื่องและการแชร์แอปจะสิ้นสุด หากต้องการเชื่อมต่ออีกครั้งต้องสแกน QR ใหม่")) },
+        confirmButton = { TextButton({
+            stopping = false
+            runCatching { activity.startService(service.setAction(CloudHostService.STOP)) }
+                .onSuccess { state = "off"; show = false }.onFailure { state = "failed" }
+        }) { Text(t("Stop and revoke all","หยุดและตัดสิทธิ์ทั้งหมด")) } },
+        dismissButton = { TextButton({ stopping = false }) { Text(t("Cancel","ยกเลิก")) } })
     if (state == "permission") {
         TextButton(onClick = {
             val manager = activity.getSystemService(NotificationManager::class.java)
@@ -204,15 +213,33 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
                         "อนุญาตให้ $value ส่งต่อข้อมูลที่เข้ารหัสและเห็นข้อมูลเครือข่ายใช่ไหม เลือกผู้ดูแลที่ไว้ใจเท่านั้น")
                 "stopTab" -> t("Close this remote tab and remove its profile?", "ปิดแท็บนี้และลบโปรไฟล์ของแท็บใช่ไหม")
                 "pauseTab" -> t("Pause new images for this tab?", "พักการส่งภาพใหม่ของแท็บนี้ใช่ไหม")
-                "revoke" -> t("Remove this device and its tabs?", "เพิกถอนเครื่องนี้และปิดแท็บทั้งหมดของเครื่องนี้ใช่ไหม")
+                "invite" -> t("Replace QR, revoke all devices and close their tabs?", "เปลี่ยน QR ตัดสิทธิ์ทุกเครื่อง และปิดแท็บของทุกเครื่องใช่ไหม")
+                "revoke" -> t("Remove this device and its tabs? A reusable QR will also change. Other paired devices stay connected.", "ลบเครื่องนี้พร้อมแท็บและเปลี่ยน QR ใช้ซ้ำใช่ไหม เครื่องอื่นยังเชื่อมต่อได้")
                 else -> t("Disconnect this device and close its tabs?", "ตัดการเชื่อมต่อและปิดแท็บทั้งหมดของเครื่องนี้ใช่ไหม")
             }) },
             confirmButton = { TextButton({ manage(op,value); confirm = null }) { Text(t("Confirm","ยืนยัน")) } },
             dismissButton = { TextButton({ confirm = null }) { Text(t("Cancel","ยกเลิก")) } })
     }
     Text(t("Pair a device", "จับคู่อุปกรณ์"), style = MaterialTheme.typography.titleMedium)
+    val reusable = details.optBoolean("reusable")
+    if (reusable) {
+        Text(t("No expiry. Keep this QR private. App access is separate.",
+            "QR ใช้ซ้ำได้ไม่หมดอายุ เก็บเป็นความลับ สิทธิ์ใช้แอปต้องเลือกแยก"),fontSize=12.sp)
+        if (Build.VERSION.SDK_INT >= 34) AppSharing(activity,th,"",details)
+        else Text(t("App streaming requires Android 14 or later.", "การสตรีมแอปต้องใช้ Android 14 ขึ้นไป"))
+    }
     HostInvitation(th, details.optString("code"), details.optBoolean("relay"))
-    Button({ manage("invite") }, Modifier.fillMaxWidth()) { Text(t("New code and QR", "สร้างรหัสและ QR ใหม่")) }
+    if (reusable) OutlinedButton({ confirm = "invite" to "" }, Modifier.fillMaxWidth()) {
+        Text(t("Replace QR and revoke all", "เปลี่ยน QR และตัดทุกเครื่อง"))
+    } else Button({ manage("invite") }, Modifier.fillMaxWidth()) {
+        Text(t("Allow repeated pairing with one QR", "เปิดใช้ QR เดียวจับคู่ได้ไม่หมดอายุ"))
+    }
+    val power = activity.getSystemService(android.os.PowerManager::class.java)
+    if (!power.isIgnoringBatteryOptimizations(activity.packageName)) {
+        TextButton({ runCatching { activity.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } }) {
+            Text(t("Allow background activity in battery settings", "ตั้งค่าแบตเตอรี่ให้ทำงานเบื้องหลัง"))
+        }
+    }
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     if (recoverable) Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Text(t("Start after reboot and unlock","เริ่มหลังเปิดเครื่องและปลดล็อก"),Modifier.weight(1f))

@@ -190,6 +190,7 @@ internal fun RoomBall(th: Boolean, deckHeight: Int, open: () -> Unit) {
 internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                        dismiss: () -> Unit, command: (RoomCommand) -> Unit, focusPanes: () -> Unit,
                        split: () -> Unit, fullscreen: () -> Unit, menu: () -> Unit,
+                       screenSize: (() -> Unit)? = null, hostApps: (() -> Unit)? = null,
                        checkScreens: () -> Unit = {}, lastResults: (() -> Unit)? = null) {
     fun t(en: String, thai: String) = if (th) thai else en
     val colors = MaterialTheme.colorScheme
@@ -240,6 +241,8 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                     panes > 0, run = focusPanes)
                 action(Icons.Default.MonitorHeart, t("Check game screens", "ตรวจสุขภาพจอเกม"),
                     gameTabs > 0, run = checkScreens)
+                if (screenSize != null) action(Icons.Default.AspectRatio, t("Change screen size", "เปลี่ยนขนาดจอ"), panes > 0, run = screenSize)
+                if (hostApps != null) action(Icons.Default.SportsEsports, t("Play host apps", "เล่นแอปบนโฮสต์"), run = hostApps)
                 action(Icons.Default.VerticalSplit, t("Split view", "แบ่งหน้าจอ"), run = split)
                 action(if (full) Icons.Default.CloseFullscreen else Icons.Default.Fullscreen,
                     if (full) t("Exit full screen", "ออกจากเต็มจอ") else t("Gaming mode", "โหมดเกม"), run = fullscreen)

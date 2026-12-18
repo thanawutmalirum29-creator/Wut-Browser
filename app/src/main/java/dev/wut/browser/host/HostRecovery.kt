@@ -35,6 +35,14 @@ internal class HostOwner(context: Context) {
     val boot get() = Build.VERSION.SDK_INT >= 33 && prefs.getBoolean("boot", false)
     val wake get() = Build.VERSION.SDK_INT >= 29 && prefs.getBoolean("wake", false)
     val notifications get() = canShowStop(app)
+    // A crash between a local refusal and the encrypted checkpoint must not
+    // resurrect a replaced QR or a cancelled app approval.
+    var resetPending: Boolean
+        get() = prefs.getBoolean("resetPending",false)
+        set(value) { check(prefs.edit().putBoolean("resetPending",value).commit()) }
+    var stopAppsPending: Boolean
+        get() = prefs.getBoolean("stopAppsPending",false)
+        set(value) { check(prefs.edit().putBoolean("stopAppsPending",value).commit()) }
 
     val interrupted: Map<String, String> get() = prefs.all.entries
         .filter { it.key.startsWith("deny:") }.associate { it.key.removePrefix("deny:") to it.value.toString() }
@@ -50,7 +58,7 @@ internal class HostOwner(context: Context) {
         // activation. Explicit stop, revoked permissions or Force Stop cannot.
         if (recoverable && automatic(false)) return
         check(prefs.edit().putString("armed", java.util.UUID.randomUUID().toString())
-            .putBoolean("temporary", !recoverable)
+            .putBoolean("temporary", !recoverable).remove("resetPending").remove("stopAppsPending")
             .putLong("started", System.currentTimeMillis()).putBoolean("boot",false).putBoolean("wake",false).commit())
     }
     fun stop() {

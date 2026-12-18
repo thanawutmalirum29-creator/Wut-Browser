@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
@@ -82,7 +83,7 @@ try {
     const step = async (title, task) => { result.steps.push({ title, status: 'running' }); console.log(JSON.stringify({ engine: name, step: title })); await task(); result.steps.at(-1).status = 'passed'; };
     try {
       context = await launcher.launchPersistentContext(profile, options); result.version = context.browser().version(); await observe(); page = await context.newPage();
-      equal((await page.goto(origin + '/')).status(), 200, 'actual built product responds'); await setLanguage(page, 'en');
+      equal((await page.goto(origin + '/')).status(), 200, 'actual built product responds'); await webTools(page); await setLanguage(page, 'en');
       equal(await page.locator('[data-local-library]').getAttribute('lang'), 'en', 'library follows actual English setting');
       await step('same-document view retains two actual owned playground panes', async () => {
         await page.locator('[data-nav="workspace"]').click(); await page.locator('#open-playground').click(); await page.locator('#open-playground').click();

@@ -165,7 +165,9 @@ function peers(directory, storage, transport) {
         save()
       }
       if (rows.get(row.id) !== row) throw Error('Host changed')
-      return {...view(row), status:'Online', sessions:h.sessions, gameScreens:h.gameScreens===true, unbounded:true, rtc:false, ping:Date.now()-start}
+      const appShare = h.platform === 'Android' ?
+        (['off','control','view','unsupported'].includes(h.appShare) ? h.appShare : 'legacy') : undefined
+      return {...view(row), status:'Online', sessions:h.sessions, gameScreens:h.gameScreens===true, appShare, unbounded:true, rtc:false, ping:Date.now()-start}
     }
     const info = async id => {
       const active = rows.get(id), candidate = pending.get(id)
@@ -181,11 +183,18 @@ function peers(directory, storage, transport) {
     const ids = [...new Set([...rows.keys(), ...pending.keys()])]
     if (op === 'pair') {
       const ticket = parseCode(value)
+      const invitation = ticket.reusable ? require('node:crypto').createHash('sha256')
+        .update('WUT2|invite|' + ticket.token).digest('hex') : undefined
+      if (ticket.reusable && (rows.has(ticket.id) || pending.has(ticket.id))) {
+        const previous = await info(ticket.id)
+        if (previous?.status === 'Online' || rows.get(ticket.id)?.invitation === invitation) return previous
+      }
       const seed = randomBytes(32).toString('hex')
       const token = peerGrant(ticket.id, ticket.token, seed)
       const device = token => require('node:crypto').createHash('sha256').update(token).digest('hex').slice(0,10)
-      const row = { ...ticket, token, alias:rows.get(ticket.id)?.alias, device:device(token) }
+      const row = { ...ticket, token, invitation, alias:rows.get(ticket.id)?.alias, device:device(token) }
       delete row.expires
+      delete row.reusable
       delete row.seededGrant
       // Keep the previous grant until this device has proved its new one.
       // A sealed pending row survives a lost pair reply and process restart.
@@ -214,7 +223,7 @@ function peers(directory, storage, transport) {
     }
     if (op === 'list' || op === 'saved') return (await Promise.all(ids.map(info))).filter(Boolean)
     if (op === 'select' && value === 'auto') return (await Promise.all(ids.map(info))).find(h => h?.status === 'Online')
-    const id = typeof value === 'string' ? value : op === 'session' || op === 'gameScreens' ? value?.host : value?.id
+    const id = typeof value === 'string' ? value : ['session','gameScreens','sharedApp'].includes(op) ? value?.host : value?.id
     const row = rows.get(id)
     if (!row && !pending.has(id)) return null
     if (op === 'select' || op === 'inspect' || op === 'metrics') return info(id)
@@ -223,6 +232,12 @@ function peers(directory, storage, transport) {
       for (const item of [row, pending.get(id)]) if (item) item.alias = value.alias.trim()
       save()
       return true
+    }
+    if (row && op === 'sharedApp' && row.device === value.device && ['list','open','frame','input','leave'].includes(value.action)) {
+      const {action, lease, app, stream, frame, x, y, kind} = value
+      const reply = await send(row, {op,host:id,action,lease,app,stream,frame,x,y,kind}, relay)
+      if (rows.get(id) !== row) throw Error('Host changed')
+      return reply
     }
     if (row && op === 'gameScreens' && row.device === value.device && ['list','frame','tap','request'].includes(value.action)) {
       const {action, screen, frame, x, y, edge, ticket} = value

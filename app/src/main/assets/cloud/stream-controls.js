@@ -91,7 +91,7 @@
     if (text !== undefined) el.textContent = text
     return el
   }
-  function create({ tr, session, website, wake, save, setVideo, active }) {
+  function create({ tr, session, website, wake, save, setVideo, active, fixedGame = () => false }) {
     const id = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
     const panel = document.querySelector('#smart-stream')
     const rate = document.querySelector('#rate')
@@ -515,7 +515,7 @@
       toggle(screen,'rotate',tr('Include in rotation','ร่วมหมุนเวียน'))
       toggle(screen,'interaction',tr('Refresh after input','รับภาพหลังแตะ'))
       num(screen,'background',tr('Hidden (s) · 0 off','จอซ่อน (วิ) · 0 หยุด'),0,86400)
-      if (canFit) {
+      if (canFit && !fixedGame()) {
         options(screen,'view',tr('Game viewport','ขนาดหน้าเกม'),fields(['fit','portrait','landscape','custom'],
           tr(['Auto Fit','Portrait','Landscape','Custom'],['พอดีจอ','แนวตั้ง','แนวนอน','กำหนดเอง'])))
         num(screen,'width',tr('Width','กว้าง'),64,2048)
@@ -647,6 +647,7 @@
       for (const k of ['width','rows']) if (field(k)) field(k).parentElement.hidden=view.view!=='custom'
     }
     return { join, leave, capabilities, fit, interact, visibility, permit, settle, painted,
+      viewportChanged:()=>{ if (joined) render() },
       metrics, adjust, canVideo, captureHeight, retry, cancelDemand, refresh:checkVideo,
       forced:()=>latest, inspect:()=>({primary:shared.budget.focus===id,delivery:view.delivery}) }
   }

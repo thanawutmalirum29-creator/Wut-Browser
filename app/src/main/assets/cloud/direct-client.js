@@ -7,7 +7,7 @@
   let peerId, retryPeer
   window.WutDirect = async (op, value, script, progress) => {
     if (bridge?.peer) {
-      if (op === 'gameScreens') return bridge.peer(op, value)
+      if (op === 'gameScreens' || op === 'sharedApp') return bridge.peer(op, value)
       if (op === 'pair') retryPeer = undefined
       const pairing = op === 'pair' && typeof value === 'string' && value.startsWith('WUT2.')
       if (pairing || op === 'inspect' || (op === 'retry' && retryPeer) || (op === 'metrics' && value === peerId)) {

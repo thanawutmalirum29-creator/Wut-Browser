@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -62,8 +63,9 @@ try {
   assert.equal(await selected.getAttribute('data-profile'), id);
   await update.click();
   await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), submit.click()]);
-  await appReady(page, '0.5.2');
+  await appReady(page, '0.5.3');
   await shellReady(page, report.to);
+  await webTools(page);
   const verifyProfiles = async () => {
     await page.locator('[data-nav=home]').click();
     await bookmark.waitFor();
@@ -84,7 +86,7 @@ try {
   assert.equal(app.listening, false);
   const offline = await page.reload();
   assert.equal(offline.status(), 200);
-  await appReady(page, '0.5.2');
+  await appReady(page, '0.5.3');
   assert.equal((await shellStatus(page, 'controller')).build, report.to);
   await verifyProfiles();
   assert.deepEqual(errors, []);

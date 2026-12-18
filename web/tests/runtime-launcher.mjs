@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
@@ -62,6 +63,7 @@ try {
       const page = await context.newPage(); page.on('pageerror', error => row.pageErrors.push(String(error)));
       page.on('console', message => { if (['warning', 'error'].includes(message.type())) row.consoleObservations.push({ type: message.type(), text: message.text() }); });
       equal((await page.goto(origin + '/')).status(), 200, 'real launcher opens');
+      await webTools(page);
       await page.locator('[data-nav="settings"]').click(); await page.locator('#language').selectOption('en');
       await page.waitForFunction(() => document.documentElement.lang === 'en');
       await page.locator('[data-nav="workspace"]').click(); await page.locator('#open-playground').click(); await page.locator('#open-playground').click();

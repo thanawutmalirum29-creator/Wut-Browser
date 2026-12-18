@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox } from 'playwright';
 import { createServer } from 'node:http';
@@ -98,6 +99,7 @@ try {
       context.on('page', page => page.on('pageerror', error => result.pageErrors.push(String(error))));
       const page = await context.newPage();
       equal((await page.goto(origin + '/')).status(), 200, 'actual app loads on the canonical root');
+      await webTools(page, true);
       await page.waitForFunction(() => document.querySelector('#pwa-status')?.textContent.includes('App shell ready offline'), null, { timeout: 45_000 });
       const cached = await page.evaluate(async ({ cacheName }) => {
         const cache = await caches.open(cacheName);

@@ -36,6 +36,13 @@
     return ''
   }
   let url = https(params.get('url')), title = '', state = 'Offline'
+  // A running game must keep the same layout through splits, sign-in redirects
+  // and keyboard changes. The receiver letterboxes and maps touches separately.
+  const isGame = value => !!value && /(^|\.)wolvesville\.com$/.test(new URL(value).hostname)
+  const gamePresets = [[360,800],[360,640],[400,720],[800,360]]
+    .map(([width,height]) => Object.freeze({width,height, fixed:true}))
+  let fixedGame = isGame(url) || params.get('game') === '1'
+  let gameView = gamePresets.find(p => fixedGame && p.width+'x'+p.height === params.get('preset')) || gamePresets[0]
   let host, alternate, endpoints = [], session, seq = 0, known, latency
   let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve(), pendingActions = 0
   // A 410 ends automatic retries, including wakes from layout and visibility.
@@ -53,6 +60,8 @@
   // CSS pixels, not device pixels. Keep the full aspect ratio when a large
   // pane exceeds the Host's compositor budget. Ignore hidden/zero-sized panes.
   const paneSize = () => {
+    // Send the game size even for the first open in a hidden/background tab.
+    if (fixedGame) return gameView
     const [w,h] = smart.fit(stage.clientWidth,stage.clientHeight)
     if (!w || !h || !visible()) return
     const scale = Math.min(2048 / Math.max(w, h), Math.sqrt(2400000 / (w * h)),
@@ -142,9 +151,9 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = ['Web 0.5.2 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.5.3 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
-    $('#refit').hidden = !autoFit
+    $('#refit').hidden = !autoFit || fixedGame
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
   }
   $('#refit').textContent = tr('Retry Auto Fit', 'ปรับภาพให้พอดีอีกครั้ง')
@@ -245,11 +254,12 @@
   const desktop = location.protocol === 'wut:' && window.parent !== window ? window.parent.wutDesktop : null
   const persist = async () => {
     if (closed) return
+    if (session && fixedGame) session.gameSize = gameView
     if (desktop) return desktop.saveSession(id, session).catch(() => false)
     try { storage().setItem(storeKey, JSON.stringify(session)) } catch {}
   }
   const smart = WutStreamControls.create({
-    tr, session:()=>session, website:()=>url, active:visible, save:persist,
+    tr, session:()=>session, website:()=>url, fixedGame:()=>fixedGame, active:visible, save:persist,
     setVideo:()=>{ if (connected) void quality({fps:1}) },
     wake:()=>{ known=undefined; resize(); invalidate() }
   })
@@ -257,6 +267,12 @@
   const emit = data => {
     inputNotice()
     if (https(data?.url)) url = https(data.url)
+    if (!fixedGame && isGame(url)) {
+      fixedGame = true
+      if (session) void persist()
+      smart.viewportChanged()
+      resize()
+    }
     if (typeof data?.title === 'string') title = data.title.replace(/[\p{C}]/gu, '').slice(0, 160)
     const detail = info()
     const stamp = JSON.stringify(detail)
@@ -275,7 +291,7 @@
     const rtt = live && now-latencyAt < sampleWindow ? latency : undefined
     const metrics = [tr('Receiver · current visit', 'เครื่องนี้ · รอบปัจจุบัน')]
     const summary = [detail.host, label(state)]
-    if (autoFit && fitted) metrics.push('Auto Fit · ' + fitted.width + ' × ' + fitted.height + ' CSS px')
+    if (autoFit && fitted) metrics.push((fixedGame ? tr('Fixed','คงที่') : 'Auto Fit') + ' · ' + fitted.width + ' × ' + fitted.height + ' CSS px')
     if (elapsed >= 1) {
       metrics.push(Math.floor(elapsed) + tr(' s · reconnects ', ' วินาที · ต่อใหม่ ') + network.reconnects)
       metrics.push(tr('Mean payload ', 'ข้อมูลเฉลี่ย ') + '↓ ' + ((inbound + rtcBytes) * 8 / elapsed / 1000).toFixed(1) +
@@ -715,6 +731,8 @@
       if (session && (session.requested !== requested || !validHost(session.host) ||
           (requested !== 'auto' && requested !== session.host) || typeof session.opened !== 'boolean' ||
           !/^[0-9a-f]{64}$/.test(session.token))) return status('Invalid session')
+      const savedSize = gamePresets.find(size => sameSize(size, session?.gameSize))
+      if (savedSize) { gameView = savedSize; fixedGame = true }
       // Once enrolled, never send a private tab token through a public fallback.
       if (!session || session.direct) {
         direct = await window.WutDirect?.('select', session?.host || requested)
@@ -1033,7 +1051,27 @@
     }
   }
 
-  window.wutTab = { info, roomReady, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
+  // Only a deliberate size choice changes the game's logical viewport.
+  function setGameSize(width, height) {
+    const next = gamePresets.find(size => sameSize(size,{width,height}))
+    if (!next || !connected || !session || !autoFit || closed || retired) return false
+    if (fixedGame && sameSize(gameView,next)) return true
+    gameView = next
+    fixedGame = true
+    session.gameSize = next
+    void persist()
+    smart.viewportChanged()
+    resize()
+    return true
+  }
+  // The parent uses the same RoomVision classifier as the Android client.
+  // It may only submit one normalized tap on a ready, visible game frame.
+  const roomTap = (x,y) => {
+    if (!roomReady() || !$('#details').hidden || !/^https:\/\/(?:www\.)?wolvesville\.com\//i.test(url) ||
+        ![x,y].every(n => Number.isFinite(n) && n >= 0 && n <= 1)) return Promise.resolve(false)
+    return control({op:'game', type:'tap', x, y})
+  }
+  window.wutTab = { info, roomReady, roomTap, gameSize:()=> fixedGame ? gameView : null, setGameSize, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality(change = {},deferred = false) {

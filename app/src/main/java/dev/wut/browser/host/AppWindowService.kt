@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
-internal data class Launchable(val label: String, val installed: Long)
+internal data class Launchable(val label: String, val installed: Long, val game: Boolean = false)
 
 /** The owner picks from launcher apps only. No system UI, home, Wut or arbitrary intents. */
 internal fun launchableApps(context: Context): Map<String, Launchable> {
@@ -40,7 +40,8 @@ internal fun launchableApps(context: Context): Map<String, Launchable> {
             runCatching {
                 val name = activity.applicationInfo.loadLabel(pm).toString()
                     .filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }.trim().take(48)
-                pkg to Launchable(name.ifBlank { pkg },pm.getPackageInfo(pkg,0).lastUpdateTime)
+                pkg to Launchable(name.ifBlank { pkg },pm.getPackageInfo(pkg,0).lastUpdateTime,
+                    activity.applicationInfo.category == ApplicationInfo.CATEGORY_GAME)
             }.getOrNull()
         }.toMap()
 }
@@ -131,21 +132,24 @@ class AppWindowService : AccessibilityService() {
                 else -> return false
             }
             var remaining = 512
-            fun find(node: AccessibilityNodeInfo, depth: Int): AccessibilityNodeInfo? {
-                if (--remaining < 0 || depth > 28 || node.windowId != frame.window ||
-                    node.packageName?.toString() != pkg || !node.isVisibleToUser || !node.isEnabled ||
-                    node.isPassword || node.isAccessibilityDataSensitive) return null
+            fun eligible(node: AccessibilityNodeInfo): Boolean {
+                if (node.windowId != frame.window || node.packageName?.toString() != pkg ||
+                    !node.isVisibleToUser || !node.isEnabled || node.isPassword || node.isAccessibilityDataSensitive) return false
                 val rect = Rect().also(node::getBoundsInWindow)
-                if (!rect.contains((x*frame.width).toInt(), (y*frame.height).toInt())) return null
+                return rect.contains((x*frame.width).toInt(), (y*frame.height).toInt())
+            }
+            fun find(node: AccessibilityNodeInfo, depth: Int): AccessibilityNodeInfo? {
+                if (--remaining < 0 || depth > 28 || !eligible(node)) return null
                 for (i in minOf(node.childCount,remaining) - 1 downTo 0) {
                     find(node.getChild(i) ?: continue,depth+1)?.let { return it }
                 }
                 return node.takeIf { it.actionList.any { item -> item.id == action } }
             }
             val node = find(window.root ?: return false,0) ?: return false
-            return ready && allowedWindow(pkg)?.id == frame.window && node.refresh() &&
-                node.packageName?.toString() == pkg && !node.isPassword && !node.isAccessibilityDataSensitive &&
-                node.performAction(action)
+            // The view can move, disappear or lose its action during traversal.
+            if (!node.refresh() || !eligible(node) || node.actionList.none { it.id == action }) return false
+            val current = allowedWindow(pkg)?.takeIf { it.id == frame.window } ?: return false
+            return bounds == Rect().also(current::getBoundsInScreen) && valid(pkg) && node.performAction(action)
         }
     }
 }

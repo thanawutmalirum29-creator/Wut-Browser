@@ -80,12 +80,23 @@ internal class PrivateHost(
         sharing = null
     }
 
-    /** Called only by the private owner receiver. A tab request cannot grant app access. */
-    fun allowApps(handle: String, selection: String, control: Boolean) {
+    /** Only the private owner receiver can choose apps and grant access. */
+    fun allowApps(handle: String, selection: String, control: Boolean, remember: Boolean = false) {
         if (android.os.Build.VERSION.SDK_INT < 34) return
-        val device = grants.devices[handle]?.takeUnless { it.paused } ?: return
-        val service = AppWindowService.current ?: return
-        runCatching {
+        if (handle.isEmpty()) {
+            if (!remember || !grants.reusable) return
+        } else if (grants.devices[handle]?.paused != false) return
+        val approved = bindApps(handle,selection,control,remember) ?: return
+        stopApps()
+        if (handle.isNotEmpty()) sharing = approved
+        grants.appApproval = if (remember) PeerGrants.AppApproval(handle,selection,control) else null
+        scope.launch { runCatching { persist() } }
+    }
+
+    private fun bindApps(handle: String, selection: String, control: Boolean, remembered: Boolean): AppShare? {
+        if (android.os.Build.VERSION.SDK_INT < 34) return null
+        val service = AppWindowService.current ?: return null
+        return runCatching {
             val packages = JSONObject(selection)
             require(packages.length() in 1..24)
             val approved = launchableApps(context).filter { (pkg,app) ->
@@ -94,9 +105,14 @@ internal class PrivateHost(
             require(approved.size == packages.length())
             val windows = service.bindApps(approved)
             require(windows.ready)
-            stopApps()
-            sharing = AppShare(device.handle, approved.mapValues { it.value.label },control,windows,SystemClock::elapsedRealtime)
-        }
+            AppShare(handle, approved.mapValues { it.value.label },control,windows,remembered,SystemClock::elapsedRealtime)
+        }.getOrNull()
+    }
+
+    private fun listedApps(handle: String): AppShare? {
+        share?.let { return it.takeIf { row -> row.owner == handle } }
+        val grant = grants.appApproval?.takeIf { it.device == handle } ?: return null
+        return bindApps(handle,grant.packages,grant.control,true)?.also { sharing = it }
     }
     private var addresses = emptyList<String>()
     private var lastCpu = android.os.Process.getElapsedCpuTime()
@@ -195,7 +211,9 @@ internal class PrivateHost(
     }
 
     private fun info(handle: String) = tabs.availability().put("id", grants.id).put("name", name).put("status", "Online")
-        .put("appShare", share?.takeIf { it.owner == handle }?.mode ?: if (android.os.Build.VERSION.SDK_INT >= 34) "off" else "unsupported")
+        .put("appShare", share?.takeIf { it.owner == handle }?.mode ?:
+            grants.appApproval?.takeIf { it.device == handle }?.let { if (it.control) "control" else "view" }
+            ?: if (android.os.Build.VERSION.SDK_INT >= 34) "off" else "unsupported")
         .put("rtc", false).put("gameScreens", true)
         .put("platform", "Android").put("cores", Runtime.getRuntime().availableProcessors())
 
@@ -222,7 +240,7 @@ internal class PrivateHost(
                 val body = req.body
                 when {
                     req.paired -> {
-                        invitation = null
+                        if (!grants.reusable) invitation = null
                         syncRelay()
                         persist()
                         require(grants.devices[device.handle] === device && !device.paused)
@@ -233,7 +251,8 @@ internal class PrivateHost(
                         (screens ?: throw HostRejection("denied")).execute(req, grants, persist)
                     }
                     body.getString("op") == "sharedApp" -> withTimeout(6000) {
-                        (share ?: throw HostRejection("denied")).execute(req,grants,persist)
+                        val apps = if (body.optString("action") == "list") listedApps(device.handle) else share
+                        (apps ?: throw HostRejection("denied")).execute(req,grants,persist)
                     }
                     else -> withTimeout(16000) { tabs.executePeer(req, grants, receipt, persist) }
                 }
@@ -252,7 +271,10 @@ internal class PrivateHost(
     }
 
     private fun issue() {
-        invitation = runCatching { grants.invite(addresses, relay != null, relay?.let(PeerWire::hash)) }.getOrNull()
+        invitation = runCatching {
+            if (grants.reusable) grants.refreshInvite(addresses, relay != null, relay?.let(PeerWire::hash))
+            else grants.invite(addresses, relay != null, relay?.let(PeerWire::hash))
+        }.getOrNull()
         syncRelay()
     }
 
@@ -264,8 +286,14 @@ internal class PrivateHost(
                 done()
             }
             "invite" -> scope.launch {
-                addresses = withContext(Dispatchers.IO) { runCatching { PeerWire.candidates() }.getOrDefault(emptyList()) }
+                if (grants.reusable) {
+                    stopApps()
+                    stopScreens()
+                    grants.devices.keys.toList().forEach(tabs::disconnect)
+                }
+                grants.replaceInvitation()
                 issue()
+                persist()
                 done()
             }
             "relay" -> {
@@ -277,8 +305,11 @@ internal class PrivateHost(
                 relay = approved.ifEmpty { null }
                 relayReady = false
                 grants.forgetInvite()
+                grants.appApproval = null
+                stopApps()
                 invitation = null
                 routeChange = scope.launch {
+                    persist()
                     registration?.cancelAndJoin()
                     ensureActive()
                     relay?.let { origin -> registration = scope.launch { serveRelay(origin) } }
@@ -294,7 +325,10 @@ internal class PrivateHost(
                 if (sharing?.owner == value) stopApps()
                 device.paused = action != "resume"
                 if (device.paused) tabs.disconnect(value)
-                if (action == "revoke") grants.devices.remove(value)
+                if (action == "revoke") {
+                    grants.revoke(value)
+                    if (grants.reusable) issue()
+                }
                 syncRelay()
                 scope.launch { runCatching { persist() }.onSuccess { done() } }
             }
@@ -329,11 +363,14 @@ internal class PrivateHost(
             .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
         return tabs.availability().put("name", name).put("devices", devices).put("tabs", tabs.describe())
             .put("appService", android.os.Build.VERSION.SDK_INT >= 34 && AppWindowService.current != null)
-            .put("appOwner", share?.owner).put("appMode", share?.mode)
+            .put("appOwner", share?.owner ?: grants.appApproval?.device)
+            .put("appMode", share?.mode ?: grants.appApproval?.let { if (it.control) "control" else "view" })
+            .put("rememberApps", grants.appApproval != null)
             .put("battery", battery).put("displays", tabs.count).put("dormant", tabs.resting)
             .put("frames", totalFrames).put("fps", fps).put("upMs", elapsed-startedAt)
             .put("dashboard", tabs.dashboard())
-            .put("code", invitation.takeIf { now < grants.expires }).put("expires", grants.expires)
+            .put("code", invitation.takeIf { grants.reusable || now < grants.expires }).put("expires", grants.expires)
+            .put("reusable",grants.reusable)
             .put("peerId", grants.id).put("relayOrigin",relay.orEmpty())
             .put("checks", checks).put("listening", healthy).put("problem", lastProblem?.name)
             .put("ipv4", addresses.count { ':' !in it }).put("ipv6", addresses.count { ':' in it })
@@ -350,12 +387,14 @@ internal class PrivateHost(
         scope.cancel()
         listener.close()
         clients.forEach { runCatching { it.close() } }
-        grants.forgetInvite()
+        if (!grants.reusable) grants.forgetInvite()
         invitation = null
     }
 
     override fun close() {
         releaseForRestart()
+        grants.forgetInvite()
+        grants.appApproval = null
         grants.devices.clear()
     }
 }

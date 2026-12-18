@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '9d282bd1197eb72051271308d1717edb3375e438' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.0] Reuse shared screens and fit Android game panes')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'd13797687eec82d165c13cb592ce31998137f85f' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.3] Fix game viewports and share selected Android apps with paired receivers')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

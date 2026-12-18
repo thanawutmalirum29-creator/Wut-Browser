@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox } from 'playwright';
 import { createServer } from 'node:http';
@@ -69,6 +70,7 @@ try {
     const page=await context.newPage();page.on('pageerror',e=>result.pageErrors.push(String(e)));
     try {
       const response=await page.goto(origin+'/');equal(response.status(),200,'product responds 200');
+      await webTools(page, true);
       await wait(async()=>await page.locator('.card').count()===1 && await page.locator('.card h3').innerText()==='Wolvesville','initial saved card rendered');
       equal(await page.locator('.card h3').innerText(),'Wolvesville','only requested official game is seeded');
       equal(await page.locator('[data-launch="wolvesville"]').getAttribute('href'),'https://www.wolvesville.com/?play','actual official URL');

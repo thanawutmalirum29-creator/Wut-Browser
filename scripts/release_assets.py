@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from android_versions import VERSION
+from android_versions import CODE, VERSION
 from apk_delta import MANIFEST, VARIANTS, filename
 from desktop_evidence import WEB_ARCHIVE, package_names
 from merge_evidence import REPO, check, digest, one
@@ -40,7 +40,7 @@ def inventory(directory, *, package_only=False):
         "production-network-security.json", "controlled-device-evidence.zip", "release-build-reports.zip",
     ])
     if package_only:
-        check(VERSION == "0.5.0", "Packaging exception is restricted to 0.5.0")
+        check((VERSION, CODE) == ("0.5.3", 29), "Packaging exception is restricted to 0.5.3")
         expected -= {"signed-upgrade.json", "signed-upgrade-evidence.zip", "controlled-device-evidence.zip",
                      "release-build-reports.zip"}
     files = list(directory.iterdir())

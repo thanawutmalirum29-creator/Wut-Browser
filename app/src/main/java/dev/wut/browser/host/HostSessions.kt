@@ -1,5 +1,7 @@
 package dev.wut.browser.host
 
+import dev.wut.browser.core.isKnownGameUrl
+
 import java.security.MessageDigest
 import kotlin.math.roundToInt
 import java.util.UUID
@@ -13,18 +15,22 @@ import org.json.JSONObject
 internal data class HostViewport(val width: Int, val height: Int) {
     companion object {
         val display = HostViewport(1280, 720)
+        val game = HostViewport(360, 800)
+        val presets = listOf(game, HostViewport(360,640), HostViewport(400,720), HostViewport(800,360))
 
         fun from(view: JSONObject): HostViewport {
             val w = view.get("width") as Int
             val h = view.get("height") as Int
             require(w in 64..2048 && h in 64..2048 && w * h <= 2_400_000 && w <= h * 8 && h <= w * 8)
+            if (view.optBoolean("fixed")) require(HostViewport(w,h) in presets)
+            if (w == game.width && h == game.height) return game
             val scale = minOf(1.0, display.width.toDouble() / w, display.height.toDouble() / h)
             return HostViewport((w * scale).roundToInt(), (h * scale).roundToInt())
         }
     }
 
     fun image(limit: Int): HostViewport {
-        val output = minOf(limit, height)
+        val output = minOf(limit, height, display.height)
         return HostViewport((width.toDouble() * output / height).roundToInt().coerceAtLeast(1), output)
     }
 
@@ -59,14 +65,20 @@ internal class HostRejection(val code: String) : Exception()
 internal class HostSessions(
     private val now: () -> Long,
     private val mode: HostMode = HostMode.FULL,
-    private val create: (profile: String, height: Int, url: String) -> HostPage,
+    private val create: (profile: String, height: Int, url: String, viewport: HostViewport?) -> HostPage,
 ) : AutoCloseable {
+    constructor(now: () -> Long, mode: HostMode = HostMode.FULL,
+        create: (String, Int, String) -> HostPage) : this(now, mode, { profile, height, url, _ ->
+            create(profile, height, url)
+        })
+
     private inner class Tab(val page: HostPage, var seen: Long, val owner: String, val profile: String,
         val tabId: String, var height: Int, var viewport: HostViewport? = null) {
         val sentFrames = SentFrames(now)
         val video = TabVideo(now)
         val videoSize get() = (viewport ?: HostViewport.display).videoSize(height)
         var muted = false
+        var fixedGame = isKnownGameUrl(page.url)
         val queue = Mutex()
         val capture = Mutex()
         var seq = 0L
@@ -87,7 +99,7 @@ internal class HostSessions(
     private fun record(key: String, t: Tab) =
         JSONObject().put("session", key).put("owner", t.owner)
             .put("id", t.tabId).put("profile", t.profile).put("url", t.page.url)
-            .put("height", t.height).put("seq", t.seq).put("muted", t.muted).apply {
+            .put("fixedGame",t.fixedGame).put("height", t.height).put("seq", t.seq).put("muted", t.muted).apply {
                 t.viewport?.let { put("view", JSONObject().put("width", it.width).put("height", it.height)) }
             }
 
@@ -169,13 +181,13 @@ internal class HostSessions(
     // an anonymous gateway. Profile-capable providers isolate every tab.
     private var compatibilityOwner: String? = null
 
-    private fun newPage(owner: String, profile: String, height: Int, url: String): HostPage {
+    private fun newPage(owner: String, profile: String, height: Int, url: String, viewport: HostViewport?): HostPage {
         if (mode == HostMode.COMPAT) {
             if (!PeerWire.hex.matches(owner) || (compatibilityOwner != null && compatibilityOwner != owner))
                 throw HostRejection("denied")
             compatibilityOwner = owner
         }
-        return create(profile, height, url)
+        return create(profile, height, url, viewport)
     }
 
     private fun website(task: JSONObject) = task.getString("url").also { require(HostEgress.allowed(it)) }
@@ -250,7 +262,7 @@ internal class HostSessions(
         require(session.matches(Regex("[0-9a-f]{64}")))
         val op = task.getString("op")
         if (stopped || ended.containsKey(session)) throw HostRejection("gone")
-        val viewport = if (op in listOf("open", "quality") && !task.isNull("view"))
+        val requestedView = if (op in listOf("open", "quality") && !task.isNull("view"))
             HostViewport.from(task.getJSONObject("view")) else null
         val tab = tabs[session] ?: run {
             val saved = dormant[session]
@@ -275,9 +287,12 @@ internal class HostSessions(
                 if (op !in listOf("open", "frame")) throw HostRejection("recovering")
                 val profile = saved.getString("profile")
                 val h = saved.getInt("height")
-                val view = saved.optJSONObject("view")?.let { HostViewport.from(it) }
-                val page = newPage(owner, profile, h, website(saved))
+                val savedView = saved.optJSONObject("view")?.let { HostViewport.from(it) }
+                val view = if (saved.optBoolean("fixedGame") && savedView in HostViewport.presets) savedView
+                    else if (isKnownGameUrl(website(saved))) HostViewport.game else savedView
+                val page = newPage(owner, profile, h, website(saved), view)
                 Tab(page, now(), owner, profile, saved.getString("id"), h, view).also {
+                    if (saved.optBoolean("fixedGame")) it.fixedGame = true
                     it.seq = saved.getLong("seq")
                     it.muted = saved.optBoolean("muted")
                     if (view != null) page.resize(h,view)
@@ -288,8 +303,16 @@ internal class HostSessions(
                 if (op != "open") throw HostRejection("gone")
                 val profile = "host-${UUID.randomUUID()}"
                 val h = height(task)
-                val page = newPage(owner, profile, h, website(task))
-                Tab(page, now(), owner, profile, task.optString("id"), h).also { tabs[session] = it }
+                val url = website(task)
+                // Page construction can start scripts synchronously. Apply the
+                // preset before the first navigation, including after a restart.
+                val initial = when {
+                    task.optJSONObject("view")?.optBoolean("fixed") == true -> requestedView
+                    isKnownGameUrl(url) -> HostViewport.game
+                    else -> requestedView
+                }
+                val page = newPage(owner, profile, h, url, initial)
+                Tab(page, now(), owner, profile, task.optString("id"), h, initial).also { tabs[session] = it }
             }
         }
         if (tab.owner != owner) throw HostRejection("gone")
@@ -344,6 +367,14 @@ internal class HostSessions(
                 val response = JSONObject()
                 when (op) {
                     "open", "quality" -> {
+                        val manual = task.optJSONObject("view")?.optBoolean("fixed") == true
+                        if (manual) require(requestedView in HostViewport.presets)
+                        val fixed = manual || tab.fixedGame || isKnownGameUrl(page.url)
+                        val viewport = when {
+                            manual || !fixed -> requestedView
+                            tab.fixedGame -> tab.viewport?.takeIf { it in HostViewport.presets } ?: HostViewport.game
+                            else -> HostViewport.game
+                        }
                         val h = height(task)
                         val video = if (op == "quality" && task.has("prepareVideo")) {
                             val fps = task.get("prepareVideo") as Int
@@ -353,11 +384,21 @@ internal class HostSessions(
                         } else null
                         tab.video.stop()
                         if (op == "quality" || viewport != null) page.resize(h, viewport)
+                        tab.fixedGame = fixed
                         tab.height = h
                         if (viewport != null) tab.viewport = viewport
                         if (video != null) response.put("videoId", tab.video.prepare(video))
                     }
-                    "navigate" -> page.navigate(website(task))
+                    "navigate" -> {
+                        val url = website(task)
+                        if (!tab.fixedGame && isKnownGameUrl(url)) {
+                            tab.video.stop()
+                            page.resize(tab.height, HostViewport.game)
+                            tab.viewport = HostViewport.game
+                            tab.fixedGame = true
+                        }
+                        page.navigate(url)
+                    }
                     "back", "forward", "reload" -> page.history(op)
                     "control" -> return@withLock control(tab, task)
                     else -> throw HostRejection("invalid")

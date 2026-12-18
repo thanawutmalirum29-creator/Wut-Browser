@@ -1,3 +1,9 @@
+# Wut Browser 0.5.3 · [PR #57](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/57)
+
+Web/PWA opens in the tab view and preserves each game's viewport when the layout changes. WUT2 supports reusable invitations, individual revocation and resuming an interrupted pairing. Android 14+ hosts can grant view or control access to selected apps per receiver. Custom game surfaces can lack accessible actions.
+
+Use the [release controls](docs/RELEASE_PIPELINE.md) for Android 0.5.2 (28) → 0.5.3 (29). The owner approved packaging only for this release. App tests, timed Cloud Play and the signed install-over were skipped in the release workflow. Verify signing, package digests, GitHub Latest and the live Web archive. The [physical device checklist](docs/PR57_DEVICE_CHECKS.md) is for after publication.
+
 # Wut Browser 0.5.2 · QR pairing
 
 The primary site forwards sealed WUT2 requests to its fixed relay through a same-origin Pages Function. Web pairing handles a starting host or a lost acknowledgement. Desktop sends the same binary media type as Android. The scanner Worker can also accept older Desktop requests. Its deployment is independent of Pages.

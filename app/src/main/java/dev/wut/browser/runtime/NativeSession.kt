@@ -1,6 +1,7 @@
 package dev.wut.browser.runtime
 
 import dev.wut.browser.core.UrlPolicy
+import dev.wut.browser.host.HostViewport
 import dev.wut.browser.host.PeerWire
 import org.json.JSONArray
 import org.json.JSONObject
@@ -35,8 +36,9 @@ internal class NativeSession(private val binding: NativeBinding, private val url
     fun open() {
         seq = null
         videoId = null
+        val view = HostViewport.game
         val reply = call("open", JSONObject().put("url", url).put("height", height).put("fps",1)
-            .put("view", JSONObject().put("width",360).put("height",800)))
+            .put("view", JSONObject().put("width",view.width).put("height",view.height)))
         val last = reply.getLong("seq")
         // A lost acknowledgement must never cause a queued gesture to be sent twice.
         require(last in highest..9007199254740991L)

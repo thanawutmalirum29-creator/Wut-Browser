@@ -1,5 +1,7 @@
 // Change only grid tracks and CSS order. Moving an iframe in the DOM reloads
 // its document in Safari, disconnecting input and live game state.
+import type { Workspace } from './workspaces';
+
 type Panes = Map<string, HTMLElement>;
 type Layout = { count: number; order: string[]; ratio: number };
 const layouts = new WeakMap<Panes, Layout>();
@@ -82,5 +84,20 @@ export function splitControls(current: () => Panes, focus: (id: string) => void)
     if (state.count === 1) state.count = 0;
     focus('');
   };
-  return { show, all() { layout(current()).count = 0; focus(''); } };
+  function snapshot(selected:string): Workspace {
+    const {order, count, ratio} = layout(current());
+    return {ids: selected ? [selected] : order.slice(0, count || order.length), ratio};
+  }
+  function restore(space:Workspace) {
+    const panes = current();
+    const state = layout(panes);
+    const ids = space.ids.filter(id => panes.has(id));
+    if (!ids.length) return;
+    const chosen = new Set(ids);
+    state.order = [...ids,...state.order.filter(id=>!chosen.has(id))];
+    state.count = ids.length;
+    state.ratio = space.ratio;
+    focus(ids.length === 1 ? ids[0] : '');
+  }
+  return { show, snapshot, restore, all() { layout(current()).count = 0; focus(''); } };
 }

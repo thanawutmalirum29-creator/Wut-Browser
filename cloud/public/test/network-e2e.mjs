@@ -1,6 +1,7 @@
 // Web Edition, the actual gateway, outbound host and sandboxed Chromium.
 // Only the game origin and the poor network are fixtures. Never write tokens,
 // request bodies, screenshots or user-entered text to a CI artifact.
+import { webTools } from '../../../web/tests/helpers/web-tools.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { once } from 'node:events'
@@ -149,6 +150,7 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
     const errors = []
     client.on('pageerror', e => errors.push(e.message))
     await client.goto(app.origin)
+    await webTools(client, true)
     await client.waitForSelector('#compute-source option[data-device]', { state: 'attached' })
     assert.equal(await client.locator('#compute-source option[data-device]').getAttribute('value'), machine.id)
     async function open(target, count) {

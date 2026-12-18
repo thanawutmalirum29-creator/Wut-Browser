@@ -13,7 +13,7 @@ export function appButton(host: string, name: string, device: string, mode: stri
     b.onclick = click;
     return b;
   };
-  const entry = button(tr('Open shared apps', 'เข้าแอปที่แชร์'), show);
+  const entry = button(tr('Play host apps', 'เล่นแอปบนโฮสต์'), show);
   entry.className = 'primary app-entry';
   function show() {
     const dialog = document.createElement('dialog');
@@ -54,8 +54,8 @@ export function appButton(host: string, name: string, device: string, mode: stri
       window.removeEventListener('pagehide',close);
     };
     const current = (n: number) => dialog.open && !document.hidden && epoch === n;
-    const waiting = tr('On Android, go to Cloud Host → Manage host → Paired devices. Match the code above, choose Share apps with this device, then allow opening and control.',
-      'บน Android เปิด Cloud Host → จัดการโฮสต์ → อุปกรณ์ที่จับคู่ ตรวจรหัสด้านบนแล้วกด “แชร์แอปให้เครื่องนี้” เลือกแอปและเปิด “อนุญาตให้เปิดและควบคุม”');
+    const waiting = tr('On Android, go to Cloud Host → Manage host → Paired devices. Match the code above, choose Share apps with this device, then choose view only or control.',
+      'บน Android เปิด Cloud Host → จัดการโฮสต์ → อุปกรณ์ที่จับคู่ ตรวจรหัสด้านบนแล้วกด “แชร์แอปให้เครื่องนี้” เลือกแอป แล้วเลือกให้ดูอย่างเดียวหรือให้ควบคุม');
     function retry(error: string) {
       leave();
       message.textContent = error;
@@ -77,6 +77,22 @@ export function appButton(host: string, name: string, device: string, mode: stri
         const allow = data.mode==='control';
         message.textContent = allow ? tr('Choose an app to open on the host.','เลือกแอปเพื่อเปิดบนเครื่องโฮสต์')
           : tr('View only. The owner must open the app first.','ดูอย่างเดียว เจ้าของต้องเปิดแอปก่อน');
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.placeholder = tr('Find game or app','ค้นหาเกมหรือแอป');
+        search.setAttribute('aria-label',search.placeholder);
+        if (data.apps.length > 4) {
+          const empty = document.createElement('p');
+          empty.setAttribute('role','status');
+          empty.textContent = tr('No matching apps','ไม่พบแอปที่ตรงกัน');
+          empty.hidden = true;
+          list.append(search,empty);
+          search.oninput = () => {
+            const query = search.value.trim().toLowerCase();
+            for (const b of list.querySelectorAll('button')) b.hidden = !b.textContent?.toLowerCase().includes(query);
+            empty.hidden = !!list.querySelector('button:not([hidden])');
+          };
+        }
         for (const app of data.apps) {
           if (!valid(app.id) || typeof app.name !== 'string') throw Error();
           list.append(button(app.name.slice(0,64),()=>void launch(app,data.lease,allow)));
@@ -88,7 +104,7 @@ export function appButton(host: string, name: string, device: string, mode: stri
       list.replaceChildren();
       message.textContent = tr('Opening…','กำลังเปิด…');
       back.hidden = false;
-      const gone = tr('Check the connection and app permission on the host.','ตรวจการเชื่อมต่อและสิทธิ์แชร์แอปที่โฮสต์');
+      const gone = tr('Stream ended. Check the host is unlocked, connected and still sharing.','สตรีมสิ้นสุด ตรวจว่าโฮสต์ปลดล็อกแล้ว เชื่อมต่ออยู่ และยังอนุญาตให้แชร์');
       try {
         const opened = await call('open',{lease,app:app.id}) as {stream: string};
         if (!valid(opened.stream)) throw Error();
@@ -101,24 +117,31 @@ export function appButton(host: string, name: string, device: string, mode: stri
         img.hidden = true;
         picture = img;
         list.append(img);
-        const help = control ? tr('Tap a button, hold or swipe to scroll.','แตะปุ่ม กดค้าง หรือปัดเพื่อเลื่อน')
+        const help = control ? tr('Tap, hold or scroll Android controls. Canvas or SurfaceView games may not support input.','แตะ กดค้าง หรือเลื่อนปุ่มที่ Android ตรวจพบ เกมบน Canvas หรือ SurfaceView อาจไม่รองรับ')
           : tr('View only','ดูอย่างเดียว');
-        let token = '', busy = false, hint = '', hintUntil = 0;
+        let token = '', busy = false, hint = '', hintUntil = 0, imageUntil = 0;
         let start: {x:number,y:number,at:number,id:number}|undefined;
-        const clear = () => { token=''; img.hidden=true; img.removeAttribute('src'); start=undefined; };
+        const clear = () => {
+          clearTimeout(expires);
+          token=''; img.hidden=true; img.removeAttribute('src'); start=undefined;
+        };
+        const expire = () => { clear(); message.textContent=gone; };
         img.oncontextmenu = e=>e.preventDefault();
         img.onpointerdown = e=>{
           if (!control || !token || busy || !e.isPrimary || e.button !== 0) return;
+          if (performance.now() >= imageUntil) { expire(); return; }
           img.setPointerCapture(e.pointerId);
           start = {x:e.clientX,y:e.clientY,at:performance.now(),id:e.pointerId};
         };
-        img.onpointercancel = () => { start = undefined; };
+        img.onpointercancel = img.onlostpointercapture = () => { start = undefined; };
         img.onpointerup = async e=>{
           if (!start || start.id!==e.pointerId || !current(n) || !token || busy) return;
+          if (performance.now() >= imageUntil) { expire(); return; }
           const p = start;
           start = undefined;
           const rect = img.getBoundingClientRect();
           const x = (p.x - rect.left)/rect.width, y = (p.y-rect.top)/rect.height;
+          if (!(x >= 0 && x < 1 && y >= 0 && y < 1)) return;
           const dy = e.clientY-p.y;
           const kind = Math.abs(dy)>22 ? dy<0 ? 'forward' : 'backward' : performance.now()-p.at>520 ? 'hold' : 'tap';
           if (Math.abs(e.clientX-p.x)>24 && Math.abs(dy)<=22) return;
@@ -138,6 +161,9 @@ export function appButton(host: string, name: string, device: string, mode: stri
           if (!current(n)) return;
           if (start || busy) { timer = window.setTimeout(refresh,120); return; }
           try {
+            // The host's one-use token expires 4.5 s after capture. A slow
+            // network or a long press must not give an old image a fresh lease.
+            const until = performance.now()+4500;
             const next = await call('frame',binding) as {state:string,frame:string,jpeg:string};
             if (!current(n)) return;
             if (next.state==='ready' && valid(next.frame) && typeof next.jpeg==='string' && next.jpeg.length < 1_500_000) {
@@ -145,13 +171,16 @@ export function appButton(host: string, name: string, device: string, mode: stri
               decoded.src = 'data:image/jpeg;base64,' + next.jpeg;
               await decoded.decode();
               if (!current(n)) return;
-              if (!start && !busy) {
+              if (decoded.naturalWidth>960 || decoded.naturalHeight>960) throw Error();
+              if (performance.now()>=until) expire();
+              else if (!start && !busy) {
+                imageUntil=until;
                 img.src = decoded.src;
                 img.hidden=false;
                 token=next.frame;
                 message.textContent=performance.now()<hintUntil ? hint : app.name+' · '+help;
                 clearTimeout(expires);
-                expires=window.setTimeout(()=>{clear();message.textContent=gone;},4500);
+                expires=window.setTimeout(expire,until-performance.now());
               }
             } else if (next.state!=='wait') {
               clear();

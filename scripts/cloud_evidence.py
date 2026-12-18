@@ -5,8 +5,16 @@ import math
 from datetime import datetime
 from pathlib import Path
 
+from android_versions import CODE, VERSION
+
+
+def stable_minutes(version, code):
+    """Only the 0.5.3 release substitutes a ten-minute, eight-stream run."""
+    return (10,) if (version, code) == ("0.5.3", 29) else (30, 60, 120)
+
+
 SMOKE = (1, 2, 4, 6, 8)
-DURATIONS = {"smoke": (), "preview": (30, 60), "stable": (30, 60, 120)}
+DURATIONS = {"smoke": (), "preview": (30, 60), "stable": stable_minutes(VERSION, CODE)}
 
 
 def release_workload(channel):
@@ -24,6 +32,8 @@ def require_release_measurements(ci):
     require(ci["cloudEndurance"] == status, "Incorrect endurance declaration")
     if policy == "smoke":
         require(ci["baseChannel"] == "smoke", "Expected short Cloud qualification")
+    elif DURATIONS["stable"] == (10,):
+        require(ci["baseChannel"] == "stable", "A ten-minute Stable run is required")
     actual = sorted((row["streams"], row["minutes"]) for row in ci["cloudPlay"])
     require(actual == sorted(workloads(policy)), "Incomplete Cloud Play measurements")
 
@@ -159,7 +169,7 @@ def stage_image(evidence, main, output):
     import re
     from merge_evidence import digest, git
 
-    name = "wut-cloud-host-0.5.2.docker.tar.gz"
+    name = "wut-cloud-host-0.5.3.docker.tar.gz"
     require(evidence.run["head_sha"] == main and evidence.run["head_branch"] == "main" and
             evidence.run["event"] in ("push", "workflow_dispatch"), "Only a main image may be published")
     # Validate the export and restart from the same latest Host job.

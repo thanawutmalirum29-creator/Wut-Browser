@@ -12,7 +12,7 @@ interface LocalTab {
   status?: string; canGoBack?: boolean; canGoForward?: boolean;
 }
 type Control = Record<string, unknown>;
-type HostState = { code?: string; qr?: string; enabled: boolean; status: string; reason?: string };
+type HostState = { receivers?: {id:string;code:string}[]; code?: string; qr?: string; enabled: boolean; status: string; reason?: string };
 type Update = { available: boolean; verified: boolean; version: string; url?: string; reason?: string };
 type FullscreenState = { window: boolean; website: boolean };
 interface Desktop {
@@ -38,6 +38,7 @@ interface Desktop {
   onKeyboard(callback: (id: string, kind: string) => void): void;
   setHost(enabled: boolean): Promise<HostState>;
   inviteHost(): Promise<void>;
+  revokeHostDevice(device:string): Promise<void>;
   hostStatus(): Promise<HostState>;
   checkUpdates(): Promise<Update>;
   downloadUpdate(): Promise<void>;
@@ -46,6 +47,10 @@ interface Desktop {
 }
 type RemoteState = { url: string; title: string; host: string; status: string };
 interface Receiver {
+  roomReady(): boolean;
+  roomTap(x:number,y:number): Promise<boolean>;
+  gameSize(): {width:number;height:number}|null;
+  setGameSize(width:number,height:number): boolean;
   navigate(url: string): void;
   back(): void;
   forward(): void;
@@ -407,7 +412,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       if (online && h.peer && h.gameScreens && h.device) {
         row.append(gameButton(h.id, h.name, h.device, value => direct('gameScreens', value)));
       }
-      if (online && h.peer && h.appShare && h.device && !desktop) {
+      if (online && h.peer && h.appShare && h.device) {
         row.append(appButton(h.id, h.name, h.device, h.appShare, value => direct('sharedApp', value)));
       }
       row.append(use, test, edit, remove);
@@ -459,6 +464,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       get('.ready-actions').hidden = get('#test-host').hidden =
         !paired.some(h => h.id === lastTest && h.status === 'Online') || !hosts.some(h => h.id === lastTest);
     }
+    get('#host-apps-now').hidden = !paired.some(h => h.id===lastTest && h.appShare && h.status==='Online');
     showStatus();
   }
 
@@ -594,12 +600,22 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       pane.dataset.kind = 'embed';
       frame.setAttribute('credentialless', '');
       frame.sandbox.add('allow-scripts', 'allow-forms');
-      frame.src = url;
+      if (pane.dataset.game || pane.dataset.size) {
+        // Insert a sized, blank frame first. Fast cached documents can otherwise
+        // run their first script before Chromium commits the frame's bounds.
+        const [w,h] = (pane.dataset.size || '360x800').split('x');
+        frame.width = w; frame.height = h;
+        requestAnimationFrame(() => {
+          if (!frame.isConnected || frame.hasAttribute('src')) return;
+          frame.getBoundingClientRect();
+          frame.src = url;
+        });
+      } else frame.src = url;
     } else {
       pane.dataset.kind = 'cloud';
       cloud.set(id, { id, launcherId, target, url });
       if (!restored) save();
-      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(), host: target, url, id, toolbar: 'pane', lang: document.documentElement.lang });
+      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(), host: target, url, id, ...(pane.dataset.game ? {game:'1'} : {}), ...(pane.dataset.size ? {preset:pane.dataset.size} : {}), toolbar: 'pane', lang: document.documentElement.lang });
       frame.addEventListener('load', () => {
         const win = frame.contentWindow;
         if (!win?.wutTab) { failed(); return; }
@@ -686,7 +702,43 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     if (target) inspect(target.id);
     else report.begin();
   }
-  return { attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
+  function hostApps(preferred = picker.value) {
+    const rows = paired.filter(h => h.status === 'Online' && h.peer && h.device && h.appShare);
+    const requested = rows.find(h => h.id === preferred);
+    // An explicit game host can disappear from the saved list. Never open
+    // the only other available host in its place.
+    const pinned = validHost(preferred) && preferred !== 'auto';
+    if (!requested && (pinned || !rows.length)) {
+      if (pinned) get('#direct-status').textContent = document.documentElement.lang === 'th'
+        ? 'โฮสต์ที่เลือกไม่พร้อมแชร์แอป ตรวจการเชื่อมต่อและสิทธิ์ที่โฮสต์'
+        : 'The selected host cannot share apps. Check its connection and permissions.';
+      get<HTMLDetailsElement>('#cloud-play').open = true;
+      void refresh();
+      return;
+    }
+    const entry = (h:Host) => appButton(h.id,h.name,h.device!,h.appShare!,value => direct('sharedApp',value));
+    get<HTMLDetailsElement>('#cloud-play').open = false;
+    if (requested || rows.length === 1) { entry(requested ?? rows[0]).click(); return; }
+    const dialog = document.createElement('dialog');
+    dialog.className = 'room-dialog';
+    const title = document.createElement('h2');
+    title.textContent = document.documentElement.lang === 'th' ? 'เล่นแอปบนโฮสต์' : 'Play host apps';
+    dialog.append(title);
+    for (const row of rows) {
+      const button = document.createElement('button');
+      button.textContent = row.name + ' · ' + row.device;
+      button.onclick = () => { dialog.close(); entry(row).click(); };
+      dialog.append(button);
+    }
+    const close = document.createElement('button');
+    close.textContent = document.documentElement.lang === 'th' ? 'ปิด' : 'Close';
+    close.onclick = () => dialog.close();
+    dialog.append(close);
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+  return { hostApps, attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {
@@ -724,9 +776,15 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
   image.alt = 'QR';
   image.width = 264;
   const buttonInvite = document.createElement('button');
-  buttonInvite.textContent = document.documentElement.lang === 'th' ? 'สร้างรหัสและ QR ใหม่' : 'Generate code and QR';
-  buttonInvite.onclick = () => void bridge.inviteHost().then(() => setTimeout(refresh, 1300));
-  panel.append(image, code, buttonInvite);
+  buttonInvite.textContent = document.documentElement.lang === 'th' ? 'เปลี่ยน QR และตัดทุกเครื่อง' : 'Replace QR and revoke all';
+  buttonInvite.onclick = () => {
+    if (confirm(document.documentElement.lang === 'th' ? 'เปลี่ยน QR ตัดทุกเครื่อง และปิดแท็บของผู้รับทั้งหมดใช่ไหม' :
+      'Replace the QR, revoke every device and close all guest tabs?')) void bridge.inviteHost().then(() => setTimeout(refresh, 1300));
+  };
+  const receivers = document.createElement('div');
+  panel.append(image, code, buttonInvite, receivers);
+  let removing = false;
+  let receiverList = '';
   panel.hidden = true;
   status.after(panel);
   const render = (state: HostState) => {
@@ -734,6 +792,27 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
     image.hidden = code.hidden = !state.code;
     if (state.code !== code.value) code.value = state.code ?? '';
     if (state.qr && image.src !== state.qr) image.src = state.qr;
+    const thai = document.documentElement.lang === 'th';
+    const signature = JSON.stringify([state.receivers,thai]);
+    if (receiverList !== signature && !removing) {
+      receiverList = signature;
+      receivers.replaceChildren();
+      for (const device of state.receivers ?? []) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = (thai ? 'ลบเครื่องรับ ' : 'Remove receiver ') + device.code + ' · Web ' + device.id.slice(0,16);
+        remove.onclick = async () => {
+          if (removing || !confirm(thai ? 'ลบเครื่องนี้และเปลี่ยน QR หรือไม่ เครื่องอื่นยังใช้งานได้' :
+              'Remove this receiver and rotate the QR? Other paired devices retain access.')) return;
+          removing = true;
+          remove.disabled = true;
+          try { await bridge.revokeHostDevice(device.id); refresh(); }
+          catch { status.textContent = thai ? 'ยังยืนยันการลบไม่ได้' : 'Removal unconfirmed'; }
+          finally { removing = false; remove.disabled = false; }
+        };
+        receivers.append(remove);
+      }
+    }
     sharing.checked = state.enabled;
     status.textContent = [state.status, state.reason].filter(Boolean).join(' · ');
   };

@@ -11,7 +11,7 @@ for (const name of ['chromium','webkit']) test(name + ' · local keyboard, touch
   const build = await frozenBuild(resolve('dist'), await mkdtemp(dir + '/dist-'))
   const server = await staticOrigin(build)
   t.after(() => server.stop())
-  const browser = await engines[name].launch()
+  const browser = await engines[name].launch({executablePath:process.env['WUT_TEST_'+name.toUpperCase()+'_EXECUTABLE']})
   t.after(() => browser.close())
   const context = await browser.newContext({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 },
     locale: 'en-US', colorScheme: 'dark' })
@@ -26,6 +26,13 @@ for (const name of ['chromium','webkit']) test(name + ' · local keyboard, touch
   await server.stop()
   await page.reload()
   await page.waitForFunction(() => !!window.WutKeyboard)
+  // Use English accessibility labels for these keyboard gestures.
+  await page.tap('#room-ball')
+  await page.tap('#room-panel > button:last-child')
+  await page.tap('[data-menu=settings]')
+  await page.selectOption('#language','en')
+  await page.waitForFunction(() => document.documentElement.lang === 'en')
+  await page.tap('#sub-panel form button:last-child')
   await page.evaluate(() => {
     const fixture = document.createElement('main')
     document.body.prepend(fixture)

@@ -1,3 +1,5 @@
+import { appLayout } from './helpers/app-layout.mjs';
+import { webTools } from './helpers/web-tools.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -9,16 +11,17 @@ const output = resolve('test-results/cloud-' + name);
 await mkdir(output, { recursive: true });
 const build = await frozenBuild(resolve('dist'), await mkdtemp(resolve(output, 'profiles-')));
 const app = await staticOrigin(build);
-const browser = await engines[name].launch(name === 'chromium' && process.env.WUT_TEST_CHROMIUM_EXECUTABLE
-  ? { executablePath: process.env.WUT_TEST_CHROMIUM_EXECUTABLE } : {});
+const browser = await engines[name].launch({ executablePath: process.env['WUT_TEST_' + name.toUpperCase() + '_EXECUTABLE'] });
 const report = { started: new Date().toISOString(), shell: build.manifest.build, engine: name,
   version: browser.version(), layouts: [], status: 'failed' };
 try {
+  await appLayout(browser, name, app.origin, output);
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true,
     isMobile: name !== 'firefox', serviceWorkers: 'block' });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(app.origin);
+  await webTools(page);
   const nav = view => page.locator('[data-nav="' + view + '"]').tap();
   const first = page.locator('.profile-tab').first();
   const second = page.locator('.profile-tab').nth(1);

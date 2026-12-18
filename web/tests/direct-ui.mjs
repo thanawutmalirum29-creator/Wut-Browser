@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 // Keep eight real frames alive while changing the layout, opening Android-style
 // sheets and switching modes. This checks the shell, not public streaming capacity.
 import assert from 'node:assert/strict';
@@ -11,7 +12,10 @@ const build = await frozenBuild(resolve('dist'), await mkdtemp(resolve(dir, 'she
 const server = await staticOrigin(build);
 try {
   for (const name of selectEngines(process.argv[2])) {
-    const browser = await engines[name].launch(name === 'chromium' ? { chromiumSandbox: true } : {});
+    const browser = await engines[name].launch({
+      executablePath: process.env['WUT_TEST_' + name.toUpperCase() + '_EXECUTABLE'],
+      chromiumSandbox: name === 'chromium'
+    });
     try {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true,
         isMobile: name !== 'firefox', serviceWorkers: 'block' });
@@ -20,6 +24,7 @@ try {
       page.setDefaultTimeout(10000);
       const tap = selector => page.locator(selector).tap();
       await page.goto(server.origin);
+      await webTools(page);
       await page.waitForSelector('.card');
       await tap('[data-nav=settings]');
       await page.selectOption('#language', 'th');

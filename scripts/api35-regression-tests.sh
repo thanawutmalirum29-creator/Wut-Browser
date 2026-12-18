@@ -196,7 +196,10 @@ if [[ ${GITHUB_ACTIONS:-} == true && $(adb shell getprop ro.kernel.qemu | tr -d 
     timeout 30s adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME
     for attempt in {1..15}; do
       timeout 15s adb shell dumpsys window windows > "$out/launcher-after.txt"
-      if grep -E 'mCurrentFocus=.*com[.]google[.]android[.]apps[.]nexuslauncher/' "$out/launcher-after.txt" &&
+      # API 35 reports mCurrentFocus in the display dump, not the window list.
+      # Keep checking the list too, as it contains the actual ANR dialog.
+      timeout 15s adb shell dumpsys window displays > "$out/launcher-displays.txt"
+      if grep -E 'mCurrentFocus=Window[{][^}]* u0 com[.]google[.]android[.]apps[.]nexuslauncher/' "$out/launcher-displays.txt" &&
           ! grep -Fq "Application Not Responding: $launcher}" "$out/launcher-after.txt"; then
         break
       fi

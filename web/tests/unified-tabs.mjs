@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 // Real Web launcher and receiver with a deliberately unavailable gateway.
 // Actual remote browser and transport checks run in the public host integration tests.
 import assert from 'node:assert/strict';
@@ -29,6 +30,7 @@ try {
   await page.goto(app.origin);
   await shellReady(page, build.manifest.build);
   await page.reload();
+  await webTools(page, true);
   await page.waitForSelector('[data-launch]');
   await page.waitForFunction(() => document.getElementById('cloud-mode').textContent === 'Add a Cloud Host with a connection code');
   assert.equal(await page.locator('#compute-source option[data-device]').count(), 0);
@@ -124,7 +126,7 @@ try {
     const signal = tools.locator('[data-connection]');
     for (const selector of ['[data-connection]', '[data-keys]', '[data-close-pane]']) {
       const b = await tools.locator(selector).boundingBox();
-      assert.ok(b.y >= surface.y + surface.height - 1 && b.x >= 0 && b.x + b.width <= width, 'controls outside the game');
+      assert.ok((b.y >= surface.y + surface.height - 1 || b.y + b.height <= surface.y + 1) && b.x >= 0 && b.x + b.width <= width, 'controls outside the game');
     }
     await signal.click();
     assert.ok(await visible.locator('#details').isVisible());

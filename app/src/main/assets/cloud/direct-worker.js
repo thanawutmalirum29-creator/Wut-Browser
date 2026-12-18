@@ -103,24 +103,50 @@
       ...(result.ok===false ? hostError(result.error) : {})})
     return result.value
   }
-  async function webPair(value,saved,trace) {
+  async function webPair(value,trace) {
     const ticket = await measure(trace,'code',()=>{
       try {
         check(!native && /^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(value.peerCode))
         const data=JSON.parse(atob(value.peerCode.slice(5).replace(/-/g,'+').replace(/_/g,'/')))
         check(data.protocol==='wut-peer-v2' && data.scope==='tabs' && hex(data.id) && hex(data.token))
         check(Number.isSafeInteger(data.expires) && (data.relayHash === undefined || hex(data.relayHash)))
+        if ('reusable' in data) check(data.reusable === true && data.expires === 0 && data.seededGrant === true)
         return data
       } catch { problem('invalid') }
     })
     await measure(trace,'clock',()=>{
-      if (ticket.expires<=Date.now() || ticket.expires>Date.now()+330000) problem('expired')
+      if (!ticket.reusable && (ticket.expires<=Date.now() || ticket.expires>Date.now()+330000)) problem('expired')
     })
     const origin=await measure(trace,'endpoint',()=>approvedRelay(ticket,value.relay))
-    if (ticket.expires<=Date.now()) await measure(trace,'clock',()=>problem('expired'))
+    // Two tabs may scan the same invitation at once. Read the latest vault
+    // only after the first scan has confirmed or staged this device.
+    const pair = () => redeemPeer(ticket,origin,trace)
+    if (ticket.reusable && globalThis.navigator?.locks) {
+      return navigator.locks.request('wut.direct.pair.' + ticket.id,pair)
+    }
+    return pair()
+  }
+  async function redeemPeer(ticket,origin,trace) {
+    const saved = await savedRows(ticket.reusable === true,trace)
+    if (!ticket.reusable && ticket.expires<=Date.now()) await measure(trace,'clock',()=>problem('expired'))
     const row={id:ticket.id,token:ticket.token,origin,peer:true}
+    // Re-scanning a reusable code keeps the device's current app permissions.
+    const invitation = ticket.reusable ? await sha('WUT2|invite|' + ticket.token) : undefined
+    const matches = r=>r.peer && r.id===row.id && r.origin===origin
+    const existing = saved.find(r=>matches(r) && !r.pending)
+    const staged = saved.find(r=>matches(r) && r.pending && r.invitation===invitation)
+    if (ticket.reusable && (existing || staged)) {
+      retry={id:row.id}
+      try {
+        return await handle({op:'inspect',value:row.id},trace)
+      } catch (error) {
+        // Preserve unconfirmed grants on transport failure too. Only retry
+        // enrollment after a denial, never for a confirmed, unchanged QR.
+        if (existing?.invitation === invitation || ![401,403].includes(error.status)) throw error
+      }
+    }
     const seed=toHex(crypto.getRandomValues(new Uint8Array(32)))
-    const grant={...row,token:await sha(['wut-peer-v2','grant',row.id,row.token,seed].join('|')),
+    const grant={...row,invitation,token:await sha(['wut-peer-v2','grant',row.id,row.token,seed].join('|')),
       alias:saved.find(h=>h.id===row.id)?.alias}
     await measure(trace,'storage',async()=>{
       try {
@@ -132,7 +158,7 @@
     await measure(trace,'pair',async()=>{
       // The host can display the invitation while its relay socket is opening.
       // Reuse this scan's seed. A lost acknowledgement may already have spent the ticket.
-      const deadline = Math.min(ticket.expires, Date.now() + 6000)
+      const deadline = ticket.reusable ? Date.now() + 6000 : Math.min(ticket.expires, Date.now() + 6000)
       for (let attempt = 0; ; attempt++) {
         try {
           const ack = await webPeer(row, { op:'pair', name:'Wut Web', seed })
@@ -326,7 +352,7 @@
     const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
     const iv = crypto.getRandomValues(new Uint8Array(12))
     const bytes = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: encode((peer?'WUT2|':'') + id + origin) }, key, encode(token))
-    const record = { id, origin, bytes, key, iv, alias, peer, fingerprint: pending ? await sha(await sha(token)) : undefined }
+    const record = { id, origin, bytes, key, iv, alias, peer, invitation:row.invitation, fingerprint: pending ? await sha(await sha(token)) : undefined }
     await storage(db => {
       if (!pending) db.delete('pending:' + id)
       return db.put({ ...record, id: pending ? 'pending:' + id : id })
@@ -336,11 +362,11 @@
     if (native) return (await (await fetch('direct-config.json', options)).json()).map(validate)
     const saved = (await storage(db => db.getAll())).filter(r => includePending || hex(r.id))
     // A damaged entry must not disable other machines or prevent a new pairing.
-    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv, alias, peer }) => {
+    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv, alias, peer, invitation }) => {
       const pending = String(id).startsWith('pending:')
       if (pending) id = id.slice(8)
       const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: encode((peer?'WUT2|':'') + id + origin) }, key, bytes)
-      return validate({ id, origin, token: new TextDecoder().decode(raw), alias, pending, peer:peer===true })
+      return validate({ id, origin, token: new TextDecoder().decode(raw), alias, pending, invitation, peer:peer===true })
     }))
     return entries.filter(entry => entry.status === 'fulfilled').map(entry => entry.value)
   }
@@ -390,6 +416,12 @@
     }
     return proofInFlight
   }
+  function savedRows(includePending,trace) {
+    return measure(trace, 'storage', async () => {
+      try { return await rows(includePending) }
+      catch { problem('storage') }
+    })
+  }
   async function handle({ op, value }, trace) {
     if (op === 'metrics') {
       check(active && value === active.id)
@@ -411,10 +443,11 @@
     if (op === 'retry' && !native && retry?.code) {
       return handle({ op: 'pair', value: retry.code }, trace)
     }
-    const saved = await measure(trace, 'storage', async () => {
-      try { return await rows(['saved', 'list', 'inspect', 'retry', 'select'].includes(op)) }
-      catch { problem('storage') }
-    })
+    if (op === 'pair' && !native && value?.peerCode) {
+      clearRetry()
+      return webPair(value,trace)
+    }
+    const saved = await savedRows(['saved', 'list', 'inspect', 'retry', 'select'].includes(op),trace)
     if ((op === 'sharedApp' || op === 'gameScreens') && !native) {
       const actions = op === 'gameScreens' ? ['list','frame','tap','request'] : ['list','open','input','frame','leave']
       check(hex(value?.host) && actions.includes(value.action))
@@ -440,7 +473,6 @@
     }
     if (op === 'pair' && !native) {
       clearRetry()
-      if (value?.peerCode) return webPair(value,saved,trace)
       const row = await measure(trace, 'code', () => {
         try {
           check(typeof value === 'string' && /^WUT1\.[A-Za-z0-9_-]{1,1200}$/.test(value))

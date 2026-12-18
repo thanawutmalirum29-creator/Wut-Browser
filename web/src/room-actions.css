@@ -1,0 +1,103 @@
+/* Match BrowserScreen, RoomToolbar and the independent full-screen tab switcher. */
+:root[data-theme=dark] {
+  --surface:#191b26; --raised:#282b3a; --bg:#101118; --accent:#a494ff;
+  --mint:#65e1c5; --mint-ink:#65e1c5; --room-ink:#251458; --sheet:#191b26;
+}
+:root[data-theme=light] {
+  --surface:white; --accent:#6150bd; --mint:#087c68; --mint-ink:#087c68;
+  --room-ink:white; --sheet:white; --bg:#f4f3fa;
+}
+#room-layer { position:fixed; inset-inline:0; z-index:34; pointer-events:none; }
+#room-ball {
+  position:absolute; top:6px; left:6px; border-radius:50%;
+  width:50px; height:50px; min-height:50px; padding:0; border:0; display:grid; place-items:center;
+  background:var(--accent); color:var(--room-ink); touch-action:none; cursor:grab;
+  pointer-events:auto; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  box-shadow:0 3px 7px #0005,0 1px 4px #0003; transition:none;
+}
+#room-ball:active { cursor:grabbing; }
+#room-ball svg,.room-dialog svg,.room-review svg { width:24px; height:24px; stroke:none; fill:currentColor; }
+body:has(dialog[open],#cloud-play[open],.pane:not([hidden]) [data-connection][aria-expanded=true]) :is(#room-layer,#tab-ball),.room-focus #room-layer { visibility:hidden; }
+.room-dialog {
+  margin:auto; width:min(360px,calc(100vw - 24px)); max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow:auto; overscroll-behavior:contain; padding:12px; border-radius:24px; border:none;
+  box-shadow:0 8px 26px #0005; color:var(--text); background:color-mix(in srgb,var(--surface) 92%, var(--accent));
+}
+dialog.room-dialog[open] { animation:none; }
+.room-dialog::backdrop { background:#0007; }
+.room-dialog header { display:flex; align-items:center; justify-content:space-between; padding-left:10px; }
+.room-dialog header h2 { font-weight:700; font-size:22px; line-height:1.35; margin:0; }
+.room-dialog header button,.room-review button { min-height:44px; width:44px; padding:0; background:none; border:none; font-size:24px; }
+.room-dialog p { margin:0 10px 8px; font-size:12px; color:var(--muted); }
+.room-dialog > button,.room-dialog label {
+  display:flex; align-items:center; justify-content:flex-start; width:100%; background:transparent;
+  border:none; min-height:50px; border-radius:14px; gap:14px; padding:5px 10px; font:inherit;
+  font-size:16px; font-weight:400; text-align:start; color:var(--text);
+}
+.room-dialog > button:disabled { opacity:.38; }
+.room-dialog > button:is(:hover,:focus-visible,[aria-pressed=true]):enabled { background:var(--accent-soft); }
+.room-dialog > button span {
+  width:36px; height:36px; display:grid; place-items:center; border-radius:11px; flex:none;
+  color:var(--accent); background:color-mix(in srgb,currentColor 12%,transparent);
+}
+.room-dialog > button.game-command span { color:var(--mint); }
+.room-dialog > button svg { width:22px;height:22px; }
+.room-dialog input[type=checkbox] { width:20px; height:20px; accent-color:var(--accent); }
+.room-review,.room-progress { position:fixed; background:var(--surface); z-index:44; }
+.room-progress { top:env(safe-area-inset-top); left:50%; transform:translateX(-50%); }
+.room-review { inset:auto 0 0; display:flex; align-items:center; justify-content:space-evenly; height:calc(52px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom); }
+.room-review svg { color:var(--accent); }
+:is(.full-tabs,.room-focus) .shell[data-view=workspace] :is(.launch-pad,.rail,.profiles,#panes .pane-head),
+.room-focus .shell #workspace-view .section-heading { display:none; }
+.room-focus .shell #workspace-view { padding-bottom:calc(52px + env(safe-area-inset-bottom)); }
+body:is(.gaming,.floating-tabs,.room-focus,.full-tabs) .shell #panes > .pane { grid-template-rows:minmax(0,1fr); }
+#panes .fixed-local { position:relative; overflow:hidden; }
+/* Keep the browsing context sized even while another tab is selected. */
+#panes .fixed-local[hidden] {
+  display:block !important; visibility:hidden; position:absolute; inset:0;
+  pointer-events:none; contain:strict;
+}
+#panes .fixed-local iframe { position:absolute; left:50%; transform-origin:center; max-width:none; max-height:none; }
+#app-menu { width:min(640px,100%); height:92dvh; background:var(--surface); padding:0 16px 20px; }
+#app-menu .handle { display:none; }
+#app-menu form { min-height:60px; background:var(--surface); position:sticky; top:0; border-bottom:1px solid var(--line); margin-bottom:12px; }
+#app-menu h2 { font-size:22px; }
+#app-menu h3 { color:var(--accent); font-size:14px; margin:14px 4px 4px; }
+#app-menu [data-menu] { min-height:50px; font-size:16px; }
+#app-menu p { font-size:13px; color:var(--muted); margin-inline:4px; }
+.shell #pane-tabs { gap:5px; }
+.shell #pane-tabs button:not(:first-child) {
+  display:grid; grid-template-columns:12px minmax(0,1fr); grid-template-rows:16px 12px; align-content:center;
+  width:max-content; max-width:190px; min-width:100px; padding:5px 9px; min-height:38px; line-height:1;
+}
+.shell #pane-tabs button:not(:first-child)::before { grid-row:span 2; align-self:center; font-size:8px; }
+.shell #pane-tabs :is(strong,small) { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:start; }
+.shell #pane-tabs strong { font-size:12px; line-height:16px; font-weight:500; }
+.shell #pane-tabs small { font-size:9px; line-height:12px; opacity:.8; }
+.shell #workspace-view .tab-tools { overflow-x:auto; scrollbar-width:none; max-width:65%; }
+.shell #workspace-view .tab-tools #change-size { order:0; }
+.shell #host-apps-home { color:var(--accent); }
+.shell[data-view=home] .quick-games { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.shared-apps input[type=search] { width:100%; }
+.shared-apps > div:last-child:not(:has(img)) { flex-direction:column; align-items:stretch; }
+.shared-apps > div:last-child:not(:has(img)) button { text-align:start; min-height:48px; }
+.shell #pane-tabs button:not(:first-child) { box-sizing:border-box; max-height:38px; }
+@media (orientation:landscape) and (max-height:520px) {
+  .shell #workspace-view .section-heading { min-height:0; }
+  .shell #pane-tabs { max-height:48px; overflow-y:hidden; }
+  .shell[data-view=workspace] #main { grid-template-rows:minmax(0,1fr) 52px; }
+}
+@media (min-width:600px) and (min-height:600px) {
+  body:not(.gaming,.floating-tabs,.room-focus) .shell[data-view=workspace] #main { display:flex; flex-direction:column; }
+  .shell[data-view=workspace] #workspace-view { display:contents; }
+  .shell[data-view=workspace] #workspace-view > .section-heading { order:0; flex:none; }
+  .shell[data-view=workspace] .launch-pad { order:1; flex:none; }
+  .shell[data-view=workspace] #workspace-view .workspace { order:2; min-height:0; flex:1; }
+  .shell[data-view=workspace] #panes.single .pane[data-kind=cloud] .pane-head { top:-92px; bottom:auto; }
+  body.full-tabs .shell[data-view=workspace] #panes.single .pane[data-kind=cloud] .pane-head { top:-46px; }
+  body:is(.gaming,.floating-tabs,.room-focus) .shell[data-view=workspace] #workspace-view { display:flex; }
+}
+@media (max-width:600px) {
+  .shell[data-view=home] .quick-games { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .shell #host-apps-home { grid-column:1/-1; }
+}

@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -68,6 +69,7 @@ import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.engine.GameHealth
 import dev.wut.browser.engine.RoomActions
+import dev.wut.browser.host.HostViewport
 import dev.wut.browser.engine.RoomDispatch
 import dev.wut.browser.engine.RoomStep
 import dev.wut.browser.engine.CloudMachine
@@ -77,6 +79,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+
+private val GameSizes = compositionLocalOf<Map<String,HostViewport>> { emptyMap() }
 
 private val Violet = Color(0xFFA494FF)
 private val Mint = Color(0xFF65E1C5)
@@ -125,6 +129,11 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         return
     }
     var dismissedFailure by remember { mutableStateOf(false) }
+    val prefs = remember(activity) { activity.getSharedPreferences("host-setup", 0) }
+    var setup by rememberSaveable { mutableStateOf(!prefs.getBoolean("offered",false)) }
+    val gameSizes = remember { mutableStateMapOf<String,HostViewport>() }
+    var changingSize by remember { mutableStateOf(false) }
+    var chooseApps by remember { mutableStateOf(false) }
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
     var chooseAgent by remember { mutableStateOf(false) }
     var nativeCloud by remember { mutableStateOf(false) }
@@ -284,6 +293,15 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         onExit = if (showTabs) activity::leaveFullscreen else null)
                     if (!reviewing && (showTabs || (!full && tablet))) tabs()
                     if (!reviewing && !full && tablet) AddressBar(engine, th)
+                    if (setup && !full && !reviewing) {
+                        fun finishSetup() { prefs.edit().putBoolean("offered",true).apply(); setup = false }
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                            TextButton({ finishSetup(); panel = "hostSetup" },Modifier.weight(1f)) {
+                                Text(t("Set up host · stream apps", "ตั้งค่าโฮสต์ · สตรีมแอป"))
+                            }
+                            TextButton({ finishSetup() }) { Text(t("Skip","ข้าม")) }
+                        }
+                    }
                     if (!engine.networkAvailable && !full) Text(t("Offline · existing games may disconnect", "ออฟไลน์ · เกมอาจขาดการเชื่อมต่อ"), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(6.dp), fontSize = 12.sp)
                     if (!engine.networkReady && !full) Text(t("Network configuration is not ready · tap to review", "การตั้งค่าเครือข่ายยังไม่พร้อม · แตะเพื่อตรวจสอบ"),
                         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).clickable { panel = "network" }.padding(8.dp), fontSize = 12.sp)
@@ -303,7 +321,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         // never replace the selected tab or change the saved split.
                         val step = roomStep
                         val enlarged = if (reviewing) selected?.id else step?.id?.takeIf { it in visible }
-                        SplitContent(engine, visible, enlarged, th, full, scanning = step != null, onReviewTouch = { if (reviewing) touched++ }, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                        CompositionLocalProvider(GameSizes provides gameSizes) {
+                            SplitContent(engine, visible, enlarged, th, full, scanning = step != null, onReviewTouch = { if (reviewing) touched++ }, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                        }
                         val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
                         val receiver = engine.selectedReceiver()
                         val keyboardHeight = maxOf(localHeight, receiver?.deckPixels ?: 0)
@@ -382,11 +402,59 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         focusPanes = { inspectScreens(true) }, checkScreens = { inspectScreens(false) }, split = { splitPicker = true },
                         fullscreen = { if (full) activity.leaveFullscreen() else activity.requestFullscreen() },
                         menu = { panel = "menu" },
+                        screenSize = { changingSize = true }, hostApps = { chooseApps = true },
                         lastResults = if (lastCommand != null) ({ showResults = true }) else null)
                 }
             }
         }
 
+        if (changingSize && selected != null) {
+            val id = selected.id
+            AlertDialog(onDismissRequest = { changingSize = false },
+                title = { Text(t("Change screen size", "เปลี่ยนขนาดจอ")) },
+                text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(t("This tab only. The game may need a reload.", "เฉพาะแท็บนี้ เกมอาจต้องโหลดใหม่"))
+                    for (size in HostViewport.presets) {
+                        OutlinedButton({
+                            if (selected.cloud == null) {
+                                gameSizes[id] = size
+                                prefs.edit().putString("size-$id", "${size.width}x${size.height}").apply()
+                            } else {
+                                val receiver = engine.selectedReceiver()
+                                val failed = t("Wait for the host and try again", "รอเชื่อมต่อโฮสต์แล้วลองอีกครั้ง")
+                                if (receiver == null) scope.launch { snackbar.showSnackbar(failed) }
+                                else receiver.evaluateJavascript("window.wutTab?.setGameSize?.(${size.width},${size.height})") {
+                                    if (it != "true") scope.launch { snackbar.showSnackbar(failed) }
+                                }
+                            }
+                            changingSize = false
+                        },Modifier.fillMaxWidth()) {
+                            Text("${size.width} × ${size.height}" + if (size == HostViewport.game) t(" · Standard"," · มาตรฐาน") else "")
+                        }
+                    }
+                } }, confirmButton = { TextButton({ changingSize = false }) { Text(t("Cancel","ยกเลิก")) } })
+        }
+        if (chooseApps) {
+            val available = engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM
+            val hosts by produceState<List<CloudMachine>?>(null, available) {
+                value = if (available) runCatching { engine.cloudDirectory.direct.checkSaved() }.getOrDefault(emptyList())
+                    .filter { it.issue == null && it.appShare != null } else emptyList()
+            }
+            val rows = hosts.orEmpty()
+            if (rows.size == 1) SharedAppReceiver(engine.cloudDirectory.direct,rows.single(),th) { chooseApps = false }
+            else AlertDialog(onDismissRequest = { chooseApps = false }, title = { Text(t("Play host apps","เล่นแอปบนโฮสต์")) },
+                text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                    if (hosts == null) CircularProgressIndicator()
+                    else if (rows.isEmpty()) {
+                        Text(t("Pair an Android host and allow selected apps.", "จับคู่โฮสต์ Android แล้วให้เจ้าของเลือกแอปที่แชร์"))
+                        Button({ chooseApps = false; newTabUrl = ""; newTabGame = false; newTab = true }) {
+                            Text(t("Pair a device", "จับคู่อุปกรณ์"))
+                        }
+                    } else rows.forEach { host ->
+                        key(host.target.id) { SharedAppReceiver(engine.cloudDirectory.direct,host,th) }
+                    }
+                } }, confirmButton = { TextButton({ chooseApps = false }) { Text(t("Close","ปิด")) } })
+        }
         if (showResults) lastCommand?.let { (command, result) ->
             RoomResults(engine, th, command, result) { showResults = false }
         }
@@ -413,6 +481,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         if (panel != null) {
             val menuScroll = rememberScrollState()
             val title = when (panel) {
+                "hostSetup" -> t("Set up host", "ตั้งค่าโฮสต์")
                 "updates" -> t("App update", "อัปเดตแอป")
                 "settings" -> t("Settings", "ตั้งค่า")
                 "network" -> t("Network", "เครือข่าย")
@@ -424,6 +493,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
             }
             BrowserMenuSheet(title, th, panel != "menu", back = { panel = "menu" }, close = { panel = null }) {
                 when (panel) {
+                    "hostSetup" -> Column(Modifier.verticalScroll(rememberScrollState())) { CloudHostSwitch(activity,th) }
                     "updates" -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         UpdateCenter(activity, engine, th)
                     }
@@ -452,6 +522,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         }
                         MenuRow(Icons.Default.Star, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
                         MenuHeading(t("Cloud & sharing", "คลาวด์และการแชร์"))
+                        MenuRow(Icons.Default.SportsEsports, t("Play host apps","เล่นแอปบนโฮสต์")) { panel = null; chooseApps = true }
+                        MenuRow(Icons.Default.AspectRatio, t("Change screen size","เปลี่ยนขนาดจอ"), selected != null) { panel = null; changingSize = true }
                         MenuRow(Icons.Default.Cast, "Native Cloud", engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) {
                             panel = null
                             nativeCloud = true
@@ -727,13 +799,14 @@ internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio
 /** Keep loading chrome out of the measured viewport, including on a single screen. */
 @Composable
 internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.Context) -> android.view.View?,
-    onDown: () -> Unit, enlarged: Boolean = false, scanning: Boolean = false) {
+    onDown: () -> Unit, enlarged: Boolean = false, scanning: Boolean = false, gameSize: HostViewport? = null) {
     val down by rememberUpdatedState(onDown)
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { PaneFrame(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
             frame.split = split
             frame.enlarged = enlarged
             frame.scanning = scanning
+            frame.gameSize = gameSize
             val view = page(frame.context)
             if (view != null && view.parent !== frame) {
                 (view.parent as? ViewGroup)?.removeView(view)
@@ -768,7 +841,15 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
                 engine.cancelRoomGesture()
                 if (enlarged) onReviewTouch()
                 if (engine.selectedId != id) engine.selectTab(id)
-            }, enlarged = enlarged, scanning = scanning)
+            }, enlarged = enlarged, scanning = scanning,
+                gameSize = if (tab.cloud != null) null else GameSizes.current[id] ?: run {
+                    val context = LocalContext.current
+                    remember(id,tab.url) {
+                        val choice = context.getSharedPreferences("host-setup",0).getString("size-$id",null)
+                        HostViewport.presets.find { "${it.width}x${it.height}" == choice }
+                            ?: HostViewport.game.takeIf { isKnownGameUrl(tab.url) }
+                    }
+                })
             if (operation != null) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(20.dp)) {
                     Text(operation.profileName, fontWeight = FontWeight.SemiBold)
@@ -911,6 +992,9 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     val profileAvailable = engine.multiProfileSupported && (selected == null ||
         (available && machines?.any { it.available && (selected == CloudTarget.Auto || selected.id == it.target.id) } == true))
     AlertDialog(onDismissRequest = onDismiss, title = { Text(t("New tab", "แท็บใหม่")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+        if (available) machines.orEmpty().filter { it.issue == null && it.appShare != null }.forEach { host ->
+            key(host.target.id, host.deviceCode) { SharedAppReceiver(engine.cloudDirectory.direct, host, th) }
+        }
         WutTextField(th, url, { url = it }, enabled = libraryGame == null, label = { Text("HTTPS URL") }, singleLine = true,
             isError = url.isNotBlank() && !validUrl, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
         if (libraryGame == null) Toggle(t("Game tab · protect from automatic suspension", "แท็บเกม · ป้องกันการพักอัตโนมัติ"), game) { game = it }
@@ -957,7 +1041,6 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             if (available && host.issue == null && host.appShare != null) {
                 key(host.target.id, host.deviceCode) {
                     if (host.gameScreens) GameScreenReceiver(engine.cloudDirectory.direct, host, th)
-                    SharedAppReceiver(engine.cloudDirectory.direct, host, th)
                 }
             }
             if (host.canUpdate) {

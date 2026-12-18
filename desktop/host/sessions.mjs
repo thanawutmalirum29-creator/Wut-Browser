@@ -149,6 +149,10 @@ export async function sessions({ directory, store, executablePath, turn, onPage,
   }, 10000)
   return {
     get count() { return tabs.size },
+    async revoke(peerOwner) {
+      if (!validSession(peerOwner)) throw new Error('invalid')
+      await Promise.all([...tabs.values()].filter(t=>t.state.peerOwner===peerOwner).map(close))
+    },
     async execute(task) {
       if (stopped || !validSession(task.session)) throw new Error('invalid')
       let tab = tabs.get(task.session)
@@ -164,7 +168,7 @@ export async function sessions({ directory, store, executablePath, turn, onPage,
           if (tabs.has(task.session)) return tabs.get(task.session).execute(task)
           if (facts.freeMiB != null && facts.freeMiB < 160 * (starting + 1)) throw new Error('busy')
         }
-        tab = attach({ session: task.session, tabId: randomUUID(), profileId: randomUUID(), seq: 0,
+        tab = attach({ session: task.session, ...(validSession(task.peerOwner) ? {peerOwner:task.peerOwner} : {}), tabId: randomUUID(), profileId: randomUUID(), seq: 0,
           url, view: task.view, height: task.height, fps: task.fps, seen: Date.now() })
         starting++
         try {

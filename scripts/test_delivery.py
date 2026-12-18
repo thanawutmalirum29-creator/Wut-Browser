@@ -38,7 +38,7 @@ class DeliveryTest(unittest.TestCase):
         payload = json.dumps(data).encode()
         sig = subprocess.check_output(["openssl", "dgst", "-sha256", "-sign", private], input=payload)
         receipt = self.path / "test.json"
-        for content, valid in ((payload, True), (payload.replace(b"0.4.0", b"0.5.2"), False)):
+        for content, valid in ((payload, True), (payload.replace(b"0.4.0", b"0.5.3"), False)):
             receipt.write_text(json.dumps(dict(payload=base64.b64encode(content).decode(),
                                                signature=base64.b64encode(sig).decode())))
             if valid:
@@ -50,7 +50,7 @@ class DeliveryTest(unittest.TestCase):
         bundle = b'x'*1200000
         digest = hashlib.sha256(bundle).hexdigest()
         old, new = 'sha256:'+'b'*64, 'sha256:'+'c'*64
-        receipt = dict(version="0.5.2", imageSha256=digest, imageSize=len(bundle))
+        receipt = dict(version="0.5.3", imageSha256=digest, imageSize=len(bundle))
         info = {"Image":old, "Config":{"Env":["WUT_DIRECT_ORIGIN=https://wut.example.test", "PRIVATE=excluded"]},
                 "Mounts":[{"Destination":"/opt/wut/desktop/public/direct.mjs"}]}
         def fake(*args, **kwargs):
