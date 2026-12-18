@@ -28,10 +28,10 @@ private class SharedAppBrowserHost : AppWindows {
         return true
     }
 
-    private fun info() = JSONObject().put("id", grants.id).put("name", "Phone fixture")
+    private fun info(handle: String) = JSONObject().put("id", grants.id).put("name", "Phone fixture")
         .put("platform", "Android").put("status", "Online").put("sessions", 12).put("unbounded", true)
         .put("capacity", JSONObject.NULL)
-        .put("appShare", sharing?.mode ?: "off")
+        .put("appShare", sharing?.takeIf { it.owner == handle }?.mode ?: "off")
 
     private suspend fun reply(packet: ByteArray): ByteArray {
         val req = grants.accept(packet)
@@ -39,10 +39,10 @@ private class SharedAppBrowserHost : AppWindows {
         val value = when (req.body.getString("op")) {
             "pair" -> {
                 check(req.paired)
-                info().put("grant", req.device.key)
+                info(req.device.handle).put("grant", req.device.key)
             }
-            "info" -> info()
-            "sharedApp" -> sharing?.execute(req, grants) { grants.checkpoint() }?.also {
+            "info" -> info(req.device.handle)
+            "sharedApp" -> sharing?.takeIf { it.owner == req.device.handle }?.execute(req, grants) { grants.checkpoint() }?.also {
                 if (req.body.getString("action") == "leave") events.put("leave")
             }
             else -> error("Unexpected browser operation")
@@ -68,11 +68,12 @@ private class SharedAppBrowserHost : AppWindows {
             }
             "view", "control" -> {
                 sharing?.stop()
-                sharing = AppShare(grants.devices.keys.single(), apps, op == "control", this, System::currentTimeMillis)
+                sharing = AppShare(grants.devices.keys.first(), apps, op == "control", this, System::currentTimeMillis)
             }
             "visible" -> visible = input.getBoolean("value")
             "stop" -> { sharing?.stop(); sharing = null }
-            "status" -> result.put("events", events).put("device", grants.devices.keys.single().take(10))
+            "status" -> result.put("events", events).put("device", grants.devices.keys.first().take(10))
+                .put("receivers", grants.devices.size)
             else -> error("Unexpected fixture operation")
         }
         return result.put("handles", grants.relayHandles())

@@ -22,20 +22,26 @@ async function pair(host) {
 test('a reusable QR creates distinct grants, rejects repeat seeds and survives host recovery', async () => {
   let snapshot
   const revision = randomUUID(), ips = ['192.168.1.8']
-  const host = authority({pool:{},metrics,checkpoint:async row => {snapshot = row}})
+  let clock = Date.now()
+  const host = authority({pool:{},metrics,now:()=>clock,checkpoint:async row => {snapshot = row}})
   const invitation = await host.issueReusable(revision,ips)
   const ticket = parseCode(invitation.code)
   assert.equal(ticket.reusable,true)
   assert.equal(ticket.expires,0)
-  const join = seed => exchange(host,ticket,request(ticket,{op:'pair',seed}))
+  const join = seed => exchange(host,ticket,request(ticket,{op:'pair',seed},clock))
   assert.equal((await join()).ok,false)
-  const a = await join('01'.repeat(32)), b = await join('02'.repeat(32))
+  clock += 86_400_000
+  const [a,b] = await Promise.all([join('01'.repeat(32)),join('02'.repeat(32))])
   assert.equal(a.ok && b.ok,true)
   assert.notEqual(a.value.grant,b.value.grant)
   assert.equal((await join('01'.repeat(32))).ok,false)
   assert.equal(snapshot.devices.length,2)
   assert.equal(JSON.stringify(snapshot).includes(ticket.token),false)
-  const recovered = authority({pool:{},metrics,saved:snapshot})
+  const recovered = authority({pool:{},metrics,saved:snapshot,now:()=>clock})
+  for (const token of [a.value.grant,b.value.grant]) {
+    const row = {id:ticket.id, token}
+    assert.equal((await exchange(recovered,row,request(row,{op:'info'},clock))).ok,true)
+  }
   assert.deepEqual(await recovered.issueReusable(revision,ips),invitation)
   const rotated = authority({pool:{},metrics})
   await rotated.issueReusable(randomUUID(),ips)

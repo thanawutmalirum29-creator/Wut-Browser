@@ -289,11 +289,9 @@ internal class PrivateHost(
                 if (grants.reusable) {
                     stopApps()
                     stopScreens()
-                    grants.appApproval = null
                     grants.devices.keys.toList().forEach(tabs::disconnect)
-                    grants.devices.clear()
                 }
-                grants.rotateInvitation()
+                grants.replaceInvitation()
                 issue()
                 persist()
                 done()
@@ -328,10 +326,8 @@ internal class PrivateHost(
                 device.paused = action != "resume"
                 if (device.paused) tabs.disconnect(value)
                 if (action == "revoke") {
-                    grants.devices.remove(value)
-                    if (grants.appApproval?.device == value) grants.appApproval = null
-                    // An unbound bearer QR would otherwise let a removed device enroll again.
-                    if (grants.reusable) { grants.rotateInvitation(); issue() }
+                    grants.revoke(value)
+                    if (grants.reusable) issue()
                 }
                 syncRelay()
                 scope.launch { runCatching { persist() }.onSuccess { done() } }
@@ -367,7 +363,6 @@ internal class PrivateHost(
             .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
         return tabs.availability().put("name", name).put("devices", devices).put("tabs", tabs.describe())
             .put("appService", android.os.Build.VERSION.SDK_INT >= 34 && AppWindowService.current != null)
-            .put("rememberApps",grants.appApproval != null)
             .put("appOwner", share?.owner ?: grants.appApproval?.device)
             .put("appMode", share?.mode ?: grants.appApproval?.let { if (it.control) "control" else "view" })
             .put("rememberApps", grants.appApproval != null)

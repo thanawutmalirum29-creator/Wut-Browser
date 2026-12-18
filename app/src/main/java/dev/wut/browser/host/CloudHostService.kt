@@ -239,13 +239,13 @@ class CloudHostService : Service() {
             .setSmallIcon(R.drawable.ic_launcher).setContentTitle("Wut Cloud Host")
             .setOnlyAlertOnce(true).setContentText(label)
             .apply {
-                if (apps != null) {
+                if (apps != null || grants.appApproval != null) {
                     val end = PendingIntent.getService(this@CloudHostService, 3,
                         Intent(this@CloudHostService, CloudHostService::class.java).setAction(STOP_APPS),immutable)
                     addAction(Notification.Action.Builder(null, if (th) "หยุดแชร์แอป" else "Stop sharing apps", end).build())
                 }
             }
-            .addAction(Notification.Action.Builder(null, if (th) "หยุด" else "Stop", stop).build())
+            .addAction(Notification.Action.Builder(null, if (th) "หยุดและตัดสิทธิ์ทั้งหมด" else "Stop and revoke all", stop).build())
             .setContentIntent(open).setOngoing(true).build()
     }
 

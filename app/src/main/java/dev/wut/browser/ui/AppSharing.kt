@@ -60,6 +60,9 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
                     "เฉพาะเครื่องใหม่เครื่องแรกที่สแกนจะได้สิทธิ์จนกว่าจะยกเลิก เก็บ QR เป็นความลับ เครื่องนั้นจะเห็นข้อมูลในแอปที่เลือกและทำรายการแทนคุณได้ถ้าเปิดการควบคุม"))
                 else Text(t("Match the device code. It can see the selected app windows, including your data. Control allows it to open apps and act as you. Choose only trusted apps and devices.",
                     "ตรวจรหัสให้ตรงกับเครื่องรับ ผู้รับเห็นข้อมูลในหน้าต่างแอปที่เลือก ถ้าเปิดสิทธิ์ควบคุม ผู้รับจะเปิดแอปและทำรายการแทนคุณได้ เลือกเฉพาะแอปและเครื่องที่ไว้ใจ"))
+                Text(t("Only visible Android controls are supported. Games drawn on Canvas or SurfaceView may ignore actions. Locking or hiding the app stops the picture. An idle stream ends after 90 seconds.",
+                    "กดได้เฉพาะปุ่มที่ Android ตรวจพบ เกมที่วาดบน Canvas หรือ SurfaceView อาจควบคุมไม่ได้ เมื่อล็อกจอหรือซ่อนแอป ภาพจะหยุดส่ง สตรีมสิ้นสุดเมื่อไม่มีการใช้งาน 90 วินาที"),
+                    style = MaterialTheme.typography.bodySmall)
                 if (!first) Toggle(t("Remember until revoked", "จำสิทธิ์จนกว่าจะหยุดแชร์"),rememberDevice) { rememberDevice = it }
                 if (rememberDevice) Text(t("Locking pauses access. Stop from the notification.",
                     "เมื่อล็อกจอจะเข้าถึงไม่ได้ หยุดแชร์ได้จากการแจ้งเตือน"))

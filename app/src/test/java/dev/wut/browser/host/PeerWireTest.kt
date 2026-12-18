@@ -76,9 +76,24 @@ class PeerWireTest {
         assertEquals(qr,restored.refreshInvite(addresses,false))
         assertEquals(first.handle,restored.appApproval?.device)
         now++
-        restored.rotateInvitation()
-        assertTrue(runCatching { restored.accept(pair("03".repeat(32))) }.isFailure)
-        assertEquals(2,restored.devices.size)
+        restored.revoke(first.handle)
+        val next = PeerGrants { now }.apply { restore(restored.checkpoint()) }
+        now++
+        assertNull(next.appApproval)
+        assertTrue(runCatching { next.accept(packet(first.key,"info")) }.isFailure)
+        assertTrue(runCatching { next.accept(pair("03".repeat(32))) }.isFailure)
+        assertEquals(second.handle,next.accept(packet(second.key,"info")).device.handle)
+        val replacement = PeerWire.decode(requireNotNull(next.refreshInvite(addresses,false)))
+        assertNotEquals(key,replacement.getString("token"))
+        next.replaceInvitation()
+        val reset = PeerGrants { now }.apply { restore(next.checkpoint()) }
+        now++
+        assertTrue(reset.devices.isEmpty())
+        assertTrue(runCatching { reset.accept(packet(first.key,"info")) }.isFailure)
+        assertTrue(runCatching { reset.accept(packet(second.key,"info")) }.isFailure)
+        assertTrue(runCatching { reset.accept(pair("04".repeat(32))) }.isFailure)
+        assertNotEquals(replacement.getString("token"),
+            PeerWire.decode(requireNotNull(reset.refreshInvite(addresses,false))).getString("token"))
     }
 
     @Test fun desktopFramesAndUntrustedMetadata() {

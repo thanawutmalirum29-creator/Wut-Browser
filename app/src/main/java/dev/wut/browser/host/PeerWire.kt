@@ -422,6 +422,22 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
     }
     fun rotateInvitation() = useGeneration(PeerWire.token())
 
+    // Dropping one grant must also retire the bearer QR, otherwise the removed
+    // receiver could immediately enroll again. Keep other grants and replay fences.
+    fun revoke(handle: String) {
+        if (devices.remove(handle) == null) return
+        if (appApproval?.device == handle) appApproval = null
+        if (reusable) rotateInvitation()
+    }
+
+    fun replaceInvitation() {
+        if (reusable) {
+            devices.clear()
+            appApproval = null
+        }
+        rotateInvitation()
+    }
+
     // A changed address list may change the QR image, never its authority or expiry.
     fun refreshInvite(ips: List<String>, relay: Boolean, relayHash: String? = null): String? {
         val secret = validTicket() ?: return null

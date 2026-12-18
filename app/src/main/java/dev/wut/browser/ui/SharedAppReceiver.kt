@@ -42,9 +42,11 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
     var frame by remember { mutableStateOf("") }
     var stream by remember { mutableStateOf("") }
     var pressing by remember { mutableStateOf(false) }
+    var touching by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    val unavailable = t("Check the connection and sharing permission.","ตรวจการเชื่อมต่อและสิทธิ์แชร์แอป")
+    val unavailable = t("Stream ended. Check the host is unlocked, connected and still sharing.",
+        "สตรีมสิ้นสุด ตรวจว่าโฮสต์ปลดล็อกแล้ว เชื่อมต่ออยู่ และยังอนุญาตให้แชร์")
     val enable = t("On the host, choose Share apps with this device under Cloud Host → Paired devices.",
         "ที่ Cloud Host → อุปกรณ์ที่จับคู่ บนโฮสต์ กดแชร์แอปให้เครื่องนี้แล้วอนุญาตให้เปิดและควบคุม")
     fun args() = JSONObject().put("lease",lease).put("app",selected).put("stream",stream)
@@ -88,9 +90,9 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
             stream = direct.sharedApp(host,"open",args()).getString("stream")
             require(PeerWire.hex.matches(stream))
             while (isActive) {
-                if (!pressing) {
+                if (!pressing && !touching) {
                     val result = withTimeoutOrNull(4500) { direct.sharedApp(host,"frame",args()) } ?: error("Timeout")
-                    if (!pressing && result.optString("state") == "ready") {
+                    if (!pressing && !touching && result.optString("state") == "ready") {
                         val bytes = Base64.decode(result.getString("jpeg").also { require(it.length < 1500000) },Base64.NO_WRAP)
                         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                         BitmapFactory.decodeByteArray(bytes,0,bytes.size,options)
@@ -128,7 +130,10 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
                                     if (pressing || frame.isBlank()) return@awaitEachGesture
                                     val command = args().put("frame",frame).put("x",down.position.x / size.width)
                                         .put("y",down.position.y / size.height)
-                                    val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                                    // Polling during a hold replaces the frame token at the host.
+                                    touching = true
+                                    val up = try { waitForUpOrCancellation() } finally { touching = false }
+                                    if (up == null || frame != command.getString("frame")) return@awaitEachGesture
                                     val dy = up.position.y - down.position.y
                                     val kind = when {
                                         abs(dy) > 22.dp.toPx() -> if (dy < 0) "forward" else "backward"
@@ -143,7 +148,8 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
                                         val ok = runCatching { direct.sharedApp(host,"input",command.put("kind",kind))
                                             .getBoolean("accepted") }.getOrDefault(false)
                                         if (stream == current) {
-                                            if (!ok) message = t("Action unavailable","แอปไม่รองรับคำสั่งนี้")
+                                            if (!ok) message = t("Action unavailable. Canvas games may lack Android controls.",
+                                                "สั่งงานไม่ได้ เกมที่วาดบน Canvas อาจไม่มีปุ่มที่ Android ควบคุมได้")
                                             pressing = false
                                         }
                                     }

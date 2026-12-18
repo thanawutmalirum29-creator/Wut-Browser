@@ -56,6 +56,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
     var monitor by remember { mutableStateOf("manage") }
     var selected by remember { mutableStateOf("") }
     var previewPeriod by remember { mutableLongStateOf(1000L) }
+    var stopping by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<Pair<String,String>?>(null) }
     val running = state in setOf("ready", "connecting")
     fun manage(op: String, value: String = "") {
@@ -168,16 +169,22 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         }
         Switch(checked = running, onCheckedChange = { enabled ->
             if (!enabled) {
-                // Explicit owner stop invalidates the activation and stored grants.
-                runCatching { activity.startService(service.setAction(CloudHostService.STOP)) }
-                    .onFailure { state = "failed"; return@Switch }
-                state = "off"
-                show = false
+                stopping = true
             } else if (Build.VERSION.SDK_INT >= 33) {
                 notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else start()
         })
     }
+    if (stopping && running) AlertDialog(onDismissRequest = { stopping = false },
+        title = { Text(t("Stop Cloud Host?", "หยุด Cloud Host ใช่ไหม")) },
+        text = { Text(t("This closes remote tabs, revokes all paired devices and ends app sharing. To reconnect, scan a new QR.",
+            "แท็บระยะไกลจะปิด สิทธิ์ทุกเครื่องและการแชร์แอปจะสิ้นสุด หากต้องการเชื่อมต่ออีกครั้งต้องสแกน QR ใหม่")) },
+        confirmButton = { TextButton({
+            stopping = false
+            runCatching { activity.startService(service.setAction(CloudHostService.STOP)) }
+                .onSuccess { state = "off"; show = false }.onFailure { state = "failed" }
+        }) { Text(t("Stop and revoke all","หยุดและตัดสิทธิ์ทั้งหมด")) } },
+        dismissButton = { TextButton({ stopping = false }) { Text(t("Cancel","ยกเลิก")) } })
     if (state == "permission") {
         TextButton(onClick = {
             val manager = activity.getSystemService(NotificationManager::class.java)

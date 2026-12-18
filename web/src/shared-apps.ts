@@ -96,7 +96,7 @@ export function appButton(host: string, name: string, device: string, mode: stri
       list.replaceChildren();
       message.textContent = tr('Opening…','กำลังเปิด…');
       back.hidden = false;
-      const gone = tr('Check the connection and app permission on the host.','ตรวจการเชื่อมต่อและสิทธิ์แชร์แอปที่โฮสต์');
+      const gone = tr('Stream ended. Check the host is unlocked, connected and still sharing.','สตรีมสิ้นสุด ตรวจว่าโฮสต์ปลดล็อกแล้ว เชื่อมต่ออยู่ และยังอนุญาตให้แชร์');
       try {
         const opened = await call('open',{lease,app:app.id}) as {stream: string};
         if (!valid(opened.stream)) throw Error();
@@ -109,7 +109,7 @@ export function appButton(host: string, name: string, device: string, mode: stri
         img.hidden = true;
         picture = img;
         list.append(img);
-        const help = control ? tr('Tap a button, hold or swipe to scroll.','แตะปุ่ม กดค้าง หรือปัดเพื่อเลื่อน')
+        const help = control ? tr('Tap, hold or scroll Android controls. Canvas or SurfaceView games may not support input.','แตะ กดค้าง หรือเลื่อนปุ่มที่ Android ตรวจพบ เกมบน Canvas หรือ SurfaceView อาจไม่รองรับ')
           : tr('View only','ดูอย่างเดียว');
         let token = '', busy = false, hint = '', hintUntil = 0;
         let start: {x:number,y:number,at:number,id:number}|undefined;
@@ -120,13 +120,14 @@ export function appButton(host: string, name: string, device: string, mode: stri
           img.setPointerCapture(e.pointerId);
           start = {x:e.clientX,y:e.clientY,at:performance.now(),id:e.pointerId};
         };
-        img.onpointercancel = () => { start = undefined; };
+        img.onpointercancel = img.onlostpointercapture = () => { start = undefined; };
         img.onpointerup = async e=>{
           if (!start || start.id!==e.pointerId || !current(n) || !token || busy) return;
           const p = start;
           start = undefined;
           const rect = img.getBoundingClientRect();
           const x = (p.x - rect.left)/rect.width, y = (p.y-rect.top)/rect.height;
+          if (!(x >= 0 && x < 1 && y >= 0 && y < 1)) return;
           const dy = e.clientY-p.y;
           const kind = Math.abs(dy)>22 ? dy<0 ? 'forward' : 'backward' : performance.now()-p.at>520 ? 'hold' : 'tap';
           if (Math.abs(e.clientX-p.x)>24 && Math.abs(dy)<=22) return;
