@@ -70,6 +70,7 @@ declare global {
     wutTab?: Receiver;
     WutKeyboard: {
       readonly useSystem: boolean;
+      focusLocal(el: HTMLInputElement): void;
       selectSystem(enabled: boolean): void;
       open(target: { kind: string; live(): boolean; read?(): Promise<unknown>; send(command: Control): Promise<boolean | string> }): void;
       hide(): void;

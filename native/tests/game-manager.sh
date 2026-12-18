@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Only called after android_emulator.sh verifies a newly created guest by name.
+set -euo pipefail
+[[ ${GITHUB_ACTIONS:-} == true && ${GITHUB_JOB:-} == manager-device && ${GITHUB_REF:-} == refs/heads/work/game-copies ]]
+device=(adb -s emulator-5554)
+[[ "$("${device[@]}" shell id -u | tr -d '\r')" == 2000 ]]
+[[ "$("${device[@]}" shell getenforce | tr -d '\r')" == Enforcing ]]
+for pkg in dev.wut.browser dev.wut.browser.test dev.wut.fixture; do
+  [[ -z "$("${device[@]}" shell pm path "$pkg")" ]]
+done
+"${device[@]}" install --no-incremental native/build/fixture.apk
+"${device[@]}" install --no-incremental app/build/outputs/apk/debug/app-debug.apk
+"${device[@]}" install --no-incremental app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+timeout 180 "${device[@]}" shell am instrument -w -e class dev.wut.browser.GameManagerDeviceTest \
+  dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/manager-test"
+grep -F 'OK (1 test)' "$RUNNER_TEMP/manager-test"
+# Verify install-over keeps the per-installation settings with the same debug key.
+"${device[@]}" install --no-incremental -r app/build/outputs/apk/debug/app-debug.apk
+"${device[@]}" shell run-as dev.wut.browser cat shared_prefs/android-game-settings.xml |
+  grep 'height/.*dev.wut.fixture.*480'
+WUT_COUNTER_DIAGNOSTICS=1 timeout 420 python native/tests/manager_copies.py
+# AOSP userdebug root is optional and used only by the separate monitor.
+if [[ "$("${device[@]}" shell getprop ro.build.type | tr -d '\r')" == userdebug ]] &&
+   "${device[@]}" shell test -x /system/xbin/su; then
+  python native/tests/owner_service.py emulator-5554
+else
+  echo "AOSP root unavailable on this image"
+fi
+[[ "$("${device[@]}" shell getenforce | tr -d '\r')" == Enforcing ]]

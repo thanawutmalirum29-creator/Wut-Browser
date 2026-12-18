@@ -605,7 +605,7 @@ function displayPlayers() {
   native.display(!document.hidden && view==='workspace');
   for (const [pane,player] of players) {
     const id = pane.dataset.tabId!;
-    player.show(!document.hidden && view==='workspace' && panes.get(id)===pane && !pane.hidden && focusedPane===id);
+    player.show(!document.hidden && view==='workspace' && panes.get(id)===pane && !pane.hidden, focusedPane===id && !document.hidden && view==='workspace' && !pane.hidden);
   }
 }
 document.addEventListener('visibilitychange',displayPlayers);

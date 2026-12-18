@@ -83,6 +83,21 @@ internal class PrivateHost(
         }
     }
 
+    fun stopNative() {
+        sharing.filterValues { it.native }.keys.forEach { stopApps(it) }
+    }
+
+    fun allowNative(handle: String, labels: List<String>, sources: List<android.os.Messenger>, control: Boolean) {
+        if (grants.devices[handle]?.paused != false || handle in grants.appApprovals ||
+            sharing[handle]?.active == true || labels.size !in 1..24 || labels.size != sources.size) return
+        val keys = labels.map { PeerWire.token() }
+        val windows = NativeWindow(context, keys.zip(sources).toMap())
+        if (!windows.ready) return
+        stopApps(handle)
+        sharing[handle] = AppShare(handle, keys.zip(labels.map { it.take(64) }).toMap(),
+            control, windows, SystemClock::elapsedRealtime)
+    }
+
     /** Only the private owner receiver can choose apps and grant access. */
     fun allowApps(handle: String, selection: String, control: Boolean, remember: Boolean = false) {
         if (android.os.Build.VERSION.SDK_INT < 34) return
@@ -107,7 +122,7 @@ internal class PrivateHost(
                 packages.has(pkg) && packages.getLong(pkg) == app.installed
             }
             require(approved.isNotEmpty() && (restoring || approved.size == packages.length()))
-            val windows = service.bindApps(approved)
+            val windows = service.bindApps(approved, control)
             require(windows.ready)
             AppShare(handle, approved.mapValues { it.value.label },control,windows,remembered,SystemClock::elapsedRealtime,selection,
                 // Stable, opaque tab IDs survive a new lease. Never expose a package name or use this ID as authority.
@@ -221,7 +236,7 @@ internal class PrivateHost(
     private fun info(handle: String) = tabs.availability().put("id", grants.id).put("name", name).put("status", "Online")
         .put("appShare", sharing[handle]?.takeIf { it.active }?.mode ?:
             grants.appApprovals[handle]?.let { if (it.control) "control" else "view" }
-            ?: if (android.os.Build.VERSION.SDK_INT >= 34) "off" else "unsupported")
+            ?: "off")
         .put("rtc", false).put("gameScreens", true)
         .put("platform", "Android").put("cores", Runtime.getRuntime().availableProcessors())
 
@@ -380,6 +395,7 @@ internal class PrivateHost(
                     val live = sharing[handle]?.takeIf { it.active }
                     if (live == null && grant == null) continue
                     put(handle, JSONObject().put("ownerSelection", live?.ownerSelection ?: grant?.packages)
+                        .put("native", live?.native == true)
                         .put("requestedApp", live?.requestedApp)
                         .put("appMode", live?.mode ?: if (grant?.control == true) "control" else "view")
                         .put("rememberApps", grant != null))

@@ -5,6 +5,11 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true ]]
 case "${GITHUB_JOB:-}/${1:-}" in
+  manager-device/manager)
+    [[ ${GITHUB_REF:-} == refs/heads/work/game-copies ]]
+    api=${MANAGER_API:?}
+    [[ $api =~ ^(30|31|33|34|35|36|37.0)$ ]]
+    suite=native/tests/game-manager.sh ;;
   android-app/menu)
     [[ ${GITHUB_REF:-} == refs/heads/work/native-multi-instance ]]
     api=${NATIVE_UI_API:-37.0}
@@ -15,7 +20,7 @@ case "${GITHUB_JOB:-}/${1:-}" in
   *) echo "Unrecognized disposable emulator suite" >&2; exit 2 ;;
 esac
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-[[ $api == 37.0 || $api == 35 ]]
+[[ $1 == manager || $api == 37.0 || $api == 35 ]]
 image="system-images;android-${api};google_apis;x86_64"
 sdkmanager emulator "$image"
 export ANDROID_AVD_HOME

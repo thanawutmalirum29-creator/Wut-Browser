@@ -96,6 +96,7 @@ internal fun EngineSettings(activity: MainActivity, th: Boolean) {
 internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, systemFailed: Boolean) {
     var th by remember { mutableStateOf(activity.resources.configuration.locales[0].language == "th") }
     var allowed by remember { mutableStateOf<Boolean?>(null) }
+    var games by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(false) }
     var cloud by remember { mutableStateOf(false) }
     var updates by remember { mutableStateOf(false) }
@@ -129,6 +130,7 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
     }
     BackHandler {
         when {
+            games -> games = false
             settings -> settings = false
             engine?.back() == true -> Unit
             else -> activity.moveTaskToBack(true)
@@ -143,6 +145,9 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
                     TextButton({ settings = true }) {
                         Text(t("Settings","ตั้งค่า"))
                     }
+                }
+                if (!full) TextButton({ games = true }, Modifier.padding(horizontal = 8.dp)) {
+                    Text(t("Android Game Manager", "จัดการเกม Android"))
                 }
                 if (!full && allowed == false) Text(t("Network settings unavailable or using a WebView proxy. Direct connections are locked.",
                     "อ่านค่าเครือข่ายไม่ได้หรือเปิดพร็อกซี WebView อยู่ จึงปิดการเชื่อมต่อตรง"), Modifier.padding(12.dp))
@@ -187,6 +192,12 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
                         UpdateCenter(activity, null, th, nativeSystemRoute = true)
                     }
                 }
+            }
+            if (games) BrowserMenuSheet(t("Android Game Manager", "จัดการเกม Android"), th, nested = false,
+                back = { games = false }, close = { games = false }) {
+                dev.wut.browser.ui.AndroidGameManager(activity, null, th, close = { games = false }, hosts = null,
+                    cloud = { games = false; cloud = true },
+                    textOnly = systemFailed || allowed != true || !activity.engines.report.capabilities.system)
             }
             if (cloud) NativeCloudPanel(activity, th, allowed == true) { cloud = false }
         }

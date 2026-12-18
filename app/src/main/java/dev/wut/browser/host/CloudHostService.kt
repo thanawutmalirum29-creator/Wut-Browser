@@ -91,6 +91,13 @@ class CloudHostService : Service() {
             val value = intent.getStringExtra("value").orEmpty()
             if (terminating) return
             when (op) {
+                "stopNative" -> peer?.stopNative()
+                "nativeView" -> {
+                    @Suppress("DEPRECATION")
+                    val sources = intent.getParcelableArrayListExtra<android.os.Messenger>("views")
+                    if (sources != null) peer?.allowNative(value, intent.getStringArrayListExtra("labels").orEmpty(),
+                        sources, intent.getBooleanExtra("control", false))
+                }
                 "shareGames" -> {
                     @Suppress("DEPRECATION")
                     val endpoint = intent.getParcelableExtra<android.os.Messenger>("games")

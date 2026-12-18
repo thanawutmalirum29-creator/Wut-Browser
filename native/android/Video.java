@@ -39,6 +39,7 @@ final class Video {
     boolean active() { return target > 0; }
 
     private static MediaCodecInfo hardware() {
+        if (Build.VERSION.SDK_INT < 29) return null;
         for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
             if (!info.isEncoder() || !info.isHardwareAccelerated()) continue;
             for (String mime : info.getSupportedTypes()) if (AVC.equalsIgnoreCase(mime)) return info;
@@ -127,7 +128,7 @@ final class Video {
         format.setInteger(MediaFormat.KEY_PROFILE,MediaCodecInfo.CodecProfileLevel.AVCProfileBaseline);
         format.setInteger(MediaFormat.KEY_BIT_RATE,Math.max(300000,width*height*fps/7));
         format.setInteger(MediaFormat.KEY_FRAME_RATE,fps);
-        format.setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER,fps);
+        if (Build.VERSION.SDK_INT >= 29) format.setFloat(MediaFormat.KEY_MAX_FPS_TO_ENCODER,fps);
         format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,1);
         codec=MediaCodec.createByCodecName(name);
         codec.setCallback(new MediaCodec.Callback() {

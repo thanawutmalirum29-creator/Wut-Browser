@@ -55,7 +55,7 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
-    buildFeatures { compose = true; buildConfig = true }
+    buildFeatures { compose = true; buildConfig = true; aidl = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -63,6 +63,7 @@ android {
         jniLibs.useLegacyPackaging = true
     }
     lint { abortOnError = true }
+    sourceSets.getByName("main").java.srcDir(rootProject.file("native/android"))
     sourceSets.getByName("androidTest").kotlin.srcDir(rootProject.file("core/src/roomFixtures/kotlin"))
     // System picker tests require the separate chart fixture on a disposable API 35 emulator.
     if (providers.gradleProperty("wutProjectionTests").orNull == "true") {
@@ -94,6 +95,8 @@ if (networkFixtures) {
 
 dependencies {
     implementation(project(":core"))
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation("org.mozilla.geckoview:geckoview:162.0.20261214154921")
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.activity:activity-compose:1.11.0")

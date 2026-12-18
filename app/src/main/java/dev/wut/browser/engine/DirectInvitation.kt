@@ -4,6 +4,8 @@ import android.content.ContentResolver
 import android.graphics.BitmapFactory
 import android.net.Uri
 import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
+import com.google.zxing.ReaderException
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
@@ -50,7 +52,13 @@ internal object DirectInvitation {
 
     internal fun decode(width: Int, height: Int, pixels: IntArray): String {
         val binary = BinaryBitmap(HybridBinarizer(RGBLuminanceSource(width, height, pixels)))
-        val value = QRCodeReader().decode(binary).text
+        // Dense exported Wut invitations can confuse the finder pattern
+        // detector. An axis-aligned image also permits exact module sampling.
+        val value = try {
+            QRCodeReader().decode(binary, mapOf(DecodeHintType.TRY_HARDER to true)).text
+        } catch (_: ReaderException) {
+            QRCodeReader().decode(binary, mapOf(DecodeHintType.PURE_BARCODE to true)).text
+        }
         require(Regex("WUT[12]\\.[A-Za-z0-9_-]{1,1200}").matches(value))
         return value
     }

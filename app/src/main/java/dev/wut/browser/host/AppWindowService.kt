@@ -12,6 +12,9 @@ import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.PowerManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Base64
 import android.view.Display
@@ -69,9 +72,38 @@ class AppWindowService : AccessibilityService() {
     }
     private var generation = 0
     override fun onServiceConnected() { current = this }
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
-    override fun onInterrupt() { generation++ }
+    // Android exposes a device-wide IME mode. Only hold it while a visible,
+    // approved text field is being streamed. Never override a user preference.
+    private val timer = Handler(Looper.getMainLooper())
+    private var hiddenFor: String? = null
+    private var typingIn: String? = null
+    private val restore = Runnable { restoreKeyboard() }
+    private fun restoreKeyboard() {
+        timer.removeCallbacks(restore)
+        if (hiddenFor != null) runCatching {
+            if (softKeyboardController.showMode == SHOW_MODE_HIDDEN)
+                softKeyboardController.setShowMode(SHOW_MODE_AUTO)
+        }
+        hiddenFor = null
+        typingIn = null
+    }
+    private fun receiverKeyboard(token: String, pkg: String) {
+        if (hiddenFor != token) {
+            restoreKeyboard()
+            if (softKeyboardController.showMode != SHOW_MODE_AUTO ||
+                !softKeyboardController.setShowMode(SHOW_MODE_HIDDEN)) return
+            hiddenFor = token
+            typingIn = pkg
+        }
+        timer.removeCallbacks(restore)
+        timer.postDelayed(restore, 4500)
+    }
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        typingIn?.let { if (allowedWindow(it) == null) restoreKeyboard() }
+    }
+    override fun onInterrupt() { restoreKeyboard(); generation++ }
     override fun onDestroy() {
+        restoreKeyboard()
         generation++
         if (current === this) current = null
         super.onDestroy()
@@ -81,7 +113,7 @@ class AppWindowService : AccessibilityService() {
         windows.singleOrNull { it.displayId == Display.DEFAULT_DISPLAY && it.isActive && it.isFocused &&
             it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.root?.packageName?.toString() == pkg }
 
-    internal fun bindApps(apps: Map<String, Launchable>): AppWindows = object : AppWindows {
+    internal fun bindApps(apps: Map<String, Launchable>, typing: Boolean = false): AppWindows = object : AppWindows {
         private val original = generation
         override val ready get() = original == generation && current === this@AppWindowService &&
             getSystemService(PowerManager::class.java).isInteractive &&
@@ -98,13 +130,59 @@ class AppWindowService : AccessibilityService() {
             startActivity(approvedLaunch(this@AppWindowService, pkg, apps.getValue(pkg).installed))
         }
 
+        private var editor: AccessibilityNodeInfo? = null
+        private var editorKey: String? = null
+
+        override fun end() {
+            if (hiddenFor != null && hiddenFor == editorKey) restoreKeyboard()
+            editor = null
+            editorKey = null
+        }
+
+        private fun editable(pkg: String, window: AccessibilityWindowInfo): AccessibilityNodeInfo? {
+            if (!typing) return null
+            val node = window.root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return null
+            return node.takeIf {
+                it.windowId == window.id && it.packageName?.toString() == pkg &&
+                    it.isFocused && it.isEditable && it.isVisibleToUser && it.isEnabled &&
+                    !it.isPassword && !it.isAccessibilityDataSensitive &&
+                    it.actionList.any { a -> a.id == AccessibilityNodeInfo.ACTION_SET_TEXT }
+            }
+        }
+
+        private fun editorFor(pkg: String, window: AccessibilityWindowInfo): String? {
+            val node = editable(pkg, window)
+            if (node == null) { end(); return null }
+            if (node != editor) {
+                end()
+                editor = node
+                editorKey = PeerWire.token()
+            }
+            return editorKey
+        }
+
+        override fun useReceiverKeyboard(pkg: String, key: String) {
+            if (key == editorKey && valid(pkg)) receiverKeyboard(key, pkg)
+        }
+
+        override suspend fun write(pkg: String, frame: AppImage, text: String): Boolean {
+            if (!typing || !valid(pkg) || frame.editor == null || frame.editor != editorKey) return false
+            val window = allowedWindow(pkg)?.takeIf { it.id == frame.window } ?: return false
+            val node = editable(pkg, window) ?: return false
+            if (node != editor || !node.refresh() || node != editable(pkg, window)) return false
+            if (!valid(pkg) || allowedWindow(pkg)?.id != frame.window) return false
+            return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
+                putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+            })
+        }
+
         override var protectedWindow = false
             private set
 
         override suspend fun capture(pkg: String, maxEdge: Int): AppImage? {
             protectedWindow = false
             if (!valid(pkg)) return null
-            val target = allowedWindow(pkg) ?: return null
+            val target = allowedWindow(pkg) ?: run { end(); return null }
             val id = target.id
             val bounds = Rect().also(target::getBoundsInScreen)
             val result = withTimeoutOrNull(2000) {
@@ -119,7 +197,7 @@ class AppWindowService : AccessibilityService() {
                         }
                     })
                 }
-            } ?: return null
+            } ?: run { end(); return null }
             val frame = result.hardwareBuffer.use { buffer ->
                 withContext(Dispatchers.Default) {
                     val bitmap = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace) ?: return@withContext null
@@ -139,11 +217,12 @@ class AppWindowService : AccessibilityService() {
                     } finally { bitmap.recycle() }
                 }
             }
-            return frame?.takeIf {
-                valid(pkg) && allowedWindow(pkg)?.let { current ->
-                    current.id == id && bounds == Rect().also(current::getBoundsInScreen)
-                } == true
+            val current = allowedWindow(pkg)
+            if (frame == null || !valid(pkg) || current?.id != id || bounds != Rect().also(current::getBoundsInScreen)) {
+                end()
+                return null
             }
+            return frame.copy(editor = editorFor(pkg, current))
         }
 
         override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
