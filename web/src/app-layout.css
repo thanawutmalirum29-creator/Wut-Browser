@@ -1,0 +1,100 @@
+/* BrowserScreen keeps the page, strip and URL row in the same column even in phone landscape. */
+#exit-tabs, #cancel-address, .site-status { display:none }
+.app-layout .shell[data-view=workspace] .rail,
+.app-layout .shell #workspace-empty,
+.app-layout #float-top,
+.app-layout #workspace-view .tab-tools .icon:not(#new-tab,#exit-tabs),
+.app-layout #pane-tabs button:first-child,
+.app-layout .shell #panes.single .pane .pane-head,
+.app-layout #address-form button[type=submit] { display:none }
+.app-layout .shell .main-wrap { padding:0; min-width:0 }
+.app-layout .shell[data-view=workspace] #main {
+  display:flex; flex-direction:column; width:100%; min-height:0; gap:0; margin:0; max-width:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:var(--surface);
+}
+.app-layout .shell[data-view=workspace] #workspace-view { display:contents }
+.app-layout .shell #workspace-view .workspace {
+  order:1; flex:1 1 0; min-height:0; min-width:0; margin:0; background:var(--bg);
+}
+.app-layout .shell #panes.single > .pane { grid-template-rows:minmax(0,1fr); border:0 }
+.app-layout .shell #panes > .fixed-local { background:black }
+.app-layout .shell #workspace-view > .section-heading {
+  order:2; flex:0 0 48px; height:48px; gap:0; padding:0; margin:0; min-width:0;
+  align-items:center; justify-content:flex-end; background:var(--surface);
+}
+.app-layout .shell #workspace-view .section-heading #pane-tabs {
+  min-width:0; padding:5px 8px; gap:5px; scrollbar-width:none; overflow-y:hidden; max-height:48px;
+  -webkit-touch-callout:none; user-select:none; -webkit-user-select:none;
+}
+.app-layout .shell #workspace-view .section-heading #pane-tabs button { flex:none; border:0; border-radius:10px }
+.app-layout .shell #pane-tabs button[aria-pressed=true] strong { font-weight:600 }
+.app-layout .shell #workspace-view .section-heading .tab-tools {
+  flex:none; margin:0; padding:0; width:auto; max-width:100%; gap:0;
+}
+.app-layout .shell #workspace-view .tab-tools #new-tab,
+.app-layout .shell #workspace-view .tab-tools #exit-tabs {
+  height:44px; width:44px; padding:0; border:0; background:none; color:var(--text);
+}
+.app-layout .tab-tools #new-tab svg { height:24px; width:24px }
+.app-layout .shell[data-view=workspace] .launch-pad { order:3; flex:none; margin:0; padding:0 4px; background:var(--surface) }
+.app-layout .shell #address-form .address-box { display:flex; height:48px; gap:0; align-items:center; border:0; padding:0; box-shadow:none }
+.app-layout #address-form .site-status { display:flex; order:2; color:var(--muted); flex:none }
+.app-layout #address-form .site-status svg { width:15px; height:15px }
+.app-layout .shell #address-form input { order:3; padding:0 9px; font-size:13px; height:48px; background:none; border:0 }
+.app-layout .shell #address-form input:focus { font-size:16px }
+.app-layout .shell #address-form button { background:none; border:0; width:44px; height:44px; padding:0; color:var(--text) }
+.app-layout .shell #address-form button svg { width:21px; height:21px }
+.app-layout #address-form :is([data-page=reload],#cancel-address) { order:4 }
+.app-layout #address-form:has(input:focus) [data-page] { display:none }
+.app-layout #address-form:has(input:focus) #cancel-address { display:flex }
+.app-layout .shell #address-error:not(:empty) { margin:0 8px; font-size:12px }
+.app-layout #workspace-view #panes .pane[data-kind=blank],
+.app-layout #workspace-view #panes .pane[data-kind=deferred] { background:var(--bg) }
+.app-layout.full-tabs #exit-tabs { display:flex }
+.app-layout.full-tabs .shell #workspace-view > .section-heading { order:0 }
+.app-layout.full-tabs .shell #pane-tabs button { max-width:138px }
+.app-layout:is(.floating-tabs,.gaming,.room-focus) .shell #workspace-view > .section-heading,
+.app-layout:is(.floating-tabs,.gaming,.room-focus,.full-tabs) .shell[data-view=workspace] .launch-pad { display:none }
+.app-layout.room-focus .shell #workspace-view .workspace { margin-bottom:52px }
+@media (min-width:600px) and (min-height:600px) {
+  .app-layout .shell[data-view=workspace] #workspace-view > .section-heading { order:0 }
+  .app-layout .shell[data-view=workspace] .launch-pad { order:1 }
+  .app-layout .shell[data-view=workspace] #workspace-view .workspace { order:2 }
+}
+.app-layout #app-menu, #sub-panel {
+  max-width:640px; width:100%; height:92dvh; padding:0 16px calc(20px + env(safe-area-inset-bottom));
+  border:0; border-radius:28px 28px 0 0; overflow:auto; overscroll-behavior:contain;
+  background:var(--surface); color:var(--text);
+}
+.app-layout #app-menu form, #sub-panel > form {
+  display:flex; align-items:center; margin:0 -16px 12px; padding:0 8px; min-height:60px; gap:4px;
+  position:sticky; top:0; z-index:4; background:var(--surface); border-bottom:1px solid var(--line);
+}
+.app-layout #app-menu h2, #sub-title { flex:1; font-size:22px; font-weight:700 }
+.app-layout #app-menu h2 { padding-left:12px }
+.app-layout #app-menu .menu-content [data-menu] { min-height:50px; padding:10px 6px; gap:14px; font-size:14px; text-align:start }
+.app-layout #app-menu [data-menu] svg { flex:none; width:22px; height:22px }
+.app-layout #app-menu h3 { margin:16px 4px 4px; font-size:14px }
+.app-layout #app-menu .menu-content p { margin-bottom:0; font-size:12px }
+#sub-content > .profiles { display:flex; flex-direction:column; align-items:stretch; margin:0; padding:0; gap:12px }
+#sub-content #profile-tabs { display:grid; gap:8px; overflow:visible }
+#sub-content .profile-tab { width:100%; min-height:50px; gap:12px; justify-content:flex-start; max-width:none }
+#sub-content :is(#new-profile,#edit-profile) { width:100%; gap:8px }
+#sub-content #compute-source { display:none }
+#sub-content .section-heading h2, #sub-content .section-heading p { display:none }
+#sub-content .panel { padding:14px; border-radius:16px; margin-bottom:12px }
+#sub-content #saved-section { display:block; margin:0; padding:0 }
+#sub-content .site-list { overflow:visible; max-height:none }
+#sub-content #cards { display:grid; grid-template-columns:1fr; gap:10px }
+#sub-content .card { flex-wrap:wrap; width:100%; min-width:0 }
+#sub-content .card-tools { display:flex; flex-wrap:wrap }
+#dialog:has(#new-tab-fields) { width:min(360px,calc(100% - 28px)); padding:24px; border-radius:28px; background:var(--raised) }
+#new-tab-fields { display:grid; gap:6px; min-width:0; margin:12px 0 }
+#new-tab-fields label { display:flex; align-items:center; gap:12px; min-height:42px; font-size:14px; overflow-wrap:anywhere }
+#new-tab-fields :is(input[type=radio],input[type=checkbox]) { width:20px; height:20px; flex:none; min-height:0; accent-color:var(--accent) }
+#new-tab-fields #new-url { width:100%; min-width:0; font-size:16px; border-radius:6px }
+#new-tab-fields small { font-size:12px; color:var(--muted) }
+#new-apps { background:var(--accent); color:var(--room-ink); min-height:44px; border-radius:22px }
+#tab-actions h2 { font-size:21px; margin:8px }
+#tab-actions p { overflow-wrap:anywhere }

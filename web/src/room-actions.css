@@ -9,7 +9,7 @@
 }
 #room-layer { position:fixed; inset-inline:0; z-index:34; pointer-events:none; }
 #room-ball {
-  position:absolute; top:max(6px,env(safe-area-inset-top)); left:6px; border-radius:50%;
+  position:absolute; top:6px; left:6px; border-radius:50%;
   width:50px; height:50px; min-height:50px; padding:0; border:0; display:grid; place-items:center;
   background:var(--accent); color:var(--room-ink); touch-action:none; cursor:grab;
   pointer-events:auto; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
@@ -17,7 +17,7 @@
 }
 #room-ball:active { cursor:grabbing; }
 #room-ball svg,.room-dialog svg,.room-review svg { width:24px; height:24px; stroke:none; fill:currentColor; }
-body:has(dialog[open],#cloud-play[open],.pane:not([hidden]) [data-connection][aria-expanded=true]) #room-layer,.room-focus #room-layer { visibility:hidden; }
+body:has(dialog[open],#cloud-play[open],.pane:not([hidden]) [data-connection][aria-expanded=true]) :is(#room-layer,#tab-ball),.room-focus #room-layer { visibility:hidden; }
 .room-dialog {
   margin:auto; width:min(360px,calc(100vw - 24px)); max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow:auto; overscroll-behavior:contain; padding:12px; border-radius:24px; border:none;
@@ -52,6 +52,11 @@ dialog.room-dialog[open] { animation:none; }
 .room-focus .shell #workspace-view { padding-bottom:calc(52px + env(safe-area-inset-bottom)); }
 body:is(.gaming,.floating-tabs,.room-focus,.full-tabs) .shell #panes > .pane { grid-template-rows:minmax(0,1fr); }
 #panes .fixed-local { position:relative; overflow:hidden; }
+/* Keep the browsing context sized even while another tab is selected. */
+#panes .fixed-local[hidden] {
+  display:block !important; visibility:hidden; position:absolute; inset:0;
+  pointer-events:none; contain:strict;
+}
 #panes .fixed-local iframe { position:absolute; left:50%; transform-origin:center; max-width:none; max-height:none; }
 #app-menu { width:min(640px,100%); height:92dvh; background:var(--surface); padding:0 16px 20px; }
 #app-menu .handle { display:none; }

@@ -1,3 +1,4 @@
+import { overlayBounds, watchViewport } from './overlay-bounds';
 import { desktop } from './browser-tabs';
 
 interface Tabs {
@@ -28,11 +29,11 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
     }
   } catch { /* The control also works with storage disabled. */ }
 
-  let maxX = 0, maxY = 0, ready = false;
+  let left = 0, top = 0, maxX = 0, maxY = 0, ready = false;
   function draw() {
     if (!active) return;
     const index = Number(tabs.panes().get(tabs.current())?.dataset.sessionNumber) || 1;
-    const point = { x: Math.round(x * maxX), y: Math.round(y * maxY), index };
+    const point = { x: Math.round(left + x * maxX), y: Math.round(top + y * maxY), index };
     const local = desktop && tabs.panes().get(tabs.current())?.dataset.kind === 'desktop';
     ball.hidden = !!local || !ready;
     if (local && desktop) {
@@ -44,15 +45,16 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
       ball.textContent = String(index);
       ball.style.left = point.x + 'px';
       ball.style.top = point.y + 'px';
+      window.dispatchEvent(new Event('wut-tab-position'));
     }
   }
   function resize() {
     if (!active) return;
-    const pane = tabs.panes().get(tabs.current());
-    const doc = pane?.dataset.kind === 'cloud' ? pane.querySelector('iframe')?.contentDocument : document;
-    const keyboard = doc?.querySelector('wut-keyboard:not([hidden])');
-    maxX = Math.max(0, innerWidth - 44);
-    maxY = Math.max(0, innerHeight - 44 - (keyboard?.getBoundingClientRect().height ?? 0));
+    const bounds = overlayBounds(tabs.panes().values());
+    left = bounds.left;
+    top = bounds.top;
+    maxX = Math.max(0, bounds.right - left - 44);
+    maxY = Math.max(0, bounds.bottom - top - 44);
     draw();
   }
   function exit(leaveWindow = true) {
@@ -64,6 +66,7 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
       if (pane.dataset.kind === 'cloud') pane.querySelector('iframe')?.contentDocument?.documentElement.classList.remove('wut-floating');
     }
     ball.hidden = true;
+    window.dispatchEvent(new Event('wut-tab-position'));
     if (restore) tabs.select('');
     void desktop?.floating(null);
     if (desktop) {
@@ -152,8 +155,7 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
   document.addEventListener('fullscreenchange', () => {
     if (!desktop && active && !document.fullscreenElement) exit();
   });
-  window.addEventListener('resize', resize);
-  window.addEventListener('wut-keyboard-height', resize);
+  watchViewport(resize);
   window.addEventListener('keydown', event => { if (active && event.key === 'Escape') exit(); });
   return {
     exit: () => exit(),

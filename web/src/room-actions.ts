@@ -1,3 +1,5 @@
+import { presets as sizes, rememberGame } from './game-tabs';
+import { overlayBounds, watchViewport } from './overlay-bounds';
 import { checkScreen, findButton } from './room-vision.js';
 import './room-actions.css';
 
@@ -48,7 +50,7 @@ const clamp = (v:number) => Math.min(1,Math.max(0,v));
 const wait = (ms:number) => new Promise(resolve => setTimeout(resolve,ms));
 const allowed = (value?:string) => !!value && /^https:\/\/(?:www\.)?wolvesville\.com\//i.test(value);
 const receiver = (pane:HTMLElement) => pane.dataset.kind === 'cloud' ? pane.querySelector('iframe')?.contentWindow?.wutTab : undefined;
-const sizes = [[360,800],[360,640],[400,720],[800,360]];
+
 
 // Canvas pixels stay local to this call. No page scripts or external frame documents are read.
 function sample(pane:HTMLElement, command:string) {
@@ -89,28 +91,33 @@ export function roomActions(shell:Shell) {
   function draw() {
     ball.setAttribute('aria-label',tr('Quick actions, drag to move','คำสั่งด่วน ลากเพื่อย้าย'));
     const area = document.querySelector<HTMLElement>('#workspace-view:not([hidden]) .workspace')?.getBoundingClientRect();
-    const vv = window.visualViewport;
-    const width = vv?.width ?? innerWidth, height = vv?.height ?? innerHeight;
-    let bottom = Math.min(area?.bottom || height,height);
-    for (const pane of shell.panes().values()) {
-      if (pane.hidden || pane.dataset.kind !== 'cloud') continue;
-      const frame = pane.querySelector('iframe');
-      const deck = frame?.contentDocument?.querySelector('wut-keyboard:not([hidden])');
-      if (frame && deck && deck.getBoundingClientRect().height) bottom = Math.min(bottom,frame.getBoundingClientRect().top+deck.getBoundingClientRect().top);
-    }
-    const deck = document.querySelector('wut-keyboard:not([hidden])');
-    if (deck && deck.getBoundingClientRect().height) bottom = Math.min(bottom,deck.getBoundingClientRect().top);
-    const top = Math.max(0,area?.top ?? 0);
+    const { left, top, right, bottom } = overlayBounds(shell.panes().values(), area?.height ? area : undefined);
     layer.style.top = top+'px';
+    layer.style.left = left+'px';
     layer.style.height = Math.max(0,bottom-top)+'px';
-    dx = Math.max(0,width-62);
+    dx = Math.max(0,right-left-62);
     dy = Math.max(0,bottom-top-62);
-    ball.style.transform = 'translate('+Math.round(x*dx)+'px,'+Math.round(y*dy)+'px)';
+    let tx = Math.round(x*dx), ty = Math.round(y*dy);
+    // A temporary obstruction never changes the user's saved position.
+    let fits = right-left>=62 && bottom-top>=62;
+    for (const selector of ['#scan-now','#tab-ball']) {
+      const box = document.querySelector(selector)?.getBoundingClientRect();
+      if (!box?.height || left+tx+58<=box.left || left+tx+4>=box.right || top+ty+58<=box.top || top+ty+4>=box.bottom) continue;
+      if (box.top-top>=62) ty=box.top-top-62;
+      else if (bottom-box.bottom>=62) ty=box.bottom-top;
+      else if (box.left-left>=62) tx=box.left-left-62;
+      else if (right-box.right>=62) tx=box.right-left;
+      else fits=false;
+    }
+    layer.hidden=!fits;
+    ball.style.transform = 'translate('+tx+'px,'+ty+'px)';
   }
-  new ResizeObserver(draw).observe(document.querySelector('.workspace')!);
-  window.visualViewport?.addEventListener('resize',draw);
-  window.addEventListener('resize',draw);
-  window.addEventListener('wut-keyboard-height',draw);
+  const observer = new ResizeObserver(draw);
+  observer.observe(document.querySelector('.workspace')!);
+  observer.observe(document.getElementById('scan-now')!);
+  watchViewport(draw);
+  window.addEventListener('wut-tab-position',draw);
+  document.querySelector('#main')?.addEventListener('scroll',draw);
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   let moved=false, drag: {x:number,y:number,sx:number,sy:number,id:number}|undefined;
   ball.onpointerdown = e => {
@@ -173,7 +180,11 @@ export function roomActions(shell:Shell) {
       for (const [w,h] of sizes) {
         const current=tab?.gameSize?.();
         const choice=item('Size',w+' × '+h+(h===800?tr(' · Standard',' · มาตรฐาน'):''),()=>{
-          if (tab?.setGameSize?.(w,h)) return;
+          if (tab?.setGameSize?.(w,h)) {
+            pane.dataset.size = w+'x'+h;
+            rememberGame(pane);
+            return;
+          }
           if (pane.dataset.kind==='embed') { setLocalSize(pane,w,h); return; }
           shell.notice(tr('Wait for the host, or update it and try again','รอเชื่อมต่อหรืออัปเดตโฮสต์แล้วลองอีกครั้ง'));
         });
@@ -337,9 +348,11 @@ export function setLocalSize(pane:HTMLElement,width:number,height:number) {
   const frame=pane.querySelector('iframe');
   if (!frame || pane.dataset.kind!=='embed') return;
   pane.dataset.size=width+'x'+height;
+  rememberGame(pane);
   if (!pane.classList.contains('fixed-local')) {
     pane.classList.add('fixed-local');
     const resize=()=>{
+      if (!pane.clientWidth || !pane.clientHeight) return;
       const [w,h]=pane.dataset.size!.split('x').map(Number);
       const top=pane.querySelector<HTMLElement>('.pane-head')?.offsetHeight??0;
       const fit=Math.min(pane.clientWidth/w, (pane.clientHeight-top)/h);

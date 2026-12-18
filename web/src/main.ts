@@ -12,8 +12,10 @@ import { bindBrowserTabs, desktop, supportsLocal, useScannerSite } from './brows
 import { desktopQuality } from './desktop-quality';
 import './browser-tabs.css';
 import './android-shell.css';
+import './app-layout.css';
 import { arrange, splitControls } from './split-view';
 import { floatingTabs } from './floating-tabs';
+import { savedGames, gameAddress, forgetGame, rememberGame } from './game-tabs';
 import { roomActions, setLocalSize } from './room-actions';
 import { initialProfile, observeProfiles, profileList, saveProfile, selectProfile } from './profiles';
 import { createLauncherStore, validateUrl } from './model';
@@ -30,7 +32,12 @@ const REPO = 'https://github.com/thanawutmalirum29-creator/Wut-Browser';
 const scanner = 'href="https://wut-scan-qr.thanawutmalirum29.workers.dev/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"';
 let profiles = profileList();
 let activeId = initialProfile(profiles);
-let store = createLauncherStore(activeId);
+// The existing IndexedDB row always wins over this seed on upgrade.
+let store = createLauncherStore(activeId, desktop ? undefined : {lang:'th', theme:'dark', performance:'auto'});
+const toolsKey = 'wut.launcher.web-tools.v1';
+let appLayout = !desktop;
+try { if (localStorage.getItem(toolsKey) === '1') appLayout = false; } catch { /* Session only. */ }
+document.body.classList.toggle('app-layout', appLayout);
 const pwa = createPwaController();
 type Card = (typeof store.state.cards)[number];
 type View = 'home' | 'library' | 'localFiles' | 'history' | 'workspace' | 'settings' | 'diagnostics' | 'runtime' | 'runtimeLab';
@@ -110,7 +117,9 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             <button class="tab-action icon quiet" type="button" data-page="back">${glyph('M20 12H4 M12 4l-8 8 8 8')}${text('tabBack','span','class="sr-only"')}</button>
             <button class="tab-action icon quiet" type="button" data-page="forward">${glyph('M4 12H20 M12 4l8 8-8 8')}${text('tabForward','span','class="sr-only"')}</button>
             <button class="tab-action icon quiet" type="button" data-page="reload">${glyph('M4 12a8 8 0 1 1 3 6 M4 4v8h8')}${text('tabReload','span','class="sr-only"')}</button>
+            <span class="site-status">${glyph('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20M12 2Q4 12 12 22Q20 12 12 2')}</span>
             <input id="address" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="2048" placeholder="${esc(t('addressPlaceholder'))}">
+            <button id="cancel-address" type="button" class="icon quiet">${closeIcon}${text('cancel','span','class="sr-only"')}</button>
             <kbd aria-hidden="true">/</kbd><button type="button" id="save-address" class="icon quiet">${glyph('M6 3h12v18l-6-4-6 4Z M12 7v6M9 10h6')}${text('save','span','class="sr-only"')}</button>
             <button type="submit" class="icon primary">${glyph('M5 12h14m-6-6 6 6-6 6')}${text('open','span','class="sr-only"')}</button>
           </div>
@@ -239,6 +248,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           <button type="button" id="pick-layout" class="icon">${gridIcon}${text('splitLabel','span','class="sr-only"')}</button>
           <button id="floating-screen" class="icon" hidden>${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0')}</button>
           <button id="new-tab" class="icon primary">${glyph('M12 5v14M5 12h14')}${text('newTab','span','class="sr-only"')}</button>
+          <button id="exit-tabs" class="icon">${closeIcon}${text('exitFullscreen','span','class="sr-only"')}</button>
           <button id="choose-pane" class="icon">${glyph('M6 3h12v18l-6-4-6 4Z')}${text('chooseSite','span','class="sr-only"')}</button>
           <button id="open-playground" class="icon">${glyph('M8 3h8M10 3v7L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10')}${text('playground','span','class="sr-only"')}</button>
         </div>
@@ -294,21 +304,30 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
   <dialog class="sheet" id="app-menu" aria-labelledby="menu-title">
     <div class="handle"></div>
     <form method="dialog"><h2 id="menu-title" tabindex="-1" autofocus>WUT BROWSER</h2><button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
+    <div class="menu-content">
     ${text('menuHint','p')}
-    ${menuItem('settings','settings','M3 7h8m4 0h6M3 17h5m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0')}
+    ${menuItem('settings','settingsUpdates','M10 2h4l.7 3 2 .9 3-1 2 3.5-2.2 2.1v3l2.2 2.1-2 3.5-3-1-2 .9-.7 3h-4l-.7-3-2-.9-3 1-2-3.5 2.2-2.1v-3L2.3 8.4l2-3.5 3 1 2-.9zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0')}
     ${menuItem('profiles','profileTitle','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a8 5 0 1 1 16 0v2Z')}
     <button data-menu="workspace">${gridIcon}${text('splitLabel')}</button>
     ${menuItem('gaming','gaming','M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6')}
-    ${menuItem('size','screenSize','M3 4h18v16H3zM6 12V7h5M18 12v5h-5')}
     ${text('gamesHeading','h3')}
-    ${menuItem('library','gameLibrary','M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1')}
+    ${menuItem('library','gameLibrary','M12 3l2.8 5.8L21 10l-4.5 4.4 1 6.1L12 17.6l-5.5 2.9 1-6.1L3 10l6.2-1.2Z')}
     ${text('cloudHeading','h3')}
     ${menuItem('apps','hostApps','M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1')}
+    ${menuItem('size','screenSize','M3 4h18v16H3zM6 12V7h5M18 12v5h-5')}
+    ${menuItem('scan','scanNow','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 15v2M15 21h2M21 21h.1')}
     ${menuItem('cloud','cloudTitle','M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19')}
     ${text('diagnosticHeading','h3')}
-    ${menuItem('diagnostics','diagnoseHost','M2 9q10-9 20 0M5 13q7-7 14 0M9 17q3-3 6 0M12 20h.1')}
+    ${menuItem('diagnostics','quickNetwork','M2 9q10-9 20 0M5 13q7-7 14 0M9 17q3-3 6 0M12 20h.1')}
     ${menuItem('lab','playground','M8 3h8M10 3v8L4 20h16l-6-9V3M7 16h10')}
+    ${desktop ? '' : menuItem('tools','webTools','M4 5h16v12H4zM8 21h8M12 17v4')}
     <small>${desktop ? 'v' + esc(__DESKTOP_VERSION__) + ' · Desktop' : 'v' + esc(APP_VERSION) + ' · Web Edition'}</small>
+    </div>
+  </dialog>
+  <dialog class="sheet" id="sub-panel" aria-labelledby="sub-title">
+    <form method="dialog"><button type="button" id="menu-back" class="icon quiet">${glyph('M20 12H4 M12 4l-8 8 8 8')}${text('backMenu','span','class="sr-only"')}</button>
+      <h2 id="sub-title" tabindex="-1"></h2><button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
+    <div id="sub-content"></div>
   </dialog>
   <dialog class="sheet" id="split-sheet" aria-labelledby="split-title">
     <div class="handle"></div>
@@ -443,7 +462,10 @@ observeProfiles(() => {
   if (updated.some(p => p.id === activeId)) { profiles = updated; renderProfiles(); }
 });
 
+const deferred = new WeakMap<HTMLElement, () => void>();
 function focusPane(id: string) {
+  const selected = panes.get(id);
+  if (selected) deferred.get(selected)?.();
   if (focusedPane !== id) {
     window.WutKeyboard.hide();
     for (const [other, pane] of panes) {
@@ -465,7 +487,7 @@ function renderPanes(): void {
   if (view === 'settings') renderDesktopQuality?.(panes, focusedPane, store.state.settings.lang);
   switcher.update();
   const bar = $('#pane-tabs');
-  const next = JSON.stringify([activeId, [...panes].map(([id, pane]) => [id, pane.querySelector('strong')?.textContent]), focusedPane, store.state.settings.lang]);
+  const next = JSON.stringify([activeId, [...panes].map(([id, pane]) => [id, pane.querySelector('strong')?.textContent, pane.dataset.kind]), focusedPane, store.state.settings.lang]);
   tabs.layout();
   syncAddress();
   arrange($('#panes'), panes, focusedPane);
@@ -480,17 +502,14 @@ function renderPanes(): void {
     if (pane) {
       const title = document.createElement('strong'), subtitle = document.createElement('small');
       const pieces = label.split(' · ');
-      title.textContent = pieces.at(-1) ?? label;
+      title.textContent = (pane.dataset.kind === 'deferred' ? '▷ ' : '') + (pieces.at(-1) ?? label);
       subtitle.textContent = (pane.dataset.kind === 'cloud' ? '☁ ' : '') + pieces.slice(1,-1).join(' · ') + ' · ' + (profiles.find(p=>p.id===activeId)?.name ?? '');
       button.append(title,subtitle);
-      button.oncontextmenu = e => {
-        e.preventDefault();
-        const target = pane.querySelector<HTMLButtonElement>('[data-close-pane]');
-        if (target) target.click();
-      };
+      bindTabActions(button, pane, id);
     } else button.textContent = label;
     button.setAttribute('aria-pressed', String(focusedPane === id));
     button.onclick = () => {
+      if (button.dataset.held) { delete button.dataset.held; return; }
       if (id) focusPane(id); else split.all();
       $('#pane-tabs [aria-pressed=true]').focus({ preventScroll: true });
     };
@@ -510,7 +529,9 @@ async function commit(action: () => Promise<unknown>, success?: CopyKey): Promis
 }
 
 function navigate(next: View): void {
+  if (appLayout && next === 'home') next = 'workspace';
   if (next !== view) {
+    subPanel.close();
     $<HTMLDetailsElement>('#cloud-play').open = false;
     if (document.body.classList.contains('floating-tabs')) switcher.exit();
     document.body.classList.remove('gaming','full-tabs');
@@ -635,9 +656,12 @@ function syncAddress() {
   if (view !== 'workspace') return;
   const pane = currentPane();
   const address = $<HTMLInputElement>('#address');
-  if (document.activeElement !== address) address.value = pane?.dataset.url ?? '';
+  if (document.activeElement !== address) {
+    const url = pane?.dataset.url ?? '';
+    address.value = appLayout && url ? new URL(url).host : url;
+  }
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-page]')) {
-    button.disabled = !pane || (button.dataset.page !== 'reload' && ['lab', 'embed'].includes(pane.dataset.kind!));
+    button.disabled = !pane || ['blank','deferred'].includes(pane.dataset.kind!) || (button.dataset.page !== 'reload' && ['lab', 'embed'].includes(pane.dataset.kind!));
   }
 }
 
@@ -645,9 +669,22 @@ function openAddress(): void {
   const url = readAddress();
   if (!url) return;
   const pane = currentPane();
+  if (pane && pane.dataset.kind === 'blank') {
+    if (!url.startsWith('https://')) { toast(t('embedHttps')); return; }
+    if (isGameAddress(url)) pane.dataset.size = '360x800';
+    tabs.attach(pane, pane.dataset.tabId!, activeId, url, 'local');
+    pane.querySelector('strong')!.textContent = 'Local · ' + new URL(url).hostname;
+    $('#address').blur();
+    if (isGameAddress(url)) pane.dataset.wolvesville = '1';
+    if (pane.dataset.game || isGameAddress(url)) setLocalSize(pane,360,800);
+    render();
+    return;
+  }
+  if (pane?.dataset.kind === 'deferred') { deferred.get(pane)?.(); }
   if (pane && pane.dataset.kind !== 'lab') {
     if (pane.dataset.kind !== 'desktop' && !url.startsWith('https://')) { toast(t('embedHttps')); return; }
     $('#address').blur();
+    if (pane.dataset.kind === 'embed' && !pane.dataset.size && isGameAddress(url)) setLocalSize(pane,360,800);
     tabs.command(pane, 'navigate', url);
   } else requestPane(url, new URL(url).hostname);
 }
@@ -762,6 +799,10 @@ function applyPresentation(): void {
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n as CopyKey); });
   $<HTMLInputElement>('#address').placeholder = t('addressPlaceholder');
   $('#section-name').textContent = t(view);
+  if (appLayout) $<HTMLInputElement>('#address').placeholder = '';
+  const tools = document.querySelector<HTMLElement>('[data-menu=tools] span');
+  if (tools) tools.textContent = t(appLayout ? 'webTools' : 'appLayout');
+  $<HTMLButtonElement>('[data-menu=size]').disabled = !panes.size;
   $('#theme-toggle').setAttribute('aria-label', t('theme'));
   $('#fullscreen').setAttribute('aria-label', t((desktop ? nativeFullscreen : document.fullscreenElement) ? 'exitFullscreen' : 'fullscreen'));
   $('#float-top').setAttribute('aria-label', t('toTop'));
@@ -864,7 +905,8 @@ function sessionNumber(id: string, existing: Map<string, HTMLElement>): string {
   return String(number);
 }
 
-function addPane(url: string, name: string, target: string, restored?: { id: string; launcherId: string; instance?: string }, instance = restored?.instance): void {
+const isGameAddress = (url:string) => /^https:\/\/(?:[a-z0-9-]+\.)*wolvesville\.com(?=[:/?#]|$)/i.test(url);
+function addPane(url: string, name: string, target: string, restored?: { id: string; launcherId: string; instance?: string; size?:string }, instance = restored?.instance, defer = false, game = false): void {
   const id = restored?.id ?? crypto.randomUUID();
   const group = restored?.launcherId ?? activeId;
   if (!profiles.some(p => p.id === group)) return;
@@ -875,6 +917,11 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   pane.dataset.sessionNumber = sessionNumber(id, session.panes);
   if (instance) pane.dataset.instance = instance;
   pane.dataset.target = target;
+  pane.dataset.launcherId = group;
+  if (!desktop && isGameAddress(url)) {
+    if (appLayout) pane.dataset.wolvesville = '1';
+    pane.dataset.size = restored?.size ?? '360x800';
+  }
   pane.hidden = group !== activeId;
   const source = target === 'local' || target === 'lab' ? 'Local' :
     [...compute.options].find(o => o.value === target)?.dataset.device || 'Cloud';
@@ -891,11 +938,24 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   label.onclick = () => focusPane(id);
   label.onkeydown = event => { if (['Enter',' '].includes(event.key)) { event.preventDefault(); focusPane(id); } };
   pane.querySelector('[data-keys]')?.addEventListener('click', () => tabs.command(pane, 'keyboard'));
-  tabs.attach(pane, id, group, url, target, !!restored);
+  const attach = () => {
+    deferred.delete(pane);
+    tabs.attach(pane, id, group, url, target, !!restored);
+    if (target === 'local' && (game || isGameAddress(url))) {
+      const [w,h] = (pane.dataset.size || '360x800').split('x').map(Number);
+      setLocalSize(pane,w,h);
+    } else if (cloud) rememberGame(pane);
+  };
+  if (game) pane.dataset.game = '1';
+  if (defer || !url) {
+    pane.dataset.tabId = id;
+    pane.dataset.kind = url ? 'deferred' : 'blank';
+    pane.dataset.url = url;
+    if (url) deferred.set(pane,attach);
+  } else attach();
   $('#panes').append(pane);
-  if (target === 'local' && /^https:\/\/(?:[a-z0-9-]+\.)*wolvesville\.com\//i.test(url)) setLocalSize(pane,360,800);
   session.panes.set(id, pane);
-  if (group === activeId && (panes.size > 2 || focusedPane)) focusedPane = id;
+  if (!defer && group === activeId && (appLayout || panes.size > 2 || focusedPane)) focusedPane = id;
   if (!restored) {
     $<HTMLInputElement>('#address').blur();
     navigate('workspace');
@@ -903,7 +963,18 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
 }
 
 async function restoreTabs() {
-  for (const item of await tabs.saved()) addPane(item.url, new URL(item.url).hostname, item.target, item);
+  const games = !desktop && appLayout ? savedGames() : new Map<string,never>();
+  for (const item of await tabs.saved()) {
+    const pin = games.get(item.id);
+    games.delete(item.id);
+    addPane(item.url, new URL(item.url).hostname, item.target, {...item, size:pin?.size});
+  }
+  // A cold browser launch has no session capability. Recreate a tab chip
+  // only. The user explicitly opens it on the same device, never a fallback.
+  for (const pin of [...games.values()].sort((a,b)=>a.number-b.number)) {
+    if (pin.target === 'local' && !supportsLocal) continue;
+    addPane(gameAddress,'Wolvesville',pin.target,pin,undefined,true,true);
+  }
   if (desktop) {
     try {
       for (const tab of await desktop.load()) {
@@ -958,7 +1029,7 @@ document.addEventListener('click', event => {
   if(button.dataset.filter) { filter=button.dataset.filter as typeof filter; renderCards(); return; }
   if(button.hasAttribute('data-cancel')) { $<HTMLDialogElement>('#dialog').close(); return; }
   if(button.hasAttribute('data-update')) { requestUpdate(); return; }
-  if(button.dataset.launch) { const c=store.state.cards.find(c=>c.id===button.dataset.launch); if(c) { event.preventDefault(); requestPane(c.url,c.name,compute.value,c.id); } return; }
+  if(button.dataset.launch) { const c=store.state.cards.find(c=>c.id===button.dataset.launch); if(c) { event.preventDefault(); if (appLayout) newTab(c); else requestPane(c.url,c.name,compute.value,c.id); } return; }
   if(button.dataset.historyUrl) { event.preventDefault(); requestPane(button.dataset.historyUrl,button.dataset.historyName||new URL(button.dataset.historyUrl).hostname); return; }
   if(button.dataset.paneUrl) { record(button.dataset.paneUrl,new URL(button.dataset.paneUrl).hostname); return; }
   if(button.dataset.closePane) {
@@ -966,8 +1037,9 @@ document.addEventListener('click', event => {
     confirmAction(t('closePane'), t('closePaneBody'), () => {
       const pane = panes.get(id);
       if (!pane) return;
-      const closing = tabs.command(pane, 'close');
+      const closing = ['blank','deferred'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
       panes.delete(id);
+      forgetGame(id);
       try { (desktop ? localStorage : sessionStorage).removeItem(numberKey(id)); } catch {}
       if (focusedPane === id) focusedPane = [...panes.keys()].at(-1) ?? '';
       // Keep Direct's transport alive until the close has reached the host.
@@ -1010,6 +1082,129 @@ $('#use-auto').addEventListener('click', () => {
 });
 const menu = $<HTMLDialogElement>('#app-menu');
 const cloudPanel = $<HTMLDetailsElement>('#cloud-play');
+// Only move the selected settings or library controls. Moving a live iframe
+// between containers destroys its document on Safari.
+const subPanel = $<HTMLDialogElement>('#sub-panel');
+let restorePanel: (() => void) | undefined;
+function showPanel(action: 'settings'|'profiles'|'library') {
+  restorePanel?.();
+  const panel = $(action === 'profiles' ? '.profiles' : action === 'library' ? '#saved-section' : 'section[data-views=settings]');
+  const anchor = document.createComment(action);
+  panel.before(anchor);
+  const title = $('#sub-title');
+  title.dataset.i18n = action === 'profiles' ? 'profileTitle' : action === 'library' ? 'gameLibrary' : 'settingsUpdates';
+  title.textContent = t(title.dataset.i18n as CopyKey);
+  $('#sub-content').append(panel);
+  panel.hidden = false;
+  restorePanel = () => {
+    anchor.replaceWith(panel);
+    panel.hidden = !panel.dataset.views!.split(' ').includes(view);
+    restorePanel = undefined;
+  };
+  if (action === 'settings') void readBattery();
+  subPanel.showModal();
+  title.focus();
+  subPanel.scrollTop = 0;
+}
+subPanel.onclose = () => { if (!subPanel.open) restorePanel?.(); };
+function backToMenu() {
+  subPanel.close();
+  window.WutKeyboard.hide();
+  menu.showModal();
+}
+$('#menu-back').onclick = backToMenu;
+subPanel.oncancel = event => { event.preventDefault(); backToMenu(); };
+
+function newTab(card?:Card) {
+  subPanel.close();
+  const sources = [...compute.options].map(option =>
+    '<label><input type="radio" name="target" value="' + esc(option.value) + '"' +
+    (option.value === compute.value ? ' checked' : '') + (option.disabled ? ' disabled' : '') + '>' +
+    esc(option.textContent) + '</label>').join('');
+  showDialog(t('newTab'),
+    '<div id="new-tab-fields"><button type="button" id="new-apps">' + esc(t('hostApps')) + '</button>' +
+    '<label for="new-url">HTTPS URL</label><input id="new-url" name="url" inputmode="url" autocomplete="off" maxlength="2048" value="' +
+    esc(card?.url) + '"' + (card ? ' readonly' : '') + '>' +
+    '<label><input type="checkbox" name="game"' + (card && isGameAddress(card.url) ? ' checked' : '') + '>' + esc(t('protectGame')) + '</label>' +
+    '<label><input type="checkbox" name="defer">' + esc(t('deferred')) + '</label>' +
+    '<strong>' + esc(t('independent')) + '</strong><small>' + esc(t('localScope')) + '</small>' + sources +
+    '<button type="button" id="new-scan">' + esc(t('scanNow')) + '</button>' +
+    '<button type="button" id="new-cloud">' + esc(t('cloudTitle')) + '</button></div>',
+    data => {
+      const raw = String(data.get('url') || '').trim();
+      const target = String(data.get('target') || '');
+      if (!target || ![...compute.options].some(o => o.value === target && !o.disabled)) { toast(t('tabUnavailable')); return; }
+      if (!raw && target === 'local') { addPane('', t('newTab'), 'local', undefined, undefined, false, data.has('game')); return; }
+      let url: string;
+      try { url = userUrl(raw); } catch { toast(t('invalidUrl')); return; }
+      if (target === 'external') { requestPane(url, card?.name || new URL(url).hostname, target, card?.id); return; }
+      if (!url.startsWith('https://')) { toast(t('embedHttps')); return; }
+      addPane(url, card?.name || new URL(url).hostname, target, undefined, card?.id, data.has('defer'), data.has('game'));
+    },t('open'));
+  const dialog = $<HTMLDialogElement>('#dialog');
+  $('#new-apps').onclick = () => { dialog.close(); hostApps(); };
+  $('#new-cloud').onclick = () => { dialog.close(); cloudPanel.open = true; };
+  $('#new-scan').onclick = () => { dialog.close(); cloudPanel.open = true; $('#scan-now').click(); };
+  const field = $<HTMLInputElement>('#new-url');
+  const update = () => {
+    const target = document.querySelector<HTMLInputElement>('#new-tab-fields input[name=target]:checked');
+    field.required = target?.value !== 'local';
+    const external = target?.value === 'external';
+    for (const input of document.querySelectorAll<HTMLInputElement>('#new-tab-fields input[type=checkbox]')) input.disabled = external;
+  };
+  $('#new-tab-fields').onchange = update;
+  update();
+}
+
+function bindTabActions(button:HTMLButtonElement, pane:HTMLElement, id:string) {
+  let timer = 0, x = 0, y = 0;
+  const cancel = () => clearTimeout(timer);
+  const show = () => {
+    cancel();
+    if (!button.isConnected || panes.get(id) !== pane || button.dataset.held) return;
+    button.dataset.held = '1';
+    const panel = document.createElement('dialog');
+    panel.className = 'room-dialog';
+    panel.id = 'tab-actions';
+    const header = document.createElement('h2');
+    header.textContent = t('tabActions');
+    const name = document.createElement('p');
+    name.textContent = pane.querySelector('strong')!.textContent;
+    panel.append(header,name);
+    const item = (key:CopyKey, act:()=>void) => {
+      const row = document.createElement('button');
+      row.textContent = t(key);
+      row.onclick = () => { panel.close(); if (panes.get(id) === pane) act(); };
+      panel.append(row);
+    };
+    item('open',()=>focusPane(id));
+    item('splitLabel',split.show);
+    if (pane.dataset.kind === 'cloud') {
+      item('paneConnection',()=>{ focusPane(id); pane.querySelector<HTMLButtonElement>('[data-connection]')?.click(); });
+      item('paneKeyboard',()=>{ focusPane(id); tabs.command(pane,'keyboard'); });
+    }
+    if (pane.dataset.kind === 'cloud' || pane.dataset.kind === 'embed')
+      item('screenSize',()=>{ focusPane(id); quick.chooseSize(); });
+    if (pane.dataset.url && pane.dataset.kind !== 'lab') item('save',()=>editCard(undefined,pane.dataset.url));
+    item('closePane',()=>pane.querySelector<HTMLButtonElement>('[data-close-pane]')!.click());
+    item('cancel',()=>{});
+    panel.onclose = () => panel.remove();
+    document.body.append(panel);
+    panel.showModal();
+  };
+  button.title = t('holdTab');
+  button.oncontextmenu = e => { e.preventDefault(); show(); };
+  button.onpointerdown = e => {
+    delete button.dataset.held;
+    if (!e.isPrimary || e.button !== 0) return;
+    x=e.clientX; y=e.clientY;
+    timer=window.setTimeout(show,550);
+  };
+  button.onpointermove = e => { if (Math.hypot(e.clientX-x,e.clientY-y)>7) cancel(); };
+  button.onpointerup = button.onpointerleave = button.onpointercancel = cancel;
+  button.onkeydown = e => { if (e.key === 'ContextMenu' || e.key === 'F10' && e.shiftKey) { e.preventDefault(); delete button.dataset.held; show(); } };
+}
+
 const installer = $('#host-installer');
 // Pin the reviewed Host independently of the Pages branch and Web build.
 declare const __HOST_REVISION__: string;
@@ -1104,7 +1299,15 @@ menu.onclick = event => {
   const action = (event.target as Element).closest<HTMLElement>('[data-menu]')?.dataset.menu;
   if (!action) return;
   menu.close();
-  if (action === 'apps') hostApps();
+  if (action === 'tools') {
+    appLayout = !appLayout;
+    document.body.classList.toggle('app-layout', appLayout);
+    try { localStorage.setItem(toolsKey, appLayout ? '0' : '1'); } catch { /* Session only. */ }
+    navigate(appLayout ? 'workspace' : 'home');
+  } else if (appLayout && (action === 'settings' || action === 'profiles' || action === 'library')) {
+    showPanel(action);
+  } else if (action === 'scan') { cloudPanel.open = true; $('#scan-now').click(); }
+  else if (action === 'apps') hostApps();
   else if (action === 'size') quick.chooseSize();
   else if (action === 'cloud' || action === 'diagnostics') {
     if (view !== 'workspace') navigate('home');
@@ -1118,7 +1321,7 @@ menu.onclick = event => {
     navigate('home'); $('#profile-tabs [aria-selected=true]').focus();
   } else if (action === 'workspace') {
     navigate('workspace');
-    if (panes.size) split.show();
+    if (appLayout || panes.size) split.show();
   } else if (action === 'lab') $('#open-playground').click();
   else if (action === 'gaming') gaming();
   else navigate(action as View);
@@ -1135,7 +1338,22 @@ $('#test-host').addEventListener('click', () => {
   $<HTMLDetailsElement>('#cloud-play').open = false;
   requestPane(new URL('direct-test/', document.baseURI).href, 'Wut · Input test', id);
 });
-$('#new-tab').addEventListener('click', () => { navigate('home'); $('#address').focus(); });
+$('#new-tab').addEventListener('click', () => {
+  if (appLayout) newTab();
+  else { navigate('home'); $('#address').focus(); }
+});
+$('#exit-tabs').onclick = () => document.body.classList.remove('full-tabs');
+$('#cancel-address').onclick = () => { window.WutKeyboard.hide(); $('#address').blur(); syncAddress(); };
+$('#address').onfocus = () => {
+  if (appLayout && currentPane()) {
+    const input = $<HTMLInputElement>('#address');
+    input.value = currentPane()!.dataset.url ?? '';
+    input.select();
+  }
+};
+$('#address').onblur = () => {
+  if (appLayout && currentPane()) requestAnimationFrame(syncAddress);
+};
 for (const button of document.querySelectorAll<HTMLElement>('[data-page]')) {
   button.onclick = () => { const pane = currentPane(); if (pane) tabs.command(pane, button.dataset.page as 'back' | 'forward' | 'reload'); };
 }
@@ -1215,5 +1433,5 @@ primaryStore.subscribe(() => { if (store === primaryStore) render(); });
 pwa.subscribe(renderPwa);
 void primaryStore.ready.then(()=>{if(store!==primaryStore)return;shown=store.state.settings.performance==='battery'?8:store.state.settings.performance==='performance'?48:reducedEffects()?16:24;render();});
 void pwa.ready.then(renderPwa).catch(()=>renderPwa());
-render();
+if (appLayout) navigate('workspace'); else render();
 void restoreTabs();

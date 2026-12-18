@@ -41,8 +41,8 @@
   const isGame = value => !!value && /(^|\.)wolvesville\.com$/.test(new URL(value).hostname)
   const gamePresets = [[360,800],[360,640],[400,720],[800,360]]
     .map(([width,height]) => Object.freeze({width,height, fixed:true}))
-  let gameView = gamePresets[0]
-  let fixedGame = isGame(url)
+  let fixedGame = isGame(url) || params.get('game') === '1'
+  let gameView = gamePresets.find(p => fixedGame && p.width+'x'+p.height === params.get('preset')) || gamePresets[0]
   let host, alternate, endpoints = [], session, seq = 0, known, latency
   let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve(), pendingActions = 0
   // A 410 ends automatic retries, including wakes from layout and visibility.
@@ -254,6 +254,7 @@
   const desktop = location.protocol === 'wut:' && window.parent !== window ? window.parent.wutDesktop : null
   const persist = async () => {
     if (closed) return
+    if (session && fixedGame) session.gameSize = gameView
     if (desktop) return desktop.saveSession(id, session).catch(() => false)
     try { storage().setItem(storeKey, JSON.stringify(session)) } catch {}
   }
@@ -268,6 +269,7 @@
     if (https(data?.url)) url = https(data.url)
     if (!fixedGame && isGame(url)) {
       fixedGame = true
+      if (session) void persist()
       smart.viewportChanged()
       resize()
     }

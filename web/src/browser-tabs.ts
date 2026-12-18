@@ -599,12 +599,22 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       pane.dataset.kind = 'embed';
       frame.setAttribute('credentialless', '');
       frame.sandbox.add('allow-scripts', 'allow-forms');
-      frame.src = url;
+      if (pane.dataset.game || pane.dataset.size) {
+        // Insert a sized, blank frame first. Fast cached documents can otherwise
+        // run their first script before Chromium commits the frame's bounds.
+        const [w,h] = (pane.dataset.size || '360x800').split('x');
+        frame.width = w; frame.height = h;
+        requestAnimationFrame(() => {
+          if (!frame.isConnected || frame.hasAttribute('src')) return;
+          frame.getBoundingClientRect();
+          frame.src = url;
+        });
+      } else frame.src = url;
     } else {
       pane.dataset.kind = 'cloud';
       cloud.set(id, { id, launcherId, target, url });
       if (!restored) save();
-      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(), host: target, url, id, toolbar: 'pane', lang: document.documentElement.lang });
+      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(), host: target, url, id, ...(pane.dataset.game ? {game:'1'} : {}), ...(pane.dataset.size ? {preset:pane.dataset.size} : {}), toolbar: 'pane', lang: document.documentElement.lang });
       frame.addEventListener('load', () => {
         const win = frame.contentWindow;
         if (!win?.wutTab) { failed(); return; }
