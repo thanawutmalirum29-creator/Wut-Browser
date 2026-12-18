@@ -94,20 +94,29 @@ internal object OwnerAccess {
         require(matchesSlot(user, name))
         check(run(listOf("/system/bin/am", "start-user", "-w", user.toString())).exit == 0)
     }
+    internal fun unsupportedClone(result: CommandResult): Boolean {
+        if (result.exit <= 0 || result.output.contains("Success:")) return false
+        val line = result.output.lowercase()
+        if (listOf("denied", "permission", "securityexception", "restricted", "not allowed", "not permitted")
+                .any { it in line }) return false
+        return line.startsWith("error: couldn't create user") ||
+            line.startsWith("error: cannot create user") ||
+            ("unknown option" in line && "--user-type" in line) ||
+            ("android.os.usertype.profile.clone" in line &&
+                ("unsupported" in line || "invalid user type" in line || "not supported" in line))
+    }
+
     fun provision(pkg: String, root: Boolean, kind: ProfileKind, name: String): Int =
         provisionWith(pkg, kind, name) { args ->
-        val command = if (root) listOf("su", "-c",
-            """[ "$(/system/bin/id -u)" = 0 ] && exec """ + args.joinToString(" "))
-        else args
-        val result = run(command)
-        if (result.exit > 0 && args.getOrNull(1) == "create-user" &&
-            (result.output.startsWith("Error:") || result.output.startsWith("Unknown option:"))) {
-            // Only explicit platform refusal permits fallback, never timeout, permission loss or ambiguous success.
-            return@provisionWith "Rejected"
+            val command = if (root) listOf("su", "-c",
+                """[ "$(/system/bin/id -u)" = 0 ] && exec """ + args.joinToString(" "))
+            else args
+            val result = run(command)
+            if (args.getOrNull(1) == "create-user" && "--user-type" in args && unsupportedClone(result))
+                return@provisionWith "Rejected"
+            check(result.exit == 0)
+            result.output
         }
-        check(result.exit == 0)
-        result.output
-    }
 
     internal fun provisionWith(pkg: String, kind: ProfileKind, name: String, execute: (List<String>) -> String): Int {
         require(eligible(pkg) && slotName.matches(name))

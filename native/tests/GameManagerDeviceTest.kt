@@ -8,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.*
 import dev.wut.browser.core.*
 import dev.wut.browser.data.SessionStore
+import dev.wut.browser.games.WorkCopy
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +41,12 @@ class GameManagerDeviceTest {
             input.text = "Wut Counter"
             find(By.text("Wut Counter"))
             tap("Create another copy")
+            if (WorkCopy.available(context)) {
+                tap("Create work copy · no root or ADB")
+                find(By.textContains("administrator of a new work profile"))
+                tap("Cancel")
+                tap("Create another copy")
+            }
             find(By.text("Set up access"))
             tap("Cancel")
             tap("Manage")

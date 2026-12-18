@@ -103,6 +103,7 @@ type Hooks = {
   toast(value: string): void;
   changed(): void;
   playApp(tab:GameTab): void;
+  playAll(tabs:GameTab[]): void;
   forgetApps(host:string): void;
   profile(): string;
   alternative(id: string, url: string, host: string): void;
@@ -155,7 +156,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     window.WutDirect(op, value, network + 'direct-worker.js', progress);
   const sendApp = (value:Record<string,unknown>)=>direct('sharedApp',value);
   const peer = (h:Host)=>({host:h.id,label:h.name,device:h.device!});
-  const entry = (h:Host)=>appButton(peer(h), h.appShare!, sendApp, hooks.playApp);
+  const entry = (h:Host)=>appButton(peer(h), h.appShare!, sendApp, hooks.playApp, hooks.playAll);
   let lastTest = '';
   let running = false;
   let endScan: (() => void) | undefined;

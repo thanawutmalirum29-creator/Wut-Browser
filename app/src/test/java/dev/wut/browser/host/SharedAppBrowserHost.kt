@@ -23,6 +23,7 @@ private class SharedAppBrowserHost : AppWindows {
     private var visible = false
     override var protectedWindow = false
     private lateinit var jpeg: String
+    override var independent = false
     override val ready = true
 
     override fun open(pkg: String) {
@@ -81,10 +82,12 @@ private class SharedAppBrowserHost : AppWindows {
                 val bytes = reply(Base64.getDecoder().decode(input.getString("bytes")))
                 result.put("bytes", Base64.getEncoder().encodeToString(bytes))
             }
-            "view", "control" -> {
+            "view", "control", "copies" -> {
                 sharing?.stop()
-                sharing = AppShare(grants.devices.keys.first(), apps, op == "control", this, true, System::currentTimeMillis,
-                    tabs = apps.keys.associateWith { PeerWire.hash(it) })
+                independent = op == "copies"
+                val selected = if (independent) mapOf("copyA" to "Counter A", "copyB" to "Counter B") else apps
+                sharing = AppShare(grants.devices.keys.first(), selected, op != "view", this, true, System::currentTimeMillis,
+                    tabs = selected.keys.associateWith { PeerWire.hash(it) })
             }
             "editor" -> editor = if (input.getBoolean("value")) PeerWire.token() else null
             "protected" -> protectedWindow = input.getBoolean("value")

@@ -27,7 +27,7 @@ function android(t) {
 }
 
 for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium,webkit')) {
-  test(name+' Pages QR → Worker → Android app permissions and window controls',{timeout:45000},async t=>{
+  test(name+' Pages QR → Worker → Android app permissions and window controls',{timeout:75000},async t=>{
     const host = android(t)
     const browser = await engines[name].launch({
       executablePath:process.env['WUT_TEST_'+name.toUpperCase()+'_EXECUTABLE'],
@@ -270,6 +270,19 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     assert.equal(params.get('host'),id)
     assert.equal(params.get('game'),'1')
     await events(tapped)
+    await host('copies')
+    await page.tap('#new-tab')
+    await page.tap('#new-cloud')
+    await page.tap('#direct-saved .app-entry')
+    await button('เปิดทุกจอ').tap()
+    const grid = page.locator('.pane[data-copy=true]:visible')
+    await grid.locator('img[alt="Counter A"][src]').waitFor()
+    await grid.locator('img[alt="Counter B"][src]').waitFor()
+    assert.equal(await grid.count(),2)
+    assert.equal(await receiver.isVisible(),false)
+    await grid.locator('img[alt="Counter B"]').tap()
+    await page.locator('.selected-copy img[alt="Counter B"]').waitFor()
+    assert.equal(await grid.count(),2)
     await context.close()
     assert.deepEqual(errors,[])
   })

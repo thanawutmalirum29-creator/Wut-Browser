@@ -101,6 +101,15 @@ class GameManagerTest {
         assertEquals(BatchResult(0, 15), createCopies(8, { -15 }, {}))
     }
 
+    @Test fun refusalIsNotAnInvitationToRetryWithMorePrivileges() {
+        assertTrue(OwnerAccess.unsupportedClone(CommandResult(1,"Error: couldn't create User.")))
+        assertTrue(OwnerAccess.unsupportedClone(CommandResult(1,"Error: unknown option --user-type")))
+        for (response in listOf(CommandResult(1,"Error: permission denied"), CommandResult(-1,""),
+            CommandResult(1,"Error: couldn't create user. Not allowed by policy"),
+            CommandResult(1,"Error: couldn't create user. Success: id 12"),
+            CommandResult(1,"Error: inaccessible service"))) assertFalse(OwnerAccess.unsupportedClone(response))
+    }
+
     @Test fun fallbackRequiresExplicitRefusalAndAnUnchangedInventory() {
         for (withChange in listOf(false,true)) {
             var updated = ""

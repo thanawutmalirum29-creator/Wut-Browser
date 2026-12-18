@@ -99,20 +99,20 @@ internal class PrivateHost(
     }
 
     /** Only the private owner receiver can choose apps and grant access. */
-    fun allowApps(handle: String, selection: String, control: Boolean, remember: Boolean = false) {
+    fun allowApps(handle: String, selection: String, control: Boolean, remember: Boolean = false, typing: Boolean = false) {
         if (android.os.Build.VERSION.SDK_INT < 34) return
         if (handle.isEmpty()) {
             if (!remember || !grants.reusable) return
         } else if (grants.devices[handle]?.paused != false) return
-        val approved = bindApps(handle,selection,control,remember) ?: return
+        val approved = bindApps(handle,selection,control,remember,control && typing) ?: return
         stopApps(handle)
         if (handle.isNotEmpty()) sharing[handle] = approved
-        if (remember) grants.appApprovals[handle] = PeerGrants.AppApproval(handle,selection,control)
+        if (remember) grants.appApprovals[handle] = PeerGrants.AppApproval(handle,selection,control,control && typing)
         else grants.appApprovals.remove(handle)
         scope.launch { runCatching { persist() } }
     }
 
-    private fun bindApps(handle: String, selection: String, control: Boolean, remembered: Boolean, restoring: Boolean = false): AppShare? {
+    private fun bindApps(handle: String, selection: String, control: Boolean, remembered: Boolean, typing: Boolean, restoring: Boolean = false): AppShare? {
         if (android.os.Build.VERSION.SDK_INT < 34) return null
         val service = AppWindowService.current ?: return null
         return runCatching {
@@ -122,20 +122,20 @@ internal class PrivateHost(
                 packages.has(pkg) && packages.getLong(pkg) == app.installed
             }
             require(approved.isNotEmpty() && (restoring || approved.size == packages.length()))
-            val windows = service.bindApps(approved, control)
+            val windows = service.bindApps(approved, control && typing)
             require(windows.ready)
             AppShare(handle, approved.mapValues { it.value.label },control,windows,remembered,SystemClock::elapsedRealtime,selection,
                 // Stable, opaque tab IDs survive a new lease. Never expose a package name or use this ID as authority.
                 approved.mapValues { (pkg, app) ->
                     PeerWire.hash("wut-app|${grants.routeKey}|$handle|$pkg|${app.installed}")
-                })
+                }, typing = control && typing)
         }.getOrNull()
     }
 
     private fun listedApps(handle: String): AppShare? {
         sharing[handle]?.takeIf { it.active }?.let { return it }
         val grant = grants.appApprovals[handle] ?: return null
-        return bindApps(handle,grant.packages,grant.control,true,restoring = true)?.also { sharing[handle] = it }
+        return bindApps(handle,grant.packages,grant.control,true,grant.typing,restoring = true)?.also { sharing[handle] = it }
     }
     private var addresses = emptyList<String>()
     private var lastCpu = android.os.Process.getElapsedCpuTime()
@@ -396,6 +396,7 @@ internal class PrivateHost(
                     if (live == null && grant == null) continue
                     put(handle, JSONObject().put("ownerSelection", live?.ownerSelection ?: grant?.packages)
                         .put("native", live?.native == true)
+                        .put("typing", live?.typing ?: grant?.typing ?: false)
                         .put("requestedApp", live?.requestedApp)
                         .put("appMode", live?.mode ?: if (grant?.control == true) "control" else "view")
                         .put("rememberApps", grant != null))

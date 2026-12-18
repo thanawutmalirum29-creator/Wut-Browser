@@ -13,6 +13,7 @@ internal class AppShare(
     private val now: () -> Long,
     val ownerSelection: String? = null,
     private val tabs: Map<String,String> = emptyMap(),
+    val typing: Boolean = false,
 ) {
     constructor(owner: String, apps: Map<String,String>, control: Boolean, windows: AppWindows, now: () -> Long) :
         this(owner, apps, control, windows, false, now)

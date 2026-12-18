@@ -400,6 +400,13 @@ const selectCloudProfile = bindCloudPlay($('#cloud-play'), activeId);
 const compute = $<HTMLSelectElement>('#compute-source');
 const tabs = bindBrowserTabs(compute, {
   text: t, toast, profile: () => activeId, playApp,
+  playAll(copies) {
+    const ids = copies.map(tab=>playApp(tab,undefined,true)).filter((id):id is string=>!!id);
+    if (!ids.length) return;
+    selectedCopy=ids[0];
+    navigate('workspace');
+    split.restore({ids,ratio:50});
+  },
   forgetApps: host => {
     for (const [pane,player] of players) {
       if (pane.dataset.target!==host) continue;
@@ -601,11 +608,15 @@ async function openNative(){
   } finally { openingNative=false; }
 }
 $('#native-home').onclick=()=>void openNative();
+let selectedCopy = '';
 function displayPlayers() {
   native.display(!document.hidden && view==='workspace');
   for (const [pane,player] of players) {
     const id = pane.dataset.tabId!;
-    player.show(!document.hidden && view==='workspace' && panes.get(id)===pane && !pane.hidden, focusedPane===id && !document.hidden && view==='workspace' && !pane.hidden);
+    const active = !document.hidden && view==='workspace' && panes.get(id)===pane && !pane.hidden;
+    const selected = focusedPane===id || (!focusedPane && pane.dataset.copy==='true' && selectedCopy===id);
+    pane.classList.toggle('selected-copy',active && selected && !focusedPane);
+    player.show(active, active && selected);
   }
 }
 document.addEventListener('visibilitychange',displayPlayers);
@@ -1140,7 +1151,7 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   }
 }
 
-function playApp(tab:GameTab, pin?:{id:string;launcherId:string}) {
+function playApp(tab:GameTab, pin?:{id:string;launcherId:string}, grid=false) {
   const group = pin?.launcherId ?? activeId;
   if (!profiles.some(p=>p.id===group)) return;
   const session = launcherSession(group);
@@ -1150,9 +1161,8 @@ function playApp(tab:GameTab, pin?:{id:string;launcherId:string}) {
     cloudPanel.open = false;
     for (const [id,pane] of session.panes) {
       if (pane.dataset.target===tab.host && pane.dataset.device===tab.device && pane.dataset.appKey===tab.key) {
-        navigate('workspace');
-        focusPane(id);
-        return;
+        if (!grid) { navigate('workspace'); focusPane(id); }
+        return id;
       }
     }
   }
@@ -1160,7 +1170,7 @@ function playApp(tab:GameTab, pin?:{id:string;launcherId:string}) {
   if (session.panes.has(id)) return;
   const pane = document.createElement('article');
   pane.className = 'pane';
-  Object.assign(pane.dataset, {kind:'app',tabId:id,launcherId:group,target:tab.host,device:tab.device,
+  Object.assign(pane.dataset, {kind:'app',copy:String(!!tab.independent),tabId:id,launcherId:group,target:tab.host,device:tab.device,
     appKey:tab.key,sessionNumber:sessionNumber(id,session.panes)});
   pane.innerHTML = '<div class="pane-head"><div class="pane-label"><strong></strong></div>' +
     '<button class="icon" data-close-pane="'+id+'" aria-label="'+esc(t('closePane'))+'">'+glyph('M6 6l12 12M18 6 6 18')+'</button></div>';
@@ -1175,12 +1185,15 @@ function playApp(tab:GameTab, pin?:{id:string;launcherId:string}) {
   pane.hidden = !!pin;
   session.panes.set(id,pane);
   $('#panes').append(pane);
-  players.set(pane,appPlayer(pane,tab,tabs.sendApp,()=>tabs.hostApps(tab.host),()=>playWolves(tab.host),()=>focusPane(id)));
+  players.set(pane,appPlayer(pane,tab,tabs.sendApp,()=>tabs.hostApps(tab.host),()=>playWolves(tab.host),()=>{
+    if (focusedPane || !tab.independent) focusPane(id);
+    else { selectedCopy=id; displayPlayers(); }
+  }));
   if (!pin) {
     saveAppTab(id,group,tab);
-    focusedPane = id;
-    navigate('workspace');
+    if (!grid) { focusedPane = id; navigate('workspace'); }
   }
+  return id;
 }
 
 async function restoreTabs() {

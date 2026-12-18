@@ -25,7 +25,7 @@ export async function listApps(peer: AppHost, send: Send) {
   });
 }
 
-export function appButton(peer: AppHost, mode: string, send: Send, play: (tab:GameTab)=>void) {
+export function appButton(peer: AppHost, mode: string, send: Send, play: (tab:GameTab)=>void, playAll: (tabs:GameTab[])=>void) {
   const entry = button(tr('Play host apps','เล่นแอปบนโฮสต์'), show);
   entry.className = 'primary app-entry';
   function show() {
@@ -76,7 +76,7 @@ export function appButton(peer: AppHost, mode: string, send: Send, play: (tab:Ga
         if (search.hidden) search.value = '';
         list.replaceChildren(...rows.map(({tab})=>button(tab.name,()=>{ dialog.close(); play(tab); })));
         if (rows.length>1 && rows.every(r=>r.tab.independent)) list.prepend(button(
-          tr('Open all screens','เปิดทุกจอ'),()=>{ dialog.close(); for (const row of rows) play(row.tab); }));
+          tr('Open all screens','เปิดทุกจอ'),()=>{ dialog.close(); playAll(rows.map(row=>row.tab)); }));
         filter();
       } catch {
         previous = '';

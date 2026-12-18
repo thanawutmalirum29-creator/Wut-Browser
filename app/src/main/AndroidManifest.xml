@@ -45,6 +45,22 @@
         android:theme="@style/Theme.WutBrowser"
         android:supportsRtl="true">
         <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="true" />
+        <receiver android:name=".games.CopyAdmin" android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN" android:label="@string/app_name">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/copy_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
+            </intent-filter>
+        </receiver>
+        <activity android:name=".games.WorkSetup" android:exported="true"
+            android:excludeFromRecents="true" android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <intent-filter>
+                <action android:name="android.app.action.GET_PROVISIONING_MODE" />
+                <action android:name="android.app.action.ADMIN_POLICY_COMPLIANCE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <!-- Only the system shell can deliver the Shizuku binder. No exported game service. -->
         <provider android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

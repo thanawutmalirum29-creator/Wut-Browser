@@ -46,6 +46,8 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
     var clone by remember { mutableStateOf<GameApp?>(null) }
     var address by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
+    val canProvision = remember(refresh, foreground) { WorkCopy.available(activity) }
+    val requested = remember(refresh, foreground) { WorkCopy.requested(activity) }
     var busy by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     var shell by remember { mutableStateOf(ShellState.OFFLINE) }
@@ -210,7 +212,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
         while (isActive) {
             val state = withContext(Dispatchers.IO) { shellState() }
             shell = if (denied && state == ShellState.NEEDS_PERMISSION) ShellState.DENIED else state
-            if (shell != ShellState.READY && panes.isNotEmpty()) {
+            if (shell != ShellState.READY && panes.any { it.state != PaneState.LOST }) {
                 panes.forEach { it.close() }
                 connection.close()
             }
@@ -238,6 +240,26 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
         if (message.isNotEmpty()) TextButton({ message = "" }) { Text("$message  ×") }
         when (section) {
             Section.APPS -> {
+                if (requested != null) {
+                    Text(t("Work copy · $requested", "ชุดในโปรไฟล์งาน · $requested"))
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        FilledTonalButton({
+                            task(t("Cannot enable this app here. Use the work store.", "เปิดใช้ไม่ได้ ให้ใช้ร้านค้าในโปรไฟล์งาน")) {
+                                if (withContext(Dispatchers.IO) { WorkCopy.install(activity, requested) }) {
+                                    WorkCopy.dismiss(activity)
+                                    search = requested
+                                    refresh++
+                                } else {
+                                    message = t("Android requires installation in this profile. Use the work store.",
+                                        "Android ต้องการให้ติดตั้งในโปรไฟล์นี้ กดเปิดร้านค้าในโปรไฟล์งาน")
+                                }
+                            }
+                        }, enabled = !busy) { Text(t("Enable copy", "เปิดใช้ชุดนี้")) }
+                        TextButton({ launch(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$requested"))
+                            .setPackage("com.android.vending")) }) { Text(t("Work store", "ร้านค้าในโปรไฟล์งาน")) }
+                        TextButton({ WorkCopy.dismiss(activity); refresh++ }) { Text(t("Dismiss", "ปิด")) }
+                    }
+                }
                 Text(if (shell == ShellState.READY) t("Native · ADB for eligible apps", "Native · ADB สำหรับแอปที่รองรับ")
                     else t("Local · Open via Android. See Access for Native screens.", "Local · เปิดผ่าน Android ดูวิธีเปิดจอ Native ที่สิทธิ์"),
                     style = MaterialTheme.typography.bodySmall)
@@ -396,6 +418,20 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
             text = { Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(t("Each copy uses the original APK with separate Android data. Availability and concurrent use depend on your device.",
                     "แต่ละชุดใช้ APK เดิม แยกข้อมูลด้วย Android จำนวนชุดและการเปิดพร้อมกันขึ้นกับเครื่อง"))
+                if (canProvision) {
+                    Button({
+                        clone = null
+                        confirm = t("Use Android setup to make Wut Browser the administrator of a new work profile for ${app.pkg}? This gives Wut management rights within the new profile. Open Wut with the briefcase badge and choose Android Game Manager → Enable copy. Removing the work profile later erases its data.",
+                            "ให้ Android สร้างโปรไฟล์งานสำหรับ ${app.pkg} และให้ Wut Browser เป็นผู้ดูแลโปรไฟล์ใหม่นี้หรือไม่ Wut จะได้รับสิทธิ์จัดการภายในโปรไฟล์งาน จากนั้นเปิด Wut ที่มีรูปกระเป๋า → จัดการเกม Android → เปิดใช้ชุดนี้ หากลบโปรไฟล์งานภายหลัง ข้อมูลในนั้นจะถูกลบ") to {
+                            runCatching { WorkCopy.request(activity, app) }.onSuccess {
+                                message = t("After approval, open Wut with the briefcase badge → Android Game Manager → Enable copy.",
+                                    "เมื่ออนุมัติแล้ว เปิด Wut ที่มีรูปกระเป๋า → จัดการเกม Android → เปิดใช้ชุดนี้")
+                                launch(it)
+                            }.onFailure { message = t("Check work profile availability in Android Settings.",
+                                "ตรวจว่าเพิ่มโปรไฟล์งานได้ในการตั้งค่า Android") }
+                        }
+                    }, Modifier.fillMaxWidth()) { Text(t("Create work copy · no root or ADB", "สร้างชุดในโปรไฟล์งาน · ไม่ใช้ Root หรือ ADB")) }
+                }
                 if (ready) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(t("New copies", "เพิ่มชุดใหม่"), Modifier.weight(1f))
@@ -417,8 +453,10 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                     if (shell != ShellState.READY) Text(t("For private displays, connect Shizuku in ADB mode.",
                         "หากต้องการจอแยก ให้เชื่อม Shizuku โหมด ADB"))
                 } else {
-                    Text(t("Allow Shizuku or SU to create a profile here, or add a user in Android Settings and install the same game there.",
-                        "อนุญาต Shizuku หรือ SU เพื่อสร้างจากหน้านี้ หรือเพิ่มผู้ใช้ในการตั้งค่า Android แล้วติดตั้งเกมเดิมในผู้ใช้นั้น"))
+                    if (!canProvision) Text(t("Android does not offer a new work profile. Check if one exists or is restricted by the device administrator.",
+                        "Android ไม่เปิดให้สร้างโปรไฟล์งานใหม่ ตรวจว่ามีอยู่แล้วหรือผู้ดูแลอุปกรณ์จำกัดไว้"))
+                    Text(t("For more copies, allow Shizuku or SU, or add a user in Android Settings and install the same game there.",
+                        "หากต้องการเพิ่มหลายชุด ให้อนุญาต Shizuku หรือ SU หรือเพิ่มผู้ใช้ในการตั้งค่า Android แล้วติดตั้งเกมเดิมในผู้ใช้นั้น"))
                     Button({ clone = null; section = Section.ACCESS }) { Text(t("Set up access", "ตั้งค่าสิทธิ์")) }
                 }
             } }, confirmButton = { TextButton({ clone = null }) { Text(t("Cancel", "ยกเลิก")) } })

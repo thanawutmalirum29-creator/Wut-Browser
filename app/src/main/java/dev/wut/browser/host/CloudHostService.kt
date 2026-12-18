@@ -105,7 +105,8 @@ class CloudHostService : Service() {
                 }
                 "stopGames" -> peer?.stopScreens()
                 "shareApps" -> peer?.allowApps(value,intent.getStringExtra("apps").orEmpty(),
-                    intent.getBooleanExtra("control",false), intent.getBooleanExtra("remember",false))
+                    intent.getBooleanExtra("control",false), intent.getBooleanExtra("remember",false),
+                    intent.getBooleanExtra("typing",false))
                 "stopApps" -> revokeApps(value)
                 "invite" -> {
                     val host = peer ?: return

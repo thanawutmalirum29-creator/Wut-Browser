@@ -37,10 +37,10 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
     var rememberDevice by remember(handle, sharing, selection, access?.optBoolean("rememberApps")) {
         mutableStateOf(first || !sharing || access.optBoolean("rememberApps"))
     }
-    fun command(op: String, apps: JSONObject? = null, control: Boolean = false) {
+    fun command(op: String, apps: JSONObject? = null, control: Boolean = false, typing: Boolean = false) {
         activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
             .putExtra("op",op).putExtra("value",handle)
-            .putExtra("remember",rememberDevice).putExtra("apps",apps?.toString()).putExtra("control",control))
+            .putExtra("typing",control && typing).putExtra("remember",rememberDevice).putExtra("apps",apps?.toString()).putExtra("control",control))
     }
     val apps by produceState(emptyMap<String, dev.wut.browser.host.Launchable>(), enabled, sharing, choosing, selection) {
         value = if (enabled && (sharing || choosing)) withContext(Dispatchers.IO) { launchableApps(activity) }
@@ -53,6 +53,8 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
         Text(if (currentControl) t("App control is on","กำลังให้ควบคุมแอป")
             else t("View only · open the selected app here and keep it visible.",
                 "ดูอย่างเดียว · เปิดแอปที่นี่และค้างไว้หน้าเกม เครื่องรับจะเห็นภาพแต่แตะไม่ได้"))
+        if (currentControl) Text(if (access.optBoolean("typing")) t("Receiver keyboard allowed", "อนุญาตแป้นพิมพ์ฝั่งรับแล้ว")
+            else t("Touch only. Change access to enable typing.", "แตะได้อย่างเดียว แก้สิทธิ์เพื่อให้พิมพ์จากเครื่องรับได้"))
         if (!first) {
             var failed by remember(selection) { mutableStateOf(false) }
             val requested = access.optString("requestedApp")
@@ -82,6 +84,7 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
     var selected by remember(available) { mutableStateOf(available.keys.toSet()) }
     var search by remember { mutableStateOf("") }
     var control by remember { mutableStateOf(currentControl) }
+    var typing by remember { mutableStateOf(!sharing || access?.optBoolean("typing") == true) }
     AlertDialog(onDismissRequest = { choosing = false },
         title = { Text(if (first) t("First new device", "เครื่องใหม่เครื่องแรก") else t("Share with ","แชร์ให้ ") + handle.take(10)) },
         text = {
@@ -90,8 +93,8 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
                     "เฉพาะเครื่องใหม่เครื่องแรกที่สแกนจะได้สิทธิ์จนกว่าจะยกเลิก เก็บ QR เป็นความลับ เครื่องนั้นจะเห็นข้อมูลในแอปที่เลือกและทำรายการแทนคุณได้ถ้าเปิดการควบคุม"))
                 else Text(t("Match the device code. It can see the selected app windows, including your data. Control allows it to open apps and act as you. Choose only trusted apps and devices.",
                     "ตรวจรหัสให้ตรงกับเครื่องรับ ผู้รับเห็นข้อมูลในหน้าต่างแอปที่เลือก ถ้าเปิดสิทธิ์ควบคุม ผู้รับจะเปิดแอปและทำรายการแทนคุณได้ เลือกเฉพาะแอปและเครื่องที่ไว้ใจ"))
-                Text(t("Control includes touch and replacing text in focused, non-sensitive fields. The receiver keyboard temporarily hides the host keyboard. Keep the game in front. Locking the screen pauses sharing.",
-                    "ควบคุมได้ทั้งการแตะและแทนที่ข้อความในช่องปกติที่เลือก แป้นพิมพ์จะอยู่ที่เครื่องรับและซ่อนบนโฮสต์ชั่วคราว ล็อกจอเพื่อพักการแชร์"),
+                Text(t("Optional typing replaces text in focused, non-sensitive fields. The receiver keyboard temporarily hides the host keyboard. Keep the game in front. Locking the screen pauses sharing.",
+                    "หากอนุญาตให้พิมพ์ ผู้รับจะแทนที่ข้อความในช่องปกติที่เลือกได้ แป้นพิมพ์จะอยู่ที่เครื่องรับและซ่อนบนโฮสต์ชั่วคราว ล็อกจอเพื่อพักการแชร์"),
                     style = MaterialTheme.typography.bodySmall)
                 if (!first) Toggle(t("Remember until revoked", "จำสิทธิ์จนกว่าจะหยุดแชร์"),rememberDevice) { rememberDevice = it }
                 if (rememberDevice) Text(t("Locking pauses access. Stop from the notification.",
@@ -110,6 +113,7 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
                         Text(t("Allow opening and control","อนุญาตให้เปิดและควบคุม"), Modifier.weight(1f))
                         Switch(control,{ control = it })
                     }
+                    if (control) Toggle(t("Allow receiver keyboard", "อนุญาตแป้นพิมพ์ฝั่งรับ"), typing) { typing = it }
                     if (!control) Text(t("View only. After sharing, tap Open on this host.","ดูอย่างเดียว หลังให้สิทธิ์แล้วให้กดเปิดแอปบนโฮสต์"))
                     if (sharing) Text(t("The paired device gets your changes without scanning again.","เครื่องที่จับคู่จะเห็นรายการที่บันทึกโดยไม่ต้องสแกนใหม่"))
                     WutTextField(th, search, { search = it }, label = { Text(t("Find game or app","ค้นหาเกมหรือแอป")) }, singleLine = true)
@@ -133,7 +137,7 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
             Button({
                 val versions = JSONObject()
                 for (pkg in selected) versions.put(pkg,apps.getValue(pkg).installed)
-                command("shareApps",versions,control)
+                command("shareApps",versions,control,typing)
                 choosing = false
             },enabled = enabled && selected.isNotEmpty() && selected.all { it in apps }) {
                 Text(if (control) t("Allow control","ให้ควบคุม") else t("Share view","ให้ดูภาพ"))

@@ -25,7 +25,13 @@ async def main():
     if not re.fullmatch(r"package:/data/app/[\w=+~/.-]+/base.apk", apk):
         raise RuntimeError("Unexpected debug installation")
     run = (*ADB, "CLASSPATH=" + apk[8:], "app_process", "/")
-    response = await execute(*run, "dev.wut.browser.games.CloneProbe", "disposable-avd", timeout=180)
+    # Show only the disposable probe's stack trace. The shared ADB helper
+    # deliberately suppresses stderr for commands on personal devices.
+    probe = await asyncio.create_subprocess_exec(*run, "dev.wut.browser.games.CloneProbe", "disposable-avd",
+        stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE)
+    response, _ = await asyncio.wait_for(probe.communicate(), 180)
+    if probe.returncode:
+        raise RuntimeError("Test profile allocation failed on disposable guest")
     user = int(re.fullmatch(rb"WUT_PROFILE=(\d+)", response.strip())[1])
     if not 0 < user < 21474:
         raise RuntimeError("Missing isolated installation")

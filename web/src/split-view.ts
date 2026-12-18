@@ -30,7 +30,7 @@ export function arrange(grid: HTMLElement, panes: Panes, focus: string) {
     resizable ? 'minmax(0,' + ratio + 'fr) repeat(' + (size - 1) + ', minmax(0,' + (100 - ratio) + 'fr))'
       : 'repeat(' + size + ', minmax(0,1fr))';
   grid.style.gridTemplateColumns = tracks(columns, true);
-  const scroll = !focus && visible.some(id=>panes.get(id)?.dataset.kind==='native') && grid.clientHeight/rows<190;
+  const scroll = !focus && visible.some(id=>panes.get(id)?.dataset.kind==='native' || panes.get(id)?.dataset.copy==='true') && grid.clientHeight/rows<190;
   grid.classList.toggle('native-grid',scroll);
   grid.style.gridTemplateRows = scroll ? 'repeat('+rows+',minmax(190px,1fr))' : tracks(rows, columns === 1);
   const positions = new Map(visible.map((key, index) => [key, index]));
