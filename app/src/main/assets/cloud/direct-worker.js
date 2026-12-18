@@ -121,12 +121,20 @@
     if (!ticket.reusable && ticket.expires<=Date.now()) await measure(trace,'clock',()=>problem('expired'))
     const row={id:ticket.id,token:ticket.token,origin,peer:true}
     // Re-scanning a reusable code keeps the device's current app permissions.
-    if (ticket.reusable && saved.some(r=>r.peer && r.id===row.id && r.origin===origin)) {
-      const prior = await handle({op:'inspect',value:row.id},trace).catch(()=>null)
-      if (prior?.status === 'Online') return prior
+    const invitation = ticket.reusable ? await sha('WUT2|invite|' + ticket.token) : undefined
+    const existing = saved.find(r=>r.peer && r.id===row.id && r.origin===origin)
+    if (ticket.reusable && existing) {
+      try {
+        return await handle({op:'inspect',value:row.id},trace)
+      } catch (error) {
+        // Losing connectivity is not a new pairing. Keep A's grant and device ID.
+        // A rotated invitation may pair again after the owner revoked the old one.
+        if (existing.invitation === invitation ||
+            (!existing.invitation && ![401,403].includes(error.status))) throw error
+      }
     }
     const seed=toHex(crypto.getRandomValues(new Uint8Array(32)))
-    const grant={...row,token:await sha(['wut-peer-v2','grant',row.id,row.token,seed].join('|')),
+    const grant={...row,invitation,token:await sha(['wut-peer-v2','grant',row.id,row.token,seed].join('|')),
       alias:saved.find(h=>h.id===row.id)?.alias}
     await measure(trace,'storage',async()=>{
       try {
@@ -332,7 +340,7 @@
     const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
     const iv = crypto.getRandomValues(new Uint8Array(12))
     const bytes = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: encode((peer?'WUT2|':'') + id + origin) }, key, encode(token))
-    const record = { id, origin, bytes, key, iv, alias, peer, fingerprint: pending ? await sha(await sha(token)) : undefined }
+    const record = { id, origin, bytes, key, iv, alias, peer, invitation:row.invitation, fingerprint: pending ? await sha(await sha(token)) : undefined }
     await storage(db => {
       if (!pending) db.delete('pending:' + id)
       return db.put({ ...record, id: pending ? 'pending:' + id : id })
@@ -342,11 +350,11 @@
     if (native) return (await (await fetch('direct-config.json', options)).json()).map(validate)
     const saved = (await storage(db => db.getAll())).filter(r => includePending || hex(r.id))
     // A damaged entry must not disable other machines or prevent a new pairing.
-    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv, alias, peer }) => {
+    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv, alias, peer, invitation }) => {
       const pending = String(id).startsWith('pending:')
       if (pending) id = id.slice(8)
       const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: encode((peer?'WUT2|':'') + id + origin) }, key, bytes)
-      return validate({ id, origin, token: new TextDecoder().decode(raw), alias, pending, peer:peer===true })
+      return validate({ id, origin, token: new TextDecoder().decode(raw), alias, pending, invitation, peer:peer===true })
     }))
     return entries.filter(entry => entry.status === 'fulfilled').map(entry => entry.value)
   }
