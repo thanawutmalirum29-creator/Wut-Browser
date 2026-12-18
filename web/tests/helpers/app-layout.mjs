@@ -55,7 +55,7 @@ export async function appLayout(browser, name, origin, output) {
     assert.ok(Math.abs(restored.x-moved.x)<=1 && Math.abs(restored.y-moved.y)<=1);
     await page.tap('#new-tab');
     await page.locator('#new-apps').waitFor();
-    await page.screenshot({path:resolve(output,'new-tab.png')});
+    await page.screenshot({path:resolve(output,'new-tab.png'),animations:'disabled'});
     assert.equal(await ball.isVisible(),false);
     await page.tap('#new-cloud');
     await page.waitForSelector('#direct-camera');
@@ -108,6 +108,25 @@ export async function appLayout(browser, name, origin, output) {
     const switcher = page.locator('#tab-ball');
     await switcher.waitFor();
     assert.equal(await switcher.innerText(),'1');
+    // Drag the numeric control onto the saved quick actions position. The
+    // grid should get out of its way without selecting a tab or moving its pin.
+    const target = await ball.boundingBox(), from = await switcher.boundingBox();
+    await page.mouse.move(from.x+22,from.y+22);
+    await page.mouse.down();
+    await page.mouse.move(target.x+25,target.y+25,{steps:8});
+    await page.mouse.up();
+    const dropped = await switcher.boundingBox();
+    assert.ok(Math.abs(dropped.x+22-target.x-25)<2 && Math.abs(dropped.y+22-target.y-25)<2,
+      'numeric button followed the drag');
+    for (const [width,height] of [[390,844],[844,390],[768,1024],[1024,768],[390,844]]) {
+      await page.setViewportSize({width,height});
+      await settle(page);
+      const a = await switcher.boundingBox(), b = await ball.boundingBox();
+      assert.ok(a.x+a.width<=b.x || b.x+b.width<=a.x || a.y+a.height<=b.y || b.y+b.height<=a.y,
+        'floating buttons overlap at '+width+'×'+height);
+      assert.equal(await switcher.innerText(),'1');
+    }
+    assert.deepEqual(await documents(),before);
     await switcher.tap();
     await page.waitForFunction(() => document.querySelector('#tab-ball').textContent==='2');
     await switcher.click({delay:650});

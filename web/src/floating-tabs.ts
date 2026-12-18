@@ -117,7 +117,9 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
         document.body.classList.remove('dragging-tabs');
       }
       e.preventDefault();
-      gesture(type, e.screenX, e.screenY);
+      // Some WebKit contexts report (0, 0) for every screen coordinate,
+      // turning a drag into a tap. The DOM button lives in viewport space.
+      gesture(type, e.clientX, e.clientY);
     });
   }
   ball.onlostpointercapture = () => {
