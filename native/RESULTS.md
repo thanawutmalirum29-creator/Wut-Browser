@@ -21,6 +21,10 @@
 | PWA ทั่วไป | test:pwa ผ่านเกณฑ์บน Chromium 156 และ Firefox 153 ทั้งแบบออฟไลน์ที่ไม่ดัก request และแบบปิด HTTP server จริง กรณีวินิจฉัยของ Firefox ที่เปิดการดัก request แล้วจำลองออฟไลน์ล้มเหลว ตามชุดทดสอบเดิมกรณีนี้บันทึกแยก ห้ามนับเป็นผล iPad หรือการเล่นออฟไลน์ |
 | Multi-Host และ PWA | ที่ 53ce60c ใน Cloud ผ่าน Linux Chromium และ WebKit ใช้ Playwright ขนาดหน้าจอ iPad Pro 11 แนวนอน เปิดสอง origin บน loopback ในเบราว์เซอร์เดียวกัน แต่ละ origin มี service worker ที่ active, broker และ AVD Android 11 ของตัวเอง รับภาพได้ทั้งสองหน้า หลังหยุดโปรเซสแรก อีกชุดยังมี launch กับ marker เดิมและรับการแตะได้ ผลนี้ไม่ครอบคลุม LAN ต่างเครื่องหรือ iPadOS |
 
+### ส่งต่อก่อนผลสองงานล่าสุดออก
+
+เจ้าของขอเก็บงานทั้งหมดเมื่อโควตาใกล้หมด อ่าน [คำสั่งส่งต่อ](../AI_HANDOFF.md) แล้วตรวจ [รอบ 16 ชุด fdec8ce](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304548845) และ [Android UI 472863e](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304953815) ก่อนสรุปผล ทั้งสองงานยังไม่ยืนยัน ณ เวลาส่งต่อ [Android UI f798a5b](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50303845790) บิลด์ผ่านแต่ emulator-runner ได้ Broken pipe ขณะสั่งเปลี่ยน animation ก่อนเข้าเครื่องมือทดสอบ จึงปิดขั้นเปลี่ยนการตั้งค่านั้นและรอ system services ในรอบใหม่
+
 ### ตรวจซ้ำและสิ่งที่กำลังแก้
 
 - [53ce60c](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50303551170) ผ่าน 22 unit tests และ Android 15 หนึ่งและสอง AVD บน KVM ยืนยันการระบุ UID ทั้ง 2 ชุด ขณะเริ่มมี keyboard focus 0 ชุด และหลังแตะตรวจสลับปุ่มได้ เป้า JPEG 5 FPS ช่วงวัด 15 วินาทีที่ broker ได้ 4.47 กับ 4.53 FPS ตรวจบน Chromium ด้วย WebRTC และ WebKit ด้วย JPEG แยกต่างหาก ผ่านตรวจภาพ อินพุต ต่อ WebSocket ใหม่ หยุด bridge แรก รับอินพุตในชุดที่สอง เปิดชุดแรกใหม่ และทดสอบ PWA สอง origin แยกโปรเซสใน runner เดียวกันทั้งสองเอนจิน
