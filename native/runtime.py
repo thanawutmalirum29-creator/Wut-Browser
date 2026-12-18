@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import time
@@ -166,12 +167,24 @@ async def read_packet(reader):
     return json.loads(await block(8192)), await block(4 * 1024 * 1024)
 
 
+def diagnostics(args):
+    # Only opt into local stderr for the disposable Counter agent. Never log
+    # general ADB commands, app output, credentials or user input.
+    if (
+        os.environ.get("WUT_COUNTER_DIAGNOSTICS") == "1"
+        and args[8:9] == ("dev.wut.nativehost.Bridge",)
+        and args[10:11] == ("dev.wut.fixture",)
+    ):
+        return None
+    return asyncio.subprocess.DEVNULL
+
+
 async def execute(*args, timeout=45):
     process = await asyncio.create_subprocess_exec(
         *args,
         stdin=asyncio.subprocess.DEVNULL,
         stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.DEVNULL,
+        stderr=diagnostics(args),
     )
     try:
         stdout, _ = await asyncio.wait_for(process.communicate(), timeout)
@@ -254,19 +267,20 @@ class AndroidRuntime:
     """The same Android agent runs on owner-selected profiles and persistent AVDs."""
 
     async def open(self, slot):
+        args = bridge(
+            slot.serial,
+            slot.user,
+            slot.package,
+            slot.pin,
+            slot.width,
+            slot.height,
+            slot.density,
+        )
         return await asyncio.create_subprocess_exec(
-            *bridge(
-                slot.serial,
-                slot.user,
-                slot.package,
-                slot.pin,
-                slot.width,
-                slot.height,
-                slot.density,
-            ),
+            *args,
             stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL,
+            stderr=diagnostics(args),
         )
 
     async def stop(self, slot):

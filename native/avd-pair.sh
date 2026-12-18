@@ -46,5 +46,6 @@ for n in 0 1; do
   "${device[@]}" install --no-incremental build/fixture.apk
   targets+=("$serial:0")
 done
+export WUT_COUNTER_DIAGNOSTICS=1
 python -u qualify.py "${targets[0]}"
 python -u qualify.py --minutes "${MINUTES:-0}" "${targets[@]}"
