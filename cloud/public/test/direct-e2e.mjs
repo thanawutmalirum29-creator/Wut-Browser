@@ -1,5 +1,6 @@
 // Two isolated, trusted TLS names on loopback. Exercise the shipped Web worker,
 // independent Chromium profiles, input and snapshots without a gateway.
+import { webTools } from '../../../web/tests/helpers/web-tools.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -156,6 +157,7 @@ try {
   const page = await browser.newPage({ hasTouch: true, viewport: { width: 1280, height: 850 } })
   page.setDefaultTimeout(18000)
   await page.goto(playerOrigin)
+  await webTools(page, true)
   await page.click('#cloud-play summary')
   const code = pairs.issue()
   await page.click('#manual-pair > summary')
