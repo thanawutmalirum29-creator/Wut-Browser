@@ -1,0 +1,235 @@
+package dev.wut.nativehost;
+
+import android.app.*;
+import android.content.*;
+import android.content.pm.*;
+import android.hardware.display.*;
+import android.os.*;
+import android.view.Display;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.nio.channels.FileLock;
+import java.nio.file.*;
+import java.util.concurrent.TimeUnit;
+import java.util.*;
+import org.json.JSONObject;
+
+/**
+ * One shell process per owner-approved installation. The display belongs to
+ * this process. No listener, WebView, arbitrary intents or shell commands.
+ */
+public final class Bridge {
+    private static final DataOutputStream out = new DataOutputStream(new BufferedOutputStream(System.out));
+    private final Context shell, profile;
+    private final UserHandle user;
+    private final int userId;
+    private final String pkg, pin, device;
+    private FileLock lease;
+    private final ActivityManager tasks;
+    private final KeyguardManager keyguard;
+    private final UserManager users;
+    private final PowerManager power;
+    private VirtualDisplay display;
+    private Controls controls;
+    private Video video;
+    private int id;
+    private long lastPing;
+    private boolean visible;
+
+    static synchronized void send(JSONObject data, byte[] frame) throws IOException {
+        byte[] json = data.toString().getBytes(StandardCharsets.UTF_8);
+        out.writeInt(json.length);
+        out.write(json);
+        out.writeInt(frame == null ? 0 : frame.length);
+        if (frame != null) out.write(frame);
+        out.flush();
+    }
+
+    private Bridge(String[] args) throws Exception {
+        if (Build.VERSION.SDK_INT < 30 || android.os.Process.myUid() != 2000)
+            throw new SecurityException("Requires Android 11+ and an authorized non-root ADB shell");
+        Class<?> thread = Class.forName("android.app.ActivityThread");
+        Context system = (Context) thread.getMethod("getSystemContext").invoke(thread.getMethod("systemMain").invoke(null));
+        shell = system.createPackageContext("com.android.shell", 0);
+        userId = Integer.parseInt(args[0]);
+        user = UserHandle.getUserHandleForUid(Math.multiplyExact(userId,100000));
+        profile = (Context) Context.class.getMethod("createContextAsUser", UserHandle.class, int.class)
+            .invoke(shell, user, 0);
+        tasks = shell.getSystemService(ActivityManager.class);
+        keyguard = profile.getSystemService(KeyguardManager.class);
+        users = shell.getSystemService(UserManager.class);
+        power = shell.getSystemService(PowerManager.class);
+        pkg = args[1];
+        // Never derive a device identity from a reusable emulator port or ask
+        // a headless process to read another application's secure settings.
+        Path binding = Paths.get("/data/local/tmp/wut-device-v1");
+        if (args.length == 2 && !Files.exists(binding)) {
+            try {
+                Files.write(binding, UUID.randomUUID().toString().getBytes(StandardCharsets.US_ASCII),
+                    StandardOpenOption.CREATE_NEW);
+            } catch (FileAlreadyExistsException concurrent) { /* another owner approval */ }
+        }
+        device = UUID.fromString(new String(Files.readAllBytes(binding),StandardCharsets.US_ASCII)).toString();
+        pin = fingerprint();
+    }
+
+    private PackageInfo installation() throws Exception {
+        PackageInfo item = profile.getPackageManager().getPackageInfo(pkg, 0);
+        ApplicationInfo app = item.applicationInfo;
+        if ((app.flags & ApplicationInfo.FLAG_SYSTEM) != 0 || !app.enabled ||
+            !user.equals(UserHandle.getUserHandleForUid(app.uid)) || pkg.equals("dev.wut.browser"))
+            throw new SecurityException("Not an eligible user installation");
+        return item;
+    }
+
+    private String fingerprint() throws Exception {
+        PackageInfo info = installation();
+        long serial = users.getSerialNumberForUser(user);
+        if (serial < 0) throw new SecurityException("Unknown user");
+        String identity = device + "/" + serial + "/" + pkg + "/" + info.applicationInfo.uid
+            + "/" + info.firstInstallTime + "/" + info.lastUpdateTime;
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(identity.getBytes(StandardCharsets.UTF_8));
+        StringBuilder result = new StringBuilder();
+        for (byte b : digest) result.append(String.format(Locale.ROOT, "%02x", b & 255));
+        return result.toString();
+    }
+
+    private boolean unlocked() {
+        return power.isInteractive() && !keyguard.isKeyguardLocked() && !keyguard.isDeviceLocked()
+            && users.isUserUnlocked(user);
+    }
+
+    private Intent launcher() throws Exception {
+        PackageManager pm = profile.getPackageManager();
+        Intent intent = pm.getLaunchIntentForPackage(pkg);
+        if (intent == null || intent.getComponent() == null || !pkg.equals(intent.getComponent().getPackageName())
+            || !pm.getActivityInfo(intent.getComponent(), 0).exported)
+            throw new SecurityException("No launcher activity");
+        return intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+    }
+
+    private boolean allowed() {
+        try {
+            if (!unlocked() || !display.getDisplay().isValid() || !pin.equals(fingerprint())) return false;
+            boolean found = false;
+            for (ActivityManager.RunningTaskInfo task : tasks.getRunningTasks(Integer.MAX_VALUE)) {
+                if (task.getClass().getField("displayId").getInt(task) != id) continue;
+                if (task.topActivity == null || !pkg.equals(task.topActivity.getPackageName()) ||
+                    task.getClass().getField("userId").getInt(task) != userId) return false;
+                found = true;
+            }
+            return found;
+        } catch (Exception denied) { return false; }
+    }
+
+    private void start(int width, int height, int density) throws Exception {
+        if (!unlocked()) throw new SecurityException("Device or profile locked");
+        // Never mirror, use a secure surface, show over keyguard or target display 0.
+        // Additional flags are AOSP SUPPORTS_TOUCH and DESTROY_CONTENT_ON_REMOVAL.
+        int flags = DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY | (1 << 6) | (1 << 8);
+        video = new Video(width, height, this::allowed);
+        display = shell.getSystemService(DisplayManager.class).createVirtualDisplay(
+            "Wut " + UUID.randomUUID(), width, height, density, video.surface(), flags);
+        Display target = display.getDisplay();
+        id = target.getDisplayId();
+        if (id <= 0 || (target.getFlags() & Display.FLAG_PRIVATE) == 0) throw new SecurityException();
+        controls = new Controls(id, width, height, installation().applicationInfo.uid);
+        if (!pin.equals(fingerprint())) throw new SecurityException();
+        // cmd supplies a real shell caller. Only the pinned launcher component
+        // can be started. No receiver text or user-provided intent is executed.
+        java.lang.Process launch = new ProcessBuilder("/system/bin/cmd","activity","start-activity",
+            "--user",Integer.toString(userId),"--display",Integer.toString(id),
+            "-a",Intent.ACTION_MAIN,"-c",Intent.CATEGORY_LAUNCHER,"-f","0x18000000",
+            "-n",launcher().getComponent().flattenToString()).redirectErrorStream(true).start();
+        if (!launch.waitFor(45,TimeUnit.SECONDS) || launch.exitValue()!=0)
+            throw new IllegalStateException("Android refused display launch");
+        send(new JSONObject().put("display", id).put("hardwareLimit", Video.hardwareLimit()), null);
+        lastPing = SystemClock.elapsedRealtime();
+    }
+
+    private void tick() throws Exception {
+        boolean current = allowed();
+        long age = SystemClock.elapsedRealtime() - lastPing;
+        if (!current || age > 3500) controls.release();
+        if (!current || age > 6000) video.pause(display);
+        if (current != visible || age > 6000) {
+            visible = current;
+            send(new JSONObject().put("visible", current).put("idle",age > 6000), null);
+        }
+    }
+
+    private void command(JSONObject msg) throws Exception {
+        String action = msg.getString("op");
+        if (action.equals("release")) controls.release();
+        else if (action.equals("pause")) { controls.release(); video.pause(display); }
+        else if (action.equals("ping")) {
+            lastPing = SystemClock.elapsedRealtime();
+            send(new JSONObject().put("alive",true).put("visible", allowed())
+                .put("thermal",power.getCurrentThermalStatus()),null);
+        } else if (action.equals("video") && allowed()) {
+            video.play(display, msg.getInt("height"), msg.getInt("fps"), msg.getBoolean("hardware"));
+        } else if (action.equals("event") && visible && video.active() && allowed()) {
+            controls.accept(msg);
+        }
+    }
+
+    private void run(String[] args) throws Exception {
+        if (args.length == 2) {
+            launcher();
+            send(new JSONObject().put("pin",pin).put("model",Build.MODEL)
+                .put("uid",installation().applicationInfo.uid)
+                .put("app",installation().applicationInfo.loadLabel(profile.getPackageManager()).toString()), null);
+            return;
+        }
+        if (!pin.equals(args[2])) throw new SecurityException("Installation changed");
+        lease = new RandomAccessFile("/data/local/tmp/wut-lease-"+pin, "rw").getChannel().tryLock();
+        if (lease == null) throw new IllegalStateException("Another owner session is active");
+        if ("stop".equals(args[3])) {
+            if (!unlocked()) throw new SecurityException();
+            ActivityManager.class.getMethod("forceStopPackageAsUser", String.class, int.class)
+                .invoke(tasks, pkg, userId);
+            send(new JSONObject().put("stopped",true),null);
+            return;
+        }
+        start(Integer.parseInt(args[3]),Integer.parseInt(args[4]),Integer.parseInt(args[5]));
+        Handler handler = new Handler(Looper.getMainLooper());
+        handler.post(new Runnable() {
+            @Override public void run() {
+                try { tick(); handler.postDelayed(this, 500); }
+                catch (Exception lost) { shutdown(); }
+            }
+        });
+        new Thread(() -> {
+            try (BufferedReader input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = input.readLine()) != null) {
+                    if (line.length() > 2048) break;
+                    JSONObject msg = new JSONObject(line);
+                    handler.post(() -> {
+                        try { command(msg); }
+                        catch (Exception rejected) { controls.release(); }
+                    });
+                }
+            } catch (Exception lost) { /* The supervising broker has gone away. */ }
+            handler.post(this::shutdown);
+        }, "wut-control").start();
+        Looper.loop();
+    }
+
+    private void shutdown() {
+        try { controls.release(); display.release(); video.close(); }
+        finally { System.exit(0); }
+    }
+
+    public static void main(String[] args) {
+        try {
+            Looper.prepareMainLooper();
+            new Bridge(args).run(args);
+            System.exit(0);
+        } catch (Throwable error) {
+            error.printStackTrace(System.err);
+            System.exit(1);
+        }
+    }
+}

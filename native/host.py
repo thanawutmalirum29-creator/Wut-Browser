@@ -1,0 +1,415 @@
+"""Owner-run LAN broker. Only the local CLI can register devices and grant access."""
+
+import argparse
+import asyncio
+import base64
+import json
+import os
+import secrets
+import ssl
+import time
+from pathlib import Path
+
+from aiohttp import WSMsgType, web
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec, utils
+
+from performance import monitor
+from runtime import ROOT, AndroidRuntime, Catalog, Instance, digest, provision
+from stream import Stream, event
+
+
+class Manager:
+    def __init__(self, catalog, runtime):
+        self.catalog, self.runtime = catalog, runtime
+        self.live = {}
+
+    def get(self, row):
+        if row["id"] not in self.live:
+            slot = self.catalog.slots()[row["slot"]]
+            self.live[row["id"]] = Instance(slot, self.runtime)
+        return self.live[row["id"]]
+
+    async def run(self):
+        workers = {}
+        try:
+            while True:
+                for inst in self.live.values():
+                    inst.tick()
+                    serial = inst.slot.serial
+                    if serial not in workers:
+                        workers[serial] = asyncio.create_task(
+                            monitor(serial, self.live)
+                        )
+                await asyncio.sleep(1)
+        finally:
+            for w in workers.values():
+                w.cancel()
+            await asyncio.gather(*workers.values(), return_exceptions=True)
+            await asyncio.gather(*(i.detach() for i in self.live.values()))
+
+
+class Peer:
+    def __init__(self, manager, ws, token):
+        self.manager, self.ws = manager, ws
+        self.catalog = manager.catalog
+        self.hash = digest(token)
+        self.mode, self.slots = self.catalog.authorize(self.hash)
+        self.streams = {}
+        self.focus = None
+        self.last = time.monotonic()
+        self.pending = set()
+        self.event_count, self.window = 0, self.last
+
+    def allowed(self, slot):
+        try:
+            return (
+                slot in self.slots
+                and not self.ws.closed
+                and self.catalog.authorize(self.hash) == (self.mode, self.slots)
+            )
+        except PermissionError:
+            return False
+
+    def select(self, key):
+        if self.focus == key:
+            return
+        old = self.streams.get(self.focus)
+        if old:
+            old.instance.write("release")
+        self.focus = key
+        for stream in self.streams.values():
+            stream.adjust()
+
+    async def state(self):
+        if not self.allowed(next(iter(self.slots))):
+            await self.ws.close(code=4003)
+            return
+        if time.monotonic() - self.last > 10:
+            await self.ws.close(code=4001)
+            return
+        slots = [
+            s.public() for s in self.catalog.slots().values() if s.id in self.slots
+        ]
+        instances = []
+        for row in self.catalog.instances().values():
+            if row["slot"] not in self.slots:
+                continue
+            inst = self.manager.get(row)
+            stream = self.streams.get(row["id"])
+            if stream:
+                stream.adjust()
+            instances.append(
+                dict(
+                    **row,
+                    **inst.state(),
+                    mine=stream.token if stream else None,
+                    busy=inst.viewer is not None and not stream,
+                )
+            )
+        await self.ws.send_json(
+            dict(op="state", mode=self.mode, slots=slots, instances=instances)
+        )
+
+    async def heartbeat(self):
+        while not self.ws.closed:
+            selected = self.streams.get(self.focus)
+            if time.monotonic() - self.last > 3 or (selected and not selected.fresh()):
+                self.select(None)
+            await self.state()
+            await asyncio.sleep(1)
+
+    async def lifecycle(self, op, row, msg):
+        key = row["id"]
+        inst = self.manager.get(row)
+        if inst.lock.locked():
+            raise ValueError
+        async with inst.lock:
+            if (
+                not self.allowed(row["slot"])
+                or self.catalog.instances().get(key) != row
+            ):
+                raise PermissionError
+            if msg["run"] != inst.run:
+                raise ValueError
+            if op == "edit":
+                self.catalog.edit(key, msg["name"], msg["group"])
+            elif op == "remove" and inst.status == "stopped":
+                self.catalog.remove(key)
+                self.manager.live.pop(key, None)
+            elif op in ("start", "stop", "restart"):
+                if op != "start":
+                    await inst.stop()
+                if op != "stop" and self.allowed(row["slot"]):
+                    await inst.start()
+            else:
+                raise ValueError
+        if self.allowed(row["slot"]):
+            await self.state()
+
+    async def handle(self, msg):
+        now = time.monotonic()
+        if now - self.window >= 1:
+            self.window, self.event_count = now, 0
+        self.event_count += 1
+        if self.event_count > 600:
+            self.select(None)
+            await self.ws.close(code=4008)
+            return
+        op = msg["op"]
+        if op == "ping":
+            self.last = time.monotonic()
+            await self.ws.send_json(dict(op="pong", time=msg["time"]))
+            return
+        if op == "create":
+            if self.mode != "control" or not self.allowed(msg["slot"]):
+                raise PermissionError
+            key = self.catalog.create(msg["slot"], msg["name"], msg["group"])
+            await self.state()
+            await self.ws.send_json(dict(op="created", id=key))
+            return
+        key = msg["id"]
+        row = self.catalog.instances()[key]
+        if not self.allowed(row["slot"]):
+            raise PermissionError
+        inst = self.manager.get(row)
+        if op in ("start", "stop", "restart", "edit", "remove"):
+            if self.mode != "control" or len(self.pending) >= len(self.slots):
+                raise PermissionError
+            # A slow or unplugged device must not block other hosts or input releases.
+            task = asyncio.create_task(self.guarded(self.lifecycle(op, row, msg), key))
+            self.pending.add(task)
+            task.add_done_callback(self.pending.discard)
+            return
+        if op == "watch":
+            if (
+                inst.run != msg["run"]
+                or not inst.visible
+                or inst.viewer
+                or inst.lock.locked()
+            ):
+                raise ValueError
+            stream = Stream(self, key, inst, msg["token"])
+            if any(s.token == stream.token for s in self.streams.values()):
+                raise ValueError
+            inst.viewer = self.streams[key] = stream
+            try:
+                stream.quality(msg)
+                if msg.get("offer"):
+                    stream.negotiation = asyncio.create_task(
+                        self.negotiate(stream, msg["offer"])
+                    )
+                else:
+                    await stream.begin(None)
+            except BaseException:
+                await stream.close()
+                raise
+            return
+        stream = self.streams[key]
+        if msg["token"] != stream.token:
+            raise PermissionError
+        if op == "pause":
+            await stream.close()
+        elif op == "quality":
+            stream.quality(msg)
+        elif self.mode != "control":
+            raise PermissionError
+        elif op == "release":
+            if self.focus == key:
+                self.select(None)
+        elif op == "focus" and stream.fresh():
+            self.select(key)
+        elif op == "event" and stream.fresh() and self.focus == key:
+            inst.write("event", **event(msg))
+        else:
+            raise PermissionError
+
+    async def negotiate(self, stream, offer):
+        try:
+            async with asyncio.timeout(8):
+                await stream.begin(offer)
+        except Exception:
+            if stream.authorized():
+                await self.ws.send_json(dict(op="fallback", token=stream.token))
+            await stream.close()
+
+    async def guarded(self, call, key):
+        try:
+            await call
+        except Exception:
+            if not self.ws.closed:
+                await self.ws.send_json(
+                    dict(op="error", id=key if isinstance(key, str) else None)
+                )
+
+    async def serve(self):
+        heartbeat = asyncio.create_task(self.heartbeat())
+        try:
+            async for message in self.ws:
+                if message.type != WSMsgType.TEXT:
+                    break
+                obj = json.loads(message.data)
+                if not isinstance(obj, dict):
+                    break
+                await self.guarded(self.handle(obj), obj.get("id"))
+        finally:
+            heartbeat.cancel()
+            self.select(None)
+            await asyncio.gather(
+                heartbeat,
+                *(s.close() for s in list(self.streams.values())),
+                return_exceptions=True,
+            )
+            await asyncio.gather(*self.pending, return_exceptions=True)
+
+
+def verify_device(catalog, challenge, auth):
+    raw = base64.b64decode(auth["key"], validate=True)
+    sig = base64.b64decode(auth["signature"], validate=True)
+    if len(raw) != 65 or len(sig) != 64 or not isinstance(auth["token"], str):
+        raise PermissionError
+    key = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), raw)
+    signature = utils.encode_dss_signature(
+        int.from_bytes(sig[:32], "big"), int.from_bytes(sig[32:], "big")
+    )
+    key.verify(
+        signature, ("Wut Native v1 " + challenge).encode(), ec.ECDSA(hashes.SHA256())
+    )
+    catalog.bind(digest(auth["token"]), raw)
+
+
+def application(manager, origin, dist):
+    app = web.Application()
+
+    async def socket(request):
+        if (
+            request.headers.get("Origin") != origin
+            or request.host != origin.split("://")[1]
+        ):
+            raise web.HTTPForbidden()
+        ws = web.WebSocketResponse(max_msg_size=32768, compress=False, heartbeat=8)
+        await ws.prepare(request)
+        try:
+            challenge = secrets.token_hex(32)
+            await ws.send_json(dict(op="challenge", nonce=challenge))
+            auth = await ws.receive_json(timeout=8)
+            verify_device(manager.catalog, challenge, auth)
+            await Peer(manager, ws, auth["token"]).serve()
+        except (
+            KeyError,
+            TypeError,
+            ValueError,
+            PermissionError,
+            TimeoutError,
+            InvalidSignature,
+        ):
+            await ws.close(code=4003)
+        return ws
+
+    async def asset(request):
+        path = request.match_info["path"] or "index.html"
+        file = (dist / path).resolve()
+        if file.is_dir():
+            file = file / "index.html"
+        if (
+            not file.resolve().is_relative_to(dist)
+            or not file.is_file()
+            or path.startswith("_")
+        ):
+            raise web.HTTPNotFound()
+        headers = {"Cache-Control": "no-cache"}
+        applies = False
+        for line in (dist / "_headers").read_text().splitlines():
+            if line.startswith("/"):
+                applies = line in ("/*", "/" + path)
+            elif applies and ": " in line:
+                name, value = line.strip().split(": ", 1)
+                headers[name] = value
+        return web.FileResponse(file, headers=headers)
+
+    async def lifetime(app):
+        task = asyncio.create_task(manager.run())
+        yield
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+    app.cleanup_ctx.append(lifetime)
+    app.router.add_get("/native", socket)
+    app.router.add_get("/{path:.*}", asset)
+    return app
+
+
+def main():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--db", type=Path, default=ROOT / "private/host.db")
+    sub = parser.add_subparsers(dest="action", required=True)
+    add = sub.add_parser("approve")
+    for field in ("serial", "host", "package"):
+        add.add_argument("--" + field, required=True)
+    add.add_argument("--vm", default="")
+    add.add_argument("--user", type=int, required=True)
+    add.add_argument("--width", type=int, default=400)
+    add.add_argument("--height", type=int, default=720)
+    add.add_argument("--density", type=int, default=160)
+    invite = sub.add_parser("invite")
+    invite.add_argument("receiver")
+    invite.add_argument("mode", choices=("view", "control"))
+    invite.add_argument("slots", nargs="+")
+    sub.add_parser("revoke").add_argument("receiver")
+    sub.add_parser("list")
+    serve = sub.add_parser("serve")
+    serve.add_argument("--bind", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8341)
+    serve.add_argument("--cert")
+    serve.add_argument("--key")
+    args = parser.parse_args()
+    args.db.parent.mkdir(parents=True, exist_ok=True)
+    catalog = Catalog(args.db)
+    if args.action == "approve":
+        if (
+            any(
+                value % 2 or not 144 <= value <= 1920
+                for value in (args.width, args.height)
+            )
+            or not 100 <= args.density <= 640
+        ):
+            parser.error("Invalid virtual display dimensions")
+        slot = asyncio.run(provision(args))
+        catalog.add(slot)
+        print(slot.public())
+    elif args.action == "invite":
+        token = secrets.token_urlsafe(32)
+        catalog.invite(args.receiver, token, args.mode, args.slots)
+        print(token)
+    elif args.action == "revoke":
+        catalog.revoke(args.receiver)
+    elif args.action == "list":
+        for slot in catalog.slots().values():
+            print(slot.public())
+        print(catalog.instances())
+    else:
+        tls = None
+        if args.cert and args.key:
+            tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            tls.load_cert_chain(args.cert, args.key)
+        elif args.bind != "127.0.0.1":
+            parser.error(
+                "A trusted HTTPS certificate and private key are required for LAN access"
+            )
+        scheme = "https" if tls else "http"
+        origin = scheme + "://" + args.bind
+        if args.port != (443 if tls else 80):
+            origin += ":" + str(args.port)
+        dist = (ROOT.parent / "web/dist").resolve()
+        if not (dist / "_headers").exists():
+            parser.error("Build web/dist first")
+        app = application(Manager(catalog, AndroidRuntime()), origin, dist)
+        web.run_app(
+            app, host=args.bind, port=args.port, ssl_context=tls, access_log=None
+        )
+
+
+if __name__ == "__main__":
+    main()

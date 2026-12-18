@@ -1,0 +1,54 @@
+package dev.wut.fixture;
+
+import android.app.Activity;
+import android.content.SharedPreferences;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.os.Bundle;
+import android.view.*;
+import java.util.UUID;
+
+/** No network or external storage. Each profile gets a persistent random marker. */
+public final class Counter extends Activity {
+    private SharedPreferences prefs;
+    private int frames;
+    private String marker;
+    private final String launch = UUID.randomUUID().toString().substring(0,8);
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        prefs = getSharedPreferences("probe", MODE_PRIVATE);
+        marker = prefs.getString("marker", UUID.randomUUID().toString());
+        prefs.edit().putString("marker", marker).putString("launch", launch)
+            .putInt("frames", 0).putInt("contacts", 0).putInt("keys", 0).apply();
+        setContentView(new View(this) {
+            final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas c) {
+                int w = getWidth(), h = getHeight();
+                c.drawColor(0xff102630);
+                ink.setColor(0xff8ce6bf);
+                ink.setTextSize(w / 13f);
+                c.drawText(marker.substring(0,8), 24, h*.3f, ink);
+                c.drawText("Run " + launch, 24, h*.42f, ink);
+                c.drawText("Taps " + prefs.getInt("taps",0), 24, h*.54f, ink);
+                c.drawText("Frame " + ++frames, 24, h*.66f, ink);
+                c.drawCircle(frames*5 % w, h*.8f, 16, ink);
+                if (frames % 10 == 1) prefs.edit().putInt("frames", frames).apply();
+                postInvalidateDelayed(64);
+            }
+            @Override public boolean onTouchEvent(MotionEvent e) {
+                int action = e.getActionMasked();
+                SharedPreferences.Editor change = prefs.edit();
+                if (action == MotionEvent.ACTION_DOWN) change.putInt("taps", prefs.getInt("taps",0)+1);
+                int count = action == MotionEvent.ACTION_CANCEL ? 0 : e.getPointerCount()
+                    - ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP) ? 1 : 0);
+                change.putInt("contacts",count).putInt("peak",Math.max(count,prefs.getInt("peak",0))).apply();
+                return true;
+            }
+        });
+    }
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        prefs.edit().putInt("keys", e.getAction()==KeyEvent.ACTION_UP ? 0 : 1).apply();
+        return true;
+    }
+}

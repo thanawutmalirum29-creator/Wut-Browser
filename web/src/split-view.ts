@@ -30,7 +30,9 @@ export function arrange(grid: HTMLElement, panes: Panes, focus: string) {
     resizable ? 'minmax(0,' + ratio + 'fr) repeat(' + (size - 1) + ', minmax(0,' + (100 - ratio) + 'fr))'
       : 'repeat(' + size + ', minmax(0,1fr))';
   grid.style.gridTemplateColumns = tracks(columns, true);
-  grid.style.gridTemplateRows = tracks(rows, columns === 1);
+  const scroll = !focus && visible.some(id=>panes.get(id)?.dataset.kind==='native') && grid.clientHeight/rows<190;
+  grid.classList.toggle('native-grid',scroll);
+  grid.style.gridTemplateRows = scroll ? 'repeat('+rows+',minmax(190px,1fr))' : tracks(rows, columns === 1);
   const positions = new Map(visible.map((key, index) => [key, index]));
   for (const [id, pane] of panes) {
     pane.hidden = !positions.has(id);
@@ -106,5 +108,18 @@ export function splitControls(current: () => Panes, focus: (id: string) => void)
     // Reorder within the selected workspace, leaving hidden sessions hidden.
     state.order=[...ids.filter(id=>showing.has(id)),...ids.filter(id=>!showing.has(id))];
   }
-  return { show, snapshot, restore, reorder, all() { layout(current()).count = 0; focus(''); } };
+  function drag(handle:HTMLElement,id:string){
+    handle.onpointerdown=e=>{
+      handle.setPointerCapture(e.pointerId);
+      handle.onpointerup=end=>{
+        const target=document.elementFromPoint(end.clientX,end.clientY)?.closest<HTMLElement>('.pane')?.dataset.tabId;
+        if(!target || target===id) return;
+        const state=layout(current()), a=state.order.indexOf(id), b=state.order.indexOf(target);
+        if(a<0 || b<0) return;
+        [state.order[a],state.order[b]]=[target,id];
+        focus('');
+      };
+    };
+  }
+  return { drag, show, snapshot, restore, reorder, all() { layout(current()).count = 0; focus(''); } };
 }

@@ -14,6 +14,7 @@ import './browser-tabs.css';
 import './android-shell.css';
 import './app-layout.css';
 import { workspacePanel, removeFromWorkspaces } from './workspaces';
+import { nativeWorkspace } from './native-workspace';
 import { arrange, splitControls } from './split-view';
 import { floatingTabs } from './floating-tabs';
 import { appPlayer, saveAppTab, forgetAppTab, savedAppTabs, type GameTab } from './shared-apps';
@@ -354,7 +355,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
   <dialog class="sheet" id="split-sheet" aria-labelledby="split-title">
     <div class="handle"></div>
     <form method="dialog">${text('splitLabel','h2','id="split-title" tabindex="-1" autofocus')}<button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
-    <div class="split-options">${[1,2,4,6,8].map(n => `<button data-count="${n}">${n}</button>`).join('')}<button data-count="0">${text('allScreens')}</button></div>
+    <div class="split-options">${[1,2,4,6,8,9,12,16].map(n => `<button data-count="${n}">${n}</button>`).join('')}<button data-count="0">${text('allScreens')}</button></div>
     ${text('resizeLabel','label','for="pane-size"')}<input type="range" id="pane-size" min="28" max="72" value="50">
     <div class="swap-controls"><select id="swap-a" aria-label="A"></select><select id="swap-b" aria-label="B"></select><button id="swap">${text('swapLabel')}</button></div>
   </dialog>
@@ -482,6 +483,7 @@ function switchProfile(id: string): void {
   window.WutKeyboard.hide();
   compute.value = supportsLocal ? 'local' : 'external';
   activeId = id;
+  native.profile(id);
   selectProfile(id);
   ({ store, panes, focusedPane } = next);
   filter = 'all'; shown = 24; dragId = null;
@@ -529,7 +531,33 @@ observeProfiles(() => {
 });
 
 const players = new Map<HTMLElement,ReturnType<typeof appPlayer>>();
+const native = nativeWorkspace({
+  notice:toast, changed:renderPanes,
+  open:(row,slot,restore)=>{
+    const id=row.id;
+    if(!panes.has(id)){
+      const pane=document.createElement('article');
+      pane.className='pane';
+      Object.assign(pane.dataset,{kind:'native',tabId:id,launcherId:activeId,
+        caption:slot.app+' · '+row.name,sessionNumber:sessionNumber(id,panes)});
+      pane.innerHTML='<div class="pane-head"><button class="native-handle" aria-label="ลากสลับจอ">⠿</button>'+
+        '<div class="pane-label"><strong></strong></div><button class="icon" data-close-pane="'+id+
+        '" aria-label="'+esc(t('closePane'))+'">×</button></div>';
+      pane.querySelector('strong')!.textContent=pane.dataset.caption!;
+      pane.querySelector<HTMLElement>('.pane-label')!.onclick=()=>focusPane(id);
+      split.drag(pane.querySelector<HTMLElement>('.native-handle')!,id);
+      panes.set(id,pane);
+      $('#panes').append(pane);
+      native.attach(pane,id);
+    }
+    if(restore) return;
+    navigate('workspace');
+    focusPane(id);
+  }
+});
+native.profile(activeId);
 function displayPlayers() {
+  native.display(!document.hidden && view==='workspace');
   for (const [pane,player] of players) {
     const id = pane.dataset.tabId!;
     player.show(!document.hidden && view==='workspace' && panes.get(id)===pane && !pane.hidden && focusedPane===id);
@@ -766,7 +794,7 @@ function syncAddress() {
     address.value = appLayout && url ? new URL(url).host : url;
   }
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-page]')) {
-    button.disabled = !pane || ['blank','deferred'].includes(pane.dataset.kind!) || (button.dataset.page !== 'reload' && ['lab', 'embed','app'].includes(pane.dataset.kind!));
+    button.disabled = !pane || ['blank','deferred','native'].includes(pane.dataset.kind!) || (button.dataset.page !== 'reload' && ['lab', 'embed','app'].includes(pane.dataset.kind!));
   }
 }
 
@@ -786,7 +814,7 @@ function openAddress(): void {
     return;
   }
   if (pane?.dataset.kind === 'deferred') { deferred.get(pane)?.(); }
-  if (pane && pane.dataset.kind !== 'lab' && pane.dataset.kind !== 'app') {
+  if (pane && pane.dataset.kind !== 'lab' && pane.dataset.kind !== 'app' && pane.dataset.kind !== 'native') {
     if (pane.dataset.kind !== 'desktop' && !url.startsWith('https://')) { toast(t('embedHttps')); return; }
     $('#address').blur();
     if (pane.dataset.kind === 'embed' && !pane.dataset.size && isGameAddress(url)) setLocalSize(pane,360,800);
@@ -1191,10 +1219,11 @@ document.addEventListener('click', event => {
     confirmAction(t('closePane'), t('closePaneBody'), () => {
       const pane = panes.get(id);
       if (!pane) return;
+      native.close(pane);
       players.get(pane)?.close();
       players.delete(pane);
       forgetAppTab(id);
-      const closing = ['blank','deferred','app'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
+      const closing = ['blank','deferred','app','native'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
       panes.delete(id);
       if (!desktop) saveOrder(activeId,panes);
       forgetGame(id);
@@ -1320,6 +1349,7 @@ function newTab(card?:Card) {
     esc(option.textContent) + '</label>').join('');
   showDialog(t('newTab'),
     '<div id="new-tab-fields"><section class="new-address">' +
+    (card ? '' : '<div class="new-pair"><button type="button" id="new-site">เปิดเว็บไซต์</button><button type="button" id="new-web-game">เปิดเกมเว็บ</button></div>') +
     (card ? '' : '<button type="button" id="new-wolves">' + wolfIcon + esc(t('playWolves')) + '</button>') +
     '<input aria-label="HTTPS URL" placeholder="HTTPS URL" id="new-url" name="url" inputmode="url" autocomplete="off" maxlength="2048" value="' +
     esc(card?.url) + '"' + (card ? ' readonly' : '') + '>' +
@@ -1330,6 +1360,9 @@ function newTab(card?:Card) {
     '<button type="button" id="new-pair">' + esc(t('pairingOptions')) + '</button></section>' +
     '<section class="new-device"><strong>' + esc(t('independent')) + '</strong>' + sources +
     '<small>' + esc(t('localScope')) + '</small>' +
+    (card ? '' : '<button type="button" id="native-open" class="primary">เปิดเกม Android</button>'+
+      '<div class="new-pair"><button type="button" id="native-create">สร้างชุดเกมใหม่</button>'+
+      '<button type="button" id="native-connect">เชื่อมต่อโฮสต์</button></div>') +
     '<div id="new-games" class="app-links"></div>' +
     '<button type="button" id="new-apps">' + esc(t('hostApps')) + '</button>' +
     '<button type="button" id="new-cloud">' + esc(t('cloudTitle')) + '</button></section></div>',
@@ -1354,6 +1387,14 @@ function newTab(card?:Card) {
     dialog.close();
     playWolves(target, defer && target !== 'external');
   };
+  if(!card){
+    for(const id of ['#native-open','#native-create','#native-connect'])
+      $(id).onclick=()=>{dialog.close();window.WutKeyboard.hide();native.show();};
+    for(const id of ['#new-site','#new-web-game']) $(id).onclick=()=>{
+      $<HTMLInputElement>('#new-tab-fields input[name=game]').checked=id==='#new-web-game';
+      $('#new-url').focus();
+    };
+  }
   $('#new-apps').onclick = () => { dialog.close(); hostApps(selectedTarget()); };
   $('#new-cloud').onclick = () => { dialog.close(); cloudPanel.open = true; };
   $('#new-pair').onclick = () => {
