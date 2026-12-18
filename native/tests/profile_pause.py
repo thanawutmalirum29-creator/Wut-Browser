@@ -57,7 +57,11 @@ async def verify(serial, name, profile):
         assert original["marker"] != prior["marker"]
         await check()
         try:
-            await execute(*adb, "shell", "am", "stop-user", "-w", profile)
+            # This managed user belongs to the current user's group. Android
+            # requires -f to stop only that related, disposable profile.
+            await execute(*adb, "shell", "am", "stop-user", "-w", "-f", profile)
+            if (await execute(*adb, "shell", "am", "get-current-user")).strip() != b"0":
+                raise RuntimeError("Owner user changed during managed-profile stop")
             await wait_for(lambda: not managed.visible and (paused.disconnected or paused.blanks), 20)
             frames = paused.frames
             managed.write("event", kind="down", pointer=0, x=0.5, y=0.5)
