@@ -12,6 +12,12 @@ image="system-images;android-${API_LEVEL:-30};default;x86_64"
 pids=()
 targets=()
 cleanup() {
+  if (( $? != 0 )); then
+    # Only gather diagnostics from the ephemeral AVDs that passed the name check.
+    for target in "${targets[@]}"; do
+      adb -s "${target%:*}" logcat -d -s InputDispatcher:W InputManager:W ActivityTaskManager:W AndroidRuntime:E | tail -25 || true
+    done
+  fi
   for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
   wait || true
 }

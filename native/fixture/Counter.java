@@ -13,19 +13,27 @@ public final class Counter extends Activity {
     private SharedPreferences prefs;
     private int frames;
     private String marker;
+    private int stripe;
     private final String launch = UUID.randomUUID().toString().substring(0,8);
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("probe", MODE_PRIVATE);
         marker = prefs.getString("marker", UUID.randomUUID().toString());
+        // A small machine-readable copy of part of the storage marker. A black
+        // or crossed JPEG must not count as a picture from this installation.
+        stripe = 0x10000 | Integer.parseInt(marker.substring(0,4), 16);
         prefs.edit().putString("marker", marker).putString("launch", launch)
-            .putInt("frames", 0).putInt("contacts", 0).putInt("keys", 0).apply();
+            .putInt("peak", 0).putInt("frames", 0).putInt("contacts", 0).putInt("keys", 0).apply();
         setContentView(new View(this) {
             final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
             @Override protected void onDraw(Canvas c) {
                 int w = getWidth(), h = getHeight();
                 c.drawColor(0xff102630);
+                for (int bit=0; bit<18; bit++) {
+                    ink.setColor((stripe & (1 << bit)) == 0 ? 0xff000000 : 0xffffffff);
+                    c.drawRect(w*bit/18f, h*.10f, w*(bit+1)/18f, h*.22f, ink);
+                }
                 ink.setColor(0xff8ce6bf);
                 ink.setTextSize(w / 13f);
                 c.drawText(marker.substring(0,8), 24, h*.3f, ink);

@@ -208,7 +208,10 @@ public final class Bridge {
                     JSONObject msg = new JSONObject(line);
                     handler.post(() -> {
                         try { command(msg); }
-                        catch (Exception rejected) { controls.release(); }
+                        catch (Exception rejected) {
+                            controls.release();
+                            if ("dev.wut.fixture".equals(pkg)) rejected.printStackTrace(System.err);
+                        }
                     });
                 }
             } catch (Exception lost) { /* The supervising broker has gone away. */ }
