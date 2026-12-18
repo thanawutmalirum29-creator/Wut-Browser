@@ -45,8 +45,9 @@ jobs:
           npm ci
           npm run build
           npx playwright install --with-deps chromium webkit
-      - name: Check one then two Android Counters
+      - name: Check independent Android Counters
         env:
+          COUNT: ${{ contains(github.event.head_commit.message, '[four]') && '4' || '2' }}
           RECEIVER: ${{ contains(github.event.head_commit.message, '[receiver]') }}
           MINUTES: ${{ contains(github.event.head_commit.message, '[soak]') && '120' || '0' }}
         run: |

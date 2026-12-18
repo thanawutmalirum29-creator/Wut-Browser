@@ -213,7 +213,7 @@ class Peer:
             await stream.close()
         elif op == "quality":
             stream.quality(msg)
-        elif self.mode != "control":
+        elif self.mode != "control" or not inst.can_input:
             raise PermissionError
         elif op == "release":
             if self.focus == key:

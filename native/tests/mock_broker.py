@@ -69,7 +69,7 @@ async def main():
         catalog.add(slot)
         key = catalog.create(slot.id, f"Account {n + 1}", "")
         inst = manager.get(catalog.instances()[key])
-        inst.visible = True
+        inst.visible = inst.can_input = True
         inst.run = str(uuid.uuid4())
         inst.status = "running"
         inst.display = 1 + n % 2

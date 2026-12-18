@@ -35,7 +35,7 @@ public final class Bridge {
     private Video video;
     private int id;
     private long lastPing;
-    private boolean visible;
+    private boolean visible, canInput;
 
     static synchronized void send(JSONObject data, byte[] frame) throws IOException {
         byte[] json = data.toString().getBytes(StandardCharsets.UTF_8);
@@ -123,7 +123,22 @@ public final class Bridge {
         } catch (Exception denied) { return false; }
     }
 
-    private void start(int width, int height, int density) throws Exception {
+    private boolean verifiedCounter(String expected) throws Exception {
+        if (!"dev.wut.fixture".equals(pkg) || !expected.matches("[a-f0-9]{64}")) return false;
+        ApplicationInfo app = installation().applicationInfo;
+        if (app.splitSourceDirs != null && app.splitSourceDirs.length != 0) return false;
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (InputStream input = new FileInputStream(app.sourceDir)) {
+            byte[] bytes = new byte[8192];
+            int n;
+            while ((n = input.read(bytes)) != -1) digest.update(bytes, 0, n);
+        }
+        StringBuilder hash = new StringBuilder();
+        for (byte b : digest.digest()) hash.append(String.format(Locale.ROOT, "%02x", b & 255));
+        return expected.contentEquals(hash);
+    }
+
+    private void start(int width, int height, int density, String expected) throws Exception {
         if (!unlocked()) throw new SecurityException("Device or profile locked");
         // Never mirror, use a secure surface, show over keyguard or target display 0.
         // Additional flags are AOSP SUPPORTS_TOUCH and DESTROY_CONTENT_ON_REMOVAL.
@@ -135,6 +150,9 @@ public final class Bridge {
         id = target.getDisplayId();
         if (id <= 0 || (target.getFlags() & Display.FLAG_PRIVATE) == 0) throw new SecurityException();
         controls = new Controls(id, width, height, installation().applicationInfo.uid);
+        // A task check cannot atomically bind an event to a UID. Only our
+        // disposable Counter may exercise the older display-only API.
+        canInput = controls.targeted() || verifiedCounter(expected);
         if (!pin.equals(fingerprint())) throw new SecurityException();
         // cmd supplies a real shell caller. Only the pinned launcher component
         // can be started. No receiver text or user-provided intent is executed.
@@ -144,7 +162,7 @@ public final class Bridge {
             "-n",launcher().getComponent().flattenToString()).redirectErrorStream(true).start();
         if (!launch.waitFor(45,TimeUnit.SECONDS) || launch.exitValue()!=0)
             throw new IllegalStateException("Android refused display launch");
-        send(new JSONObject().put("display", id).put("hardwareLimit", Video.hardwareLimit()), null);
+        send(new JSONObject().put("display", id).put("canInput", canInput).put("hardwareLimit", Video.hardwareLimit()), null);
         lastPing = SystemClock.elapsedRealtime();
     }
 
@@ -168,8 +186,8 @@ public final class Bridge {
             send(new JSONObject().put("alive",true).put("visible", allowed())
                 .put("thermal",power.getCurrentThermalStatus()),null);
         } else if (action.equals("video") && allowed()) {
-            video.play(display, msg.getInt("height"), msg.getInt("fps"), msg.getBoolean("hardware"));
-        } else if (action.equals("event") && visible && video.active() && allowed()) {
+            video.play(display, msg.getInt("height"), msg.getInt("fps"), msg.getBoolean("hardware"), msg.getLong("generation"));
+        } else if (action.equals("event") && canInput && visible && video.active() && allowed()) {
             controls.accept(msg);
         }
     }
@@ -192,7 +210,7 @@ public final class Bridge {
             send(new JSONObject().put("stopped",true),null);
             return;
         }
-        start(Integer.parseInt(args[3]),Integer.parseInt(args[4]),Integer.parseInt(args[5]));
+        start(Integer.parseInt(args[3]),Integer.parseInt(args[4]),Integer.parseInt(args[5]),args[6]);
         Handler handler = new Handler(Looper.getMainLooper());
         handler.post(new Runnable() {
             @Override public void run() {

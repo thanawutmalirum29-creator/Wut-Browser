@@ -69,6 +69,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
         key = self.catalog.create(slot.id, "one", "")
         inst = self.manager.get(self.catalog.instances()[key])
         inst.write = Mock()
+        inst.can_input = True
         inst.status, inst.visible, inst.run = "running", True, "epoch"
         return key, inst
 

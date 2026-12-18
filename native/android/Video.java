@@ -21,7 +21,7 @@ final class Video {
     private Surface encoderSurface;
     private byte[] headers;
     private int target, fps;
-    private long next;
+    private long next, generation;
 
     Video(int width, int height, BooleanSupplier allowed) {
         this.width=width;
@@ -78,12 +78,13 @@ final class Video {
                     new Rect(0,0,scaled.getWidth(),target),new Paint(Paint.FILTER_BITMAP_FLAG));
                 ByteArrayOutputStream bytes = new ByteArrayOutputStream();
                 if (scaled.compress(Bitmap.CompressFormat.JPEG,78,bytes) && allowed.getAsBoolean())
-                    Bridge.send(new JSONObject().put("format","jpeg"),bytes.toByteArray());
+                    Bridge.send(new JSONObject().put("generation",generation).put("format","jpeg"),bytes.toByteArray());
             } finally { scaled.recycle(); raw.recycle(); }
         } catch (Exception lost) { target=0; }
     }
 
-    void play(VirtualDisplay display, int requested, int rate, boolean useHardware) throws Exception {
+    void play(VirtualDisplay display, int requested, int rate, boolean useHardware, long request) throws Exception {
+        generation = request;
         pause(display);
         target=Math.min(height,requested);
         fps=rate;
@@ -101,7 +102,8 @@ final class Video {
                 target=height;
             }
         }
-        Bridge.send(new JSONObject().put("encoder","jpeg").put("height",target).put("fps",fps),null);
+        fps = Math.min(fps, 15);
+        Bridge.send(new JSONObject().put("generation",generation).put("encoder","jpeg").put("height",target).put("fps",fps),null);
     }
 
     private void encode(VirtualDisplay display, String name) throws Exception {
@@ -117,7 +119,7 @@ final class Video {
             @Override public void onInputBufferAvailable(MediaCodec c,int i) {}
             @Override public void onOutputFormatChanged(MediaCodec c,MediaFormat f) {}
             @Override public void onError(MediaCodec c,MediaCodec.CodecException error) {
-                if (c==codec) try { play(display,height,fps,false); } catch (Exception lost) { pause(display); }
+                if (c==codec) try { play(display,height,fps,false,generation); } catch (Exception lost) { pause(display); }
             }
             @Override public void onOutputBufferAvailable(MediaCodec c,int index,MediaCodec.BufferInfo info) {
                 if (c!=codec) return;
@@ -132,7 +134,7 @@ final class Video {
                     if (prefix>0) System.arraycopy(headers,0,bytes,0,prefix);
                     data.get(bytes,prefix,info.size);
                     if (config) headers=bytes;
-                    else Bridge.send(new JSONObject().put("format","h264").put("sync",sync),bytes);
+                    else Bridge.send(new JSONObject().put("generation",generation).put("format","h264").put("sync",sync),bytes);
                 } catch (Exception lost) { onError(c,null); }
                 finally { if (c==codec) c.releaseOutputBuffer(index,false); }
             }
@@ -141,7 +143,7 @@ final class Video {
         encoderSurface=codec.createInputSurface();
         codec.start();
         display.setSurface(encoderSurface);
-        Bridge.send(new JSONObject().put("encoder","h264").put("height",height).put("fps",fps),null);
+        Bridge.send(new JSONObject().put("generation",generation).put("encoder","h264").put("height",height).put("fps",fps),null);
     }
 
     void close() {

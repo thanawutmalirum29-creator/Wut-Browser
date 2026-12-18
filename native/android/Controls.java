@@ -33,9 +33,11 @@ final class Controls {
         inject = method;
     }
 
+    boolean targeted() { return inject.getParameterCount() == 3; }
+
     private void send(InputEvent e) throws Exception {
         setDisplay.invoke(e,display);
-        boolean accepted = (Boolean)(inject.getParameterCount()==3
+        boolean accepted = (Boolean)(targeted()
             ? inject.invoke(manager,e,1,uid) : inject.invoke(manager,e,1));
         if (!accepted) throw new SecurityException("Input rejected");
     }

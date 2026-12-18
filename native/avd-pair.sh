@@ -25,7 +25,9 @@ trap cleanup EXIT
 adb start-server
 emulator -accel-check
 export WUT_COUNTER_DIAGNOSTICS=1
-for n in 0 1; do
+count=${COUNT:-2}
+[[ $count =~ ^[1-9][0-9]*$ ]] || exit 2
+for ((n=0; n<count; ++n)); do
   port=$((5554+2*n))
   serial="emulator-$port"
   name="Counter_${ANDROID_AVD_HOME##*.}_$n"
@@ -56,11 +58,14 @@ for n in 0 1; do
   "${device[@]}" shell wm dismiss-keyguard
   "${device[@]}" install --no-incremental build/fixture.apk
   targets+=("$serial:0")
-  if ((n == 0)); then python -u qualify.py "${targets[0]}"; fi
+  case "$((n+1))" in
+    1|2|4|8|12|16)
+      if ((n+1 < count)); then python -u qualify.py "${targets[@]}"; fi ;;
+  esac
 done
 python -u qualify.py --minutes "${MINUTES:-0}" "${targets[@]}"
-if [[ ${RECEIVER:-false} == true ]]; then
+if [[ ${RECEIVER:-false} == true && $count -ge 2 ]]; then
   for engine in chromium webkit; do
-    WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-android.mjs "${targets[@]}"
+    WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-android.mjs "${targets[@]:0:2}"
   done
 fi

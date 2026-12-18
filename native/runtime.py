@@ -275,6 +275,9 @@ class AndroidRuntime:
             slot.width,
             slot.height,
             slot.density,
+            hashlib.sha256((ROOT / "build/fixture.apk").read_bytes()).hexdigest()
+            if slot.package == "dev.wut.fixture"
+            else "-",
         )
         return await asyncio.create_subprocess_exec(
             *args,
@@ -303,6 +306,8 @@ class Instance:
         self.limit = 0
         self.visible = False
         self.video_size = self.rate = 0
+        self.generation = 0
+        self.can_input = False
 
     def state(self):
         return dict(
@@ -312,6 +317,7 @@ class Instance:
             encoder=self.encoder,
             streaming=bool(self.viewer and self.viewer.fresh()),
             hardwareLimit=self.limit,
+            canInput=self.can_input,
             metrics=self.metrics,
             visible=self.visible,
             height=self.video_size if self.encoder else None,
@@ -323,6 +329,10 @@ class Instance:
             if self.proc.stdin.transport.get_write_buffer_size() > 65536:
                 self.proc.stdin.close()
                 return
+            if op in ("video", "pause"):
+                # Frames already buffered in ADB belong to the previous viewer.
+                self.generation += 1
+                body["generation"] = self.generation
             self.proc.stdin.write((json.dumps(dict(op=op, **body)) + "\n").encode())
 
     async def read(self):
@@ -339,6 +349,10 @@ class Instance:
                     self.status = "running" if self.visible else "hidden"
                 if "thermal" in msg:
                     self.metrics["thermal"] = msg["thermal"]
+                if (data or "encoder" in msg) and msg.get(
+                    "generation"
+                ) != self.generation:
+                    continue
                 if "encoder" in msg:
                     self.encoder = msg["encoder"]
                     self.video_size, self.rate = msg["height"], msg["fps"]
@@ -363,7 +377,10 @@ class Instance:
         try:
             self.proc = await self.runtime.open(self.slot)
             msg, _ = await asyncio.wait_for(read_packet(self.proc.stdout), 180)
+            if type(msg.get("display")) is not int or msg["display"] <= 0:
+                raise ValueError("Private display unavailable")
             self.display = msg["display"]
+            self.can_input = msg.get("canInput") is True
             self.limit = msg["hardwareLimit"]
             self.last_seen = time.monotonic()
             self.reader = asyncio.create_task(self.read())
@@ -388,7 +405,7 @@ class Instance:
                 await asyncio.gather(self.reader, return_exceptions=True)
             self.proc = self.reader = None
         self.display = self.encoder = None
-        self.visible = False
+        self.can_input = self.visible = False
 
     async def stop(self):
         await self.detach()
@@ -400,5 +417,11 @@ class Instance:
     def tick(self):
         if self.reader and not self.reader.done():
             if time.monotonic() - self.last_seen > 15:
+                if self.visible:
+                    self.visible = False
+                    self.encoder = None
+                    if self.viewer:
+                        self.viewer.blank()
+                    self.write("pause")
                 self.status = "unresponsive"
             self.write("ping")
