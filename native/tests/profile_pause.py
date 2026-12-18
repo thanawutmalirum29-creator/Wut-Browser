@@ -8,6 +8,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from budget import Admission, Budget
+from performance import counters
 from qualify import Capture, read, ready, setup, wait_for
 from runtime import ROOT, execute
 
@@ -40,8 +42,20 @@ async def verify(serial, name, profile):
 
     task = asyncio.create_task(ping())
 
+    instances = {i.slot.id: i for i in (owner, managed)}
+    admission = Admission({serial: Budget(displays=2, reserveMiB=1)})
+
+    async def denied(limit, reason):
+        try:
+            await Admission({serial: limit}).start(managed, instances, lambda: True)
+        except ValueError as error:
+            assert str(error) == reason
+            assert not managed.run and managed.proc is None and managed.status == "stopped"
+        else:
+            raise AssertionError("Opened a managed display beyond its budget")
+
     async def start(inst):
-        await inst.start()
+        await admission.start(inst, instances, lambda: True)
         await wait_for(lambda: inst.visible, 45)
         viewer = Capture(inst)
         viewer.watch(240)
@@ -53,7 +67,16 @@ async def verify(serial, name, profile):
         return viewer, record
 
     try:
-        (live, original), (paused, prior) = await asyncio.gather(start(owner), start(managed))
+        live, original = await start(owner)
+        await denied(Budget(displays=1), "Host display limit reached")
+        # Request more than the guest's total RAM. Do not actually fill it.
+        raw = await execute(*adb, "shell", "cat", "/proc/meminfo")
+        total = counters(raw.decode(), None)[0]["ramKiB"]
+        assert total and total > 0
+        await denied(Budget(reserveMiB=total // 1024 + 1), "Insufficient or unknown host memory")
+        assert live.live(time.monotonic()) and not live.blanks
+        paused, prior = await start(managed)
+        print("Display and memory limits rejected the second start before launch, two allowed under budget")
         assert original["marker"] != prior["marker"]
         await check()
         try:
