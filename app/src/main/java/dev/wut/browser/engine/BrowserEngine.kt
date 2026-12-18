@@ -1537,8 +1537,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         recoverTab(id)
     }
 
+    private fun filterRequest(request: WebResourceRequest): WebResourceResponse? =
+        assetLoader.shouldInterceptRequest(request.url)
+            ?: AdFilter.intercept(activity.applicationContext, request, AdFilter.enabled(activity))
+
     private fun client(id: String) = object : WebViewClient() {
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = filterRequest(request)
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             if (views[id] !== view) return true
@@ -2056,7 +2060,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (supports(WebViewFeature.SERVICE_WORKER_FILE_ACCESS)) controller.serviceWorkerWebSettings.allowFileAccess = false
         if (supports(WebViewFeature.SERVICE_WORKER_CONTENT_ACCESS)) controller.serviceWorkerWebSettings.allowContentAccess = false
         controller.setServiceWorkerClient(object : ServiceWorkerClient() {
-            override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
+            override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? = filterRequest(request)
         })
         managedServiceWorkers.add(profileId)
     }

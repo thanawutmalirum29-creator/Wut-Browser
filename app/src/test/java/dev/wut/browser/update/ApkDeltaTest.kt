@@ -12,7 +12,7 @@ import org.junit.Test
 
 class ApkDeltaTest {
     @Test fun compatibleReleaseSliceWinsEvenWhenUniversalExceedsOldSizeLimit() {
-        val tag = "v0.5.7"
+        val tag = "v0.5.8"
         val abis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
         val assets = JSONArray()
         fun add(name: String, mib: Int) {
@@ -20,49 +20,49 @@ class ApkDeltaTest {
                 .put("digest", "sha256:" + "a".repeat(64))
                 .put("browser_download_url", "https://github.com/${ReleaseUpdater.REPOSITORY}/releases/download/$tag/$name"))
         }
-        add("wut-browser-0.5.7.apk", 299)
-        for (abi in abis) add("wut-browser-0.5.7-$abi.apk.zip", if (abi == "x86") 19 else 110)
+        add("wut-browser-0.5.8.apk", 299)
+        for (abi in abis) add("wut-browser-0.5.8-$abi.apk.zip", if (abi == "x86") 19 else 110)
         for (abi in abis) {
-            assertEquals("wut-browser-0.5.7-$abi.apk.zip",
+            assertEquals("wut-browser-0.5.8-$abi.apk.zip",
                 ReleaseUpdater.selectAsset(assets, tag, listOf(abi) + abis)?.name)
         }
     }
 
     @Test fun onlyStableCanBeSelectedEvenWithLegacyPreferences() {
-        val json = JSONObject().put("tag_name", "v0.5.7").put("draft", false).put("prerelease", false)
-        assertEquals("v0.5.7", ReleaseUpdater.stableTag(json))
-        assertTrue(ReleaseUpdater.isNewerStable("v0.5.7", "0.5.6"))
-        assertFalse(ReleaseUpdater.isNewerStable("v0.5.6", "0.5.6"))
-        assertFalse(ReleaseUpdater.isNewerStable("v0.5.7-preview", "0.5.6"))
+        val json = JSONObject().put("tag_name", "v0.5.8").put("draft", false).put("prerelease", false)
+        assertEquals("v0.5.8", ReleaseUpdater.stableTag(json))
+        assertTrue(ReleaseUpdater.isNewerStable("v0.5.8", "0.5.7"))
+        assertFalse(ReleaseUpdater.isNewerStable("v0.5.7", "0.5.7"))
+        assertFalse(ReleaseUpdater.isNewerStable("v0.5.8-preview", "0.5.7"))
         assertNull(ReleaseUpdater.stableTag(json.put("draft", true)))
         assertNull(ReleaseUpdater.stableTag(json.put("draft", false).put("prerelease", true)))
         json.put("prerelease", false)
-        for (tag in listOf("v0.5.7-preview", "v0.5.7-lab.2", "v0.5.7-rc", "0.5.7", "v1.2.3/.."))
+        for (tag in listOf("v0.5.8-preview", "v0.5.8-lab.2", "v0.5.8-rc", "0.5.8", "v1.2.3/.."))
             assertNull(ReleaseUpdater.stableTag(json.put("tag_name", tag)))
     }
 
     @Test fun onlySmallerPatchBoundToExactSourceAndReleaseIsEligible() {
         val hash = "a".repeat(64)
-        val name = "wut-browser-0.5.6-to-0.5.7-arm64-v8a.wdelta"
+        val name = "wut-browser-0.5.7-to-0.5.8-arm64-v8a.wdelta"
         val file = JSONObject().put("name", name).put("size", 123).put("digest", "sha256:" + "b".repeat(64))
-            .put("browser_download_url", "https://github.com/" + ReleaseUpdater.REPOSITORY + "/releases/download/v0.5.7/" + name)
+            .put("browser_download_url", "https://github.com/" + ReleaseUpdater.REPOSITORY + "/releases/download/v0.5.8/" + name)
         val entry = JSONObject().put("abi", "arm64-v8a").put("baseSha256", hash)
             .put("patchSha256", "b".repeat(64)).put("patchSize", 123)
             .put("targetSha256", "c".repeat(64)).put("targetSize", 500)
         val manifest = JSONObject().put("format", "wut-apk-delta-v1").put("package", "dev.wut.browser")
-            .put("baseVersion", "0.5.6").put("version", "0.5.7").put("baseCode", 32).put("code", 33)
+            .put("baseVersion", "0.5.7").put("version", "0.5.8").put("baseCode", 33).put("code", 34)
             .put("entries", JSONArray().put(entry))
         fun choose(full: Long = 456, digest: String = hash, arch: String = "arm64-v8a") =
-            ApkDelta.select(manifest, JSONArray().put(file), "v0.5.7", full, listOf(arch), "0.5.6", 32) { digest }
+            ApkDelta.select(manifest, JSONArray().put(file), "v0.5.8", full, listOf(arch), "0.5.7", 33) { digest }
         assertEquals(name, choose()?.asset?.name)
         assertNull(choose(full = 123))
         assertNull(choose(digest = "f".repeat(64)))
         assertNull(choose(arch = "x86"))
         manifest.put("baseCode", 16)
         assertNull(choose())
-        manifest.put("baseCode", 32).put("code", 32)
+        manifest.put("baseCode", 33).put("code", 33)
         assertThrows(IllegalArgumentException::class.java) { choose() }
-        manifest.put("code", 33)
+        manifest.put("code", 34)
         file.put("digest", "sha256:" + hash)
         assertNull(choose())
         file.put("digest", "sha256:" + "b".repeat(64)).put("browser_download_url", "https://example.org/" + name)
@@ -81,7 +81,7 @@ class ApkDeltaTest {
             // Produced by scripts/apk_delta.py. Copy from a shifted offset then add a literal.
             patch.writeBytes(Base64.getDecoder().decode("H4sIAAAAAAAA/wsPDXExMDAwZGBgYgLh/////42IjAIAILafdBcAAAA="))
             fun plan() = ApkDelta(UpdateAsset("patch", "", patch.length(), digestFile(patch) {}),
-                digestFile(base) {}, digestFile(target) {}, target.length(), 33)
+                digestFile(base) {}, digestFile(target) {}, target.length(), 34)
             val good = plan()
             good.applyTo(base, patch, out) {}
             assertArrayEquals(target.readBytes(), out.readBytes())

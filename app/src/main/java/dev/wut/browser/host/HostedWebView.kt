@@ -51,6 +51,7 @@ internal class HostedWebView(
     editor: String,
     private val mode: HostMode = HostMode.FULL,
     initialViewport: HostViewport? = null,
+    override val blockAds: Boolean = true,
     private val mainResponse: ((String) -> WebResourceResponse?)? = null,
 ) : HostPage {
     companion object {
@@ -110,6 +111,7 @@ internal class HostedWebView(
             DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY or DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION))
     } catch (e: Exception) { sink.close(); throw e }
     private val presentation = Presentation(context, display.display, android.R.style.Theme_Material_NoActionBar_Fullscreen)
+    private val appContext = context.applicationContext
     private val script = guards + "\n" + editor + "\n;window.WutEditor.install();"
     private var view: WebView? = null
     // Set the first layout before loadUrl, including after a renderer restart.
@@ -212,7 +214,8 @@ internal class HostedWebView(
                     "text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(byteArrayOf()))
                 // Owned device tests can supply an HTTPS document only after
                 // the same address check as every other main-frame request.
-                return if (request.isForMainFrame) mainResponse?.invoke(target) else null
+                return if (request.isForMainFrame) mainResponse?.invoke(target)
+                    else dev.wut.browser.engine.AdFilter.intercept(appContext, request, blockAds)
             }
 
             override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) = request.cancel()

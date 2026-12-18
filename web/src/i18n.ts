@@ -1,5 +1,8 @@
 export const copy = {
   th: {
+    blockAds: 'บล็อกโฆษณาภายนอก',
+    filterDesktop: 'กรองโดเมนโฆษณาด้วย EasyList ในแท็บ Local และแท็บ Cloud ใหม่บนโฮสต์ที่รองรับ รีโหลดหน้า Local เพื่อใช้กับทั้งหน้า โฆษณาฝังในเนื้อหาอาจยังแสดงอยู่',
+    filterWeb: 'ใช้ EasyList กับแท็บ Cloud ใหม่บนโฮสต์ที่รองรับ เบราว์เซอร์จำกัดการกรองในกรอบ Local แท็บภายนอก และภาพจากแอป Android',
     windowSharing: 'แชร์เฉพาะแอป · ทดลอง', windowSample: 'เปิดห้องทดลองนาฬิกา', windowLinux: 'เลือกหน้าต่าง Linux', windowStop: 'หยุดแชร์หน้าต่าง',
     windowSharingHint: 'ดูภาพในเครื่องนี้เท่านั้น ไม่มีเสียง การบันทึก หรือการควบคุม แอปต้นทางต้องเปิดและวาดภาพอยู่',
     windowUnavailable: 'เปิดห้องทดลองไม่ได้ กรุณาลองใหม่',
@@ -162,6 +165,9 @@ export const copy = {
     footer: 'Wut Browser Web · ประมวลผลบนอุปกรณ์', footerScope: 'เลือกใช้คลาวด์ได้',
   },
   en: {
+    blockAds: 'Block external ads',
+    filterDesktop: 'Filters ad domains with EasyList in Local tabs and new Cloud tabs on supported hosts. Reload a Local page for full effect. Embedded ads may remain.',
+    filterWeb: 'Applies EasyList to new Cloud tabs on supported hosts. Local embeds, external tabs and shared Android apps are outside this filter.',
     windowSharing: 'Share one app · Experimental', windowSample: 'Open clock lab', windowLinux: 'Choose a Linux window', windowStop: 'Stop window sharing',
     windowSharingHint: 'Local view only. No audio, recording or control. The source app must stay open and keep drawing.',
     windowUnavailable: 'Could not open the clock lab. Try again.',

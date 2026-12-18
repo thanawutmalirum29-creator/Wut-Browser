@@ -17,6 +17,7 @@ fs.rmSync(ui, { recursive: true, force: true })
 fs.cpSync(web, ui, { recursive: true })
 fs.copyFileSync(network, path.join(desktop, 'network.json'))
 fs.mkdirSync(path.join(desktop, 'host/vendor'), {recursive: true})
+fs.copyFileSync(path.join(root, 'app/src/main/assets/ad-domains.txt'), path.join(desktop, 'host/vendor/ad-domains.txt'))
 fs.copyFileSync(path.join(root, 'cloud/public/protocol.mjs'), path.join(desktop, 'host/vendor/protocol.mjs'))
 for (const module of ['control.mjs', 'runtime.mjs']) {
   fs.copyFileSync(path.join(root, 'cloud', module), path.join(desktop, 'host/vendor', module))

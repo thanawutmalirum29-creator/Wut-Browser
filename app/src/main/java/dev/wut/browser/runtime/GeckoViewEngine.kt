@@ -111,6 +111,10 @@ internal class GeckoViewEngine(context: Context) {
         val i = tabs.indexOfFirst { it.id == id }
         if (i >= 0) tabs[i] = change(tabs[i])
     }
+    fun blockAds(enabled: Boolean) {
+        live.values.forEach { it.settings.setUseTrackingProtection(enabled) }
+    }
+
     private fun runtime(): GeckoRuntime = runtime ?: GeckoRuntime.create(app, GeckoRuntimeSettings.Builder()
         .javaScriptEnabled(true).lowMemoryDetection(true).remoteDebuggingEnabled(false).consoleOutput(false)
         .inputAutoZoomEnabled(false).doubleTapZoomingEnabled(false)
@@ -146,6 +150,7 @@ internal class GeckoViewEngine(context: Context) {
         if (live[id] == null) {
             try {
                 val session = GeckoSession(GeckoSessionSettings.Builder().contextId(ProfileManager.container(tab.profile))
+                    .useTrackingProtection(dev.wut.browser.engine.AdFilter.enabled(app))
                     .allowJavascript(true).suspendMediaWhenInactive(true).build())
                 live[id] = session
                 delegates(id, session)

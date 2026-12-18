@@ -42,6 +42,7 @@ internal data class HostViewport(val width: Int, val height: Int) {
 internal interface HostPage : AutoCloseable {
     val title: String
     val url: String
+    val blockAds: Boolean get() = true
     val supportsVideo: Boolean get() = true
     suspend fun ready() {}
     fun preserve() = close()
@@ -65,8 +66,12 @@ internal class HostRejection(val code: String) : Exception()
 internal class HostSessions(
     private val now: () -> Long,
     private val mode: HostMode = HostMode.FULL,
-    private val create: (profile: String, height: Int, url: String, viewport: HostViewport?) -> HostPage,
+    private val create: (profile: String, height: Int, url: String, viewport: HostViewport?, blockAds: Boolean) -> HostPage,
 ) : AutoCloseable {
+    constructor(now: () -> Long, mode: HostMode = HostMode.FULL,
+        create: (String, Int, String, HostViewport?) -> HostPage) : this(now, mode, { profile, height, url, view, _ ->
+            create(profile, height, url, view)
+        })
     constructor(now: () -> Long, mode: HostMode = HostMode.FULL,
         create: (String, Int, String) -> HostPage) : this(now, mode, { profile, height, url, _ ->
             create(profile, height, url)
@@ -99,7 +104,7 @@ internal class HostSessions(
     private fun record(key: String, t: Tab) =
         JSONObject().put("session", key).put("owner", t.owner)
             .put("id", t.tabId).put("profile", t.profile).put("url", t.page.url)
-            .put("fixedGame",t.fixedGame).put("height", t.height).put("seq", t.seq).put("muted", t.muted).apply {
+            .put("blockAds", t.page.blockAds).put("fixedGame",t.fixedGame).put("height", t.height).put("seq", t.seq).put("muted", t.muted).apply {
                 t.viewport?.let { put("view", JSONObject().put("width", it.width).put("height", it.height)) }
             }
 
@@ -181,13 +186,13 @@ internal class HostSessions(
     // an anonymous gateway. Profile-capable providers isolate every tab.
     private var compatibilityOwner: String? = null
 
-    private fun newPage(owner: String, profile: String, height: Int, url: String, viewport: HostViewport?): HostPage {
+    private fun newPage(owner: String, profile: String, height: Int, url: String, viewport: HostViewport?, blockAds: Boolean): HostPage {
         if (mode == HostMode.COMPAT) {
             if (!PeerWire.hex.matches(owner) || (compatibilityOwner != null && compatibilityOwner != owner))
                 throw HostRejection("denied")
             compatibilityOwner = owner
         }
-        return create(profile, height, url, viewport)
+        return create(profile, height, url, viewport, blockAds)
     }
 
     private fun website(task: JSONObject) = task.getString("url").also { require(HostEgress.allowed(it)) }
@@ -290,7 +295,7 @@ internal class HostSessions(
                 val savedView = saved.optJSONObject("view")?.let { HostViewport.from(it) }
                 val view = if (saved.optBoolean("fixedGame") && savedView in HostViewport.presets) savedView
                     else if (isKnownGameUrl(website(saved))) HostViewport.game else savedView
-                val page = newPage(owner, profile, h, website(saved), view)
+                val page = newPage(owner, profile, h, website(saved), view, saved.opt("blockAds") != false)
                 Tab(page, now(), owner, profile, saved.getString("id"), h, view).also {
                     if (saved.optBoolean("fixedGame")) it.fixedGame = true
                     it.seq = saved.getLong("seq")
@@ -311,7 +316,7 @@ internal class HostSessions(
                     isKnownGameUrl(url) -> HostViewport.game
                     else -> requestedView
                 }
-                val page = newPage(owner, profile, h, url, initial)
+                val page = newPage(owner, profile, h, url, initial, task.opt("blockAds") != false)
                 Tab(page, now(), owner, profile, task.optString("id"), h, initial).also { tabs[session] = it }
             }
         }

@@ -140,6 +140,7 @@ internal class CloudTabReceiver(
             .appendQueryParameter("lowFps", profile.lowFps.toString())
             .appendQueryParameter("loadPercent", profile.loadPercent.toString())
             .appendQueryParameter("host", target.id)
+            .appendQueryParameter("blockAds", if (AdFilter.enabled(context)) "1" else "0")
             .appendQueryParameter("url", tab.url).appendQueryParameter("id", tab.id)
             .appendQueryParameter("lang", if (th) "th" else "en").build().encodedQuery
         view.loadUrl("$DOCUMENT#$params")

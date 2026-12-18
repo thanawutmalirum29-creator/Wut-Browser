@@ -14,7 +14,7 @@ if (process.isMainFrame && location.href === 'wut://app/') {
     ipcRenderer.on('wut:fullscreen', listener)
     return () => ipcRenderer.removeListener('wut:fullscreen', listener)
   }
-  for (const name of ['load', 'create', 'navigate', 'back', 'forward', 'quality', 'reload', 'close', 'bounds', 'control',
+  for (const name of ['load', 'blockAds', 'create', 'navigate', 'back', 'forward', 'quality', 'reload', 'close', 'bounds', 'control',
     'loadCloudTabs', 'saveCloudTabs', 'readSession', 'saveSession',
     'hostStatus', 'setHost', 'inviteHost', 'revokeHostDevice', 'peer', 'checkUpdates', 'downloadUpdate', 'installUpdate', 'streamProfile', 'fullscreen']) {
     api[name] = (...args) => ipcRenderer.invoke('wut:' + name, ...args)

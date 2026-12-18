@@ -295,9 +295,9 @@ class CloudHostService : Service() {
         } else if (saved == null && reusableStart) grants.rotateInvitation()
         if (owner.stopAppsPending) grants.appApprovals.clear()
         val editor = if (mode == HostMode.TEXT) "" else assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
-        val tabs = HostSessions(SystemClock::elapsedRealtime, mode) { profile, height, url, viewport ->
+        val tabs = HostSessions(SystemClock::elapsedRealtime, mode) { profile, height, url, viewport, blockAds ->
             if (mode == HostMode.TEXT) TextHostPage(height, url)
-            else HostedWebView(this, profile, height, url, editor, mode, viewport)
+            else HostedWebView(this, profile, height, url, editor, mode, viewport, blockAds)
         }
         val retained = if (saved == null) emptySet() else tabs.restore(saved.getJSONArray("tabs"),
             grants.devices.filterValues { !it.paused }.keys)

@@ -1601,6 +1601,7 @@ private fun SettingsPanel(activity: MainActivity, engine: BrowserEngine, th: Boo
     fun t(en: String, thai: String) = if (th) thai else en
     val s = engine.settings
     SettingsScroll {
+        SettingsGroup { AdBlocking(th) }
         SettingsGroup { KeyboardSettings(th) }
         SettingsGroup {
             Text("Wut Browser ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)

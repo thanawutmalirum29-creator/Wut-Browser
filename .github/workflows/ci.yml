@@ -75,11 +75,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Owner-approved packaging for a single squash commit. Use fresh main builds
+  # Owner-approved packaging for one ad filtering release. Use fresh main builds
   # without credentials and keep app tests out of this one release.
-  package-057:
-    if: github.event_name == 'push' && github.event.before == 'fccfb0937da4ca6ca5a133100824e95a98e056f2' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.7] Connect independent Android screens in Wut Browser')
-    name: package-057-${{ matrix.platform }}
+  package-058:
+    if: github.event_name == 'push' && github.event.before == '3517ffcfcbab82e9ccb631f7d8f75e01eb83fe6c' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.8] Add switchable external ad blocking to Wut Browser')
+    name: package-058-${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -133,20 +133,20 @@ jobs:
         if: matrix.platform == 'cloud'
         run: |
           mkdir packaged
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.7 .
-          docker save wut-cloud-host:0.5.7 | gzip -1 > packaged/wut-cloud-host-0.5.7.docker.tar.gz
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.8 .
+          docker save wut-cloud-host:0.5.8 | gzip -1 > packaged/wut-cloud-host-0.5.8.docker.tar.gz
       - name: Bind packages to exact main
         run: python scripts/package_only.py "$PLATFORM"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: package-057-${{ matrix.platform }}-${{ github.run_attempt }}
+          name: package-058-${{ matrix.platform }}-${{ github.run_attempt }}
           path: packaged/
           retention-days: 14
           if-no-files-found: error
           compression-level: 0
 
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'fccfb0937da4ca6ca5a133100824e95a98e056f2' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.7] Connect independent Android screens in Wut Browser')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '3517ffcfcbab82e9ccb631f7d8f75e01eb83fe6c' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.8] Add switchable external ad blocking to Wut Browser')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -181,7 +181,7 @@ jobs:
 
   desktop:
     name: desktop-${{ matrix.platform }}
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'fccfb0937da4ca6ca5a133100824e95a98e056f2' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.7] Connect independent Android screens in Wut Browser')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '3517ffcfcbab82e9ccb631f7d8f75e01eb83fe6c' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.8] Add switchable external ad blocking to Wut Browser')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     strategy:
@@ -385,9 +385,9 @@ jobs:
             node cloud/public/test/direct-e2e.mjs | tee evidence/host/direct.log
       - name: Build and restart the container host
         run: |
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.7 .
-          docker image inspect --format '{{.Id}}' wut-cloud-host:0.5.7 > evidence/host/image.txt
-          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.5.7 | tee evidence/host/container.log
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.8 .
+          docker image inspect --format '{{.Id}}' wut-cloud-host:0.5.8 > evidence/host/image.txt
+          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.5.8 | tee evidence/host/container.log
           bash cloud/deploy/direct-smoke.sh | tee evidence/host/caddy.log
       - name: Check Cloud Host evidence
         if: needs.evidence.outputs.host == 'test'
@@ -406,9 +406,9 @@ jobs:
       - name: Export the tested Docker image
         run: |
           mkdir -p evidence/image
-          docker save wut-cloud-host:0.5.7 | gzip -1 > evidence/image/wut-cloud-host-0.5.7.docker.tar.gz
+          docker save wut-cloud-host:0.5.8 | gzip -1 > evidence/image/wut-cloud-host-0.5.8.docker.tar.gz
           cp evidence/host/{source.txt,image.txt,container.log} evidence/image/
-          (cd evidence/image && sha256sum wut-cloud-host-0.5.7.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+          (cd evidence/image && sha256sum wut-cloud-host-0.5.8.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cloud-image-${{ github.run_attempt }}
@@ -586,8 +586,8 @@ jobs:
             ${{ (github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
                  (startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.5.7] '))) ||
-                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.7] ')) }}
+                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.5.8] '))) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.8] ')) }}
         run: |
           bash scripts/prepare-device-inputs.sh
           echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -743,8 +743,8 @@ jobs:
             ${{ contains(needs.build.outputs.lanes, 'controls') ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
                  (startsWith(github.event.pull_request.title, '[qualify-shards] ') ||
-                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.5.7] '))) ||
-                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.7] ')) }}
+                  startsWith(github.event.pull_request.title, '[qualify-cloud-v0.5.8] '))) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.8] ')) }}
         run: python3 scripts/verify-ci.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

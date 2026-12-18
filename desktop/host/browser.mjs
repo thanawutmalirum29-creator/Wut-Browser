@@ -1,3 +1,4 @@
+import adFilter from './ad-filter.cjs'
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -185,7 +186,10 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       await cdp.send('Browser.setPermission', { permission: { name }, setting: 'denied' })
     }
     await context.route('**/*', route => {
-      if (!website(route.request().url())) return route.abort()
+      const request = route.request()
+      if (!website(request.url())) return route.abort()
+      if (state.blockAds !== false && (!request.isNavigationRequest() || request.frame() !== page.mainFrame()) &&
+          adFilter.blockedAdHost(new URL(request.url()).hostname)) return route.abort('blockedbyclient')
       return route.continue()
     })
     // Local integration tests can serve owned HTTPS fixtures without opening

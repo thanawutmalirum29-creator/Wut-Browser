@@ -1,5 +1,6 @@
 'use strict'
 const fs = require('node:fs')
+const {blockedAdHost} = require('./host/ad-filter.cjs')
 const path = require('node:path')
 const {randomUUID} = require('node:crypto')
 const {effective, manageQuality, preference} = require('./local-quality.cjs')
@@ -18,6 +19,7 @@ function site(value) {
 class TabStore {
   constructor(directory) {
     this.file = path.join(directory, 'desktop-tabs.json')
+    this.blockAds = true
     this.rows = new Map()
     this.instances = new Map()
     this.quality = new Map()
@@ -30,6 +32,7 @@ class TabStore {
       data = JSON.parse(fs.readFileSync(backup, 'utf8'))
     }
     if (data.version !== 1 || !Array.isArray(data.tabs)) throw Error('Unsupported tab store')
+    this.blockAds = data.blockAds !== false
     const profiles = new Set()
     const sessions = new Set()
     let migrated = false
@@ -97,7 +100,7 @@ class TabStore {
   }
   save() {
     const temp = this.file + '.tmp'
-    fs.writeFileSync(temp, JSON.stringify({version:1, instances:[...this.instances], tabs:[...this.rows.values()], quality:[...this.quality]}), {mode:0o600, flush:true})
+    fs.writeFileSync(temp, JSON.stringify({version:1, blockAds:this.blockAds, instances:[...this.instances], tabs:[...this.rows.values()], quality:[...this.quality]}), {mode:0o600, flush:true})
     // Never restore a closed tab from an older installer checkpoint.
     fs.rmSync(this.file + '.backup', {force:true})
     fs.renameSync(temp, this.file)
@@ -294,7 +297,9 @@ function createTabs(window, directory, fullscreen) {
     storage.registerPreloadScript({type:'frame', filePath:path.join(__dirname, 'app-ui/network/editor.js')})
     storage.on('will-download', event => event.preventDefault())
     storage.webRequest.onBeforeRequest((details, done) => {
-      const protocol = new URL(details.url).protocol
+      const {protocol, hostname} = new URL(details.url)
+      if (store.blockAds && details.resourceType !== 'mainFrame' &&
+          ['http:', 'https:', 'ws:', 'wss:'].includes(protocol) && blockedAdHost(hostname)) return done({cancel:true})
       done({cancel: details.resourceType === 'mainFrame' ? !['http:', 'https:'].includes(protocol)
         : !['https:', 'http:', 'wss:', 'ws:', 'blob:', 'data:', 'about:'].includes(protocol)})
     })
@@ -422,6 +427,15 @@ function createTabs(window, directory, fullscreen) {
     if (main) for (const tab of live.values()) { tab.view.setVisible(false); quality.apply(tab) }
   })
   return {
+    blockAds(enabled) {
+      if (enabled !== undefined) {
+        if (typeof enabled !== 'boolean') throw Error('Expected a boolean')
+        const previous = store.blockAds
+        store.blockAds = enabled
+        try { store.save() } catch (error) { store.blockAds = previous; throw error }
+      }
+      return store.blockAds
+    },
     load() {
       restore.refresh()
       return [...store.rows.values()].map(row => live.has(row.id) ? state(live.get(row.id))

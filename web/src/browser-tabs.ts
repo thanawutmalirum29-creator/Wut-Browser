@@ -21,6 +21,7 @@ interface Desktop {
   windowShare(mode: 'sample' | 'linux' | 'stop-linux', language: string): Promise<void>;
   quality: QualityBridge;
   load(): Promise<LocalTab[]>;
+  blockAds(enabled?: boolean): Promise<boolean>;
   saveCloudTabs(rows: CloudTab[]): Promise<boolean>;
   loadCloudTabs(): Promise<CloudTab[]>;
   create(id: string, url: string, launcherId: string, instance?: string): Promise<LocalTab>;
@@ -76,6 +77,15 @@ declare global {
   }
 }
 export const desktop = window.wutDesktop;
+let blockAds = true;
+export async function adPreference(value?: boolean): Promise<boolean> {
+  if (desktop) blockAds = await desktop.blockAds(value);
+  else {
+    if (value !== undefined) localStorage.setItem('wut-ad-filter', value ? 'on' : 'off');
+    blockAds = localStorage.getItem('wut-ad-filter') !== 'off';
+  }
+  return blockAds;
+}
 export const useScannerSite = location.origin === 'https://wut-browser-web.pages.dev';
 export const supportsLocal = Boolean(desktop) || 'credentialless' in HTMLIFrameElement.prototype;
 const network = import.meta.env.BASE_URL + 'network/';
@@ -708,7 +718,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       pane.dataset.kind = 'cloud';
       cloud.set(id, { id, launcherId, target, url });
       if (!restored) save();
-      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(), host: target, url, id, ...(pane.dataset.game ? {game:'1'} : {}), ...(pane.dataset.size ? {preset:pane.dataset.size} : {}), toolbar: 'pane', ...(!desktop ? {quality:'1', ...initialQuality(launcherId)} : {}), lang: document.documentElement.lang });
+      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(), blockAds: blockAds ? '1' : '0', host: target, url, id, ...(pane.dataset.game ? {game:'1'} : {}), ...(pane.dataset.size ? {preset:pane.dataset.size} : {}), toolbar: 'pane', ...(!desktop ? {quality:'1', ...initialQuality(launcherId)} : {}), lang: document.documentElement.lang });
       frame.addEventListener('load', () => {
         const win = frame.contentWindow;
         if (!win?.wutTab) { failed(); return; }

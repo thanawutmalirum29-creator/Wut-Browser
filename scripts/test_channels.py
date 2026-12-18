@@ -73,7 +73,8 @@ class Channels(unittest.TestCase):
     def test_short_stable_release_requires_all_measurements_and_accurate_status(self):
         with patch("android_versions.VERSION", "0.4.6"), patch("android_versions.CODE", 22):
             self.check_short_release("0.4.6")
-        self.check_short_release("0.5.7")
+        with patch("android_versions.VERSION", "0.5.7"), patch("android_versions.CODE", 33):
+            self.check_short_release("0.5.7")
         for version, code in (("0.5.6", 32), ("0.5.7", 34), ("0.5.8", 34)):
             with patch("android_versions.VERSION", version), patch("android_versions.CODE", code):
                 with self.assertRaises(SystemExit):
@@ -100,12 +101,12 @@ class Channels(unittest.TestCase):
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "smoke"), ("cloud", "stable")]:
-            pr = {"title": "[qualify-" + marker + "-v0.5.7] candidate", "head": {"repo": {"full_name": REPO}}}
+            pr = {"title": "[qualify-" + marker + "-v0.5.8] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")
         for version in ("0.5.7", "0.5.8"):
-            with patch("android_versions.VERSION", version):
+            with patch("android_versions.VERSION", version), patch("android_versions.CODE", 33 if version == "0.5.7" else 34):
                 for tier in ("preview", "stable"):
                     policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v{version}] ship"}})
                     full = tier == "stable" and version == "0.5.8"

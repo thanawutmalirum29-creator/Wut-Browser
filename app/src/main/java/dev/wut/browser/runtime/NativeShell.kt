@@ -164,6 +164,9 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
                 back = { settings = false }, close = { settings = false }) {
                 SettingsScroll {
                     SettingsGroup {
+                        dev.wut.browser.ui.AdBlocking(th, gecko = true) { engine?.blockAds(it) }
+                    }
+                    SettingsGroup {
                         KeyboardSettings(th)
                         if (engine != null) Text(t("Web pages in GeckoView use the Android keyboard.",
                             "หน้าเว็บใน GeckoView ใช้แป้นพิมพ์ของ Android"), style = MaterialTheme.typography.bodySmall)

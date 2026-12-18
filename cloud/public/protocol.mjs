@@ -108,6 +108,7 @@ export function command(body) {
   if (!ops.has(body?.op) || !uuid(body.id) || !hex(body.token) ||
       !(hex(body.host) || (body.op === 'open' && body.host === 'auto'))) return
   const cmd = { op: body.op }
+  if (body.op === 'open' && typeof body.blockAds === 'boolean') cmd.blockAds = body.blockAds
   if (body.op === 'open' || body.op === 'navigate') {
     cmd.url = publicURL(body.url)
     if (!cmd.url) return

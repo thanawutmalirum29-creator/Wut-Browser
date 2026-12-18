@@ -8,7 +8,7 @@ import './library/navigation.css';
 import './runtime-launcher.css';
 import { bindCloudPlay } from './cloud-play';
 import './app-shell.css';
-import { bindBrowserTabs, desktop, supportsLocal, useScannerSite } from './browser-tabs';
+import { adPreference, bindBrowserTabs, desktop, supportsLocal, useScannerSite } from './browser-tabs';
 import { desktopQuality } from './desktop-quality';
 import './browser-tabs.css';
 import './android-shell.css';
@@ -279,6 +279,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         <p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
       <section data-views="settings" hidden>
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
+        <div class="panel">
+          <label class="row"><input type="checkbox" role="switch" id="block-ads" checked disabled>${text('blockAds')}</label>
+          ${text(desktop ? 'filterDesktop' : 'filterWeb', 'p', 'class="hint"')}
+        </div>
         <div class="panel" id="delivery-settings">
           <div class="install-heading"><h3>Wut Update Center</h3><small class="install-version"></small></div>
           <label class="row"><input type="checkbox"><span></span></label>
@@ -1685,6 +1689,21 @@ $('#add-site').addEventListener('click',()=>editCard());
 $('#show-more').addEventListener('click',()=>{shown+=24;renderCards();});
 $('#clear-history').addEventListener('click',()=>confirmAction(t('clearHistory'),t('clearHistoryBody'),()=>commit(()=>store.clearHistory()),t('clearHistory')));
 $('#theme-toggle').addEventListener('click',()=>void commit(()=>store.updateSettings({theme:document.documentElement.dataset.theme==='dark'?'light':'dark'})));
+const adSwitch = $<HTMLInputElement>('#block-ads');
+async function syncAdFilter(value?: boolean) {
+  adSwitch.disabled = true;
+  try {
+    adSwitch.checked = await adPreference(value);
+  } catch {
+    if (value !== undefined) adSwitch.checked = !value;
+    toast(t('storageProblem'));
+  } finally { adSwitch.disabled = false; }
+}
+void syncAdFilter();
+adSwitch.addEventListener('change', () => void syncAdFilter(adSwitch.checked));
+window.addEventListener('storage', event => {
+  if (!desktop && event.key === 'wut-ad-filter') void syncAdFilter();
+});
 $('#language').addEventListener('change',event=>void commit(()=>store.updateSettings({lang:(event.target as HTMLSelectElement).value as Language})));
 $('#input-method').addEventListener('change', event => {
   window.WutKeyboard.selectSystem((event.target as HTMLSelectElement).value === 'system');
