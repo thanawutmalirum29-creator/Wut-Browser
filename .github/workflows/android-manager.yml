@@ -1,20 +1,21 @@
 name: Android Game Manager device checks
 on:
   push:
-    branches: [work/game-copies]
+    branches: [work/game-diagnostics]
 permissions:
   contents: read
 jobs:
   manager-device:
-    if: contains(github.event.head_commit.message, '[manager]')
+    if: contains(github.event.head_commit.message, '[manager]') || contains(github.event.head_commit.message, '[wolvesville]') || contains(github.event.head_commit.message, '[manager-17]')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       max-parallel: 7
       matrix:
-        api: ['30', '31', '33', '34', '35', '36', '37.0']
+        api: ${{ fromJSON(contains(github.event.head_commit.message, '[manager]') && '["30","31","33","34","35","36","37.0"]' || '["37.0"]') }}
     env:
+      OFFICIAL_HOST_SMOKE: ${{ contains(github.event.head_commit.message, '[wolvesville]') && matrix.api == '37.0' }}
       MANAGER_API: ${{ matrix.api }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -31,6 +32,9 @@ jobs:
       - name: Build the manager and isolated test apps
         run: |
           sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0' 'platforms;android-35' 'build-tools;35.0.0'
+          if [[ "$OFFICIAL_HOST_SMOKE" == true ]]; then
+            cp native/tests/OfficialHostTabsTest.kt app/src/androidTest/java/dev/wut/browser/
+          fi
           cp native/tests/GameManagerDeviceTest.kt app/src/androidTest/java/dev/wut/browser/
           mkdir -p app/src/debug/java/dev/wut/browser/games
           cp native/tests/CloneProbe.kt app/src/debug/java/dev/wut/browser/games/

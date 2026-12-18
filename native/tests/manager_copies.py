@@ -16,7 +16,7 @@ FIXTURE = "dev.wut.fixture"
 
 async def main():
     if (os.environ.get("GITHUB_JOB") != "manager-device"
-            or os.environ.get("GITHUB_REF") != "refs/heads/work/game-copies"
+            or os.environ.get("GITHUB_REF") != "refs/heads/work/game-diagnostics"
             or ((await execute(*ADB, "getprop", "ro.kernel.qemu")).strip() != b"1"
                 and (await execute(*ADB, "getprop", "ro.boot.qemu")).strip() != b"1")
             or (await execute(*ADB, "id", "-u")).strip() != b"2000"):
