@@ -1,3 +1,7 @@
+# In development · [PR #57](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/57)
+
+The draft covers Web/PWA game controls, per-tab game sizes, reusable WUT2 pairing and Android host apps. The [device checklist](docs/PR57_DEVICE_CHECKS.md) separates physical checks from browser simulations. The changes do not advance the production Web pin or the Stable version.
+
 # Wut Browser 0.5.2 · QR pairing
 
 The primary site forwards sealed WUT2 requests to its fixed relay through a same-origin Pages Function. Web pairing handles a starting host or a lost acknowledgement. Desktop sends the same binary media type as Android. The scanner Worker can also accept older Desktop requests. Its deployment is independent of Pages.
