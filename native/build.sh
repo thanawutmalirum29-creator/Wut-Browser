@@ -12,9 +12,12 @@ for part in android fixture; do
   javac -encoding UTF-8 --release 11 -classpath "$platform" -d "$dst/classes" "$part"/*.java
   "$tools/d8" --min-api 30 --lib "$platform" --output "$dst" "$dst"/classes/dev/wut/*/*.class
 done
-(cd build/android && jar cf ../bridge.jar classes.dex)
+# Digests bind both the shell command and the Android 11 Counter exception.
+# A rebuild with identical tools, classes and local test key should keep them.
+epoch=2000-01-01T00:00:00Z
+(cd build/android && jar --create --file ../bridge.jar --date="$epoch" classes.dex)
 "$tools/aapt2" link -I "$platform" --manifest fixture/AndroidManifest.xml -o build/unsigned.apk
-(cd build/fixture && jar uf ../unsigned.apk classes.dex)
+(cd build/fixture && jar --update --file ../unsigned.apk --date="$epoch" classes.dex)
 "$tools/zipalign" -f 4 build/unsigned.apk build/aligned.apk
 if [ ! -e build/fixture.jks ]; then
   keytool -genkeypair -keystore build/fixture.jks -alias fixture -keyalg RSA -validity 3650 \

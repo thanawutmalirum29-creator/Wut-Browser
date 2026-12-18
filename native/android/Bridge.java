@@ -164,7 +164,8 @@ public final class Bridge {
             "-n",launcher().getComponent().flattenToString()).redirectErrorStream(true).start();
         if (!launch.waitFor(45,TimeUnit.SECONDS) || launch.exitValue()!=0)
             throw new IllegalStateException("Android refused display launch");
-        send(new JSONObject().put("display", id).put("canInput", canInput).put("hardwareLimit", Video.hardwareLimit()), null);
+        send(new JSONObject().put("display", id).put("canInput", canInput)
+            .put("targetedInput", controls.targeted()).put("hardwareLimit", Video.hardwareLimit()), null);
         lastPing = SystemClock.elapsedRealtime();
     }
 

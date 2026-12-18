@@ -10,7 +10,7 @@ from aiohttp import web
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from host import Manager, application
-from qualify import read, setup, wait_for
+from qualify import read, ready, setup, wait_for
 from runtime import ROOT, AndroidRuntime, Catalog
 
 
@@ -33,6 +33,7 @@ async def main(targets):
         await web.TCPSite(runner, "127.0.0.1", 18432).start()
         await asyncio.gather(*(i.start() for i in pair))
         await wait_for(lambda: all(i.visible for i in pair))
+        await asyncio.gather(*(ready(i) for i in pair))
         # Pipe to one child, never pass an invitation in arguments, logs or URLs.
         print(secret, flush=True)
         while line := await asyncio.to_thread(sys.stdin.readline):

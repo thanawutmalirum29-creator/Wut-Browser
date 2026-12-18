@@ -309,6 +309,7 @@ class Instance:
         self.video_size = self.rate = 0
         self.generation = 0
         self.can_input = False
+        self.targeted_input = False
 
     def state(self):
         return dict(
@@ -366,6 +367,7 @@ class Instance:
             pass
         finally:
             self.visible = False
+            self.can_input = self.targeted_input = False
             self.encoder = self.display = None
             self.status = "disconnected"
             if self.viewer:
@@ -373,7 +375,7 @@ class Instance:
 
     async def start(self):
         if self.proc is not None and self.proc.returncode is None:
-            if self.status != "disconnected":
+            if self.status not in ("disconnected", "unresponsive"):
                 return
         await self.detach()
         self.status = "starting"
@@ -385,7 +387,10 @@ class Instance:
             if type(msg.get("display")) is not int or msg["display"] <= 0:
                 raise ValueError("Private display unavailable")
             self.display = msg["display"]
-            self.can_input = msg.get("canInput") is True
+            self.targeted_input = msg.get("targetedInput") is True
+            self.can_input = msg.get("canInput") is True and (
+                self.targeted_input or self.slot.package == "dev.wut.fixture"
+            )
             self.limit = msg["hardwareLimit"]
             self.last_seen = time.monotonic()
             self.reader = asyncio.create_task(self.read())
@@ -410,7 +415,7 @@ class Instance:
                 await asyncio.gather(self.reader, return_exceptions=True)
             self.proc = self.reader = None
         self.display = self.encoder = None
-        self.can_input = self.visible = False
+        self.targeted_input = self.can_input = self.visible = False
 
     async def stop(self):
         await self.detach()

@@ -55,6 +55,25 @@ async def read(instance):
             await asyncio.sleep(0.1 * (attempt + 1))
 
 
+async def ready(instance):
+    # Android can render a starting window and then recreate the activity
+    # behind an InputSink. Establish a moving baseline before the first input.
+    # Never retry an input or discard a restart after that baseline.
+    async with asyncio.timeout(60):
+        previous = await read(instance)
+        while True:
+            await asyncio.sleep(1)
+            current = await read(instance)
+            if (
+                instance.visible
+                and current.get("launch") == previous.get("launch")
+                and current["frames"] > previous["frames"]
+                and (not instance.targeted_input or current.get("focused") == 1)
+            ):
+                return current
+            previous = current
+
+
 def stripe(frame):
     # Counter renders 16 marker bits and two calibration cells, LSB first.
     gray = frame.reformat(format="gray")
@@ -168,7 +187,7 @@ async def setup(target):
     return Instance(await provision(args), AndroidRuntime())
 
 
-async def qualify(instances, minutes):
+async def qualify(instances, minutes, require_targeted=False):
     async def ping():
         while True:
             for inst in instances:
@@ -184,6 +203,10 @@ async def qualify(instances, minutes):
         await asyncio.gather(*(i.start() for i in instances))
         await wait_for(lambda: all(i.visible for i in instances))
         assert all(i.display > 0 for i in instances)
+        assert all(i.can_input for i in instances), "Counter input unavailable"
+        print("UID-targeted input", sum(i.targeted_input for i in instances), "of", len(instances))
+        if require_targeted:
+            assert all(i.targeted_input for i in instances), "UID targeting required"
         assert len({(i.slot.serial, i.display) for i in instances}) == len(instances)
         print("Private tasks visible", flush=True)
         videos = [Capture(i) for i in instances]
@@ -194,9 +217,12 @@ async def qualify(instances, minutes):
         async def sample():
             return await asyncio.gather(*(v.sample() for v in videos))
 
-        before = await sample()
+        before = await asyncio.gather(*(ready(i) for i in instances))
         assert len({r["marker"] for r in before}) == len(instances), (
             "duplicate app storage"
+        )
+        assert len({r["marker"][:4] for r in before}) == len(instances), (
+            "ambiguous visual Counter markers"
         )
         for v, record in zip(videos, before):
             v.expected = 0x10000 | int(record["marker"][:4], 16)
@@ -294,6 +320,7 @@ async def qualify(instances, minutes):
                         model=v.instance.slot.model,
                         display=v.instance.display,
                         user=v.instance.slot.user,
+                        targetedInput=v.instance.targeted_input,
                         **v.instance.metrics,
                         stallsOver5s=v.gaps,
                         receivedFps=round((totals[n] - counts[n]) / elapsed, 2),
@@ -341,6 +368,7 @@ async def qualify(instances, minutes):
 async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--minutes", type=int, choices=(0, 30, 60, 120), default=0)
+    parser.add_argument("--require-targeted", action="store_true")
     parser.add_argument("targets", nargs="+", metavar="ADB_SERIAL:USER")
     args = parser.parse_args()
     if not __debug__:
@@ -350,7 +378,7 @@ async def main():
     instances = await asyncio.gather(*(setup(target) for target in args.targets))
     if len({i.slot.pin for i in instances}) != len(instances):
         raise ValueError("Duplicate target")
-    await qualify(instances, args.minutes)
+    await qualify(instances, args.minutes, args.require_targeted)
 
 
 if __name__ == "__main__":

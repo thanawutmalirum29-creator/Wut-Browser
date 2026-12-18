@@ -9,7 +9,7 @@ from pathlib import Path
 import av
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from qualify import Capture, read, setup, wait_for
+from qualify import Capture, read, ready, setup, wait_for
 from runtime import execute
 
 
@@ -68,7 +68,7 @@ async def verify(serial, name):
         preview = Capture(instance)
         preview.watch(240)
         await wait_for(lambda: preview.size == 240)
-        before = await read(instance)
+        before = await ready(instance)
         video = Privacy(instance)
         video.watch(240)
         await wait_for(lambda: video.size == 240)

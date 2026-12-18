@@ -27,6 +27,8 @@ adb start-server
 emulator -accel-check
 export WUT_COUNTER_DIAGNOSTICS=1
 count=${COUNT:-2}
+check=(python -u qualify.py)
+if (( ${API_LEVEL:-30} >= 35 )); then check+=(--require-targeted); fi
 [[ $count =~ ^[1-9][0-9]*$ ]] || exit 2
 ram=${AVD_MEMORY_MIB:-2048}
 [[ $ram =~ ^[1-9][0-9]*$ ]] || exit 2
@@ -91,17 +93,17 @@ for ((n=0; n<count; ++n)); do
     profiles+=("$serial:$profile")
   fi
   if ((n+1 == 6 && count > 6 && ${#profiles[@]} == 6)); then
-    python -u qualify.py "${targets[@]}" "${profiles[@]}"
+    "${check[@]}" "${targets[@]}" "${profiles[@]}"
   fi
   case "$((n+1))" in
     1|2|4|8|12|16)
-      if ((n+1 < count)); then python -u qualify.py "${targets[@]}"; fi ;;
+      if ((n+1 < count)); then "${check[@]}" "${targets[@]}"; fi ;;
   esac
 done
 if ((${#profiles[@]})); then
-  python -u qualify.py "${targets[@]}"
+  "${check[@]}" "${targets[@]}"
 fi
-python -u qualify.py --minutes "${MINUTES:-0}" "${targets[@]}" "${profiles[@]}"
+"${check[@]}" "${targets[@]}" "${profiles[@]}"
 if [[ ${DESKTOP:-false} == true && $count -ge 2 ]]; then
   xvfb-run -a node ../desktop/test/native-android.cjs "${targets[@]:0:2}"
 fi

@@ -3,6 +3,7 @@ import json
 import time
 import unittest
 import uuid
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -26,6 +27,17 @@ def packet(proc, msg, data=b""):
 
 
 class Boundaries(unittest.IsolatedAsyncioTestCase):
+    async def test_older_bridge_cannot_grant_untargeted_app_control(self):
+        for targeted in (False, True):
+            proc = process()
+            packet(proc, dict(display=2, hardwareLimit=0, canInput=True, targetedInput=targeted))
+            slot = replace(target(0), package="dev.wut.example")
+            inst = Instance(slot, SimpleNamespace(open=AsyncMock(return_value=proc)))
+            await inst.start()
+            self.assertEqual(inst.can_input, targeted)
+            await inst.detach()
+            self.assertFalse(inst.can_input)
+
     async def test_non_private_id_fails_before_reading_frames(self):
         proc = process()
         packet(proc, {"display": 0, "hardwareLimit": 1})

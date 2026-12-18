@@ -4,10 +4,24 @@ from unittest.mock import AsyncMock, patch
 
 import av
 
-from qualify import Capture, check_sample, read, setup, stripe
+from qualify import Capture, check_sample, read, ready, setup, stripe
 
 
 class Evidence(unittest.IsolatedAsyncioTestCase):
+    async def test_wait_for_the_focused_moving_activity_before_input(self):
+        instance = SimpleNamespace(visible=True, targeted_input=True)
+        with patch("qualify.read", new_callable=AsyncMock) as sample, patch(
+            "qualify.asyncio.sleep", new_callable=AsyncMock
+        ):
+            sample.side_effect = [
+                dict(launch="a", frames=1, focused=0),
+                dict(launch="a", frames=11, focused=0),
+                dict(launch="b", frames=21, focused=1),
+                dict(launch="b", frames=21, focused=1),
+                dict(launch="b", frames=31, focused=1),
+            ]
+            self.assertEqual((await ready(instance))["frames"], 31)
+
     def test_input_must_arrive_and_be_released_only_on_target(self):
         a = {"marker": "A", "launch": "a", "taps": 3, "keys": 0, "contacts": 0}
         b = {"marker": "B", "launch": "b", "keys": 0, "contacts": 0}
