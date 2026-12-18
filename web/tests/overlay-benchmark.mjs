@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 // Run from web/ with one or more immutable dist directories. All rendering
 // and input target an owned page. The harness has no public game dependency.
 import assert from 'node:assert/strict';
@@ -21,6 +22,7 @@ for (const source of builds.length ? builds : ['dist']) {
     cdp.on('Network.loadingFinished', item => { bytes += item.encodedDataLength; });
     await page.goto(app.origin);
     await shellReady(page, build.manifest.build);
+    await webTools(page);
     const floating = await page.locator('#floating-screen').count() > 0;
     await page.evaluate(() => {
       const canvas = document.createElement('canvas');

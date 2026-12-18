@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
@@ -110,6 +111,7 @@ async function startOrigin() { if (!server.listening) await new Promise((done, r
 const settings = page => page.locator('[data-nav="settings"]').click();
 async function launcherReady(page, version) {
   await wait(async () => (await page.locator('.version').innerText()).startsWith(version + ' ') && await page.locator('.card').count() >= 1, `rendered launcher ${version}`);
+  if (version === '0.5.2') await webTools(page);
   equal(await page.locator('#storage-warning').isVisible(), false, `${version} launcher storage is readable`);
 }
 async function workerStatus(page, target = 'active') {

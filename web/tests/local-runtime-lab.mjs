@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
@@ -49,6 +50,7 @@ try {
       eq(row.shellRecovery.status, 'passed', 'separate pinned shell recovery fixture passes: ' + (row.shellRecovery.error ?? ''));
       await launch(true); eq((await page.goto(origin)).status(), 200, 'actual built launcher loads'); await appReady(page, '0.5.2'); await shellReady(page, candidate.manifest.build);
       await page.reload(); await appReady(page, '0.5.2');
+      await webTools(page, true);
       eq(await page.locator('#local-runtime-lab').count(), 0, 'Lab iframe does not exist before explicit opt-in');
       eq((await workers(page)).filter(value => value.url.includes('/local-runtime/')).length, 0, 'opt-in entry does not start a Hello Worker');
       const launcherLanguage = async language => {

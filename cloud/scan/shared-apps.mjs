@@ -63,7 +63,7 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     const errors = []
     page.on('pageerror',e=>errors.push(e.name))
     // Route only network requests. Intercepting local blob URLs breaks WebKit's QR reader.
-    await context.route(/^https?:/,async route=>{
+    const serve = async route=>{
       const req = route.request(), url = new URL(req.url())
       if (url.origin===pages && req.method()==='GET') {
         const file = url.pathname==='/' ? 'index.html' : url.pathname.slice(1)
@@ -83,15 +83,15 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
       const result = await bridge.dispatchFetch(url.href,{method:req.method(),headers,body:req.postDataBuffer()})
       return route.fulfill({status:result.status,headers:Object.fromEntries(result.headers),
         body:Buffer.from(await result.arrayBuffer())})
-    })
+    }
+    await context.route(/^https?:/,serve)
     if (name==='chromium') await cameraQR(page,code)
     await page.goto(pages)
-    await page.tap('[data-nav=settings]')
-    await page.selectOption('#language','th')
-    await page.tap('[data-nav=home]')
-    if (name==='chromium') await page.tap('#scan-now')
+    await page.tap('#new-tab')
+    assert.equal(await page.getAttribute('html','lang'),'th')
+    if (name==='chromium') await page.tap('#new-scan')
     else {
-      await page.tap('#cloud-play summary')
+      await page.tap('#new-cloud')
       await fileQR(page,code)
     }
     await page.waitForFunction(()=>document.querySelector('#direct-status')?.textContent==='Phone fixture')
@@ -100,7 +100,8 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     assert.equal(await page.locator('#compute-source option:checked').isDisabled(),false)
     assert.equal(await page.isVisible('#camera-view'),false)
     await page.reload()
-    await page.tap('#cloud-play summary')
+    await page.tap('#new-tab')
+    await page.tap('#new-cloud')
     await page.tap('#direct-saved .app-entry')
     const dialog = page.locator('dialog.shared-apps')
     const button = name=>dialog.getByRole('button',{name,exact:true})
@@ -136,11 +137,39 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     await button('ปิด').tap()
     await dialog.waitFor({state:'detached'})
     await host('control')
+    // Reusing WUT2 on A must retain its assigned device and app permissions.
+    await fileQR(page,code)
+    await page.waitForFunction(()=>document.querySelector('#direct-status')?.textContent==='Phone fixture')
+    assert.equal((await host('status')).receivers,1)
     await page.tap('#close-cloud')
-    await page.tap('#host-apps-home')
+    await page.tap('#new-tab')
+    await page.tap('#new-apps')
     await button('Clock').tap()
     await picture.tap()
     const tapped = ['leave','open:fixture.clock','tap:fixture.clock']
+    await events(tapped)
+    await delay(800)
+    await picture.click({delay:650})
+    tapped.push('hold:fixture.clock')
+    await events(tapped)
+
+    // A remains connected while a second browser with independent storage pairs as B.
+    const other = await browser.newContext({serviceWorkers:'block',hasTouch:true})
+    await other.route(/^https?:/,serve)
+    const b = await other.newPage()
+    b.setDefaultTimeout(7000)
+    await b.goto(pages)
+    await b.tap('#new-tab')
+    await b.tap('#new-cloud')
+    await fileQR(b,code)
+    await b.waitForFunction(()=>document.querySelector('#direct-status')?.textContent==='Phone fixture')
+    assert.equal((await host('status')).receivers,2)
+    await b.tap('#direct-saved .app-entry')
+    const denied = b.locator('dialog.shared-apps')
+    await denied.getByRole('button',{name:'โหลดรายการอีกครั้ง'}).waitFor()
+    assert.equal(await denied.getByRole('button',{name:'Clock'}).count(),0)
+    assert.equal(await denied.locator('img').count(),0)
+    await other.close()
     await events(tapped)
     await change.tap()
     await picture.waitFor({state:'detached'})

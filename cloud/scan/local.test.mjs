@@ -1,3 +1,4 @@
+import { webTools } from '../../web/tests/helpers/web-tools.mjs';
 // Focused offline check. Build web first. Provide miniflare from Wrangler
 // through NODE_PATH if installed separately. Never contact a real relay.
 import test from 'node:test'
@@ -191,6 +192,7 @@ for (const [site, camera] of [[origin,true],[main,true],[main,false]]) {
     page.setDefaultTimeout(8000)
     if (camera) await cameraQR(page,code)
     await page.goto(site)
+    await webTools(page, true);
     await page.waitForSelector('#scan-now')
     await page.tap('[data-nav=settings]')
     await page.selectOption('#input-method','system')

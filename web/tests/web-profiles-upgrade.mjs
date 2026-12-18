@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -64,6 +65,7 @@ try {
   await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), submit.click()]);
   await appReady(page, '0.5.2');
   await shellReady(page, report.to);
+  await webTools(page);
   const verifyProfiles = async () => {
     await page.locator('[data-nav=home]').click();
     await bookmark.waitFor();

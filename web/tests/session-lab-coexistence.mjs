@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
@@ -109,6 +110,7 @@ try {
       result.initialInstall = await rootReady(page, false);
       equal(result.initialInstall.controllerMatches, false, 'first install does not seize the already-open launcher');
       await page.reload();
+      await webTools(page);
       result.rootBefore = await rootReady(page);
       equal(result.rootBefore.script, origin + '/sw.js', 'exact generated root worker');
       await page.locator('[data-nav="settings"]').click(); await page.locator('#language').selectOption('th'); await page.locator('#theme').selectOption('dark');

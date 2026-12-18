@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { build } from 'vite';
@@ -150,6 +151,7 @@ try {
     try {
       await launch();
       const response = await page.goto(origin + '/'); equal(response.status(), 200, 'actual app response');
+      await webTools(page);
       check(response.headers()['content-security-policy'].includes("script-src 'self'"), 'actual strict script CSP');
       check(!response.headers()['content-security-policy'].split(/[;\s]+/).includes("'unsafe-eval'"), 'JavaScript eval remains prohibited; owned WASM token is distinct');
       await page.locator('.card').first().waitFor();

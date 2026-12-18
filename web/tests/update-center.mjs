@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 // Real released ZIP (digest pinned by production-web.json), separate
 // channel caches, actual keyboard-capable shell and one service worker scope.
 import assert from 'node:assert/strict';
@@ -92,6 +93,7 @@ try {
       let other;
       await step('seed-owned-launcher-and-encrypted-host',async()=>{
         await page.goto(server.origin);
+        await webTools(page, true);
         await page.waitForSelector('.card');
         await page.click('#add-site');
         await page.fill('#site-name','Saved test');

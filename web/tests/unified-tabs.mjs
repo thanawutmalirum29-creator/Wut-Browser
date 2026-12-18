@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 // Real Web launcher and receiver with a deliberately unavailable gateway.
 // Actual remote browser and transport checks run in the public host integration tests.
 import assert from 'node:assert/strict';
@@ -29,6 +30,7 @@ try {
   await page.goto(app.origin);
   await shellReady(page, build.manifest.build);
   await page.reload();
+  await webTools(page, true);
   await page.waitForSelector('[data-launch]');
   await page.waitForFunction(() => document.getElementById('cloud-mode').textContent === 'Add a Cloud Host with a connection code');
   assert.equal(await page.locator('#compute-source option[data-device]').count(), 0);

@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 // Browser-only test. Never send the owned test invitation to a real service.
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
@@ -27,6 +28,7 @@ for (const name of selectEngines(process.argv[2])) {
     });
     const page = await context.newPage();
     await page.goto(main);
+    await webTools(page);
     await page.click('[data-nav=settings]');
     await page.selectOption('#language','th');
     await page.click('[data-nav=home]');

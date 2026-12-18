@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 // Exercise a real installed shell across a worker fix with no version bump.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -44,6 +45,7 @@ for (const name of selectEngines(process.argv[2])) {
     await page.goto(server.origin);
     await shellReady(page,current.manifest.build);
     await page.reload();
+    await webTools(page, true);
     await page.click('#add-site');
     await page.fill('#site-name','Keep this bookmark');
     await page.fill('#site-url',server.origin+'/lab/');

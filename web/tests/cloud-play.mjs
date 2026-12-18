@@ -1,3 +1,4 @@
+import { webTools } from './helpers/web-tools.mjs';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
@@ -56,6 +57,7 @@ try {
     await route.fulfill({ response });
   });
   await page.goto(app.origin);
+  await webTools(page, true);
   await page.waitForSelector('#language:enabled', { state: 'attached' });
   const input = page.locator('#cloud-host'), link = page.locator('#cloud-launch');
   await page.locator('#cloud-play > summary').tap();
