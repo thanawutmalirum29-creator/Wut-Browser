@@ -54,6 +54,23 @@ class TunnelPoolTest {
         }
     }
 
+    @Test(timeout = 5000) fun emptyPreconnectAndDnsFailureAreNotUpstreamErrors() {
+        TunnelPool { throw java.net.UnknownHostException() }.use { pool ->
+            for (data in listOf(byteArrayOf(), request)) {
+                Socket(local, pool.port).use { client ->
+                    client.soTimeout = 2000
+                    client.getOutputStream().write(data)
+                    client.shutdownOutput()
+                    assertEquals(-1, client.getInputStream().read())
+                }
+            }
+            assertEquals(1, pool.abandoned.get())
+            assertEquals(1, pool.dnsFailures.get())
+            assertEquals(0, pool.rejected.get())
+            assertEquals(0, pool.failures.get())
+        }
+    }
+
     @Test(timeout = 5000) fun invalidMethodAndPrivateAddressesStayBlocked() {
         HostTunnel().use { tunnel ->
             for (message in listOf("GET / HTTP/1.1", "CONNECT localhost:443 HTTP/1.1", "CONNECT 127.0.0.1:443 HTTP/1.1")) {
@@ -63,7 +80,8 @@ class TunnelPoolTest {
                     assertEquals(-1, it.getInputStream().read())
                 }
             }
-            assertEquals(3, tunnel.failures)
+            assertEquals(3, tunnel.rejected)
+            assertEquals(0, tunnel.failures)
         }
     }
 }

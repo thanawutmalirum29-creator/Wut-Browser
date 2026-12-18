@@ -341,6 +341,7 @@ internal class HostSessions(
                     return metadata(JSONObject().put("videoActive",active).put("videoMoving",active && tab.video.moving),
                         page.url, tab.seq)
                         .put("title",page.title.take(160)).put("snapshotLoad",load.level)
+                        .put("serverError",page.serverError?.takeIf { it in 500..599 })
                 }
                 if (!task.optBoolean("metadataOnly") && tab.video.active) tab.video.stop()
                 // A slow capture or JPEG encoder must never hold the control queue.
@@ -421,6 +422,7 @@ internal class HostSessions(
                 // Only the transport can count this image. A probe, a missed draw or
                 // an unchanged hash must never raise the measured send rate.
                 if (!reply.isNull("data") && reply.optString("data").isNotEmpty()) receipt?.counter = tab.sentFrames
+                result.put("serverError", page.serverError?.takeIf { it in 500..599 })
                 result.put("sentFps", tab.sentFrames.rate()).put("snapshotLoad", load.level).put("paused", tab.muted)
             }
             return result

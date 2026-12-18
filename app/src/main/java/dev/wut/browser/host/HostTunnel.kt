@@ -26,6 +26,9 @@ internal class HostTunnel : AutoCloseable {
     val active get() = pool.active
     val busy get() = pool.busy.get()
     val failures get() = pool.failures.get()
+    val rejected get() = pool.rejected.get()
+    val dnsFailures get() = pool.dnsFailures.get()
+    val abandoned get() = pool.abandoned.get()
     override fun close() = pool.close()
 }
 
@@ -40,6 +43,9 @@ internal class TunnelPool(private val resolve: (String) -> List<InetSocketAddres
     val port = listener.socket().localPort
     val busy = AtomicInteger()
     val failures = AtomicInteger()
+    val rejected = AtomicInteger()
+    val dnsFailures = AtomicInteger()
+    val abandoned = AtomicInteger()
     private val sessions = ConcurrentHashMap.newKeySet<Link>()
     val active get() = sessions.size
     private val selector = Selector.open()
@@ -63,7 +69,16 @@ internal class TunnelPool(private val resolve: (String) -> List<InetSocketAddres
                 val input = client.socket().getInputStream()
                 val header = StringBuilder()
                 while (!header.endsWith("\r\n\r\n")) {
-                    val byte = input.read()
+                    val byte = try { input.read() } catch (_: java.net.SocketTimeoutException) {
+                        if (header.isNotEmpty()) throw java.io.EOFException()
+                        -1
+                    }
+                    // Chromium may discard a speculative proxy socket before
+                    // issuing any request. This is not an upstream failure.
+                    if (byte == -1 && header.isEmpty()) {
+                        if (!closed.get()) abandoned.incrementAndGet()
+                        return stop()
+                    }
                     require(byte in 0..127 && header.length < 4096)
                     header.append(byte.toChar())
                 }
@@ -90,6 +105,10 @@ internal class TunnelPool(private val resolve: (String) -> List<InetSocketAddres
                     return
                 }
                 failures.incrementAndGet()
+            } catch (_: java.net.UnknownHostException) {
+                if (!closed.get()) dnsFailures.incrementAndGet()
+            } catch (_: IllegalArgumentException) {
+                if (!closed.get()) rejected.incrementAndGet()
             } catch (_: Exception) {
                 if (!closed.get()) failures.incrementAndGet()
             }

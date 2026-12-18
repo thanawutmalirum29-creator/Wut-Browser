@@ -23,6 +23,7 @@ class HostSessionsTest {
 
     private class Page(val profile: String, var height: Int, override var url: String) : HostPage {
         override val title = "Test"
+        override var serverError: Int? = null
         var edits = 0
         var snapshots = 0
         var missingDraw = false
@@ -89,6 +90,20 @@ class HostSessionsTest {
         assertEquals(HostViewport(800,360),initial.last())
         assertEquals(HostViewport(800,360),pages.last().viewport)
         restored.close()
+    }
+
+    @Test fun reportsServerFailuresOnlyToTheAffectedTabAndClearsThem() = runBlocking {
+        sessions.execute(task("open"))
+        sessions.execute(task("open", second))
+        pages.forEach { it.allowCapture.complete(Unit) }
+        pages[1].serverError = 500
+        assertFalse(sessions.execute(task("frame")).has("serverError"))
+        assertEquals(500, sessions.execute(task("frame", second)).getInt("serverError"))
+        assertEquals(500, sessions.execute(task("frame", second).put("metadataOnly", true)).getInt("serverError"))
+        for (code in listOf(429, 600, null)) {
+            pages[1].serverError = code
+            assertFalse(sessions.execute(task("frame", second)).has("serverError"))
+        }
     }
 
     @Test fun onlyExplicitPresetChangesTheGameSize() = runBlocking {

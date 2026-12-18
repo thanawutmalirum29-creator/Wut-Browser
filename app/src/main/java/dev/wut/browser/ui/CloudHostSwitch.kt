@@ -53,6 +53,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
     var sessions by remember { mutableIntStateOf(0) }
     var paths by remember { mutableIntStateOf(0) }
     var busyPaths by remember { mutableIntStateOf(0) }
+    var dnsFailures by remember { mutableIntStateOf(0) }
+    var rejectedPaths by remember { mutableIntStateOf(0) }
+    var abandonedPaths by remember { mutableIntStateOf(0) }
     var failedPaths by remember { mutableIntStateOf(0) }
     var lastReport by remember { mutableLongStateOf(0) }
     var details by remember { mutableStateOf(JSONObject()) }
@@ -104,6 +107,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
                 paths = intent.getIntExtra("paths", 0)
                 busyPaths = intent.getIntExtra("busyPaths", 0)
                 failedPaths = intent.getIntExtra("failedPaths", 0)
+                dnsFailures = intent.getIntExtra("dnsFailures", 0)
+                rejectedPaths = intent.getIntExtra("rejectedPaths", 0)
+                abandonedPaths = intent.getIntExtra("abandonedPaths", 0)
                 lastReport = SystemClock.elapsedRealtime()
             }
         }
@@ -216,6 +222,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         val limit = dev.wut.browser.host.TunnelPool.LIMIT
         Text(t("Web connections · $paths/$limit active · $busyPaths refused at capacity · $failedPaths setup failures since start",
             "การเชื่อมต่อเว็บ · ใช้อยู่ $paths/$limit · เต็ม $busyPaths ครั้ง · เชื่อมต่อไม่สำเร็จ $failedPaths ครั้งตั้งแต่เปิดโฮสต์"), fontSize = 12.sp)
+        if (dnsFailures + rejectedPaths + abandonedPaths > 0) Text(t(
+            "DNS errors $dnsFailures · disallowed requests $rejectedPaths · closed before request $abandonedPaths",
+            "หาโดเมนไม่สำเร็จ $dnsFailures · คำขอที่ไม่อนุญาต $rejectedPaths · ปิดก่อนส่งคำขอ $abandonedPaths"), fontSize = 12.sp)
     }
     confirm?.let { (op,value) ->
         AlertDialog(onDismissRequest = { confirm = null },

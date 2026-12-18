@@ -18,7 +18,7 @@ if [[ ${OFFICIAL_HOST_SMOKE:-false} == true ]]; then
     tee "$RUNNER_TEMP/official-tabs"
   grep -F 'OK (1 test)' "$RUNNER_TEMP/official-tabs"
   "${device[@]}" shell run-as dev.wut.browser cat files/official-tabs.txt |
-    grep -E '^tab=[12] official=(true|false) gameTitle=(true|false) frameChars=[0-9]+ http5xx=[0-9]+ active=[0-9]+ full=[0-9]+ failures=[0-9]+[[:space:]]*$'
+    grep -E '^tab=[12] official=(true|false) gameTitle=(true|false) frameChars=[0-9]+ http5xx=[0-9]+ active=[0-9]+ full=[0-9]+ failures=[0-9]+ dns=[0-9]+ rejected=[0-9]+ idle=[0-9]+[[:space:]]*$'
   exit 0
 fi
 timeout 180 "${device[@]}" shell am instrument -w -e class dev.wut.browser.GameManagerDeviceTest \
