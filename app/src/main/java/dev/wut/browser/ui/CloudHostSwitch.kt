@@ -49,6 +49,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
     var checked by remember { mutableStateOf(false) }
     var listenFailed by remember { mutableStateOf(false) }
     var sessions by remember { mutableIntStateOf(0) }
+    var paths by remember { mutableIntStateOf(0) }
+    var busyPaths by remember { mutableIntStateOf(0) }
+    var failedPaths by remember { mutableIntStateOf(0) }
     var lastReport by remember { mutableLongStateOf(0) }
     var details by remember { mutableStateOf(JSONObject()) }
     var show by remember { mutableStateOf(false) }
@@ -96,6 +99,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
                     checked = true
                 }
                 sessions = intent.getIntExtra("sessions", 0)
+                paths = intent.getIntExtra("paths", 0)
+                busyPaths = intent.getIntExtra("busyPaths", 0)
+                failedPaths = intent.getIntExtra("failedPaths", 0)
                 lastReport = SystemClock.elapsedRealtime()
             }
         }
@@ -204,6 +210,11 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         Text(t("Manage host · code and devices", "จัดการโฮสต์ · รหัสและอุปกรณ์"))
     }
     if (!show) return
+    if (mode != HostMode.TEXT) {
+        val limit = dev.wut.browser.host.TunnelPool.LIMIT
+        Text(t("Web connections · $paths/$limit active · $busyPaths refused at capacity · $failedPaths setup failures since start",
+            "การเชื่อมต่อเว็บ · ใช้อยู่ $paths/$limit · เต็ม $busyPaths ครั้ง · เชื่อมต่อไม่สำเร็จ $failedPaths ครั้งตั้งแต่เปิดโฮสต์"), fontSize = 12.sp)
+    }
     confirm?.let { (op,value) ->
         AlertDialog(onDismissRequest = { confirm = null },
             title = { Text(t("Confirm Host action","ยืนยันการจัดการ Host")) },
@@ -373,6 +384,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         val paused=tab.optBoolean("paused")
         Text(tab.optString("device")+" · "+tab.optString("title")+" · "+
             t("Quality setting: ","ค่าคุณภาพที่ตั้งไว้: ")+tab.optInt("height")+"p",fontSize=12.sp)
+        val status = tab.optInt("serverError")
+        if (status in 500..599) Text(t("Site returned HTTP $status on this page. Wait before retrying this tab.",
+            "เว็บตอบ HTTP $status ในหน้านี้ รอสักครู่แล้วลองใหม่เฉพาะแท็บนี้"), fontSize = 12.sp)
         val sentRate = if (tab.has("sentFps")) "%.2f".format(tab.getDouble("sentFps")) else "—"
         Text(if (tab.optBoolean("video")) t("WebRTC · tab video", "WebRTC · วิดีโอจากแท็บ")
             else t("Sent · last 5 s", "ส่งภาพ · 5 วิล่าสุด") + " · $sentRate FPS", fontSize = 12.sp)

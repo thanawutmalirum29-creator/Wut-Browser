@@ -43,6 +43,7 @@ internal interface HostPage : AutoCloseable {
     val title: String
     val url: String
     val blockAds: Boolean get() = true
+    val serverError: Int? get() = null
     val supportsVideo: Boolean get() = true
     suspend fun ready() {}
     fun preserve() = close()
@@ -163,7 +164,7 @@ internal class HostSessions(
             val size = t.videoSize
             val mode = if (t.page.supportsVideo) videoCapabilities.best(size) else null
             put(JSONObject().put("key",key).put("title",t.page.title.take(80))
-                .put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)
+                .put("serverError", t.page.serverError).put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)
                 .put("sentFps",if (t.video.active) null else t.sentFrames.rate()).put("video",t.video.active)
                 .put("encoderSize", "${size.width}×${size.height}")
                 .put("encoderFormat", mode?.format).put("encoderMaxTarget", mode?.fps))

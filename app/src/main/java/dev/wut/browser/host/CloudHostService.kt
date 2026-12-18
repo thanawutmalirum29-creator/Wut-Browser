@@ -370,6 +370,9 @@ class CloudHostService : Service() {
             .putExtra(MODE, mode.name)
             .putExtra("listenFailed", listenFailed)
             .putExtra("sessions", sessions?.count ?: 0)
+            .putExtra("paths", tunnel?.active ?: 0)
+            .putExtra("busyPaths", tunnel?.busy ?: 0)
+            .putExtra("failedPaths", tunnel?.failures ?: 0)
             .putExtra("details", peer?.report()?.put("boot",owner.boot)?.put("wake",owner.wake)
                 ?.put("saving",power.isPowerSaveMode)?.put("locked",wake?.isHeld == true)?.toString()))
     }
