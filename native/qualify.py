@@ -273,6 +273,9 @@ async def qualify(instances, minutes):
                         f"Counter or video interrupted on {sorted(stops)}"
                     )
             elapsed = time.monotonic() - started
+            # Freeze numerators before slow ADB queries, at the same time as
+            # the elapsed-time denominator, even on unaccelerated VMs.
+            totals = [v.frames for v in videos]
             final = await sample()
             check_sample(paused, final)
             report = []
@@ -292,7 +295,7 @@ async def qualify(instances, minutes):
                         user=v.instance.slot.user,
                         **v.instance.metrics,
                         stallsOver5s=v.gaps,
-                        receivedFps=round((v.frames - counts[n]) / elapsed, 2),
+                        receivedFps=round((totals[n] - counts[n]) / elapsed, 2),
                         adbReadMedianMs=statistics.median(v.latency),
                         networkLatency="Not Tested",
                     )

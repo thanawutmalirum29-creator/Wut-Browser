@@ -80,6 +80,10 @@ class Track(VideoStreamTrack):
                 video = packet
             else:
                 video = (await asyncio.to_thread(self.decoder.decode, packet))[0]
+            # Decoder work yields the loop. Recheck after a concurrent pause,
+            # revocation or display loss before handing a frame to WebRTC.
+            if not self.stream.authorized() or not self.stream.fresh():
+                continue
             video.pts = int((time.monotonic() - self.started) * 90000)
             video.time_base = Fraction(1, 90000)
             return video
@@ -95,12 +99,15 @@ class Stream:
         self.pc = self.sender = self.negotiation = None
         self.sync = False
         self.height, self.fps = 480, 15
+        self.hardware_failed = False
 
     def authorized(self):
         return self.instance.viewer is self and self.peer.allowed(self.instance.slot.id)
 
     def fresh(self):
-        return self.instance.visible and time.monotonic() - self.last < 5
+        return (
+            self.instance.visible and self.last > 0 and time.monotonic() - self.last < 5
+        )
 
     def quality(self, msg):
         if msg["height"] not in HEIGHTS or msg["fps"] not in RATES:
@@ -118,7 +125,13 @@ class Stream:
             height, fps = min(height, 360), min(fps, 10)
         if inst.metrics.get("pressure"):
             height, fps = min(height, 360), min(fps, 5)
-        hardware = self.pc is not None and inst.limit > 0 and height >= inst.slot.height
+        hardware = (
+            self.pc is not None
+            and not self.hardware_failed
+            and inst.limit > 0
+            and height >= inst.slot.height
+            and self.peer.manager.encoder_available(inst)
+        )
         if not hardware:
             fps = min(fps, 15 if self.pc else 5)
         settings = (height, fps, hardware)
@@ -139,6 +152,11 @@ class Stream:
     def frame(self, meta, data):
         if not self.authorized() or not self.sender:
             return
+        if meta["format"] == "jpeg" and self.settings and self.settings[2]:
+            # Codec allocation or encoding failed on this Android. Stay on
+            # software for this subscription and free its reservation.
+            self.hardware_failed = True
+            self.adjust()
         if self.queue.full():
             while not self.queue.empty():
                 self.queue.get_nowait()

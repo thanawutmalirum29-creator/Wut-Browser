@@ -58,7 +58,11 @@ try {
   await open(0);
   const panes = page.locator('[data-kind=native]');
   const first = panes.nth(0), second = panes.nth(1);
-  const picture = p=>p.locator('.native-stage :is(video,img):not([hidden])').waitFor({state:'visible'});
+  async function picture(p){
+    const media = p.locator('.native-stage :is(video,img):not([hidden])');
+    await media.waitFor({state:'visible'});
+    return media.evaluate(el=>el.tagName==='IMG'?'JPEG':'WebRTC');
+  }
   await picture(first);
   await menu();
   await open(1);
@@ -69,10 +73,25 @@ try {
   };
   await split(2);
   await Promise.all([picture(first),picture(second)]);
+  console.log(engine, 'two visible streams', await picture(first), await picture(second));
   const initial = await sample();
   assert.ok(initial[0].marker!==initial[1].marker);
   const taps = r=>r.taps||0;
   const stable = rows => rows.every((r,n)=>r.marker===initial[n].marker && r.launch===initial[n].launch);
+  const checkPixels = async (pane,index)=>{
+    const matched = await pane.locator('.native-stage :is(video,img):not([hidden])').evaluate((el,expected)=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=360; canvas.height=720;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(el,0,0,360,720);
+      let actual=0;
+      for(let i=0;i<18;i++) if(ctx.getImageData(i*20+10,120,1,1).data[1]>127) actual|=1<<i;
+      return actual===expected;
+    }, 0x10000|parseInt(initial[index].marker.slice(0,4),16));
+    assert.ok(matched, 'Counter pixels do not match Android storage for pane '+index);
+  };
+  await checkPixels(first,0);
+  await checkPixels(second,1);
   await first.locator('.native-stage').tap();
   await page.keyboard.down('a');
   const held=await observer(([a])=>a.keys===1);
@@ -93,6 +112,8 @@ try {
   await Promise.all([picture(first),picture(second)]);
   assert.ok(stable(await sample()));
   assert.equal(await panes.count(),2);
+  await checkPixels(first,0);
+  await checkPixels(second,1);
   console.log(engine,'Counter runs retained through viewer reconnect');
   assert.equal(await reply('detach'),'detached');
   await first.getByText('โฮสต์หลุด',{exact:true}).waitFor();

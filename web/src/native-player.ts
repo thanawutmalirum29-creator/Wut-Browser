@@ -23,6 +23,7 @@ export function nativePlayer(pane:HTMLElement, id:string, send:Send, manage:()=>
   const video=document.createElement('video'), image=new Image(), hint=document.createElement('span');
   video.muted=true; video.autoplay=true; video.playsInline=true;
   image.alt=''; image.draggable=false; hint.setAttribute('role','status');
+  video.hidden=image.hidden=true;
   stage.append(video,image,hint);
   let shown=false, paused=false, control=false, angle=0, fallback=false, pending=false;
   let token='', run='', url='', sent=false, ready=false, timer=0, retry=0;

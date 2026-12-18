@@ -31,6 +31,20 @@ class Manager:
             self.live[row["id"]] = Instance(slot, self.runtime)
         return self.live[row["id"]]
 
+    def encoder_available(self, candidate):
+        # Count reservations as soon as we ask the bridge, before MediaCodec's
+        # response. Separate receivers may share one Android device.
+        in_use = sum(
+            1
+            for inst in self.live.values()
+            if inst is not candidate
+            and inst.slot.serial == candidate.slot.serial
+            and inst.viewer
+            and inst.viewer.settings
+            and inst.viewer.settings[2]
+        )
+        return in_use < candidate.limit
+
     async def run(self):
         workers = {}
         try:

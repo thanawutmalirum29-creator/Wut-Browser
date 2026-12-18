@@ -10,6 +10,7 @@ from test_runtime import Socket, target
 
 from host import Manager, Peer
 from runtime import Catalog, Instance
+from stream import Stream
 
 
 def process():
@@ -69,6 +70,27 @@ class Boundaries(unittest.IsolatedAsyncioTestCase):
         a.write.assert_any_call("pause")
         self.assertTrue(b.visible)
         b.viewer.blank.assert_not_called()
+
+    async def test_codec_reservations_are_per_device(self):
+        manager = Manager(None, None)
+        for n in range(3):
+            inst = manager.live[n] = Instance(target(n), None)
+            inst.visible, inst.limit = True, 1
+            peer = SimpleNamespace(manager=manager, focus=None, allowed=lambda _: True)
+            viewer = inst.viewer = Stream(peer, n, inst, str(uuid.uuid4()))
+            viewer.pc, viewer.sender = Mock(), True
+            viewer.quality({"height": 720, "fps": 30})
+        a, b, c = (i.viewer for i in manager.live.values())
+        self.assertEqual(a.settings, (720, 30, True))
+        self.assertEqual(b.settings, (720, 15, False))
+        self.assertEqual(c.settings, (720, 30, True))
+        a.frame({"format": "jpeg"}, b"fallback")
+        b.adjust()
+        self.assertEqual(a.settings, (720, 15, False))
+        self.assertEqual(b.settings, (720, 30, True))
+        b.instance.metrics["pressure"] = True
+        b.adjust()
+        self.assertEqual(b.settings, (360, 5, False))
 
     async def test_view_only_display_even_with_control_grant(self):
         catalog = Catalog(":memory:")
