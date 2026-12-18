@@ -101,6 +101,27 @@ class GameManagerTest {
         assertEquals(BatchResult(0, 15), createCopies(8, { -15 }, {}))
     }
 
+    @Test fun twoProfileKindsRequireExplicitSelectionAndKeepPartialSuccess() = kotlinx.coroutines.runBlocking {
+        val plan = mutableListOf(ProfileKind.CLONE, ProfileKind.WORK)
+        val sent = mutableListOf<ProfileKind>()
+        val result = createProfiles(plan, { kind, _ ->
+            sent.add(kind)
+            if (kind == ProfileKind.WORK) error("work quota")
+            10
+        }, { plan[1] = ProfileKind.USER })
+        assertEquals(listOf(ProfileKind.CLONE, ProfileKind.WORK), sent)
+        assertEquals(BatchResult(1), result)
+        assertTrue(runCatching {
+            createProfiles(listOf(ProfileKind.AUTO, ProfileKind.WORK), { _, _ -> 12 }, {})
+        }.exceptionOrNull() is IllegalArgumentException)
+        val automatic = mutableListOf<ProfileKind>()
+        assertEquals(BatchResult(2), createProfiles(List(2) { ProfileKind.AUTO }, { kind, _ ->
+            automatic.add(kind)
+            10 + automatic.size
+        }, {}))
+        assertEquals(listOf(ProfileKind.AUTO, ProfileKind.AUTO), automatic)
+    }
+
     @Test fun refusalIsNotAnInvitationToRetryWithMorePrivileges() {
         assertTrue(OwnerAccess.unsupportedClone(CommandResult(1,"Error: couldn't create User.")))
         assertTrue(OwnerAccess.unsupportedClone(CommandResult(1,"Error: unknown option --user-type")))

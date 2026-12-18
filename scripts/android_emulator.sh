@@ -39,6 +39,7 @@ df -h "$ANDROID_AVD_HOME"
 emulator -accel-check
 graphics=(-gpu swiftshader_indirect -feature -Vulkan)
 if [[ $api == 37.0 ]]; then graphics=(-gpu swangle); fi
+if [[ $1 == manager && $api == 37.0 ]]; then graphics=(-gpu swiftshader -feature -Vulkan); fi
 ram=4096
 # The API 37 Google image runs two users, system launchers and WebView.
 # Reserve memory for both users during the manager check on its fresh guest.

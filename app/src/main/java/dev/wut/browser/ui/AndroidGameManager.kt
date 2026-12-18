@@ -145,10 +145,13 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
             section = Section.SCREENS
         }
     }
-    fun create(app: GameApp, kind: ProfileKind, count: Int) {
+    fun create(app: GameApp, plan: List<ProfileKind>) {
+        val count = plan.size
         val root = shell != ShellState.READY
-        val method = (if (root) "SU" else "Shizuku · ADB") + " · " + kind.name
-        val purpose = when (kind) {
+        val method = if (root) "SU" else "Shizuku · ADB"
+        val purpose = when (plan.distinct().singleOrNull()) {
+            null -> t("One clone, then one work profile. The first is kept if the second fails. Total",
+                "โปรไฟล์โคลนหนึ่งชุด ตามด้วยโปรไฟล์งานหนึ่งชุด หากสร้างชุดที่สองไม่ได้จะเก็บชุดแรกไว้ รวม")
             ProfileKind.AUTO -> t("Clone profiles or separate Android users", "โปรไฟล์โคลนหรือผู้ใช้ Android แยก")
             ProfileKind.CLONE -> t("Clone profiles", "โปรไฟล์โคลน")
             ProfileKind.WORK -> t("Work profile", "โปรไฟล์งาน")
@@ -160,7 +163,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                 "ยังยืนยันไม่ได้ ตรวจผู้ใช้ Android ก่อนลองอีกครั้ง")) {
                 try {
                     val service = if (root) null else connection.get()
-                    val result = createCopies(count, allocate = { slot ->
+                    val result = createProfiles(plan, allocate = { kind, slot ->
                         withContext(Dispatchers.IO) {
                             check(inventory(activity).apps.contains(app))
                             val id = if (root) OwnerAccess.provision(app.pkg, true, kind, slot)
@@ -452,17 +455,26 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                         Text("  $count  ")
                         OutlinedButton({ count++ }, enabled = count < 16) { Text("+") }
                     }
-                    Button({ clone = null; create(app, ProfileKind.AUTO, count) }, Modifier.fillMaxWidth()) {
+                    Button({ clone = null; create(app, List(count) { ProfileKind.AUTO }) }, Modifier.fillMaxWidth()) {
                         Text(t("Clone × $count", "โคลน $count ชุด"))
                     }
                     Text(t("Uses Clone Profile first. If refused, tries a new Android user. Some phones require user switching.",
                         "ใช้โปรไฟล์โคลนก่อน หากระบบไม่รองรับจะลองผู้ใช้ใหม่ บางเครื่องต้องสลับผู้ใช้"))
+                    if (count == 2) {
+                        OutlinedButton({
+                            clone = null
+                            create(app, listOf(ProfileKind.CLONE, ProfileKind.WORK))
+                        }, Modifier.fillMaxWidth()) { Text(t("One clone + one work profile", "โปรไฟล์โคลน 1 + โปรไฟล์งาน 1")) }
+                        Text(t("Both stay in your profile group where supported. Check existing profiles first.",
+                            "ทั้งคู่จะอยู่ในกลุ่มของผู้ใช้หลักบนเครื่องที่รองรับ ตรวจโปรไฟล์เดิมก่อนสร้าง"),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                     TextButton({ advanced = !advanced }) { Text(t("Choose method", "เลือกวิธีเอง")) }
                     if (advanced) for ((kind, label) in listOf(
                         ProfileKind.CLONE to t("Clone profile · supported ROMs", "โปรไฟล์โคลน · เฉพาะ ROM ที่รองรับ"),
                         ProfileKind.WORK to t("Work profile", "โปรไฟล์งาน"),
                         ProfileKind.USER to t("Secondary user · may need switching", "ผู้ใช้แยก · อาจต้องสลับผู้ใช้")
-                    )) OutlinedButton({ clone = null; create(app, kind, if (kind == ProfileKind.WORK) 1 else count) }, Modifier.fillMaxWidth()) { Text(label) }
+                    )) OutlinedButton({ clone = null; create(app, List(if (kind == ProfileKind.WORK) 1 else count) { kind }) }, Modifier.fillMaxWidth()) { Text(label) }
                     if (shell != ShellState.READY) Text(t("For private displays, connect Shizuku in ADB mode.",
                         "หากต้องการจอแยก ให้เชื่อม Shizuku โหมด ADB"))
                 } else {
@@ -572,6 +584,9 @@ private fun GameDisplay(pane: NativePane, focused: Boolean, th: Boolean, busy: B
                         "เปิดจอไม่ได้ ตรวจสิทธิ์ ADB การล็อกโปรไฟล์และการรองรับจอ หรือเลือกตั้งค่า → เปิดผ่าน Android")
                     pane.state == PaneState.ANR -> t("Not responding", "เกมไม่ตอบสนอง")
                     pane.state == PaneState.CRASH -> t("Game crashed", "เกมขัดข้อง")
+                    pane.state == PaneState.HIDDEN && pane.app.slot.isNotEmpty() -> t(
+                        "Unlock this profile. Android may require switching users to show this game.",
+                        "ปลดล็อกโปรไฟล์นี้ บางเครื่องต้องสลับผู้ใช้ใน Android จึงจะแสดงเกมได้")
                     pane.state == PaneState.HIDDEN -> t("Unlock and keep only the selected app on this screen.", "ปลดล็อกและให้จอนี้แสดงเฉพาะแอปที่เลือก")
                     else -> t("Waiting for picture…", "กำลังรอภาพ…")
                 }, Modifier.padding(8.dp), color = Color.White, style = MaterialTheme.typography.bodySmall)

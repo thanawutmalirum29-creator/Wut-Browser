@@ -13,13 +13,11 @@ object CloneProbe {
             "disposable-batch" -> 2
             else -> error("Not a disposable test")
         }
+        val plan = if (count == 2) listOf(ProfileKind.CLONE, ProfileKind.WORK) else listOf(ProfileKind.WORK)
         val ids = mutableListOf<Int>()
         System.err.println("Counter probe started under shell UID")
         val result = runBlocking {
-            createCopies(count, { marker ->
-                // Exercise the two explicitly selectable profile types that
-                // can share the foreground owner's profile group.
-                val kind = if (count == 2 && ids.isEmpty()) ProfileKind.CLONE else ProfileKind.WORK
+            createProfiles(plan, { kind, marker ->
                 val user = OwnerAccess.provision("dev.wut.fixture", false, kind, marker)
                 check(user > 0 && OwnerAccess.matchesSlot(user, marker))
                 ids.add(user)

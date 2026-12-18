@@ -24,3 +24,18 @@ internal suspend fun createCopies(count: Int, allocate: suspend (String) -> Int,
     }
     return BatchResult(created.size)
 }
+
+// Freeze the exact sequence selected in the owner's dialog. AUTO never
+// silently creates a managed profile, even when a clone slot is full.
+internal suspend fun createProfiles(
+    kinds: List<ProfileKind>,
+    allocate: suspend (ProfileKind, String) -> Int,
+    progress: (Int) -> Unit,
+): BatchResult {
+    require(kinds.size in 1..16)
+    val plan = kinds.toList()
+    require(plan.distinct().size == 1 || plan == listOf(ProfileKind.CLONE, ProfileKind.WORK))
+    require(plan.count { it == ProfileKind.WORK } <= 1)
+    val selected = plan.iterator()
+    return createCopies(plan.size, { slot -> allocate(selected.next(), slot) }, progress)
+}
