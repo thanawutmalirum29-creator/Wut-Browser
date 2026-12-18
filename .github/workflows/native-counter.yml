@@ -10,6 +10,12 @@ jobs:
     if: contains(github.event.head_commit.message, '[app]') || contains(github.event.head_commit.message, '[app-ui]')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        ui: ${{ contains(github.event.head_commit.message, '[ui-both]') && fromJSON('["35","37.0"]') || contains(github.event.head_commit.message, '[ui35]') && fromJSON('["35"]') || fromJSON('["37.0"]') }}
+    env:
+      NATIVE_UI_API: ${{ matrix.ui }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

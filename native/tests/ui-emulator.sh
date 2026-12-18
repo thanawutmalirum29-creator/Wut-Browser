@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # The generic runner sends KEYCODE_MENU immediately after sys.boot_completed.
-# API 37 can restart system services at that point. Own the disposable AVD
+# A new guest can restart system services at that point. Own the disposable AVD
 # through teardown so receiver-ui.sh runs only after services are responsive.
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && ${GITHUB_REF:-} == refs/heads/work/native-multi-instance ]]
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-image='system-images;android-37.0;google_apis;x86_64'
+api=${NATIVE_UI_API:-37.0}
+[[ $api == 37.0 || $api == 35 ]]
+image="system-images;android-${api};google_apis;x86_64"
 sdkmanager emulator "$image"
 export ANDROID_AVD_HOME
 ANDROID_AVD_HOME=$(mktemp -d "$RUNNER_TEMP/native-app.XXXXXXXX")
@@ -16,23 +18,25 @@ echo no | avdmanager create avd --name "$name" --package "$image" --device pixel
 # The default data partition filled during the first Google APIs boot,
 # crashing system_server before the test APK was installed. New lab AVD only.
 config="$ANDROID_AVD_HOME/$name.avd/config.ini"
-sed -i '/^disk.dataPartition.size[[:space:]]*=/d' "$config"
+sed -i '/^disk.dataPartition.size[[:space:]]*=/d; /^vm.heapSize[[:space:]]*=/d' "$config"
+echo 'vm.heapSize=512' >> "$config"
 echo 'disk.dataPartition.size=6144M' >> "$config"
 df -h "$ANDROID_AVD_HOME"
 emulator -accel-check
-emulator -avd "$name" -accel on -port 5554 -cores 2 -memory 4096 -no-window -gpu software \
+emulator -avd "$name" -accel on -port 5554 -cores 2 -memory 4096 -no-window -gpu swiftshader_indirect -feature -Vulkan \
   -no-snapshot -no-audio -no-boot-anim -no-metrics -camera-back none > "$ANDROID_AVD_HOME/boot.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
 device=(adb -s emulator-5554)
-deadline=$((SECONDS+360))
+deadline=$((SECONDS+240))
 ready=0
 previous=
 while ((ready < 8)); do
   if ((SECONDS >= deadline)) || ! kill -0 "$pid" 2>/dev/null; then
-    echo "API 37 emulator failed to stabilize"
+    echo "API $api emulator failed to stabilize"
     "${device[@]}" shell df -h /data || true
     grep -Ei 'ERROR|PANIC|FATAL|space|accel' "$ANDROID_AVD_HOME/boot.log" | tail -10 || true
+    "${device[@]}" logcat -d -b all | grep -Ei 'Fatal signal|system_server.*died|FATAL EXCEPTION IN SYSTEM PROCESS|SurfaceFlinger.*(fatal|died|failed)|SQLiteFullException|[Ee]rror during boot' | tail -18 || true
     "${device[@]}" logcat -d -b crash | grep -E 'FATAL|system_server|Exception|Caused by' | tail -15 || true
     exit 1
   fi
@@ -57,7 +61,8 @@ while ((ready < 8)); do
   fi
 done
 [[ "$("${device[@]}" emu avd name | tr -d '\r' | head -1)" == "$name" ]]
-echo "Stable system services on API 37"
+[[ "$("${device[@]}" shell getprop ro.build.version.sdk | tr -d '\r')" == "${api%%.*}" ]]
+echo "Stable system services on API $api"
 "${device[@]}" shell df -h /data
 free=$("${device[@]}" shell df -k /data | awk 'NR==2 {print $4}')
 [[ $free =~ ^[0-9]+$ ]] && ((free > 524288)) || { echo "Insufficient guest data space"; exit 1; }
