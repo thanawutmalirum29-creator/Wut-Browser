@@ -17,8 +17,8 @@ done
 "${device[@]}" shell wm dismiss-keyguard
 # Independent diagnostic for managed-user and private-display APIs.
 # The main branch test workflow still exercises the full owner UI and upgrade.
-if [[ ${MANAGER_MANY:-false} == true && "$MANAGER_API" == 34 ]]; then
-  echo "Three-display probe only. UI, install-over and SU are separate checks."
+if [[ ( ${MANAGER_MANY:-false} == true && "$MANAGER_API" == 34 ) || ( "$MANAGER_API" == 37.0 && "${OFFICIAL_HOST_SMOKE:-false}" == false ) ]]; then
+  echo "Private display probe only. UI, install-over and SU are separate checks."
   WUT_COUNTER_DIAGNOSTICS=1 timeout 420 python native/tests/manager_copies.py
   [[ "$("${device[@]}" shell getenforce | tr -d '\r')" == Enforcing ]]
   exit 0
