@@ -227,14 +227,19 @@ def bridge(serial, user, package, *args):
 
 async def provision(args):
     call = bridge(args.serial, args.user, args.package)
+    # Concurrent approvals can target the same content-addressed JAR. Publish
+    # only complete files so a second push cannot truncate an active reader.
+    remote = call[5].split("=")[1]
+    pending = remote + "." + uuid.uuid4().hex
     await execute(
         "adb",
         "-s",
         args.serial,
         "push",
         str(ROOT / "build/bridge.jar"),
-        call[5].split("=")[1],
+        pending,
     )
+    await execute("adb", "-s", args.serial, "shell", "mv", pending, remote)
     reader = asyncio.StreamReader()
     reader.feed_data(await execute(*call, timeout=180))
     reader.feed_eof()

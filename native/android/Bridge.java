@@ -64,15 +64,32 @@ public final class Bridge {
         pkg = args[1];
         // Never derive a device identity from a reusable emulator port or ask
         // a headless process to read another application's secure settings.
-        Path binding = Paths.get("/data/local/tmp/wut-device-v1");
-        if (args.length == 2 && !Files.exists(binding)) {
-            try {
-                Files.write(binding, UUID.randomUUID().toString().getBytes(StandardCharsets.US_ASCII),
-                    StandardOpenOption.CREATE_NEW);
-            } catch (FileAlreadyExistsException concurrent) { /* another owner approval */ }
-        }
-        device = UUID.fromString(new String(Files.readAllBytes(binding),StandardCharsets.US_ASCII)).toString();
+        device = deviceIdentity(args.length == 2);
         pin = fingerprint();
+    }
+
+    private static String deviceIdentity(boolean approving) throws IOException {
+        Path binding = Paths.get("/data/local/tmp/wut-device-v1");
+        // Owner and managed profile can be approved by separate processes.
+        // CREATE_NEW alone exposes a zero-length file until write() completes.
+        if (approving && !Files.exists(binding)) {
+            try (RandomAccessFile mutex = new RandomAccessFile(binding + ".lock", "rw");
+                 FileLock guard = mutex.getChannel().lock()) {
+                if (!Files.exists(binding, LinkOption.NOFOLLOW_LINKS)) {
+                    Path pending = Files.createTempFile(binding.getParent(), "wut-binding-", ".tmp");
+                    try {
+                        Files.write(pending, UUID.randomUUID().toString().getBytes(StandardCharsets.US_ASCII));
+                        Files.move(pending, binding, StandardCopyOption.ATOMIC_MOVE);
+                    } finally {
+                        Files.deleteIfExists(pending);
+                    }
+                }
+            }
+        }
+        // Fail closed on missing or damaged bindings. Never rotate a prior ID.
+        if (!Files.isRegularFile(binding, LinkOption.NOFOLLOW_LINKS) || Files.size(binding) != 36)
+            throw new IOException("Invalid device binding");
+        return UUID.fromString(new String(Files.readAllBytes(binding), StandardCharsets.US_ASCII)).toString();
     }
 
     private PackageInfo installation() throws Exception {
