@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   android-app:
-    if: contains(github.event.head_commit.message, '[app]')
+    if: contains(github.event.head_commit.message, '[app]') || contains(github.event.head_commit.message, '[app-ui]')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -24,6 +24,40 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
       - run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0' 'platforms;android-36'
       - run: bash gradlew --console=plain :core:test :app:testDebugUnitTest :app:assembleDebug
+        if: contains(github.event.head_commit.message, '[app]')
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: contains(github.event.head_commit.message, '[app-ui]')
+        with:
+          node-version: '24'
+      - name: Build opted-in debug WebView and loopback receiver fixtures
+        if: contains(github.event.head_commit.message, '[app-ui]')
+        run: |
+          cp native/tests/NativeReceiverTest.kt app/src/androidTest/java/dev/wut/browser/
+          bash gradlew --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+          npm --prefix web ci
+          npm --prefix web run build
+          python3.12 -m venv native/private/venv
+          native/private/venv/bin/python -m pip install -r native/requirements.txt
+          echo "KERNEL==\"kvm\", OWNER=\"$(id -un)\", MODE=\"0600\"" | sudo tee /etc/udev/rules.d/99-counter-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+      - name: Exercise the native host menu on an empty app emulator
+        if: contains(github.event.head_commit.message, '[app-ui]')
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: '37.0'
+          system-image-api-level: '37.0'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 4096M
+          heap-size: 512M
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash native/tests/receiver-ui.sh
   counter:
     if: contains(github.event.head_commit.message, '[counter]')
     runs-on: ubuntu-24.04
