@@ -27,15 +27,20 @@ async def main():
     run = (*ADB, "CLASSPATH=" + apk[8:], "app_process", "/")
     # Show only the disposable probe's stack trace. The shared ADB helper
     # deliberately suppresses stderr for commands on personal devices.
-    probe = await asyncio.create_subprocess_exec(*run, "dev.wut.browser.games.CloneProbe", "disposable-avd",
+    many = os.environ.get("MANAGER_MANY") == "true"
+    mode = "disposable-batch" if many else "disposable-avd"
+    probe = await asyncio.create_subprocess_exec(*run, "dev.wut.browser.games.CloneProbe", mode,
         stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE)
     response, _ = await asyncio.wait_for(probe.communicate(), 180)
     if probe.returncode:
         raise RuntimeError(f"Test profile allocation failed on disposable guest (exit {probe.returncode})")
-    user = int(re.fullmatch(rb"WUT_PROFILE=(\d+)", response.strip())[1])
-    if not 0 < user < 21474:
+    matches = re.fullmatch(rb"WUT_PROFILE=(\d+(?:,\d+)?)", response.strip())
+    if not matches:
         raise RuntimeError("Missing isolated installation")
-    print("New managed profile", user, flush=True)
+    users = [int(value) for value in matches[1].split(b",")]
+    if len(set(users)) != len(users) or len(users) != (2 if many else 1) or any(not 0 < u < 21474 for u in users):
+        raise RuntimeError("Unexpected profile allocation")
+    print("New managed profile" if not many else "New AUTO batch", users, flush=True)
 
     async def marker(uid):
         for _ in range(5):
@@ -83,21 +88,25 @@ async def main():
 
     processes = []
     try:
-        a, first = await stream(0)
-        b, second = await stream(user)
-        if first == second:
-            raise RuntimeError("Duplicate display")
-        await asyncio.gather(video(a, 1), video(b, 1))
-        original, copy = await asyncio.gather(marker(0), marker(user))
-        if not original or not copy or original == copy:
-            raise RuntimeError("Duplicate data owner")
-        await close(b)
-        await video(a, 2)
-        c, _ = await stream(user)
-        await asyncio.gather(video(a, 3), video(c, 1))
-        if original != await marker(0) or copy != await marker(user):
+        identities = [0, *users]
+
+        async def verify_displays(generation):
+            if len({display for _, display in screens}) != len(identities):
+                raise RuntimeError("Duplicate display")
+            await asyncio.gather(*(video(proc, generation) for proc, _ in screens))
+            tokens = await asyncio.gather(*(marker(uid) for uid in identities))
+            if not all(tokens) or len(set(tokens)) != len(identities):
+                raise RuntimeError("Duplicate data owner")
+            return tokens
+
+        screens = [await stream(uid) for uid in identities]
+        original = await verify_displays(1)
+        await close(screens[-1][0])
+        await asyncio.gather(*(video(proc, 2) for proc, _ in screens[:-1]))
+        screens[-1] = await stream(identities[-1])
+        if original != await verify_displays(3):
             raise RuntimeError("Changed storage after relaunch")
-        print("Counter only: distinct UIDs, storage and JPEG displays. Original survived copy restart.")
+        print(f"Counter only: {len(screens)} distinct UIDs, storage and JPEG displays. Others survived copy restart.")
     finally:
         await asyncio.gather(*(close(p) for p in processes[:]), return_exceptions=True)
 

@@ -1,17 +1,30 @@
 package dev.wut.browser.games
 
 import android.os.Process
-import java.util.UUID
+import kotlinx.coroutines.runBlocking
 
 /** Included only in the disposable emulator workflow. Production allocation
- * under shell UID, restricted to the test package and one new work profile. */
+ * under shell UID, restricted to the test package and at most two new profiles. */
 object CloneProbe {
     @JvmStatic fun main(args: Array<String>) {
-        check(Process.myUid() == 2000 && args.contentEquals(arrayOf("disposable-avd")))
-        val marker = "Wut" + UUID.randomUUID().toString().replace("-", "").take(24)
+        check(Process.myUid() == 2000 && args.size == 1)
+        val count = when (args.single()) {
+            "disposable-avd" -> 1
+            "disposable-batch" -> 2
+            else -> error("Not a disposable test")
+        }
+        val kind = if (count == 2) ProfileKind.AUTO else ProfileKind.WORK
+        val ids = mutableListOf<Int>()
         System.err.println("Counter probe started under shell UID")
-        val id = OwnerAccess.provision("dev.wut.fixture", false, ProfileKind.WORK, marker)
-        check(id > 0 && OwnerAccess.matchesSlot(id, marker))
-        println("WUT_PROFILE=$id")
+        val result = runBlocking {
+            createCopies(count, { marker ->
+                val user = OwnerAccess.provision("dev.wut.fixture", false, kind, marker)
+                check(user > 0 && OwnerAccess.matchesSlot(user, marker))
+                ids.add(user)
+                user
+            }) { System.err.println("Prepared $it Counter copies") }
+        }
+        check(result.completed == count && ids.size == count) { "Incomplete Counter batch: $result" }
+        println("WUT_PROFILE=" + ids.joinToString(","))
     }
 }
