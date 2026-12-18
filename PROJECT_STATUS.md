@@ -1,6 +1,8 @@
-# In development · [PR #57](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/57)
+# Wut Browser 0.5.3 · [PR #57](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/57)
 
-The draft covers Web/PWA game controls, per-tab game sizes, reusable WUT2 pairing and Android host apps. The [device checklist](docs/PR57_DEVICE_CHECKS.md) separates physical checks from browser simulations. The changes do not advance the production Web pin or the Stable version.
+Web/PWA opens in the tab view and preserves each game's viewport when the layout changes. WUT2 supports reusable invitations, individual revocation and resuming an interrupted pairing. Android 14+ hosts can grant view or control access to selected apps per receiver. Custom game surfaces can lack accessible actions.
+
+Use the [release controls](docs/RELEASE_PIPELINE.md) for Android 0.5.2 (28) → 0.5.3 (29). The timed Cloud Play run for this version is 10 minutes with eight streams. The [physical device checklist](docs/PR57_DEVICE_CHECKS.md) is for after publication.
 
 # Wut Browser 0.5.2 · QR pairing
 
