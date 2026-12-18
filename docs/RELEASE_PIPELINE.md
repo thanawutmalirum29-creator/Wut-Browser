@@ -14,6 +14,10 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ไฟล์ `scripts/android_versions.py` ตรวจรุ่นใหม่กับฐานก่อนประกอบแพ็กเกจ ทดสอบกฎด้วย `python3 scripts/test_android_versions.py` และปรับเลขรุ่นในแอป ไฟล์แพ็กเกจและขั้นเผยแพร่ให้ตรงกัน
 
+## 0.5.9 · รอตรวจและอนุมัติ
+
+ฐานอัปเดตคือ 0.5.8 (34) ตรวจไฟล์ APK ที่ลงนามทั้งห้ารายการกับ digest ของ GitHub และใบรับรองเดิม เตรียม 0.5.9 (35) ให้ใช้การตรวจ Stable เต็มรูปแบบรวมการติดตั้งทับด้วย APK ที่ลงนามแล้วและ Cloud Play ระยะยาว การยกเว้นเฉพาะ 0.5.8 ใช้ซ้ำไม่ได้
+
 ## 0.5.8 · บล็อกโฆษณาภายนอก
 
 เจ้าของขอให้ออก Stable 0.5.8 (34) เฉพาะตัวกรองเว็บโดยไม่รอการทดสอบ ใช้ขั้นตอนประกอบแพ็กเกจเฉพาะ main ที่มี parent `3517ffcfcbab82e9ccb631f7d8f75e01eb83fe6c` และหัวข้อ `[publish-stable-v0.5.8] Add switchable external ad blocking to Wut Browser` ตาม `scripts/package_only.py` การยกเว้นสิ้นสุดที่คอมมิตนี้

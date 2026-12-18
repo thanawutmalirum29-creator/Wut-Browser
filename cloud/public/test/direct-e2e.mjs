@@ -242,13 +242,26 @@ try {
   assert.equal(pairs.devices().length, 1)
   assert.equal(await page.inputValue('#compute-source'), id)
   await page.click('#cloud-play summary')
+  const badges = page.locator('.pane[data-kind=cloud]:visible [data-connection]')
+  const panel = page.locator('#picture-quality[open]')
+  async function details(badge) {
+    await badge.click()
+    await panel.locator('summary').click()
+    await panel.locator('section button').click()
+  }
   async function open(target, count) {
     if (count > 1) await page.click('#new-tab')
     await page.selectOption('#compute-source', target)
     await page.fill('#address', fixture)
     await page.click('#address-form button[type=submit]')
+    // Managed Web panes start at 720p. Select 360p for the second
+    // profile through the user-facing picture controls.
+    if (count > 1) {
+      await badges.last().click()
+      await panel.locator('[data-height="360"]').click()
+    }
     await page.waitForFunction(n => [...document.querySelectorAll('.pane iframe')].filter(f =>
-      f.contentWindow.wutTab?.info().status === 'Online' && f.contentDocument.querySelector('#snapshot').height === 360
+      f.contentWindow.wutTab?.info().status === 'Online' && f.contentDocument.querySelector('#snapshot').height === (n === 1 ? 720 : 360)
     ).length === n, count)
     assert.equal(pages.length, count)
     return page.frames().filter(f => f.url().startsWith(playerOrigin + '/network/'))[count - 1]
@@ -374,9 +387,14 @@ try {
   // Prove adaptive capture on the retained session, then request a stable
   // 360p first pane for the original simultaneous two-image assertion.
   assert.equal(await first.inputValue('#mode'), 'auto')
+  await first.waitForFunction(() => document.querySelector('#snapshot').height === 720)
+  await badges.first().click()
+  await panel.locator('[data-height="240"]').click()
   await first.waitForFunction(() => document.querySelector('#snapshot').height === 240)
+  await badges.first().click()
+  await panel.locator('[data-height="0"]').click()
   await checkFit(first, game)
-  await page.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
+  await details(badges.first())
   for (const [kbps, height] of [[64,144], [128,240], [512,360]]) {
     shape = kbps
     pacedBytes = pacedFrames = 0
@@ -391,9 +409,9 @@ try {
   }
   shape = 0
   await first.selectOption('#mode', 'balanced')
-  await page.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
+  await first.click('#close-details')
   await first.waitForFunction(() => document.querySelector('#snapshot').height === 360)
-  await page.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
+  await details(badges.first())
   for (const rate of ['s2','s5','s10','1']) {
     await first.selectOption('#rate', rate)
     await first.waitForFunction(() => !document.querySelector('#rate').disabled)
@@ -425,11 +443,11 @@ try {
     assert.deepEqual(await game.locator('input').boundingBox(), inputBox)
     console.error(JSON.stringify({ scope: 'snapshot resolution', height, viewport: view }))
   }
-  await page.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
+  await first.click('#close-details')
   const second = await open(id, 2)
   const tools = page.locator('.pane[data-kind=cloud]:visible [data-connection]')
   assert.equal(await tools.count(), 2)
-  await tools.last().click()
+  await details(tools.last())
   assert.equal(await first.locator('#details').isVisible(), false)
   assert.equal(await second.locator('#details').isVisible(), true)
   await second.click('#close-details')
@@ -437,7 +455,7 @@ try {
   await checkFit(first, game)
   await checkFit(second, pages[1])
   // Exercise the shipped controller, the authenticated host and both retained documents.
-  await tools.first().click()
+  await details(tools.first())
   const viewportBefore = game.viewportSize()
   await first.locator('#smart-stream details:nth-of-type(2) summary').click()
   await first.selectOption('#stream-resolution','96')

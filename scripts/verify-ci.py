@@ -123,7 +123,7 @@ def negative_controls(full, sha, android_source):
             raise SystemExit(f"Gate accepted invalid evidence: {label}")
 
     designated = {"event": "push", "head_branch": "main",
-                  "head_commit": {"message": "[publish-stable-v0.5.8] Release Wut Browser"}}
+                  "head_commit": {"message": "[publish-stable-v0.5.9] Release Wut Browser"}}
     require(gate.require_endurance("stable", designated) == "stable", "Wrong stable workload selection")
     reject("preview-publication", lambda: gate.require_endurance("preview", designated))
     reject("unmarked-stable", lambda: gate.require_endurance("stable", dict(designated, head_commit={})))
