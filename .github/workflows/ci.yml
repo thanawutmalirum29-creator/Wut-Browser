@@ -77,9 +77,9 @@ concurrency:
 jobs:
   # Owner-approved packaging for a single squash commit. Use fresh main builds
   # without credentials and keep app tests out of this one release.
-  package-056:
-    if: github.event_name == 'push' && github.event.before == 'b18b62efd27f9532c04ea39bcaab27d413518533' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.6] Keep eight Cloud tabs sharp with live per-screen controls')
-    name: package-056-${{ matrix.platform }}
+  package-057:
+    if: github.event_name == 'push' && github.event.before == 'fccfb0937da4ca6ca5a133100824e95a98e056f2' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.7] Connect independent Android screens in Wut Browser')
+    name: package-057-${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -133,20 +133,20 @@ jobs:
         if: matrix.platform == 'cloud'
         run: |
           mkdir packaged
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.6 .
-          docker save wut-cloud-host:0.5.6 | gzip -1 > packaged/wut-cloud-host-0.5.6.docker.tar.gz
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.7 .
+          docker save wut-cloud-host:0.5.7 | gzip -1 > packaged/wut-cloud-host-0.5.7.docker.tar.gz
       - name: Bind packages to exact main
         run: python scripts/package_only.py "$PLATFORM"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: package-056-${{ matrix.platform }}-${{ github.run_attempt }}
+          name: package-057-${{ matrix.platform }}-${{ github.run_attempt }}
           path: packaged/
           retention-days: 14
           if-no-files-found: error
           compression-level: 0
 
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'b18b62efd27f9532c04ea39bcaab27d413518533' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.6] Keep eight Cloud tabs sharp with live per-screen controls')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'fccfb0937da4ca6ca5a133100824e95a98e056f2' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.7] Connect independent Android screens in Wut Browser')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -181,7 +181,7 @@ jobs:
 
   desktop:
     name: desktop-${{ matrix.platform }}
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'b18b62efd27f9532c04ea39bcaab27d413518533' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.6] Keep eight Cloud tabs sharp with live per-screen controls')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'fccfb0937da4ca6ca5a133100824e95a98e056f2' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.7] Connect independent Android screens in Wut Browser')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     strategy:

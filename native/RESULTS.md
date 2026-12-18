@@ -1,6 +1,6 @@
 # ส่งต่องาน Wut Native Multi-Instance ให้ AI ตัวถัดไป
 
-**รุ่นสำหรับตรวจรับ 0.5.7 (33)** เจ้าของอนุมัติให้รวมและเผยแพร่เมื่อผ่านการตรวจตามขอบเขตที่กำหนด พัฒนาต่อบน `work/native-multi-instance` จาก main `fccfb0937da4ca6ca5a133100824e95a98e056f2` เท่านั้น อ่าน AGENTS.md, PROJECT_STATUS.md, ROADMAP.md, docs/RELEASE_PIPELINE.md และ [คู่มือ](README.md) ก่อนเริ่ม ตรวจ PR, release และ recovery ใหม่ทุกครั้ง ห้าม merge, tag, publish หรือเปลี่ยน production pin จนมีหลักฐานและเจ้าของอนุมัติ รุ่นฐาน Stable 0.5.6 code 32 dev.wut.browser มีหลักฐาน version-and-signer-continuity.json ตรงกับ 0.5.5 ห้ามเปลี่ยนคีย์ ระบบอัปเดต ข้อมูลหรือ Local/Cloud เดิม
+**0.5.7 (33)** เจ้าของอนุมัติให้รวมและเผยแพร่โดยข้ามชุดทดสอบรอบเผยแพร่ คงการตรวจไฟล์และลายเซ็น ผลด้านล่างมาจากการพัฒนาก่อนเปลี่ยนขอบเขต ดู [สถานะ](../PROJECT_STATUS.md) พัฒนาต่อบน `work/native-multi-instance` จาก main `fccfb0937da4ca6ca5a133100824e95a98e056f2` เท่านั้น อ่าน AGENTS.md, PROJECT_STATUS.md, ROADMAP.md, docs/RELEASE_PIPELINE.md และ [คู่มือ](README.md) ก่อนเริ่ม ตรวจ PR, release และ recovery ใหม่ทุกครั้ง ห้าม merge, tag, publish หรือเปลี่ยน production pin จนมีหลักฐานและเจ้าของอนุมัติ รุ่นฐาน Stable 0.5.6 code 32 dev.wut.browser มีหลักฐาน version-and-signer-continuity.json ตรงกับ 0.5.5 ห้ามเปลี่ยนคีย์ ระบบอัปเดต ข้อมูลหรือ Local/Cloud เดิม
 
 ## สรุปสำหรับเจ้าของ
 
