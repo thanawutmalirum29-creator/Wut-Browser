@@ -49,7 +49,9 @@ async def main():
         logging.basicConfig(level=logging.DEBUG)
     catalog = Catalog(":memory:")
     manager = Fixture(catalog, None)
-    for n in range(18):
+    joint = sys.argv[1:] in (["--grid-a"], ["--grid-b"])
+    port = (18436 if sys.argv[1] == "--grid-a" else 18437) if joint else 18431
+    for n in range(1 if joint else 18):
         host = "host-" + str(n // 2)
         slot = Slot(
             str(uuid.uuid4()),
@@ -68,6 +70,10 @@ async def main():
         )
         catalog.add(slot)
         key = catalog.create(slot.id, f"Account {n + 1}", "")
+        if joint:
+            # A deliberately duplicated fixture UUID exercises namespacing.
+            key = "00000000-0000-4000-8000-000000000001"
+            catalog.db.execute("UPDATE instances SET id=?", (key,))
         inst = manager.get(catalog.instances()[key])
         inst.visible = inst.can_input = True
         inst.run = str(uuid.uuid4())
@@ -76,9 +82,12 @@ async def main():
     secret = secrets.token_urlsafe(32)
     catalog.invite("test", secret, "control", list(catalog.slots()))
     server = application(manager, "http://127.0.0.1:18431", ROOT.parent / "web/dist")
+    if joint:
+        from peer_sites import site
+        server = site(manager, port == 18436)
     runner = web.AppRunner(server)
     await runner.setup()
-    await web.TCPSite(runner, "127.0.0.1", 18431).start()
+    await web.TCPSite(runner, "127.0.0.1", port).start()
     print(secret, flush=True)
     await asyncio.Event().wait()
 

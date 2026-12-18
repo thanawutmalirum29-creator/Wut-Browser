@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 
 from budget import Admission, read_budgets
+from origins import receiver_policy, trusted
 from performance import monitor
 from runtime import ROOT, AndroidRuntime, Catalog, Instance, digest, execute, provision
 from stream import Stream, event
@@ -68,7 +69,8 @@ class Manager:
 
 
 class Peer:
-    def __init__(self, manager, ws, token):
+    def __init__(self, manager, ws, token, peers=()):
+        self.peers = peers
         self.manager, self.ws = manager, ws
         self.catalog = manager.catalog
         self.hash = digest(token)
@@ -127,7 +129,7 @@ class Peer:
                 )
             )
         await self.ws.send_json(
-            dict(op="state", mode=self.mode, slots=slots, instances=instances)
+            dict(op="state", mode=self.mode, slots=slots, instances=instances, peers=self.peers)
         )
 
     async def heartbeat(self):
@@ -353,7 +355,9 @@ def verify_device(catalog, challenge, auth):
     catalog.bind(digest(auth["token"]), raw)
 
 
-def application(manager, origin, dist):
+def application(manager, origin, dist, *, peers=(), receivers=()):
+    peers = trusted(origin, peers)
+    receivers = trusted(origin, receivers)
     app = web.Application()
 
     async def status(request):
@@ -365,8 +369,9 @@ def application(manager, origin, dist):
         )
 
     async def socket(request):
+        origins = request.headers.getall("Origin", [])
         if (
-            request.headers.get("Origin") != origin
+            len(origins) != 1 or origins[0] not in (origin, *receivers)
             or request.host != origin.split("://")[1]
         ):
             raise web.HTTPForbidden()
@@ -377,7 +382,10 @@ def application(manager, origin, dist):
             await ws.send_json(dict(op="challenge", nonce=challenge))
             auth = await ws.receive_json(timeout=8)
             verify_device(manager.catalog, challenge, auth)
-            await Peer(manager, ws, auth["token"]).serve()
+            # Only the locally served workspace discovers peers. A secondary
+            # broker cannot redirect the receiver to a third invitation field.
+            local = origins[0] == origin
+            await Peer(manager, ws, auth["token"], peers if local else ()).serve()
         except (
             KeyError,
             TypeError,
@@ -408,6 +416,9 @@ def application(manager, origin, dist):
             elif applies and ": " in line:
                 name, value = line.strip().split(": ", 1)
                 headers[name] = value
+        if path == "index.html" and peers:
+            name = "Content-Security-Policy"
+            headers[name] = receiver_policy(headers[name], peers)
         return web.FileResponse(file, headers=headers)
 
     async def lifetime(app):
@@ -446,6 +457,9 @@ def main():
     serve.add_argument("--bind", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8341)
     serve.add_argument("--cert")
+    serve.add_argument("--peer", action="append", default=[], help="Secondary broker origin")
+    serve.add_argument("--receiver-origin", action="append", default=[],
+                       help="Trusted receiver site allowed to pair over WebSocket")
     serve.add_argument("--key")
     serve.add_argument("--limits", type=Path, help="Private JSON file with per-host limits")
     serve.add_argument("--recover-adb", action="store_true",
@@ -493,7 +507,7 @@ def main():
             parser.error("Build web/dist first")
         limits = read_budgets(args.limits, catalog) if args.limits else {}
         manager = Manager(catalog, AndroidRuntime(), args.recover_adb, limits)
-        app = application(manager, origin, dist)
+        app = application(manager, origin, dist, peers=args.peer, receivers=args.receiver_origin)
         web.run_app(
             app, host=args.bind, port=args.port, ssl_context=tls, access_log=None
         )

@@ -1,11 +1,11 @@
-#native-center,.native-form { width:min(94vw,580px); max-height:90dvh; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:22px; padding:18px }
-#native-center header,.native-player header { display:flex; align-items:center; gap:6px }
-#native-center header { justify-content:space-between }
-#native-center p,#native-center small { font-size:13px; color:var(--muted); line-height:1.6; overflow-wrap:anywhere }
-#native-center article { padding:14px; background:var(--raised); margin-top:12px; border-radius:16px }
-#native-center article :is(strong,small) { display:block; overflow-wrap:anywhere }
-#native-center input { display:block; margin:12px 0; width:100%; font-size:16px }
-#native-center button,.native-player :is(select,button) { border:0; color:var(--accent); background:var(--accent-soft); padding:6px 10px; margin:2px; min-height:40px; font-size:14px; border-radius:18px }
+.native-center,.native-form { width:min(94vw,580px); max-height:90dvh; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:22px; padding:18px }
+.native-center header,.native-player header { display:flex; align-items:center; gap:6px }
+.native-center header { justify-content:space-between }
+.native-center p,.native-center small { font-size:13px; color:var(--muted); line-height:1.6; overflow-wrap:anywhere }
+.native-center article { padding:14px; background:var(--raised); margin-top:12px; border-radius:16px }
+.native-center article :is(strong,small) { display:block; overflow-wrap:anywhere }
+.native-center input { display:block; margin:12px 0; width:100%; font-size:16px }
+.native-center button,.native-player :is(select,button) { border:0; color:var(--accent); background:var(--accent-soft); padding:6px 10px; margin:2px; min-height:40px; font-size:14px; border-radius:18px }
 .native-player { display:grid; min-height:0; min-width:0; grid-template-rows:auto minmax(0,1fr) }
 .native-player header { overflow-x:auto; gap:2px; scrollbar-width:none }
 .native-player :is(select,button) { flex:none; font-size:12px; min-height:32px; padding:4px 8px; width:auto }
@@ -17,3 +17,4 @@
 .native-handle { touch-action:none; cursor:grab }
 #split-sheet .split-options { display:flex; flex-wrap:wrap }
 #split-sheet .split-options button { flex:1 0 44px }
+.native-center > select { width:100%; min-height:44px; margin:10px 0; padding:6px; font-size:16px; color:var(--text); background:var(--raised); border:1px solid var(--line); border-radius:10px }

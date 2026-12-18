@@ -17,7 +17,11 @@ from runtime import ROOT, AndroidRuntime, Catalog, execute
 
 async def main(targets):
     port = 18432
-    if len(targets) == 2 and targets[0] in ("--host-a", "--host-b"):
+    joint = len(targets) == 2 and targets[0] in ("--grid-a", "--grid-b")
+    if joint:
+        port = 18436 if targets[0] == "--grid-a" else 18437
+        targets = targets[1:]
+    elif len(targets) == 2 and targets[0] in ("--host-a", "--host-b"):
         port = 18433 if targets[0] == "--host-a" else 18434
         targets = targets[1:]
     elif targets and targets[0] == "--grid" and len(targets) > 1:
@@ -36,6 +40,9 @@ async def main(targets):
     secret = secrets.token_urlsafe(32)
     catalog.invite("loopback", secret, "control", list(catalog.slots()))
     server = application(manager, f"http://127.0.0.1:{port}", ROOT.parent / "web/dist")
+    if joint:
+        from peer_sites import site
+        server = site(manager, port == 18436)
     runner = web.AppRunner(server, access_log=None)
     await runner.setup()
     try:

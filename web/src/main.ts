@@ -541,8 +541,11 @@ const native = nativeWorkspace({
     navigate('workspace');
     split.restore({ids,ratio:50});
   },
-  open:(row,slot,restore)=>{
+  open:(row,slot,restore,origin,instanceId)=>{
     const id=row.id;
+    if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)) return;
+    const existing=panes.get(id);
+    if(existing && (existing.dataset.nativeOrigin!==origin || existing.dataset.nativeInstance!==instanceId)) return;
     if(!panes.has(id)){
       const pane=document.createElement('article');
       pane.className='pane';
@@ -556,7 +559,7 @@ const native = nativeWorkspace({
       split.drag(pane.querySelector<HTMLElement>('.native-handle')!,id);
       panes.set(id,pane);
       $('#panes').append(pane);
-      native.attach(pane,id);
+      native.attach(pane,instanceId,origin);
     }
     if(restore) return;
     navigate('workspace');

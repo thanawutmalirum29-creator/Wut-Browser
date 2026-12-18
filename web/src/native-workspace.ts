@@ -31,8 +31,8 @@ export async function hasReceiver():Promise<boolean> {
   finally { clearTimeout(timer); }
 }
 
-type State={mode:'control'|'view';slots:Slot[];instances:Instance[]};
-type Hooks={grid:(ids:string[])=>void;open:(row:Instance,slot:Slot,restore:boolean)=>void; changed:()=>void; notice:(text:string)=>void};
+type State={peers?:string[];mode:'control'|'view';slots:Slot[];instances:Instance[]};
+type Hooks={grid:(ids:string[])=>void;open:(row:Instance,slot:Slot,restore:boolean,origin:string,instanceId:string)=>void; changed:()=>void; notice:(text:string)=>void};
 const title=(slot:Slot,row:Instance)=>slot.app+' · '+row.name;
 const describe=(s:Slot)=>s.host+' · '+(s.vm || s.model)+' · Android '+s.user;
 const input=(label:string)=>{
@@ -41,22 +41,101 @@ const input=(label:string)=>{
   return field;
 };
 
+// One independent socket, key, invitation and set of players per broker.
+// Only the site's own authenticated catalog may offer another broker.
 export function nativeWorkspace(hooks:Hooks){
+  const sessions=new Map<string,ReturnType<typeof brokerSession>>();
+  let current=location.origin, profile='';
+  function show(origin=current){
+    if(!sessions.has(origin)) return;
+    current=origin;
+    for(const session of sessions.values()) session.dismiss();
+    sessions.get(origin)!.show([...sessions.keys()]);
+  }
+  function add(origin:string){
+    if(sessions.has(origin)) return;
+    const session=brokerSession(hooks,origin,show,discover);
+    sessions.set(origin,session);
+    session.profile(profile);
+  }
+  function discover(peers:string[]){
+    for(const peer of peers){
+      if(typeof peer!=='string') continue;
+      const local=location.protocol==='http:' && location.hostname==='127.0.0.1';
+      const url=receiverAddress(peer,local);
+      if(url && url===peer+'/#wut-native' && new URL(url).protocol===location.protocol) add(peer);
+    }
+    for(const session of sessions.values()) session.options([...sessions.keys()]);
+  }
+  add(location.origin);
+  return {
+    show:()=>show(),
+    connected:()=>[...sessions.values()].some(s=>s.connected()),
+    profile(id:string){
+      if(profile===id) return;
+      profile=id; current=location.origin;
+      for(const session of sessions.values()) session.profile(id);
+    },
+    attach(pane:HTMLElement,id:string,origin:string){
+      pane.dataset.nativeOrigin=origin;
+      pane.dataset.nativeInstance=id;
+      sessions.get(origin)!.attach(pane,id);
+    },
+    close(pane:HTMLElement){sessions.get(pane.dataset.nativeOrigin || '')?.close(pane);},
+    display(active:boolean){
+      const visible=(pane:HTMLElement)=>active && !pane.hidden && pane.dataset.launcherId===profile;
+      const count=[...sessions.values()].reduce((n,s)=>n+s.count(visible),0);
+      for(const session of sessions.values()) session.display(visible,count>4);
+    }
+  };
+}
+
+function brokerSession(hooks:Hooks,origin:string,switchTo:(origin:string)=>void,discover:(peers:string[])=>void){
+  const home=origin===location.origin;
   const dialog=document.createElement('dialog');
-  dialog.id='native-center';
+  dialog.className='native-center';
+  if(home) dialog.id='native-center';
+  const hosts=document.createElement('select');
+  hosts.setAttribute('aria-label','เลือกโฮสต์ Android');
+  hosts.hidden=true;
+  hosts.onchange=()=>switchTo(hosts.value);
+  function options(origins:string[]){
+    if(hosts.options.length===origins.length) return;
+    hosts.replaceChildren(...origins.map(item=>new Option(item,item)));
+    hosts.value=origin;
+    hosts.hidden=origins.length<2;
+  }
   dialog.setAttribute('aria-label','ชุดเกมและโฮสต์ Android');
   const head=document.createElement('header'), summary=document.createElement('strong');
   head.append(summary,button('ปิด',()=>dialog.close()));
   const note=document.createElement('p'), content=document.createElement('section');
   note.setAttribute('role','status');
-  dialog.append(head,note,content); document.body.append(dialog);
+  dialog.append(head,hosts,note,content); document.body.append(dialog);
   const players=new Map<HTMLElement,ReturnType<typeof nativePlayer>>();
   let ws:WebSocket|undefined, state:State|undefined;
   let retry=0, ping=0, latency=0, profile='', lastSignature='';
   let credential='';
-  const pin=(id:string)=>'wut.native.v1.'+profile+'.'+id;
+  const scope=()=>home?profile:profile+'|'+origin;
+  const pin=(id:string)=>'wut.native.v1.'+scope()+'.'+id;
+  // A cloned catalog can have the same instance UUID on two brokers. The
+  // secondary receives a distinct, persistent local ID for saved layouts.
+  const aliases=new Map<string,string>();
+  function tabId(id:string){
+    if(home) return id;
+    const key=pin(id);
+    let alias=aliases.get(key);
+    if(!alias){
+      try { alias=localStorage.getItem(key) || ''; } catch { /* memory only */ }
+      if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(alias || '')) alias=crypto.randomUUID();
+      aliases.set(key,alias!);
+    }
+    return alias!;
+  }
+  function mount(row:Instance,slot:Slot,restore:boolean){
+    hooks.open({...row,id:tabId(row.id)},slot,restore,origin,row.id);
+  }
   function remember(id:string,value:boolean){
-    try { if(value) localStorage.setItem(pin(id),'1'); else localStorage.removeItem(pin(id)); }
+    try { if(value) localStorage.setItem(pin(id),home?'1':tabId(id)); else localStorage.removeItem(pin(id)); }
     catch { /* Live tabs remain usable without local storage. */ }
   }
   const send:Send=data=>{
@@ -70,7 +149,7 @@ export function nativeWorkspace(hooks:Hooks){
     lastSignature='';
   }
   function connect(){
-    const socket=ws=new WebSocket(new URL('/native',location.origin.replace(/^http/,'ws')));
+    const socket=ws=new WebSocket(new URL('/native',origin.replace(/^http/,'ws')));
     socket.binaryType='arraybuffer';
     socket.onclose=e=>{
       if(ws!==socket) return;
@@ -94,7 +173,7 @@ export function nativeWorkspace(hooks:Hooks){
       }
       const data=JSON.parse(e.data);
       if(data.op==='challenge'){
-        void proof(profile,data.nonce).then(device=>{
+        void proof(scope(),data.nonce).then(device=>{
           if(ws!==socket || socket.readyState!==WebSocket.OPEN) return;
           send({token:credential,...device});
           ping=window.setInterval(()=>send({op:'ping',time:performance.now()}),1000);
@@ -106,17 +185,18 @@ export function nativeWorkspace(hooks:Hooks){
         const restore=!state;
         state=data as State;
         if(restore){
+          if(home && Array.isArray(state.peers)) discover(state.peers);
           // Pins are opaque. Rebuild panes only from a newly authorized catalog.
           for(const row of state.instances) {
             let pinned=false;
-            try { pinned=localStorage.getItem(pin(row.id))==='1'; } catch { /* session only */ }
-            if(pinned) hooks.open(row,state.slots.find(s=>s.id===row.slot)!,true);
+            try { pinned=localStorage.getItem(pin(row.id))===(home?'1':tabId(row.id)); } catch { /* session only */ }
+            if(pinned) mount(row,state.slots.find(s=>s.id===row.slot)!,true);
           }
           hooks.changed();
         }
         let changed=false;
         for(const [pane,player] of players){
-          const row=state.instances.find(i=>i.id===pane.dataset.tabId && profile===pane.dataset.launcherId);
+          const row=state.instances.find(i=>i.id===pane.dataset.nativeInstance && profile===pane.dataset.launcherId);
           player.state(row,state.mode==='control');
           if(row){
             const caption=title(state.slots.find(s=>s.id===row.slot)!,row);
@@ -140,7 +220,7 @@ export function nativeWorkspace(hooks:Hooks){
       } else if(data.op==='error'){
         const error='ทำรายการไม่ได้ ตรวจสิทธิ์ การเชื่อมต่อ และสถานะจอ';
         if(dialog.open) note.textContent=error; else hooks.notice(error);
-        for(const [pane,player] of players) if(pane.dataset.tabId===data.id) player.failed();
+        for(const [pane,player] of players) if(pane.dataset.nativeInstance===data.id) player.failed();
       }
     };
   }
@@ -151,7 +231,7 @@ export function nativeWorkspace(hooks:Hooks){
     if(state.mode==='control' && !['starting','running','hidden'].includes(row.status))
       send({op:'start',id:row.id,run:row.run});
     remember(row.id,true);
-    hooks.open(row,state.slots.find(s=>s.id===row.slot)!,false);
+    mount(row,state.slots.find(s=>s.id===row.slot)!,false);
   }
 
   function edit(slot:Slot,row?:Instance){
@@ -178,7 +258,7 @@ export function nativeWorkspace(hooks:Hooks){
     if(!state){
       if(!rebuild) return;
       summary.textContent='เชื่อมต่อโฮสต์ Android';
-      note.textContent=credential?'กำลังเชื่อมต่อ…':'ตรวจสอบโฮสต์ '+location.origin+' ก่อนใส่รหัสที่เจ้าของออกให้เครื่องนี้';
+      note.textContent=credential?'กำลังเชื่อมต่อ…':'ตรวจสอบโฮสต์ '+origin+' ก่อนใส่รหัสที่เจ้าของออกให้เครื่องนี้';
       const field=input('รหัสเครื่องรับ');
       field.type='password';
       const connectButton=button('เชื่อมต่อ',()=>{
@@ -200,9 +280,9 @@ export function nativeWorkspace(hooks:Hooks){
         dialog.close();
         for(const row of available) {
           remember(row.id,true);
-          hooks.open(row,slots.find(s=>s.id===row.slot)!,true);
+          mount(row,slots.find(s=>s.id===row.slot)!,true);
         }
-        hooks.grid(available.map(row=>row.id));
+        hooks.grid(available.map(row=>tabId(row.id)));
       }));
       for(const slot of slots){
         const row=instances.find(i=>i.slot===slot.id);
@@ -247,24 +327,27 @@ export function nativeWorkspace(hooks:Hooks){
     }
   }
 
-  function show(){
-    for(const player of players.values()) player.release();
+  function show(origins:string[]){
+    options(origins);
     lastSignature='';draw();dialog.showModal();
   }
   window.addEventListener('blur',()=>players.forEach(player=>player.release()));
   window.addEventListener('pagehide',()=>{disconnect();dialog.close();});
   return {
-    show,
+    show,options,
+    dismiss(){
+      for(const player of players.values()) player.release();
+      if(dialog.open) dialog.close();
+    },
     connected:()=>!!credential,
     profile(id:string){ if(profile!==id){disconnect();dialog.close();profile=id;} },
-    attach(pane:HTMLElement,id:string){players.set(pane,nativePlayer(pane,id,send,show));},
+    attach(pane:HTMLElement,id:string){players.set(pane,nativePlayer(pane,id,send,()=>switchTo(origin)));},
     close(pane:HTMLElement){
-      if(players.has(pane)) remember(pane.dataset.tabId!,false);
+      if(players.has(pane)) remember(pane.dataset.nativeInstance!,false);
       players.get(pane)?.close();players.delete(pane);
     },
-    display(active:boolean){
-      const visible=(pane:HTMLElement)=>active && !pane.hidden && pane.dataset.launcherId===profile;
-      const large=[...players.keys()].filter(visible).length>4;
+    count(visible:(pane:HTMLElement)=>boolean){return [...players.keys()].filter(visible).length;},
+    display(visible:(pane:HTMLElement)=>boolean,large:boolean){
       for(const [pane,player] of players) player.show(visible(pane),large);
     },
   };
