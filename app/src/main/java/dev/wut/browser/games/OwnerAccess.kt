@@ -95,11 +95,19 @@ internal object OwnerAccess {
         check(run(listOf("/system/bin/am", "start-user", "-w", user.toString())).exit == 0)
     }
     internal fun unsupportedClone(result: CommandResult): Boolean {
-        if (result.exit <= 0 || result.output.contains("Success:")) return false
+        if (result.exit <= 0 || result.output.contains("Success:", ignoreCase = true)) return false
         val line = result.output.lowercase()
-        if (listOf("denied", "permission", "securityexception", "restricted", "not allowed", "not permitted")
+        if (listOf("denied", "permission", "securityexception", "restricted", "not allowed", "not permitted",
+                "policy", "forbidden", "disallowed", "maximum user limit")
                 .any { it in line }) return false
-        return line.startsWith("error: couldn't create user") ||
+        // AOSP reports a per-type quota as ServiceSpecificException, followed
+        // by "couldn't create User". Only AUTO may try a *different* user
+        // type, after confirming that the user inventory did not change.
+        val clone = "android.os.usertype.profile.clone"
+        val typeFull = line.startsWith("error: android.os.servicespecificexception: ") &&
+            ("cannot add more profiles of type $clone for user 0 " in line ||
+             "cannot add more users of type $clone. maximum number of that type already exists." in line)
+        return typeFull || line.startsWith("error: couldn't create user") ||
             line.startsWith("error: cannot create user") ||
             ("unknown option" in line && "--user-type" in line) ||
             ("android.os.usertype.profile.clone" in line &&

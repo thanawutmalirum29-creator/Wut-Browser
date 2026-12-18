@@ -24,6 +24,7 @@ object CloneProbe {
                 user
             }) { System.err.println("Prepared $it Counter copies") }
         }
+        System.err.println("Counter batch complete=${result.completed} incomplete=${result.incomplete != null}")
         check(result.completed == count && ids.size == count) { "Incomplete Counter batch: $result" }
         println("WUT_PROFILE=" + ids.joinToString(","))
     }

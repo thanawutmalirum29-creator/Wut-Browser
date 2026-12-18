@@ -110,6 +110,20 @@ class GameManagerTest {
             CommandResult(1,"Error: inaccessible service"))) assertFalse(OwnerAccess.unsupportedClone(response))
     }
 
+    @Test fun cloneQuotaIsDistinctFromSystemLimitsAndUserRestrictions() {
+        val prefix = "Error: android.os.ServiceSpecificException: "
+        val suffix = " (code 6)\nError: couldn't create User."
+        val clone = "android.os.usertype.profile.CLONE"
+        fun rejected(message: String) = OwnerAccess.unsupportedClone(CommandResult(1, prefix + message + suffix))
+        assertTrue(rejected("Cannot add more profiles of type $clone for user 0"))
+        assertTrue(rejected("Cannot add more users of type $clone. Maximum number of that type already exists."))
+        assertFalse(rejected("Cannot add more profiles of type $clone for user 10"))
+        assertFalse(rejected("Cannot add more profiles of type android.os.usertype.profile.MANAGED for user 0"))
+        assertFalse(rejected("Cannot add user. Maximum user limit is reached."))
+        assertFalse(rejected("Cannot add more profiles of type $clone for user 0 (blocked by policy)"))
+        assertFalse(rejected("Cannot add more profiles of type $clone for user 0 success: id 12"))
+    }
+
     @Test fun fallbackRequiresExplicitRefusalAndAnUnchangedInventory() {
         for (withChange in listOf(false,true)) {
             var updated = ""
