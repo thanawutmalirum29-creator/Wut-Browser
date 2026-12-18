@@ -6,14 +6,14 @@ permissions:
   contents: read
 jobs:
   manager-device:
-    if: contains(github.event.head_commit.message, '[manager]') || contains(github.event.head_commit.message, '[wolvesville]') || contains(github.event.head_commit.message, '[manager-17]')
+    if: contains(github.event.head_commit.message, '[manager-legacy]') || contains(github.event.head_commit.message, '[manager]') || contains(github.event.head_commit.message, '[wolvesville]') || contains(github.event.head_commit.message, '[manager-17]')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       max-parallel: 7
       matrix:
-        api: ${{ fromJSON(contains(github.event.head_commit.message, '[manager]') && '["30","31","33","34","35","36","37.0"]' || '["37.0"]') }}
+        api: ${{ fromJSON(contains(github.event.head_commit.message, '[manager-legacy]') && '["26","28","29"]' || contains(github.event.head_commit.message, '[manager]') && '["30","31","33","34","35","36","37.0"]' || '["37.0"]') }}
     env:
       OFFICIAL_HOST_SMOKE: ${{ contains(github.event.head_commit.message, '[wolvesville]') && matrix.api == '37.0' }}
       MANAGER_API: ${{ matrix.api }}
@@ -39,6 +39,11 @@ jobs:
           mkdir -p app/src/debug/java/dev/wut/browser/games
           cp native/tests/CloneProbe.kt app/src/debug/java/dev/wut/browser/games/
           bash gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
+          # This local test fixture normally targets Android 11+ for
+          # private displays. Use the same simple launcher UI on API 26–29.
+          if (( ${MANAGER_API%%.*} < 30 )); then
+            sed -i 's/android:minSdkVersion="30"/android:minSdkVersion="26"/' native/fixture/AndroidManifest.xml
+          fi
           bash native/build.sh
       - name: Verify owner controls and debug install-over
         run: |

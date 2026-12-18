@@ -28,6 +28,11 @@ grep -F 'OK (1 test)' "$RUNNER_TEMP/manager-test"
 "${device[@]}" install --no-incremental -r app/build/outputs/apk/debug/app-debug.apk
 "${device[@]}" shell run-as dev.wut.browser cat shared_prefs/android-game-settings.xml |
   grep 'height/.*dev.wut.fixture.*480'
+if (( ${MANAGER_API%%.*} < 30 )); then
+  echo "System launch, owner UI and debug install-over only. Private display and SU not exercised."
+  [[ "$("${device[@]}" shell getenforce | tr -d '\r')" == Enforcing ]]
+  exit 0
+fi
 WUT_COUNTER_DIAGNOSTICS=1 timeout 420 python native/tests/manager_copies.py
 # AOSP userdebug root is optional and used only by the separate monitor.
 if [[ "$("${device[@]}" shell getprop ro.build.type | tr -d '\r')" == userdebug ]] &&

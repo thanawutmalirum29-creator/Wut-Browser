@@ -8,7 +8,7 @@ case "${GITHUB_JOB:-}/${1:-}" in
   manager-device/manager)
     [[ ${GITHUB_REF:-} == refs/heads/work/game-diagnostics ]]
     api=${MANAGER_API:?}
-    [[ $api =~ ^(30|31|33|34|35|36|37.0)$ ]]
+    [[ $api =~ ^(26|28|29|30|31|33|34|35|36|37[.]0)$ ]]
     suite=native/tests/game-manager.sh ;;
   android-app/menu)
     [[ ${GITHUB_REF:-} == refs/heads/work/native-multi-instance ]]
