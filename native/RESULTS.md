@@ -7,7 +7,26 @@
 - [50304548845](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304548845) ที่ `fdec8ceeb5ebe4dab33e087c359aa4e2e210abdd` ผ่านบน KVM, Android 11, 8 AVD × 2 โปรไฟล์ CPU และ RAM ของแต่ละคู่ใช้ร่วมกัน ทดสอบ Counter พร้อมกัน **16 ชุดถึง broker** ผ่านการอ่าน marker จากภาพครบทุกจอ สองนิ้ว กดปุ่ม ปล่อย ย่อและพักภาพแยกกัน ช่วงวัด 15 วินาที JPEG 240p เป้า 5 FPS ได้ 3.53–3.93 FPS ต่อชุด หยุด 0/16 ไม่มีช่วงขาดเกิน 5 วินาที ไม่พบ Interrupted เริ่มชุดแรกใหม่แล้ว marker กับยอดแตะคงเดิม อีก 15 ชุดมี launch เดิมและ frames เพิ่ม รองรับระบุ UID 0/16 จึงใช้การควบคุมได้เฉพาะ Counter ที่ตรวจ APK ตรงแล้ว ยังไม่ยืนยันสาเหตุของภาพขาดชุด 6 และ 14 ในรอบก่อน
 - [50304953815](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50304953815) ที่ `472863eda9fe0e7433f1e3ddfd8c198ad1d1ec8a` บิลด์สำเร็จ แต่ตัวเปิด Emulator เรียก `input keyevent 82` ก่อนบริการ input พร้อม ได้ exit 20 จึงยังไม่เข้า receiver-ui.sh [989074c](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50306239775) เปลี่ยนเป็นเปิด AVD เปล่าเอง รอ input, settings, package และ device_provisioned พร้อมติดกันก่อนเข้าทดสอบ
 
-## รับช่วงจาก cc52062 · 18 ธันวาคม 2569
+## หลักฐานหลังรับช่วง
+
+[ตัวเลขรายจอพร้อม SHA ของซอร์สและไฟล์ทดสอบ](counter-scale.json) คัดจาก log ของงานที่สำเร็จบน Ubuntu 24.04 และ KVM ไม่มี token, APK, ภาพหน้าจอหรือ userdata ค่า FPS ที่ broker วัด JPEG ช่วง 15 วินาที แยกจากจำนวนภาพที่เครื่องรับถอดรหัสและเทียบ marker ได้ในช่วงประมาณ 10 วินาทีต่อเอนจิน ขนาดหน้าต่างทดสอบ iPad Pro 11 แนวนอนบน Linux
+
+| ซอร์สและผล Actions | จำนวนและรูปแบบ | broker | Chromium | WebKit |
+| --- | --- | --- | --- | --- |
+| [22810f3](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50306659026) | 16 ชุด / 8 AVD | 3.67–4.07 FPS | 35–41 ภาพต่อจอ ห่างสูงสุด 618 ms | 13–17 ภาพต่อจอ ห่างสูงสุด 1,277 ms |
+| [ec4dc50](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50307610526) | 18 ชุด / 9 AVD | 3.60–4.00 FPS | 31–41 ภาพต่อจอ ห่างสูงสุด 766 ms | 14–17 ภาพต่อจอ ห่างสูงสุด 1,358 ms |
+
+ทั้งสองรอบใช้ Android 11 เครื่องละ user 0 กับ managed profile รหัสภาพตรงครบทุกจอ ช่วงวัดไม่มีจอหยุด ไม่มีช่องว่างเกิน 5 วินาทีที่ broker ผ่านการเริ่มใหม่เฉพาะชุดแรก ส่วนการแตะที่เครื่องรับเพิ่มยอดเฉพาะชุดสุดท้าย การควบคุม Android 11 จำกัดเฉพาะ APK ทดสอบที่ตรวจตรงทุกไบต์ ไม่มีผลเกมหรือ hardware encoder จากตารางนี้
+
+- [b352753](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50307059969) ผ่าน Android 15 บน KVM สอง AVD ระบุ UID ได้ 2/2 ตัด transport ด้วย `adb -s emulator-5554 reconnect` กู้จอผ่านสิทธิ์เดิมทั้ง Chromium (WebRTC) และ WebKit (JPEG) marker กับยอดแตะเดิม ไม่ส่งอินพุตซ้ำ อีกจอมี launch เดิมและ frames เพิ่ม ตรวจการปิด bridge แล้วเปิดเองแยกต่างหาก ทั้งสองเอนจินผ่านการหยุด broker แรกในสองหน้า PWA บน loopback งาน Windows 2025 ผ่าน Electron ใน Local partition กับ **ภาพจำลอง** 18 จอและพักเฉพาะจอแรก
+- [30567e5](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50307465795) ผ่าน Counter 1/2/4 ชุด Android 11, ปิดบัง FLAG_SECURE และหยุดภาพกับอินพุตเมื่อดับจอ ตัวอ่านแยกอ่าน zRAM 77,824 ไบต์แล้วปิดได้ ไม่พบ GPU ที่รองรับ ใช้ AOSP su สร้าง managed profile บน AVD แรกและ shell บน AVD ที่สอง ติดตั้งด้วยสิทธิ์ shell เท่านั้น ADB เป็น UID 2000 และ SELinux Enforcing
+- [3972bdf](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50308144241) ยืนยัน Electron Linux แสดงรหัสภาพ Counter จอแรกตรงกับข้อมูลจริง Chromium กู้ ADB ได้ แต่ WebKit บน Android 11 ไม่พบสถานะค้างปุ่มในเวลาที่กำหนดก่อนถึงขั้นตรวจสอง broker แก้ใน cd5e0b6 ให้แสดงภาพเมื่อ broker ยืนยันสตรีมปัจจุบัน และตรวจการแตะกับ focus ก่อนค้างปุ่มครั้งเดียว
+- [b44ca5b](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50308560079) พบเฟรมตรวจ marker ไม่ผ่านระหว่างกลับจาก task ต่าง UID [cff443d](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50309222605) ต้องเห็นสิทธิ์ต่อเนื่องอย่างน้อย 1.5 วินาทีและ 3 ตัวอย่างก่อนส่งภาพและอินพุตอีกครั้ง ผ่านการบังภาพและป้องกันการแตะข้าม task รอบนี้หยุดที่ Android ปฏิเสธ stop-user ของโปรไฟล์ในกลุ่ม user ปัจจุบัน ไม่มีข้อสรุปว่าปิดบังหน้าต่างได้ทุกชนิด
+- เมนู Android [989074c](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50306239775) บริการ power และ window หายไปหลังบูต [49615a5](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50307196001) พบ system_server เริ่มใหม่หลายครั้งและ SQLiteFullException จึงกำหนดพื้นที่ข้อมูล 6 GiB บน AVD ใหม่เฉพาะงานทดสอบใน 32558f0
+- Cloud Linux ที่ 3972bdf ทดสอบสอง broker จำลองใช้ UUID ซ้ำในผังเดียวบน Chromium และ WebKit ผ่านการแยกกุญแจ เปลี่ยนแนวจอ ปิด broker แรก แล้วรับอินพุตเฉพาะอีกจอ ผ่าน test:tabs, test:browser 130 ข้อ, test:storage, test:pwa-compat 172 ข้อบน Chromium กับ Firefox และ 87 ข้อบน WebKit 26.5, test:pwa ผ่านเกณฑ์เดิม Firefox เฉพาะกรณี offlineWithRouting รายงาน failed ส่วน offlineWithoutRouting และ originUnavailable ผ่าน
+- WebKit ขนาด 844×390 เคยตีความการแตะช่อง URL เป็นกดปิดหน้าต่างหลังคีย์บอร์ดเปลี่ยนผัง แก้ใน 32558f0 ตรวจตำแหน่งเริ่มกดก่อนปิด `ipad-launcher.mjs` ผ่าน 6 ขนาดทั้ง WebKit และ Chromium ใช้ HTML ทดสอบแบบออฟไลน์แทนเว็บเกมเท่านั้น
+
+## ประวัติรับช่วงจาก cc52062 · 18 ธันวาคม 2569
 
 ใช้เฉพาะ Emulator และการตรวจสั้นตามขอบเขตที่เจ้าของปรับระหว่างพัฒนา ข้ามเครื่องจริงและ 30/60/120 นาที [งานเก่าที่เริ่มก่อนเปลี่ยนขอบเขต](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50297543331) สั่งยกเลิกผ่าน GitHub ไม่สำเร็จ (HTTP 403) ไม่รอและไม่นำผลมานับ ถอดตัวเลือกทดสอบยาวใน workflow ของสาขานี้แล้ว
 
