@@ -10,7 +10,7 @@ for part in android fixture cover; do
   rm -rf "$dst"
   mkdir -p "$dst/classes"
   javac -encoding UTF-8 --release 11 -classpath "$platform" -d "$dst/classes" "$part"/*.java
-  "$tools/d8" --min-api 30 --lib "$platform" --output "$dst" "$dst"/classes/dev/wut/*/*.class
+  "$tools/d8" --min-api 26 --lib "$platform" --output "$dst" "$dst"/classes/dev/wut/*/*.class
 done
 # Digests bind both the shell command and the Android 11 Counter exception.
 # A rebuild with identical tools, classes and local test key should keep them.

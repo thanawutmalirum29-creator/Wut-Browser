@@ -90,8 +90,8 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
                     "เฉพาะเครื่องใหม่เครื่องแรกที่สแกนจะได้สิทธิ์จนกว่าจะยกเลิก เก็บ QR เป็นความลับ เครื่องนั้นจะเห็นข้อมูลในแอปที่เลือกและทำรายการแทนคุณได้ถ้าเปิดการควบคุม"))
                 else Text(t("Match the device code. It can see the selected app windows, including your data. Control allows it to open apps and act as you. Choose only trusted apps and devices.",
                     "ตรวจรหัสให้ตรงกับเครื่องรับ ผู้รับเห็นข้อมูลในหน้าต่างแอปที่เลือก ถ้าเปิดสิทธิ์ควบคุม ผู้รับจะเปิดแอปและทำรายการแทนคุณได้ เลือกเฉพาะแอปและเครื่องที่ไว้ใจ"))
-                Text(t("Control includes taps, holds and drags on visible games. Keep the game in front. Locking the screen pauses sharing.",
-                    "สิทธิ์ควบคุมรวมถึงการแตะ กดค้าง และลากในเกมที่อยู่ด้านหน้า ล็อกจอเพื่อพักการแชร์"),
+                Text(t("Control includes touch and replacing text in focused, non-sensitive fields. The receiver keyboard temporarily hides the host keyboard. Keep the game in front. Locking the screen pauses sharing.",
+                    "ควบคุมได้ทั้งการแตะและแทนที่ข้อความในช่องปกติที่เลือก แป้นพิมพ์จะอยู่ที่เครื่องรับและซ่อนบนโฮสต์ชั่วคราว ล็อกจอเพื่อพักการแชร์"),
                     style = MaterialTheme.typography.bodySmall)
                 if (!first) Toggle(t("Remember until revoked", "จำสิทธิ์จนกว่าจะหยุดแชร์"),rememberDevice) { rememberDevice = it }
                 if (rememberDevice) Text(t("Locking pauses access. Stop from the notification.",

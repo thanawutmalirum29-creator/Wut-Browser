@@ -19,29 +19,102 @@ internal class AppShare(
     private val lease = PeerWire.token()
     private val ids = apps.keys.associateBy { PeerWire.token() }
     private val expires = if (remembered) Long.MAX_VALUE else now() + 30 * 60_000
-    private var streamUntil = 0L
-    private var selected: String? = null
-    private var stream: String? = null
-    // Local owner UI only. Never expose package names in a peer response.
-    val requestedApp get() = selected?.takeIf { stream != null && now() < streamUntil && active }
-    // A new screenshot can reach the host while the receiver is still touching
-    // the previous image. Accept those two frames only, and consume both together.
-    private var frames = emptyList<AppImage>()
-    private var revision = 0
-    private fun invalidate() {
-        revision++
-        frames = emptyList()
-    }
-    private var nextCapture = 0L
-    private var capturing = false
+    // The accessibility path owns one foreground window. Native endpoints
+    // each own their stream, in-flight capture and two consumable frame tokens.
+    private val streams = mutableMapOf<String, Stream>()
     private var stopped = false
     val active: Boolean get() = !stopped && now() < expires && windows.ready
+    val native get() = windows.independent
     val mode get() = if (control) "control" else "view"
+    val requestedApp get() = streams[""]?.requestedApp
+
+    private inner class Stream {
+        private var streamUntil = 0L
+        private var selected: String? = null
+        private var stream: String? = null
+        // Local owner UI only. Never expose package names in a peer response.
+        val requestedApp get() = selected?.takeIf { stream != null && now() < streamUntil && active }
+        // A new screenshot can reach the host while the receiver is still touching
+        // the previous image. Accept those two frames only, and consume both together.
+        private var frames = emptyList<AppImage>()
+        private var revision = 0
+        private fun invalidate() {
+            revision++
+            frames = emptyList()
+        }
+        private var nextCapture = 0L
+        private var capturing = false
+        suspend fun dispatch(pkg: String, action: String, body: JSONObject, req: PeerGrants.Request, grants: PeerGrants): JSONObject {
+            if (action == "open") {
+                invalidate()
+                stream = null
+                if (control) windows.open(pkg)
+                selected = pkg
+                stream = PeerWire.token()
+                streamUntil = minOf(expires, now() + 90_000)
+                return JSONObject().put("stream", stream).put("maxEdge",960)
+            }
+            require(selected == pkg && body.getString("stream") == stream)
+            if (action == "leave") {
+                invalidate()
+                stream = null
+                if (!native) windows.end()
+                return JSONObject()
+            }
+            require(now() < streamUntil)
+            if (action == "input") {
+                require(control)
+                val frame = requireNotNull(frames.firstOrNull { it.token == body.getString("frame") })
+                require(now() - frame.time in 0..4500)
+                if (body.optString("kind") == "text") {
+                    val editor = frame.editor
+                    require(editor != null && editor == body.getString("editor"))
+                    val text = body.get("text") as String
+                    require(text.length <= 512 && text.none { it.isISOControl() })
+                    invalidate()
+                    return JSONObject().put("accepted", windows.write(pkg, frame, text))
+                }
+                val touch = AppTouch.parse(body)
+                invalidate()
+                return JSONObject().put("accepted", windows.act(pkg,frame,touch))
+            }
+            require(action == "frame")
+            val maxEdge = if (body.has("maxEdge")) body.get("maxEdge") as Int else 960
+            require(maxEdge in listOf(144,240,360,480,720,960))
+            if (capturing || now() < nextCapture) return JSONObject().put("state","wait")
+            capturing = true
+            val current = stream
+            val beforeCapture = revision
+            try {
+                nextCapture = now() + 500
+                val frame = windows.capture(pkg,maxEdge)
+                grants.authorize(req)
+                requireLive()
+                require(current == stream)
+                if (frame == null) {
+                    invalidate()
+                    return JSONObject().put("state","hidden")
+                        .put("reason", if (windows.protectedWindow) "protected" else "background")
+                }
+                if (revision != beforeCapture) return JSONObject().put("state","wait")
+                if (control && frame.editor != null && body.optBoolean("keyboard"))
+                    windows.useReceiverKeyboard(pkg, frame.editor)
+                val previous = frames.firstOrNull()?.takeIf {
+                    it.window == frame.window && it.width == frame.width && it.height == frame.height &&
+                        it.left == frame.left && it.top == frame.top && now() - it.time in 0..4500
+                }
+                frames = listOfNotNull(frame.copy(jpeg = ""), previous)
+                streamUntil = minOf(expires, now() + 90_000)
+                return JSONObject().put("state","ready").put("jpeg",frame.jpeg).put("frame",frame.token)
+                    .put("editor", frame.editor?.takeIf { control })
+            } finally { capturing = false }
+        }
+    }
 
     fun stop() {
+        if (!stopped) windows.end()
         stopped = true
-        invalidate()
-        stream = null
+        streams.clear()
     }
 
     private fun requireLive() {
@@ -57,7 +130,7 @@ internal class AppShare(
         if (action == "list") {
             val rows = JSONArray()
             ids.forEach { (id, pkg) -> rows.put(JSONObject().put("id", id).put("name", apps.getValue(pkg)).put("tab", tabs[pkg])) }
-            return JSONObject().put("lease", lease).put("mode", mode).put("apps", rows)
+            return JSONObject().put("independent", native).put("lease", lease).put("mode", mode).put("apps", rows)
         }
         require(body.getString("lease") == lease)
         val pkg = requireNotNull(ids[body.getString("app")])
@@ -67,66 +140,22 @@ internal class AppShare(
             grants.authorize(req)
             requireLive()
         }
-        if (action == "open") {
-            invalidate()
-            stream = null
-            if (control) windows.open(pkg)
-            selected = pkg
-            stream = PeerWire.token()
-            streamUntil = minOf(expires, now() + 90_000)
-            return JSONObject().put("stream", stream).put("maxEdge",960)
-        }
-        require(selected == pkg && body.getString("stream") == stream)
-        if (action == "leave") {
-            invalidate()
-            stream = null
-            return JSONObject()
-        }
-        require(now() < streamUntil)
-        if (action == "input") {
-            require(control)
-            val frame = requireNotNull(frames.firstOrNull { it.token == body.getString("frame") })
-            require(now() - frame.time in 0..4500)
-            val touch = AppTouch.parse(body)
-            invalidate()
-            return JSONObject().put("accepted", windows.act(pkg,frame,touch))
-        }
-        require(action == "frame")
-        val maxEdge = if (body.has("maxEdge")) body.get("maxEdge") as Int else 960
-        require(maxEdge in listOf(144,240,360,480,720,960))
-        if (capturing || now() < nextCapture) return JSONObject().put("state","wait")
-        capturing = true
-        val current = stream
-        val beforeCapture = revision
-        try {
-            nextCapture = now() + 500
-            val frame = windows.capture(pkg,maxEdge)
-            grants.authorize(req)
-            requireLive()
-            require(current == stream)
-            if (frame == null) {
-                invalidate()
-                return JSONObject().put("state","hidden")
-                    .put("reason", if (windows.protectedWindow) "protected" else "background")
-            }
-            if (revision != beforeCapture) return JSONObject().put("state","wait")
-            val previous = frames.firstOrNull()?.takeIf {
-                it.window == frame.window && it.width == frame.width && it.height == frame.height &&
-                    it.left == frame.left && it.top == frame.top && now() - it.time in 0..4500
-            }
-            frames = listOfNotNull(frame.copy(jpeg = ""), previous)
-            streamUntil = minOf(expires, now() + 90_000)
-            return JSONObject().put("state","ready").put("jpeg",frame.jpeg).put("frame",frame.token)
-        } finally { capturing = false }
+        val key = if (native) pkg else ""
+        return streams.getOrPut(key) { Stream() }.dispatch(pkg, action, body, req, grants)
     }
 }
 
 internal data class AppImage(
     val window: Int, val width: Int, val height: Int, val time: Long,
-    val jpeg: String, val token: String = PeerWire.token(), val left: Int = 0, val top: Int = 0
+    val jpeg: String, val token: String = PeerWire.token(), val left: Int = 0, val top: Int = 0,
+    val editor: String? = null, val generation: Long = 0
 )
 
 internal interface AppWindows {
+    val independent: Boolean get() = false
+    fun end() {}
+    fun useReceiverKeyboard(pkg: String, key: String) {}
+    suspend fun write(pkg: String, frame: AppImage, text: String): Boolean = false
     val ready: Boolean
     val protectedWindow: Boolean get() = false
     fun open(pkg: String)

@@ -10,6 +10,14 @@ class AppShareTest {
     private val grants = PeerGrants { now }
     private val device = PeerGrants.Device(PeerWire.token(),"tablet",now).also { grants.devices[it.handle] = it }
     private val windows = object : AppWindows {
+        override var independent = false
+        var editor: String? = null
+        var writes = 0
+        override suspend fun write(pkg: String, frame: AppImage, text: String): Boolean {
+            if (editor == null || editor != frame.editor) return false
+            writes++
+            return true
+        }
         var edge = 0
         var opened = 0
         var pressed = 0
@@ -17,15 +25,15 @@ class AppShareTest {
         override var ready = true
         override var protectedWindow = false
         var visible = true
-        override fun open(pkg: String) { assertEquals("my.app",pkg); opened++ }
+        override fun open(pkg: String) { if (!independent) assertEquals("my.app",pkg); opened++ }
         override suspend fun capture(pkg: String, maxEdge: Int): AppImage? {
             edge = maxEdge
             delayed?.await()
             if (!visible || protectedWindow) return null
-            return AppImage(1,120,320,now,"image")
+            return AppImage(1,120,320,now,"image", editor = editor)
         }
         override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
-            assertEquals("my.app",pkg)
+            if (!independent) assertEquals("my.app",pkg)
             pressed++
             return true
         }
@@ -173,5 +181,59 @@ class AppShareTest {
         assertEquals(2,windows.opened)
         now += 30*60_000
         assertTrue(runCatching { send("list") }.isFailure)
+    }
+
+    @Test fun receiverTextIsBoundToTheLiveEditorAndNeverCheckpointed() = runBlocking {
+        val editor = PeerWire.token()
+        windows.editor = editor
+        open()
+        base.put("kind", "text").put("editor", editor).put("text", "ทดสอบ Example")
+        assertTrue(send("input").getBoolean("accepted"))
+        assertTrue(runCatching { send("input") }.isFailure)
+        assertFalse(grants.checkpoint().toString().contains("Example"))
+        now += 600
+        val next = send("frame")
+        assertEquals(editor, next.getString("editor"))
+        base.put("frame",next.getString("frame")).put("editor",PeerWire.token())
+        assertTrue(runCatching { send("input") }.isFailure)
+        base.put("editor",editor).put("text","x".repeat(513))
+        assertTrue(runCatching { send("input") }.isFailure)
+        windows.editor = null
+        base.put("text","x")
+        assertFalse(send("input").getBoolean("accepted"))
+        windows.editor = editor
+        permission = share(false)
+        open()
+        now += 600
+        assertFalse(send("frame").has("editor"))
+        base.put("kind","text")
+        assertTrue(runCatching { send("input") }.isFailure)
+        assertEquals(1,windows.writes)
+    }
+
+    @Test fun independentCopiesDoNotReplaceEachOthersStreamOrInput() = runBlocking {
+        windows.independent = true
+        permission = AppShare(device.handle,mapOf("my.app" to "Game #0","copy" to "Game #1"),true,windows) { now }
+        val list = send("list")
+        assertTrue(list.getBoolean("independent"))
+        base.put("lease",list.getString("lease"))
+        val ids = List(2) { list.getJSONArray("apps").getJSONObject(it).getString("id") }
+        val streams = ids.map {
+            base.put("app",it)
+            send("open").getString("stream")
+        }
+        val frames = ids.mapIndexed { i,id ->
+            base.put("app",id).put("stream",streams[i])
+            send("frame").getString("frame")
+        }
+        base.put("x",.2).put("y",.2).put("kind","tap").put("frame",frames.first())
+        assertTrue(runCatching { send("input") }.isFailure)
+        base.put("frame",frames.last())
+        assertTrue(send("input").getBoolean("accepted"))
+        send("leave")
+        base.put("app",ids.first()).put("stream",streams.first()).put("frame",frames.first())
+        assertTrue(send("input").getBoolean("accepted"))
+        permission.stop()
+        assertTrue(runCatching { send("frame") }.isFailure)
     }
 }

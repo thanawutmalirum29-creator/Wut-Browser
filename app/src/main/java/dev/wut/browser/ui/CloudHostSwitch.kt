@@ -42,8 +42,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Boolean = false) {
+internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Boolean = false,
+    native: List<dev.wut.browser.games.NativePane> = emptyList()) {
     fun t(en: String, thai: String) = if (th) thai else en
+    var shareWith by remember { mutableStateOf<String?>(null) }
     var state by remember { mutableStateOf("off") }
     var checking by remember { mutableStateOf(false) }
     var checked by remember { mutableStateOf(false) }
@@ -229,7 +231,50 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
             Text(row.getString("name") + " · " + handle.take(10) + " · " +
                 if (row.getBoolean("active")) t("Active", "เชื่อมต่ออยู่") else t("Idle", "ไม่ได้เชื่อมต่อ"), fontSize = 12.sp)
             if (!paused && activity.systemBrowser != null) GameShareButton(activity, th, handle)
-            if (!paused && Build.VERSION.SDK_INT >= 34) key(handle) { AppSharing(activity, th, handle, details) }
+            val access = details.optJSONObject("appAccess")?.optJSONObject(handle)
+            if (access?.optBoolean("native") == true) {
+                TextButton({ manage("stopApps", handle) }) {
+                    Text(t("Stop Native view", "หยุดแชร์ภาพ Native"))
+                }
+            } else {
+                if (!paused && native.isNotEmpty() && access == null) {
+                    OutlinedButton({ shareWith = handle }) {
+                        Text(t("Share Native screens", "แชร์จอ Native"))
+                    }
+                    if (shareWith == handle) {
+                        var chosen by remember { mutableStateOf(setOf(native.first())) }
+                        var control by remember { mutableStateOf(false) }
+                        val selectedPanes = native.filter { it in chosen }
+                        val allowed = selectedPanes.isNotEmpty() && selectedPanes.all { it.interactive }
+                        AlertDialog(onDismissRequest = { shareWith = null },
+                            title = { Text(t("Share with ", "แชร์ให้ ") + handle.take(10)) },
+                            text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                                Text(t("Share only the selected screens for up to 30 min. Control lets this device act as you. Closing the manager or locking stops sharing.",
+                                    "แชร์จอที่เลือกสูงสุด 30 นาที สิทธิ์ควบคุมทำให้เครื่องนี้ทำรายการแทนคุณได้ ปิดตัวจัดการหรือล็อกจอเพื่อหยุด"))
+                                for (pane in native) key(pane) {
+                                    Toggle(pane.app.label + " · #" + pane.app.serial, pane in chosen) {
+                                        chosen = if (it) chosen + pane else chosen - pane
+                                        control = false
+                                    }
+                                }
+                                if (allowed) Toggle(t("Allow touch", "ให้แตะได้"), control) { control = it }
+                                else Text(t("Select screens with targeted input to allow touch.", "เลือกจอที่ระบุ UID ปลายทางได้หากต้องการให้แตะ"))
+                            } },
+                            confirmButton = { Button({
+                                shareWith = null
+                                val touch = control && allowed
+                                activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
+                                    .putExtra("op", "nativeView").putExtra("value", handle).putExtra("control", touch)
+                                    .putStringArrayListExtra("labels", ArrayList(selectedPanes.map { it.app.label + " · #" + it.app.serial }))
+                                    .putParcelableArrayListExtra("views", ArrayList(selectedPanes.map { dev.wut.browser.host.offerWindow(it, touch) })))
+                            }, enabled = selectedPanes.size in 1..24 && selectedPanes.all { it.fresh() && !it.paused }) {
+                                Text(if (control && allowed) t("Allow touch", "ให้แตะได้") else t("Share view", "ให้ดูภาพ"))
+                            } },
+                            dismissButton = { TextButton({ shareWith = null }) { Text(t("Cancel", "ยกเลิก")) } })
+                    }
+                }
+                if (!paused && Build.VERSION.SDK_INT >= 34) key(handle) { AppSharing(activity, th, handle, details) }
+            }
             Row {
                 TextButton({ if (paused) manage("resume",handle) else confirm = "disconnect" to handle }) {
                     Text(if (paused) t("Allow again", "อนุญาตอีกครั้ง") else t("Disconnect", "ตัดการเชื่อมต่อ"))
@@ -245,7 +290,8 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         Text(t("Paired devices can use the apps you approve above.",
             "เครื่องที่จับคู่แล้วใช้เกมที่อนุญาตได้เลย เลือกเกมแยกตามเครื่องได้ด้านบน"),fontSize=12.sp)
         if (Build.VERSION.SDK_INT >= 34) AppSharing(activity,th,"",details)
-        else Text(t("App streaming requires Android 14 or later.", "การสตรีมแอปต้องใช้ Android 14 ขึ้นไป"))
+        else Text(t("Single-window capture is unavailable. Open a Native screen in Android Game Manager, then share its view with a paired device.",
+            "ระบบจับภาพแยกหน้าต่างไม่ได้ ให้เปิดจอ Native ในเมนูจัดการเกม Android แล้วแชร์ภาพให้อุปกรณ์ที่จับคู่"))
     }
     HostInvitation(th, details.optString("code"), details.optBoolean("relay"), reusable)
     if (reusable) OutlinedButton({ confirm = "invite" to "" }, Modifier.fillMaxWidth()) {

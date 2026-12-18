@@ -39,6 +39,7 @@ final class Video {
     boolean active() { return target > 0; }
 
     private static MediaCodecInfo hardware() {
+        if (Build.VERSION.SDK_INT < 29) return null;
         for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
             if (!info.isEncoder() || !info.isHardwareAccelerated()) continue;
             for (String mime : info.getSupportedTypes()) if (AVC.equalsIgnoreCase(mime)) return info;

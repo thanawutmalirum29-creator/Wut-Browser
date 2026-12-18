@@ -14,6 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -111,7 +113,7 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 when {
-                    !supported -> Text(t("Requires a Wut host on Android 14 or later.","ต้องใช้โฮสต์ Wut บน Android 14 ขึ้นไป"))
+                    !supported -> Text(t("Update the host and share a Native screen from Android Game Manager.","อัปเดตโฮสต์แล้วแชร์จอ Native จากเมนูจัดการเกม Android"))
                     checking -> CircularProgressIndicator()
                     list.isEmpty() -> Text(t("Ask the host to share games with this device under Paired devices. This list updates automatically.",
                         "ให้โฮสต์เลือกเกมให้เครื่องนี้ใน “อุปกรณ์ที่จับคู่” รายการจะอัปเดตเอง ไม่ต้องสแกนใหม่"))
@@ -138,6 +140,8 @@ internal fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean
     var control by remember { mutableStateOf(false) }
     var image by remember { mutableStateOf<Bitmap?>(null) }
     var frame by remember { mutableStateOf("") }
+    var editor by remember { mutableStateOf("") }
+    var writing by remember { mutableStateOf(false) }
     var imageUntil by remember { mutableLongStateOf(0L) }
     var stream by remember { mutableStateOf("") }
     var pressing by remember { mutableStateOf(false) }
@@ -148,7 +152,7 @@ internal fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean
     val unavailable = t("Check the host and game access.","ตรวจการเชื่อมต่อและสิทธิ์เกมที่โฮสต์")
     var selected by remember { mutableStateOf<SharedChoice?>(null) }
     fun args() = JSONObject().put("lease",selected?.lease).put("app",selected?.app).put("stream",stream)
-    fun clear() { image = null; frame = ""; imageUntil = 0L }
+    fun clear() { editor = ""; writing = false; image = null; frame = ""; imageUntil = 0L }
     LaunchedEffect(imageUntil) {
         val until = imageUntil
         if (until == 0L) return@LaunchedEffect
@@ -170,7 +174,7 @@ internal fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean
                 while (isActive) {
                     if (!pressing && !touching) {
                         val until = SystemClock.elapsedRealtime() + 4500
-                        val result = withTimeoutOrNull(4500) { direct.sharedApp(host,"frame",args()) } ?: error("Timeout")
+                        val result = withTimeoutOrNull(4500) { direct.sharedApp(host,"frame",args().put("keyboard", control)) } ?: error("Timeout")
                         if (!pressing && !touching && result.optString("state") == "ready") {
                             val bytes = Base64.decode(result.getString("jpeg").also { require(it.length < 1500000) },Base64.NO_WRAP)
                             val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -179,6 +183,8 @@ internal fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean
                             val decoded = requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size))
                             require(SystemClock.elapsedRealtime() < until)
                             frame = result.getString("frame").also { require(PeerWire.hex.matches(it)) }
+                            val key = result.optString("editor").takeIf { control && PeerWire.hex.matches(it) }.orEmpty()
+                            if (key != editor) { editor = key; writing = key.isNotEmpty() }
                             image = decoded
                             imageUntil = until
                             retry = true
@@ -212,8 +218,36 @@ internal fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean
             Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically) {
                 Text(message,Modifier.weight(1f),style=MaterialTheme.typography.bodySmall)
                 if (image == null) TextButton({ reload++ }) { Text(t("Retry","ลองอีกครั้ง")) }
+                if (editor.isNotEmpty()) TextButton({ writing = true }) { Text(t("Keyboard","แป้นพิมพ์")) }
                 TextButton(choose) { Text(t("Games","เปลี่ยนเกม")) }
                 TextButton(close) { Text(t("Close tab","ปิดแท็บ")) }
+            }
+            if (writing && control && editor.isNotEmpty()) key(stream, editor) {
+                var draft by remember { mutableStateOf("") }
+                val focus = remember { FocusRequester() }
+                LaunchedEffect(focus) { focus.requestFocus() }
+                fun sendText() {
+                    if (pressing || !foreground || frame.isBlank() || SystemClock.elapsedRealtime() >= imageUntil) return
+                    val session = stream
+                    val command = args().put("kind","text").put("editor",editor).put("frame",frame).put("text",draft)
+                    draft = ""
+                    writing = false
+                    pressing = true
+                    frame = ""
+                    scope.launch {
+                        val ok = runCatching { direct.sharedApp(host,"input",command).getBoolean("accepted") }.getOrDefault(false)
+                        if (session == stream) {
+                            pressing = false
+                            if (!ok) message = t("Select the text field again.","เลือกช่องข้อความอีกครั้ง")
+                        }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    WutTextField(th, draft, { draft = it.take(512) }, Modifier.weight(1f).focusRequester(focus),
+                        label = { Text(t("Replace focused text","แทนที่ข้อความในช่องที่เลือก")) }, onGo = ::sendText)
+                    TextButton(::sendText) { Text(t("Send","ส่ง")) }
+                    TextButton({ writing = false }) { Text(t("Cancel","ยกเลิก")) }
+                }
             }
             Box(Modifier.weight(1f).fillMaxWidth().background(Color.Black),contentAlignment=Alignment.Center) {
                 image?.let { picture ->
