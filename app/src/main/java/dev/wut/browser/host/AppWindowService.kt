@@ -1,6 +1,9 @@
 package dev.wut.browser.host
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.graphics.Path
+import android.graphics.Region
 import android.annotation.TargetApi
 import android.app.KeyguardManager
 import android.content.Context
@@ -41,7 +44,9 @@ internal fun launchableApps(context: Context): Map<String, Launchable> {
                 val name = activity.applicationInfo.loadLabel(pm).toString()
                     .filterNot { it.isISOControl() || it.category == CharCategory.FORMAT }.trim().take(48)
                 pkg to Launchable(name.ifBlank { pkg },pm.getPackageInfo(pkg,0).lastUpdateTime,
-                    activity.applicationInfo.category == ApplicationInfo.CATEGORY_GAME)
+                    activity.applicationInfo.category == ApplicationInfo.CATEGORY_GAME ||
+                        activity.applicationInfo.flags and ApplicationInfo.FLAG_IS_GAME != 0 ||
+                        pkg in setOf("com.roblox.client", "com.werewolfapps.online"))
             }.getOrNull()
         }.toMap()
 }
@@ -55,7 +60,7 @@ internal fun approvedLaunch(context: Context, pkg: String, installed: Long): Int
     return intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 }
 
-/** No global gestures or display screenshots. Only the current, owner-approved window is eligible. */
+/** Capture only the selected window. Touch fallback is limited to approved foreground games. */
 @TargetApi(34)
 class AppWindowService : AccessibilityService() {
     companion object {
@@ -89,6 +94,7 @@ class AppWindowService : AccessibilityService() {
 
         override fun open(pkg: String) {
             require(valid(pkg))
+            if (allowedWindow(pkg) != null) return
             startActivity(approvedLaunch(this@AppWindowService, pkg, apps.getValue(pkg).installed))
         }
 
@@ -98,7 +104,9 @@ class AppWindowService : AccessibilityService() {
         override suspend fun capture(pkg: String): AppImage? {
             protectedWindow = false
             if (!valid(pkg)) return null
-            val id = allowedWindow(pkg)?.id ?: return null
+            val target = allowedWindow(pkg) ?: return null
+            val id = target.id
+            val bounds = Rect().also(target::getBoundsInScreen)
             val result = withTimeoutOrNull(2000) {
                 suspendCancellableCoroutine<ScreenshotResult?> { done ->
                     takeScreenshotOfWindow(id, mainExecutor, object : TakeScreenshotCallback {
@@ -125,45 +133,99 @@ class AppWindowService : AccessibilityService() {
                             val bytes = ByteArrayOutputStream()
                             check(scaled.compress(Bitmap.CompressFormat.JPEG,70,bytes))
                             require(bytes.size() <= 1024 * 1024)
-                            AppImage(id,w,h,SystemClock.elapsedRealtime(),Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP))
+                            AppImage(id,w,h,SystemClock.elapsedRealtime(),Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP),
+                                left = bounds.left, top = bounds.top)
                         } finally { if (scaled !== bitmap) scaled.recycle() }
                     } finally { bitmap.recycle() }
                 }
             }
-            return frame?.takeIf { valid(pkg) && allowedWindow(pkg)?.id == id }
+            return frame?.takeIf {
+                valid(pkg) && allowedWindow(pkg)?.let { current ->
+                    current.id == id && bounds == Rect().also(current::getBoundsInScreen)
+                } == true
+            }
         }
 
-        override fun act(pkg: String, frame: AppImage, x: Double, y: Double, kind: String): Boolean {
+        override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
             if (!valid(pkg)) return false
             val window = allowedWindow(pkg)?.takeIf { it.id == frame.window } ?: return false
             val bounds = Rect().also(window::getBoundsInScreen)
-            if (bounds.width() != frame.width || bounds.height() != frame.height) return false
-            val action = when (kind) {
+            if (bounds.width() != frame.width || bounds.height() != frame.height ||
+                bounds.left != frame.left || bounds.top != frame.top) return false
+            val action = when (touch.kind) {
                 "tap" -> AccessibilityNodeInfo.ACTION_CLICK
                 "hold" -> AccessibilityNodeInfo.ACTION_LONG_CLICK
                 "forward" -> AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
                 "backward" -> AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                "drag" -> null
                 else -> return false
             }
+            val x = (touch.x * frame.width).toInt()
+            val y = (touch.y * frame.height).toInt()
+            val endX = (touch.endX * frame.width).toInt()
+            val endY = (touch.endY * frame.height).toInt()
+            val area = Rect(minOf(x,endX), minOf(y,endY), maxOf(x,endX)+1, maxOf(y,endY)+1)
             var remaining = 512
-            fun eligible(node: AccessibilityNodeInfo): Boolean {
-                if (node.windowId != frame.window || node.packageName?.toString() != pkg ||
-                    !node.isVisibleToUser || !node.isEnabled || node.isPassword || node.isAccessibilityDataSensitive) return false
-                val rect = Rect().also(node::getBoundsInWindow)
-                return rect.contains((x*frame.width).toInt(), (y*frame.height).toInt())
-            }
+            var blocked = false
+            fun safe(node: AccessibilityNodeInfo) = node.windowId == frame.window &&
+                node.packageName?.toString() == pkg && node.isEnabled && node.isVisibleToUser &&
+                !node.isPassword && !node.isAccessibilityDataSensitive
             fun find(node: AccessibilityNodeInfo, depth: Int): AccessibilityNodeInfo? {
-                if (--remaining < 0 || depth > 28 || !eligible(node)) return null
-                for (i in minOf(node.childCount,remaining) - 1 downTo 0) {
+                if (--remaining < 0 || depth > 28) { blocked = true; return null }
+                val rect = Rect().also(node::getBoundsInWindow)
+                if (!Rect.intersects(rect,area) || !node.isVisibleToUser) return null
+                if (!safe(node)) { blocked = true; return null }
+                if (node.childCount > remaining) { blocked = true; return null }
+                for (i in node.childCount - 1 downTo 0) {
                     find(node.getChild(i) ?: continue,depth+1)?.let { return it }
+                    if (blocked) return null
                 }
-                return node.takeIf { it.actionList.any { item -> item.id == action } }
+                return node.takeIf { rect.contains(x,y) && it.actionList.any { item -> item.id == action } }
             }
-            val node = find(window.root ?: return false,0) ?: return false
-            // The view can move, disappear or lose its action during traversal.
-            if (!node.refresh() || !eligible(node) || node.actionList.none { it.id == action }) return false
+            val root = window.root ?: return false
+            if (!safe(root) || !Rect().also(root::getBoundsInWindow).contains(area)) return false
+            val node = find(root,0)
+            if (blocked) return false
             val current = allowedWindow(pkg)?.takeIf { it.id == frame.window } ?: return false
-            return bounds == Rect().also(current::getBoundsInScreen) && valid(pkg) && node.performAction(action)
+            if (bounds != Rect().also(current::getBoundsInScreen) || !valid(pkg)) return false
+            if (node != null && action != null) {
+                if (!node.refresh() || !safe(node) || !Rect().also(node::getBoundsInWindow).contains(x,y) ||
+                    node.actionList.none { it.id == action }) return false
+                if (node.performAction(action)) return true
+            }
+
+            // Canvas and SurfaceView often have no clickable descendants. Android
+            // dispatches by display, so reject covered regions and other windows.
+            if (apps[pkg]?.game != true || (touch.kind !in setOf("tap","hold") && x == endX && y == endY)) return false
+            area.offset(bounds.left, bounds.top)
+            if (!bounds.contains(area)) return false
+            val uncovered = Region(area)
+            uncovered.op(Region().also(current::getRegionInScreen), Region.Op.DIFFERENCE)
+            if (!uncovered.isEmpty || windows.any { other ->
+                    other.displayId == Display.DEFAULT_DISPLAY && other.id != current.id &&
+                        other.layer >= current.layer && Rect.intersects(area, Rect().also(other::getBoundsInScreen))
+                }) return false
+            val path = Path().apply {
+                moveTo((bounds.left+x).toFloat(), (bounds.top+y).toFloat())
+                if (x != endX || y != endY) lineTo((bounds.left+endX).toFloat(), (bounds.top+endY).toFloat())
+            }
+            val duration = when (touch.kind) {
+                "tap" -> 65L
+                "hold" -> android.view.ViewConfiguration.getLongPressTimeout().toLong() + 100L
+                else -> 270L
+            }
+            val gesture = GestureDescription.Builder().setDisplayId(Display.DEFAULT_DISPLAY)
+                .addStroke(GestureDescription.StrokeDescription(path,0,duration)).build()
+            val latest = allowedWindow(pkg)?.takeIf { it.id == frame.window } ?: return false
+            if (!valid(pkg) || bounds != Rect().also(latest::getBoundsInScreen) ||
+                SystemClock.elapsedRealtime() - frame.time !in 0..4500) return false
+            return suspendCancellableCoroutine { done ->
+                val result = object : GestureResultCallback() {
+                    override fun onCompleted(gestureDescription: GestureDescription) { if (done.isActive) done.resume(true) }
+                    override fun onCancelled(gestureDescription: GestureDescription) { if (done.isActive) done.resume(false) }
+                }
+                if (!dispatchGesture(gesture,result,null)) done.resume(false)
+            }
         }
     }
 }

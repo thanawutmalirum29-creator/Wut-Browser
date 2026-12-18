@@ -22,7 +22,7 @@ class AppShareTest {
             if (!visible || protectedWindow) return null
             return AppImage(1,120,320,now,"image")
         }
-        override fun act(pkg: String, frame: AppImage, x: Double, y: Double, kind: String): Boolean {
+        override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
             assertEquals("my.app",pkg)
             pressed++
             return true
@@ -67,7 +67,8 @@ class AppShareTest {
         now += 5000
         assertTrue(runCatching { send("input") }.isFailure)
         now += 90_000
-        assertTrue(runCatching { send("list") }.isFailure)
+        assertTrue(runCatching { send("frame") }.isFailure)
+        assertEquals(1,send("list").getJSONArray("apps").length())
         permission = share()
         open()
         windows.ready = false
@@ -115,5 +116,45 @@ class AppShareTest {
         windows.delayed!!.complete(Unit)
         assertTrue(pending.await().isFailure)
         assertEquals(0,windows.pressed)
+    }
+
+    @Test fun onlyFreshMatchingFramesCanActAndEachTouchConsumesBothFrames() = runBlocking {
+        open()
+        now += 650
+        val replacement = send("frame").getString("frame")
+        base.put("kind","drag").put("endX",0.92).put("endY",0.21)
+        assertTrue(send("input").getBoolean("accepted"))
+        base.put("frame",replacement)
+        assertTrue(runCatching { send("input") }.isFailure)
+        assertEquals(1, windows.pressed)
+        now += 600
+        base.put("frame",send("frame").getString("frame"))
+        windows.visible = false
+        now += 600
+        assertEquals("hidden",send("frame").getString("state"))
+        assertTrue(runCatching { send("input") }.isFailure)
+    }
+
+    @Test fun dragCannotExitTheWindowOrForgeItsEndPoint() = runBlocking {
+        open()
+        base.put("kind","drag").put("endX",0.8)
+        assertTrue(runCatching { send("input") }.isFailure)
+        for (v in listOf(-0.01,1.0,2.0)) {
+            base.put("endY",v)
+            assertTrue(runCatching { send("input") }.isFailure)
+        }
+        base.put("kind","tap").put("x",1.0)
+        assertTrue(runCatching { send("input") }.isFailure)
+        assertEquals(0,windows.pressed)
+    }
+
+    @Test fun idleStreamCanReopenButTemporaryPermissionStillExpires() = runBlocking {
+        open()
+        send("leave")
+        now += 91_000
+        open()
+        assertEquals(2,windows.opened)
+        now += 30*60_000
+        assertTrue(runCatching { send("list") }.isFailure)
     }
 }

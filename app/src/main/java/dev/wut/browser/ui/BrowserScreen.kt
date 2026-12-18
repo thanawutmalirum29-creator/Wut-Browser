@@ -134,6 +134,18 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     val gameSizes = remember { mutableStateMapOf<String,HostViewport>() }
     var changingSize by remember { mutableStateOf(false) }
     var chooseApps by remember { mutableStateOf(false) }
+    val appTabs = remember(prefs) {
+        savedAppTabs(prefs.getString("sharedTabs", null).orEmpty()).toMutableStateList()
+    }
+    fun saveApps() { prefs.edit().putString("sharedTabs",tabBookmarks(appTabs)).apply() }
+    var activeApp by remember { mutableStateOf<SharedAppTab?>(null) }
+    fun playApp(tab: SharedAppTab) {
+        if (appTabs.none { it.id == tab.id }) { appTabs.add(tab); saveApps() }
+        activeApp = tab
+        chooseApps = false
+        activity.leaveFullscreen()
+    }
+    LaunchedEffect(engine.selectedId) { activeApp = null }
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
     var chooseAgent by remember { mutableStateOf(false) }
     var nativeCloud by remember { mutableStateOf(false) }
@@ -273,6 +285,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     BackHandler {
         when {
             roomPanel -> roomPanel = false
+            activeApp != null -> activeApp = null
             activity.customView != null -> activity.onHideCustomView()
             reviewing -> leaveReview()
             popup != null -> engine.back(popup.id)
@@ -287,12 +300,13 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.fillMaxSize().then(if (full) Modifier.displayCutoutPadding().imePadding() else Modifier.safeDrawingPadding())) {
                 Column(Modifier.fillMaxSize()) {
-                    @Composable fun tabs() = TabStrip(engine, th, reducedEffects,
+                    @Composable fun tabs() = TabStrip(engine, th, reducedEffects, appTabs, activeApp,
+                        onApp = { activeApp = it },
                         onLongPress = { tabMenu = it },
                         onAdd = { newTabUrl = ""; newTabGame = false; newTab = true },
                         onExit = if (showTabs) activity::leaveFullscreen else null)
                     if (!reviewing && (showTabs || (!full && tablet))) tabs()
-                    if (!reviewing && !full && tablet) AddressBar(engine, th)
+                    if (!reviewing && !full && tablet && activeApp == null) AddressBar(engine, th)
                     if (setup && !full && !reviewing) {
                         fun finishSetup() { prefs.edit().putBoolean("offered",true).apply(); setup = false }
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -374,6 +388,14 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         // Overlay only the page without changing the WebView's measured size.
                         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                         SnackbarHost(roomNotice, Modifier.align(Alignment.TopCenter))
+                        activeApp?.let { tab ->
+                            if (engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) key(tab.id) {
+                                SharedAppPlayer(engine.cloudDirectory.direct, tab, th, choose = { chooseApps = true },
+                                    close = { appTabs.removeAll { it.id == tab.id }; saveApps(); activeApp = null })
+                            } else Surface(Modifier.fillMaxSize()) {
+                                TextButton({ activeApp = null }) { Text(t("Host offline · Back","โฮสต์ออฟไลน์ · กลับ")) }
+                            }
+                        }
                     }
                     if (reviewing) {
                         val ids = review?.ids.orEmpty().filter { engine.tab(it) != null }
@@ -381,16 +403,16 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         PaneFocusBar(if (current in ids) ids else visible,current,th,::showReview,::leaveReview)
                     } else if (!full && !tablet) {
                         tabs()
-                        AddressBar(engine, th)
+                        if (activeApp == null) AddressBar(engine, th)
                     }
                 }
                 if (engine.savingForExternal) Surface(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(8.dp), shape = RoundedCornerShape(10.dp)) {
                     Text(t("Saving tabs before leaving…", "กำลังบันทึกแท็บก่อนเปิดแอปอื่น…"), Modifier.padding(10.dp), fontSize = 12.sp)
                 }
-                ShareTab(activity, th, !cloudPlay && panel == null && activity.customView == null &&
+                ShareTab(activity, th, activeApp == null && !cloudPlay && panel == null && activity.customView == null &&
                     engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM,
                     chooseAgent, { chooseAgent = false }, Modifier.align(Alignment.TopCenter))
-                if (!cloudPlay && panel == null && activity.customView == null && selected != null) {
+                if (activeApp == null && !cloudPlay && panel == null && activity.customView == null && selected != null) {
                     WebsiteKeyboard(website, th, Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                         .onSizeChanged { deckHeight = it.height })
                 }
@@ -446,7 +468,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     .filter { it.issue == null && it.appShare != null } else emptyList()
             }
             val rows = hosts.orEmpty()
-            if (rows.size == 1) SharedAppReceiver(engine.cloudDirectory.direct,rows.single(),th) { chooseApps = false }
+            if (rows.size == 1) SharedAppReceiver(engine.cloudDirectory.direct,rows.single(),th,::playApp) { chooseApps = false }
             else AlertDialog(onDismissRequest = { chooseApps = false }, title = { Text(t("Play host apps","เล่นแอปบนโฮสต์")) },
                 text = { Column(Modifier.verticalScroll(rememberScrollState())) {
                     if (hosts == null) CircularProgressIndicator()
@@ -456,7 +478,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                             Text(t("Pair a device", "จับคู่อุปกรณ์"))
                         }
                     } else rows.forEach { host ->
-                        key(host.target.id) { SharedAppReceiver(engine.cloudDirectory.direct,host,th) }
+                        key(host.target.id) { SharedAppReceiver(engine.cloudDirectory.direct,host,th,::playApp) }
                     }
                 } }, confirmButton = { TextButton({ chooseApps = false }) { Text(t("Close","ปิด")) } })
         }
@@ -606,7 +628,11 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 confirmButton = { TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) { Text(t("Close tab", "ปิดแท็บ")) } },
                 dismissButton = { TextButton(onClick = { activity.closeRequested = null }) { Text(t("Keep playing", "เล่นต่อ")) } })
         }
-        if (newTab) NewTabDialog(engine, th, newTabUrl, newTabGame, libraryGame, onDismiss = {
+        if (newTab) NewTabDialog(engine, th, newTabUrl, newTabGame, libraryGame, ::playApp, forgetApps = { host ->
+            appTabs.removeAll { it.host.target.id == host }
+            if (activeApp?.host?.target?.id == host) activeApp = null
+            saveApps()
+        }, onDismiss = {
             libraryGame = null
             newTab = false
             newTabUrl = ""
@@ -643,11 +669,14 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
 }
 
 @Composable
-private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean, onLongPress: (String) -> Unit,
+private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean,
+                     apps: List<SharedAppTab>, selectedApp: SharedAppTab?, onApp: (SharedAppTab?) -> Unit,
+                     onLongPress: (String) -> Unit,
                      onAdd: () -> Unit, onExit: (() -> Unit)? = null) {
     val list = rememberLazyListState()
-    val index = engine.tabs.indexOfFirst { it.id == engine.selectedId }
-    LaunchedEffect(index, engine.selectedId) {
+    val index = if (selectedApp == null) engine.tabs.indexOfFirst { it.id == engine.selectedId }
+        else engine.tabs.size + apps.indexOfFirst { it.id == selectedApp.id }
+    LaunchedEffect(index, engine.selectedId, selectedApp?.id) {
         val layout = list.layoutInfo
         if (index >= 0 && layout.visibleItemsInfo.none {
                 it.index == index && it.offset >= layout.viewportStartOffset && it.offset + it.size <= layout.viewportEndOffset
@@ -657,10 +686,10 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
         LazyRow(Modifier.weight(1f).height(48.dp), state = list, horizontalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp)) {
             items(engine.tabs, key = { it.id }) { tab ->
                 val profile = engine.profiles.find { it.id == tab.profileId }
-                val active = tab.id == engine.selectedId
+                val active = selectedApp == null && tab.id == engine.selectedId
                 Row(Modifier.widthIn(min = 100.dp, max = if (onExit != null) 138.dp else 190.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp))
                     .background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
-                    .combinedClickable(onClick = { engine.selectTab(tab.id) }, onLongClick = { onLongPress(tab.id) }).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    .combinedClickable(onClick = { onApp(null); engine.selectTab(tab.id) }, onLongClick = { onLongPress(tab.id) }).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(6.dp).background(Color(profile?.colorArgb ?: 0xFF8576FF), CircleShape))
                     Spacer(Modifier.width(6.dp))
                     if (tab.pinned) Icon(Icons.Default.PushPin, if (th) "ปักหมุด" else "Pinned", Modifier.size(12.dp))
@@ -678,6 +707,15 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
                     if (tab.muted && engine.muteSupported) Icon(Icons.Default.VolumeOff, if (th) "ปิดเสียง" else "Muted", Modifier.padding(start = 4.dp).size(13.dp))
                     if (tab.state == TabLifecycle.Disconnected) Icon(Icons.Default.ErrorOutline, if (th) "มีปัญหา" else "Disconnected", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
                     if (tab.keepAlive) Icon(Icons.Default.Bolt, if (th) "คงการทำงาน" else "Keep running", Modifier.size(12.dp), tint = MaterialTheme.colorScheme.secondary)
+                }
+            }
+            items(apps, key = { it.id }) { tab ->
+                val active = tab.id == selectedApp?.id
+                Column(Modifier.widthIn(min = 110.dp, max = 190.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp))
+                    .background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { onApp(tab) }.padding(horizontal=10.dp), verticalArrangement=Arrangement.Center) {
+                    Text(tab.title, fontSize=12.sp, lineHeight=16.sp, maxLines=1, overflow=TextOverflow.Ellipsis)
+                    Text("☁ " + tab.host.target.name, fontSize=10.sp, lineHeight=12.sp, maxLines=1, overflow=TextOverflow.Ellipsis)
                 }
             }
         }
@@ -963,7 +1001,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     }
 }
 
-@Composable private fun NewTabDialog(engine: BrowserEngine, th: Boolean, initialUrl: String, initialGame: Boolean, libraryGame: Favorite?, onDismiss: () -> Unit) {
+@Composable private fun NewTabDialog(engine: BrowserEngine, th: Boolean, initialUrl: String, initialGame: Boolean, libraryGame: Favorite?, playApp: (SharedAppTab) -> Unit, forgetApps: (String) -> Unit, onDismiss: () -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     var url by remember { mutableStateOf(initialUrl) }
     var machine by remember { mutableStateOf<CloudTarget?>(null) }
@@ -1003,7 +1041,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             Text(t("Play Wolvesville", "เล่น Wolvesville") + " · " + (selected?.name ?: "Local"))
         }
         if (available) machines.orEmpty().filter { it.issue == null && it.appShare != null }.forEach { host ->
-            key(host.target.id, host.deviceCode) { SharedAppReceiver(engine.cloudDirectory.direct, host, th) }
+            key(host.target.id, host.deviceCode) { SharedAppReceiver(engine.cloudDirectory.direct, host, th, { onDismiss(); playApp(it) }) }
         }
         WutTextField(th, url, { url = it }, enabled = libraryGame == null, label = { Text("HTTPS URL") }, singleLine = true,
             isError = url.isNotBlank() && !validUrl, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
@@ -1099,6 +1137,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
                     scope.launch {
                         runCatching { engine.cloudDirectory.direct.forget(host.target.id) }
                             .onSuccess {
+                                forgetApps(host.target.id)
                                 if (machine?.id == host.target.id) machine = null
                                 machines = machines?.filterNot { row -> row.target.id == host.target.id }
                                 storageFailed = false

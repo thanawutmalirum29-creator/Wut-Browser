@@ -1,3 +1,9 @@
+# Wut Browser 0.5.5 · Shared game tabs
+
+Android 14+ hosts keep a separate approval for each receiver and migrate the previous single approval. Android, Web/PWA and Desktop show games as tabs and recheck access against the same device. The scanner checks saved pairings on launch. Reusable QR invitations have no time limit.
+
+The owner requested checks limited to these changes and a Stable release. The [release controls](docs/RELEASE_PIPELINE.md) cover Android 0.5.4 (30) → 0.5.5 (31) and the other four packages. Focused testing uses simulated windows. Physical gestures, Roblox gameplay, timed Cloud Play and signed installation remain untested.
+
 # Wut Browser 0.5.4 · iPad, QR and app sharing
 
 New tabs on tablets reserve separate space for Wut Keyboard. The launcher and new tab dialog link to Wolvesville. The full-screen QR scanner supports the camera and image files. Android hosts can open approved apps and change a receiver’s permissions. Protected windows remain private. Games without accessible controls can use a separate web tab on the selected host.

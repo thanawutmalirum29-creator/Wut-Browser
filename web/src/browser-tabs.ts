@@ -1,5 +1,5 @@
 import { gameButton } from './game-screens';
-import { appButton } from './shared-apps';
+import { appButton, listApps, type GameTab } from './shared-apps';
 import { connectionReport, explanation, type Step } from './direct-diagnostics';
 import { diagnosticParameters } from './update-center';
 import { scanCamera } from './direct-camera';
@@ -90,7 +90,8 @@ type Hooks = {
   text(key: CopyKey): string;
   toast(value: string): void;
   changed(): void;
-  playWolves(target: string): void;
+  playApp(tab:GameTab): void;
+  forgetApps(host:string): void;
   profile(): string;
   alternative(id: string, url: string, host: string): void;
 };
@@ -140,6 +141,9 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   const report = connectionReport();
   const direct = (op: string, value?: unknown, progress?: (step: Step) => void) =>
     window.WutDirect(op, value, network + 'direct-worker.js', progress);
+  const sendApp = (value:Record<string,unknown>)=>direct('sharedApp',value);
+  const peer = (h:Host)=>({host:h.id,label:h.name,device:h.device!});
+  const entry = (h:Host)=>appButton(peer(h), h.appShare!, sendApp, hooks.playApp);
   let lastTest = '';
   let running = false;
   let endScan: (() => void) | undefined;
@@ -158,6 +162,10 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     try { remembered = localStorage.getItem(preference()) || ''; } catch { remembered = ''; }
     if (!validHost(remembered) || remembered === 'auto') remembered = '';
     lastTest = '';
+    paired = [];
+    get('#direct-saved').replaceChildren();
+    get('#start-games').replaceChildren();
+    get('#paired-games').replaceChildren();
     get('#direct-report').hidden = get('.ready-actions').hidden = get('#test-host').hidden = true;
     void refresh();
   }
@@ -338,6 +346,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     picker.addEventListener('focus', refresh);
     picker.addEventListener('change', () => {
       remember(paired.some(h => h.id === picker.value) ? picker.value : '');
+      void shortcuts();
       showStatus();
     });
     window.addEventListener('online', refresh);
@@ -416,6 +425,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         try { await direct('forget', h.id); }
         catch { hooks.toast(hooks.text('cloudStorageError')); return; }
         get('#direct-rename')?.remove();
+        hooks.forgetApps(h.id);
         if (remembered === h.id) remember('');
         if (picker.value === h.id) picker.value = supportsLocal ? 'local' : 'external';
         if (lastTest === h.id) { lastTest = ''; get('#direct-report').hidden = get('.ready-actions').hidden = get('#test-host').hidden = true; }
@@ -451,7 +461,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         row.append(gameButton(h.id, h.name, h.device, value => direct('gameScreens', value)));
       }
       if (online && h.peer && h.appShare && h.device) {
-        row.append(appButton(h.id, h.name, h.device, h.appShare, value => direct('sharedApp', value),hooks.playWolves));
+        row.append(entry(h));
       }
       row.append(use, test, edit, remove);
       if (online && h.updateAllowed === true && !h.peer) {
@@ -504,6 +514,49 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     }
     get('#host-apps-now').hidden = !paired.some(h => h.id===lastTest && h.appShare && h.status==='Online');
     showStatus();
+    void shortcuts();
+  }
+
+  // Ask only the selected Android receiver grant for its live catalog. The
+  // main launcher, new-tab dialog and pairing panel share the same buttons.
+  let listing = 0;
+  async function shortcuts() {
+    const targets = ['#start-games','#new-games','#paired-games'].map(selector=>document.querySelector<HTMLElement>(selector))
+      .filter((el): el is HTMLElement=>!!el);
+    const version = ++listing;
+    const profile = hooks.profile();
+    const rows = paired.filter(h=>h.peer && h.status==='Online' && h.device && h.appShare && !['unsupported','legacy'].includes(h.appShare));
+    const current = document.querySelector<HTMLInputElement>('#dialog[open] input[name=target]:checked')?.value ?? picker.value;
+    const host = rows.find(h=>h.id===current) ?? (!validHost(current) && rows.length===1 ? rows[0] : undefined);
+    for (const target of targets) {
+      if (target.dataset.host !== host?.id) {
+        target.replaceChildren();
+        target.dataset.host = host?.id ?? '';
+      }
+    }
+    const apps = host && !document.hidden && targets.some(t=>t.parentElement?.getClientRects().length)
+      ? await listApps(peer(host),sendApp).catch(()=>[]) : [];
+    if (version!==listing || profile!==hooks.profile() || document.hidden) return;
+    for (const target of targets) {
+      const signature = JSON.stringify(apps.map(r=>r.tab));
+      if (target.dataset.items===signature && target.childElementCount===apps.length) continue;
+      target.dataset.items = signature;
+      target.replaceChildren(...apps.map(({tab})=>{
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.textContent = tab.name + (host?.id===current ? '' : ' · '+tab.label);
+        item.title = tab.label + ' · ' + tab.device;
+        item.onclick = () => { if (profile===hooks.profile()) hooks.playApp(tab); };
+        return item;
+      }));
+    }
+  }
+  setInterval(()=>{
+    if (!document.hidden && document.querySelector('#start-shortcuts:not([hidden]), #dialog[open] #new-games, #cloud-play[open]')) void shortcuts();
+  },4000);
+  async function scanIfNew() {
+    const saved = await direct('saved').catch(()=>[]) as Host[];
+    if (!saved.length && !document.hidden && !document.querySelector('dialog[open]')) showScanner(false);
   }
 
   function state(pane: HTMLElement, url: string, title: string, source: string) {
@@ -754,7 +807,6 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       void refresh();
       return;
     }
-    const entry = (h:Host) => appButton(h.id,h.name,h.device!,h.appShare!,value => direct('sharedApp',value),hooks.playWolves);
     get<HTMLDetailsElement>('#cloud-play').open = false;
     if (requested || rows.length === 1) { entry(requested ?? rows[0]).click(); return; }
     const dialog = document.createElement('dialog');
@@ -776,7 +828,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     document.body.append(dialog);
     dialog.showModal();
   }
-  return { scan: showScanner!, hostApps, attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
+  return { scan: showScanner!, scanIfNew, shortcuts, sendApp, hostApps, attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {

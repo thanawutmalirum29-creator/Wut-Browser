@@ -291,7 +291,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
     // Local owner choice. An unbound selection is claimed once, by the next
     // receiver. A second scan cannot take the first device's app permission.
     data class AppApproval(val device: String, val packages: String, val control: Boolean)
-    var appApproval: AppApproval? = null
+    val appApprovals = mutableMapOf<String, AppApproval>()
     private var recoveredAt = 0L
     private var mutationAfter = 0L
 
@@ -315,8 +315,12 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         }
         // Never persist one-use invitations or the payloads of user commands.
         return JSONObject().put("route", routeKey).put("devices", rows).put("qrGeneration", generation)
-            .put("apps",appApproval?.let { JSONObject().put("device", it.device)
-                .put("packages", JSONObject(it.packages)).put("control", it.control) })
+            .put("appApprovals", JSONArray().apply {
+                appApprovals.values.forEach {
+                    put(JSONObject().put("device", it.device).put("packages", JSONObject(it.packages))
+                        .put("control", it.control))
+                }
+            })
             .put("replayVersion", 1).put("mutationAfter", mutationAfter)
     }
 
@@ -370,10 +374,15 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         recoveredAt = time
         mutationAfter = cutoff
         devices.putAll(valid)
-        state.optJSONObject("apps")?.let {
-            val owner = it.getString("device")
+        // Read the single-device approval stored by 0.5.3/4 on upgrade.
+        val approvals = state.optJSONArray("appApprovals") ?: JSONArray().apply {
+            state.optJSONObject("apps")?.let { put(it) }
+        }
+        repeat(approvals.length()) { i ->
+            val row = approvals.getJSONObject(i)
+            val owner = row.getString("device")
             if ((owner.isEmpty() && reusable && interrupted.isEmpty()) || devices[owner]?.paused == false) {
-                appApproval = AppApproval(owner, it.getJSONObject("packages").toString(), it.getBoolean("control"))
+                appApprovals[owner] = AppApproval(owner, row.getJSONObject("packages").toString(), row.getBoolean("control"))
             }
         }
     }
@@ -426,14 +435,14 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
     // receiver could immediately enroll again. Keep other grants and replay fences.
     fun revoke(handle: String) {
         if (devices.remove(handle) == null) return
-        if (appApproval?.device == handle) appApproval = null
+        appApprovals.remove(handle)
         if (reusable) rotateInvitation()
     }
 
     fun replaceInvitation() {
         if (reusable) {
             devices.clear()
-            appApproval = null
+            appApprovals.clear()
         }
         rotateInvitation()
     }
@@ -484,8 +493,8 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
             val name = body.optString("name").filterNot(Char::isISOControl).take(48).ifBlank { "Wut" }
             val grant = Device(grantKey, name, time)
             devices[grant.handle] = grant
-            appApproval?.takeIf { reusable && it.device.isEmpty() }?.let {
-                appApproval = it.copy(device = grant.handle)
+            if (reusable) appApprovals.remove("")?.let {
+                appApprovals[grant.handle] = it.copy(device = grant.handle)
             }
             return Request(grant, body, key, true, at, null)
         }

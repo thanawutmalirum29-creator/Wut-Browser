@@ -99,7 +99,7 @@ class CloudHostService : Service() {
                 "stopGames" -> peer?.stopScreens()
                 "shareApps" -> peer?.allowApps(value,intent.getStringExtra("apps").orEmpty(),
                     intent.getBooleanExtra("control",false), intent.getBooleanExtra("remember",false))
-                "stopApps" -> revokeApps()
+                "stopApps" -> revokeApps(value)
                 "invite" -> {
                     val host = peer ?: return
                     if (runCatching { owner.resetPending = true }.isFailure) { stopByOwner(); return }
@@ -193,10 +193,10 @@ class CloudHostService : Service() {
         return restart
     }
 
-    private fun revokeApps() {
+    private fun revokeApps(handle: String? = null) {
         if (runCatching { owner.stopAppsPending = true }.isFailure) { stopByOwner(); return }
-        peer?.stopApps()
-        grants.appApproval = null
+        peer?.stopApps(handle)
+        if (handle == null) grants.appApprovals.clear() else grants.appApprovals.remove(handle)
         if (sessions != null) scope.launch {
             runCatching { checkpoint() }.onSuccess { owner.stopAppsPending = false }
         }
@@ -229,17 +229,17 @@ class CloudHostService : Service() {
             "failed" -> if (th) "เริ่มไม่ได้" else "Unavailable"
             else -> if (th) "กำลังเชื่อมต่อ · $count แท็บ" else "Connecting · $count tabs"
         }
-        val apps = peer?.share
-        val label = if (apps == null) message else {
-            val mode = if (apps.mode == "control") (if (th) "ควบคุมแอป" else "Controlling apps")
+        val apps = peer?.shares.orEmpty()
+        val label = if (apps.isEmpty()) message else {
+            val mode = if (apps.any { it.mode == "control" }) (if (th) "ควบคุมแอป" else "Controlling apps")
                 else (if (th) "ดูแอป" else "Viewing apps")
-            mode + " · " + apps.owner.take(10)
+            mode + " · " + apps.joinToString { it.owner.take(10) }
         }
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_launcher).setContentTitle("Wut Cloud Host")
             .setOnlyAlertOnce(true).setContentText(label)
             .apply {
-                if (apps != null || grants.appApproval != null) {
+                if (apps.isNotEmpty() || grants.appApprovals.isNotEmpty()) {
                     val end = PendingIntent.getService(this@CloudHostService, 3,
                         Intent(this@CloudHostService, CloudHostService::class.java).setAction(STOP_APPS),immutable)
                     addAction(Notification.Action.Builder(null, if (th) "หยุดแชร์แอป" else "Stop sharing apps", end).build())
@@ -290,10 +290,10 @@ class CloudHostService : Service() {
         if (saved != null) grants.restore(saved.getJSONObject("authority"), interrupted)
         if (owner.resetPending) {
             grants.devices.clear()
-            grants.appApproval = null
+            grants.appApprovals.clear()
             grants.rotateInvitation()
         } else if (saved == null && reusableStart) grants.rotateInvitation()
-        if (owner.stopAppsPending) grants.appApproval = null
+        if (owner.stopAppsPending) grants.appApprovals.clear()
         val editor = if (mode == HostMode.TEXT) "" else assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
         val tabs = HostSessions(SystemClock::elapsedRealtime, mode) { profile, height, url, viewport ->
             if (mode == HostMode.TEXT) TextHostPage(height, url)
@@ -361,7 +361,7 @@ class CloudHostService : Service() {
     }
 
     private fun report() {
-        val label = state + (sessions?.count ?: 0) + peer?.share?.owner + peer?.share?.mode
+        val label = state + (sessions?.count ?: 0) + peer?.shares?.map { it.owner to it.mode } + grants.appApprovals.size
         if (!terminating && state != "off" && lastNotice != label && owner.notifications) {
             getSystemService(NotificationManager::class.java).notify(NOTICE,notification())
             lastNotice = label

@@ -24,18 +24,18 @@ import org.json.JSONObject
 internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, details: JSONObject) {
     fun t(en: String, thai: String) = if (th) thai else en
     val first = handle.isEmpty()
-    val sharing = details.has("appOwner") && details.optString("appOwner") == handle
-    if (details.has("appOwner") && !sharing) return
-    val selection = if (sharing) details.optString("ownerSelection") else ""
+    val access = details.optJSONObject("appAccess")?.optJSONObject(handle)
+    val sharing = access != null
+    val selection = access?.optString("ownerSelection").orEmpty()
     val approved = remember(selection) {
         val versions = runCatching { JSONObject(selection) }.getOrNull() ?: JSONObject()
         versions.keys().asSequence().associateWith { versions.optLong(it, -1L) }
     }
-    val currentControl = sharing && details.optString("appMode") == "control"
+    val currentControl = access?.optString("appMode") == "control"
     val enabled = details.optBoolean("appService")
     var choosing by remember(handle, sharing, selection, currentControl) { mutableStateOf(false) }
-    var rememberDevice by remember(handle, sharing, selection) {
-        mutableStateOf(first || (sharing && details.optBoolean("rememberApps")))
+    var rememberDevice by remember(handle, sharing, selection, access?.optBoolean("rememberApps")) {
+        mutableStateOf(first || !sharing || access.optBoolean("rememberApps"))
     }
     fun command(op: String, apps: JSONObject? = null, control: Boolean = false) {
         activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
@@ -49,13 +49,13 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
     val available = approved.filter { (pkg, version) -> apps[pkg]?.installed == version }
     if (sharing) {
         if (first) Text(t("Waiting for the first new device to scan", "กำลังรอเครื่องใหม่เครื่องแรกสแกน"))
-        if (details.optBoolean("rememberApps")) Text(t("Approved until you stop sharing", "จำสิทธิ์ไว้จนกว่าจะหยุดแชร์"))
+        if (access.optBoolean("rememberApps")) Text(t("Approved until you stop sharing", "จำสิทธิ์ไว้จนกว่าจะหยุดแชร์"))
         Text(if (currentControl) t("App control is on","กำลังให้ควบคุมแอป")
             else t("View only · open the selected app here and keep it visible.",
                 "ดูอย่างเดียว · เปิดแอปที่นี่และค้างไว้หน้าเกม เครื่องรับจะเห็นภาพแต่แตะไม่ได้"))
         if (!first) {
             var failed by remember(selection) { mutableStateOf(false) }
-            val requested = details.optString("requestedApp")
+            val requested = access.optString("requestedApp")
             for ((pkg,version) in available.entries.sortedByDescending { it.key == requested }) {
                 val name = apps.getValue(pkg).label
                 if (pkg == requested) Text(t("Receiver is waiting for $name","เครื่องรับกำลังรอ $name"),
@@ -74,7 +74,7 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
         TextButton({ command("stopApps") }) { Text(t("Stop sharing apps","หยุดแชร์แอป")) }
     } else {
         OutlinedButton({ choosing = true; command("status") }) {
-            Text(if (first) t("Choose apps for the first scanner", "เลือกแอปให้เครื่องแรกที่สแกน")
+            Text(if (first) t("Choose apps for the next new device", "เลือกแอปให้เครื่องใหม่ที่จะสแกน")
                 else t("Share apps with this device","แชร์แอปให้เครื่องนี้"))
         }
     }
@@ -90,8 +90,8 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
                     "เฉพาะเครื่องใหม่เครื่องแรกที่สแกนจะได้สิทธิ์จนกว่าจะยกเลิก เก็บ QR เป็นความลับ เครื่องนั้นจะเห็นข้อมูลในแอปที่เลือกและทำรายการแทนคุณได้ถ้าเปิดการควบคุม"))
                 else Text(t("Match the device code. It can see the selected app windows, including your data. Control allows it to open apps and act as you. Choose only trusted apps and devices.",
                     "ตรวจรหัสให้ตรงกับเครื่องรับ ผู้รับเห็นข้อมูลในหน้าต่างแอปที่เลือก ถ้าเปิดสิทธิ์ควบคุม ผู้รับจะเปิดแอปและทำรายการแทนคุณได้ เลือกเฉพาะแอปและเครื่องที่ไว้ใจ"))
-                Text(t("Only visible Android controls are supported. Games drawn on Canvas or SurfaceView may ignore actions. Locking or hiding the app stops the picture. An idle stream ends after 90 seconds.",
-                    "กดได้เฉพาะปุ่มที่ Android ตรวจพบ เกมที่วาดบน Canvas หรือ SurfaceView อาจควบคุมไม่ได้ เมื่อล็อกจอหรือซ่อนแอป ภาพจะหยุดส่ง สตรีมสิ้นสุดเมื่อไม่มีการใช้งาน 90 วินาที"),
+                Text(t("Control includes taps, holds and drags on visible games. Keep the game in front. Locking the screen pauses sharing.",
+                    "สิทธิ์ควบคุมรวมถึงการแตะ กดค้าง และลากในเกมที่อยู่ด้านหน้า ล็อกจอเพื่อพักการแชร์"),
                     style = MaterialTheme.typography.bodySmall)
                 if (!first) Toggle(t("Remember until revoked", "จำสิทธิ์จนกว่าจะหยุดแชร์"),rememberDevice) { rememberDevice = it }
                 if (rememberDevice) Text(t("Locking pauses access. Stop from the notification.",
@@ -111,7 +111,7 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
                         Switch(control,{ control = it })
                     }
                     if (!control) Text(t("View only. After sharing, tap Open on this host.","ดูอย่างเดียว หลังให้สิทธิ์แล้วให้กดเปิดแอปบนโฮสต์"))
-                    if (sharing) Text(t("After saving, select the app again on the receiver.","หลังบันทึก ให้เลือกแอปที่เครื่องรับอีกครั้ง"))
+                    if (sharing) Text(t("The paired device gets your changes without scanning again.","เครื่องที่จับคู่จะเห็นรายการที่บันทึกโดยไม่ต้องสแกนใหม่"))
                     WutTextField(th, search, { search = it }, label = { Text(t("Find game or app","ค้นหาเกมหรือแอป")) }, singleLine = true)
                     for ((pkg,app) in apps.entries.sortedWith(compareBy({ !it.value.game }, { it.value.label }))) {
                         if (!app.label.contains(search,true) && !pkg.contains(search,true)) continue

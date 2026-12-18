@@ -8,7 +8,7 @@ const labels = {
   frame: 'Decoded image', control: 'Input ACK',
 };
 const reasons: Record<string, [string, string]> = {
-  expired: ['Check the device clock. WUT2 lasts 5 minutes and WUT1 lasts 10.', 'ตรวจเวลาอุปกรณ์ รหัส WUT2 ใช้ได้ 5 นาที และ WUT1 ใช้ได้ 10 นาที'],
+  expired: ['Check the clock or request a fresh temporary code. Reusable QR codes do not expire.', 'ตรวจเวลาเครื่องหรือขอรหัสชั่วคราวใหม่ QR แบบใช้ซ้ำไม่มีวันหมดอายุ'],
   native: ['This host can be reached only from the Android or Desktop app right now.', 'โฮสต์นี้ยังไม่พร้อมสำหรับเว็บ ตอนนี้เชื่อมตรงได้ด้วยแอป Android หรือ Desktop'],
   relay: ['The web connection service is unavailable. No address is needed.', 'บริการเชื่อมต่อผ่านเว็บยังไม่พร้อม คุณไม่ต้องกรอกที่อยู่'],
   mismatch: ['The host and web app use different approved relays. Pairing stopped for safety.', 'โฮสต์และเว็บใช้ Relay ที่อนุญาตคนละตัว จึงหยุดจับคู่เพื่อความปลอดภัย'],

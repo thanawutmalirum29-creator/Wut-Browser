@@ -239,6 +239,7 @@ for (const [site, camera] of [[origin,true],[main,true],[main,false]]) {
     assert.doesNotMatch(await page.innerText('#direct-report'),/WUT2\.|[0-9a-f]{64}|Bearer /)
     await page.reload()
     await page.waitForFunction(id=>document.querySelector('#compute-source')?.value===id,peer.id)
+    assert.equal(await page.isVisible('#qr-screen'),false,'saved devices do not reopen the scanner')
     assert.equal((await page.evaluate(async id=>(await window.WutDirect('select',id)).name,peer.id)),'Phone fixture')
     // A local canvas is the only frame source. The test has no game or live site.
     const jpeg = await page.evaluate(()=>{

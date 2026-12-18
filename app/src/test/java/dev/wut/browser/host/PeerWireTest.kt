@@ -61,12 +61,12 @@ class PeerWireTest {
         val key = ticket.getString("token")
         fun pair(seed: String) = PeerWire.seal(grants.id,key,JSONObject().put("at",now)
             .put("body",JSONObject().put("op","pair").put("seed",seed)))
-        grants.appApproval = PeerGrants.AppApproval("","{}",true)
+        grants.appApprovals[""] = PeerGrants.AppApproval("","{}",true)
         now += 24*60*60*1000
         val first = grants.accept(pair("01".repeat(32))).device
         val second = grants.accept(pair("02".repeat(32))).device
         assertNotEquals(first.handle,second.handle)
-        assertEquals(first.handle,grants.appApproval?.device)
+        assertEquals(first.handle,grants.appApprovals.values.single().device)
         assertTrue(runCatching { grants.accept(pair("01".repeat(32))) }.isFailure)
         assertTrue(runCatching { grants.accept(packet(key,"pair")) }.isFailure)
         val state = grants.checkpoint()
@@ -74,12 +74,12 @@ class PeerWireTest {
         val restored = PeerGrants { now }
         restored.restore(state)
         assertEquals(qr,restored.refreshInvite(addresses,false))
-        assertEquals(first.handle,restored.appApproval?.device)
+        assertEquals(first.handle,restored.appApprovals.values.single().device)
         now++
         restored.revoke(first.handle)
         val next = PeerGrants { now }.apply { restore(restored.checkpoint()) }
         now++
-        assertNull(next.appApproval)
+        assertTrue(next.appApprovals.isEmpty())
         assertTrue(runCatching { next.accept(packet(first.key,"info")) }.isFailure)
         assertTrue(runCatching { next.accept(pair("03".repeat(32))) }.isFailure)
         assertEquals(second.handle,next.accept(packet(second.key,"info")).device.handle)
@@ -164,5 +164,29 @@ class PeerWireTest {
         assertTrue(HostBackoff.automatic(true,false,false,false,true))
         assertEquals(listOf(1000L,2000L,4000L,8000L,16000L,32000L,60000L,60000L),
             (0..7).map(HostBackoff::delayMs))
+    }
+
+    @Test fun appGrantsRemainSeparateAfterRestartAndRevoke() {
+        grants.rotateInvitation()
+        val a = PeerGrants.Device(PeerWire.token(),"tablet",now)
+        val b = PeerGrants.Device(PeerWire.token(),"phone",now)
+        for (device in listOf(a,b)) {
+            grants.devices[device.handle] = device
+            grants.appApprovals[device.handle] = PeerGrants.AppApproval(device.handle,
+                JSONObject().put(device.name,1).toString(),device == a)
+        }
+        val restored = PeerGrants { now }.apply { restore(grants.checkpoint()) }
+        assertTrue(restored.appApprovals.getValue(a.handle).control)
+        assertFalse(restored.appApprovals.getValue(b.handle).control)
+        restored.revoke(a.handle)
+        assertEquals(setOf(b.handle),restored.appApprovals.keys)
+        val old = grants.checkpoint()
+        old.put("apps",old.getJSONArray("appApprovals").getJSONObject(0))
+        old.remove("appApprovals")
+        val upgraded = PeerGrants { now }.apply { restore(old) }
+        assertEquals(setOf(a.handle),upgraded.appApprovals.keys)
+        assertTrue(upgraded.appApprovals.getValue(a.handle).control)
+        upgraded.replaceInvitation()
+        assertTrue(upgraded.appApprovals.isEmpty())
     }
 }

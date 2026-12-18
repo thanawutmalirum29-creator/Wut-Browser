@@ -61,8 +61,8 @@ internal class PrivateHost(
     private var invitation: String? = null
     private var checks = 0
     private var lastProblem: DirectIssue? = null
-    private var sharing: AppShare? = null
-    val share get() = sharing?.takeIf { it.active }
+    private val sharing = mutableMapOf<String, AppShare>()
+    val shares get() = sharing.values.filter { it.active }
     private var screens: PeerScreens? = null
     fun stopScreens() {
         screens?.stop()
@@ -75,9 +75,12 @@ internal class PrivateHost(
         screens = PeerScreens(handle, endpoint)
     }
 
-    fun stopApps() {
-        sharing?.stop()
-        sharing = null
+    fun stopApps(handle: String? = null) {
+        if (handle != null) sharing.remove(handle)?.stop()
+        else {
+            sharing.values.forEach { it.stop() }
+            sharing.clear()
+        }
     }
 
     /** Only the private owner receiver can choose apps and grant access. */
@@ -87,13 +90,14 @@ internal class PrivateHost(
             if (!remember || !grants.reusable) return
         } else if (grants.devices[handle]?.paused != false) return
         val approved = bindApps(handle,selection,control,remember) ?: return
-        stopApps()
-        if (handle.isNotEmpty()) sharing = approved
-        grants.appApproval = if (remember) PeerGrants.AppApproval(handle,selection,control) else null
+        stopApps(handle)
+        if (handle.isNotEmpty()) sharing[handle] = approved
+        if (remember) grants.appApprovals[handle] = PeerGrants.AppApproval(handle,selection,control)
+        else grants.appApprovals.remove(handle)
         scope.launch { runCatching { persist() } }
     }
 
-    private fun bindApps(handle: String, selection: String, control: Boolean, remembered: Boolean): AppShare? {
+    private fun bindApps(handle: String, selection: String, control: Boolean, remembered: Boolean, restoring: Boolean = false): AppShare? {
         if (android.os.Build.VERSION.SDK_INT < 34) return null
         val service = AppWindowService.current ?: return null
         return runCatching {
@@ -102,17 +106,21 @@ internal class PrivateHost(
             val approved = launchableApps(context).filter { (pkg,app) ->
                 packages.has(pkg) && packages.getLong(pkg) == app.installed
             }
-            require(approved.size == packages.length())
+            require(approved.isNotEmpty() && (restoring || approved.size == packages.length()))
             val windows = service.bindApps(approved)
             require(windows.ready)
-            AppShare(handle, approved.mapValues { it.value.label },control,windows,remembered,SystemClock::elapsedRealtime,selection)
+            AppShare(handle, approved.mapValues { it.value.label },control,windows,remembered,SystemClock::elapsedRealtime,selection,
+                // Stable, opaque tab IDs survive a new lease. Never expose a package name or use this ID as authority.
+                approved.mapValues { (pkg, app) ->
+                    PeerWire.hash("wut-app|${grants.routeKey}|$handle|$pkg|${app.installed}")
+                })
         }.getOrNull()
     }
 
     private fun listedApps(handle: String): AppShare? {
-        share?.let { return it.takeIf { row -> row.owner == handle } }
-        val grant = grants.appApproval?.takeIf { it.device == handle } ?: return null
-        return bindApps(handle,grant.packages,grant.control,true)?.also { sharing = it }
+        sharing[handle]?.takeIf { it.active }?.let { return it }
+        val grant = grants.appApprovals[handle] ?: return null
+        return bindApps(handle,grant.packages,grant.control,true,restoring = true)?.also { sharing[handle] = it }
     }
     private var addresses = emptyList<String>()
     private var lastCpu = android.os.Process.getElapsedCpuTime()
@@ -211,8 +219,8 @@ internal class PrivateHost(
     }
 
     private fun info(handle: String) = tabs.availability().put("id", grants.id).put("name", name).put("status", "Online")
-        .put("appShare", share?.takeIf { it.owner == handle }?.mode ?:
-            grants.appApproval?.takeIf { it.device == handle }?.let { if (it.control) "control" else "view" }
+        .put("appShare", sharing[handle]?.takeIf { it.active }?.mode ?:
+            grants.appApprovals[handle]?.let { if (it.control) "control" else "view" }
             ?: if (android.os.Build.VERSION.SDK_INT >= 34) "off" else "unsupported")
         .put("rtc", false).put("gameScreens", true)
         .put("platform", "Android").put("cores", Runtime.getRuntime().availableProcessors())
@@ -251,7 +259,7 @@ internal class PrivateHost(
                         (screens ?: throw HostRejection("denied")).execute(req, grants, persist)
                     }
                     body.getString("op") == "sharedApp" -> withTimeout(6000) {
-                        val apps = if (body.optString("action") == "list") listedApps(device.handle) else share
+                        val apps = if (body.optString("action") == "list") listedApps(device.handle) else sharing[device.handle]
                         (apps ?: throw HostRejection("denied")).execute(req,grants,persist)
                     }
                     else -> withTimeout(16000) { tabs.executePeer(req, grants, receipt, persist) }
@@ -264,7 +272,10 @@ internal class PrivateHost(
                 "frame" -> "capture"
                 else -> "denied"
             }
-            withContext(Dispatchers.Main) { lastProblem = HostRejection(code).directIssue() }
+            // An unapproved receiver polling for its first game is an expected state.
+            if (req.body.optString("op") != "sharedApp" || req.body.optString("action") != "list") {
+                withContext(Dispatchers.Main) { lastProblem = HostRejection(code).directIssue() }
+            }
             result.put("ok", false).put("error", code)
         }
         return Reply(PeerWire.seal(grants.id, req.key, result, input), receipt.takeIf { result.optBoolean("ok") })
@@ -305,7 +316,7 @@ internal class PrivateHost(
                 relay = approved.ifEmpty { null }
                 relayReady = false
                 grants.forgetInvite()
-                grants.appApproval = null
+                grants.appApprovals.clear()
                 stopApps()
                 invitation = null
                 routeChange = scope.launch {
@@ -322,7 +333,7 @@ internal class PrivateHost(
             }
             "disconnect", "resume", "revoke" -> grants.devices[value]?.let { device ->
                 if (screens?.owner == value) stopScreens()
-                if (sharing?.owner == value) stopApps()
+                stopApps(value)
                 device.paused = action != "resume"
                 if (device.paused) tabs.disconnect(value)
                 if (action == "revoke") {
@@ -363,11 +374,17 @@ internal class PrivateHost(
             .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
         return tabs.availability().put("name", name).put("devices", devices).put("tabs", tabs.describe())
             .put("appService", android.os.Build.VERSION.SDK_INT >= 34 && AppWindowService.current != null)
-            .put("appOwner", share?.owner ?: grants.appApproval?.device)
-            .put("ownerSelection", share?.ownerSelection ?: grants.appApproval?.packages)
-            .put("requestedApp", share?.requestedApp)
-            .put("appMode", share?.mode ?: grants.appApproval?.let { if (it.control) "control" else "view" })
-            .put("rememberApps", grants.appApproval != null)
+            .put("appAccess", JSONObject().apply {
+                for (handle in grants.appApprovals.keys + sharing.keys) {
+                    val grant = grants.appApprovals[handle]
+                    val live = sharing[handle]?.takeIf { it.active }
+                    if (live == null && grant == null) continue
+                    put(handle, JSONObject().put("ownerSelection", live?.ownerSelection ?: grant?.packages)
+                        .put("requestedApp", live?.requestedApp)
+                        .put("appMode", live?.mode ?: if (grant?.control == true) "control" else "view")
+                        .put("rememberApps", grant != null))
+                }
+            })
             .put("battery", battery).put("displays", tabs.count).put("dormant", tabs.resting)
             .put("frames", totalFrames).put("fps", fps).put("upMs", elapsed-startedAt)
             .put("dashboard", tabs.dashboard())
@@ -396,7 +413,7 @@ internal class PrivateHost(
     override fun close() {
         releaseForRestart()
         grants.forgetInvite()
-        grants.appApproval = null
+        grants.appApprovals.clear()
         grants.devices.clear()
     }
 }

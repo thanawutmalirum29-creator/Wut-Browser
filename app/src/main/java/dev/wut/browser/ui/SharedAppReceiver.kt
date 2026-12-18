@@ -21,27 +21,121 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import dev.wut.browser.core.CloudTarget
+import org.json.JSONArray
 import dev.wut.browser.engine.CloudMachine
 import dev.wut.browser.engine.DirectHosts
 import dev.wut.browser.host.PeerWire
 import kotlinx.coroutines.*
 import org.json.JSONObject
 import kotlin.math.abs
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+
+internal data class SharedAppTab(val host: CloudMachine, val key: String, val title: String) {
+    val id get() = host.target.id + ":" + host.deviceCode + ":" + key
+}
+
+// Restore tab chips without opening a host window or retaining a stream capability.
+internal fun savedAppTabs(data: String): List<SharedAppTab> = runCatching {
+    val rows = JSONArray(data)
+    List(rows.length()) { i ->
+        val row = rows.getJSONObject(i)
+        val target = CloudTarget(row.getString("host"),row.getString("label"))
+        val device = row.getString("device")
+        val key = row.getString("key")
+        require(device.matches(Regex("[a-f0-9]{10}")) && PeerWire.hex.matches(key) && PeerWire.hex.matches(target.id))
+        SharedAppTab(CloudMachine(target,"",true,direct=true,appShare="off",deviceCode=device),key,
+            row.getString("title").take(64))
+    }.distinctBy { it.id }
+}.getOrDefault(emptyList())
+
+internal fun tabBookmarks(tabs: List<SharedAppTab>) = JSONArray().apply {
+    for (tab in tabs) put(JSONObject().put("host",tab.host.target.id).put("label",tab.host.target.name)
+        .put("device",tab.host.deviceCode).put("key",tab.key).put("title",tab.title))
+}.toString()
+
+private data class SharedChoice(val tab: SharedAppTab, val app: String, val lease: String, val control: Boolean)
+
+private suspend fun DirectHosts.choices(host: CloudMachine): List<SharedChoice> {
+    val data = sharedApp(host,"list",JSONObject())
+    val lease = data.getString("lease").also { require(PeerWire.hex.matches(it)) }
+    val control = data.getString("mode") == "control"
+    val rows = data.getJSONArray("apps")
+    require(rows.length() in 1..24)
+    return List(rows.length()) { i ->
+        val row = rows.getJSONObject(i)
+        val id = row.getString("id").also { require(PeerWire.hex.matches(it)) }
+        val key = row.optString("tab",id).also { require(PeerWire.hex.matches(it)) }
+        SharedChoice(SharedAppTab(host,key,row.getString("name").take(64)),id,lease,control)
+    }
+}
 
 @Composable
-internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Boolean, onExit: (() -> Unit)? = null) {
+internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Boolean,
+                              play: (SharedAppTab) -> Unit, onExit: (() -> Unit)? = null) {
     fun t(en: String, thai: String) = if (th) thai else en
     var show by remember { mutableStateOf(onExit != null) }
-    if (onExit == null) Button({ show = true },Modifier.fillMaxWidth()) {
-        Text(t("Play host apps","เล่นแอปบนโฮสต์") + " · " + host.target.name)
+    var list by remember { mutableStateOf(emptyList<SharedChoice>()) }
+    var search by remember { mutableStateOf("") }
+    var reload by remember { mutableIntStateOf(0) }
+    var checking by remember { mutableStateOf(true) }
+    var foreground by remember { mutableStateOf(true) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { foreground = false; list = emptyList() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { foreground = true }
+    val supported = host.appShare !in setOf("legacy","unsupported")
+    LaunchedEffect(host.target.id,host.deviceCode,foreground,reload,supported) {
+        if (!foreground || !supported) return@LaunchedEffect
+        while (isActive) {
+            try { list = direct.choices(host) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { list = emptyList() }
+            checking = false
+            delay(4000)
+        }
+    }
+    fun dismiss() { show = false; onExit?.invoke() }
+    fun select(choice: SharedChoice) { dismiss(); play(choice.tab) }
+    if (onExit == null) {
+        if (list.size in 1..4) {
+            for (item in list) Button({ select(item) }, Modifier.fillMaxWidth()) {
+                Text(item.tab.title + " · " + host.target.name + if (item.control) "" else t(" · View only"," · ดูอย่างเดียว"))
+            }
+        } else Button({ show = true },Modifier.fillMaxWidth()) {
+            Text(t("Play host apps","เล่นแอปบนโฮสต์") + " · " + host.target.name)
+        }
     }
     if (!show) return
-    var list by remember { mutableStateOf(emptyList<Pair<String,String>>()) }
-    var search by remember { mutableStateOf("") }
-    var control by remember { mutableStateOf(false) }
-    var lease by remember { mutableStateOf("") }
+    AlertDialog(onDismissRequest = ::dismiss, title = { Text(host.target.name + " · " + host.deviceCode) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                when {
+                    !supported -> Text(t("Requires a Wut host on Android 14 or later.","ต้องใช้โฮสต์ Wut บน Android 14 ขึ้นไป"))
+                    checking -> CircularProgressIndicator()
+                    list.isEmpty() -> Text(t("Ask the host to share games with this device under Paired devices. This list updates automatically.",
+                        "ให้โฮสต์เลือกเกมให้เครื่องนี้ใน “อุปกรณ์ที่จับคู่” รายการจะอัปเดตเอง ไม่ต้องสแกนใหม่"))
+                    !list.first().control -> Text(t("View only. Open the game on the host.","ดูอย่างเดียว ให้เจ้าของเปิดเกมบนโฮสต์"))
+                }
+                if (list.size > 4) WutTextField(th, search, { search = it },
+                    label = { Text(t("Find game or app","ค้นหาเกมหรือแอป")) })
+                val matches = list.filter { list.size <= 4 || it.tab.title.contains(search.trim(),true) }
+                if (list.isNotEmpty() && matches.isEmpty()) Text(t("No matching apps","ไม่พบแอปที่ตรงกัน"))
+                for (item in matches) Button({ select(item) },Modifier.fillMaxWidth()) { Text(item.tab.title) }
+            }
+        },
+        confirmButton = { TextButton(::dismiss) { Text(t("Close","ปิด")) } },
+        dismissButton = { TextButton({ reload++ }) { Text(t("Refresh apps","โหลดรายการอีกครั้ง")) } })
+}
+
+@Composable
+internal fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
+                             choose: () -> Unit, close: () -> Unit) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    val host = tab.host
     var reload by remember { mutableIntStateOf(0) }
-    var selected by remember { mutableStateOf("") }
+    var foreground by remember { mutableStateOf(true) }
+    var control by remember { mutableStateOf(false) }
     var image by remember { mutableStateOf<Bitmap?>(null) }
     var frame by remember { mutableStateOf("") }
     var imageUntil by remember { mutableLongStateOf(0L) }
@@ -50,115 +144,81 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
     var touching by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    // Closing this dialog cancels its composition scope before a leave can reach the host.
     val lifecycleScope = LocalLifecycleOwner.current.lifecycleScope
-    val unavailable = t("Stream ended. Check the host is unlocked, connected and still sharing.",
-        "สตรีมสิ้นสุด ตรวจว่าโฮสต์ปลดล็อกแล้ว เชื่อมต่ออยู่ และยังอนุญาตให้แชร์")
-    val enable = t("On the host, match the device code under Cloud Host → Paired devices. Choose Share apps with this device, then view only or control.",
-        "ที่โฮสต์ เปิด Cloud Host → อุปกรณ์ที่จับคู่ ตรวจรหัสเครื่องให้ตรงกัน กดแชร์แอปให้เครื่องนี้ แล้วเลือกให้ดูอย่างเดียวหรือให้ควบคุม")
-    fun args() = JSONObject().put("lease",lease).put("app",selected).put("stream",stream)
+    val unavailable = t("Check the host and game access.","ตรวจการเชื่อมต่อและสิทธิ์เกมที่โฮสต์")
+    var selected by remember { mutableStateOf<SharedChoice?>(null) }
+    fun args() = JSONObject().put("lease",selected?.lease).put("app",selected?.app).put("stream",stream)
     fun clear() { image = null; frame = ""; imageUntil = 0L }
-    // Polling pauses during holds and input acknowledgements. Neither can
-    // extend the lifetime of the last image or its one-use input token.
     LaunchedEffect(imageUntil) {
         val until = imageUntil
         if (until == 0L) return@LaunchedEffect
         delay(until - SystemClock.elapsedRealtime())
-        if (imageUntil == until) {
-            clear()
-            message = unavailable
-        }
+        if (imageUntil == until) { clear(); message = unavailable }
     }
-    fun leave() {
-        val old = args()
-        if (stream.isNotBlank()) lifecycleScope.launch { runCatching { direct.sharedApp(host,"leave",old) } }
-        clear()
-        stream = ""
-        selected = ""
-        pressing = false
-        touching = false
-        search = ""
-        reload++
-    }
-    fun dismiss() { leave(); show = false; onExit?.invoke() }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { dismiss() }
-    LaunchedEffect(reload,selected) {
-        if (selected.isEmpty()) {
-            list = emptyList()
-            if (host.appShare == "legacy" || host.appShare == "unsupported") {
-                message = t("Requires Wut 0.4.7 on an Android 14+ host.","ต้องใช้ Wut 0.4.7 บนโฮสต์ Android 14 ขึ้นไป")
-                return@LaunchedEffect
-            }
-            message = t("Checking…","กำลังตรวจสอบ…")
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { foreground = false; clear() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { foreground = true }
+    LaunchedEffect(reload,foreground) {
+        if (!foreground) return@LaunchedEffect
+        var retry = true
+        while (isActive) {
             try {
-                val result = direct.sharedApp(host,"list",JSONObject())
-                lease = result.getString("lease").also { require(PeerWire.hex.matches(it)) }
-                control = result.getString("mode") == "control"
-                val rows = result.getJSONArray("apps")
-                require(rows.length() in 1..24)
-                list = List(rows.length()) { i ->
-                    val row = rows.getJSONObject(i)
-                    row.getString("id").also { require(PeerWire.hex.matches(it)) } to row.getString("name").take(64)
-                }
-                message = if (control) t("Choose an app to open","เลือกแอปเพื่อเปิด") else t("View only. The owner must open the app first.","ดูอย่างเดียว เจ้าของต้องเปิดแอปก่อน")
-            } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { message = enable }
-            return@LaunchedEffect
-        }
-        try {
-            message = t("Opening…","กำลังเปิด…")
-            stream = direct.sharedApp(host,"open",args()).getString("stream")
-            require(PeerWire.hex.matches(stream))
-            while (isActive) {
-                if (!pressing && !touching) {
-                    val until = SystemClock.elapsedRealtime() + 4500
-                    val result = withTimeoutOrNull(4500) { direct.sharedApp(host,"frame",args()) } ?: error("Timeout")
-                    if (!pressing && !touching && result.optString("state") == "ready") {
-                        val bytes = Base64.decode(result.getString("jpeg").also { require(it.length < 1500000) },Base64.NO_WRAP)
-                        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                        BitmapFactory.decodeByteArray(bytes,0,bytes.size,options)
-                        require(options.outWidth in 1..960 && options.outHeight in 1..960)
-                        val decoded = requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size))
-                        require(SystemClock.elapsedRealtime() < until)
-                        frame = result.getString("frame").also { require(PeerWire.hex.matches(it)) }
-                        image = decoded
-                        imageUntil = until
-                        message = if (control) t("Tap, hold or swipe to scroll","แตะ กดค้าง หรือปัดเพื่อเลื่อน") else t("View only","ดูอย่างเดียว")
-                    } else if (result.optString("state") == "hidden") {
-                        clear()
-                        val name = list.firstOrNull { it.first == selected }?.second.orEmpty()
-                        message = when {
-                            result.optString("reason") == "protected" -> t("Android protects this window. Choose another app.",
-                                "Android ป้องกันภาพหน้าต่างนี้ โปรดเปลี่ยนแอป")
-                            !control -> t("View only. On the host open $name and leave it in front. For control, change access on the host and choose the app again.",
-                                "ดูอย่างเดียว กดเปิด $name บนโฮสต์แล้วค้างไว้หน้าเกม หากต้องการเล่น ให้เจ้าของเปลี่ยนสิทธิ์ควบคุมแล้วเลือกแอปอีกครั้ง")
-                            else -> t("Open $name on the host and leave it in front. Protected windows cannot be shared.",
-                                "เปิด $name บนโฮสต์แล้วค้างไว้หน้าเกม หน้าต่างที่ป้องกันภาพจะแชร์ไม่ได้")
+                message = t("Connecting…","กำลังเชื่อมต่อ…")
+                val match = direct.choices(host).singleOrNull { it.tab.key == tab.key } ?: error("Unavailable")
+                selected = match
+                control = match.control
+                stream = direct.sharedApp(host,"open",args()).getString("stream").also { require(PeerWire.hex.matches(it)) }
+                while (isActive) {
+                    if (!pressing && !touching) {
+                        val until = SystemClock.elapsedRealtime() + 4500
+                        val result = withTimeoutOrNull(4500) { direct.sharedApp(host,"frame",args()) } ?: error("Timeout")
+                        if (!pressing && !touching && result.optString("state") == "ready") {
+                            val bytes = Base64.decode(result.getString("jpeg").also { require(it.length < 1500000) },Base64.NO_WRAP)
+                            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                            BitmapFactory.decodeByteArray(bytes,0,bytes.size,options)
+                            require(options.outWidth in 1..960 && options.outHeight in 1..960)
+                            val decoded = requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size))
+                            require(SystemClock.elapsedRealtime() < until)
+                            frame = result.getString("frame").also { require(PeerWire.hex.matches(it)) }
+                            image = decoded
+                            imageUntil = until
+                            retry = true
+                            message = if (control) t("Tap, hold or drag","แตะ กดค้าง หรือลาก") else t("View only","ดูอย่างเดียว")
+                        } else if (result.optString("state") == "hidden") {
+                            clear()
+                            message = if (result.optString("reason") == "protected")
+                                t("Android protects this window.","Android ป้องกันภาพหน้าต่างนี้")
+                            else t("Open the game on the host and keep it visible.","เปิดเกมบนโฮสต์แล้วค้างไว้ด้านหน้า")
                         }
                     }
+                    delay(550)
                 }
-                delay(650)
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) {
+                message = unavailable
+                if (!retry || stream.isEmpty()) break
+                retry = false
+            } finally {
+                val old = args()
+                if (stream.isNotEmpty()) lifecycleScope.launch { runCatching { direct.sharedApp(host,"leave",old) } }
+                clear()
+                stream = ""
+                touching = false
+                pressing = false
             }
-        } catch (e: CancellationException) { throw e }
-        catch (_: Exception) { clear(); message = unavailable }
+        }
     }
-    AlertDialog(onDismissRequest = ::dismiss,
-        title = { Text(host.target.name + " · " + host.deviceCode) },
-        text = {
-            Column {
-                Text(message)
-                if (selected.isEmpty()) {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        if (list.size > 4) WutTextField(th, search, { search = it },
-                            label = { Text(t("Find game or app","ค้นหาเกมหรือแอป")) })
-                        val matches = list.filter { it.second.contains(search.trim(), ignoreCase = true) }
-                        if (list.isNotEmpty() && matches.isEmpty()) Text(t("No matching apps","ไม่พบแอปที่ตรงกัน"))
-                        for ((id,name) in matches) Button({ selected = id },Modifier.fillMaxWidth()) { Text(name) }
-                    }
-                }
+    Surface(Modifier.fillMaxSize()) {
+        Column {
+            Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                Text(message,Modifier.weight(1f),style=MaterialTheme.typography.bodySmall)
+                if (image == null) TextButton({ reload++ }) { Text(t("Retry","ลองอีกครั้ง")) }
+                TextButton(choose) { Text(t("Games","เปลี่ยนเกม")) }
+                TextButton(close) { Text(t("Close tab","ปิดแท็บ")) }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth().background(Color.Black),contentAlignment=Alignment.Center) {
                 image?.let { picture ->
-                    Image(picture.asImageBitmap(),list.firstOrNull { it.first == selected }?.second,
-                        Modifier.fillMaxWidth().aspectRatio(picture.width.toFloat()/picture.height)
+                    Image(picture.asImageBitmap(),tab.title,
+                        Modifier.aspectRatio(picture.width.toFloat()/picture.height)
                             .pointerInput(stream) {
                                 if (!control) return@pointerInput
                                 awaitEachGesture {
@@ -166,18 +226,18 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
                                     if (pressing || frame.isBlank()) return@awaitEachGesture
                                     val command = args().put("frame",frame).put("x",down.position.x / size.width)
                                         .put("y",down.position.y / size.height)
-                                    // Polling during a hold replaces the frame token at the host.
                                     touching = true
                                     val up = try { waitForUpOrCancellation() } finally { touching = false }
                                     if (up == null || frame != command.getString("frame") ||
                                         SystemClock.elapsedRealtime() >= imageUntil) return@awaitEachGesture
-                                    val dy = up.position.y - down.position.y
+                                    val move = up.position - down.position
                                     val kind = when {
-                                        abs(dy) > 22.dp.toPx() -> if (dy < 0) "forward" else "backward"
-                                        abs(up.position.x-down.position.x) > 22.dp.toPx() -> return@awaitEachGesture
+                                        move.getDistance() > 12.dp.toPx() -> if (abs(move.x)>abs(move.y)) "drag"
+                                            else if (move.y < 0) "forward" else "backward"
                                         up.uptimeMillis-down.uptimeMillis > 520 -> "hold"
                                         else -> "tap"
                                     }
+                                    command.put("endX",up.position.x / size.width).put("endY",up.position.y / size.height)
                                     pressing = true
                                     frame = ""
                                     val current = stream
@@ -185,8 +245,8 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
                                         val ok = runCatching { direct.sharedApp(host,"input",command.put("kind",kind))
                                             .getBoolean("accepted") }.getOrDefault(false)
                                         if (stream == current) {
-                                            if (!ok) message = t("Action unavailable. Canvas games may lack Android controls.",
-                                                "สั่งงานไม่ได้ เกมที่วาดบน Canvas อาจไม่มีปุ่มที่ Android ควบคุมได้")
+                                            if (!ok) message = t("Touch declined. Check the game on the host.",
+                                                "แตะไม่ได้ ตรวจว่าเกมอยู่ด้านหน้าและไม่มีหน้าต่างบัง")
                                             pressing = false
                                         }
                                     }
@@ -194,9 +254,6 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
                             })
                 }
             }
-        },
-        confirmButton = { TextButton(::dismiss) { Text(t("Close","ปิด")) } },
-        dismissButton = { TextButton(::leave) {
-            Text(if (selected.isEmpty()) t("Refresh apps","โหลดรายการอีกครั้ง") else t("Choose another app","เปลี่ยนแอป"))
-        } })
+        }
+    }
 }

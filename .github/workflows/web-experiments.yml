@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'c6ecd64b16d92467b2cca07de9a0441dc87a0e32' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.4] Fit iPad tabs and QR scanning, launch Wolvesville and recover app sharing')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '384e7bd54b8f73943f543a43aeafc2276107d2b9' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.5] Keep paired games in tabs and enable Android game touch controls')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

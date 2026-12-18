@@ -5,4 +5,5 @@
     android:accessibilityFlags="flagRetrieveInteractiveWindows"
     android:isAccessibilityTool="false"
     android:canRetrieveWindowContent="true"
+    android:canPerformGestures="true"
     android:canTakeScreenshot="true" />

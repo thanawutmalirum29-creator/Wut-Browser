@@ -16,6 +16,7 @@ import './app-layout.css';
 import { workspacePanel, removeFromWorkspaces } from './workspaces';
 import { arrange, splitControls } from './split-view';
 import { floatingTabs } from './floating-tabs';
+import { appPlayer, saveAppTab, forgetAppTab, savedAppTabs, type GameTab } from './shared-apps';
 import { savedGames, gameAddress, forgetGame, rememberGame } from './game-tabs';
 import { roomActions, setLocalSize } from './room-actions';
 import { initialProfile, observeProfiles, profileList, saveProfile, selectProfile } from './profiles';
@@ -151,6 +152,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           <div class="cloud-body">
             <div id="direct-status" role="status"></div>
             <div id="direct-saved"></div>
+            <div id="paired-games" class="app-links"></div>
             <div class="ready-actions" hidden>
               <button type="button" class="primary" id="play-now"></button>
               <button type="button" id="host-apps-now" hidden>${text('hostApps')}</button>
@@ -260,6 +262,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         <div id="start-shortcuts" hidden>
           <div>
             <button id="start-wolves" type="button">${wolfIcon}<span>${text('playWolves','strong')}<small id="start-destination"></small></span>${glyph('M9 5l7 7-7 7')}</button>
+            <div id="start-games" class="app-links"></div>
             <button id="start-scan" type="button">${scanIcon}${text('scanNow')}</button>
             <button id="start-apps" type="button">${appIcon}${text('hostApps')}</button>
           </div>
@@ -382,7 +385,23 @@ const renderDesktopQuality = desktop?.quality
 const selectCloudProfile = bindCloudPlay($('#cloud-play'), activeId);
 const compute = $<HTMLSelectElement>('#compute-source');
 const tabs = bindBrowserTabs(compute, {
-  text: t, toast, profile: () => activeId, playWolves,
+  text: t, toast, profile: () => activeId, playApp,
+  forgetApps: host => {
+    for (const [pane,player] of players) {
+      if (pane.dataset.target!==host) continue;
+      const id = pane.dataset.tabId!;
+      player.close();
+      players.delete(pane);
+      forgetAppTab(id);
+      const session = sessions.get(pane.dataset.launcherId!);
+      session?.panes.delete(id);
+      if (session?.focusedPane===id) session.focusedPane='';
+      removeFromWorkspaces(pane.dataset.launcherId!,id);
+      if (focusedPane===id) focusedPane='';
+      pane.remove();
+    }
+    render();
+  },
   changed: () => renderPanes(),
   alternative: (id, url, host) => {
     if (panes.has(id)) requestPane(url, new URL(url).hostname, host);
@@ -503,6 +522,16 @@ observeProfiles(() => {
   if (updated.some(p => p.id === activeId)) { profiles = updated; renderProfiles(); }
 });
 
+const players = new Map<HTMLElement,ReturnType<typeof appPlayer>>();
+function displayPlayers() {
+  for (const [pane,player] of players) {
+    const id = pane.dataset.tabId!;
+    player.show(!document.hidden && view==='workspace' && panes.get(id)===pane && !pane.hidden && focusedPane===id);
+  }
+}
+document.addEventListener('visibilitychange',displayPlayers);
+window.addEventListener('pagehide',()=>players.forEach(player=>player.show(false)));
+window.addEventListener('pageshow',displayPlayers);
 const deferred = new WeakMap<HTMLElement, () => void>();
 function focusPane(id: string) {
   const selected = panes.get(id);
@@ -532,6 +561,7 @@ function renderPanes(): void {
   tabs.layout();
   syncAddress();
   arrange($('#panes'), panes, focusedPane);
+  displayPlayers();
   if (paneSignature === next) return;
   paneSignature = next;
   bar.replaceChildren();
@@ -702,7 +732,7 @@ function syncAddress() {
     address.value = appLayout && url ? new URL(url).host : url;
   }
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-page]')) {
-    button.disabled = !pane || ['blank','deferred'].includes(pane.dataset.kind!) || (button.dataset.page !== 'reload' && ['lab', 'embed'].includes(pane.dataset.kind!));
+    button.disabled = !pane || ['blank','deferred'].includes(pane.dataset.kind!) || (button.dataset.page !== 'reload' && ['lab', 'embed','app'].includes(pane.dataset.kind!));
   }
 }
 
@@ -722,7 +752,7 @@ function openAddress(): void {
     return;
   }
   if (pane?.dataset.kind === 'deferred') { deferred.get(pane)?.(); }
-  if (pane && pane.dataset.kind !== 'lab') {
+  if (pane && pane.dataset.kind !== 'lab' && pane.dataset.kind !== 'app') {
     if (pane.dataset.kind !== 'desktop' && !url.startsWith('https://')) { toast(t('embedHttps')); return; }
     $('#address').blur();
     if (pane.dataset.kind === 'embed' && !pane.dataset.size && isGameAddress(url)) setLocalSize(pane,360,800);
@@ -1003,7 +1033,46 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   }
 }
 
+function playApp(tab:GameTab, pin?:{id:string;launcherId:string}) {
+  const group = pin?.launcherId ?? activeId;
+  if (!profiles.some(p=>p.id===group)) return;
+  const session = launcherSession(group);
+  if (!pin) {
+    window.WutKeyboard.hide();
+    $<HTMLDialogElement>('#dialog').close();
+    cloudPanel.open = false;
+    for (const [id,pane] of session.panes) {
+      if (pane.dataset.target===tab.host && pane.dataset.device===tab.device && pane.dataset.appKey===tab.key) {
+        navigate('workspace');
+        focusPane(id);
+        return;
+      }
+    }
+  }
+  const id = pin?.id ?? crypto.randomUUID();
+  if (session.panes.has(id)) return;
+  const pane = document.createElement('article');
+  pane.className = 'pane';
+  Object.assign(pane.dataset, {kind:'app',tabId:id,launcherId:group,target:tab.host,device:tab.device,
+    appKey:tab.key,sessionNumber:sessionNumber(id,session.panes)});
+  pane.innerHTML = '<div class="pane-head"><div class="pane-label"><strong></strong></div>' +
+    '<button class="icon" data-close-pane="'+id+'" aria-label="'+esc(t('closePane'))+'">'+glyph('M6 6l12 12M18 6 6 18')+'</button></div>';
+  pane.querySelector('strong')!.textContent = tab.label+' · '+tab.name;
+  pane.querySelector<HTMLElement>('.pane-label')!.onclick = ()=>focusPane(id);
+  pane.hidden = !!pin;
+  session.panes.set(id,pane);
+  $('#panes').append(pane);
+  players.set(pane,appPlayer(pane,tab,tabs.sendApp,()=>tabs.hostApps(tab.host),()=>playWolves(tab.host),()=>focusPane(id)));
+  if (!pin) {
+    saveAppTab(id,group,tab);
+    focusedPane = id;
+    navigate('workspace');
+  }
+}
+
 async function restoreTabs() {
+  // Restored games wait for a tap before opening an Android window.
+  for (const pin of savedAppTabs()) playApp(pin.tab,pin);
   const games = !desktop && appLayout ? savedGames() : new Map<string,never>();
   for (const item of await tabs.saved()) {
     const pin = games.get(item.id);
@@ -1078,7 +1147,10 @@ document.addEventListener('click', event => {
     confirmAction(t('closePane'), t('closePaneBody'), () => {
       const pane = panes.get(id);
       if (!pane) return;
-      const closing = ['blank','deferred'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
+      players.get(pane)?.close();
+      players.delete(pane);
+      forgetAppTab(id);
+      const closing = ['blank','deferred','app'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
       panes.delete(id);
       forgetGame(id);
       if (!desktop) removeFromWorkspaces(activeId,id);
@@ -1212,6 +1284,7 @@ function newTab(card?:Card) {
     '<button type="button" id="new-pair">' + esc(t('pairingOptions')) + '</button></section>' +
     '<section class="new-device"><strong>' + esc(t('independent')) + '</strong>' + sources +
     '<small>' + esc(t('localScope')) + '</small>' +
+    '<div id="new-games" class="app-links"></div>' +
     '<button type="button" id="new-apps">' + esc(t('hostApps')) + '</button>' +
     '<button type="button" id="new-cloud">' + esc(t('cloudTitle')) + '</button></section></div>',
     data => {
@@ -1248,6 +1321,7 @@ function newTab(card?:Card) {
   const field = $<HTMLInputElement>('#new-url');
   const update = () => {
     const target = document.querySelector<HTMLInputElement>('#new-tab-fields input[name=target]:checked');
+    void tabs.shortcuts();
     field.required = target?.value !== 'local';
     if (shortcut) shortcut.disabled = !target || target.disabled;
     const external = target?.value === 'external';
@@ -1451,7 +1525,9 @@ $('#address').onblur = () => {
   if (appLayout && currentPane()) requestAnimationFrame(syncAddress);
 };
 for (const button of document.querySelectorAll<HTMLElement>('[data-page]')) {
-  button.onclick = () => { const pane = currentPane(); if (pane) tabs.command(pane, button.dataset.page as 'back' | 'forward' | 'reload'); };
+  button.onclick = () => { const pane = currentPane();
+    if (pane && players.has(pane)) { if (button.dataset.page==='reload') players.get(pane)?.restart(); return; }
+    if (pane) tabs.command(pane, button.dataset.page as 'back' | 'forward' | 'reload'); };
 }
 $('#address-form').addEventListener('submit',event=>{event.preventDefault();openAddress();});
 $('#save-address').addEventListener('click',()=>{const url=readAddress();if(url)editCard(undefined,url);});
@@ -1537,4 +1613,4 @@ void primaryStore.ready.then(()=>{if(store!==primaryStore)return;shown=store.sta
 void pwa.ready.then(renderPwa).catch(()=>renderPwa());
 if (appLayout) navigate('workspace'); else render();
 void restoreTabs();
-if (appLayout && location.origin === 'https://wut-scan-qr.thanawutmalirum29.workers.dev') tabs.scan(false);
+if (appLayout && location.origin === 'https://wut-scan-qr.thanawutmalirum29.workers.dev') void tabs.scanIfNew();

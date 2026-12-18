@@ -234,8 +234,8 @@ function peers(directory, storage, transport) {
       return true
     }
     if (row && op === 'sharedApp' && row.device === value.device && ['list','open','frame','input','leave'].includes(value.action)) {
-      const {action, lease, app, stream, frame, x, y, kind} = value
-      const reply = await send(row, {op,host:id,action,lease,app,stream,frame,x,y,kind}, relay)
+      const {action, lease, app, stream, frame, x, y, kind, endX, endY} = value
+      const reply = await send(row, {op,host:id,action,lease,app,stream,frame,x,y,kind,endX,endY}, relay)
       if (rows.get(id) !== row) throw Error('Host changed')
       return reply
     }

@@ -220,15 +220,34 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
             confirmButton = { TextButton({ manage(op,value); confirm = null }) { Text(t("Confirm","ยืนยัน")) } },
             dismissButton = { TextButton({ confirm = null }) { Text(t("Cancel","ยกเลิก")) } })
     }
+    Text(t("Paired devices", "อุปกรณ์ที่จับคู่"))
+    details.optJSONArray("devices")?.let { rows ->
+        repeat(rows.length()) { i ->
+            val row = rows.getJSONObject(i)
+            val handle = row.getString("id")
+            val paused = row.getBoolean("paused")
+            Text(row.getString("name") + " · " + handle.take(10) + " · " +
+                if (row.getBoolean("active")) t("Active", "เชื่อมต่ออยู่") else t("Idle", "ไม่ได้เชื่อมต่อ"), fontSize = 12.sp)
+            if (!paused && activity.systemBrowser != null) GameShareButton(activity, th, handle)
+            if (!paused && Build.VERSION.SDK_INT >= 34) key(handle) { AppSharing(activity, th, handle, details) }
+            Row {
+                TextButton({ if (paused) manage("resume",handle) else confirm = "disconnect" to handle }) {
+                    Text(if (paused) t("Allow again", "อนุญาตอีกครั้ง") else t("Disconnect", "ตัดการเชื่อมต่อ"))
+                }
+                TextButton({ confirm = "revoke" to handle }) { Text(t("Revoke", "เพิกถอนสิทธิ์")) }
+            }
+        }
+    }
+    HorizontalDivider(Modifier.padding(vertical = 8.dp))
     Text(t("Pair a device", "จับคู่อุปกรณ์"), style = MaterialTheme.typography.titleMedium)
     val reusable = details.optBoolean("reusable")
     if (reusable) {
-        Text(t("No expiry. Keep this QR private. App access is separate.",
-            "QR ใช้ซ้ำได้ไม่หมดอายุ เก็บเป็นความลับ สิทธิ์ใช้แอปต้องเลือกแยก"),fontSize=12.sp)
+        Text(t("Paired devices can use the apps you approve above.",
+            "เครื่องที่จับคู่แล้วใช้เกมที่อนุญาตได้เลย เลือกเกมแยกตามเครื่องได้ด้านบน"),fontSize=12.sp)
         if (Build.VERSION.SDK_INT >= 34) AppSharing(activity,th,"",details)
         else Text(t("App streaming requires Android 14 or later.", "การสตรีมแอปต้องใช้ Android 14 ขึ้นไป"))
     }
-    HostInvitation(th, details.optString("code"), details.optBoolean("relay"))
+    HostInvitation(th, details.optString("code"), details.optBoolean("relay"), reusable)
     if (reusable) OutlinedButton({ confirm = "invite" to "" }, Modifier.fillMaxWidth()) {
         Text(t("Replace QR and revoke all", "เปลี่ยน QR และตัดทุกเครื่อง"))
     } else Button({ manage("invite") }, Modifier.fillMaxWidth()) {
@@ -324,24 +343,6 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
             "   CPU " + details.optString("cpu", "—") + "%   " + t("Thermal level ", "ระดับความร้อน ") + details.optInt("thermal"), fontSize = 12.sp)
     }
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
-    Text(t("Paired devices", "อุปกรณ์ที่จับคู่"))
-    details.optJSONArray("devices")?.let { rows ->
-        repeat(rows.length()) { i ->
-            val row = rows.getJSONObject(i)
-            val handle = row.getString("id")
-            val paused = row.getBoolean("paused")
-            Text(row.getString("name") + " · " + handle.take(10) + " · " +
-                if (row.getBoolean("active")) t("Active", "เชื่อมต่ออยู่") else t("Idle", "ไม่ได้เชื่อมต่อ"), fontSize = 12.sp)
-            if (!paused && activity.systemBrowser != null) GameShareButton(activity, th, handle)
-            if (!paused && Build.VERSION.SDK_INT >= 34) AppSharing(activity, th, handle, details)
-            Row {
-                TextButton({ if (paused) manage("resume",handle) else confirm = "disconnect" to handle }) {
-                    Text(if (paused) t("Allow again", "อนุญาตอีกครั้ง") else t("Disconnect", "ตัดการเชื่อมต่อ"))
-                }
-                TextButton({ confirm = "revoke" to handle }) { Text(t("Revoke", "เพิกถอนสิทธิ์")) }
-            }
-        }
-    }
     Text(t("Running tabs", "แท็บที่กำลังทำงาน"))
     Row {
         TextButton({ monitor="manage" }) { Text(t("Manage","จัดการ")) }
@@ -400,7 +401,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
 
 // Keep the viewport fixed while encoding. Never render the preceding ticket after replacement.
 @Composable
-internal fun HostInvitation(th: Boolean, code: String, relayReady: Boolean) {
+internal fun HostInvitation(th: Boolean, code: String, relayReady: Boolean, reusable: Boolean) {
     if (code.isBlank()) return
     Text(when {
         relayReady && th -> "สแกน QR ใน Wut บนเครื่องรับเพื่อจับคู่ได้เลย"
@@ -431,8 +432,7 @@ internal fun HostInvitation(th: Boolean, code: String, relayReady: Boolean) {
             else if (failed) Text(if (th) "สร้าง QR ไม่ได้ ใช้รหัสเชิญแทน" else "QR unavailable. Use the invitation code.")
             else CircularProgressIndicator()
         }
-        Text(if (th) "ใช้ครั้งเดียวภายใน 5 นาที ส่งให้คนที่ไว้ใจเท่านั้น การหยุดโฮสต์จะเพิกถอนทุกสิทธิ์"
-            else "Single use within 5 minutes. Share privately. Stopping revokes all access.",
+        Text(invitationNotice(th, reusable),
             style = MaterialTheme.typography.bodySmall)
         var reveal by remember { mutableStateOf(false) }
         TextButton({ reveal = !reveal }) {
@@ -441,4 +441,11 @@ internal fun HostInvitation(th: Boolean, code: String, relayReady: Boolean) {
         }
         if (reveal) SelectionContainer { Text(code, fontSize = 11.sp, lineHeight = 14.sp) }
     }
+}
+
+internal fun invitationNotice(th: Boolean, reusable: Boolean) = when {
+    reusable && th -> "QR ใช้ซ้ำได้ ไม่มีวันหมดอายุ เก็บไว้เป็นความลับ ใช้ได้จนกว่าจะเปลี่ยน QR หรือหยุดโฮสต์"
+    reusable -> "Reusable QR with no expiry. Keep it private. Replacing the QR or stopping the host invalidates it."
+    th -> "QR ใช้ครั้งเดียวภายใน 5 นาที ส่งให้คนที่ไว้ใจเท่านั้น"
+    else -> "Single-use QR valid for 5 minutes. Share privately."
 }

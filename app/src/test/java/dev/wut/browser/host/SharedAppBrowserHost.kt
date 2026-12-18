@@ -24,9 +24,10 @@ private class SharedAppBrowserHost : AppWindows {
     override suspend fun capture(pkg: String): AppImage? =
         if (visible && !protectedWindow) AppImage(1, 320, 180, System.currentTimeMillis(), jpeg) else null
 
-    override fun act(pkg: String, frame: AppImage, x: Double, y: Double, kind: String): Boolean {
-        check(visible && x in 0.45..0.55 && y in 0.45..0.55)
-        events.put("$kind:$pkg")
+    override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
+        check(visible && touch.x in 0.45..0.55 && touch.y in 0.45..0.55)
+        if (touch.kind == "drag") check(touch.endX > touch.x && touch.endY == touch.y)
+        events.put("${touch.kind}:$pkg")
         return true
     }
 
@@ -44,7 +45,9 @@ private class SharedAppBrowserHost : AppWindows {
                 info(req.device.handle).put("grant", req.device.key)
             }
             "info" -> info(req.device.handle)
-            "sharedApp" -> sharing?.takeIf { it.owner == req.device.handle }?.execute(req, grants) { grants.checkpoint() }?.also {
+            "sharedApp" -> runCatching {
+                sharing?.takeIf { it.owner == req.device.handle }?.execute(req, grants) { grants.checkpoint() }
+            }.getOrNull()?.also {
                 if (req.body.getString("action") == "leave") events.put("leave")
             }
             else -> error("Unexpected browser operation")
@@ -70,7 +73,8 @@ private class SharedAppBrowserHost : AppWindows {
             }
             "view", "control" -> {
                 sharing?.stop()
-                sharing = AppShare(grants.devices.keys.first(), apps, op == "control", this, System::currentTimeMillis)
+                sharing = AppShare(grants.devices.keys.first(), apps, op == "control", this, true, System::currentTimeMillis,
+                    tabs = apps.keys.associateWith { PeerWire.hash(it) })
             }
             "protected" -> protectedWindow = input.getBoolean("value")
             "visible" -> visible = input.getBoolean("value")
