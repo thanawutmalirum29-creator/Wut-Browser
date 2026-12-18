@@ -11,6 +11,10 @@ done
 "${device[@]}" install --no-incremental native/build/fixture.apk
 "${device[@]}" install --no-incremental app/build/outputs/apk/debug/app-debug.apk
 "${device[@]}" install --no-incremental app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+# Installing the universal debug APK on a cold emulator can outlast
+# the initial screen timeout. This guest has no owner credentials.
+"${device[@]}" shell input keyevent KEYCODE_WAKEUP
+"${device[@]}" shell wm dismiss-keyguard
 if [[ ${OFFICIAL_HOST_SMOKE:-false} == true ]]; then
   # Dedicated, non-root run. No paired clients, test accounts or other tabs.
   timeout 180 "${device[@]}" shell am instrument -w -e wutHostSmoke two-official-pages \

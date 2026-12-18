@@ -32,7 +32,8 @@ class GameManagerDeviceTest {
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
         }
         ActivityScenario.launch(MainActivity::class.java).use {
-            if (!device.wait(Until.hasObject(By.text("Android Game Manager")), 10000)) {
+            assertTrue("Wut unavailable in ${device.currentPackageName}", device.wait(Until.hasObject(By.pkg(context.packageName)), 45000))
+            if (!device.wait(Until.hasObject(By.text("Android Game Manager")), 30000)) {
                 find(By.desc("Quick actions, drag to move")).click()
                 tap("Menu")
             }
