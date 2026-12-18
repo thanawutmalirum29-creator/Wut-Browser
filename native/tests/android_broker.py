@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import secrets
 import sys
 from pathlib import Path
@@ -11,7 +12,7 @@ from aiohttp import web
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from host import Manager, application
 from qualify import read, ready, setup, wait_for
-from runtime import ROOT, AndroidRuntime, Catalog
+from runtime import ROOT, AndroidRuntime, Catalog, execute
 
 
 async def main(targets):
@@ -24,7 +25,9 @@ async def main(targets):
     elif len(targets) != 2:
         raise ValueError("Pass two distinct Counter SERIAL:USER targets")
     catalog = Catalog(":memory:")
-    manager = Manager(catalog, AndroidRuntime())
+    lab = Path(os.environ.get("ANDROID_AVD_HOME", ".")).resolve()
+    recover = os.environ.get("WUT_TEST_RECONNECT") == "1"
+    manager = Manager(catalog, AndroidRuntime(), recover_adb=recover)
     pair = await asyncio.gather(*(setup(t) for t in targets))
     for index, instance in enumerate(pair):
         catalog.add(instance.slot)
@@ -47,6 +50,26 @@ async def main(targets):
                 await pair[0].detach()
                 pair[0].status = "disconnected"
                 print("detached", flush=True)
+            elif line.strip() == "reconnect" and recover:
+                # Disrupt only the first freshly created test emulator, never
+                # the entire ADB server, a phone or an owner's existing AVD.
+                serial = pair[0].slot.serial
+                name = "Counter_" + lab.name.removeprefix("pair.") + "_0"
+                if (len(pair) != 2 or serial != "emulator-5554"
+                        or lab.parent != ROOT / "private" or not lab.name.startswith("pair.")
+                        or not (lab / (name + ".avd")).is_dir()):
+                    raise ValueError("Expected a new lab emulator")
+                adb = ("adb", "-s", serial)
+                actual = await execute(*adb, "emu", "avd", "name")
+                if actual.splitlines()[0].decode() != name:
+                    raise ValueError("Lab AVD changed")
+                old = pair[0].run
+                await execute(*adb, "reconnect")
+                await wait_for(lambda: pair[0].status == "disconnected", 15)
+                print("lost", flush=True)
+                await wait_for(lambda: pair[0].run != old and pair[0].visible, 60)
+                await ready(pair[0])
+                print("recovered", flush=True)
             elif line.strip() == "sample":
                 samples = await asyncio.gather(*(read(i) for i in pair))
                 print(json.dumps(samples), flush=True)

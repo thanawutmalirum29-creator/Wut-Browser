@@ -115,6 +115,22 @@ try {
   await checkPixels(first,0);
   await checkPixels(second,1);
   console.log(engine,'Counter runs retained through viewer reconnect');
+  if(process.env.WUT_TEST_RECONNECT==='1'){
+    assert.equal(await reply('reconnect'),'lost');
+    await first.locator('.native-stage :is(img,video):visible').waitFor({state:'hidden'});
+    await picture(second);
+    assert.equal(await reply(),'recovered');
+    await picture(first);
+    await checkPixels(first,0);
+    await checkPixels(second,1);
+    const recovered=await sample();
+    for(let i=0;i<2;i++){
+      assert.ok(recovered[i].marker===initial[i].marker && taps(recovered[i])===taps(switched[i]));
+      assert.ok(recovered[i].keys===0 && recovered[i].contacts===0);
+    }
+    assert.ok(recovered[1].launch===initial[1].launch && recovered[1].frames>switched[1].frames);
+    console.log(engine,'ADB transport reconnected, original storage, no repeated input, survivor intact');
+  }
   assert.equal(await reply('detach'),'detached');
   await first.getByText('โฮสต์หลุด',{exact:true}).waitFor();
   await picture(second);

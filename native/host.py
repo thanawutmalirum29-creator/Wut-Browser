@@ -16,14 +16,15 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 
 from performance import monitor
-from runtime import ROOT, AndroidRuntime, Catalog, Instance, digest, provision
+from runtime import ROOT, AndroidRuntime, Catalog, Instance, digest, execute, provision
 from stream import Stream, event
 
 
 class Manager:
-    def __init__(self, catalog, runtime):
+    def __init__(self, catalog, runtime, recover_adb=False):
         self.catalog, self.runtime = catalog, runtime
         self.live = {}
+        self.recover_adb = recover_adb
 
     def get(self, row):
         if row["id"] not in self.live:
@@ -74,6 +75,7 @@ class Peer:
         self.focus = None
         self.last = time.monotonic()
         self.pending = set()
+        self.recovering = {}
         self.event_count, self.window = 0, self.last
 
     def allowed(self, slot):
@@ -133,6 +135,54 @@ class Peer:
                 self.select(None)
             await self.state()
             await asyncio.sleep(1)
+
+    def lost(self, stream):
+        # Only an unexpected end of a live, viewed session can arm recovery.
+        # Closing a viewer, a deliberate stop or removing an instance cannot.
+        inst, key = stream.instance, stream.key
+        if (
+            not self.manager.recover_adb or self.mode != "control"
+            or inst.detaching or inst.lock.locked() or inst.observed_error or not stream.last
+            or key in self.recovering or not self.allowed(inst.slot.id)
+        ):
+            return
+        task = asyncio.create_task(self.recover(key, inst, inst.run))
+        self.recovering[key] = task
+        task.add_done_callback(lambda _: self.recovering.pop(key, None))
+
+    async def recover(self, key, inst, run):
+        def eligible():
+            row = self.catalog.instances().get(key)
+            return (
+                row and row["slot"] == inst.slot.id and self.manager.live.get(key) is inst
+                and self.mode == "control" and self.allowed(inst.slot.id)
+                and time.monotonic() - self.last < 5
+                and inst.run == run and inst.status == "disconnected"
+                and not inst.viewer and not inst.lock.locked()
+            )
+
+        # Probe transport only. Never push a JAR, approve a new binding, dismiss
+        # a lock screen, force-stop a process or replay any input on recovery.
+        for delay in (2, 3, 5, 10):
+            await asyncio.sleep(delay)
+            if not eligible():
+                return
+            try:
+                state = await execute("adb", "-s", inst.slot.serial, "get-state", timeout=3)
+            except (OSError, RuntimeError, TimeoutError):
+                continue
+            if state.strip() != b"device":
+                continue
+            if not eligible():
+                return
+            async with inst.lock:
+                try:
+                    # One start with the original pin. The bridge checks device,
+                    # user serial, package, UID and installation before launch.
+                    await inst.start()
+                except (OSError, ValueError, EOFError, RuntimeError, TimeoutError):
+                    return
+            return
 
     async def lifecycle(self, op, row, msg):
         key = row["id"]
@@ -275,7 +325,10 @@ class Peer:
                 *(s.close() for s in list(self.streams.values())),
                 return_exceptions=True,
             )
-            await asyncio.gather(*self.pending, return_exceptions=True)
+            recovery = list(self.recovering.values())
+            for task in recovery:
+                task.cancel()
+            await asyncio.gather(*recovery, *self.pending, return_exceptions=True)
 
 
 def verify_device(catalog, challenge, auth):
@@ -387,6 +440,8 @@ def main():
     serve.add_argument("--port", type=int, default=8341)
     serve.add_argument("--cert")
     serve.add_argument("--key")
+    serve.add_argument("--recover-adb", action="store_true",
+                       help="Reopen a disconnected, actively controlled display once on the same installation")
     args = parser.parse_args()
     args.db.parent.mkdir(parents=True, exist_ok=True)
     catalog = Catalog(args.db)
@@ -428,7 +483,7 @@ def main():
         dist = (ROOT.parent / "web/dist").resolve()
         if not (dist / "_headers").exists():
             parser.error("Build web/dist first")
-        app = application(Manager(catalog, AndroidRuntime()), origin, dist)
+        app = application(Manager(catalog, AndroidRuntime(), args.recover_adb), origin, dist)
         web.run_app(
             app, host=args.bind, port=args.port, ssl_context=tls, access_log=None
         )

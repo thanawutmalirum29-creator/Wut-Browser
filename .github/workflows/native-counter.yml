@@ -116,3 +116,28 @@ jobs:
         run: |
           source native/private/venv/bin/activate
           bash native/avd-pair.sh
+
+  windows-receiver:
+    if: contains(github.event.head_commit.message, '[windows]')
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Test the sandboxed Windows receiver with synthetic media
+        shell: bash
+        run: |
+          set -euo pipefail
+          py -3.12 -m venv native/private/venv
+          export WUT_PYTHON="$(cygpath -w "$PWD/native/private/venv/Scripts/python.exe")"
+          native/private/venv/Scripts/python.exe -m pip install -r native/requirements.txt
+          npm --prefix web ci
+          npm --prefix cloud/public ci --ignore-scripts
+          npm --prefix desktop ci
+          npm --prefix web run build
+          npm --prefix desktop run sync
+          node desktop/test/native-android.cjs --mock

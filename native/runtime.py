@@ -315,6 +315,7 @@ class Instance:
         self.generation = 0
         self.can_input = False
         self.targeted_input = False
+        self.detaching = False
 
     def state(self):
         return dict(
@@ -406,6 +407,13 @@ class Instance:
             raise
 
     async def detach(self):
+        self.detaching = True
+        try:
+            await self._detach()
+        finally:
+            self.detaching = False
+
+    async def _detach(self):
         if self.viewer:
             await self.viewer.close()
         if self.proc:

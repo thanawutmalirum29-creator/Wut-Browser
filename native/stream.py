@@ -209,6 +209,8 @@ class Stream:
 
     async def close(self):
         if self.instance.viewer is self:
+            if self.instance.status == "disconnected":
+                self.peer.lost(self)
             self.instance.viewer = None
             self.peer.streams.pop(self.key, None)
             self.instance.write("pause")
