@@ -86,6 +86,21 @@ try {
     assert.ok(before.marker===after.marker && before.launch===after.launch && after.frames>before.frames);
     assert.equal(after.taps,(before.taps||0)+1);
   }
+  if(mock){
+    // A second launcher has not authenticated to A. It must not inherit
+    // discovered hosts, old account labels or an open stream from the first.
+    await page.tap('#room-ball');
+    await page.tap('#room-panel > button:last-child');
+    await page.tap('[data-menu=profiles]');
+    await page.click('#new-profile',{timeout:8000});
+    await page.fill('#profile-name','Second');
+    await page.click('#dialog-form button[type=submit]');
+    await page.waitForSelector('.profile-tab:nth-child(2)[aria-selected=true]',{state:'attached'});
+    assert.equal(await page.locator('.native-center option[value="'+b.origin+'"]').count(),0);
+    assert.equal(await page.locator('.native-center article').count(),0);
+    assert.equal(await page.locator('.native-stage :is(video,img):not([hidden])').count(),0);
+    assert.equal(auth.length,2);
+  }
   assert.deepEqual(errors,[]);
   console.log(engine,mock?'mock with duplicate IDs':'Android Counter','two brokers, separate keys, same grid, rotation and survivor input verified');
 } finally {

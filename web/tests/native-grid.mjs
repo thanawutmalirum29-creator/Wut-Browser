@@ -112,14 +112,29 @@ try {
       const canvas=document.createElement('canvas');
       canvas.width=120; canvas.height=240;
       const ctx=canvas.getContext('2d',{willReadFrequently:true});
-      return Promise.all(media.map(async el=>{
-        if(el.tagName==='IMG' && !el.complete) await el.decode();
-        ctx.drawImage(el,0,0,120,240);
-        const row=ctx.getImageData(0,40,120,1).data;
-        let actual=0;
-        for(let bit=0;bit<18;bit++) if(row[4*Math.floor((2*bit+1)*120/36)+1]>127) actual|=1<<bit;
-        return actual;
-      }));
+      // Image.decode() rejects if the next JPEG replaces src mid-decode.
+      // Read each first *new* decoded frame inside its event, before another
+      // network task can replace it. A load error or wrong marker still fails.
+      return Promise.all(media.map((el,index)=>new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('No fresh frame on pane '+index)),15000);
+        const sample=()=>{
+          clearTimeout(timer);
+          try {
+            if(el.hidden || !el.getClientRects().length) throw Error('Pane hidden '+index);
+            ctx.drawImage(el,0,0,120,240);
+            const row=ctx.getImageData(0,40,120,1).data;
+            let actual=0;
+            for(let bit=0;bit<18;bit++) if(row[4*Math.floor((2*bit+1)*120/36)+1]>127) actual|=1<<bit;
+            resolve(actual);
+          } catch(error) { reject(error); }
+        };
+        if(el.tagName==='IMG'){
+          const failed=()=>{clearTimeout(timer); reject(Error('JPEG decode failed on pane '+index));};
+          el.addEventListener('error',failed,{once:true});
+          el.addEventListener('load',()=>{el.removeEventListener('error',failed);sample();},{once:true});
+        } else if(el.requestVideoFrameCallback) el.requestVideoFrameCallback(sample);
+        else el.addEventListener('timeupdate',sample,{once:true});
+      })));
     });
     assert.ok(values.every((value,i)=>value===expected[i]) && values.length===expected.length,
       'Unexpected Counter picture after layout change to '+expected.length);

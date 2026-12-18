@@ -45,12 +45,15 @@ const input=(label:string)=>{
 // Only the site's own authenticated catalog may offer another broker.
 export function nativeWorkspace(hooks:Hooks){
   const sessions=new Map<string,ReturnType<typeof brokerSession>>();
+  // Retain player objects for hidden launchers, but only offer origins
+  // discovered by the currently authenticated launcher.
+  const offered=new Set([location.origin]);
   let current=location.origin, profile='';
   function show(origin=current){
-    if(!sessions.has(origin)) return;
+    if(!offered.has(origin)) origin=location.origin;
     current=origin;
     for(const session of sessions.values()) session.dismiss();
-    sessions.get(origin)!.show([...sessions.keys()]);
+    sessions.get(origin)!.show([...offered]);
   }
   function add(origin:string){
     if(sessions.has(origin)) return;
@@ -63,9 +66,12 @@ export function nativeWorkspace(hooks:Hooks){
       if(typeof peer!=='string') continue;
       const local=location.protocol==='http:' && location.hostname==='127.0.0.1';
       const url=receiverAddress(peer,local);
-      if(url && url===peer+'/#wut-native' && new URL(url).protocol===location.protocol) add(peer);
+      if(url && url===peer+'/#wut-native' && new URL(url).protocol===location.protocol){
+        add(peer);
+        offered.add(peer);
+      }
     }
-    for(const session of sessions.values()) session.options([...sessions.keys()]);
+    for(const session of sessions.values()) session.options([...offered]);
   }
   add(location.origin);
   return {
@@ -74,6 +80,7 @@ export function nativeWorkspace(hooks:Hooks){
     profile(id:string){
       if(profile===id) return;
       profile=id; current=location.origin;
+      offered.clear(); offered.add(current);
       for(const session of sessions.values()) session.profile(id);
     },
     attach(pane:HTMLElement,id:string,origin:string){
@@ -100,7 +107,6 @@ function brokerSession(hooks:Hooks,origin:string,switchTo:(origin:string)=>void,
   hosts.hidden=true;
   hosts.onchange=()=>switchTo(hosts.value);
   function options(origins:string[]){
-    if(hosts.options.length===origins.length) return;
     hosts.replaceChildren(...origins.map(item=>new Option(item,item)));
     hosts.value=origin;
     hosts.hidden=origins.length<2;
@@ -340,7 +346,15 @@ function brokerSession(hooks:Hooks,origin:string,switchTo:(origin:string)=>void,
       if(dialog.open) dialog.close();
     },
     connected:()=>!!credential,
-    profile(id:string){ if(profile!==id){disconnect();dialog.close();profile=id;} },
+    profile(id:string){
+      if(profile===id) return;
+      disconnect(); dialog.close();
+      dialog.querySelectorAll('.native-form').forEach(form=>form.remove());
+      aliases.clear(); cards.clear();
+      content.replaceChildren(); hosts.replaceChildren(); hosts.hidden=true;
+      summary.textContent=note.textContent='';
+      profile=id;
+    },
     attach(pane:HTMLElement,id:string){players.set(pane,nativePlayer(pane,id,send,()=>switchTo(origin)));},
     close(pane:HTMLElement){
       if(players.has(pane)) remember(pane.dataset.nativeInstance!,false);
