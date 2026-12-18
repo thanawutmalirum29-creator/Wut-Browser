@@ -9,10 +9,11 @@ import org.json.JSONObject
 private class SharedAppBrowserHost : AppWindows {
     private val grants = PeerGrants()
     private val apps = mapOf("fixture.clock" to "Clock", "fixture.notes" to "Notes",
-        "fixture.one" to "First", "fixture.two" to "Second", "fixture.three" to "Third")
+        "fixture.one" to "First", "fixture.two" to "Second", "fixture.three" to "Wolvesville")
     private val events = JSONArray()
     private var sharing: AppShare? = null
     private var visible = false
+    override var protectedWindow = false
     private lateinit var jpeg: String
     override val ready = true
 
@@ -21,7 +22,7 @@ private class SharedAppBrowserHost : AppWindows {
     }
 
     override suspend fun capture(pkg: String): AppImage? =
-        if (visible) AppImage(1, 320, 180, System.currentTimeMillis(), jpeg) else null
+        if (visible && !protectedWindow) AppImage(1, 320, 180, System.currentTimeMillis(), jpeg) else null
 
     override fun act(pkg: String, frame: AppImage, x: Double, y: Double, kind: String): Boolean {
         check(visible && x in 0.45..0.55 && y in 0.45..0.55)
@@ -71,6 +72,7 @@ private class SharedAppBrowserHost : AppWindows {
                 sharing?.stop()
                 sharing = AppShare(grants.devices.keys.first(), apps, op == "control", this, System::currentTimeMillis)
             }
+            "protected" -> protectedWindow = input.getBoolean("value")
             "visible" -> visible = input.getBoolean("value")
             "stop" -> { sharing?.stop(); sharing = null }
             "status" -> result.put("events", events).put("device", grants.devices.keys.first().take(10))

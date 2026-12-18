@@ -192,6 +192,10 @@ for (const [site, camera] of [[origin,true],[main,true],[main,false]]) {
     page.setDefaultTimeout(8000)
     if (camera) await cameraQR(page,code)
     await page.goto(site)
+    if (site===origin) {
+      await page.waitForSelector('#qr-screen[open] #qr-start')
+      assert.equal(await page.isVisible('#camera-view'),false)
+    }
     await webTools(page, true);
     await page.waitForSelector('#scan-now')
     await page.tap('[data-nav=settings]')

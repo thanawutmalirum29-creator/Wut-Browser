@@ -14,9 +14,12 @@ class AppShareTest {
         var pressed = 0
         var delayed: CompletableDeferred<Unit>? = null
         override var ready = true
+        override var protectedWindow = false
+        var visible = true
         override fun open(pkg: String) { assertEquals("my.app",pkg); opened++ }
-        override suspend fun capture(pkg: String): AppImage {
+        override suspend fun capture(pkg: String): AppImage? {
             delayed?.await()
+            if (!visible || protectedWindow) return null
             return AppImage(1,120,320,now,"image")
         }
         override fun act(pkg: String, frame: AppImage, x: Double, y: Double, kind: String): Boolean {
@@ -75,6 +78,31 @@ class AppShareTest {
         assertTrue(runCatching { permission.execute(request("input"),grants) { device.paused = true } }.isFailure)
         assertEquals(0,windows.pressed)
     }
+    @Test fun viewOnlyCanResumeAfterOwnerLaunchButProtectedFramesAreNeverShared() = runBlocking {
+        permission = share(false)
+        windows.visible = false
+        select()
+        assertNull(permission.requestedApp)
+        base.put("stream", send("open").getString("stream"))
+        assertEquals("my.app", permission.requestedApp)
+        val waiting = send("frame")
+        assertEquals("background", waiting.getString("reason"))
+        assertFalse(waiting.toString().contains("my.app"))
+        assertFalse(waiting.has("jpeg"))
+        windows.visible = true
+        now += 600
+        assertEquals("ready", send("frame").getString("state"))
+        windows.protectedWindow = true
+        now += 600
+        val hidden = send("frame")
+        assertEquals("protected", hidden.getString("reason"))
+        assertFalse(hidden.has("jpeg"))
+        send("leave")
+        assertNull(permission.requestedApp)
+        assertEquals(0, windows.opened)
+        assertEquals(0, windows.pressed)
+    }
+
     @Test fun viewOnlyDoesNotLaunchOrPressAndStopDropsInFlightImage() = runBlocking {
         permission = share(false)
         open()

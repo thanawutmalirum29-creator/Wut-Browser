@@ -126,7 +126,15 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
                         message = if (control) t("Tap, hold or swipe to scroll","แตะ กดค้าง หรือปัดเพื่อเลื่อน") else t("View only","ดูอย่างเดียว")
                     } else if (result.optString("state") == "hidden") {
                         clear()
-                        message = t("Waiting for a visible, unprotected app window.","รอหน้าต่างแอปที่มองเห็นและอนุญาตให้ส่งภาพ")
+                        val name = list.firstOrNull { it.first == selected }?.second.orEmpty()
+                        message = when {
+                            result.optString("reason") == "protected" -> t("Android protects this window. Choose another app.",
+                                "Android ป้องกันภาพหน้าต่างนี้ โปรดเปลี่ยนแอป")
+                            !control -> t("View only. On the host open $name and leave it in front. For control, change access on the host and choose the app again.",
+                                "ดูอย่างเดียว กดเปิด $name บนโฮสต์แล้วค้างไว้หน้าเกม หากต้องการเล่น ให้เจ้าของเปลี่ยนสิทธิ์ควบคุมแล้วเลือกแอปอีกครั้ง")
+                            else -> t("Open $name on the host and leave it in front. Protected windows cannot be shared.",
+                                "เปิด $name บนโฮสต์แล้วค้างไว้หน้าเกม หน้าต่างที่ป้องกันภาพจะแชร์ไม่ได้")
+                        }
                     }
                 }
                 delay(650)

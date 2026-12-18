@@ -46,6 +46,15 @@ internal fun launchableApps(context: Context): Map<String, Launchable> {
         }.toMap()
 }
 
+/** A foreground launch from the owner UI may only target a still-approved installation. */
+internal fun approvedLaunch(context: Context, pkg: String, installed: Long): Intent {
+    val pm = context.packageManager
+    require(pm.getPackageInfo(pkg, 0).lastUpdateTime == installed)
+    val intent = requireNotNull(pm.getLaunchIntentForPackage(pkg))
+    require(intent.component?.packageName == pkg)
+    return intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+}
+
 /** No global gestures or display screenshots. Only the current, owner-approved window is eligible. */
 @TargetApi(34)
 class AppWindowService : AccessibilityService() {
@@ -80,12 +89,14 @@ class AppWindowService : AccessibilityService() {
 
         override fun open(pkg: String) {
             require(valid(pkg))
-            val intent = requireNotNull(packageManager.getLaunchIntentForPackage(pkg))
-            require(intent.component?.packageName == pkg)
-            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            startActivity(approvedLaunch(this@AppWindowService, pkg, apps.getValue(pkg).installed))
         }
 
+        override var protectedWindow = false
+            private set
+
         override suspend fun capture(pkg: String): AppImage? {
+            protectedWindow = false
             if (!valid(pkg)) return null
             val id = allowedWindow(pkg)?.id ?: return null
             val result = withTimeoutOrNull(2000) {
@@ -94,7 +105,10 @@ class AppWindowService : AccessibilityService() {
                         override fun onSuccess(value: ScreenshotResult) {
                             done.resume(value) { _, image, _ -> image?.hardwareBuffer?.close() }
                         }
-                        override fun onFailure(errorCode: Int) { done.resume(null) }
+                        override fun onFailure(errorCode: Int) {
+                            if (done.isActive) protectedWindow = errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
+                            done.resume(null)
+                        }
                     })
                 }
             } ?: return null

@@ -1,3 +1,9 @@
+# Wut Browser 0.5.4 · iPad, QR and app sharing
+
+New tabs on tablets reserve separate space for Wut Keyboard. The launcher and new tab dialog link to Wolvesville. The full-screen QR scanner supports the camera and image files. Android hosts can open approved apps and change a receiver’s permissions. Protected windows remain private. Games without accessible controls can use a separate web tab on the selected host.
+
+The owner approved publication after checks limited to the affected features. Use the [release controls](docs/RELEASE_PIPELINE.md) for 0.5.3 (29) → 0.5.4 (30). This release skips timed runs, signed installation and physical device checks. Verify the packages, Pages and QR service against the signed release.
+
 # Wut Browser 0.5.3 · [PR #57](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/57)
 
 Web/PWA opens in the tab view and preserves each game's viewport when the layout changes. WUT2 supports reusable invitations, individual revocation and resuming an interrupted pairing. Android 14+ hosts can grant view or control access to selected apps per receiver. Custom game surfaces can lack accessible actions.

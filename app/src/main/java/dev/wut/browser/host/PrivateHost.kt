@@ -105,7 +105,7 @@ internal class PrivateHost(
             require(approved.size == packages.length())
             val windows = service.bindApps(approved)
             require(windows.ready)
-            AppShare(handle, approved.mapValues { it.value.label },control,windows,remembered,SystemClock::elapsedRealtime)
+            AppShare(handle, approved.mapValues { it.value.label },control,windows,remembered,SystemClock::elapsedRealtime,selection)
         }.getOrNull()
     }
 
@@ -364,6 +364,8 @@ internal class PrivateHost(
         return tabs.availability().put("name", name).put("devices", devices).put("tabs", tabs.describe())
             .put("appService", android.os.Build.VERSION.SDK_INT >= 34 && AppWindowService.current != null)
             .put("appOwner", share?.owner ?: grants.appApproval?.device)
+            .put("ownerSelection", share?.ownerSelection ?: grants.appApproval?.packages)
+            .put("requestedApp", share?.requestedApp)
             .put("appMode", share?.mode ?: grants.appApproval?.let { if (it.control) "control" else "view" })
             .put("rememberApps", grants.appApproval != null)
             .put("battery", battery).put("displays", tabs.count).put("dormant", tabs.resting)

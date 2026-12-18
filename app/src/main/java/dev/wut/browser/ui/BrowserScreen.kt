@@ -324,6 +324,11 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         CompositionLocalProvider(GameSizes provides gameSizes) {
                             SplitContent(engine, visible, enlarged, th, full, scanning = step != null, onReviewTouch = { if (reviewing) touched++ }, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                         }
+                        if (engine.tabs.isEmpty() && !full && !reviewing) {
+                            Button({ openIndependent(WOLVESVILLE_URL, isGame = true) }, Modifier.align(Alignment.Center)) {
+                                Text(t("Play Wolvesville", "เล่น Wolvesville"))
+                            }
+                        }
                         val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
                         val receiver = engine.selectedReceiver()
                         val keyboardHeight = maxOf(localHeight, receiver?.deckPixels ?: 0)
@@ -992,6 +997,11 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     val profileAvailable = engine.multiProfileSupported && (selected == null ||
         (available && machines?.any { it.available && (selected == CloudTarget.Auto || selected.id == it.target.id) } == true))
     AlertDialog(onDismissRequest = onDismiss, title = { Text(t("New tab", "แท็บใหม่")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+        if (libraryGame == null) Button({
+            if (engine.addTab(WOLVESVILLE_URL, isGame = true, select = !background, cloud = selected).isNotBlank()) onDismiss()
+        }, Modifier.fillMaxWidth(), enabled = profileAvailable) {
+            Text(t("Play Wolvesville", "เล่น Wolvesville") + " · " + (selected?.name ?: "Local"))
+        }
         if (available) machines.orEmpty().filter { it.issue == null && it.appShare != null }.forEach { host ->
             key(host.target.id, host.deviceCode) { SharedAppReceiver(engine.cloudDirectory.direct, host, th) }
         }

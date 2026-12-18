@@ -83,6 +83,9 @@ const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button
 
 const gridIcon = glyph('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z');
 const closeIcon = glyph('M6 6l12 12M18 6 6 18');
+const wolfIcon = glyph('M3 3l5 3 4-1 4 1 5-3-1 8 1 4-4 1-5 6-5-6-4-1 1-4z M7 11l2 1m8-1-2 1m-5 4 2 1 2-1');
+const scanIcon = glyph('M3 9V4q0-1 1-1h5m6 0h5q1 0 1 1v5m0 6v5q0 1-1 1h-5m-6 0H4q-1 0-1-1v-5M4 12h16');
+const appIcon = glyph('M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1');
 const menuItem = (id: string, title: CopyKey, path: string) =>
   `<button type="button" data-menu="${id}">${glyph(path)}${text(title)}</button>`;
 $('#app').innerHTML = `<div class="shell" data-view="home">
@@ -157,7 +160,6 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
               <button type="button" class="primary" id="direct-camera">${text('camera')}</button>
               <button type="button" id="direct-qr">${text('directQR')}</button>
             </div>
-            <video id="camera-view" muted playsinline hidden></video>
             <input type="file" hidden id="direct-image" accept="image/png,image/jpeg,image/webp">
             <details id="manual-pair">
               <summary>${text('directAdd')}</summary>
@@ -254,7 +256,15 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           <button id="choose-pane" class="icon">${glyph('M6 3h12v18l-6-4-6 4Z')}${text('chooseSite','span','class="sr-only"')}</button>
           <button id="open-playground" class="icon">${glyph('M8 3h8M10 3v7L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10')}${text('playground','span','class="sr-only"')}</button>
         </div>
-      </div><div class="workspace"><p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
+      </div><div class="workspace">
+        <div id="start-shortcuts" hidden>
+          <div>
+            <button id="start-wolves" type="button">${wolfIcon}<span>${text('playWolves','strong')}<small id="start-destination"></small></span>${glyph('M9 5l7 7-7 7')}</button>
+            <button id="start-scan" type="button">${scanIcon}${text('scanNow')}</button>
+            <button id="start-apps" type="button">${appIcon}${text('hostApps')}</button>
+          </div>
+        </div>
+        <p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
       <section data-views="settings" hidden>
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
         <div class="panel" id="delivery-settings">
@@ -341,6 +351,23 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
     <div class="swap-controls"><select id="swap-a" aria-label="A"></select><select id="swap-b" aria-label="B"></select><button id="swap">${text('swapLabel')}</button></div>
   </dialog>
   <button id="exit-game" class="icon">${glyph('M9 3v6H3m12-6v6h6M3 15h6v6m12-6h-6v6')}${text('exitFullscreen','span','class="sr-only"')}</button>
+  <dialog id="qr-screen" aria-labelledby="qr-title">
+    <header><button type="button" id="qr-back">${glyph('M20 12H4 M12 4l-8 8 8 8')}${text('scanBack','span','class="sr-only"')}</button>${text('scanNow','h2','id="qr-title"')}</header>
+    <div class="qr-body">
+      <div class="qr-view">
+        <video id="camera-view" muted playsinline hidden></video>
+        <div class="qr-guide" aria-hidden="true"><i></i><i></i><i></i><i></i>${scanIcon}</div>
+      </div>
+      <section>
+        ${text('scanGuide','h3')}
+        <p id="qr-hint" role="status"></p>
+        <button type="button" class="primary" id="qr-start">${scanIcon}${text('scanStart')}</button>
+        <button type="button" id="qr-image">${glyph('M3 4h18v16H3zM3 17l5-5 4 4 4-6 5 7M9 8h.1')}${text('directQR')}</button>
+        <button type="button" id="qr-manual">${text('directAdd')}</button>
+        ${text('scanPrivacy','small')}
+      </section>
+    </div>
+  </dialog>
   <button class="float-controls icon" id="float-top" aria-label="${esc(t('toTop'))}" hidden>↑</button><div id="toast" class="toast" role="status" hidden></div><dialog id="dialog"><form id="dialog-form"></form></dialog>`;
 
 function toast(message: string): void {
@@ -355,7 +382,7 @@ const renderDesktopQuality = desktop?.quality
 const selectCloudProfile = bindCloudPlay($('#cloud-play'), activeId);
 const compute = $<HTMLSelectElement>('#compute-source');
 const tabs = bindBrowserTabs(compute, {
-  text: t, toast, profile: () => activeId,
+  text: t, toast, profile: () => activeId, playWolves,
   changed: () => renderPanes(),
   alternative: (id, url, host) => {
     if (panes.has(id)) requestPane(url, new URL(url).hostname, host);
@@ -831,8 +858,7 @@ function applyPresentation(): void {
   $('#change-size').title = t('screenSize');
   $('#change-size').hidden = !panes.size;
   tabs.showStatus();
-  $('#play-now').textContent = store.state.cards.some(c => c.id === 'wolvesville' && c.url === 'https://www.wolvesville.com/?play')
-    ? t('playWolves') : t('gameLibrary');
+  $('#play-now').textContent = t('playWolves');
   $('#new-tab').title = t('newTab');
   $('#open-playground').title = t('playground');
   $('#choose-pane').title = t('chooseSite');
@@ -888,6 +914,7 @@ function render(): void {
     ($<HTMLButtonElement | HTMLSelectElement>(selector)).disabled = store.status !== 'ready';
   }
   $('#workspace-empty').hidden = panes.size > 0;
+  $('#start-shortcuts').hidden = panes.size > 0 || !appLayout;
 }
 
 function requestPane(url: string, name: string, target = compute.value, cardId?: string): void {
@@ -1155,24 +1182,38 @@ function backToMenu() {
 $('#menu-back').onclick = backToMenu;
 subPanel.oncancel = event => { event.preventDefault(); backToMenu(); };
 
+function playWolves(target = compute.value, defer = false) {
+  const choice = [...compute.options].find(o => o.value === target && !o.disabled);
+  if (!choice) { toast(t('tabUnavailable')); return; }
+  window.WutKeyboard.hide();
+  cloudPanel.open = false;
+  const saved = store.state.cards.find(c => c.id === 'wolvesville' && c.url === gameAddress);
+  if (target === 'external') { requestPane(gameAddress, 'Wolvesville', target, saved?.id); return; }
+  const inUse = saved && [...panes.values()].some(p => p.dataset.instance === saved.id && p.dataset.target === target);
+  addPane(gameAddress, 'Wolvesville', target, undefined, inUse ? undefined : saved?.id, defer, true);
+}
+
 function newTab(card?:Card) {
+  window.WutKeyboard.hide();
   subPanel.close();
   const sources = [...compute.options].map(option =>
     '<label><input type="radio" name="target" value="' + esc(option.value) + '"' +
     (option.value === compute.value ? ' checked' : '') + (option.disabled ? ' disabled' : '') + '>' +
     esc(option.textContent) + '</label>').join('');
   showDialog(t('newTab'),
-    '<div id="new-tab-fields">' +
+    '<div id="new-tab-fields"><section class="new-address">' +
+    (card ? '' : '<button type="button" id="new-wolves">' + wolfIcon + esc(t('playWolves')) + '</button>') +
     '<input aria-label="HTTPS URL" placeholder="HTTPS URL" id="new-url" name="url" inputmode="url" autocomplete="off" maxlength="2048" value="' +
     esc(card?.url) + '"' + (card ? ' readonly' : '') + '>' +
     '<label><input type="checkbox" role="switch" name="game"' + (card && isGameAddress(card.url) ? ' checked' : '') + '>' + esc(t('protectGame')) + '</label>' +
     '<label><input type="checkbox" role="switch" name="defer">' + esc(t('deferred')) + '</label>' +
-    '<strong>' + esc(t('independent')) + '</strong><small>' + esc(t('localScope')) + '</small>' + sources +
-    '<button type="button" id="new-apps">' + esc(t('hostApps')) + '</button>' +
-    '<div class="new-pair"><button type="button" id="new-pair">' + esc(t('pairingOptions')) + '</button>' +
-    '<button type="button" id="new-scan">' + esc(t('camera')) + '</button>' +
+    '<div class="new-pair"><button type="button" id="new-scan">' + scanIcon + esc(t('scanNow')) + '</button>' +
     '<button type="button" id="new-image">' + esc(t('directQR')) + '</button></div>' +
-    '<button type="button" id="new-cloud">' + esc(t('cloudTitle')) + '</button></div>',
+    '<button type="button" id="new-pair">' + esc(t('pairingOptions')) + '</button></section>' +
+    '<section class="new-device"><strong>' + esc(t('independent')) + '</strong>' + sources +
+    '<small>' + esc(t('localScope')) + '</small>' +
+    '<button type="button" id="new-apps">' + esc(t('hostApps')) + '</button>' +
+    '<button type="button" id="new-cloud">' + esc(t('cloudTitle')) + '</button></section></div>',
     data => {
       const raw = String(data.get('url') || '').trim();
       const target = String(data.get('target') || '');
@@ -1185,7 +1226,16 @@ function newTab(card?:Card) {
       addPane(url, card?.name || new URL(url).hostname, target, undefined, card?.id, data.has('defer'), data.has('game'));
     },t('openTab'));
   const dialog = $<HTMLDialogElement>('#dialog');
-  $('#new-apps').onclick = () => { dialog.close(); hostApps(); };
+  const selectedTarget = () => document.querySelector<HTMLInputElement>('#new-tab-fields input[name=target]:checked')?.value;
+  const shortcut = document.querySelector<HTMLButtonElement>('#new-wolves');
+  if (shortcut) shortcut.onclick = () => {
+    const target = selectedTarget();
+    if (!target) return;
+    const defer = $<HTMLInputElement>('#new-tab-fields input[name=defer]').checked;
+    dialog.close();
+    playWolves(target, defer && target !== 'external');
+  };
+  $('#new-apps').onclick = () => { dialog.close(); hostApps(selectedTarget()); };
   $('#new-cloud').onclick = () => { dialog.close(); cloudPanel.open = true; };
   $('#new-pair').onclick = () => {
     dialog.close();
@@ -1193,13 +1243,13 @@ function newTab(card?:Card) {
     $<HTMLDetailsElement>('#manual-pair').open = true;
     $('#direct-code').focus();
   };
-  $('#new-scan').hidden = $('#direct-camera').hidden;
-  $('#new-scan').onclick = () => { dialog.close(); cloudPanel.open = true; $('#scan-now').click(); };
+  $('#new-scan').onclick = () => { dialog.close(); $('#scan-now').click(); };
   $('#new-image').onclick = () => { dialog.close(); cloudPanel.open = true; $('#direct-qr').click(); };
   const field = $<HTMLInputElement>('#new-url');
   const update = () => {
     const target = document.querySelector<HTMLInputElement>('#new-tab-fields input[name=target]:checked');
     field.required = target?.value !== 'local';
+    if (shortcut) shortcut.disabled = !target || target.disabled;
     const external = target?.value === 'external';
     for (const input of document.querySelectorAll<HTMLInputElement>('#new-tab-fields input[type=checkbox]')) input.disabled = external;
   };
@@ -1294,18 +1344,13 @@ cloudPanel.addEventListener('toggle', () => {
     $<HTMLInputElement>('#direct-code').value = '';
   }
 });
-$('#scan-now').onclick = () => {
-  cloudPanel.open = true;
-  const camera = $('#direct-camera');
-  (camera.hidden ? $('#direct-qr') : camera).click();
-};
+$('#scan-now').onclick = () => tabs.scan();
+$('#start-scan').onclick = () => tabs.scan();
+$('#start-apps').onclick = () => hostApps();
+$('#start-wolves').onclick = () => playWolves();
 $('#play-now').onclick = () => {
   const id = tabs.tested();
-  if (!id) return;
-  cloudPanel.open = false;
-  const card = store.state.cards.find(c => c.id === 'wolvesville' && c.url === 'https://www.wolvesville.com/?play');
-  if (card) requestPane(card.url, card.name, id, card.id);
-  else { compute.value = id; compute.dispatchEvent(new Event('change')); navigate('library'); }
+  if (id) playWolves(id);
 };
 for (const sheet of document.querySelectorAll<HTMLDialogElement>('dialog.sheet')) {
   sheet.addEventListener('click', event => {
@@ -1357,7 +1402,7 @@ menu.onclick = event => {
     navigate(appLayout ? 'workspace' : 'home');
   } else if (appLayout && (action === 'settings' || action === 'profiles' || action === 'library' || action === 'layouts' || action === 'monitor')) {
     showPanel(action);
-  } else if (action === 'scan') { cloudPanel.open = true; $('#scan-now').click(); }
+  } else if (action === 'scan') tabs.scan();
   else if (action === 'apps') hostApps();
   else if (action === 'size') quick.chooseSize();
   else if (action === 'cloud' || action === 'diagnostics') {
@@ -1473,7 +1518,13 @@ $('#import-file').addEventListener('change',async()=>{
   catch{toast(t('importInvalid'));}
 });
 $('#dialog-form').addEventListener('submit',event=>{event.preventDefault();const action=dialogAction;const data=new FormData($<HTMLFormElement>('#dialog-form'));$<HTMLDialogElement>('#dialog').close();if(action)void Promise.resolve(action(data)).catch(()=>toast(t('storageProblem')));});
-$('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog')){const rect=$('#dialog').getBoundingClientRect();const e=event as MouseEvent;if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)$<HTMLDialogElement>('#dialog').close();}});
+$('#dialog').addEventListener('click', event => {
+  const dialog = $<HTMLDialogElement>('#dialog');
+  if (event.target !== dialog) return;
+  const rect = dialog.getBoundingClientRect();
+  if (dialog.querySelector('#new-tab-fields') || event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+});
 $('#dialog').addEventListener('close',()=>{if($<HTMLDialogElement>('#dialog').open)return;dialogAction=null;lastFocus?.focus({preventScroll:true});});
 document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!document.querySelector('dialog[open]') && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement) && !(event.target instanceof HTMLSelectElement)){event.preventDefault();navigate('home');$('#address').focus();}});
 document.addEventListener('visibilitychange',()=>{applyPresentation();renderMetrics();});
@@ -1486,3 +1537,4 @@ void primaryStore.ready.then(()=>{if(store!==primaryStore)return;shown=store.sta
 void pwa.ready.then(renderPwa).catch(()=>renderPwa());
 if (appLayout) navigate('workspace'); else render();
 void restoreTabs();
+if (appLayout && location.origin === 'https://wut-scan-qr.thanawutmalirum29.workers.dev') tabs.scan(false);

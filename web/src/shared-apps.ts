@@ -4,7 +4,7 @@ type Send = (data: Record<string,unknown>) => Promise<unknown>;
 type App = {id: string, name: string};
 const valid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 
-export function appButton(host: string, name: string, device: string, mode: string, send: Send) {
+export function appButton(host: string, name: string, device: string, mode: string, send: Send, playWolves: (target:string) => void) {
   const tr = (en: string, th: string) => document.documentElement.lang === 'th' ? th : en;
   const button = (text: string, click: () => void) => {
     const b = document.createElement('button');
@@ -38,6 +38,7 @@ export function appButton(host: string, name: string, device: string, mode: stri
       clearTimeout(expires);
       picture?.removeAttribute('src');
       picture = undefined;
+      dialog.classList.remove('streaming');
       list.replaceChildren();
       if (session) void call('leave',session).catch(()=>{});
       session = undefined;
@@ -101,6 +102,8 @@ export function appButton(host: string, name: string, device: string, mode: stri
     }
     async function launch(app: App, lease: string, control: boolean) {
       const n = ++epoch;
+      window.WutKeyboard.hide();
+      dialog.classList.add('streaming');
       list.replaceChildren();
       message.textContent = tr('Opening…','กำลังเปิด…');
       back.hidden = false;
@@ -116,9 +119,21 @@ export function appButton(host: string, name: string, device: string, mode: stri
         img.draggable = false;
         img.hidden = true;
         picture = img;
-        list.append(img);
+        const actions = document.createElement('div');
+        actions.className = 'app-recovery';
+        const reopen = button(tr('Reopen app','เปิดแอปอีกครั้ง'), () => { leave(); void launch(app,lease,control); });
+        reopen.hidden = true;
+        actions.append(reopen,button(tr('Recheck access','ตรวจสิทธิ์อีกครั้ง'), () => { leave(); void load(); }));
+        if (/wolvesville/i.test(app.name)) {
+          actions.append(button(tr('Play Wolvesville in a new web tab on this host','เล่น Wolvesville ในแท็บเว็บใหม่บนโฮสต์นี้'), () => {
+            dialog.close();
+            playWolves(host);
+          }));
+        }
+        list.append(img,actions);
         const help = control ? tr('Tap, hold or scroll Android controls. Canvas or SurfaceView games may not support input.','แตะ กดค้าง หรือเลื่อนปุ่มที่ Android ตรวจพบ เกมบน Canvas หรือ SurfaceView อาจไม่รองรับ')
-          : tr('View only','ดูอย่างเดียว');
+          : tr('View only. To play, ask the owner to change control access, then recheck access.',
+            'ดูอย่างเดียว หากต้องการเล่น ให้เจ้าของกด “เปลี่ยนแอปและสิทธิ์ควบคุม” แล้วกดตรวจสิทธิ์อีกครั้ง');
         let token = '', busy = false, hint = '', hintUntil = 0, imageUntil = 0;
         let start: {x:number,y:number,at:number,id:number}|undefined;
         const clear = () => {
@@ -164,7 +179,7 @@ export function appButton(host: string, name: string, device: string, mode: stri
             // The host's one-use token expires 4.5 s after capture. A slow
             // network or a long press must not give an old image a fresh lease.
             const until = performance.now()+4500;
-            const next = await call('frame',binding) as {state:string,frame:string,jpeg:string};
+            const next = await call('frame',binding) as {state:string,frame:string,jpeg:string,reason?:string};
             if (!current(n)) return;
             if (next.state==='ready' && valid(next.frame) && typeof next.jpeg==='string' && next.jpeg.length < 1_500_000) {
               const decoded = new Image();
@@ -177,6 +192,7 @@ export function appButton(host: string, name: string, device: string, mode: stri
                 imageUntil=until;
                 img.src = decoded.src;
                 img.hidden=false;
+                reopen.hidden=true;
                 token=next.frame;
                 message.textContent=performance.now()<hintUntil ? hint : app.name+' · '+help;
                 clearTimeout(expires);
@@ -184,8 +200,14 @@ export function appButton(host: string, name: string, device: string, mode: stri
               }
             } else if (next.state!=='wait') {
               clear();
-              message.textContent=tr('Waiting for the selected app. Protected or hidden windows cannot be shown.',
-                'กำลังรอแอปที่เลือก หน้าต่างที่ซ่อนอยู่หรือป้องกันภาพจะแสดงไม่ได้');
+              const protectedWindow = next.reason === 'protected';
+              reopen.hidden = !control || protectedWindow;
+              message.textContent = protectedWindow
+                ? tr('This window blocks capture. Return to a shareable screen on the host.',
+                  'หน้าต่างนี้ป้องกันการจับภาพ ให้กลับไปหน้าที่แชร์ได้บนโฮสต์')
+                : tr(`Waiting for the selected app. On the host, open ${app.name} and keep it in front. `,
+                  `กำลังรอแอปที่เลือก ให้เจ้าของกด “เปิด ${app.name} บนโฮสต์” แล้วค้างไว้หน้าแอป `) +
+                  (control ? '' : help);
             }
             timer=window.setTimeout(refresh,600);
           } catch { if (current(n)) retry(gone); }

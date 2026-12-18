@@ -131,10 +131,17 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     await button('Clock').tap()
     await dialog.getByText(/กำลังรอแอปที่เลือก/).waitFor()
     assert.equal(await picture.isVisible(),false)
+    await dialog.getByText(/เปิด Clock บนโฮสต์.*ดูอย่างเดียว.*เปลี่ยนแอปและสิทธิ์ควบคุม/).waitFor()
+    assert.equal(await button('เปิดแอปอีกครั้ง').isVisible(),false)
     await host('visible',{value:true})
     await picture.tap()
     assert.equal(await picture.evaluate(img=>img.naturalWidth),320)
-    await change.tap()
+    await host('protected',{value:true})
+    await dialog.getByText(/ป้องกันการจับภาพ/).waitFor()
+    assert.equal(await picture.isVisible(),false)
+    await host('protected',{value:false})
+    await picture.waitFor()
+    await button('ตรวจสิทธิ์อีกครั้ง').tap()
     await events(['leave'])
 
     // A new grant must be read before opening another window.
@@ -208,6 +215,24 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     await retry.tap()
     await retry.waitFor()
     assert.equal(await button('Notes').count(),0)
+
+    // A canvas game can lack accessibility actions. Its web shortcut must use the same paired host.
+    await host('view')
+    await retry.tap()
+    await button('Wolvesville').tap()
+    await picture.waitFor()
+    await page.route('**/network/unified.html*',route=>route.fulfill({contentType:'text/html',body:'<title>Receiver fixture</title>'}))
+    await button('เล่น Wolvesville ในแท็บเว็บใหม่บนโฮสต์นี้').tap()
+    const receiver = page.locator('.pane[data-wolvesville="1"]')
+    await receiver.waitFor()
+    assert.equal(await receiver.getAttribute('data-target'),id)
+    const params = new URLSearchParams((await receiver.locator('iframe').getAttribute('src')).split('#')[1])
+    assert.equal(params.get('url'),'https://www.wolvesville.com/?play')
+    assert.equal(params.get('host'),id)
+    assert.equal(params.get('game'),'1')
+    // Closing the app dialog asynchronously releases its stream. Keep the fixture alive until it receives leave.
+    await events([...tapped,'leave','open:fixture.notes','leave'])
+    await context.close()
     assert.deepEqual(errors,[])
   })
 }

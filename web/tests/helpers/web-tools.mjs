@@ -2,6 +2,7 @@
 // Exercise that path before testing the launcher, including on an upgraded profile.
 export async function webTools(page, english = false) {
   await page.locator('#room-ball').waitFor({state:'attached'});
+  if (await page.isVisible('#qr-screen')) await page.click('#qr-back');
   if (await page.locator('body.app-layout').count()) {
     await page.click('#room-ball');
     await page.click('#room-panel > button:last-child');

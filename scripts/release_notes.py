@@ -100,13 +100,13 @@ if __name__ == '__main__':
               "Use the complete package for other versions or builds.")
     ci = json.loads((dist / 'ci-evidence.json').read_text())
     continuity = json.loads((dist / 'version-and-signer-continuity.json').read_text())
-    if os.environ.get("WUT_PACKAGE_053") == "yes":
+    if os.environ.get("WUT_PACKAGE_054") == "yes":
         from package_only import source
         check(source()["source"] == ci["source"] and ci["mode"] == "packaging_only"
               and ci["tests"] == ci["signedUpgrade"] == ci["cloudEndurance"] == "not_run" and continuity["status"] == "verified",
               "Wrong packaging report")
         report = (f"## Build and signing\n\n"
-                  f"This release used packaging only. The release build skipped app tests, Cloud Play endurance and the signed upgrade test. Package hashes and the signing identity were verified. "
+                  f"Development checks focused on the changed features. The packaging workflow skipped the full suites, timed Cloud Play and the signed upgrade test. Package hashes and the signing identity were verified. "
                   f"[Source](https://github.com/{REPO}/commit/{ci['source']}) · "
                   f"[Packages](https://github.com/{REPO}/actions/runs/{ci['mainRunId']})\n\n"
                   f"APK SHA-256 `{continuity['candidate']['sha256']}`\n\n"

@@ -90,6 +90,7 @@ type Hooks = {
   text(key: CopyKey): string;
   toast(value: string): void;
   changed(): void;
+  playWolves(target: string): void;
   profile(): string;
   alternative(id: string, url: string, host: string): void;
 };
@@ -171,6 +172,9 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     get('#cloud-mode').textContent = selected ? selected.name + ' · ' +
       (selected.status === 'Online' ? tabStatus(selected) : hooks.text('directUnavailable')) : summary;
     if (!get('#direct-report').hidden) report.render();
+    const choice = picker.selectedOptions[0];
+    get('#start-destination').textContent = choice?.dataset.device || choice?.textContent || hooks.text('tabUnavailable');
+    get<HTMLButtonElement>('#start-wolves').disabled = !choice || choice.disabled;
     picker.title = hooks.text('compute') + ' · ' + summary;
   };
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -201,6 +205,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     });
   }
   let inspect: (id: string) => void;
+  let showScanner: (auto?: boolean) => void;
   const options = () => {
     if (!supportsLocal) picker.querySelector<HTMLOptionElement>('[value=local]')!.disabled = true;
     if (desktop) picker.querySelector<HTMLOptionElement>('[value=external]')?.remove();
@@ -212,31 +217,64 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     image.onchange = () => {
       const file = image.files?.[0];
       image.value = '';
-      if (file) void pair(file);
+      if (file) {
+        closeScanner();
+        panel.open = true;
+        void pair(file);
+      }
     };
     const camera = get<HTMLButtonElement>('#direct-camera');
     const video = get<HTMLVideoElement>('#camera-view');
     const retry = get<HTMLButtonElement>('#direct-retry');
     const panel = get<HTMLDetailsElement>('#cloud-play');
+    const screen = get<HTMLDialogElement>('#qr-screen');
+    const start = get<HTMLButtonElement>('#qr-start');
+    const hint = get('#qr-hint');
+    const canScan = !desktop && !!navigator.mediaDevices?.getUserMedia;
     function stop() {
       endScan?.();
       endScan = undefined;
-      camera.textContent = hooks.text('camera');
+      start.hidden = !canScan;
     }
-    panel.addEventListener('toggle', () => { if (!panel.open) stop(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-    camera.hidden = !!desktop || !navigator.mediaDevices?.getUserMedia;
-    camera.onclick = () => {
-      if (endScan) return stop();
-      window.WutKeyboard.hide();
-      get('.ready-actions').hidden = get('#test-host').hidden = true;
-      get('#direct-status').textContent = '';
-      camera.textContent = hooks.text('stopCamera');
-      endScan = scanCamera(video, code => { stop(); void pair(undefined, code); }, () => {
+    function closeScanner() {
+      stop();
+      screen.close();
+    }
+    function begin() {
+      if (!canScan || endScan || !screen.open) return;
+      start.hidden = true;
+      hint.textContent = '';
+      endScan = scanCamera(video, code => {
+        closeScanner();
+        panel.open = true;
+        void pair(undefined, code);
+      }, () => {
         stop();
-        get('#direct-status').textContent = explanation({ reason: 'camera' });
+        hint.textContent = explanation({ reason: 'camera' });
       });
+    }
+    showScanner = (auto = true) => {
+      if (running) { panel.open = true; return; }
+      window.WutKeyboard.hide();
+      stop();
+      hint.textContent = canScan ? '' : explanation({ reason: 'camera' });
+      screen.showModal();
+      if (auto) begin();
     };
+    camera.hidden = !canScan;
+    camera.onclick = () => showScanner();
+    start.onclick = begin;
+    get('#qr-back').onclick = closeScanner;
+    get('#qr-image').onclick = () => { stop(); image.click(); };
+    get('#qr-manual').onclick = () => {
+      closeScanner();
+      panel.open = get<HTMLDetailsElement>('#manual-pair').open = true;
+      get('#direct-code').focus();
+    };
+    screen.oncancel = stop;
+    screen.onclose = () => { if (!screen.open) stop(); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    window.addEventListener('pagehide', stop);
     connect.onclick = () => void pair();
     retry.onclick = () => {
       if (get<HTMLInputElement>('#direct-code').value.trim()) void pair();
@@ -413,7 +451,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         row.append(gameButton(h.id, h.name, h.device, value => direct('gameScreens', value)));
       }
       if (online && h.peer && h.appShare && h.device) {
-        row.append(appButton(h.id, h.name, h.device, h.appShare, value => direct('sharedApp', value)));
+        row.append(appButton(h.id, h.name, h.device, h.appShare, value => direct('sharedApp', value),hooks.playWolves));
       }
       row.append(use, test, edit, remove);
       if (online && h.updateAllowed === true && !h.peer) {
@@ -716,7 +754,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       void refresh();
       return;
     }
-    const entry = (h:Host) => appButton(h.id,h.name,h.device!,h.appShare!,value => direct('sharedApp',value));
+    const entry = (h:Host) => appButton(h.id,h.name,h.device!,h.appShare!,value => direct('sharedApp',value),hooks.playWolves);
     get<HTMLDetailsElement>('#cloud-play').open = false;
     if (requested || rows.length === 1) { entry(requested ?? rows[0]).click(); return; }
     const dialog = document.createElement('dialog');
@@ -738,7 +776,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     document.body.append(dialog);
     dialog.showModal();
   }
-  return { hostApps, attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
+  return { scan: showScanner!, hostApps, attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {

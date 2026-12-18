@@ -11,6 +11,7 @@ internal class AppShare(
     private val windows: AppWindows,
     remembered: Boolean,
     private val now: () -> Long,
+    val ownerSelection: String? = null,
 ) {
     constructor(owner: String, apps: Map<String,String>, control: Boolean, windows: AppWindows, now: () -> Long) :
         this(owner, apps, control, windows, false, now)
@@ -20,6 +21,8 @@ internal class AppShare(
     private var deadline = expires
     private var selected: String? = null
     private var stream: String? = null
+    // Local owner UI only. Never expose package names in a peer response.
+    val requestedApp get() = selected?.takeIf { stream != null && active }
     private var lastFrame: AppImage? = null
     private var nextCapture = 0L
     private var capturing = false
@@ -94,6 +97,7 @@ internal class AppShare(
             require(current == stream)
             lastFrame = frame?.copy(jpeg = "")
             if (frame == null) return JSONObject().put("state","hidden")
+                .put("reason", if (windows.protectedWindow) "protected" else "background")
             deadline = minOf(expires, now() + 90_000)
             return JSONObject().put("state","ready").put("jpeg",frame.jpeg).put("frame",frame.token)
         } finally { capturing = false }
@@ -107,6 +111,7 @@ internal data class AppImage(
 
 internal interface AppWindows {
     val ready: Boolean
+    val protectedWindow: Boolean get() = false
     fun open(pkg: String)
     suspend fun capture(pkg: String): AppImage?
     fun act(pkg: String, frame: AppImage, x: Double, y: Double, kind: String): Boolean
