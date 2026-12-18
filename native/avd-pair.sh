@@ -28,7 +28,17 @@ emulator -accel-check
 export WUT_COUNTER_DIAGNOSTICS=1
 count=${COUNT:-2}
 [[ $count =~ ^[1-9][0-9]*$ ]] || exit 2
+ram=${AVD_MEMORY_MIB:-2048}
+[[ $ram =~ ^[1-9][0-9]*$ ]] || exit 2
 for ((n=0; n<count; ++n)); do
+  if [[ -r /proc/meminfo ]]; then
+    available=$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
+    echo "Before AVD $((n+1)): ${available} MiB available, ${ram} MiB guest"
+    if ((available < ram+1024)); then
+      echo "Insufficient memory for the next AVD and host overhead" >&2
+      exit 1
+    fi
+  fi
   port=$((5554+2*n))
   serial="emulator-$port"
   name="Counter_${ANDROID_AVD_HOME##*.}_$n"
@@ -40,7 +50,7 @@ for ((n=0; n<count; ++n)); do
   # Avoid reserving a phone-sized data partition for each empty test VM.
   echo 'disk.dataPartition.size=2048M' >> "$ANDROID_AVD_HOME/$name.avd/config.ini"
   emulator -accel-check
-  emulator -avd "$name" -port "$port" -accel on -cores 2 -memory 2048 -skin 360x640 \
+  emulator -avd "$name" -port "$port" -accel on -cores 2 -memory "$ram" -skin 360x640 \
     -gpu swiftshader_indirect -no-window -no-boot-anim -no-audio -no-snapshot -no-metrics \
     >"$ANDROID_AVD_HOME/$name.log" 2>&1 &
   pids+=("$!")
@@ -68,6 +78,9 @@ for ((n=0; n<count; ++n)); do
     "${device[@]}" shell am start-user -w "$profile"
     "${device[@]}" shell cmd package install-existing --user "$profile" dev.wut.fixture
     profiles+=("$serial:$profile")
+  fi
+  if ((n+1 == 6 && count > 6 && ${#profiles[@]} == 6)); then
+    python -u qualify.py "${targets[@]}" "${profiles[@]}"
   fi
   case "$((n+1))" in
     1|2|4|8|12|16)

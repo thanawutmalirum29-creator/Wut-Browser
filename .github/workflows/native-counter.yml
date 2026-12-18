@@ -50,7 +50,8 @@ jobs:
       - name: Check independent Android Counters
         env:
           PROFILES: ${{ contains(github.event.head_commit.message, '[profiles]') }}
-          COUNT: ${{ contains(github.event.head_commit.message, '[four]') && '4' || '2' }}
+          COUNT: ${{ contains(github.event.head_commit.message, '[eight]') && '8' || contains(github.event.head_commit.message, '[four]') && '4' || '2' }}
+          AVD_MEMORY_MIB: ${{ contains(github.event.head_commit.message, '[eight]') && '1536' || '2048' }}
           RECEIVER: ${{ contains(github.event.head_commit.message, '[receiver]') }}
           MINUTES: ${{ contains(github.event.head_commit.message, '[soak]') && '120' || '0' }}
         run: |
