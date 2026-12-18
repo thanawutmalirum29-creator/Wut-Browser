@@ -1,4 +1,4 @@
-import test from 'node:test'
+import test, { after, before, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, webcrypto } from 'node:crypto'
@@ -8,11 +8,20 @@ import { chromium } from 'playwright-core'
 const asset = name => new URL('../../app/src/main/assets/cloud/'+name,import.meta.url)
 const hash = data => createHash('sha256').update(data).digest()
 
-test('browser worker forwards recovery only after authenticating the response to its exact request',
-  {timeout:15000}, async t => {
-    const browser = await chromium.launch({executablePath:process.env.WUT_CHROMIUM,chromiumSandbox:true})
-    t.after(() => browser.close())
-    const context = await browser.newContext()
+describe('WUT2 browser recovery', () => {
+  // Keep cold Chromium startup separate from the worker's 15 s protocol budget.
+  let browser, context, page
+  before(async () => {
+    const start = performance.now()
+    browser = await chromium.launch({executablePath:process.env.WUT_CHROMIUM,chromiumSandbox:true})
+    context = await browser.newContext()
+    page = await context.newPage()
+    console.log('Chromium fixture ready in',Math.round(performance.now()-start),'ms')
+  }, {timeout:30000})
+  after(() => browser?.close())
+
+  test('browser worker forwards recovery only after authenticating the response to its exact request',
+    {timeout:15000}, async () => {
     const origin = 'https://receiver.wut.invalid', relay = 'https://relay.example.org'
     const id = 'a'.repeat(64), ticket = 'b'.repeat(64)
     const keys = new Map([[hash(ticket).toString('hex'),ticket]])
@@ -53,7 +62,6 @@ test('browser worker forwards recovery only after authenticating the response to
       if (body.op==='frame' && mode==='recovering') previous = answer
       return route.fulfill({headers:{...headers,'content-length':String(answer.length)},body:answer})
     })
-    const page = await context.newPage()
     await page.goto(origin)
     const code = 'WUT2.'+Buffer.from(JSON.stringify({protocol:'wut-peer-v2',scope:'tabs',id,token:ticket,
       expires:Date.now()+300000,addresses:[],relay:true,seededGrant:true})).toString('base64url')
@@ -70,6 +78,7 @@ test('browser worker forwards recovery only after authenticating the response to
       assert.equal(result.error,null,mode+' cannot request an automatic reopen')
     }
   })
+})
 
 test('native worker forwards the bounded recovery enum but never creates it from status',async () => {
   const source = await readFile(asset('direct-worker.js'),'utf8')
