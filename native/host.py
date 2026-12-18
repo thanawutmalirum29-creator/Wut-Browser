@@ -15,16 +15,18 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 
+from budget import Admission, read_budgets
 from performance import monitor
 from runtime import ROOT, AndroidRuntime, Catalog, Instance, digest, execute, provision
 from stream import Stream, event
 
 
 class Manager:
-    def __init__(self, catalog, runtime, recover_adb=False):
+    def __init__(self, catalog, runtime, recover_adb=False, limits=None):
         self.catalog, self.runtime = catalog, runtime
         self.live = {}
         self.recover_adb = recover_adb
+        self.admission = Admission(limits or {})
 
     def get(self, row):
         if row["id"] not in self.live:
@@ -179,7 +181,10 @@ class Peer:
                 try:
                     # One start with the original pin. The bridge checks device,
                     # user serial, package, UID and installation before launch.
-                    await inst.start()
+                    await self.manager.admission.start(
+                        inst, self.manager.live,
+                        lambda: self.allowed(inst.slot.id) and time.monotonic() - self.last < 5,
+                    )
                 except (OSError, ValueError, EOFError, RuntimeError, TimeoutError):
                     return
             return
@@ -206,7 +211,9 @@ class Peer:
                 if op != "start":
                     await inst.stop()
                 if op != "stop" and self.allowed(row["slot"]):
-                    await inst.start()
+                    await self.manager.admission.start(
+                        inst, self.manager.live, lambda: self.allowed(row["slot"])
+                    )
             else:
                 raise ValueError
         if self.allowed(row["slot"]):
@@ -440,6 +447,7 @@ def main():
     serve.add_argument("--port", type=int, default=8341)
     serve.add_argument("--cert")
     serve.add_argument("--key")
+    serve.add_argument("--limits", type=Path, help="Private JSON file with per-host limits")
     serve.add_argument("--recover-adb", action="store_true",
                        help="Reopen a disconnected, actively controlled display once on the same installation")
     args = parser.parse_args()
@@ -483,7 +491,9 @@ def main():
         dist = (ROOT.parent / "web/dist").resolve()
         if not (dist / "_headers").exists():
             parser.error("Build web/dist first")
-        app = application(Manager(catalog, AndroidRuntime(), args.recover_adb), origin, dist)
+        limits = read_budgets(args.limits, catalog) if args.limits else {}
+        manager = Manager(catalog, AndroidRuntime(), args.recover_adb, limits)
+        app = application(manager, origin, dist)
         web.run_app(
             app, host=args.bind, port=args.port, ssl_context=tls, access_log=None
         )

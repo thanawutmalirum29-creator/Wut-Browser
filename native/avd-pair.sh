@@ -84,12 +84,14 @@ for ((n=0; n<count; ++n)); do
   fi
   if [[ ${PROFILES:-false} == true ]]; then
     # Only on this fresh test AVD, after confirming its random console name.
-    created=$("${device[@]}" shell pm create-user --profileOf 0 --managed CounterProfile | tr -d '\r')
-    [[ "$created" =~ ^Success:.*[[:space:]]([0-9]+)$ ]] || { echo "Managed profile unavailable"; exit 1; }
-    profile=${BASH_REMATCH[1]}
-    ((profile > 0))
-    "${device[@]}" shell am start-user -w "$profile"
-    "${device[@]}" shell cmd package install-existing --user "$profile" dev.wut.fixture
+    mode=shell
+    if [[ ${ROOT_CHECK:-false} == true && $n == 0 ]]; then
+      mode=aosp
+      python -u tests/owner_service.py "$serial"
+    fi
+    profile=$(python profiles.py --create-managed-profile --serial "$serial" --mode "$mode" --package dev.wut.fixture)
+    [[ $profile =~ ^[1-9][0-9]*$ ]]
+    echo "Verified new $mode managed profile on AVD $((n+1))"
     profiles+=("$serial:$profile")
   fi
   if [[ ${FINAL_ONLY:-false} == true ]]; then continue; fi

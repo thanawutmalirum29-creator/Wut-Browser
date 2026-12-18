@@ -98,4 +98,7 @@ if __name__ == "__main__":
         "--once", action="store_true", help="Print one read without publishing it"
     )
     args = parser.parse_args()
-    run(args.serial, args.aosp, args.once)
+    try:
+        run(args.serial, args.aosp, args.once)
+    except KeyboardInterrupt:
+        pass

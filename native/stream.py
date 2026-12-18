@@ -123,6 +123,9 @@ class Stream:
         height, fps = self.height, self.fps
         if not primary and self.peer.focus:
             height, fps = min(height, 360), min(fps, 10)
+        limit = self.peer.manager.admission.limits.get(inst.slot.host)
+        if limit:
+            height, fps = limit.quality(height, fps, inst.metrics)
         if inst.metrics.get("pressure"):
             height, fps = min(height, 360), min(fps, 5)
         hardware = (

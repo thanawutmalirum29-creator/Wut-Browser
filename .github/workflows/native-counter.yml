@@ -105,6 +105,7 @@ jobs:
           fi
       - name: Check independent Android Counters
         env:
+          ROOT_CHECK: ${{ contains(github.event.head_commit.message, '[root]') }}
           PROFILES: ${{ contains(github.event.head_commit.message, '[profiles]') }}
           FINAL_ONLY: ${{ contains(github.event.head_commit.message, '[final-only]') }}
           GRID: ${{ contains(github.event.head_commit.message, '[grid]') }}

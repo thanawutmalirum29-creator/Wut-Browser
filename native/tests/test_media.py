@@ -17,6 +17,7 @@ class Media(unittest.IsolatedAsyncioTestCase):
         await receiver.setLocalDescription(await receiver.createOffer())
         peer, instance = Mock(), Mock()
         peer.ws = Socket()
+        peer.manager.admission.limits = {}
         instance.slot, instance.limit = target(1), 0
         instance.metrics = {}
         instance.visible = True
