@@ -167,15 +167,19 @@ class Peer:
 
         # Probe transport only. Never push a JAR, approve a new binding, dismiss
         # a lock screen, force-stop a process or replay any input on recovery.
-        for delay in (2, 3, 5, 10):
+        # ADB becomes available well before Android can validate the package
+        # after a guest restart. Wait for boot without consuming the one launch.
+        for delay in (2, 3, 5, 10, 15, 20, 30):
             await asyncio.sleep(delay)
             if not eligible():
                 return
             try:
-                state = await execute("adb", "-s", inst.slot.serial, "get-state", timeout=3)
+                state = await execute(
+                    "adb", "-s", inst.slot.serial, "shell", "getprop", "sys.boot_completed", timeout=3
+                )
             except (OSError, RuntimeError, TimeoutError):
                 continue
-            if state.strip() != b"device":
+            if state.strip() != b"1":
                 continue
             if not eligible():
                 return

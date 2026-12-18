@@ -57,7 +57,12 @@ async def main(targets):
                 await pair[0].detach()
                 pair[0].status = "disconnected"
                 print("detached", flush=True)
-            elif line.strip() == "reconnect" and recover:
+            elif line.strip() in ("reconnect", "reboot") and recover:
+                reboot = line.strip() == "reboot"
+                if reboot and (not __debug__ or os.getenv("WUT_TEST_REBOOT") != "1"
+                        or os.getenv("GITHUB_ACTIONS") != "true"
+                        or os.getenv("GITHUB_REF") != "refs/heads/work/native-multi-instance"):
+                    raise ValueError("Guest reboot requires the dedicated branch CI fixture")
                 # Disrupt only the first freshly created test emulator, never
                 # the entire ADB server, a phone or an owner's existing AVD.
                 serial = pair[0].slot.serial
@@ -71,10 +76,19 @@ async def main(targets):
                 if actual.splitlines()[0].decode() != name:
                     raise ValueError("Lab AVD changed")
                 old = pair[0].run
-                await execute(*adb, "reconnect")
+                if reboot:
+                    boot_id = await execute(*adb, "shell", "cat", "/proc/sys/kernel/random/boot_id")
+                    await execute(*adb, "reboot")
+                else:
+                    await execute(*adb, "reconnect")
                 await wait_for(lambda: pair[0].status == "disconnected", 15)
                 print("lost", flush=True)
-                await wait_for(lambda: pair[0].run != old and pair[0].visible, 60)
+                await wait_for(lambda: pair[0].run != old and pair[0].visible, 130 if reboot else 60)
+                if reboot:
+                    if ((await execute(*adb, "emu", "avd", "name")).splitlines()[0].decode() != name
+                            or not boot_id.strip()
+                            or boot_id == await execute(*adb, "shell", "cat", "/proc/sys/kernel/random/boot_id")):
+                        raise RuntimeError("Guest identity or reboot not confirmed")
                 await ready(pair[0])
                 print("recovered", flush=True)
             elif line.strip() == "sample":

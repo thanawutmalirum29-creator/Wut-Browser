@@ -116,7 +116,9 @@ if [[ ${DESKTOP:-false} == true && $count -ge 2 ]]; then
 fi
 if [[ ${RECEIVER:-false} == true && $count -ge 2 ]]; then
   for engine in chromium webkit; do
-    WUT_TEST_RECONNECT=1 WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-android.mjs "${targets[@]:0:2}"
+    reboot=0
+    if [[ ${REBOOT_CHECK:-false} == true && $engine == chromium ]]; then reboot=1; fi
+    WUT_TEST_REBOOT="$reboot" WUT_TEST_RECONNECT=1 WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-android.mjs "${targets[@]:0:2}"
   done
   for engine in chromium webkit; do
     WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-multihost.mjs "${targets[@]:0:2}"

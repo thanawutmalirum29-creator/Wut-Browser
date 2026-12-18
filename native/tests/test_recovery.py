@@ -31,11 +31,19 @@ class Recovery(unittest.IsolatedAsyncioTestCase):
             await asyncio.gather(*self.peer.recovering.values())
 
     @patch("host.execute", new_callable=AsyncMock)
+    async def test_adb_online_during_guest_boot_does_not_consume_launch(self, adb):
+        adb.side_effect = [RuntimeError(), b"", b"0", b"0", b"0", b"1\n"]
+        await self.recover()
+        self.assertEqual(adb.await_count, 6)
+        self.inst.start.assert_awaited_once()
+        self.inst.write.assert_not_called()
+
+    @patch("host.execute", new_callable=AsyncMock)
     async def test_wait_for_device_then_one_open_without_input(self, adb):
-        adb.side_effect = [RuntimeError(), b"offline", b"device\n"]
+        adb.side_effect = [RuntimeError(), b"offline", b"1\n"]
         await self.recover()
         self.assertEqual(adb.await_count, 3)
-        adb.assert_awaited_with("adb", "-s", self.slot.serial, "get-state", timeout=3)
+        adb.assert_awaited_with("adb", "-s", self.slot.serial, "shell", "getprop", "sys.boot_completed", timeout=3)
         self.inst.start.assert_awaited_once_with()
         self.inst.write.assert_not_called()
         self.inst.stop.assert_not_awaited()
@@ -44,9 +52,9 @@ class Recovery(unittest.IsolatedAsyncioTestCase):
     async def test_bounded_and_no_retry_of_denied_start(self, adb):
         adb.return_value = b"unauthorized"
         await self.recover()
-        self.assertEqual(adb.await_count, 4)
+        self.assertEqual(adb.await_count, 7)
         self.inst.start.assert_not_awaited()
-        adb.return_value = b"device"
+        adb.return_value = b"1"
         self.inst.start.side_effect = EOFError()
         await self.recover()
         self.inst.start.assert_awaited_once()
@@ -55,7 +63,7 @@ class Recovery(unittest.IsolatedAsyncioTestCase):
     async def test_revocation_during_probe(self, adb):
         async def revoke(*args, **kwargs):
             self.catalog.revoke("viewer")
-            return b"device"
+            return b"1"
         adb.side_effect = revoke
         await self.recover()
         adb.assert_awaited_once()

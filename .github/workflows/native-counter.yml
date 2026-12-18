@@ -111,6 +111,7 @@ jobs:
           GRID: ${{ contains(github.event.head_commit.message, '[grid]') }}
           COUNT: ${{ contains(github.event.head_commit.message, '[nine]') && '9' || contains(github.event.head_commit.message, '[eight]') && '8' || contains(github.event.head_commit.message, '[four]') && '4' || '2' }}
           AVD_MEMORY_MIB: ${{ (contains(github.event.head_commit.message, '[eight]') || contains(github.event.head_commit.message, '[nine]')) && '1024' || '2048' }}
+          REBOOT_CHECK: ${{ contains(github.event.head_commit.message, '[reboot]') }}
           RECEIVER: ${{ contains(github.event.head_commit.message, '[receiver]') }}
           DESKTOP: ${{ contains(github.event.head_commit.message, '[desktop]') }}
           PRIVACY: ${{ contains(github.event.head_commit.message, '[privacy]') }}
