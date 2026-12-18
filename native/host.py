@@ -296,6 +296,14 @@ def verify_device(catalog, challenge, auth):
 def application(manager, origin, dist):
     app = web.Application()
 
+    async def status(request):
+        # Capability discovery only. No identity, inventory, credentials or CORS.
+        if request.host != origin.split("://")[1]:
+            raise web.HTTPForbidden()
+        return web.Response(
+            status=204, headers={"Cache-Control": "no-store", "Wut-Native": "1"}
+        )
+
     async def socket(request):
         if (
             request.headers.get("Origin") != origin
@@ -349,6 +357,7 @@ def application(manager, origin, dist):
         await asyncio.gather(task, return_exceptions=True)
 
     app.cleanup_ctx.append(lifetime)
+    app.router.add_get("/native/status", status)
     app.router.add_get("/native", socket)
     app.router.add_get("/{path:.*}", asset)
     return app

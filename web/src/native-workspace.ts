@@ -1,6 +1,32 @@
 import {button, nativePlayer, status, type Slot, type Instance, type Send} from './native-player';
 import {proof} from './native-device';
+import {validateUrl} from './model';
 import './native.css';
+
+export function receiverAddress(value:string):string|undefined {
+  const raw=value.trim();
+  if(!/^https:\/\/[^/?#@\s]+\/?$/i.test(raw) || /:\/?$/.test(raw) || raw.length>2048) return;
+  try {
+    const url=new URL(validateUrl(raw));
+    if(url.hostname.endsWith('.') || url.hostname.endsWith('.invalid') ||
+        url.hostname==='appassets.androidplatform.net' || url.port==='0') return;
+    return url.origin+'/#wut-native';
+  } catch { return; }
+}
+
+// Only offer the invitation field on the receiver's own origin. A generic
+// static installation may return its index document for all unknown paths.
+export async function hasReceiver():Promise<boolean> {
+  if(!window.isSecureContext || !/^https?:$/.test(location.protocol)) return false;
+  const abort=new AbortController();
+  const timer=setTimeout(()=>abort.abort(),3500);
+  try {
+    const response=await fetch('/native/status',{cache:'no-store',redirect:'error',
+      credentials:'omit',mode:'same-origin',signal:abort.signal});
+    return response.status===204 && response.headers.get('Wut-Native')==='1';
+  } catch { return false; }
+  finally { clearTimeout(timer); }
+}
 
 type State={mode:'control'|'view';slots:Slot[];instances:Instance[]};
 type Hooks={open:(row:Instance,slot:Slot,restore:boolean)=>void; changed:()=>void; notice:(text:string)=>void};
@@ -149,7 +175,7 @@ export function nativeWorkspace(hooks:Hooks){
     if(!state){
       if(!rebuild) return;
       summary.textContent='เชื่อมต่อโฮสต์ Android';
-      note.textContent=credential?'กำลังเชื่อมต่อ…':'เปิด Wut จากที่อยู่ HTTPS ของโฮสต์ใน LAN แล้วใส่รหัสที่เจ้าของออกให้เครื่องนี้';
+      note.textContent=credential?'กำลังเชื่อมต่อ…':'ตรวจสอบโฮสต์ '+location.origin+' ก่อนใส่รหัสที่เจ้าของออกให้เครื่องนี้';
       const field=input('รหัสเครื่องรับ');
       field.type='password';
       const connectButton=button('เชื่อมต่อ',()=>{
@@ -217,6 +243,7 @@ export function nativeWorkspace(hooks:Hooks){
   window.addEventListener('pagehide',()=>{disconnect();dialog.close();});
   return {
     show,
+    connected:()=>!!credential,
     profile(id:string){ if(profile!==id){disconnect();dialog.close();profile=id;} },
     attach(pane:HTMLElement,id:string){players.set(pane,nativePlayer(pane,id,send,show));},
     close(pane:HTMLElement){

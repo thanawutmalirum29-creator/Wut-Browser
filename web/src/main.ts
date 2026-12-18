@@ -14,7 +14,7 @@ import './browser-tabs.css';
 import './android-shell.css';
 import './app-layout.css';
 import { workspacePanel, removeFromWorkspaces } from './workspaces';
-import { nativeWorkspace } from './native-workspace';
+import { hasReceiver, nativeWorkspace, receiverAddress } from './native-workspace';
 import { arrange, splitControls } from './split-view';
 import { floatingTabs } from './floating-tabs';
 import { appPlayer, saveAppTab, forgetAppTab, savedAppTabs, type GameTab } from './shared-apps';
@@ -233,6 +233,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         <button type="button" class="quick-tile" id="host-apps-home">
           ${glyph('M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1')}
           ${text('hostApps','strong')}
+        </button>
+        <button type="button" class="quick-tile" id="native-home">
+          ${glyph('M3 4h18v12H3z M12 16v4 M8 20h8 M8 8v4 M6 10h4 M15 11h.01 M17 9h.01')}
+          <strong>Android · Native</strong>
         </button>
         <button class="quick-tile" id="open-owned-runtime">
           <span class="tile-art orbit" aria-hidden="true"><i></i></span>
@@ -556,6 +560,35 @@ const native = nativeWorkspace({
   }
 });
 native.profile(activeId);
+let openingNative=false;
+async function openNative(){
+  if(openingNative) return;
+  openingNative=true;
+  try {
+    const profile=activeId;
+    const here=!desktop && (native.connected() || await hasReceiver());
+    if(profile!==activeId || document.querySelector('dialog[open]')) return;
+    window.WutKeyboard.hide();
+    if(here){ native.show(); return; }
+    const thai=store.state.settings.lang==='th';
+    const hint=thai?'กรอกเฉพาะที่อยู่ HTTPS ของโฮสต์คุณ ตรวจที่อยู่ในแท็บใหม่ก่อนใส่รหัสเครื่องรับ':
+      'Enter only your host’s HTTPS address. Verify it in the new tab before entering your invitation code.';
+    showDialog('Android · Native',
+      '<label for="native-host">'+hint+'</label><input id="native-host" name="host" inputmode="url" '+
+      'placeholder="https://192.168.1.20:8341" dir="ltr" autocomplete="off" spellcheck="false" maxlength="2048" required>',
+      data=>{
+        const url=receiverAddress(String(data.get('host') || ''));
+        if(!url || profile!==activeId) return;
+        if(desktop) addPane(url,'Android · Native','local');
+        else window.open(url,'_blank','noopener,noreferrer');
+      }, t('openTab'));
+    const address=$<HTMLInputElement>('#native-host');
+    const submit=$<HTMLButtonElement>('#dialog-form button[type=submit]');
+    submit.disabled=true;
+    address.oninput=()=>{submit.disabled=!receiverAddress(address.value);};
+  } finally { openingNative=false; }
+}
+$('#native-home').onclick=()=>void openNative();
 function displayPlayers() {
   native.display(!document.hidden && view==='workspace');
   for (const [pane,player] of players) {
@@ -1389,7 +1422,7 @@ function newTab(card?:Card) {
   };
   if(!card){
     for(const id of ['#native-open','#native-create','#native-connect'])
-      $(id).onclick=()=>{dialog.close();window.WutKeyboard.hide();native.show();};
+      $(id).onclick=()=>{dialog.close();void openNative();};
     for(const id of ['#new-site','#new-web-game']) $(id).onclick=()=>{
       $<HTMLInputElement>('#new-tab-fields input[name=game]').checked=id==='#new-web-game';
       $('#new-url').focus();
@@ -1722,4 +1755,5 @@ void primaryStore.ready.then(()=>{if(store!==primaryStore)return;shown=store.sta
 void pwa.ready.then(renderPwa).catch(()=>renderPwa());
 if (appLayout) navigate('workspace'); else render();
 void restoreTabs();
+if (!desktop && location.hash==='#wut-native') void openNative();
 if (appLayout && location.origin === 'https://wut-scan-qr.thanawutmalirum29.workers.dev') void tabs.scanIfNew();

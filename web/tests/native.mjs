@@ -29,6 +29,26 @@ try {
   page.setDefaultTimeout(18000);
   const center=page.locator('#native-center');
   const menu=async()=>{await page.click('#new-tab');await page.click('#native-open');};
+  // Static hosting can fall back to a successful index.html for /native/status.
+  // It must never ask for an invitation, nor forward one to a new origin.
+  await page.route(base+'/native/status',route=>route.fulfill({status:200,body:'<html></html>'}));
+  await menu();
+  const address=page.locator('#native-host');
+  await address.waitFor();
+  const submit=page.locator('#dialog-form button[type=submit]');
+  for(const value of ['http://host.lan','https://host.lan:0','https://host.lan:',
+    'https://user@host.lan','https://host.lan/#secret','https://host.lan/?secret',
+    'https://host.lan/../','https://host.lan:99999','https://appassets.androidplatform.net']){
+    await address.fill(value);
+    assert.equal(await submit.isEnabled(),false);
+  }
+  assert.equal(await center.locator('input').count(),0);
+  await page.evaluate(()=>{ window.open=(...args)=>{window.hostArgs=args;return null;}; });
+  await address.fill('https://192.168.1.20:8341/');
+  await submit.click();
+  assert.deepEqual(await page.evaluate(()=>window.hostArgs),
+    ['https://192.168.1.20:8341/#wut-native','_blank','noopener,noreferrer']);
+  await page.unroute(base+'/native/status');
   await menu();
   await center.locator('input').fill(token);
   await center.getByRole('button',{name:'เชื่อมต่อ',exact:true}).click();

@@ -48,11 +48,11 @@ try {
       }
     };
   });
-  await page.goto(base);
+  await page.goto(base+'/#wut-native');
   const center = page.locator('#native-center');
   const menu = async () => { await page.click('#new-tab'); await page.click('#native-open'); };
   const open = n=>center.locator('article').nth(n).getByText('เปิดจอ',{exact:true}).click();
-  await menu();
+  await center.waitFor({state:'visible'});
   await center.locator('input').fill(token);
   await center.getByRole('button',{name:'เชื่อมต่อ',exact:true}).click();
   await open(0);
