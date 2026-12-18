@@ -29,8 +29,11 @@ export function nativePlayer(pane:HTMLElement, id:string, send:Send, manage:()=>
   let token='', run='', url='', sent=false, ready=false, timer=0, retry=0;
   let pc:RTCPeerConnection|undefined, instance:Instance|undefined;
   const command=(op:string,data?:Record<string,unknown>)=>{ if(token) send({op,id,token,...data}); };
+  // A decoded frame and an old catalog snapshot can cross on the wire.
+  // Accept controls only after the broker confirms this exact subscription.
+  const confirmed=()=>!!token && instance?.mine===token && instance.streaming && instance.visible;
   const dimensions=()=>[video.videoWidth || image.naturalWidth,video.videoHeight || image.naturalHeight,angle];
-  const release=controls(stage,dimensions,()=>control && shown && ready && !!token && !!instance?.visible,command);
+  const release=controls(stage,dimensions,()=>control && shown && ready && confirmed(),command);
   const size=()=>{
     const side=angle%180!==0;
     for(const el of [image,video]){
@@ -121,8 +124,8 @@ export function nativePlayer(pane:HTMLElement, id:string, send:Send, manage:()=>
     }
     if(row?.visible && row.status==='running' && !row.busy && !paused && shown && !token && Date.now()>retry)
       void start(row);
-    if(!row?.streaming && ready) { release(); ready=false; video.hidden=image.hidden=true; }
-    if(row?.streaming && !ready && pc && video.readyState>=2) {
+    if(!confirmed() && ready) { release(); ready=false; video.hidden=image.hidden=true; }
+    if(confirmed() && !ready && pc && video.srcObject && video.readyState>=2) {
       ready=true; video.hidden=false;
     }
     hint.hidden=ready;
@@ -131,11 +134,13 @@ export function nativePlayer(pane:HTMLElement, id:string, send:Send, manage:()=>
   }
   video.onplaying=()=>{
     if(!token || !pc || !video.srcObject) return;
-    clearTimeout(timer); ready=true; video.hidden=false; hint.hidden=true;
+    clearTimeout(timer);
+    if(confirmed()){ ready=true; video.hidden=false; hint.hidden=true; }
   };
   image.onload=()=>{
     if(!token || !url || image.src!==url) return;
-    pending=false; ready=true; image.hidden=false; hint.hidden=true;
+    pending=false;
+    if(confirmed()){ ready=true; image.hidden=false; hint.hidden=true; }
   };
   image.onerror=()=>{ pending=false; };
   return {

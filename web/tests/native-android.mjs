@@ -24,7 +24,9 @@ const observer = async (predicate, timeout=15000) => {
     if (predicate(rows)) return rows;
     await new Promise(resolve=>setTimeout(resolve,250));
   } while (Date.now()<end);
-  throw Error('Missing Android Counter transition');
+  console.error('Counter input state', (await sample()).map(({taps,contacts,keys,focused,resumed})=>
+    ({taps,contacts,keys,focused,resumed})));
+  throw Error('Missing Android Counter transition: '+predicate.toString());
 };
 let browser;
 try {
@@ -93,6 +95,11 @@ try {
   await checkPixels(first,0);
   await checkPixels(second,1);
   await first.locator('.native-stage').tap();
+  // A Playwright tap can complete before Android assigns key focus.
+  // Observe that single tap and focus on both sides before pressing the key.
+  const selected=await observer(([a])=>taps(a)===taps(initial[0])+1 && a.focused===1);
+  assert.ok(stable(selected) && taps(selected[1])===taps(initial[1]) && selected.every(r=>!r.keys && !r.contacts));
+  assert.ok(await first.locator('.native-stage').evaluate(el=>document.activeElement===el && el.classList.contains('native-active')));
   await page.keyboard.down('a');
   const held=await observer(([a])=>a.keys===1);
   assert.ok(stable(held) && taps(held[0])===taps(initial[0])+1 && taps(held[1])===taps(initial[1]) && held[1].keys===0);
