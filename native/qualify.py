@@ -127,6 +127,7 @@ class Capture:
             not self.disconnected
             and self.instance.visible
             and self.instance.status == "running"
+            and not self.instance.observed_error
             and self.bad == 0
             and self.changed is not None
             and now - self.changed <= 5

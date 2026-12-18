@@ -3,7 +3,7 @@ import {controls} from './native-input';
 export type Slot = {id:string; host:string; user:number; vm:string; app:string; model:string; width:number; height:number};
 export type Instance = {
   id:string; slot:string; name:string; group:string; run:string; encoder:string|null;
-  canInput:boolean; display:number|null; visible:boolean; streaming:boolean; mine:string|null; busy:boolean;
+  observedError:'anr'|'crash'|null; canInput:boolean; display:number|null; visible:boolean; streaming:boolean; mine:string|null; busy:boolean;
   hardwareLimit:number; height:number; fps:number; status:string; metrics:Record<string,number>;
 };
 export type Send = (msg:Record<string,unknown>)=>void;

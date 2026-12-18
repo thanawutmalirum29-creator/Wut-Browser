@@ -35,7 +35,9 @@ class Evidence(unittest.IsolatedAsyncioTestCase):
         )
         plane.update(row * frame.height)
         self.assertEqual(stripe(frame), mark)
-        viewer = Capture(SimpleNamespace(visible=True, status="running"))
+        viewer = Capture(
+            SimpleNamespace(visible=True, status="running", observed_error=None)
+        )
         viewer.expected = mark
         with patch.object(viewer, "decoder") as decoder:
             decoder.decode.return_value = [frame]

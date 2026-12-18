@@ -34,7 +34,8 @@ public final class Bridge {
     private Controls controls;
     private Video video;
     private int id;
-    private long lastPing;
+    private long lastPing, nextErrorCheck;
+    private int approvedUid;
     private boolean visible, canInput;
 
     static synchronized void send(JSONObject data, byte[] frame) throws IOException {
@@ -149,7 +150,8 @@ public final class Bridge {
         Display target = display.getDisplay();
         id = target.getDisplayId();
         if (id <= 0 || (target.getFlags() & Display.FLAG_PRIVATE) == 0) throw new SecurityException();
-        controls = new Controls(id, width, height, installation().applicationInfo.uid);
+        approvedUid = installation().applicationInfo.uid;
+        controls = new Controls(id, width, height, approvedUid);
         // A task check cannot atomically bind an event to a UID. Only our
         // disposable Counter may exercise the older display-only API.
         canInput = controls.targeted() || verifiedCounter(expected);
@@ -177,14 +179,34 @@ public final class Bridge {
         }
     }
 
+    // Record only positive observations for the approved app. Shell may have
+    // limited visibility. Never send process names, exception messages or traces.
+    private String observedError() {
+        try {
+            List<ActivityManager.ProcessErrorStateInfo> errors = tasks.getProcessesInErrorState();
+            if (errors != null) for (ActivityManager.ProcessErrorStateInfo error : errors) {
+                if (error.uid != approvedUid || error.processName == null ||
+                    !(pkg.equals(error.processName) || error.processName.startsWith(pkg + ":"))) continue;
+                if (error.condition == ActivityManager.ProcessErrorStateInfo.NOT_RESPONDING) return "anr";
+                if (error.condition == ActivityManager.ProcessErrorStateInfo.CRASHED) return "crash";
+            }
+        } catch (RuntimeException unavailable) { /* no observation */ }
+        return null;
+    }
+
     private void command(JSONObject msg) throws Exception {
         String action = msg.getString("op");
         if (action.equals("release")) controls.release();
         else if (action.equals("pause")) { controls.release(); video.pause(display); }
         else if (action.equals("ping")) {
             lastPing = SystemClock.elapsedRealtime();
-            send(new JSONObject().put("alive",true).put("visible", allowed())
-                .put("thermal",power.getCurrentThermalStatus()),null);
+            JSONObject health = new JSONObject().put("alive",true).put("visible", allowed())
+                .put("thermal",power.getCurrentThermalStatus());
+            if (lastPing >= nextErrorCheck) {
+                nextErrorCheck = lastPing + 5000;
+                health.put("observedError", observedError());
+            }
+            send(health,null);
         } else if (action.equals("video") && allowed()) {
             video.play(display, msg.getInt("height"), msg.getInt("fps"), msg.getBoolean("hardware"), msg.getLong("generation"));
         } else if (action.equals("event") && canInput && visible && video.active() && allowed()) {

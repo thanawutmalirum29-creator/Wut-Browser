@@ -194,6 +194,7 @@ export function nativeWorkspace(hooks:Hooks){
       const host=slots.find(s=>s.id===row.slot)!.host;
       const local=instances.filter(i=>slots.find(s=>s.id===i.slot)?.host===host);
       const m=row.metrics, values=[status[row.status],row.busy?'มีผู้ชมอยู่':'',row.display!=null?'จอ '+row.display:'',
+        row.observedError==='anr'?'พบแอปไม่ตอบสนองในรอบนี้':row.observedError==='crash'?'พบแอปขัดข้องในรอบนี้':'',
         row.visible && !row.canInput?'ดูอย่างเดียว · Android ระบุ UID ของผู้รับอินพุตไม่ได้':'',
         row.encoder?row.encoder+' · '+row.height+'p / เป้า '+row.fps+' FPS':'',
         'โฮสต์นี้ '+local.filter(i=>i.status==='running').length+' เกม · ส่ง '+local.filter(i=>i.streaming).length+' จอ',

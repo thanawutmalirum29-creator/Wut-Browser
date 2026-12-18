@@ -11,6 +11,7 @@ ANDROID_AVD_HOME=$(mktemp -d "$PWD/private/pair.XXXXXXXX")
 image="system-images;android-${API_LEVEL:-30};default;x86_64"
 pids=()
 targets=()
+profiles=()
 cleanup() {
   if (( $? != 0 )); then
     # Only gather diagnostics from the ephemeral AVDs that passed the name check.
@@ -58,12 +59,25 @@ for ((n=0; n<count; ++n)); do
   "${device[@]}" shell wm dismiss-keyguard
   "${device[@]}" install --no-incremental build/fixture.apk
   targets+=("$serial:0")
+  if [[ ${PROFILES:-false} == true ]]; then
+    # Only on this fresh test AVD, after confirming its random console name.
+    created=$("${device[@]}" shell pm create-user --profileOf 0 --managed CounterProfile | tr -d '\r')
+    [[ "$created" =~ ^Success:.*[[:space:]]([0-9]+)$ ]] || { echo "Managed profile unavailable"; exit 1; }
+    profile=${BASH_REMATCH[1]}
+    ((profile > 0))
+    "${device[@]}" shell am start-user -w "$profile"
+    "${device[@]}" shell cmd package install-existing --user "$profile" dev.wut.fixture
+    profiles+=("$serial:$profile")
+  fi
   case "$((n+1))" in
     1|2|4|8|12|16)
       if ((n+1 < count)); then python -u qualify.py "${targets[@]}"; fi ;;
   esac
 done
-python -u qualify.py --minutes "${MINUTES:-0}" "${targets[@]}"
+if ((${#profiles[@]})); then
+  python -u qualify.py "${targets[@]}"
+fi
+python -u qualify.py --minutes "${MINUTES:-0}" "${targets[@]}" "${profiles[@]}"
 if [[ ${RECEIVER:-false} == true && $count -ge 2 ]]; then
   for engine in chromium webkit; do
     WUT_RECEIVER_ENGINE="$engine" node ../web/tests/native-android.mjs "${targets[@]:0:2}"

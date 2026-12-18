@@ -304,6 +304,7 @@ class Instance:
         self.last_seen = 0
         self.encoder = None
         self.limit = 0
+        self.observed_error = None
         self.visible = False
         self.video_size = self.rate = 0
         self.generation = 0
@@ -319,6 +320,7 @@ class Instance:
             hardwareLimit=self.limit,
             canInput=self.can_input,
             metrics=self.metrics,
+            observedError=self.observed_error,
             visible=self.visible,
             height=self.video_size if self.encoder else None,
             fps=self.rate if self.encoder else None,
@@ -347,6 +349,8 @@ class Instance:
                         if self.viewer:
                             self.viewer.blank()
                     self.status = "running" if self.visible else "hidden"
+                if msg.get("observedError") in ("anr", "crash"):
+                    self.observed_error = msg["observedError"]
                 if "thermal" in msg:
                     self.metrics["thermal"] = msg["thermal"]
                 if (data or "encoder" in msg) and msg.get(
@@ -373,6 +377,7 @@ class Instance:
                 return
         await self.detach()
         self.status = "starting"
+        self.observed_error = None
         self.run = str(uuid.uuid4())
         try:
             self.proc = await self.runtime.open(self.slot)

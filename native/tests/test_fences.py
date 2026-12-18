@@ -104,7 +104,7 @@ class Boundaries(unittest.IsolatedAsyncioTestCase):
         inst = manager.get(catalog.instances()[key])
         inst.visible = True
         inst.status = "running"
-        req = dict(id=key, token=str(uuid.uuid4()))
+        req = {"id": key, "token": str(uuid.uuid4())}
         await peer.handle(dict(op="watch", run="", height=240, fps=5, **req))
         inst.viewer.last = time.monotonic()
         self.addAsyncCleanup(inst.viewer.close)
