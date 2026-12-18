@@ -1,0 +1,35 @@
+name: Native Android Counter
+on:
+  push:
+    branches: [work/native-multi-instance]
+    paths: ['native/**', '.github/workflows/native-counter.yml']
+permissions:
+  contents: read
+jobs:
+  counter:
+    if: contains(github.event.head_commit.message, '[counter]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 155
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up two fresh AOSP test devices
+        run: |
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          sdkmanager 'emulator' 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0' 'system-images;android-30;default;x86_64'
+          python3.12 -m venv native/private/venv
+          source native/private/venv/bin/activate
+          python -m pip install -r native/requirements.txt
+          ./native/build.sh
+          (cd native && python -m unittest discover -s tests -v)
+      - name: Check one then two Android Counters
+        env:
+          MINUTES: ${{ contains(github.event.head_commit.message, '[soak]') && '120' || '0' }}
+        run: |
+          source native/private/venv/bin/activate
+          bash native/avd-pair.sh
