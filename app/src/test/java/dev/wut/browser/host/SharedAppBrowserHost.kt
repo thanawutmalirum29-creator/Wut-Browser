@@ -12,6 +12,7 @@ private class SharedAppBrowserHost : AppWindows {
         "fixture.one" to "First", "fixture.two" to "Second", "fixture.three" to "Wolvesville")
     private val events = JSONArray()
     private var sharing: AppShare? = null
+    private var edge = 0
     private var visible = false
     override var protectedWindow = false
     private lateinit var jpeg: String
@@ -21,8 +22,10 @@ private class SharedAppBrowserHost : AppWindows {
         events.put("open:$pkg")
     }
 
-    override suspend fun capture(pkg: String): AppImage? =
-        if (visible && !protectedWindow) AppImage(1, 320, 180, System.currentTimeMillis(), jpeg) else null
+    override suspend fun capture(pkg: String, maxEdge: Int): AppImage? {
+        edge = maxEdge
+        return if (visible && !protectedWindow) AppImage(1, 320, 180, System.currentTimeMillis(), jpeg) else null
+    }
 
     override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
         check(visible && touch.x in 0.45..0.55 && touch.y in 0.45..0.55)
@@ -80,7 +83,7 @@ private class SharedAppBrowserHost : AppWindows {
             "visible" -> visible = input.getBoolean("value")
             "stop" -> { sharing?.stop(); sharing = null }
             "status" -> result.put("events", events).put("device", grants.devices.keys.first().take(10))
-                .put("receivers", grants.devices.size)
+                .put("receivers", grants.devices.size).put("edge",edge)
             else -> error("Unexpected fixture operation")
         }
         return result.put("handles", grants.relayHandles())

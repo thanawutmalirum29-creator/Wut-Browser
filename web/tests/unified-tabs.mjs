@@ -129,6 +129,10 @@ try {
       assert.ok((b.y >= surface.y + surface.height - 1 || b.y + b.height <= surface.y + 1) && b.x >= 0 && b.x + b.width <= width, 'controls outside the game');
     }
     await signal.click();
+    const panel = page.locator('#picture-quality[open]');
+    assert.ok(await panel.isVisible(), 'the full shell owns the quality dialog');
+    assert.equal(await panel.locator('[data-height]').count(), 0, 'no claims for an offline host');
+    await panel.locator('button').filter({hasText:/Connection details|รายละเอียดการเชื่อมต่อ/}).click();
     assert.ok(await visible.locator('#details').isVisible());
     assert.deepEqual(await page.locator('[data-kind=cloud] iframe:visible').boundingBox(), surface);
     await visible.locator('#close-details').click();

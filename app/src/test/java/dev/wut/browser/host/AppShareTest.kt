@@ -10,6 +10,7 @@ class AppShareTest {
     private val grants = PeerGrants { now }
     private val device = PeerGrants.Device(PeerWire.token(),"tablet",now).also { grants.devices[it.handle] = it }
     private val windows = object : AppWindows {
+        var edge = 0
         var opened = 0
         var pressed = 0
         var delayed: CompletableDeferred<Unit>? = null
@@ -17,7 +18,8 @@ class AppShareTest {
         override var protectedWindow = false
         var visible = true
         override fun open(pkg: String) { assertEquals("my.app",pkg); opened++ }
-        override suspend fun capture(pkg: String): AppImage? {
+        override suspend fun capture(pkg: String, maxEdge: Int): AppImage? {
+            edge = maxEdge
             delayed?.await()
             if (!visible || protectedWindow) return null
             return AppImage(1,120,320,now,"image")
@@ -44,6 +46,21 @@ class AppShareTest {
         select()
         base.put("stream",send("open").getString("stream"))
         base.put("frame",send("frame").getString("frame")).put("x",.45).put("y",.3).put("kind","tap")
+    }
+    @Test fun resolutionOnlyChangesTheGrantedFrame() = runBlocking {
+        open()
+        assertEquals(960,windows.edge)
+        now += 550
+        base.put("maxEdge",1080)
+        assertTrue(runCatching { send("frame") }.isFailure)
+        base.put("maxEdge",480)
+        val next = send("frame")
+        assertEquals(480,windows.edge)
+        assertEquals(1,windows.opened)
+        base.put("frame",next.getString("frame"))
+        assertTrue(send("input").getBoolean("accepted"))
+        permission.stop()
+        assertTrue(runCatching { send("frame") }.isFailure)
     }
     @Test fun separateApprovalAndFrameOwnership() = runBlocking {
         val other = PeerGrants.Device(PeerWire.token(),"other",now).also { grants.devices[it.handle]=it }

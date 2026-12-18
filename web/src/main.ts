@@ -18,6 +18,8 @@ import { arrange, splitControls } from './split-view';
 import { floatingTabs } from './floating-tabs';
 import { appPlayer, saveAppTab, forgetAppTab, savedAppTabs, type GameTab } from './shared-apps';
 import { savedGames, gameAddress, forgetGame, rememberGame } from './game-tabs';
+import { pictureControls } from './stream-quality';
+import { caption, moveTab, restoreOrder, saveOrder, tabName } from './tab-identity';
 import { roomActions, setLocalSize } from './room-actions';
 import { initialProfile, observeProfiles, profileList, saveProfile, selectProfile } from './profiles';
 import { createLauncherStore, validateUrl } from './model';
@@ -83,6 +85,7 @@ const compactNav: Partial<Record<View,CopyKey>> = { home: 'shortHome', library: 
 const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button" data-nav="${id}" aria-current="${id === 'home' ? 'page' : 'false'}"><span class="nav-symbol" aria-hidden="true">${glyph(icon)}</span>${text(key,'span','class="nav-label"')}${text(compactNav[id] ?? key,'span','class="nav-short" aria-hidden="true"')}</button>`;
 
 const gridIcon = glyph('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z');
+const qualityIcon = glyph('M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19Z')+'<span class="quality-value">—</span>';
 const closeIcon = glyph('M6 6l12 12M18 6 6 18');
 const wolfIcon = glyph('M3 3l5 3 4-1 4 1 5-3-1 8 1 4-4 1-5 6-5-6-4-1 1-4z M7 11l2 1m8-1-2 1m-5 4 2 1 2-1');
 const scanIcon = glyph('M3 9V4q0-1 1-1h5m6 0h5q1 0 1 1v5m0 6v5q0 1-1 1h-5m-6 0H4q-1 0-1-1v-5M4 12h16');
@@ -125,6 +128,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             <button class="tab-action icon quiet" type="button" data-page="reload">${glyph('M4 12a8 8 0 1 1 3 6 M4 4v8h8')}${text('tabReload','span','class="sr-only"')}</button>
             <span class="site-status">${glyph('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20M12 2Q4 12 12 22Q20 12 12 2')}</span>
             <input id="address" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="2048" placeholder="${esc(t('addressPlaceholder'))}">
+            <button id="live-quality" type="button" hidden>${qualityIcon}</button>
             <button id="cancel-address" type="button" class="icon quiet">${closeIcon}${text('cancel','span','class="sr-only"')}</button>
             <kbd aria-hidden="true">/</kbd><button type="button" id="save-address" class="icon quiet">${glyph('M6 3h12v18l-6-4-6 4Z M12 7v6M9 10h6')}${text('save','span','class="sr-only"')}</button>
             <button type="submit" class="icon primary">${glyph('M5 12h14m-6-6 6 6-6 6')}${text('open','span','class="sr-only"')}</button>
@@ -297,7 +301,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             <select id="input-method"><option value="wut">Wut Keyboard</option>${option('system','inputSystem')}</select>
           </div>
           <div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select><small>${text('effects')} · <strong id="metric-effects" role="status"></strong></small>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
-        <details class="panel fold">${text('capabilitiesTitle','summary')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</details>
+        <details class="panel fold">${text('capabilitiesTitle','summary')}<div id="monitor-stream" ${desktop?'hidden':''}><strong></strong><p></p><button type="button">${text('quality')}</button></div><dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</details>
         <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${desktop ? esc(__DESKTOP_VERSION__) + ' · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
         <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p><p class="link-line"><a id="session-lab-link" href="/session-lab/" target="_blank" rel="noopener noreferrer" data-i18n="sessionLab"></a></p>${text('sessionLabHint','p','class="hint"')}</div>
         <div class="panel backup-panel">${text('launcherBackup','h3')}<div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
@@ -329,6 +333,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
     ${menuItem('library','gameLibrary','M12 3l2.8 5.8L21 10l-4.5 4.4 1 6.1L12 17.6l-5.5 2.9 1-6.1L3 10l6.2-1.2Z')}
     ${text('cloudHeading','h3')}
     ${menuItem('apps','hostApps','M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1')}
+    ${desktop?'':menuItem('quality','quality','M3 4h18v14H3zM8 21h8M6 13l4-4 3 3 2-2 3 3')}
     ${menuItem('size','screenSize','M3 4h18v16H3zM6 12V7h5M18 12v5h-5')}
     ${menuItem('scan','scanNow','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 15v2M15 21h2M21 21h.1')}
     ${menuItem('cloud','cloudTitle','M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19')}
@@ -395,6 +400,7 @@ const tabs = bindBrowserTabs(compute, {
       forgetAppTab(id);
       const session = sessions.get(pane.dataset.launcherId!);
       session?.panes.delete(id);
+      if (session && !desktop) saveOrder(pane.dataset.launcherId!,session.panes);
       if (session?.focusedPane===id) session.focusedPane='';
       removeFromWorkspaces(pane.dataset.launcherId!,id);
       if (focusedPane===id) focusedPane='';
@@ -551,18 +557,34 @@ const switcher = floatingTabs($<HTMLButtonElement>('#floating-screen'), {
   panes: () => panes, current: () => focusedPane, select: focusPane, failed: () => toast(t('fullscreenFailed')),
 });
 const split = splitControls(() => panes, focusPane);
+const picture=desktop ? undefined : pictureControls({
+  panes:()=>panes, profile:()=>activeId, active:()=>view==='workspace',
+  shared:p=>players.get(p), name:caption, notice:toast, resize:p=>quick.chooseSize(p)
+});
+if (picture) {
+  const activate=(event:Event)=>{
+    const pane=(event.target as Element).closest<HTMLElement>('.pane');
+    if (pane) picture.select(pane);
+  };
+  $('#panes').addEventListener('wut-control',activate);
+  $('#panes').addEventListener('pointerdown',activate,true);
+  $('#panes').addEventListener('click',event=>{
+    const pane=(event.target as Element).closest('[data-connection]')?.closest<HTMLElement>('.pane');
+    if (pane) picture.show(pane);
+  });
+}
 new ResizeObserver(() => arrange($('#panes'), panes, focusedPane)).observe($('#panes'));
 let paneSignature = '';
 function renderPanes(): void {
   if (view === 'settings') renderDesktopQuality?.(panes, focusedPane, store.state.settings.lang);
   switcher.update();
   const bar = $('#pane-tabs');
-  const next = JSON.stringify([activeId, [...panes].map(([id, pane]) => [id, pane.querySelector('strong')?.textContent, pane.dataset.kind]), focusedPane, store.state.settings.lang]);
+  const next = JSON.stringify([activeId, [...panes].map(([id, pane]) => [id, pane.querySelector('strong')?.textContent, pane.dataset.kind, pane.dataset.alias, pane.dataset.pin, pane.dataset.sessionNumber]), focusedPane, store.state.settings.lang]);
   tabs.layout();
   syncAddress();
   arrange($('#panes'), panes, focusedPane);
   displayPlayers();
-  if (paneSignature === next) return;
+  if (paneSignature === next) { picture?.refresh(); return; }
   paneSignature = next;
   bar.replaceChildren();
   bar.hidden = !panes.size;
@@ -573,8 +595,18 @@ function renderPanes(): void {
     if (pane) {
       const title = document.createElement('strong'), subtitle = document.createElement('small');
       const pieces = label.split(' · ');
-      title.textContent = (pane.dataset.kind === 'deferred' ? '▷ ' : '') + (pieces.at(-1) ?? label);
-      subtitle.textContent = (pane.dataset.kind === 'cloud' ? '☁ ' : '') + pieces.slice(1,-1).join(' · ') + ' · ' + (profiles.find(p=>p.id===activeId)?.name ?? '');
+      button.dataset.tabId=id;
+      title.textContent = (pane.dataset.kind === 'deferred' ? '▷ ' : '') + (desktop ? pieces.at(-1) ?? label : tabName(pane));
+      if (!desktop) {
+        const group=pane.querySelector<HTMLElement>('.pane-label')!;
+        let tag=group.querySelector<HTMLElement>('.tab-name');
+        if (!tag) { tag=document.createElement('span'); tag.className='tab-name'; group.append(tag); }
+        tag.textContent=tabName(pane);
+        group.setAttribute('aria-label',tag.textContent);
+      }
+      const source=pieces.slice(1,-1).join(' · ');
+      subtitle.textContent=(pane.dataset.kind === 'cloud' ? '☁ ' : '') +
+        [source,profiles.find(p=>p.id===activeId)?.name].filter(Boolean).join(' · ');
       button.append(title,subtitle);
       bindTabActions(button, pane, id);
     } else button.textContent = label;
@@ -590,6 +622,8 @@ function renderPanes(): void {
   panes.forEach((pane, id) => {
     add(id, pane.dataset.sessionNumber + ' · ' + pane.querySelector('strong')!.textContent);
   });
+  picture?.refresh();
+  requestAnimationFrame(()=>quick.draw());
   bar.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
@@ -999,7 +1033,7 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   const cloud = target !== 'local' && target !== 'lab';
   pane.innerHTML = `<div class="pane-head"><div class="pane-label">
     <strong>${esc(source)} · ${esc(name)}</strong><small title="${esc(url)}">${esc(url)}</small></div>
-    ${cloud ? `<button type="button" class="icon" data-connection aria-expanded="false">${glyph('M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19Z')}${text('paneConnection','span','class="sr-only"')}</button>` : ''}
+    ${cloud ? `<button type="button" class="icon" data-connection aria-expanded="false">${desktop ? glyph('M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19Z') : qualityIcon}${text('paneConnection','span','class="sr-only"')}</button>` : ''}
     ${cloud || (desktop && target === 'local') ? `<button type="button" class="icon" data-keys>${glyph('M2 5h20v14H2z M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1 M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1 M8 15h8')}${text('paneKeyboard','span','class="sr-only"')}</button>` : ''}
     ${target === 'local' && !desktop ? `<a class="button icon" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-pane-url="${esc(url)}" aria-label="${esc(t('externalTab'))}">${glyph('M6 18 18 6H8m10 0v10')}</a>` : ''}
     <button class="icon" data-close-pane="${id}" aria-label="${esc(t('closePane'))}">${glyph('M6 6l12 12M18 6 6 18')}</button>
@@ -1057,6 +1091,12 @@ function playApp(tab:GameTab, pin?:{id:string;launcherId:string}) {
     appKey:tab.key,sessionNumber:sessionNumber(id,session.panes)});
   pane.innerHTML = '<div class="pane-head"><div class="pane-label"><strong></strong></div>' +
     '<button class="icon" data-close-pane="'+id+'" aria-label="'+esc(t('closePane'))+'">'+glyph('M6 6l12 12M18 6 6 18')+'</button></div>';
+  pane.dataset.caption=tab.name;
+  if (!desktop) {
+    const badge=document.createElement('button');
+    badge.type='button'; badge.dataset.connection=''; badge.innerHTML=qualityIcon;
+    pane.querySelector('[data-close-pane]')!.before(badge);
+  }
   pane.querySelector('strong')!.textContent = tab.label+' · '+tab.name;
   pane.querySelector<HTMLElement>('.pane-label')!.onclick = ()=>focusPane(id);
   pane.hidden = !!pin;
@@ -1092,6 +1132,10 @@ async function restoreTabs() {
         tabs.nativeState(tab);
       }
     } catch { toast(t('tabUnavailable')); }
+  }
+  if (!desktop) for (const [id,group] of sessions) {
+    restoreOrder(id,group.panes);
+    split.reorder(group.panes);
   }
   if (panes.size && view === 'home' && !$<HTMLInputElement>('#address').value) navigate('workspace');
   else render();
@@ -1152,6 +1196,7 @@ document.addEventListener('click', event => {
       forgetAppTab(id);
       const closing = ['blank','deferred','app'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
       panes.delete(id);
+      if (!desktop) saveOrder(activeId,panes);
       forgetGame(id);
       if (!desktop) removeFromWorkspaces(activeId,id);
       try { (desktop ? localStorage : sessionStorage).removeItem(numberKey(id)); } catch {}
@@ -1242,6 +1287,7 @@ function showPanel(action: 'settings'|'profiles'|'library'|'layouts'|'monitor') 
     if (action === 'profiles') updateProfileCounts();
   }
   subPanel.showModal();
+  picture?.refresh();
   title.focus();
   subPanel.scrollTop = 0;
 }
@@ -1344,7 +1390,7 @@ function bindTabActions(button:HTMLButtonElement, pane:HTMLElement, id:string) {
     const header = document.createElement('h2');
     header.textContent = t('tabActions');
     const name = document.createElement('p');
-    name.textContent = pane.querySelector('strong')!.textContent;
+    name.textContent = tabName(pane);
     panel.append(header,name);
     const item = (key:CopyKey, act:()=>void) => {
       const row = document.createElement('button');
@@ -1353,13 +1399,33 @@ function bindTabActions(button:HTMLButtonElement, pane:HTMLElement, id:string) {
       panel.append(row);
     };
     item('open',()=>focusPane(id));
+    if (picture && ['cloud','app','embed'].includes(pane.dataset.kind!)) item('quality',()=>picture.show(pane));
     item('splitLabel',split.show);
     if (pane.dataset.kind === 'cloud') {
-      item('paneConnection',()=>{ focusPane(id); pane.querySelector<HTMLButtonElement>('[data-connection]')?.click(); });
+      if (desktop) item('paneConnection',()=>{ focusPane(id); pane.querySelector<HTMLButtonElement>('[data-connection]')?.click(); });
       item('paneKeyboard',()=>{ focusPane(id); tabs.command(pane,'keyboard'); });
     }
     if (pane.dataset.kind === 'cloud' || pane.dataset.kind === 'embed')
-      item('screenSize',()=>{ focusPane(id); quick.chooseSize(); });
+      item('screenSize',()=>{ if (desktop) focusPane(id); quick.chooseSize(pane); });
+    if (!desktop) {
+      item('renameTab',()=>{
+        showDialog(t('renameTab'),`<div class="field"><label for="tab-alias">${esc(t('name'))}</label>
+          <input id="tab-alias" name="alias" maxlength="40" autocomplete="off" value="${esc(pane.dataset.alias ?? '')}" placeholder="${esc(caption(pane))}"></div>`,data=>{
+          const next=String(data.get('alias') ?? '').replace(/[\p{C}]/gu,'').trim().slice(0,40);
+          if (next) pane.dataset.alias=next; else delete pane.dataset.alias;
+          saveOrder(activeId,panes); renderPanes();
+        },t('save'));
+        $<HTMLInputElement>('#tab-alias').select();
+      });
+      const move=(step:-1|0|1)=>{
+        moveTab(panes,pane,step); saveOrder(activeId,panes);
+        split.reorder(); renderPanes();
+      };
+      item(pane.dataset.pin?'unpinTab':'pinTab',()=>move(0));
+      const order=[...panes.values()], index=order.indexOf(pane);
+      if (index>0 && order[index-1].dataset.pin===pane.dataset.pin) item('moveLeft',()=>move(-1));
+      if (index+1<order.length && order[index+1].dataset.pin===pane.dataset.pin) item('moveRight',()=>move(1));
+    }
     if (pane.dataset.url && pane.dataset.kind !== 'lab') item('save',()=>editCard(undefined,pane.dataset.url));
     item('closePane',()=>pane.querySelector<HTMLButtonElement>('[data-close-pane]')!.click());
     item('cancel',()=>{});
@@ -1440,6 +1506,7 @@ function hostApps(host = currentPane()?.dataset.target) {
 const quick = roomActions({
   panes:()=>panes, current:()=>focusedPane, select:focusPane,
   workspace:()=>navigate('workspace'), notice:toast, apps:()=>hostApps(),
+  quality:picture ? ()=>picture.show() : undefined,
   menu:()=>$('#open-menu').click(), split:()=>{ navigate('workspace'); split.show(); },
   game(mode) {
     if (mode==='exit') {
@@ -1452,7 +1519,7 @@ const quick = roomActions({
     else document.body.classList.add(mode==='plain'?'gaming':'full-tabs');
   }
 });
-$('#change-size').onclick = quick.chooseSize;
+$('#change-size').onclick = ()=>quick.chooseSize();
 $('#host-apps-home').onclick = ()=>hostApps();
 $('#host-apps-now').onclick = ()=>hostApps(tabs.tested());
 $('#pick-layout').onclick = split.show;
@@ -1478,6 +1545,7 @@ menu.onclick = event => {
     showPanel(action);
   } else if (action === 'scan') tabs.scan();
   else if (action === 'apps') hostApps();
+  else if (action === 'quality') picture?.show();
   else if (action === 'size') quick.chooseSize();
   else if (action === 'cloud' || action === 'diagnostics') {
     if (view !== 'workspace') navigate('home');

@@ -150,6 +150,13 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   player.append(bar,stage);
   pane.append(player);
   let epoch = 0, timer = 0, expires = 0, until = 0;
+  let adjustable = false, requested = 0;
+  const sizes = [0,144,240,360,480,720,960];
+  const preference = 'wut.app.edge.'+pane.dataset.tabId;
+  try {
+    const value = Number(sessionStorage.getItem(preference));
+    if (sizes.includes(value)) requested = value;
+  } catch { /* Memory only. */ }
   let visible = false, control = false, busy = false, token = '', hintUntil = 0;
   let start: {x:number,y:number,at:number,id:number}|undefined;
   let binding: {app:string,lease:string,stream:string}|undefined;
@@ -178,9 +185,10 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       if (!current(n)) return;
       if (!row) { unavailable(); return; }
       const {app,lease} = row;
-      const {stream} = await call('open',{app,lease}) as {stream:string};
+      const {stream,maxEdge} = await call('open',{app,lease}) as {stream:string;maxEdge?:number};
       if (!valid(stream)) throw Error();
       if (!current(n)) { leave({app,lease,stream}); return; }
+      adjustable = maxEdge===960;
       binding = {app,lease,stream};
       control = row.control;
       void refresh(n,false);
@@ -199,7 +207,8 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     if (start || busy) { timer = window.setTimeout(()=>refresh(n),100); return; }
     try {
       const deadline = performance.now()+4500;
-      const next = await call('frame',binding) as {state:string,frame:string,jpeg:string,reason?:string};
+      const edge = requested;
+      const next = await call('frame',adjustable && edge ? {...binding,maxEdge:edge} : binding) as {state:string,frame:string,jpeg:string,reason?:string};
       if (!current(n)) return;
       if (next.state==='ready' && valid(next.frame) && typeof next.jpeg==='string' && next.jpeg.length<1_500_000) {
         const decoded = new Image();
@@ -268,6 +277,17 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   };
   retry.hidden = true;
   return {
+    streamState() {
+      return {online:visible && !!binding && !img.hidden, snapshot:true, max:adjustable ? 960 : 0,
+        requested:adjustable ? requested : 0, target:adjustable && requested || 960, edge:true,
+        width:img.hidden ? 0 : img.naturalWidth, height:img.hidden ? 0 : img.naturalHeight};
+    },
+    changeStream({height}:{height?:number}) {
+      if (!visible || !binding || !adjustable || height===undefined || !sizes.includes(height)) return false;
+      requested = height;
+      try { sessionStorage.setItem(preference,String(requested)); } catch { /* Memory only. */ }
+      return true;
+    },
     show(active:boolean) {
       if (visible===active) return;
       visible=active;
@@ -276,6 +296,9 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       else restart();
     },
     restart,
-    close() { visible=false; pause(); leave(); binding=undefined; }
+    close() {
+      visible=false; pause(); leave(); binding=undefined;
+      try { sessionStorage.removeItem(preference); } catch { /* Memory only. */ }
+    }
   };
 }

@@ -1,0 +1,79 @@
+/* The controls belong to the shell. They never resize a running game. */
+.app-layout .shell #workspace-view .section-heading #pane-tabs { padding-block:2px }
+.shell #workspace-view #pane-tabs button:not(:first-child) { min-height:44px; max-height:44px }
+.shell #pane-tabs button.controlled:not([aria-pressed=true]) { box-shadow:inset 0 0 0 2px var(--accent) }
+.shell #pane-tabs button[aria-pressed=true]::before { color:inherit }
+.shell #panes:not(.single) .pane.controlled { outline:2px solid var(--accent); outline-offset:-2px }
+.shell #panes .pane.controlled .pane-head { background:var(--accent-soft) }
+.shell #panes .pane-label:has(.tab-name) strong { display:none }
+.shell #panes .pane-label .tab-name {
+  display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-weight:600; font-size:13px;
+}
+.shell #panes .pane[data-status=Online] .tab-name::before { content:'●'; font-size:10px; color:var(--mint-ink); margin-right:5px }
+body:not(.gaming,.floating-tabs,.full-tabs,.room-focus) .shell #panes:not(.single) > .pane:has(.tab-name) {
+  grid-template-rows:45px minmax(0,1fr); container-type:inline-size;
+}
+.shell #panes:not(.single) .pane:has(.tab-name) .pane-head { gap:0; padding:0 2px; overflow-x:auto; scrollbar-width:none }
+.shell #panes:not(.single) .pane:has(.tab-name) .pane-head :is(button,.pane-label,a) {
+  min-height:44px; min-width:44px; display:flex; align-items:center; padding:0 4px;
+}
+body:not(.app-layout) .shell #panes.single .pane-head .quality-value { display:none }
+.shell #panes:not(.single) .pane-head button[data-connection]:has(.quality-value),
+.shell #address-form button#live-quality {
+  flex:none; width:auto; gap:4px; padding:0 6px; color:var(--accent); font-variant-numeric:tabular-nums;
+  font-weight:650; font-size:13px; border:0; background:transparent; white-space:nowrap;
+}
+.shell #address-form button#live-quality { order:3; min-height:44px; min-width:60px; margin-inline:3px }
+.shell #address-form:has(input:focus) button#live-quality { display:none }
+.quality-value { border-radius:8px; background:var(--accent-soft); padding:4px 6px }
+.shell #panes .pane-head button[data-connection]:has(.quality-value) svg { width:16px }
+@container (max-width:245px) {
+  .shell #panes .pane-head button[data-connection]:has(.quality-value) svg,
+  .shell #panes .pane[data-status=Online] .tab-name::before { display:none }
+}
+@container (max-width:190px) {
+  .shell #panes:not(.single) .pane:has(.tab-name) .pane-head [data-close-pane] { display:none }
+  .shell #panes:not(.single) .pane-head button[data-connection]:has(.quality-value) { padding-inline:1px }
+}
+#picture-quality {
+  width:min(484px,calc(100vw - 20px)); padding:14px; font-size:14px; overflow-wrap:anywhere;
+  box-sizing:border-box; scrollbar-gutter:stable; background:var(--surface);
+}
+#picture-quality header { padding-inline:5px 0 }
+#picture-quality header button { flex:none }
+#picture-quality h3 { font-size:15px; color:var(--accent); margin:0 5px 12px; line-height:1.45 }
+#picture-quality p { font-size:13px; line-height:1.45; margin:8px 4px 12px }
+#picture-quality p:empty { display:none }
+#picture-quality button,#picture-quality select,#picture-quality summary { min-height:44px; min-width:44px; font:inherit }
+#picture-quality header button { font-size:25px }
+#picture-quality button { padding:6px; text-wrap:balance; line-height:1.3; border:0; border-radius:13px }
+#picture-quality button[aria-pressed=true] { color:var(--room-ink); background:var(--accent); font-weight:650 }
+.picture-readings,.picture-levels,.picture-scope,.picture-choices { display:grid; gap:6px; margin-block:8px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.picture-readings { grid-template-columns:1fr 1.65fr 1fr; font-size:12px; color:var(--muted); text-align:center; padding:12px 3px; background:var(--bg); border-radius:14px }
+.picture-readings strong { display:block; color:var(--text); font-size:15px; font-variant-numeric:tabular-nums; margin-top:3px }
+.picture-readings div+div { border-left:1px solid var(--line) }
+.picture-scope { grid-template-columns:.8fr 1.45fr 1fr }
+.picture-choices { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:200px; overflow:auto }
+#picture-quality .picture-choices button { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-size:13px }
+#picture-quality .picture-levels button { font-size:16px; font-weight:600; background:var(--raised); min-height:52px }
+#picture-quality .picture-levels button[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--accent); color:var(--accent); background:var(--accent-soft) }
+#picture-quality .picture-result { color:var(--mint-ink) }
+#picture-quality .picture-preferences { margin-top:14px; border-top:1px solid var(--line); padding-top:10px }
+#picture-quality .picture-preferences button,#picture-quality section button { width:100%; margin-block:2px; justify-content:space-between; text-align:start; background:transparent; padding-inline:10px }
+#picture-quality .picture-preferences button:hover { background:var(--raised) }
+#picture-quality .picture-preferences [data-priority] { display:flex; font-weight:600; color:var(--text) }
+#picture-quality .picture-preferences [data-priority]::after { content:''; width:40px; height:24px; border-radius:16px; background:radial-gradient(circle at 12px 50%,var(--text) 7px,transparent 8px) var(--line) }
+#picture-quality .picture-preferences [aria-pressed=true]::after { background:radial-gradient(circle at 28px 50%,var(--room-ink) 8px,transparent 9px) var(--accent) }
+#picture-quality .picture-preferences p { margin:0 10px 5px }
+#picture-quality details { margin-top:6px; border-top:1px solid var(--line); padding:0 }
+#picture-quality summary { cursor:pointer; color:var(--accent); padding:12px 10px }
+#picture-quality label { justify-content:space-between; font-size:14px }
+#picture-quality select { width:56% }
+#monitor-stream { padding:8px 0; overflow-wrap:anywhere }
+#monitor-stream p { white-space:pre-line; line-height:1.6; font-size:14px }
+#monitor-stream button { min-height:44px; color:var(--accent) }
+@media(max-width:420px) {
+  #picture-quality { padding:10px; scrollbar-gutter:auto; font-size:13px }
+  .picture-readings strong { font-size:13px }
+  #picture-quality .picture-levels button { font-size:14px }
+}

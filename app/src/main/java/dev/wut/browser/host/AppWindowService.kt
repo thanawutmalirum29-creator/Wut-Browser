@@ -101,7 +101,7 @@ class AppWindowService : AccessibilityService() {
         override var protectedWindow = false
             private set
 
-        override suspend fun capture(pkg: String): AppImage? {
+        override suspend fun capture(pkg: String, maxEdge: Int): AppImage? {
             protectedWindow = false
             if (!valid(pkg)) return null
             val target = allowedWindow(pkg) ?: return null
@@ -126,7 +126,7 @@ class AppWindowService : AccessibilityService() {
                     try {
                         val w = bitmap.width
                         val h = bitmap.height
-                        val scale = minOf(1.0, 960.0 / maxOf(w,h))
+                        val scale = minOf(1.0, maxEdge.toDouble() / maxOf(w,h))
                         val scaled = Bitmap.createScaledBitmap(bitmap, (scale*w).toInt().coerceAtLeast(1),
                             (scale*h).toInt().coerceAtLeast(1),true)
                         try {

@@ -74,7 +74,7 @@ internal class AppShare(
             selected = pkg
             stream = PeerWire.token()
             streamUntil = minOf(expires, now() + 90_000)
-            return JSONObject().put("stream", stream)
+            return JSONObject().put("stream", stream).put("maxEdge",960)
         }
         require(selected == pkg && body.getString("stream") == stream)
         if (action == "leave") {
@@ -92,13 +92,15 @@ internal class AppShare(
             return JSONObject().put("accepted", windows.act(pkg,frame,touch))
         }
         require(action == "frame")
+        val maxEdge = if (body.has("maxEdge")) body.get("maxEdge") as Int else 960
+        require(maxEdge in listOf(144,240,360,480,720,960))
         if (capturing || now() < nextCapture) return JSONObject().put("state","wait")
         capturing = true
         val current = stream
         val beforeCapture = revision
         try {
             nextCapture = now() + 500
-            val frame = windows.capture(pkg)
+            val frame = windows.capture(pkg,maxEdge)
             grants.authorize(req)
             requireLive()
             require(current == stream)
@@ -128,7 +130,7 @@ internal interface AppWindows {
     val ready: Boolean
     val protectedWindow: Boolean get() = false
     fun open(pkg: String)
-    suspend fun capture(pkg: String): AppImage?
+    suspend fun capture(pkg: String, maxEdge: Int): AppImage?
     suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean
 }
 

@@ -10,6 +10,7 @@ interface Shell {
   workspace(): void;
   game(mode: 'plain'|'tabs'|'floating'|'exit'): void;
   menu(): void;
+  quality?:()=>void;
   split(): void;
   apps(): void;
   notice(value:string): void;
@@ -100,8 +101,8 @@ export function roomActions(shell:Shell) {
     let tx = Math.round(x*dx), ty = Math.round(y*dy);
     // A temporary obstruction never changes the user's saved position.
     let fits = right-left>=62 && bottom-top>=62;
-    for (const selector of ['#scan-now','#tab-ball']) {
-      const box = document.querySelector(selector)?.getBoundingClientRect();
+    for (const element of document.querySelectorAll('#scan-now,#tab-ball')) {
+      const box = element.getBoundingClientRect();
       if (!box?.height || left+tx+58<=box.left || left+tx+4>=box.right || top+ty+58<=box.top || top+ty+4>=box.bottom) continue;
       if (box.top-top>=62) ty=box.top-top-62;
       else if (bottom-box.bottom>=62) ty=box.bottom-top;
@@ -109,7 +110,14 @@ export function roomActions(shell:Shell) {
       else if (right-box.right>=62) tx=box.right-left;
       else fits=false;
     }
-    layer.hidden=!fits;
+    // A split header can have another header just above it. Prefer the
+    // nearest clear vertical gap without changing the saved drag position.
+    const boxes=[...document.querySelectorAll('#scan-now,#tab-ball,#panes .pane:not([hidden]) .pane-head')]
+      .map(el=>el.getBoundingClientRect()).filter(b=>b.height && left+tx+58>b.left && left+tx+4<b.right);
+    const positions=[ty,...boxes.flatMap(b=>[b.top-top-62,b.bottom-top])];
+    const free=positions.filter(v=>v>=0 && v<=dy && boxes.every(b=>top+v+58<=b.top || top+v+4>=b.bottom));
+    if (free.length) ty=free.sort((a,b)=>Math.abs(a-ty)-Math.abs(b-ty))[0];
+    layer.hidden=!fits || !free.length;
     ball.style.transform = 'translate('+tx+'px,'+ty+'px)';
   }
   const observer = new ResizeObserver(draw);
@@ -117,6 +125,7 @@ export function roomActions(shell:Shell) {
   observer.observe(document.getElementById('scan-now')!);
   watchViewport(draw);
   window.addEventListener('wut-tab-position',draw);
+  new MutationObserver(draw).observe(document.getElementById('panes')!,{attributes:true,subtree:true,attributeFilter:['hidden','class']});
   document.querySelector('#main')?.addEventListener('scroll',draw);
   new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   let moved=false, drag: {x:number,y:number,sx:number,sy:number,id:number}|undefined;
@@ -171,7 +180,7 @@ export function roomActions(shell:Shell) {
     }
     return {panel,item};
   }
-  function chooseSize() {
+  function chooseSize(target?:HTMLElement) {
     const panes=shell.panes();
     if (!panes.size) return;
     const change=(pane:HTMLElement)=>{
@@ -191,7 +200,7 @@ export function roomActions(shell:Shell) {
         choice.setAttribute('aria-pressed',String(current?.width===w && current?.height===h || pane.dataset.size===w+'x'+h));
       }
     };
-    const active=panes.get(shell.current());
+    const active=target ?? panes.get(shell.current());
     if (active || panes.size===1) return change(active ?? [...panes.values()][0]);
     const {item}=dialog(tr('Change screen size','เปลี่ยนขนาดจอ'));
     for (const pane of panes.values()) item('Size',nameOf(pane),()=>change(pane));
@@ -333,7 +342,8 @@ export function roomActions(shell:Shell) {
     if (results.length) item('List',tr('Last command results','ผลคำสั่งล่าสุด'),report);
     item('Shield',tr('Cloudflare · Enlarge to tap','Cloudflare · ขยายเพื่อแตะเอง'),review,any);
     item('MonitorHeart',tr('Check game screens','ตรวจสุขภาพจอเกม'),()=>void inspect(''),count>0);
-    item('Size',tr('Change screen size','เปลี่ยนขนาดจอ'),chooseSize,any);
+    if (shell.quality) item('MonitorHeart',tr('Picture quality','คุณภาพภาพ'),shell.quality,any);
+    item('Size',tr('Change screen size','เปลี่ยนขนาดจอ'),()=>chooseSize(),any);
     item('Game',tr('Play host apps','เล่นแอปบนโฮสต์'),shell.apps);
     item('Split',tr('Split view','แบ่งหน้าจอ'),shell.split);
     const full=document.body.matches('.gaming,.floating-tabs,.full-tabs');

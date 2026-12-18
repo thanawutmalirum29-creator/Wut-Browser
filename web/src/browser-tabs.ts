@@ -1,3 +1,4 @@
+import { initialQuality, type Stream } from './stream-quality';
 import { gameButton } from './game-screens';
 import { appButton, listApps, type GameTab } from './shared-apps';
 import { connectionReport, explanation, type Step } from './direct-diagnostics';
@@ -46,7 +47,7 @@ interface Desktop {
   streamProfile(): Promise<{payload:string; signature:string}>;
 }
 type RemoteState = { url: string; title: string; host: string; status: string };
-interface Receiver {
+interface Receiver extends Stream {
   roomReady(): boolean;
   roomTap(x:number,y:number): Promise<boolean>;
   gameSize(): {width:number;height:number}|null;
@@ -563,6 +564,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     try { url = validateUrl(url); } catch { return; }
     const label = pane.querySelector<HTMLElement>('strong')!;
     const name = typeof title === 'string' && title ? title.slice(0, 100) : new URL(url).hostname;
+    pane.dataset.caption = name;
     label.textContent = source + ' · ' + name;
     const destination = pane.querySelector('small')!;
     destination.textContent = url; destination.title = url;
@@ -706,7 +708,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       pane.dataset.kind = 'cloud';
       cloud.set(id, { id, launcherId, target, url });
       if (!restored) save();
-      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(), host: target, url, id, ...(pane.dataset.game ? {game:'1'} : {}), ...(pane.dataset.size ? {preset:pane.dataset.size} : {}), toolbar: 'pane', lang: document.documentElement.lang });
+      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(), host: target, url, id, ...(pane.dataset.game ? {game:'1'} : {}), ...(pane.dataset.size ? {preset:pane.dataset.size} : {}), toolbar: 'pane', ...(!desktop ? {quality:'1', ...initialQuality(launcherId)} : {}), lang: document.documentElement.lang });
       frame.addEventListener('load', () => {
         const win = frame.contentWindow;
         if (!win?.wutTab) { failed(); return; }
@@ -730,7 +732,8 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         win.addEventListener('wut-details', event => {
           signal.setAttribute('aria-expanded', String((event as CustomEvent).detail === true));
         });
-        signal.onclick = () => { void win.wutTab?.connection().catch(failed); };
+        if (desktop) signal.onclick = () => { void win.wutTab?.connection().catch(failed); };
+        else win.addEventListener('pointerdown',()=>pane.dispatchEvent(new Event('wut-control',{bubbles:true})),true);
         win.addEventListener('wut-location', update);
         win.addEventListener('wut-direct-step', event => {
           if (cloud.has(id) && launcherId === hooks.profile() && !pane.hidden) {

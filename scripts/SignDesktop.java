@@ -23,7 +23,7 @@ class SignDesktop {
 
     // Sign a fixed data profile and the exact CI-tested Cloud Host export.
     static void signDelivery(PrivateKey key, Certificate cert) throws Exception {
-        var image = Path.of("distribution/wut-cloud-host-0.5.5.docker.tar.gz");
+        var image = Path.of("distribution/wut-cloud-host-0.5.6.docker.tar.gz");
         var size = Files.size(image);
         if (size < 1_000_000 || size > 1024L * 1024 * 1024)
             throw new SecurityException("Invalid host image size");
@@ -31,7 +31,7 @@ class SignDesktop {
         try (var in = Files.newInputStream(image, LinkOption.NOFOLLOW_LINKS)) {
             in.transferTo(new DigestOutputStream(java.io.OutputStream.nullOutputStream(), digest));
         }
-        var body = ("{\"format\":\"wut-delivery-v1\",\"version\":\"0.5.5\",\"imageSha256\":\"" +
+        var body = ("{\"format\":\"wut-delivery-v1\",\"version\":\"0.5.6\",\"imageSha256\":\"" +
                     HexFormat.of().formatHex(digest.digest()) + "\",\"imageSize\":" + size +
                     ",\"revision\":1,\"rttMs\":210,\"lowFps\":10,\"loadPercent\":86}")
                     .getBytes(StandardCharsets.UTF_8);
@@ -41,7 +41,7 @@ class SignDesktop {
     static void signAndroid(PrivateKey key, Certificate cert) throws Exception {
         var body = Files.readAllBytes(Path.of("delta-payload.json"));
         if (body.length > 16_384 || !new String(body, StandardCharsets.UTF_8)
-                .startsWith("{\"format\":\"wut-apk-delta-v1\",\"package\":\"dev.wut.browser\",\"version\":\"0.5.5\",\"code\":31,"))
+                .startsWith("{\"format\":\"wut-apk-delta-v1\",\"package\":\"dev.wut.browser\",\"version\":\"0.5.6\",\"code\":32,"))
             throw new SecurityException("Unexpected Android delta payload");
         writeSigned(key, cert, body, Path.of("checkpoint/distribution/android-delta.json"));
     }
@@ -66,7 +66,7 @@ class SignDesktop {
         var signature = Signature.getInstance("SHA256with" + (key.getAlgorithm().equals("EC") ? "ECDSA" : "RSA"));
         var files = new StringJoiner(",");
         for (var suffix : List.of("-setup.exe", "-portable.exe", ".AppImage", ".deb")) {
-            var file = "wut-browser-0.5.5" + suffix;
+            var file = "wut-browser-0.5.6" + suffix;
             var path = Path.of("distribution", file);
             if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) ||
                     Files.size(path) < 1_000_000 || Files.size(path) > 512L * 1024 * 1024)
@@ -81,7 +81,7 @@ class SignDesktop {
             }
             files.add("\"" + file + "\":\"" + hex.formatHex(digest.digest()) + "\"");
         }
-        var body = ("{\"format\":\"wut-desktop-v1\",\"version\":\"0.5.5\",\"files\":{" + files + "}}")
+        var body = ("{\"format\":\"wut-desktop-v1\",\"version\":\"0.5.6\",\"files\":{" + files + "}}")
                    .getBytes(StandardCharsets.UTF_8);
         signature.initSign(key);
         signature.update(body);

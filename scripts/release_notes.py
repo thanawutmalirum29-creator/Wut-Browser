@@ -100,7 +100,7 @@ if __name__ == '__main__':
               "Use the complete package for other versions or builds.")
     ci = json.loads((dist / 'ci-evidence.json').read_text())
     continuity = json.loads((dist / 'version-and-signer-continuity.json').read_text())
-    if os.environ.get("WUT_PACKAGE_055") == "yes":
+    if os.environ.get("WUT_PACKAGE_056") == "yes":
         from package_only import source
         check(source()["source"] == ci["source"] and ci["mode"] == "packaging_only"
               and ci["tests"] == ci["signedUpgrade"] == ci["cloudEndurance"] == "not_run" and continuity["status"] == "verified",

@@ -91,7 +91,7 @@
     if (text !== undefined) el.textContent = text
     return el
   }
-  function create({ tr, session, website, wake, save, setVideo, active, fixedGame = () => false }) {
+  function create({ tr, session, website, wake, save, setVideo, active, managed = false, initialHeight, fixedGame = () => false }) {
     const id = Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
     const panel = document.querySelector('#smart-stream')
     const rate = document.querySelector('#rate')
@@ -102,6 +102,7 @@
     let latest = true, sharp = false, demand = false, probe, lastCheck = 0, previous, lastResult, details, storageError = false
     let changedAt = 0, decoded = 0, repeated = 0, total = 0, paints = 0, began = 0, targetPeriod = 0
     const store = (name,v) => { if (!write(name,v)) storageError = true }
+    let secondary = false
     let peerRates
     const canVideo = fps => rtc && (!peerRates || peerRates.includes(fps)) && !shared.budget.rate && !view.limit &&
       !['kb64','kb128','kb512'].includes(session()?.mode) &&
@@ -122,7 +123,18 @@
       for (const option of height.options) {
         option.hidden = option.disabled = snapshot && !!max && Number(option.value)>max
       }
-      height.value = String(snapshot ? captureHeight(current.height) : current.height)
+      const unified = managed && snapshot
+      // The old selector and the per-pane control now edit the same override.
+      // A custom saved height may have no corresponding built-in option.
+      const value = unified ? (view.height ? captureHeight(view.height) : 0)
+        : snapshot ? captureHeight(current.height) : current.height
+      for (const item of [...height.options]) if (item.dataset.extra && (!unified || Number(item.value)!==value)) item.remove()
+      if (![...height.options].some(item=>Number(item.value)===value)) {
+        const option = new Option(value ? String(value) : tr('Automatic','อัตโนมัติ'),String(value))
+        option.dataset.extra = '1'
+        height.add(option,0)
+      }
+      height.value = String(value)
       automatic.disabled = automatic.hidden = !adaptiveFps
       rate.value = current.fps>1 ? String(current.fps) : max && current.snapshotRate>1 ? 's'+current.snapshotRate :
         adaptiveFps && current.mode==='auto' && !current.fixedRate ? 'auto' : '1'
@@ -132,7 +144,7 @@
       const lines = [max ? tr('Snapshot targets up to ','เป้าหมายภาพ Snapshot สูงสุด ')+max+'p · 10 FPS'
         : tr('Legacy Host · snapshot target 1 FPS. Capture limit not advertised.',
           'Host รุ่นเดิม · เป้าหมาย Snapshot 1 FPS ยังไม่ประกาศเพดานความสูงภาพ')]
-      if (snapshot && captureHeight(current.height)!==current.height) {
+      if (!unified && snapshot && captureHeight(current.height)!==current.height) {
         lines.push(tr('Saved capture ','ความสูงภาพที่บันทึก ')+current.height+'p → '+captureHeight(current.height)+'p')
       }
       if (!max && current.snapshotRate>1) {
@@ -198,6 +210,16 @@
         }
       }
       view = pane(prefs ?? read('defaults',{}))
+      if (managed && !session().captureV2) {
+        // v0.5.5 applied the screen override last. Import only an explicit
+        // legacy choice, never the 360p bootstrap size. Keep RTC independent.
+        if (!view.height && session().mode==='custom') view = pane({...view,height:session().height})
+        else if (!prefs && [0,144,240,360,480,720,1080].includes(initialHeight))
+          view = pane({...view,height:initialHeight})
+        session().captureV2 = true
+        session().stream = view
+        save()
+      }
       began = Date.now()
       latest = !['freeze','manual'].includes(view.delivery)
       await transact(b=>b.update(id,began,{active:active(),rotate:view.rotate}))
@@ -208,7 +230,7 @@
     const onStorage = event => {
       if (ended || !joined) return
       if (event.key===key+'config') { shared.budget.configure(read('config',{})); changed() }
-      if (event.key===key+'defaults') changed(read('defaults',{}))
+      if (!managed && event.key===key+'defaults') changed(read('defaults',{}))
     }
     window.addEventListener('storage',onStorage)
     function leave() {
@@ -288,8 +310,19 @@
         target.height = Math.min(target.height,compact ? 240 : 360)
         target.jpeg = Math.min(target.jpeg,compact ? 42 : 52)
       }
+      // Web split view is a set of independent receiver documents. Keep
+      // text legible on a high-DPI display and shed automatic frames first.
+      // A user's explicit limits, delivery policy and budget still win.
+      if (managed && max && active() && !view.limit && !shared.budget.rate && !plan.kbps &&
+          (session().mode==='auto' || session().mode==='custom')) {
+        if (!view.height) target.height = secondary ? 480 : 720
+        if (session().mode==='auto') target.jpeg = Math.max(target.jpeg,72)
+        if (autoPeriod && delivery()==='adaptive' && (load || secondary))
+          target.period = Math.max(target.period, load===2 || secondary ? 1000 : 500)
+      }
       if (view.seconds && view.delivery === 'interval') target.period = interval(view.seconds)*1000
       if (view.height) target.height = view.height
+      if (managed && plan.kbps) target.height = Math.min(target.height,plan.height)
       if (view.jpeg) target.jpeg = view.jpeg
       if (!main && c.share==='priority') target.period = Math.max(target.period,c.secondary*1000)
       if (sharp) { target.height = max || 1080; target.jpeg = 88 }
@@ -506,7 +539,7 @@
         ...intervals.map(n=>[n,n+' s']),['custom',tr('Custom','กำหนดเอง')]])
       num(screen,'intervalValue',tr('Seconds','วินาที'),max ? .1 : 1,86400,.1)
       const supported = max ? heights.filter(v=>v<=max) : legacyHeights
-      options(screen,'resolution',tr('Capture','ความสูงภาพ'),[[0,tr('Use above','ใช้ค่าด้านบน')],
+      options(screen,'resolution',tr('Capture','ความสูงภาพ'),[[0,managed ? tr('Automatic','อัตโนมัติ') : tr('Use above','ใช้ค่าด้านบน')],
         ...supported.map(n=>[n,n+'p']),...(max?[['custom',tr('Custom','กำหนดเอง')]]:[])])
       num(screen,'height','px',64,max || 1080)
       num(screen,'jpeg',tr('JPEG · 0 auto','JPEG · 0 อัตโนมัติ'),0,90)
@@ -525,7 +558,7 @@
       const paneButtons=fragment('div')
       paneButtons.className='stream-quick'
       screen.append(paneButtons)
-      button(paneButtons,'copy','Apply to all','ใช้กับทุกจอ',()=>{
+      if (!managed) button(paneButtons,'copy','Apply to all','ใช้กับทุกจอ',()=>{
         store('defaults',view)
         for (const client of shared.clients.values()) client.changed(view)
       })
@@ -646,7 +679,25 @@
       field('pause').textContent=view.delivery==='freeze'?tr('Resume','รับภาพต่อ'):tr('Freeze','หยุดภาพ')
       for (const k of ['width','rows']) if (field(k)) field(k).parentElement.hidden=view.view!=='custom'
     }
-    return { join, leave, capabilities, fit, interact, visibility, permit, settle, painted,
+    function setScreen(update) {
+      if (!managed || !joined || ended || session()?.fps!==1) return false
+      const {height,jpeg,limit} = update
+      if (height !== undefined && height!==0 &&
+          !(Number.isInteger(height) && height>=64 && height<= (max || 720) && (max || legacyHeights.includes(height)))) return false
+      if (jpeg !== undefined && !(Number.isInteger(jpeg) && (jpeg===0 || jpeg>=30 && jpeg<=90))) return false
+      if (limit !== undefined && !(Number.isFinite(limit) && limit>=0 && limit<=1000000)) return false
+      const next = {...view,height:height ?? view.height,jpeg:jpeg ?? view.jpeg,limit:limit ?? view.limit}
+      if (next.height!==view.height || next.jpeg!==view.jpeg || next.limit!==view.limit) changed(next)
+      return true
+    }
+    function setSecondary(value) {
+      if (!managed || secondary===value) return
+      secondary = value
+      if (joined && !ended && active() && !view.height && session()?.fps===1 && delivery()==='adaptive') wake()
+    }
+    return { setScreen, setSecondary, screen:()=>({max,adaptiveFps,requested:view.height,jpeg:view.jpeg,limit:view.limit,
+        groupLimit:shared.budget.rate,delivery:delivery(),secondary}),
+      join, leave, capabilities, fit, interact, visibility, permit, settle, painted,
       viewportChanged:()=>{ if (joined) render() },
       metrics, adjust, canVideo, captureHeight, retry, cancelDemand, refresh:checkVideo,
       forced:()=>latest, inspect:()=>({primary:shared.budget.focus===id,delivery:view.delivery}) }

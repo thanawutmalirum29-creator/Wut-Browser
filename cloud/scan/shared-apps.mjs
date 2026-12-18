@@ -136,6 +136,11 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     await host('visible',{value:true})
     await picture.tap()
     assert.equal(await picture.evaluate(img=>img.naturalWidth),320)
+    await page.tap('#live-quality')
+    await page.tap('#picture-quality [data-height="480"]')
+    for (let i=0;i<60 && (await host('status')).edge!==480;i++) await delay(50)
+    assert.equal((await host('status')).edge,480)
+    assert.deepEqual((await host('status')).events,[]) // no launch or extra grant
     await host('protected',{value:true})
     await player.getByText(/หน้าต่างนี้ป้องกันการจับภาพ/).waitFor()
     assert.equal(await picture.isVisible(),false)

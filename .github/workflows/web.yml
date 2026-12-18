@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '384e7bd54b8f73943f543a43aeafc2276107d2b9' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.5] Keep paired games in tabs and enable Android game touch controls')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'b18b62efd27f9532c04ea39bcaab27d413518533' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.6] Keep eight Cloud tabs sharp with live per-screen controls')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:
@@ -235,10 +235,27 @@ jobs:
             "$WUT_TEST_CHROMIUM_EXECUTABLE" --version
           fi
           npm run test:local-runtime-lab
-      - name: Verify and unpack the actual published Web 0.2.0 baseline
+      - name: Check out the retired Web migration fixture
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: '77bdf15b382770bb06b3157335887b9f81a60c4c'
+          path: baselines/web020
+          persist-credentials: false
+      - name: Reproduce the pinned baseline locally and verify its original digest
         run: |
-          mkdir -p ../baselines ../evidence
-          curl --fail --location --proto '=https' --proto-redir '=https' --max-time 60 --output ../baselines/released-web-020.zip https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/wut-web-0.2.0-static.zip
+          mkdir -p ../evidence
+          npm --prefix ../baselines/web020/web ci
+          npm --prefix ../baselines/web020/web run build
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+          root = Path("../baselines/web020/web/dist")
+          with ZipFile("../baselines/released-web-020.zip", "x") as archive:
+              for path in sorted(p for p in root.rglob("*") if p.is_file()):
+                  entry = ZipInfo(path.relative_to(root).as_posix(), (2026, 12, 13, 0, 0, 0))
+                  entry.external_attr = 0o100644 << 16
+                  archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=6)
+          PYTHON
           python3 scripts/prepare-runtime-lab-baseline.py --archive ../baselines/released-web-020.zip --output ../baselines/released-web-020 --receipt ../evidence/released-web-020.json
       - name: Verify the released Web 0.2.0 update preserves actual data and offline use
         run: npm run test:local-runtime-lab-upgrade
@@ -274,6 +291,7 @@ jobs:
             evidence/released-web-020.json
             evidence/local-runtime-lab-${{ matrix.engine }}
             evidence/local-runtime-upgrade-${{ matrix.engine }}
+            !evidence/local-runtime-upgrade-${{ matrix.engine }}/baseline/**
           if-no-files-found: error
           retention-days: 30
 

@@ -151,7 +151,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.5.5 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.5.6 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit || fixedGame
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -258,7 +258,9 @@
     if (desktop) return desktop.saveSession(id, session).catch(() => false)
     try { storage().setItem(storeKey, JSON.stringify(session)) } catch {}
   }
+  const managed = docked && !desktop && params.get('quality')==='1'
   const smart = WutStreamControls.create({
+    managed, initialHeight:params.has('defaultHeight') ? Number(params.get('defaultHeight')) : undefined,
     tr, session:()=>session, website:()=>url, fixedGame:()=>fixedGame, active:visible, save:persist,
     setVideo:()=>{ if (connected) void quality({fps:1}) },
     wake:()=>{ known=undefined; resize(); invalidate() }
@@ -1071,7 +1073,41 @@
         ![x,y].every(n => Number.isFinite(n) && n >= 0 && n <= 1)) return Promise.resolve(false)
     return control({op:'game', type:'tap', x, y})
   }
-  window.wutTab = { info, roomReady, roomTap, gameSize:()=> fixedGame ? gameView : null, setGameSize, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
+  // Only expose stream metadata and validated capture changes to the shell.
+  // A Snapshot change travels on the next frame, never on open or navigate.
+  function streamState() {
+    if (!managed || closed || !session || !connected) return
+    const now = performance.now()
+    const snapshot = session.fps===1
+    const online = state==='Online' && !retired
+    const {height:target, kbps, jpeg:encoding} = plan()
+    const rate = $('#rate')
+    return { ...smart.screen(), online, snapshot, target, kbps, encoding, busy:applying,
+      width:video.hidden ? image.width : video.videoWidth, height:video.hidden ? image.height : video.videoHeight,
+      fps:online && connectedAt!=null ? recentFps(now) : '—', rate:rate.value,
+      rates:[...rate.options].filter(row=>!row.disabled && !row.hidden).map(row=>row.value),
+      rtt:online && now-latencyAt<sampleWindow ? latency : undefined, load:snapshotLoad,
+      sent:online && now-sentAt<sampleWindow ? hostSentFps : undefined,
+      ...(snapshot ? {} : {requested:session.height,target:session.height}) }
+  }
+  function changeStream(change) {
+    if (!managed || closed || !connected || applying || retired || state!=='Online') return false
+    if (change.rate!==undefined) {
+      const rate = $('#rate')
+      if (![...rate.options].some(o=>!o.disabled && !o.hidden && o.value===change.rate)) return false
+      if (rate.value!==change.rate) {
+        rate.value = change.rate
+        rate.dispatchEvent(new Event('change'))
+      }
+      return true
+    }
+    if (session.fps===1) return smart.setScreen(change)
+    if (![144,240,360,480,720,1080].includes(change.height) ||
+        change.height>(smart.screen().max || 720)) return false
+    void quality({height:change.height})
+    return true
+  }
+  window.wutTab = { streamState, changeStream, secondary:smart.setSecondary, info, roomReady, roomTap, gameSize:()=> fixedGame ? gameView : null, setGameSize, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality(change = {},deferred = false) {
@@ -1223,6 +1259,10 @@
   }
   $('#height').onchange = () => {
     if (!connected || applying) return
+    if (managed && session.fps===1) {
+      smart.setScreen({height:Number($('#height').value)})
+      return
+    }
     if (session.fps === 1) {
       session.mode = $('#mode').value = 'custom'
       $('#compression').hidden = false

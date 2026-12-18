@@ -99,5 +99,12 @@ export function splitControls(current: () => Panes, focus: (id: string) => void)
     state.ratio = space.ratio;
     focus(ids.length === 1 ? ids[0] : '');
   }
-  return { show, snapshot, restore, all() { layout(current()).count = 0; focus(''); } };
+  function reorder(panes=current()) {
+    const state=layout(panes);
+    const showing=new Set(state.order.slice(0,state.count || state.order.length));
+    const ids=[...panes.keys()];
+    // Reorder within the selected workspace, leaving hidden sessions hidden.
+    state.order=[...ids.filter(id=>showing.has(id)),...ids.filter(id=>!showing.has(id))];
+  }
+  return { show, snapshot, restore, reorder, all() { layout(current()).count = 0; focus(''); } };
 }

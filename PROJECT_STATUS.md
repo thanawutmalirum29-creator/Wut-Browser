@@ -1,3 +1,9 @@
+# Wut Browser 0.5.6 · Live Cloud picture controls
+
+Web and PWA use one capture target per Cloud tab. The shell applies height changes on the existing session to one screen, a selection or all visible streams. Android Snapshot targets 720p in automatic mode on the web. Optional touch priority requests 480p on secondary screens. Data budgets and manual targets retain precedence. Shared Android app windows advertise an optional long-edge limit on the existing grant.
+
+Run the focused checks with a built web/dist and WUT_RECEIVER_ENGINE set to webkit or chromium using `node web/tests/multi-quality.mjs`. The test measures synthetic JPEG dimensions, frame requests, gestures and session continuity. It does not predict game FPS or physical device performance. See [release controls](docs/RELEASE_PIPELINE.md) for Android 0.5.5 (31) → 0.5.6 (32) and the other platforms.
+
 # Wut Browser 0.5.5 · Shared game tabs
 
 Android 14+ hosts keep a separate approval for each receiver and migrate the previous single approval. Android, Web/PWA and Desktop show games as tabs and recheck access against the same device. The scanner checks saved pairings on launch. Reusable QR invitations have no time limit.
