@@ -123,6 +123,11 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     assert.equal(await button('Clock').count(),0)
     await host('view')
     await retry.tap()
+    const search = dialog.getByRole('searchbox')
+    await search.fill('missing')
+    await dialog.getByText('ไม่พบแอปที่ตรงกัน').waitFor()
+    await search.fill('  cLoc  ')
+    assert.equal(await button('Notes').isVisible(),false)
     await button('Clock').tap()
     await dialog.getByText(/กำลังรอแอปที่เลือก/).waitFor()
     assert.equal(await picture.isVisible(),false)
@@ -153,6 +158,18 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     tapped.push('hold:fixture.clock')
     await events(tapped)
 
+    for (const [dy,kind] of [[-50,'forward'],[50,'backward']]) {
+      await delay(800)
+      const rect = await picture.boundingBox()
+      const x = rect.x+rect.width/2, y = rect.y+rect.height/2
+      await page.mouse.move(x,y)
+      await page.mouse.down()
+      await page.mouse.move(x,y+dy,{steps:4})
+      await page.mouse.up()
+      tapped.push(kind+':fixture.clock')
+      await events(tapped)
+    }
+
     // A remains connected while a second browser with independent storage pairs as B.
     const other = await browser.newContext({serviceWorkers:'block',hasTouch:true})
     await other.route(/^https?:/,serve)
@@ -177,8 +194,16 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     await picture.waitFor()
     assert.equal(await picture.getAttribute('alt'),'Notes')
     await events([...tapped,'leave','open:fixture.notes'])
+    // End sharing during a hold. The receiver must clear the image even
+    // while polling is suspended, and releasing must not act on the old frame.
+    const box = await picture.boundingBox()
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2)
+    await page.mouse.down()
     await host('stop')
+    await picture.waitFor({state:'hidden'})
+    await page.mouse.up()
     await retry.waitFor()
+    await events([...tapped,'leave','open:fixture.notes'])
     assert.equal(await picture.count(),0)
     await retry.tap()
     await retry.waitFor()

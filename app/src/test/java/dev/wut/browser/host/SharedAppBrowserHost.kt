@@ -8,7 +8,8 @@ import org.json.JSONObject
 /** Local pipe for cloud/scan/shared-apps.mjs. No socket or Android device is required. */
 private class SharedAppBrowserHost : AppWindows {
     private val grants = PeerGrants()
-    private val apps = mapOf("fixture.clock" to "Clock", "fixture.notes" to "Notes")
+    private val apps = mapOf("fixture.clock" to "Clock", "fixture.notes" to "Notes",
+        "fixture.one" to "First", "fixture.two" to "Second", "fixture.three" to "Third")
     private val events = JSONArray()
     private var sharing: AppShare? = null
     private var visible = false

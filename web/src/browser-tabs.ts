@@ -705,7 +705,13 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   function hostApps(preferred = picker.value) {
     const rows = paired.filter(h => h.status === 'Online' && h.peer && h.device && h.appShare);
     const requested = rows.find(h => h.id === preferred);
-    if (!requested && (paired.some(h => h.id === preferred) || !rows.length)) {
+    // An explicit game host can disappear from the saved list. Never open
+    // the only other available host in its place.
+    const pinned = validHost(preferred) && preferred !== 'auto';
+    if (!requested && (pinned || !rows.length)) {
+      if (pinned) get('#direct-status').textContent = document.documentElement.lang === 'th'
+        ? 'โฮสต์ที่เลือกไม่พร้อมแชร์แอป ตรวจการเชื่อมต่อและสิทธิ์ที่โฮสต์'
+        : 'The selected host cannot share apps. Check its connection and permissions.';
       get<HTMLDetailsElement>('#cloud-play').open = true;
       void refresh();
       return;

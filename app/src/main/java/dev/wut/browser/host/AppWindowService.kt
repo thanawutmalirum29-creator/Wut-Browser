@@ -132,21 +132,24 @@ class AppWindowService : AccessibilityService() {
                 else -> return false
             }
             var remaining = 512
-            fun find(node: AccessibilityNodeInfo, depth: Int): AccessibilityNodeInfo? {
-                if (--remaining < 0 || depth > 28 || node.windowId != frame.window ||
-                    node.packageName?.toString() != pkg || !node.isVisibleToUser || !node.isEnabled ||
-                    node.isPassword || node.isAccessibilityDataSensitive) return null
+            fun eligible(node: AccessibilityNodeInfo): Boolean {
+                if (node.windowId != frame.window || node.packageName?.toString() != pkg ||
+                    !node.isVisibleToUser || !node.isEnabled || node.isPassword || node.isAccessibilityDataSensitive) return false
                 val rect = Rect().also(node::getBoundsInWindow)
-                if (!rect.contains((x*frame.width).toInt(), (y*frame.height).toInt())) return null
+                return rect.contains((x*frame.width).toInt(), (y*frame.height).toInt())
+            }
+            fun find(node: AccessibilityNodeInfo, depth: Int): AccessibilityNodeInfo? {
+                if (--remaining < 0 || depth > 28 || !eligible(node)) return null
                 for (i in minOf(node.childCount,remaining) - 1 downTo 0) {
                     find(node.getChild(i) ?: continue,depth+1)?.let { return it }
                 }
                 return node.takeIf { it.actionList.any { item -> item.id == action } }
             }
             val node = find(window.root ?: return false,0) ?: return false
-            return ready && allowedWindow(pkg)?.id == frame.window && node.refresh() &&
-                node.packageName?.toString() == pkg && !node.isPassword && !node.isAccessibilityDataSensitive &&
-                node.performAction(action)
+            // The view can move, disappear or lose its action during traversal.
+            if (!node.refresh() || !eligible(node) || node.actionList.none { it.id == action }) return false
+            val current = allowedWindow(pkg)?.takeIf { it.id == frame.window } ?: return false
+            return bounds == Rect().also(current::getBoundsInScreen) && valid(pkg) && node.performAction(action)
         }
     }
 }
