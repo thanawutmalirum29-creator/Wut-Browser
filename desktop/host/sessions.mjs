@@ -5,6 +5,17 @@ import { launchTab, heights, rates } from './browser.mjs'
 import { website } from './egress.mjs'
 
 const ttl = 180000
+const runpod = ['chromium','firefox'].includes(process.env.WUT_POD_BROWSER)
+let nextNotice = 0
+function notice(reason) {
+  if (!runpod || Date.now() < nextNotice) return
+  nextNotice = Date.now() + 5000
+  console.error('[Wut] ' + reason)
+}
+function busy(reason) {
+  notice(reason)
+  throw new Error('busy')
+}
 const validSession = id => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id)
 const validProfile = id => typeof id === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)
 
@@ -25,7 +36,9 @@ class Tab {
   #retry
   #attempt = 0
   #queued = 0
-  #reading = false
+  #firstImage = true
+  #reads = 0
+  #readTail = Promise.resolve()
   #tail = Promise.resolve()
   #probing = false
   #closed = false
@@ -49,7 +62,10 @@ class Tab {
       const browser = await launchTab({ ...this.options, state: this.state, onFault: () => this.recover() })
       if (this.#closed || this.#retry) { await browser.close(); throw new Error('gone') }
       this.#browser = browser
-    } catch {
+      if (runpod) console.log('[Wut] เปิดแท็บแล้ว รอคำขอภาพ')
+    } catch (error) {
+      const code = String(error?.message).match(/\b(?:NS_ERROR_[A-Z_]+|SEC_ERROR_[A-Z_]+|ERR_[A-Z_]+|PR_[A-Z_]+)\b/)?.[0]
+      notice('เปิดแท็บไม่สำเร็จ กำลังลองอีกครั้ง · ' + (code || (error?.name === 'TimeoutError' ? 'หมดเวลา' : 'ตรวจเบราว์เซอร์และเครือข่าย')))
       this.recover()
       throw new Error('recovering')
     }
@@ -81,25 +97,33 @@ class Tab {
 
   async execute(task) {
     const frame = task.op === 'frame'
-    if (frame ? this.#reading : this.#queued >= 12) throw new Error('busy')
-    if (frame) this.#reading = true
-    else this.#queued++
+    if (frame && this.#reads >= (runpod ? 3 : 1)) busy('คิวภาพเต็ม รอการจับภาพก่อนลองใหม่')
+    if (!frame && this.#queued >= 12) busy('คิวคำสั่งของแท็บเต็ม')
     const run = async () => {
       await this.start()
       const browser = this.#browser
       if (!browser) throw new Error('recovering')
       try {
-        return await within(browser.execute(task), 18000)
+        const result = await within(browser.execute(task), 18000)
+        if (runpod && frame && result?.data && this.#firstImage) {
+          this.#firstImage = false
+          console.log('[Wut] จับภาพแรกได้แล้ว')
+        }
+        return result
       } catch (error) {
         if (error.message === 'unresponsive' && this.#browser === browser) this.recover()
         throw error
       }
     }
-    // Keep input/navigation ordered, with just one outstanding read. A slow
-    // capture must never hold the input queue, even without the media socket.
+    // Keep a single capture in flight. A short RunPod burst (frame,
+    // metadata, retry) waits in order without blocking keys or navigation.
     if (frame) {
-      try { return await run() } finally { this.#reading = false }
+      this.#reads++
+      const response = this.#readTail.then(run)
+      this.#readTail = response.catch(() => {})
+      try { return await response } finally { this.#reads-- }
     }
+    this.#queued++
     const response = this.#tail.then(run)
     this.#tail = response.catch(() => {})
     try { return await response } finally { this.#queued-- }
@@ -183,7 +207,7 @@ export async function sessions({ directory, store, executablePath, turn, onPage,
           const facts = await measure()
           if (stopped) throw new Error('gone')
           if (tabs.has(task.session)) return owned(task).execute(task)
-          if (facts.freeMiB != null && facts.freeMiB < 160 * (starting + 1)) throw new Error('busy')
+          if (facts.freeMiB != null && facts.freeMiB < 160 * (starting + 1)) busy('RAM ว่าง ' + facts.freeMiB + ' MiB ยังไม่พอเปิดแท็บ')
         }
         tab = attach({ session: task.session, ...(validSession(task.peerOwner) ? {peerOwner:task.peerOwner} : {}), tabId: randomUUID(), profileId: randomUUID(), seq: 0,
           url, blockAds: task.blockAds !== false, view: task.view, height: task.height, fps: task.fps, seen: Date.now() })
