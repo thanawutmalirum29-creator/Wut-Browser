@@ -95,6 +95,16 @@ export function roomActions(shell:Shell) {
     if (Number.isFinite(saved?.x) && Number.isFinite(saved?.y)) { x=clamp(saved.x); y=clamp(saved.y); }
   } catch { /* Session only. */ }
   function draw() {
+    // Dock on the tools launcher where every row has tappable controls.
+    // Keep the user's drag position for the workspace.
+    const hub=document.querySelector('.shell[data-view=home] .home-hub');
+    if (hub) {
+      if (ball.parentElement!==hub) hub.append(ball);
+      ball.style.transform='';
+      ball.setAttribute('aria-label',tr('Quick actions','คำสั่งด่วน'));
+      return;
+    }
+    if (ball.parentElement!==layer) layer.append(ball);
     ball.setAttribute('aria-label',tr('Quick actions, drag to move','คำสั่งด่วน ลากเพื่อย้าย'));
     const area = document.querySelector<HTMLElement>('#workspace-view:not([hidden]) .workspace')?.getBoundingClientRect();
     const { left, top, right, bottom } = overlayBounds(shell.panes().values(), area?.height ? area : undefined);
@@ -117,7 +127,7 @@ export function roomActions(shell:Shell) {
     }
     // A split header can have another header just above it. Prefer the
     // nearest clear vertical gap without changing the saved drag position.
-    const boxes=[...document.querySelectorAll('#scan-now,#tab-ball,#panes .pane:not([hidden]) .pane-head')]
+    const boxes=[...document.querySelectorAll('#scan-now,#tab-ball,#address-form,#panes .pane:not([hidden]) .pane-head')]
       .map(el=>el.getBoundingClientRect()).filter(b=>b.height && left+tx+58>b.left && left+tx+4<b.right);
     const positions=[ty,...boxes.flatMap(b=>[b.top-top-62,b.bottom-top])];
     const free=positions.filter(v=>v>=0 && v<=dy && boxes.every(b=>top+v+58<=b.top || top+v+4>=b.bottom));
@@ -127,7 +137,7 @@ export function roomActions(shell:Shell) {
   }
   const observer = new ResizeObserver(draw);
   observer.observe(document.querySelector('.workspace')!);
-  observer.observe(document.getElementById('scan-now')!);
+  document.querySelectorAll('#scan-now,#address-form,.home-hub').forEach(el=>observer.observe(el));
   watchViewport(draw);
   window.addEventListener('wut-tab-position',draw);
   new MutationObserver(draw).observe(document.getElementById('panes')!,{attributes:true,subtree:true,attributeFilter:['hidden','class']});
@@ -137,6 +147,7 @@ export function roomActions(shell:Shell) {
   ball.onpointerdown = e => {
     if (!e.isPrimary || e.button!==0) return;
     moved=false;
+    if (ball.parentElement!==layer) return;
     drag={x,y,sx:e.clientX,sy:e.clientY,id:e.pointerId};
     ball.setPointerCapture(e.pointerId);
   };

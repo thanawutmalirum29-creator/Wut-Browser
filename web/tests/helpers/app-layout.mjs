@@ -79,7 +79,7 @@ export async function appLayout(browser, name, origin, output) {
     // Named layouts only reuse existing tabs. Switching and forgetting a
     // layout must not reload an iframe or discard a profile.
     await ball.tap();
-    await page.getByRole('button',{name:'แบ่งหน้าจอ',exact:true}).tap();
+    await page.locator('#room-panel').getByRole('button',{name:'แบ่งหน้าจอ',exact:true}).tap();
     await page.tap('[data-count="2"]');
     const workspaces = async () => { await menu(page); await page.tap('[data-menu=layouts]'); };
     await workspaces();
@@ -180,7 +180,7 @@ async function fixedGame(context,origin) {
   await page.touchscreen.tap(5,5);
   assert.deepEqual(await b.evaluate(()=>window.points),[]);
   await page.tap('#room-ball');
-  await page.getByRole('button',{name:'แบ่งหน้าจอ',exact:true}).tap();
+  await page.locator('#room-panel').getByRole('button',{name:'แบ่งหน้าจอ',exact:true}).tap();
   await page.tap('[data-count="2"]');
   assert.equal(await page.locator('.pane:visible').count(),2);
   await page.setViewportSize({width:844,height:390});

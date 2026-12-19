@@ -41,7 +41,8 @@ try {
       });
       const fits = await page.evaluate(() => {
         const main = document.getElementById('main');
-        const controls = ['#new-profile', '#address', '#open-owned-runtime', '#cloud-play > summary', '[data-launch]'];
+        const controls = ['#new-profile', '#compute-source', '#home-play', '#home-screens', '#home-layouts',
+          '#room-ball', '#address', '#address-form button[type=submit]', '#open-owned-runtime', '#cloud-play > summary', '[data-launch]'];
         return document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight
           && main.scrollHeight <= main.clientHeight + 1 && controls.every(selector => {
             const el = document.querySelector(selector), r = el.getBoundingClientRect();

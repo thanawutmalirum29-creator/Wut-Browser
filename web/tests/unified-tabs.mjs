@@ -109,19 +109,19 @@ try {
   await page.click('#new-tab');
   await open('auto');
   await page.locator('#pane-tabs button').first().click();
-  const cloudIds = await page.locator('[data-kind=cloud]').evaluateAll(panes => panes.map(pane => pane.dataset.tabId));
+  const cloudIds = await page.locator('.pane[data-kind=cloud]').evaluateAll(panes => panes.map(pane => pane.dataset.tabId));
   assert.equal(new Set(cloudIds).size, 2);
   for (const [width, height] of [[320, 568], [390, 844], [812, 375], [889, 1098], [1280, 768]]) {
     await page.setViewportSize({ width, height });
     await page.locator('#pane-tabs button').nth(2).click();
-    const surface = await page.locator('[data-kind=cloud] iframe:visible').boundingBox();
-    const pane = await page.locator('[data-kind=cloud]:visible').boundingBox();
+    const surface = await page.locator('.pane[data-kind=cloud] iframe:visible').boundingBox();
+    const pane = await page.locator('.pane[data-kind=cloud]:visible').boundingBox();
     assert.ok(surface.height >= pane.height - 3, 'a focused game uses the full pane');
     assert.ok(surface.width > 200 && surface.height > 80, 'visible game viewport ' + JSON.stringify(surface));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.screenshot({ path: resolve(output, 'unified-' + width + '.png') });
-    const visible = page.frameLocator('[data-kind=cloud]:visible iframe');
-    const tools = page.locator('[data-kind=cloud]:visible .pane-head');
+    const visible = page.frameLocator('.pane[data-kind=cloud]:visible iframe');
+    const tools = page.locator('.pane[data-kind=cloud]:visible .pane-head');
     assert.equal(await visible.locator('nav').isVisible(), false);
     const signal = tools.locator('[data-connection]');
     for (const selector of ['[data-connection]', '[data-keys]', '[data-close-pane]']) {
@@ -134,7 +134,7 @@ try {
     assert.equal(await panel.locator('[data-height]').count(), 0, 'no claims for an offline host');
     await panel.locator('button').filter({hasText:/Connection details|รายละเอียดการเชื่อมต่อ/}).click();
     assert.ok(await visible.locator('#details').isVisible());
-    assert.deepEqual(await page.locator('[data-kind=cloud] iframe:visible').boundingBox(), surface);
+    assert.deepEqual(await page.locator('.pane[data-kind=cloud] iframe:visible').boundingBox(), surface);
     await visible.locator('#close-details').click();
     assert.equal(await signal.getAttribute('aria-expanded'), 'false');
     await tools.locator('[data-keys]').click();
@@ -147,18 +147,18 @@ try {
   }
   await page.click('#open-menu');
   await page.click('[data-menu=gaming]');
-  const full = await page.locator('[data-kind=cloud] iframe:visible').boundingBox();
+  const full = await page.locator('.pane[data-kind=cloud] iframe:visible').boundingBox();
   const exit = await page.locator('#exit-game').boundingBox();
   assert.ok(full.height >= 730 && exit.y >= full.y + full.height - 1, 'exit control stays below the picture');
   await page.click('#exit-game');
-  await page.locator('[data-kind=cloud]:visible [data-close-pane]').click();
+  await page.locator('.pane[data-kind=cloud]:visible [data-close-pane]').click();
   await page.click('#dialog-form button[type=submit]');
-  assert.equal(await page.locator('[data-kind=cloud]').count(), 1);
-  assert.equal(await page.locator('[data-kind=cloud]').getAttribute('data-tab-id'), cloudIds[1]);
+  assert.equal(await page.locator('.pane[data-kind=cloud]').count(), 1);
+  assert.equal(await page.locator('.pane[data-kind=cloud]').getAttribute('data-tab-id'), cloudIds[1]);
   await page.reload();
   await page.click('[data-nav=workspace]');
-  await page.waitForSelector('[data-kind=cloud] iframe');
-  assert.equal(await page.locator('[data-kind=cloud]').getAttribute('data-tab-id'), cloudIds[1]);
+  await page.waitForSelector('.pane[data-kind=cloud] iframe');
+  assert.equal(await page.locator('.pane[data-kind=cloud]').getAttribute('data-tab-id'), cloudIds[1]);
   assert.equal(await page.locator('.pane').count(), 1);
   const numbers = () => page.locator('.pane').evaluateAll(rows => rows.map(row => row.dataset.sessionNumber));
   assert.deepEqual(await numbers(), ['3'], 'surviving tab keeps its number after reload');

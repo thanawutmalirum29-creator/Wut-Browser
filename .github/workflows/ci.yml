@@ -445,7 +445,9 @@ jobs:
         env:
           WUT_CHROMIUM: /usr/bin/google-chrome
           WUT_TEST_NO_SANDBOX: '1'
-        run: node --test --test-concurrency=3 --test-shard=${{ matrix.shard }}/4 test/*.test.mjs
+        # Keep the four shards parallel, but avoid concurrent Chromium cold starts
+        # within a runner during the native input lease and outage timing checks.
+        run: node --test --test-concurrency=1 --test-shard=${{ matrix.shard }}/4 test/*.test.mjs
 
   cloud-smoke:
     needs: evidence
