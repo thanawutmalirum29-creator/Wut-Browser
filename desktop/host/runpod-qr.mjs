@@ -70,14 +70,14 @@ try {
   console.log('ใน JupyterLab เปิดไฟล์ '+process.argv[2]+' เพื่อดู QR เต็มรูป')
   console.log('บน iPad เครื่องเดียวกัน วางรหัสนี้ใน https://wut-browser-web.pages.dev/')
   console.log(code)
-  console.log('เก็บ Terminal นี้ไว้ กด Ctrl+C เพื่อหยุด Wut และลบเซสชันทดลอง')
+  console.log('เปิด Terminal นี้ไว้ ระหว่างใช้งาน Wut')
   if (lines.length) console.log(lines.join('\n'))
   while (store.read('invite') && Date.now()<expires) await delay(500)
   ftruncateSync(3,0)
   if (Date.now()>=expires) {
     console.log('QR หมดอายุ รันคำสั่งเดิมเพื่อเริ่มใหม่')
     exit()
-  } else console.log('จับคู่แล้ว · กด Ctrl+C เมื่อเลิกใช้')
+  } else console.log('จับคู่แล้ว · หากต้องการหยุด Wut ให้เปิด Terminal ใหม่แล้วใช้ bash /opt/wut-runpod/manage.sh stop')
 } catch (e) {
   console.error('Wut เปิดไม่ได้ ตรวจ '+stage+' ('+(e.code || e.name)+')')
   await finish()
