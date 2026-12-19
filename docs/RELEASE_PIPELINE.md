@@ -14,9 +14,11 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ไฟล์ `scripts/android_versions.py` ตรวจรุ่นใหม่กับฐานก่อนประกอบแพ็กเกจ ทดสอบกฎด้วย `python3 scripts/test_android_versions.py` และปรับเลขรุ่นในแอป ไฟล์แพ็กเกจและขั้นเผยแพร่ให้ตรงกัน
 
-## 0.5.9 · อนุมัติให้ใช้ Cloud Play รอบสั้น
+## 0.5.9 · เจ้าของอนุมัติให้สร้างแพ็กเกจทันที
 
-เจ้าของอนุมัติให้ออก Stable 0.5.9 (35) และข้ามการทดสอบ Cloud Play ที่ 30, 60 และ 120 นาทีเฉพาะรุ่นนี้ เก็บผลสั้นครบ 1, 2, 4, 6 และ 8 สตรีม บันทึก `baseChannel=smoke` และ `cloudEndurance=not_run` โดยคง `releaseChannel=stable` การตรวจ Android, Cloud Host, Desktop, Web, ลายเซ็นและการติดตั้งทับด้วย APK ที่ลงนามจริงจาก 0.5.8 (34) ยังต้องผ่านทั้งหมด ไม่ใช้ข้อยกเว้นการประกอบแพ็กเกจของรุ่นก่อน
+รวม PR #59 แล้ว เจ้าของขอให้ข้าม Cloud Play ระยะยาวและงานตรวจที่ยังไม่จบเพื่อเริ่มสร้างแอปทันที ข้อยกเว้นจำกัดเฉพาะ 0.5.9 (35) บน main ที่มี parent `36a3c421ae7389e61c0ca3d67c348bc114c31c41` และหัวข้อ `[publish-stable-v0.5.9] Package approved game manager, independent profiles and receiver keyboard` ตรงทุกตัวอักษร ตรวจใน `scripts/package_only.py` ไม่ใช้กับคอมมิตอื่น
+
+บันทึก `packaging_only` และ `not_run` สำหรับ tests, signedUpgrade และ cloudEndurance ในรอบแพ็กเกจนี้ [งานตรวจซอร์สก่อนหน้า](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50427888763) มีผล Cloud รอบสั้น 1, 2, 4, 6 และ 8 จอ ไม่ใช้แทนหลักฐานการติดตั้งทับด้วยกุญแจจริง ยังคงตรวจซอร์ส แพ็กเกจทั้งห้าแพลตฟอร์ม ลายเซ็นเดิม แพตช์จาก 0.5.8 (34) ไฟล์ที่เผยแพร่ GitHub Latest และเว็บหลัก
 
 ## 0.5.8 · บล็อกโฆษณาภายนอก
 

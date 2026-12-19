@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '3517ffcfcbab82e9ccb631f7d8f75e01eb83fe6c' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.8] Add switchable external ad blocking to Wut Browser')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '36a3c421ae7389e61c0ca3d67c348bc114c31c41' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.9] Package approved game manager, independent profiles and receiver keyboard')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

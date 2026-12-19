@@ -75,11 +75,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Owner-approved packaging for one ad filtering release. Use fresh main builds
+  # Owner-approved packaging for the 0.5.9 game manager release. Use fresh main builds
   # without credentials and keep app tests out of this one release.
-  package-058:
-    if: github.event_name == 'push' && github.event.before == '3517ffcfcbab82e9ccb631f7d8f75e01eb83fe6c' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.8] Add switchable external ad blocking to Wut Browser')
-    name: package-058-${{ matrix.platform }}
+  package-059:
+    if: github.event_name == 'push' && github.event.before == '36a3c421ae7389e61c0ca3d67c348bc114c31c41' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.9] Package approved game manager, independent profiles and receiver keyboard')
+    name: package-059-${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -133,20 +133,20 @@ jobs:
         if: matrix.platform == 'cloud'
         run: |
           mkdir packaged
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.8 .
-          docker save wut-cloud-host:0.5.8 | gzip -1 > packaged/wut-cloud-host-0.5.8.docker.tar.gz
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.5.9 .
+          docker save wut-cloud-host:0.5.9 | gzip -1 > packaged/wut-cloud-host-0.5.9.docker.tar.gz
       - name: Bind packages to exact main
         run: python scripts/package_only.py "$PLATFORM"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: package-058-${{ matrix.platform }}-${{ github.run_attempt }}
+          name: package-059-${{ matrix.platform }}-${{ github.run_attempt }}
           path: packaged/
           retention-days: 14
           if-no-files-found: error
           compression-level: 0
 
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '3517ffcfcbab82e9ccb631f7d8f75e01eb83fe6c' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.8] Add switchable external ad blocking to Wut Browser')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '36a3c421ae7389e61c0ca3d67c348bc114c31c41' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.9] Package approved game manager, independent profiles and receiver keyboard')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -181,7 +181,7 @@ jobs:
 
   desktop:
     name: desktop-${{ matrix.platform }}
-    if: ${{ !(github.event_name == 'push' && github.event.before == '3517ffcfcbab82e9ccb631f7d8f75e01eb83fe6c' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.8] Add switchable external ad blocking to Wut Browser')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '36a3c421ae7389e61c0ca3d67c348bc114c31c41' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.9] Package approved game manager, independent profiles and receiver keyboard')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     strategy:
