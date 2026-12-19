@@ -24,6 +24,7 @@ run_class() {
 status=0
 run_class host 'AndroidHostDeviceTest#guestTabsKeepSeparateStorageImagesAndTapsAfterReopening' || status=1
 run_class session 'SessionStoreDeviceTest#malformedRetirementReferencesCannotHideBehindDiscardedTabUrls' || status=1
+run_class gecko GeckoIsolationDeviceTest || status=1
 run_class profiles IndependentSessionDeviceTest || status=1
 adb exec-out run-as dev.wut.browser cat files/independent-session-evidence.json > "$out/profiles.json"
 exit "$status"

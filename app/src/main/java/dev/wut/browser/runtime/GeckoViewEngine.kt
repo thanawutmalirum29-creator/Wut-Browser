@@ -20,6 +20,14 @@ internal data class GeckoTab(val id: String, val profile: String, val url: Strin
 
 internal object ProfileManager {
     fun newId() = UUID.randomUUID().toString()
+
+    fun session(profile: String, protection: Boolean): GeckoSession {
+        val expected = container(profile)
+        val settings = GeckoSessionSettings.Builder().contextId(expected)
+            .useTrackingProtection(protection).allowJavascript(true).suspendMediaWhenInactive(true).build()
+        return GeckoSession(settings).also { check(it.settings.contextId == expected) }
+    }
+
     fun container(profile: String): String {
         require(UUID.fromString(profile).toString() == profile)
         return "wut-" + profile
@@ -163,10 +171,7 @@ internal class GeckoViewEngine(context: Context) {
         focus(id)
         if (live[id] == null) {
             try {
-                val session = GeckoSession(GeckoSessionSettings.Builder().contextId(ProfileManager.container(tab.profile))
-                    .useTrackingProtection(dev.wut.browser.engine.AdFilter.enabled(app))
-                    .allowJavascript(true).suspendMediaWhenInactive(true).build())
-                check(session.settings.contextId == ProfileManager.container(tab.profile))
+                val session = ProfileManager.session(tab.profile, dev.wut.browser.engine.AdFilter.enabled(app))
                 live[id] = session
                 delegates(id, session)
                 session.open(runtime())

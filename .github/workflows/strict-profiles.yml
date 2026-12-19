@@ -31,7 +31,7 @@ jobs:
       - run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0' 'platforms;android-36'
       - name: Build with owned network fixtures
         if: matrix.suite == 'isolation'
-        run: bash gradlew --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+        run: bash gradlew --console=plain -PwutNetworkFixtures=true -PwutStrictFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Core and Android unit checks
         if: matrix.suite == 'upgrade'
         run: bash gradlew --console=plain :core:test :app:testDebugUnitTest
