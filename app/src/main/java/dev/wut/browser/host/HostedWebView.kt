@@ -87,6 +87,10 @@ internal class HostedWebView(
         """.trimIndent()
     }
 
+    // Keep only the latest first-party server status for this document.
+    // Never persist response bodies, URLs, credentials or arbitrary error text.
+    override var serverError: Int? = null
+        private set
     private val handler = Handler(Looper.getMainLooper())
     // Completion must still run after preserve() cancels renderer/image-reader
     // callbacks. Native PixelCopy owns its destination until that completion.
@@ -202,6 +206,17 @@ internal class HostedWebView(
             }
         }
         page.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                if (view === this@HostedWebView.view) serverError = null
+            }
+            override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
+                if (view !== this@HostedWebView.view || errorResponse.statusCode !in 500..599) return
+                val site = view.url?.let { android.net.Uri.parse(it).host } ?: return
+                val host = request.url.host ?: return
+                fun wolves(name: String) = name == "wolvesville.com" || name.endsWith(".wolvesville.com")
+                if (request.isForMainFrame || site == host || wolves(site) && wolves(host))
+                    serverError = errorResponse.statusCode
+            }
             override fun onPageFinished(view: WebView, url: String?) = view.restorePageFit()
             override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) = view.restorePageFit()
 

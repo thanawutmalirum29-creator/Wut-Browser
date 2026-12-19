@@ -2,7 +2,7 @@ import './shared-apps.css';
 
 type Send = (data: Record<string, unknown>) => Promise<unknown>;
 export type AppHost = { host: string; device: string; label: string };
-export type GameTab = AppHost & { key: string; name: string };
+export type GameTab = AppHost & { key: string; name: string; independent?: boolean };
 type App = { id: string; name: string; tab?: string };
 const valid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 const tr = (en:string, th:string) => document.documentElement.lang === 'th' ? th : en;
@@ -15,17 +15,17 @@ const button = (text: string, click: () => void) => {
 };
 
 export async function listApps(peer: AppHost, send: Send) {
-  const data = await send({action:'list',host:peer.host,device:peer.device}) as {apps:App[], lease:string, mode:string};
+  const data = await send({action:'list',host:peer.host,device:peer.device}) as {apps:App[], lease:string, mode:string, independent?:boolean};
   if (!valid(data.lease) || !Array.isArray(data.apps) || !data.apps.length || data.apps.length>24 ||
       !['view','control'].includes(data.mode)) throw Error();
   return data.apps.map(app=>{
     if (!valid(app.id) || typeof app.name !== 'string' || (app.tab != null && !valid(app.tab))) throw Error();
-    const tab:GameTab = {...peer,key:app.tab ?? app.id,name:app.name.slice(0,64)};
+    const tab:GameTab = {...peer,independent:data.independent===true,key:app.tab ?? app.id,name:app.name.slice(0,64)};
     return {tab, app:app.id, lease:data.lease, control:data.mode==='control'};
   });
 }
 
-export function appButton(peer: AppHost, mode: string, send: Send, play: (tab:GameTab)=>void) {
+export function appButton(peer: AppHost, mode: string, send: Send, play: (tab:GameTab)=>void, playAll: (tabs:GameTab[])=>void) {
   const entry = button(tr('Play host apps','เล่นแอปบนโฮสต์'), show);
   entry.className = 'primary app-entry';
   function show() {
@@ -60,7 +60,7 @@ export function appButton(peer: AppHost, mode: string, send: Send, play: (tab:Ga
       clearTimeout(timer);
       if (mode === 'legacy' || mode === 'unsupported') {
         message.textContent = mode === 'legacy' ? tr('Update the Android host first.','อัปเดต Wut ที่เครื่องโฮสต์ Android ก่อน')
-          : tr('The host needs Android 14 or later.','เครื่องโฮสต์ต้องใช้ Android 14 ขึ้นไป');
+          : tr('Update the host and share Native displays.','อัปเดตโฮสต์แล้วเลือกแชร์จอ Native');
         return;
       }
       pending = true;
@@ -75,6 +75,8 @@ export function appButton(peer: AppHost, mode: string, send: Send, play: (tab:Ga
         search.hidden = rows.length <= 4;
         if (search.hidden) search.value = '';
         list.replaceChildren(...rows.map(({tab})=>button(tab.name,()=>{ dialog.close(); play(tab); })));
+        if (rows.length>1 && rows.every(r=>r.tab.independent)) list.prepend(button(
+          tr('Open all screens','เปิดทุกจอ'),()=>{ dialog.close(); playAll(rows.map(row=>row.tab)); }));
         filter();
       } catch {
         previous = '';
@@ -143,11 +145,24 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   const retry = button(tr('Reconnect','เชื่อมต่ออีกครั้ง'), () => restart());
   const resume = button(tr('Resume ','เล่นต่อ · ')+tab.name,()=>visible ? restart() : focus());
   const back = button(tr('Choose another app','เปลี่ยนแอป'),change);
-  bar.append(message,retry,back);
+  const edit = document.createElement('form'), field = document.createElement('input');
+  field.autocomplete = 'off';
+  field.autocapitalize = 'off';
+  field.spellcheck = false;
+  field.maxLength = 512;
+  field.placeholder = tr('Replace focused text','แทนที่ข้อความในช่องที่เลือก');
+  field.setAttribute('aria-label',field.placeholder);
+  const apply = button(tr('Send','ส่ง'),()=>{});
+  apply.type = 'submit';
+  const keyboard = button(tr('Keyboard','แป้นพิมพ์'),()=>showEditor());
+  edit.append(field,apply,button(tr('Cancel','ยกเลิก'),()=>resetEditor()));
+  edit.hidden = keyboard.hidden = true;
+  edit.className = 'app-editor';
+  bar.append(message,keyboard,retry,back);
   if (/wolvesville/i.test(tab.name)) bar.append(button(tr('Play Wolvesville in a new web tab on this host','เล่น Wolvesville ในแท็บเว็บใหม่บนโฮสต์นี้'),wolves));
   bar.append(button(tr('Close tab','ปิดแท็บ'),()=>pane.querySelector<HTMLButtonElement>('[data-close-pane]')!.click()));
   stage.append(img,resume);
-  player.append(bar,stage);
+  player.append(bar,edit,stage);
   pane.append(player);
   let epoch = 0, timer = 0, expires = 0, until = 0;
   let adjustable = false, requested = 0;
@@ -157,13 +172,51 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     const value = Number(sessionStorage.getItem(preference));
     if (sizes.includes(value)) requested = value;
   } catch { /* Memory only. */ }
-  let visible = false, control = false, busy = false, token = '', hintUntil = 0;
+  let foreground = false, editor = "", visible = false, control = false, busy = false, token = '', hintUntil = 0;
   let start: {x:number,y:number,at:number,id:number}|undefined;
   let binding: {app:string,lease:string,stream:string}|undefined;
   const call = (action:string, data:Record<string,unknown>) => send({host:tab.host,device:tab.device,action,...data});
   const current = (n:number) => n === epoch && visible && !document.hidden && pane.isConnected;
   const leave = (old = binding) => { if (old) void call('leave',old).catch(()=>{}); };
+  function resetEditor() {
+    if (document.activeElement===field) { window.WutKeyboard.hide(); field.blur(); }
+    edit.hidden=true;
+    field.value='';
+  }
+  function showEditor() {
+    if (!editor || !foreground || !control || !current(epoch)) return;
+    edit.hidden=false;
+    field.focus({preventScroll:true});
+    window.WutKeyboard.focusLocal(field);
+  }
+  function selectEditor(key?:string) {
+    const next = control && foreground && valid(key) ? key : '';
+    if (next===editor) return;
+    resetEditor();
+    editor=next;
+    keyboard.hidden=!next;
+    if (next && !document.querySelector('dialog[open]')) showEditor();
+  }
+  edit.onsubmit = async event=>{
+    event.preventDefault();
+    const n=epoch;
+    if (!current(n) || !binding || !control || !foreground || busy || !editor ||
+        !token || performance.now()>=until || edit.hidden || field.value.length>512) return;
+    busy=true;
+    try {
+      const sent=call('input',{...binding,frame:token,kind:'text',editor,text:field.value});
+      resetEditor();
+      const result=await sent as {accepted:boolean};
+      if (!result.accepted) throw Error();
+    } catch {
+      if (current(n)) {
+        message.textContent=tr('Text declined. Select a normal text field again.','ส่งไม่ได้ เลือกช่องข้อความปกติอีกครั้ง');
+        hintUntil=performance.now()+2500;
+      }
+    } finally { if (current(n)) { busy=false; token=''; } }
+  };
   function clear() {
+    selectEditor();
     clearTimeout(expires);
     token = ''; start = undefined; img.hidden = true; img.removeAttribute('src');
   }
@@ -183,7 +236,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     try {
       const row = (await listApps({host:tab.host,device:tab.device,label:tab.label},send)).find(r=>r.tab.key===tab.key);
       if (!current(n)) return;
-      if (!row) { unavailable(); return; }
+      if (!row || (!foreground && !row.tab.independent)) { unavailable(); return; }
       const {app,lease} = row;
       const {stream,maxEdge} = await call('open',{app,lease}) as {stream:string;maxEdge?:number};
       if (!valid(stream)) throw Error();
@@ -207,8 +260,8 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     if (start || busy) { timer = window.setTimeout(()=>refresh(n),100); return; }
     try {
       const deadline = performance.now()+4500;
-      const edge = requested;
-      const next = await call('frame',adjustable && edge ? {...binding,maxEdge:edge} : binding) as {state:string,frame:string,jpeg:string,reason?:string};
+      const edge = foreground ? requested : Math.min(requested || 240,240);
+      const next = await call('frame',{...binding,...(adjustable && edge ? {maxEdge:edge} : {}),keyboard:foreground && control}) as {state:string,frame:string,jpeg:string,reason?:string,editor?:string};
       if (!current(n)) return;
       if (next.state==='ready' && valid(next.frame) && typeof next.jpeg==='string' && next.jpeg.length<1_500_000) {
         const decoded = new Image();
@@ -223,6 +276,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
           img.hidden = false;
           retry.hidden = resume.hidden = true;
           token = next.frame;
+          selectEditor(next.editor);
           if (performance.now() >= hintUntil) message.textContent = tab.name + ' · ' + (control ?
             tr('Tap, hold or drag','แตะ กดค้าง หรือลาก') : tr('View only','ดูอย่างเดียว'));
           clearTimeout(expires);
@@ -237,7 +291,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
           : tr('Open '+tab.name+' on the host and leave it in front.','กำลังรอแอปที่เลือก เปิด '+tab.name+' บนโฮสต์แล้วค้างไว้หน้าเกม') +
             (control ? '' : tr(' View only. Ask the owner to change access.',' · ดูอย่างเดียว ให้เจ้าของเปลี่ยนแอปและสิทธิ์ควบคุม'));
       }
-      timer = window.setTimeout(()=>refresh(n),550);
+      timer = window.setTimeout(()=>refresh(n),foreground ? 550 : 1400);
     } catch {
       if (!current(n)) return;
       clear();
@@ -247,6 +301,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   }
   img.oncontextmenu = e=>e.preventDefault();
   img.onpointerdown = e=>{
+    if (!foreground) { focus(); return; }
     if (!control || !token || busy || !e.isPrimary || e.button!==0 || performance.now()>=until) return;
     img.setPointerCapture(e.pointerId);
     start = {x:e.clientX,y:e.clientY,at:performance.now(),id:e.pointerId};
@@ -288,7 +343,10 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       try { sessionStorage.setItem(preference,String(requested)); } catch { /* Memory only. */ }
       return true;
     },
-    show(active:boolean) {
+    show(active:boolean, selected=active) {
+      foreground=selected;
+      if (!foreground) { selectEditor(); start=undefined; }
+      active=active && (selected || tab.independent===true);
       if (visible===active) return;
       visible=active;
       if (!active) { pause(); resume.hidden=false; retry.hidden=true; message.textContent=tab.name; }

@@ -52,6 +52,8 @@ class Installer(unittest.TestCase):
         mounts = dict((dest, ROOT / "cloud" / source) for source, dest in
                       re.findall(r"^      - (.*?):(/opt/wut/desktop/.*?):ro$", overlay, re.M))
         self.assertIn(prefix + "browser.mjs", mounts)
+        self.assertEqual(mounts[prefix + "vendor/ad-domains.txt"].resolve(),
+                         ROOT / "app/src/main/assets/ad-domains.txt")
         available = baseline | mounts.keys()
         for dest, source in mounts.items():
             if source.suffix != ".mjs":

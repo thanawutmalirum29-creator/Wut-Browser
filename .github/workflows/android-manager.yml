@@ -1,0 +1,55 @@
+name: Android Game Manager device checks
+on:
+  push:
+    branches: [work/game-copies]
+permissions:
+  contents: read
+jobs:
+  manager-device:
+    if: contains(github.event.head_commit.message, '[manager-many]') || contains(github.event.head_commit.message, '[manager-legacy]') || contains(github.event.head_commit.message, '[manager]') || contains(github.event.head_commit.message, '[wolvesville]') || contains(github.event.head_commit.message, '[manager-17]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        api: ${{ fromJSON(contains(github.event.head_commit.message, '[manager-many]') && '["34"]' || contains(github.event.head_commit.message, '[manager-legacy]') && '["26","28","29"]' || contains(github.event.head_commit.message, '[manager]') && '["30","31","33","34","35","36","37.0"]' || '["37.0"]') }}
+    env:
+      OFFICIAL_HOST_SMOKE: ${{ contains(github.event.head_commit.message, '[wolvesville]') && matrix.api == '37.0' }}
+      MANAGER_MANY: ${{ contains(github.event.head_commit.message, '[manager-many]') && matrix.api == '34' }}
+      MANAGER_API: ${{ matrix.api }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      - name: Build the manager and isolated test apps
+        run: |
+          sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0' 'platforms;android-35' 'build-tools;35.0.0'
+          if [[ "$OFFICIAL_HOST_SMOKE" == true ]]; then
+            cp native/tests/OfficialHostTabsTest.kt app/src/androidTest/java/dev/wut/browser/
+          fi
+          cp native/tests/GameManagerDeviceTest.kt app/src/androidTest/java/dev/wut/browser/
+          mkdir -p app/src/debug/java/dev/wut/browser/games
+          cp native/tests/CloneProbe.kt app/src/debug/java/dev/wut/browser/games/
+          bash gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
+          # This local test fixture normally targets Android 11+ for
+          # private displays. Use the same simple launcher UI on API 26–29.
+          if (( ${MANAGER_API%%.*} < 30 )); then
+            sed -i 's/android:minSdkVersion="30"/android:minSdkVersion="26"/' native/fixture/AndroidManifest.xml
+          fi
+          bash native/build.sh
+      - name: Run selected checks on a disposable emulator
+        run: |
+          echo "KERNEL==\"kvm\", OWNER=\"$(id -un)\", MODE=\"0600\"" | sudo tee /etc/udev/rules.d/99-manager-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo udevadm settle
+          bash scripts/android_emulator.sh manager

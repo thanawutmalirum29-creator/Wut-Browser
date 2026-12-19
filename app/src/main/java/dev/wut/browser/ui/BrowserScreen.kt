@@ -339,8 +339,13 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                             SplitContent(engine, visible, enlarged, th, full, scanning = step != null, onReviewTouch = { if (reviewing) touched++ }, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                         }
                         if (engine.tabs.isEmpty() && !full && !reviewing) {
-                            Button({ openIndependent(WOLVESVILLE_URL, isGame = true) }, Modifier.align(Alignment.Center)) {
-                                Text(t("Play Wolvesville", "เล่น Wolvesville"))
+                            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Button({ openIndependent(WOLVESVILLE_URL, isGame = true) }) {
+                                    Text(t("Play Wolvesville", "เล่น Wolvesville"))
+                                }
+                                TextButton({ panel = "androidGames" }) {
+                                    Text(t("Android Game Manager", "จัดการเกม Android"))
+                                }
                             }
                         }
                         val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
@@ -514,6 +519,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 "network" -> t("Network", "เครือข่าย")
                 "profiles" -> t("Profiles", "โปรไฟล์")
                 "performance" -> t("Performance", "ประสิทธิภาพ")
+                "androidGames" -> t("Android Game Manager", "จัดการเกม Android")
                 "games" -> t("Your games", "เกมของคุณ")
                 "workspace" -> "Workspace"
                 else -> "WUT BROWSER"
@@ -530,6 +536,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
                     "performance" -> PerformancePanel(activity, engine, diagnostics, th)
                     "network" -> NetworkPanel(activity, engine, th)
+                    "androidGames" -> AndroidGameManager(activity, engine, th,
+                        close = { panel = null }, hosts = { panel = null; chooseApps = true },
+                        cloud = { panel = null; cloudPlay = true })
                     "games" -> GamesPanel(engine, th, onDismiss = { panel = null }, onOpen = { game ->
                         libraryGame = game
                         newTabUrl = game.url; newTabGame = true; newTab = true; panel = null
@@ -543,6 +552,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }
                         MenuRow(Icons.Default.Dashboard, "Workspace · Smart Multi-Screen") { panel = "workspace" }
                         MenuHeading(t("Games", "เกม"))
+                        MenuRow(Icons.Default.SportsEsports, t("Android Game Manager", "จัดการเกม Android")) {
+                            panel = "androidGames"
+                        }
                         MenuRow(Icons.Default.Speed, t("Game performance · Single app and reports", "วัดผลเกม · แชร์แอปและส่งออกผล")) {
                             panel = null
                             activity.openGameLab(th)
@@ -1029,25 +1041,8 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     }
     var game by remember { mutableStateOf(initialGame) }
     var background by remember { mutableStateOf(false) }
-    var nativeHost by remember { mutableStateOf<String?>(null) }
-    nativeHost?.let { address ->
-        val receiver = UrlPolicy.nativeReceiver(address)
-        AlertDialog(onDismissRequest = { nativeHost = null },
-            title = { Text(t("Android host · Local", "โฮสต์ Android · Local")) },
-            text = { Column {
-                Text(t("Enter your host’s HTTPS address. Check the address in the new tab before entering the invitation code.",
-                    "กรอกที่อยู่ HTTPS ของโฮสต์คุณ ตรวจที่อยู่ในแท็บใหม่ก่อนใส่รหัสเครื่องรับ"))
-                WutTextField(th, address, { nativeHost = it }, label = { Text("https://192.168.1.20:8341") },
-                    singleLine = true, isError = address.isNotBlank() && receiver == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
-            } },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (receiver != null && engine.addTab(receiver, isGame = false, cloud = null).isNotBlank()) onDismiss()
-                }, enabled = receiver != null && engine.multiProfileSupported) { Text(t("Open", "เปิด")) }
-            },
-            dismissButton = { TextButton(onClick = { nativeHost = null }) { Text(t("Cancel", "ยกเลิก")) } })
-    }
+    var connectNative by remember { mutableStateOf(false) }
+    if (connectNative) NativeAddress(engine, th, { connectNative = false }, onDismiss)
     val blank = machine == null && libraryGame == null && url.isBlank()
     val validUrl = blank || UrlPolicy.normalize(url) != null
     val selected = machine
@@ -1059,7 +1054,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
         }, Modifier.fillMaxWidth(), enabled = profileAvailable) {
             Text(t("Play Wolvesville", "เล่น Wolvesville") + " · " + (selected?.name ?: "Local"))
         }
-        if (libraryGame == null) OutlinedButton(onClick = { nativeHost = "" },
+        if (libraryGame == null) OutlinedButton(onClick = { connectNative = true },
             modifier = Modifier.fillMaxWidth(), enabled = engine.multiProfileSupported) {
             Text(t("Connect to Android host · Local", "เชื่อมต่อโฮสต์ Android · Local"))
         }
@@ -1686,5 +1681,29 @@ internal fun Toggle(title: String, checked: Boolean, onChange: (Boolean) -> Unit
         verticalAlignment = Alignment.CenterVertically) {
         Text(title, Modifier.weight(1f).padding(end = 10.dp), style = MaterialTheme.typography.bodyMedium)
         Switch(checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+internal fun NativeAddress(engine: BrowserEngine, th: Boolean, dismiss: () -> Unit, onDismiss: () -> Unit) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    var nativeHost by remember { mutableStateOf<String?>("") }
+    nativeHost?.let { address ->
+        val receiver = UrlPolicy.nativeReceiver(address)
+        AlertDialog(onDismissRequest = { dismiss() },
+            title = { Text(t("Android host · Local", "โฮสต์ Android · Local")) },
+            text = { Column {
+                Text(t("Enter your host’s HTTPS address. Check the address in the new tab before entering the invitation code.",
+                    "กรอกที่อยู่ HTTPS ของโฮสต์คุณ ตรวจที่อยู่ในแท็บใหม่ก่อนใส่รหัสเครื่องรับ"))
+                WutTextField(th, address, { nativeHost = it }, label = { Text("https://192.168.1.20:8341") },
+                    singleLine = true, isError = address.isNotBlank() && receiver == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
+            } },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (receiver != null && engine.addTab(receiver, isGame = false, cloud = null).isNotBlank()) onDismiss()
+                }, enabled = receiver != null && engine.multiProfileSupported) { Text(t("Open", "เปิด")) }
+            },
+            dismissButton = { TextButton(onClick = { dismiss() }) { Text(t("Cancel", "ยกเลิก")) } })
     }
 }

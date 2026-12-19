@@ -173,19 +173,23 @@ class PeerWireTest {
         for (device in listOf(a,b)) {
             grants.devices[device.handle] = device
             grants.appApprovals[device.handle] = PeerGrants.AppApproval(device.handle,
-                JSONObject().put(device.name,1).toString(),device == a)
+                JSONObject().put(device.name,1).toString(),device == a,typing = true)
         }
         val restored = PeerGrants { now }.apply { restore(grants.checkpoint()) }
         assertTrue(restored.appApprovals.getValue(a.handle).control)
+        assertTrue(restored.appApprovals.getValue(a.handle).typing)
+        assertFalse(restored.appApprovals.getValue(b.handle).typing)
         assertFalse(restored.appApprovals.getValue(b.handle).control)
         restored.revoke(a.handle)
         assertEquals(setOf(b.handle),restored.appApprovals.keys)
         val old = grants.checkpoint()
         old.put("apps",old.getJSONArray("appApprovals").getJSONObject(0))
+        old.getJSONObject("apps").remove("typing")
         old.remove("appApprovals")
         val upgraded = PeerGrants { now }.apply { restore(old) }
         assertEquals(setOf(a.handle),upgraded.appApprovals.keys)
         assertTrue(upgraded.appApprovals.getValue(a.handle).control)
+        assertFalse(upgraded.appApprovals.getValue(a.handle).typing)
         upgraded.replaceInvitation()
         assertTrue(upgraded.appApprovals.isEmpty())
     }

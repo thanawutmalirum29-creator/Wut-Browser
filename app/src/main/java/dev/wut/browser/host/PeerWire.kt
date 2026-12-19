@@ -290,7 +290,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
     val devices = mutableMapOf<String, Device>()
     // Local owner choice. An unbound selection is claimed once, by the next
     // receiver. A second scan cannot take the first device's app permission.
-    data class AppApproval(val device: String, val packages: String, val control: Boolean)
+    data class AppApproval(val device: String, val packages: String, val control: Boolean, val typing: Boolean = false)
     val appApprovals = mutableMapOf<String, AppApproval>()
     private var recoveredAt = 0L
     private var mutationAfter = 0L
@@ -318,7 +318,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
             .put("appApprovals", JSONArray().apply {
                 appApprovals.values.forEach {
                     put(JSONObject().put("device", it.device).put("packages", JSONObject(it.packages))
-                        .put("control", it.control))
+                        .put("control", it.control).put("typing", it.control && it.typing))
                 }
             })
             .put("replayVersion", 1).put("mutationAfter", mutationAfter)
@@ -355,8 +355,8 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
                 require(nonces.length() <= MAX_MUTATION_NONCES - count)
                 count += nonces.length()
                 for (nonce in nonces.keys()) {
-                    require(noncePattern.matches(nonce))
                     val expires = exactLong(nonces.get(nonce))
+                    require(noncePattern.matches(nonce))
                     require(expires in 1..(time + 2 * CLOCK_SKEW_MS))
                     if (expires >= time) {
                         device.mutations[nonce] = expires
@@ -382,7 +382,8 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
             val row = approvals.getJSONObject(i)
             val owner = row.getString("device")
             if ((owner.isEmpty() && reusable && interrupted.isEmpty()) || devices[owner]?.paused == false) {
-                appApprovals[owner] = AppApproval(owner, row.getJSONObject("packages").toString(), row.getBoolean("control"))
+                appApprovals[owner] = AppApproval(owner, row.getJSONObject("packages").toString(), row.getBoolean("control"),
+                    row.getBoolean("control") && row.opt("typing") == true)
             }
         }
     }
@@ -485,8 +486,9 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         if (device == null) {
             require(body.getString("op") == "pair")
             if (reusable) require(body.has("seed"))
-            val grantKey = if (body.has("seed")) PeerWire.grant(id, key, body.get("seed") as String)
-                else PeerWire.token() // pre-0.2.1 receivers
+            val grantKey = if (body.has("seed")) {
+                PeerWire.grant(id, key, body.get("seed") as String)
+            } else PeerWire.token() // pre-0.2.1 receivers
             // A replay must never replace a paused grant or clear its nonce history.
             require(!devices.containsKey(PeerWire.hash(grantKey)))
             if (!reusable) forgetInvite()

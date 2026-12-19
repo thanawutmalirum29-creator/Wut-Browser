@@ -27,7 +27,7 @@ function android(t) {
 }
 
 for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium,webkit')) {
-  test(name+' Pages QR → Worker → Android app permissions and window controls',{timeout:45000},async t=>{
+  test(name+' Pages QR → Worker → Android app permissions and window controls',{timeout:75000},async t=>{
     const host = android(t)
     const browser = await engines[name].launch({
       executablePath:process.env['WUT_TEST_'+name.toUpperCase()+'_EXECUTABLE'],
@@ -152,6 +152,17 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     assert.equal((await host('status')).receivers,1)
     await picture.tap()
     const tapped = ['open:fixture.clock','tap:fixture.clock']
+    await host('editor',{value:true})
+    const editor = player.locator('.app-editor input')
+    await editor.waitFor()
+    await page.locator('wut-keyboard').waitFor({state:'visible'})
+    await editor.fill('ทดสอบ test')
+    await player.getByRole('button',{name:'ส่ง',exact:true}).tap()
+    for (let i=0;i<60 && !(await host('status')).edits;i++) await delay(50)
+    assert.equal((await host('status')).edits,1)
+    assert.equal(await editor.inputValue(),'')
+    await host('editor',{value:false})
+    await player.getByRole('button',{name:'แป้นพิมพ์',exact:true}).waitFor({state:'hidden'})
     await events(tapped)
     await delay(800)
     await picture.click({delay:650})
@@ -259,6 +270,19 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     assert.equal(params.get('host'),id)
     assert.equal(params.get('game'),'1')
     await events(tapped)
+    await host('copies')
+    await page.tap('#new-tab')
+    await page.tap('#new-cloud')
+    await page.tap('#direct-saved .app-entry')
+    await button('เปิดทุกจอ').tap()
+    const grid = page.locator('.pane[data-copy=true]:visible')
+    await grid.locator('img[alt="Counter A"][src]').waitFor()
+    await grid.locator('img[alt="Counter B"][src]').waitFor()
+    assert.equal(await grid.count(),2)
+    assert.equal(await receiver.isVisible(),false)
+    await grid.locator('img[alt="Counter B"]').tap()
+    await page.locator('.selected-copy img[alt="Counter B"]').waitFor()
+    assert.equal(await grid.count(),2)
     await context.close()
     assert.deepEqual(errors,[])
   })

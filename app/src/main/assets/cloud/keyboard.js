@@ -745,5 +745,5 @@
     if (!el || el !== owner?.el) hide()
     if (el && el === dom.current()) local(el)
   }, true)
-  window.WutKeyboard = { version: standard.version, configure, selectSystem, get useSystem() { return systemDefault }, open, hardware, hardwareDefault, hide, returnToDeck, get target() { return owner } }
+  window.WutKeyboard = { version: standard.version, configure, selectSystem, get useSystem() { return systemDefault }, focusLocal(el) { if (dom.current() === el) local(el) }, open, hardware, hardwareDefault, hide, returnToDeck, get target() { return owner } }
 })()

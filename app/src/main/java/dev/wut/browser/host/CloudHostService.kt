@@ -91,6 +91,13 @@ class CloudHostService : Service() {
             val value = intent.getStringExtra("value").orEmpty()
             if (terminating) return
             when (op) {
+                "stopNative" -> peer?.stopNative()
+                "nativeView" -> {
+                    @Suppress("DEPRECATION")
+                    val sources = intent.getParcelableArrayListExtra<android.os.Messenger>("views")
+                    if (sources != null) peer?.allowNative(value, intent.getStringArrayListExtra("labels").orEmpty(),
+                        sources, intent.getBooleanExtra("control", false))
+                }
                 "shareGames" -> {
                     @Suppress("DEPRECATION")
                     val endpoint = intent.getParcelableExtra<android.os.Messenger>("games")
@@ -98,7 +105,8 @@ class CloudHostService : Service() {
                 }
                 "stopGames" -> peer?.stopScreens()
                 "shareApps" -> peer?.allowApps(value,intent.getStringExtra("apps").orEmpty(),
-                    intent.getBooleanExtra("control",false), intent.getBooleanExtra("remember",false))
+                    intent.getBooleanExtra("control",false), intent.getBooleanExtra("remember",false),
+                    intent.getBooleanExtra("typing",false))
                 "stopApps" -> revokeApps(value)
                 "invite" -> {
                     val host = peer ?: return
@@ -370,6 +378,12 @@ class CloudHostService : Service() {
             .putExtra(MODE, mode.name)
             .putExtra("listenFailed", listenFailed)
             .putExtra("sessions", sessions?.count ?: 0)
+            .putExtra("paths", tunnel?.active ?: 0)
+            .putExtra("busyPaths", tunnel?.busy ?: 0)
+            .putExtra("failedPaths", tunnel?.failures ?: 0)
+            .putExtra("dnsFailures", tunnel?.dnsFailures ?: 0)
+            .putExtra("rejectedPaths", tunnel?.rejected ?: 0)
+            .putExtra("abandonedPaths", tunnel?.abandoned ?: 0)
             .putExtra("details", peer?.report()?.put("boot",owner.boot)?.put("wake",owner.wake)
                 ?.put("saving",power.isPowerSaveMode)?.put("locked",wake?.isHeld == true)?.toString()))
     }

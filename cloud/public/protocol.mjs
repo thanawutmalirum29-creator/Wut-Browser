@@ -177,6 +177,8 @@ export function result(cmd, value) {
     data.maxSnapshot = value.maxSnapshot
     if (value.adaptiveFps === 10) data.adaptiveFps = 10
     if (cmd.op === 'frame') {
+      if (Number.isInteger(value.serverError) && value.serverError >= 500 && value.serverError <= 599)
+        data.serverError = value.serverError
       if ([0,1,2].includes(value.snapshotLoad)) data.snapshotLoad = value.snapshotLoad
       if (Number.isFinite(value.sentFps) && value.sentFps >= 0 && value.sentFps <= 120) data.sentFps = value.sentFps
       if (!cmd.metadataOnly && value.framePending === true && value.data == null) data.framePending = true

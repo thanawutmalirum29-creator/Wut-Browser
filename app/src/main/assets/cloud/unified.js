@@ -151,7 +151,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.5.8 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.5.9 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit || fixedGame
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -164,7 +164,7 @@
   let rtpJitter, rtpLost, inputDelay
   let pendingFrames = 0, snapshotLoad = 0
   let snapshotSample
-  let hostSentFps, sentAt = -Infinity, latencyAt = -Infinity, metricsAt = -Infinity, metricsTimer
+  let serverError, hostSentFps, sentAt = -Infinity, latencyAt = -Infinity, metricsAt = -Infinity, metricsTimer
   // Sample only the installed Android receiver. No new host requests or image reads.
   let reportTimer
   function reportVisibility() {
@@ -293,6 +293,11 @@
     const rtt = live && now-latencyAt < sampleWindow ? latency : undefined
     const metrics = [tr('Receiver · current visit', 'เครื่องนี้ · รอบปัจจุบัน')]
     const summary = [detail.host, label(state)]
+    if (live && serverError && now-sentAt < sampleWindow) {
+      summary.push('HTTP ' + serverError)
+      metrics.push(tr('A site request failed. Wait, then retry this tab only.',
+        'คำขอเว็บในแท็บนี้ไม่สำเร็จ รอสักครู่แล้วลองใหม่เฉพาะแท็บนี้'))
+    }
     if (autoFit && fitted) metrics.push((fixedGame ? tr('Fixed','คงที่') : 'Auto Fit') + ' · ' + fitted.width + ' × ' + fitted.height + ' CSS px')
     if (elapsed >= 1) {
       metrics.push(Math.floor(elapsed) + tr(' s · reconnects ', ' วินาที · ต่อใหม่ ') + network.reconnects)
@@ -601,6 +606,8 @@
       // Only current replies can replace measurements. The sender reports
       // successful previous sends, never the requested rate of this capture.
       sentAt = performance.now()
+      serverError = Number.isInteger(result.serverError) && result.serverError >= 500 && result.serverError <= 599
+        ? result.serverError : undefined
       snapshotSample = metadataOnly || permit.probe ? undefined : {
         requestedFps: fps, replyBytes: bytesIn,
         frame: pending ? 'pending' : result.data ? 'image' : result.hash ? 'unchanged' : 'empty',
@@ -1088,6 +1095,7 @@
       fps:online && connectedAt!=null ? recentFps(now) : '—', rate:rate.value,
       rates:[...rate.options].filter(row=>!row.disabled && !row.hidden).map(row=>row.value),
       rtt:online && now-latencyAt<sampleWindow ? latency : undefined, load:snapshotLoad,
+      serverError:online && now-sentAt<sampleWindow ? serverError : undefined,
       sent:online && now-sentAt<sampleWindow ? hostSentFps : undefined,
       ...(snapshot ? {} : {requested:session.height,target:session.height}) }
   }

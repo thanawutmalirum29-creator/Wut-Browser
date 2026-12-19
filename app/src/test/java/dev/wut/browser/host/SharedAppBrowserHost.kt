@@ -12,10 +12,18 @@ private class SharedAppBrowserHost : AppWindows {
         "fixture.one" to "First", "fixture.two" to "Second", "fixture.three" to "Wolvesville")
     private val events = JSONArray()
     private var sharing: AppShare? = null
+    private var editor: String? = null
+    private var edits = 0
+    override suspend fun write(pkg: String, frame: AppImage, text: String): Boolean {
+        if (pkg != "fixture.clock" || frame.editor != editor || text != "ทดสอบ test") return false
+        edits++
+        return true
+    }
     private var edge = 0
     private var visible = false
     override var protectedWindow = false
     private lateinit var jpeg: String
+    override var independent = false
     override val ready = true
 
     override fun open(pkg: String) {
@@ -24,7 +32,7 @@ private class SharedAppBrowserHost : AppWindows {
 
     override suspend fun capture(pkg: String, maxEdge: Int): AppImage? {
         edge = maxEdge
-        return if (visible && !protectedWindow) AppImage(1, 320, 180, System.currentTimeMillis(), jpeg) else null
+        return if (visible && !protectedWindow) AppImage(1, 320, 180, System.currentTimeMillis(), jpeg, editor = editor) else null
     }
 
     override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
@@ -74,15 +82,18 @@ private class SharedAppBrowserHost : AppWindows {
                 val bytes = reply(Base64.getDecoder().decode(input.getString("bytes")))
                 result.put("bytes", Base64.getEncoder().encodeToString(bytes))
             }
-            "view", "control" -> {
+            "view", "control", "copies" -> {
                 sharing?.stop()
-                sharing = AppShare(grants.devices.keys.first(), apps, op == "control", this, true, System::currentTimeMillis,
-                    tabs = apps.keys.associateWith { PeerWire.hash(it) })
+                independent = op == "copies"
+                val selected = if (independent) mapOf("copyA" to "Counter A", "copyB" to "Counter B") else apps
+                sharing = AppShare(grants.devices.keys.first(), selected, op != "view", this, true, System::currentTimeMillis,
+                    tabs = selected.keys.associateWith { PeerWire.hash(it) })
             }
+            "editor" -> editor = if (input.getBoolean("value")) PeerWire.token() else null
             "protected" -> protectedWindow = input.getBoolean("value")
             "visible" -> visible = input.getBoolean("value")
             "stop" -> { sharing?.stop(); sharing = null }
-            "status" -> result.put("events", events).put("device", grants.devices.keys.first().take(10))
+            "status" -> result.put("edits",edits).put("events", events).put("device", grants.devices.keys.first().take(10))
                 .put("receivers", grants.devices.size).put("edge",edge)
             else -> error("Unexpected fixture operation")
         }

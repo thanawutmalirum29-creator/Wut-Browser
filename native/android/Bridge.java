@@ -50,8 +50,8 @@ public final class Bridge {
     }
 
     private Bridge(String[] args) throws Exception {
-        if (Build.VERSION.SDK_INT < 30 || android.os.Process.myUid() != 2000)
-            throw new SecurityException("Requires Android 11+ and an authorized non-root ADB shell");
+        if (android.os.Process.myUid() != 2000)
+            throw new SecurityException("Authorize a non-root ADB shell (UID 2000)");
         Class<?> thread = Class.forName("android.app.ActivityThread");
         Context system = (Context) thread.getMethod("getSystemContext").invoke(thread.getMethod("systemMain").invoke(null));
         shell = system.createPackageContext("com.android.shell", 0);
@@ -60,14 +60,28 @@ public final class Bridge {
         profile = (Context) Context.class.getMethod("createContextAsUser", UserHandle.class, int.class)
             .invoke(shell, user, 0);
         tasks = shell.getSystemService(ActivityManager.class);
-        keyguard = profile.getSystemService(KeyguardManager.class);
+        keyguard = requireKeyguard(profile);
         users = shell.getSystemService(UserManager.class);
         power = shell.getSystemService(PowerManager.class);
         pkg = args[1];
         // Never derive a device identity from a reusable emulator port or ask
         // a headless process to read another application's secure settings.
-        device = deviceIdentity(args.length == 2);
+        device = deviceIdentity(args.length == 2 || "owner".equals(args[2]));
         pin = fingerprint();
+    }
+
+    private static KeyguardManager requireKeyguard(Context context) {
+        try {
+            return Objects.requireNonNull(context.getSystemService(KeyguardManager.class));
+        } catch (IllegalStateException e) {
+            // Android 17 can cache the WindowManager binder before the first
+            // KeyguardManager lookup fails reading the animator scale. A shell
+            // process does not receive the normal app's shared-memory binding.
+            // Ask the OS for the service once more. Never fake shared memory
+            // or proceed without a real keyguard service and both lock checks.
+            if (!"ApplicationSharedMemory not initialized".equals(e.getMessage())) throw e;
+            return Objects.requireNonNull(context.getSystemService(KeyguardManager.class));
+        }
     }
 
     private static String deviceIdentity(boolean approving) throws IOException {
@@ -174,8 +188,22 @@ public final class Bridge {
         return expected.contentEquals(hash);
     }
 
+    @android.annotation.SuppressLint("WrongConstant") // Shell-only AOSP display flags documented below.
     private void start(int width, int height, int density, String expected) throws Exception {
         if (!unlocked()) throw new SecurityException("Device or profile locked");
+        // Some older ROMs can launch on a display but cannot prove task
+        // ownership. Refuse before launching, never inspect the primary screen.
+        ActivityManager.RunningTaskInfo.class.getField("displayId");
+        ActivityManager.RunningTaskInfo.class.getField("userId");
+        if (Build.VERSION.SDK_INT < 30) {
+            java.lang.Process help = new ProcessBuilder("/system/bin/cmd", "activity", "help").start();
+            boolean supported = false;
+            try (BufferedReader lines = new BufferedReader(new InputStreamReader(help.getInputStream()))) {
+                for (String line; (line = lines.readLine()) != null;)
+                    if (line.contains("--display")) supported = true;
+            }
+            if (!supported || help.waitFor() != 0) throw new SecurityException("No display-specific launch");
+        }
         // Never mirror, use a secure surface, show over keyguard or target display 0.
         // Additional flags are AOSP SUPPORTS_TOUCH and DESTROY_CONTENT_ON_REMOVAL.
         int flags = DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY | (1 << 6) | (1 << 8);
@@ -186,10 +214,11 @@ public final class Bridge {
         id = target.getDisplayId();
         if (id <= 0 || (target.getFlags() & Display.FLAG_PRIVATE) == 0) throw new SecurityException();
         approvedUid = installation().applicationInfo.uid;
-        controls = new Controls(id, width, height, approvedUid);
+        try { controls = new Controls(id, width, height, approvedUid); }
+        catch (ReflectiveOperationException | SecurityException unavailable) { controls = null; }
         // A task check cannot atomically bind an event to a UID. Only our
         // disposable Counter may exercise the older display-only API.
-        canInput = controls.targeted() || verifiedCounter(expected);
+        canInput = controls != null && (controls.targeted() || verifiedCounter(expected));
         if (!pin.equals(fingerprint())) throw new SecurityException();
         // cmd supplies a real shell caller. Only the pinned launcher component
         // can be started. No receiver text or user-provided intent is executed.
@@ -200,13 +229,14 @@ public final class Bridge {
         if (!launch.waitFor(45,TimeUnit.SECONDS) || launch.exitValue()!=0)
             throw new IllegalStateException("Android refused display launch");
         send(new JSONObject().put("display", id).put("canInput", canInput)
-            .put("targetedInput", controls.targeted()).put("hardwareLimit", Video.hardwareLimit()), null);
+            .put("targetedInput", controls != null && controls.targeted()).put("hardwareLimit", Video.hardwareLimit()), null);
         lastPing = SystemClock.elapsedRealtime();
     }
 
     private void releaseControls() {
         // Older Android can target only a display. Do not send even key-up
         // or cancel events to a different app during a transition.
+        if (controls == null) return;
         if (!controls.targeted() && !ownsDisplay()) controls.forget();
         else controls.release();
     }
@@ -243,8 +273,8 @@ public final class Bridge {
         else if (action.equals("pause")) { releaseControls(); video.pause(display); }
         else if (action.equals("ping")) {
             lastPing = SystemClock.elapsedRealtime();
-            JSONObject health = new JSONObject().put("alive",true).put("visible", allowed())
-                .put("thermal",power.getCurrentThermalStatus());
+            JSONObject health = new JSONObject().put("alive",true).put("visible", allowed());
+            if (Build.VERSION.SDK_INT >= 29) health.put("thermal",power.getCurrentThermalStatus());
             if (lastPing >= nextErrorCheck) {
                 nextErrorCheck = lastPing + 5000;
                 health.put("observedError", observedError());
@@ -264,6 +294,15 @@ public final class Bridge {
                 .put("uid",installation().applicationInfo.uid)
                 .put("app",installation().applicationInfo.loadLabel(profile.getPackageManager()).toString()), null);
             return;
+        }
+        // Local UI pins the profile serial and installation timestamp at selection.
+        // It has no Counter input exception and no externally supplied commands.
+        if ("owner".equals(args[2])) {
+            if (users.getSerialNumberForUser(user) != Long.parseLong(args[3]) ||
+                (!"slot".equals(args[4]) && installation().firstInstallTime != Long.parseLong(args[4])) ||
+                installation().applicationInfo.uid != Integer.parseInt(args[8]) ||
+                (userId == 0 && installation().lastUpdateTime != Long.parseLong(args[9]))) throw new SecurityException();
+            args = new String[]{args[0], pkg, pin, args[5], args[6], args[7], ""};
         }
         if (!pin.equals(args[2])) throw new SecurityException("Installation changed");
         lease = new RandomAccessFile("/data/local/tmp/wut-lease-"+pin, "rw").getChannel().tryLock();
