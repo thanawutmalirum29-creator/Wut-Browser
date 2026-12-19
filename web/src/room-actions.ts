@@ -364,7 +364,10 @@ export function roomActions(shell:Shell) {
       panel.append(h);
     }
     heading(tr('Game buttons · All game tabs','ปุ่มเกม · ทุกแท็บเกม')+' ('+count+')');
-    for (const [code,path,en,th] of commands) item(path,tr(en,th),()=>void inspect(code),count>0,true);
+    const gamesPad = document.createElement('div');
+    gamesPad.className = 'game-keys';
+    panel.append(gamesPad);
+    for (const [code,path,en,th] of commands) gamesPad.append(item(path,tr(en,th),()=>void inspect(code),count>0,true));
     if (results.length) item('List',tr('Last command results','ผลคำสั่งล่าสุด'),report);
     heading(tr('Screens & display','จัดการหน้าจอ'));
     item('Shield',tr('Cloudflare · Enlarge to tap','Cloudflare · ขยายเพื่อแตะเอง'),review,any);

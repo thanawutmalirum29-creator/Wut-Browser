@@ -14,6 +14,12 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ไฟล์ `scripts/android_versions.py` ตรวจรุ่นใหม่กับฐานก่อนประกอบแพ็กเกจ ทดสอบกฎด้วย `python3 scripts/test_android_versions.py` และปรับเลขรุ่นในแอป ไฟล์แพ็กเกจและขั้นเผยแพร่ให้ตรงกัน
 
+## 0.6.2 · หน้าตาเกมมิงและการควบคุมหลายจอ
+
+เจ้าของอนุมัติเผยแพร่ Stable 0.6.2 (38) ทุกแพลตฟอร์มโดยข้ามการทดสอบจาก main ต่อจาก `6c612d735cc88117c360574710fe58cff469aeb0` ด้วยหัวข้อ `[publish-stable-v0.6.2] Redesign the gaming browser and multi-screen controls` ตาม scripts/package_only.py
+
+บันทึก tests, signedUpgrade และ cloudEndurance เป็น `not_run` ตรวจไฟล์ลงนามและแฮช APK ทุกสถาปัตยกรรมของฐาน 0.6.1 (37) แพตช์ ไฟล์สาธารณะ GitHub Latest เว็บหลักและหน้าสแกน QR เช่นเดิม
+
 ## 0.6.1 · เมนูและการคืนแท็บ
 
 เจ้าของอนุมัติให้ข้ามชุดทดสอบและเผยแพร่ทุกแพลตฟอร์มเฉพาะ Stable 0.6.1 (37) จาก main ต่อจาก `69d3b24e96f0b7cff783f8bdd9375c34d88a89b4` ด้วยหัวข้อ `[publish-stable-v0.6.1] Restore paired tabs and settings and simplify browser controls` ตาม scripts/package_only.py

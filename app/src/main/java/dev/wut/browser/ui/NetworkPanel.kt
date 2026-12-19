@@ -221,6 +221,26 @@ private fun networkMessage(message: String, th: Boolean): String {
 }
 
 @Composable private fun NetworkIssues(engine: BrowserEngine, th: Boolean) {
+    engine.selectedWebsite()?.traffic?.let { meter ->
+        val totals by produceState(meter.totals(), meter) {
+            while (true) {
+                value = meter.totals()
+                kotlinx.coroutines.delay(1000)
+            }
+        }
+        SettingsGroup {
+            Text(if (th) "แท็บ Local · 60 วินาทีล่าสุด" else "Local tab · last 60 seconds",
+                color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            NetworkMetric(if (th) "คำขอที่ WebView พบ" else "WebView requests", totals.requests.toString())
+            NetworkMetric(if (th) "หน้าหลัก / รายการย่อย" else "Main frame / subresources", "${totals.documents} / ${totals.resources}")
+            NetworkMetric("HTTP 429 / 5xx", "${totals.limited} / ${totals.failures}")
+            Text(if (th) "อาจรวมแคชและไม่ครอบคลุม WebSocket หรือ Service Worker ตัวเลขนี้ใช้เทียบการโหลดของแต่ละแท็บ"
+                else "May include cached loads. WebSockets and service workers may be missing. Compare one tab at a time.",
+                fontSize = 12.sp)
+            if (totals.limited > 0) Text(if (th) "เว็บจำกัดคำขอ พักก่อนลองใหม่ทีละจอ" else "Site rate limit. Wait before retrying a single screen.",
+                color = MaterialTheme.colorScheme.error)
+        }
+    }
     val issues = engine.networkIssues.filter { it.tabId == engine.selectedId }
     HorizontalDivider(Modifier.padding(vertical = 8.dp))
     Text(if (th) "เหตุการณ์เครือข่ายของแท็บนี้" else "This tab's network events", fontWeight = FontWeight.SemiBold)

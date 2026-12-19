@@ -1,6 +1,7 @@
 import './stream-quality.css';
 
 export type StreamState = {
+  siteRequests?:number; sends?:{frames:number;commands:number};
   online:boolean; serverError?:number; snapshot:boolean; requested:number; target:number; max:number;
   width:number; height:number; fps?:string; sent?:number; rtt?:number; load?:number; busy?:boolean;
   jpeg?:number; encoding?:number; limit?:number; kbps?:number; groupLimit?:number;
@@ -48,7 +49,10 @@ const description = (s?:StreamState)=>{
     (s.max ? ' ≤ '+s.max+' px' : tr(' · Update host to adjust',' · อัปเดตโฮสต์เพื่อปรับภาพ'));
   const limit = s.kbps || s.limit || s.groupLimit;
   const status = [s.snapshot ? 'Snapshot' : 'WebRTC'];
-  if (s.serverError && Number.isInteger(s.serverError) && s.serverError>=500 && s.serverError<=599)
+  if (s.sends) status.push(tr('To host · 60 s · frames/status ','ไปโฮสต์ · 60 วิ · ภาพและสถานะ ')+s.sends.frames+
+    tr(' · commands ',' · คำสั่ง ')+s.sends.commands);
+  if (s.siteRequests!==undefined) status.push(tr('WebView requests · 60 s · ','คำขอที่ WebView พบ · 60 วิ · ')+s.siteRequests);
+  if (s.serverError && Number.isInteger(s.serverError) && (s.serverError===429 || s.serverError>=500 && s.serverError<=599))
     status.push(tr('Site request returned HTTP ','เว็บตอบ HTTP ')+s.serverError+
       tr('. Wait, then retry this tab only.',' รอสักครู่แล้วลองใหม่เฉพาะแท็บนี้'));
   if (s.max) status.push(tr('Host up to ','โฮสต์สูงสุด ')+s.max+'p');

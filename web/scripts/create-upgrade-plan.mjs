@@ -23,9 +23,9 @@ for (const baseline of baselines) {
   assert.equal(manifest.build, baseline.build, 'reproduce the reviewed historic shell bytes');
   distributions.push({ version: baseline.version, dist, build: manifest.build, source: baseline.source });
 }
-assert.equal(JSON.parse(await readFile(resolve(web, 'package.json'))).version, '0.6.1');
+assert.equal(JSON.parse(await readFile(resolve(web, 'package.json'))).version, '0.6.2');
 const current = JSON.parse(await readFile(resolve(web, 'dist/shell-manifest.json')));
-distributions.push({ version: '0.6.1', dist: resolve(web, 'dist'), build: current.build,
+distributions.push({ version: '0.6.2', dist: resolve(web, 'dist'), build: current.build,
   source: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repository, encoding: 'utf8' }).trim() });
 await mkdir(dirname(output), { recursive: true });
 await writeFile(output, JSON.stringify({ schema: 1, distributions }, null, 2) + '\n');

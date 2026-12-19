@@ -1,6 +1,6 @@
 {
   "name": "wut-browser",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Wut Browser with independent local and cloud tabs",
   "productName": "Wut Browser",
   "private": true,

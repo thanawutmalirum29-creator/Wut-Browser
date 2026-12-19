@@ -164,6 +164,7 @@ internal class HostSessions(
             val size = t.videoSize
             val mode = if (t.page.supportsVideo) videoCapabilities.best(size) else null
             put(JSONObject().put("key",key).put("title",t.page.title.take(80))
+                .put("siteRequests", (t.page as? HostedWebView)?.traffic?.totals()?.requests)
                 .put("serverError", t.page.serverError).put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)
                 .put("sentFps",if (t.video.active) null else t.sentFrames.rate()).put("video",t.video.active)
                 .put("encoderSize", "${size.width}×${size.height}")
@@ -341,7 +342,8 @@ internal class HostSessions(
                     return metadata(JSONObject().put("videoActive",active).put("videoMoving",active && tab.video.moving),
                         page.url, tab.seq)
                         .put("title",page.title.take(160)).put("snapshotLoad",load.level)
-                        .put("serverError",page.serverError?.takeIf { it in 500..599 })
+                        .put("siteRequests", (page as? HostedWebView)?.traffic?.totals()?.requests)
+                        .put("serverError",page.serverError?.takeIf { it == 429 || it in 500..599 })
                 }
                 if (!task.optBoolean("metadataOnly") && tab.video.active) tab.video.stop()
                 // A slow capture or JPEG encoder must never hold the control queue.
@@ -429,7 +431,8 @@ internal class HostSessions(
                 // Only the transport can count this image. A probe, a missed draw or
                 // an unchanged hash must never raise the measured send rate.
                 if (!reply.isNull("data") && reply.optString("data").isNotEmpty()) receipt?.counter = tab.sentFrames
-                result.put("serverError", page.serverError?.takeIf { it in 500..599 })
+                if (page is HostedWebView) result.put("siteRequests", page.traffic.totals().requests)
+                result.put("serverError", page.serverError?.takeIf { it == 429 || it in 500..599 })
                 result.put("sentFps", tab.sentFrames.rate()).put("snapshotLoad", load.level).put("paused", tab.muted)
             }
             return result

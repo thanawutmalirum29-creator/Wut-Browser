@@ -3,7 +3,7 @@
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:colorAccent">#A494FF</item>
-        <item name="android:windowBackground">#101118</item>
+        <item name="android:colorAccent">#52F2CA</item>
+        <item name="android:windowBackground">#080E18</item>
     </style>
 </resources>

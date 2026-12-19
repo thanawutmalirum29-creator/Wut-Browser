@@ -151,7 +151,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.6.1 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.6.2 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit || fixedGame
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -164,6 +164,26 @@
   let rtpJitter, rtpLost, inputDelay
   let pendingFrames = 0, snapshotLoad = 0
   let snapshotSample
+  // One bounded counter per second. Count session sends, including retries,
+  // separately from WebView activity on the Android host. Never store payloads.
+  const activityBuckets = Array.from({length:60},()=>({at:-1,frames:0,commands:0}))
+  let siteRequests
+  function noteSend(op) {
+    const now = Math.floor(performance.now()/1000)
+    const slot = activityBuckets[now%60]
+    if (slot.at!==now) { slot.at=now; slot.frames=0; slot.commands=0 }
+    if (op==='frame') slot.frames++
+    else slot.commands++
+  }
+  function lastMinute() {
+    const now = Math.floor(performance.now()/1000)
+    let frames=0,commands=0
+    for (const slot of activityBuckets) if (now-slot.at<60) {
+      frames+=slot.frames
+      commands+=slot.commands
+    }
+    return {frames,commands}
+  }
   let serverError, hostSentFps, sentAt = -Infinity, latencyAt = -Infinity, metricsAt = -Infinity, metricsTimer
   // Sample only the installed Android receiver. No new host requests or image reads.
   let reportTimer
@@ -310,6 +330,13 @@
     const rtt = live && now-latencyAt < sampleWindow ? latency : undefined
     const metrics = [tr('Receiver · current visit', 'เครื่องนี้ · รอบปัจจุบัน')]
     const summary = [detail.host, label(state)]
+    if (live && !$('#details').hidden) {
+      const {frames,commands}=lastMinute()
+      metrics.push(tr('To host · 60 s · frames/status ', 'ไปโฮสต์ · 60 วิ · ภาพและสถานะ ')+frames+
+        tr(' · commands ', ' · คำสั่ง ')+commands)
+      if (siteRequests!==undefined && now-sentAt<sampleWindow)
+        metrics.push(tr('WebView requests · 60 s · ', 'คำขอที่ WebView พบ · 60 วิ · ')+siteRequests)
+    }
     if (live && serverError && now-sentAt < sampleWindow) {
       summary.push('HTTP ' + serverError)
       metrics.push(tr('A site request failed. Wait, then retry this tab only.',
@@ -444,7 +471,7 @@
       }
       const at = performance.now()
       let result
-      const send = () => window.WutDirect('session', body)
+      const send = () => { noteSend(body.op); return window.WutDirect('session', body) }
       try { result = await send() }
       catch (error) {
         if (body.op !== 'control' || started !== inputEpoch || !safeRetry || error.error === 'recovering' ||
@@ -469,6 +496,7 @@
     for (const origin of candidates) {
       const at = performance.now()
       try {
+        if (body) noteSend(body.op)
         const response = await fetch(origin + path, {
           cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
           signal: AbortSignal.timeout(body?.op === 'open' ? 45000 : body ? 20000 : 5000),
@@ -623,7 +651,9 @@
       // Only current replies can replace measurements. The sender reports
       // successful previous sends, never the requested rate of this capture.
       sentAt = performance.now()
-      serverError = Number.isInteger(result.serverError) && result.serverError >= 500 && result.serverError <= 599
+      siteRequests = Number.isInteger(result.siteRequests) && result.siteRequests>=0 && result.siteRequests<=10000000
+        ? result.siteRequests : undefined
+      serverError = Number.isInteger(result.serverError) && (result.serverError === 429 || result.serverError >= 500 && result.serverError <= 599)
         ? result.serverError : undefined
       snapshotSample = metadataOnly || permit.probe ? undefined : {
         requestedFps: fps, replyBytes: bytesIn,
@@ -1133,6 +1163,7 @@
       fps:online && connectedAt!=null ? recentFps(now) : '—', rate:rate.value,
       rates:[...rate.options].filter(row=>!row.disabled && !row.hidden).map(row=>row.value),
       rtt:online && now-latencyAt<sampleWindow ? latency : undefined, load:snapshotLoad,
+      sends:lastMinute(), siteRequests:online && now-sentAt<sampleWindow ? siteRequests : undefined,
       serverError:online && now-sentAt<sampleWindow ? serverError : undefined,
       sent:online && now-sentAt<sampleWindow ? hostSentFps : undefined,
       ...(snapshot ? {} : {requested:session.height,target:session.height}) }

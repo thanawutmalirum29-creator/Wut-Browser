@@ -30,6 +30,7 @@ import { copy, type CopyKey, type Language } from './i18n';
 import type { DiagnosticController } from './diagnostics/panel';
 import type { LocalLibraryController } from './library';
 import { isOrbitSave } from './runtime/session';
+import './game-shell.css';
 
 declare const __DESKTOP_VERSION__: string;
 declare const __LOCAL_RUNTIME_LAB_PATH__: string;
@@ -91,6 +92,8 @@ const gridIcon = glyph('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z');
 const qualityIcon = glyph('M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19Z')+'<span class="quality-value">—</span>';
 const closeIcon = glyph('M6 6l12 12M18 6 6 18');
 const wolfIcon = glyph('M3 3l5 3 4-1 4 1 5-3-1 8 1 4-4 1-5 6-5-6-4-1 1-4z M7 11l2 1m8-1-2 1m-5 4 2 1 2-1');
+const wutMark = '<svg class="wut-sigil" viewBox="0 0 48 40" fill="currentColor" aria-hidden="true"><path d="M1 7h9l6 20 5-14h6l5 14 6-20h9L36 37h-8l-4-12-4 12h-8Z"/><path fill="var(--violet)" d="M22 2h8l-3 6h-8z"/></svg>';
+const monitorIcon = glyph('M3 4h18v13H3z M8 21h8 M12 17v4 M12 4v13');
 const scanIcon = glyph('M3 9V4q0-1 1-1h5m6 0h5q1 0 1 1v5m0 6v5q0 1-1 1h-5m-6 0H4q-1 0-1-1v-5M4 12h16');
 const appIcon = glyph('M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1');
 const menuItem = (id: string, title: CopyKey, path: string) =>
@@ -123,6 +126,12 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       <p id="offline-notice" class="notice warning" role="status" hidden data-i18n="offline"></p>
       <section class="launch-pad" data-views="home workspace">
         ${text('home','h1','class="sr-only"')}
+        <div class="home-hub">
+          <h2>${wutMark}${text('gameHub')}</h2>
+          <button type="button" id="home-play">${appIcon}${text('playWolves')}</button>
+          <button type="button" id="home-screens">${monitorIcon}${text('splitLabel')}<b></b></button>
+          <button type="button" id="home-layouts">${gridIcon}${text('workspaces')}</button>
+        </div>
         <form id="address-form">
           <label class="sr-only" for="address" data-i18n="address"></label>
           <div class="address-box"><span class="address-symbol">${glyph('M19 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M17 16l5 5')}</span>
@@ -260,10 +269,12 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         <div class="notice"><strong data-i18n="externalTitle"></strong>${text('externalBody', 'p')}</div>
       </section>
       <section data-views="history" hidden><div class="section-heading"><div>${text('history', 'h2')}${text('historyHint', 'p')}</div><button id="clear-history" class="quiet">${text('clearHistory')}</button></div><div class="panel"><ol id="history-list" class="history-list"></ol><p id="history-empty" class="empty" data-i18n="emptyHistory"></p></div></section>
-      <section id="workspace-view" data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div id="pane-tabs" class="row" hidden></div>
+      <section id="workspace-view" data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><button type="button" id="deck-menu" aria-haspopup="dialog">${wutMark}${text('menuLabel','span','class="sr-only"')}</button>
+        <div id="pane-tabs" class="row" hidden></div>
         <div class="tab-tools">
           <button type="button" id="change-size" class="icon">${glyph('M3 4h18v16H3zM6 12V7h5M18 12v5h-5')}${text('screenSize','span','class="sr-only"')}</button>
-          <button type="button" id="pick-layout" class="icon">${gridIcon}${text('splitLabel','span','class="sr-only"')}</button>
+          <button id="all-live" type="button" hidden>${gridIcon}${text('allScreens')}<b></b></button>
+          <button type="button" id="pick-layout" class="icon" aria-haspopup="dialog">${monitorIcon}${text('splitLabel')}</button>
           <button id="floating-screen" class="icon" hidden>${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0')}</button>
           <button id="new-tab" class="icon primary">${glyph('M12 5v14M5 12h14')}${text('newTab','span','class="sr-only"')}</button>
           <button id="exit-tabs" class="icon">${closeIcon}${text('exitFullscreen','span','class="sr-only"')}</button>
@@ -273,16 +284,30 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       </div><div class="workspace">
         <div id="start-shortcuts" hidden>
           <div>
+            <header class="game-title"><div>${wutMark}<span>WUT BROWSER</span></div>
+              <button type="button" id="start-profile">${glyph('M12 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M4 21a8 7 0 0 1 16 0')}<span></span></button>
+            </header>
+            <div class="game-heading">${text('gameHub','h2')}<span>${esc(APP_VERSION)}</span></div>
             <button id="start-wolves" type="button">${wolfIcon}<span>${text('playWolves','strong')}<small id="start-destination"></small></span>${glyph('M9 5l7 7-7 7')}</button>
             <div id="start-games" class="app-links"></div>
+            <button id="start-new" type="button">${glyph('M12 5v14M5 12h14')}${text('newTab')}</button>
+            <button id="start-library" type="button">${glyph('M4 5h6v15H4z M13 5l5-1 3 15-5 1z')}${text('gameLibrary')}</button>
             <button id="start-scan" type="button">${scanIcon}${text('scanNow')}</button>
             <button id="start-apps" type="button">${appIcon}${text('hostApps')}</button>
+            <button id="start-cloud" type="button">${glyph('M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19Z')}${text('cloudTitle')}</button>
+            <button id="start-config" type="button">${glyph(gearPath)}${text('settingsUpdates')}</button>
           </div>
         </div>
         <p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
-      <section data-views="settings" hidden>
+      <section data-views="settings" id="preference-page" hidden>
+        <nav class="settings-index">
+          <button data-jump="privacy-settings">${text('privacyShort')}</button>
+          <button data-jump="display-settings">${text('displayShort')}</button>
+          <button data-jump="install-panel">${text('updatesShort')}</button>
+          <button data-jump="data-settings">${text('dataShort')}</button>
+        </nav>
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
-        <div class="panel">
+        <div class="panel" id="privacy-settings">
           <label class="ad-control">${text('blockAds')}<input type="checkbox" role="switch" id="block-ads" checked disabled></label>
           ${text(desktop ? 'filterDesktop' : 'filterWeb', 'p', 'class="hint"')}
         </div>
@@ -307,7 +332,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           ${text('sharingHint', 'p', 'class="hint"')}
           <div class="row"><button id="desktop-update">${text('checkUpdate')}</button><output id="desktop-result"></output></div>
         </div>
-        <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div>
+        <div class="panel settings-grid" id="display-settings"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div>
           <div class="field" ${desktop ? 'hidden' : ''}>
             <label for="input-method" data-i18n="inputMethod"></label>
             <select id="input-method"><option value="wut">Wut Keyboard</option>${option('system','inputSystem')}</select>
@@ -316,7 +341,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         <details class="panel fold">${text('capabilitiesTitle','summary')}<div id="monitor-stream" ${desktop?'hidden':''}><strong></strong><p></p><button type="button">${text('quality')}</button></div><dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</details>
         <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${desktop ? esc(__DESKTOP_VERSION__) + ' · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
         <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p><p class="link-line"><a id="session-lab-link" href="/session-lab/" target="_blank" rel="noopener noreferrer" data-i18n="sessionLab"></a></p>${text('sessionLabHint','p','class="hint"')}</div>
-        <div class="panel backup-panel">${text('launcherBackup','h3')}<div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
+        <div class="panel backup-panel" id="data-settings">${text('launcherBackup','h3')}<div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
         <details class="panel fold">${text('knownLimits','summary')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></details>
       </section>
       <section data-views="diagnostics" hidden><div id="diagnostic-panel"></div></section>
@@ -334,9 +359,9 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
   </div></div>
   <dialog class="sheet" id="app-menu" aria-labelledby="menu-title">
     <div class="handle"></div>
-    <form method="dialog"><h2 id="menu-title" tabindex="-1" autofocus>WUT BROWSER</h2><button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
+    <form method="dialog"><h2 id="menu-title" tabindex="-1" autofocus>${wutMark} WUT BROWSER</h2><button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
     <div class="menu-content">
-    ${text('menuHint','p')}
+    <div class="menu-lead">${text('gameHub','h3')}<strong id="menu-count"></strong></div>
     ${menuItem('settings','settingsUpdates',gearPath)}
     ${menuItem('profiles','profileTitle','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20v-2c0-2.7 5.3-4 8-4s8 1.3 8 4v2z')}
     <button data-menu="workspace">${gridIcon}${text('splitLabel')}</button>
@@ -366,7 +391,10 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
   <dialog class="sheet" id="split-sheet" aria-labelledby="split-title">
     <div class="handle"></div>
     <form method="dialog">${text('splitLabel','h2','id="split-title" tabindex="-1" autofocus')}<button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
-    <div class="split-options">${[1,2,4,6,8,9,12,16].map(n => `<button data-count="${n}">${n}</button>`).join('')}<button data-count="0">${text('allScreens')}</button></div>
+    <div class="split-options">${[1,2,4,6,8,9,12,16].map(n => `<button data-count="${n}"><span aria-hidden="true" class="layout-sample cols-${Math.ceil(Math.sqrt(n))}">${'<i></i>'.repeat(n)}</span>${n}</button>`).join('')}<button data-count="0">${gridIcon}${text('allScreens')}</button></div>
+    <div class="split-head"><button id="split-new">${glyph('M12 5v14M5 12h14')}${text('newTab')}</button>
+    <button id="split-spaces">${monitorIcon}${text('workspaces')}</button></div>
+    <div id="screen-selector"></div>
     ${text('resizeLabel','label','for="pane-size"')}<input type="range" id="pane-size" min="28" max="72" value="50">
     <div class="swap-controls"><select id="swap-a" aria-label="A"></select><select id="swap-b" aria-label="B"></select><button id="swap">${text('swapLabel')}</button></div>
   </dialog>
@@ -670,6 +698,12 @@ function renderPanes(): void {
   tabs.layout();
   syncAddress();
   arrange($('#panes'), panes, focusedPane);
+  const visibleCount = [...panes.values()].filter(pane=>!pane.hidden).length;
+  $('#all-live').hidden = panes.size < 2;
+  $('#all-live b').textContent = String(panes.size);
+  $('#home-screens b').textContent = String(panes.size);
+  $('#all-live').setAttribute('aria-pressed', String(visibleCount===panes.size));
+  $('#menu-count').textContent = visibleCount + ' / ' + panes.size + ' ' + t('screenUnit');
   displayPlayers();
   if (paneSignature === next) { picture?.refresh(); return; }
   paneSignature = next;
@@ -683,7 +717,10 @@ function renderPanes(): void {
       const title = document.createElement('strong'), subtitle = document.createElement('small');
       const pieces = label.split(' · ');
       button.dataset.tabId=id;
-      title.textContent = (pane.dataset.kind === 'deferred' ? '▷ ' : '') + (desktop ? pieces.at(-1) ?? label : tabName(pane));
+      button.dataset.slot = String(pane.dataset.sessionNumber || bar.childElementCount).padStart(2,'0');
+      button.dataset.kind = pane.dataset.kind || '';
+      title.textContent = (pane.dataset.kind === 'deferred' ? '▷ ' : '') + (desktop ? pieces.at(-1) ?? label : (pane.dataset.pin ? '★ ' : '') + caption(pane));
+      button.setAttribute('aria-label', tabName(pane));
       if (!desktop) {
         const group=pane.querySelector<HTMLElement>('.pane-label')!;
         let tag=group.querySelector<HTMLElement>('.tab-name');
@@ -987,11 +1024,12 @@ function applyPresentation(): void {
   diagnosticPanel?.setLanguage(lang);
   localLibraryPanel?.setLanguage(lang);
   if (ownedRuntimeLab) ownedRuntimeLab.title = t('runtimeLab');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#101118' : '#f4f3fa');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#080e18' : '#eff4f8');
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n as CopyKey); });
   $<HTMLInputElement>('#address').placeholder = t('addressPlaceholder');
   $('#section-name').textContent = t(view);
-  if (appLayout) $<HTMLInputElement>('#address').placeholder = '';
+  $('#start-profile span').textContent = profiles.find(p=>p.id===activeId)?.name || t('profile');
+  if (appLayout) $<HTMLInputElement>('#address').placeholder = 'https://';
   const tools = document.querySelector<HTMLElement>('[data-menu=tools] span');
   if (tools) tools.textContent = t(appLayout ? 'webTools' : 'appLayout');
   $<HTMLButtonElement>('[data-menu=size]').disabled = !panes.size;
@@ -1646,6 +1684,14 @@ cloudPanel.addEventListener('toggle', () => {
   }
 });
 $('#scan-now').onclick = () => tabs.scan();
+$('#home-play').onclick = () => playWolves();
+$('#home-screens').onclick = () => { navigate('workspace'); split.show(); };
+$('#home-layouts').onclick = () => { navigate('workspace'); showPanel('layouts'); };
+$('#start-profile').onclick = () => showPanel('profiles');
+$('#start-new').onclick = () => newTab();
+$('#start-library').onclick = () => showPanel('library');
+$('#start-config').onclick = openSettings;
+$('#start-cloud').onclick = () => { cloudPanel.open=true; };
 $('#start-scan').onclick = () => tabs.scan();
 $('#start-apps').onclick = () => hostApps();
 $('#start-wolves').onclick = () => playWolves();
@@ -1716,6 +1762,19 @@ $('#change-size').onclick = ()=>quick.chooseSize();
 $('#host-apps-home').onclick = ()=>hostApps();
 $('#host-apps-now').onclick = ()=>hostApps(tabs.tested());
 $('#pick-layout').onclick = split.show;
+$('#all-live').onclick = () => split.all();
+$('#deck-menu').onclick = () => $('#open-menu').click();
+$('#split-new').onclick = () => { $<HTMLDialogElement>('#split-sheet').close(); $('#new-tab').click(); };
+$('#split-spaces').onclick = () => { $<HTMLDialogElement>('#split-sheet').close(); showPanel('layouts'); };
+for (const jump of document.querySelectorAll<HTMLButtonElement>('[data-jump]')) {
+  jump.onclick = () => {
+    const id = jump.dataset.jump!;
+    const target = id==='install-panel' && desktop ? $('#desktop-settings') : $('#'+id);
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  };
+}
 $('#open-menu').onclick = () => {
   window.WutKeyboard.hide();
   menu.showModal();

@@ -1,9 +1,4 @@
 /* The Web edition shares the Android bottom tab strip, address bar and menu. */
-:root[data-theme=dark] {
-  --surface: #191b27; --raised: #272938; --accent: #ac9aff; --mint: #75ead4;
-  --tab: #50388e; --sheet: #1e1c21; --ink-on-tab: #f4eeff;
-}
-:root[data-theme=light] { --tab: #e6ddff; --sheet: #faf8ff; --ink-on-tab: #28174b; }
 .shell[data-view] {
   display: flex; flex-direction: column-reverse; height: 100dvh;
   padding-bottom: 0; min-width: 0; overflow: hidden;

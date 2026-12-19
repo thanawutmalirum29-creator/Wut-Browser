@@ -1,21 +1,21 @@
 :root {
   color-scheme: dark;
   font: 16px/1.5 system-ui, sans-serif;
-  color: #f4f4fc;
-  background: #0c0f19;
-  --mint: #7ce7c9;
+  color: #f3f7fc;
+  background: #080e18;
+  --mint: #52f2ca;
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
-body { margin: 0; min-height: 100dvh; background: radial-gradient(ellipse at 55% 10%, #25274c, transparent 70%) }
+body { margin: 0; min-height: 100dvh; background: radial-gradient(ellipse at 55% 10%, #14363b, transparent 70%) }
 #lobby { min-height: 90dvh; display: grid; place-items: center; padding: 16px }
 section {
   width: min(100%, 430px);
   min-width: 0;
-  background: #181c2d;
+  background: #101a29;
   box-shadow: 0 22px 64px #0708115c;
   padding: clamp(18px, 5vw, 32px);
-  border: 1px solid #353953;
+  border: 1px solid #2a3b50;
   border-radius: 24px;
 }
 header, nav, #toolbar, #saved { display: flex; align-items: center; gap: 10px }
@@ -24,13 +24,13 @@ strong { font-size: .72rem; letter-spacing: .18em; color: var(--mint) }
 h1, h2 { margin: 0; line-height: 1.25 }
 h1 { letter-spacing: -.04em; font-size: 2rem }
 h2 { font-size: 1.2rem }
-p { font-size: .9rem; color: #bac1da; overflow-wrap: anywhere; margin: 8px 0 16px }
+p { font-size: .9rem; color: #a2b4c9; overflow-wrap: anywhere; margin: 8px 0 16px }
 label { display: block; margin: 14px 0 6px; font-weight: 550 }
 input, button, select {
   padding: 10px 14px;
   min-height: 44px;
   color: inherit;
-  background: #2c324e;
+  background: #19273a;
   border: 1px solid transparent;
   border-radius: 12px;
   font: inherit;
@@ -43,7 +43,7 @@ input { background: #0d1120; border-color: #434b69; width: 100% }
 button { cursor: pointer; font-weight: 620; touch-action: manipulation }
 button:hover { filter: brightness(1.14) }
 button:disabled { opacity: .6; cursor: wait }
-.primary, #games button { color: #0a302c; background: var(--mint); width: 100%; overflow-wrap: anywhere }
+.primary, #games button { color: #04231e; background: var(--mint); width: 100%; overflow-wrap: anywhere }
 #games button { margin-bottom: 10px; text-align: left }
 #games button::before { content: '▶︎'; padding-right: 12px; font-size: .85em }
 #change { width: 100% }
@@ -52,7 +52,7 @@ span { padding: 0 6px; color: var(--mint) }
 #status { margin-bottom: 0; color: #ffcf90 }
 #status:empty { margin: 0 }
 #tabs, #saved { overflow-x: auto; scrollbar-width: thin; padding: 6px; gap: 6px }
-#tabs { background: #111528 }
+#tabs { background: #101a29 }
 #saved:empty { display: none }
 #tabs button, #saved button { white-space: nowrap; font-size: .87rem }
 [aria-current="true"] { color: var(--mint); border-color: var(--mint) }
@@ -61,8 +61,8 @@ span { padding: 0 6px; color: var(--mint) }
 body.playing { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
 #tabs { flex-shrink: 0 }
 #tabs button { overflow: hidden; text-overflow: ellipsis; max-width: 60vw; flex-shrink: 0 }
-#tabs button:last-child { position: sticky; right: 0; color: #0a302c; background: var(--mint) }
-#play { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #111528 }
+#tabs button:last-child { position: sticky; right: 0; color: #04231e; background: var(--mint) }
+#play { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #101a29 }
 #screen { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #070911 }
 .tile { position: absolute; padding: 3px; overflow: hidden; border-radius: 10px }
 .tile.current { box-shadow: inset 0 0 0 2px var(--mint) }
@@ -85,7 +85,7 @@ body.playing { display: flex; flex-direction: column; height: 100vh; height: 100
 #settings .option { margin-top: 20px }
 body.expanded #tabs, body.expanded #toolbar > :not(#expand):not(#keyboard), body.expanded #stats, body.expanded #notice { display: none }
 body.expanded #toolbar { position: absolute; bottom: 0; right: 0 }
-body.expanded #expand { background: #111528c9; border: 1px solid #ffffff54 }
+body.expanded #expand { background: #101a29c9; border: 1px solid #ffffff54 }
 body.expanded .tile { padding: 0; border-radius: 0; box-shadow: none }
 
 /* Keep the manager in the scrolling lobby, outside the live video grid. */
@@ -110,9 +110,9 @@ body.expanded .tile { padding: 0; border-radius: 0; box-shadow: none }
 .actions { flex-wrap: wrap; margin: 10px 0 }
 .actions .primary { width: auto }
 .actions select { flex: 1 1 11rem }
-#join, #addHost { color: #0a302c; background: var(--mint) }
+#join, #addHost { color: #04231e; background: var(--mint) }
 #fleetStatus, #adminStatus, .confirmAction p { color: #ffcf90 }
-.panel, .machine { min-width: 0; padding: clamp(12px, 2vw, 18px); border-radius: 16px; background: #101527; border: 1px solid #333e58 }
+.panel, .machine { min-width: 0; padding: clamp(12px, 2vw, 18px); border-radius: 16px; background: #080e18; border: 1px solid #2a3b50 }
 .panel, #nativeList .machine { margin: 14px 0 }
 .fields, #hostList { display: grid; gap: 12px; margin: 12px 0; align-items: end }
 .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 174px), 1fr)) }
@@ -120,7 +120,7 @@ body.expanded .tile { padding: 0; border-radius: 0; box-shadow: none }
 .fields input, .fields select { display: block; width: 100%; margin-top: 4px; font-size: 1rem }
 #hostList { grid-template-columns: repeat(auto-fit, minmax(min(100%, 325px), 1fr)); align-items: stretch }
 .machineHead > div { flex: 1 }
-.machineHead i { background: #293551; color: #b9b2ff; border-radius: 12px; padding: 10px; font-style: normal; font-weight: 750 }
+.machineHead i { background: #19273a; color: #74dfff; border-radius: 12px; padding: 10px; font-style: normal; font-weight: 750 }
 .machineHead button { font-size: 1.4rem !important; background: transparent; color: #ffdb85 }
 .metrics { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin: 14px 0; font-size: .9rem; font-variant-numeric: tabular-nums }
 .machine .actions { margin-bottom: 0 }
@@ -135,3 +135,10 @@ body.expanded .tile { padding: 0; border-radius: 0; box-shadow: none }
 }
 
 #keyboard { font-size: 22px; color: var(--mint) }
+
+#lobby header { color:var(--mint); font-weight:750 }
+#lobby :is(button,input:not([type=checkbox]),select) { min-height:44px; border-radius:11px }
+#toolbar button, #tabs button { border-radius:10px }
+#tabs [aria-current=true] { color:#c6fff2; background:#123832; box-shadow:inset 0 -2px var(--mint) }
+.machineHead i { background:#123832; color:var(--mint); font-variant-numeric:tabular-nums }
+button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid var(--mint); outline-offset:-2px }

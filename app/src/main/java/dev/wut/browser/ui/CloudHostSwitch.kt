@@ -464,7 +464,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         Text(tab.optString("device")+" · "+tab.optString("title")+" · "+
             t("Quality setting: ","ค่าคุณภาพที่ตั้งไว้: ")+tab.optInt("height")+"p",fontSize=12.sp)
         val status = tab.optInt("serverError")
-        if (status in 500..599) Text(t("Site returned HTTP $status on this page. Wait before retrying this tab.",
+        if (tab.has("siteRequests")) Text(t("WebView requests · last 60 s", "คำขอที่ WebView พบ · 60 วิล่าสุด") +
+            " · " + tab.optInt("siteRequests"), fontSize = 12.sp)
+        if (status == 429 || status in 500..599) Text(t("Site returned HTTP $status on this page. Wait before retrying this tab.",
             "เว็บตอบ HTTP $status ในหน้านี้ รอสักครู่แล้วลองใหม่เฉพาะแท็บนี้"), fontSize = 12.sp)
         val sentRate = if (tab.has("sentFps")) "%.2f".format(tab.getDouble("sentFps")) else "—"
         Text(if (tab.optBoolean("video")) t("WebRTC · tab video", "WebRTC · วิดีโอจากแท็บ")

@@ -1,5 +1,6 @@
 export const copy = {
   th: {
+    gameHub: 'ศูนย์เกม', screenUnit: 'จอ', privacyShort: 'ความเป็นส่วนตัว', displayShort: 'การแสดงผล', updatesShort: 'อัปเดต', dataShort: 'ข้อมูล',
     blockAds: 'บล็อกโฆษณาภายนอก',
     challengeWarning: 'จะโหลดเฉพาะแท็บนี้ใหม่ การบล็อกตัวตรวจสอบอาจทำให้ล็อกอินไม่ได้และไม่ช่วยให้ผ่านการยืนยัน ปิดกลับได้ที่ปุ่มเดิม',
     challengeBlocked: 'บล็อกตัวตรวจสอบในแท็บนี้แล้ว', challengeAllowed: 'อนุญาตตัวตรวจสอบอีกครั้งแล้ว',
@@ -170,6 +171,7 @@ export const copy = {
     footer: 'Wut Browser Web · ประมวลผลบนอุปกรณ์', footerScope: 'เลือกใช้คลาวด์ได้',
   },
   en: {
+    gameHub: 'Game hub', screenUnit: 'screens', privacyShort: 'Privacy', displayShort: 'Display', updatesShort: 'Updates', dataShort: 'Data',
     blockAds: 'Block external ads',
     challengeWarning: 'Reload only this tab? Blocking the verification widget can prevent sign-in. It cannot verify you. Allow it again here to undo.',
     challengeBlocked: 'Verification widget blocked in this tab', challengeAllowed: 'Verification widget allowed again',

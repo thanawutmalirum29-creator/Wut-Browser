@@ -54,6 +54,7 @@ import org.json.JSONTokener
 // One Compose overlay at the selected pane's parent. Website JavaScript has
 // neither a native message handler nor a clipboard bridge.
 internal class WebsiteView(context: Context) : WebView(context) {
+    val traffic = dev.wut.browser.engine.WebRequestWindow()
     @Volatile var blockChallenge = false
     var sharing by mutableStateOf(false)
     private var retired = false

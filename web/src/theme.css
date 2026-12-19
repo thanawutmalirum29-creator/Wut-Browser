@@ -1,37 +1,18 @@
+/* A single palette for the browser, screen controls and app sheets. */
 :root {
-  --bg: #101118;
-  --surface: #191b27;
-  --raised: #24283a;
-  --line: #32364b;
-  --text: #f5f5fd;
-  --muted: #b1b5cb;
-  --accent: #bbadff;
-  --accent-soft: #aa96ff1a;
-  --mint: #74e9cd;
-  --mint-ink: #74e9cd;
-  --mint-soft: #5ce3c014;
-  --warning: #f4cf88;
-  --danger: #ffa4b3;
-  --focus: #91eedd;
-  --shadow: 0 8px 28px #05071021;
-  --dialog-shadow: 0 22px 72px #02030c63;
+  --bg:#080e18; --surface:#101a29; --raised:#19273a; --line:#2a3b50;
+  --text:#f3f7fc; --muted:#a2b4c9; --accent:#52f2ca; --accent-soft:#52f2ca17;
+  --mint:#74dfff; --mint-ink:#74dfff; --mint-soft:#74dfff17; --violet:#b89aff;
+  --warning:#ffd087; --danger:#ff8796; --focus:#9dfae4;
+  --tab:#123832; --sheet:var(--surface); --ink-on-tab:#c6fff2; --room-ink:#04231e;
+  --shadow:0 6px 22px #01040a35; --dialog-shadow:0 22px 60px #0009;
 }
-
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f4f3fa;
-  --surface: #ffffff;
-  --raised: #eeecfa;
-  --line: #dcddee;
-  --text: #1b2037;
-  --muted: #5d6379;
-  --accent: #5c46b3;
-  --accent-soft: #6d52d912;
-  --mint-ink: #087563;
-  --mint-soft: #087c6810;
-  --warning: #8f600b;
-  --danger: #b32246;
-  --focus: #5941ae;
-  --shadow: 0 6px 24px #37335b0a;
-  --dialog-shadow: 0 24px 68px #22214b26;
+:root[data-theme=light] {
+  color-scheme:light;
+  --bg:#eff4f8; --surface:#fff; --raised:#e7eef6; --line:#cad6e0;
+  --text:#112237; --muted:#4b6077; --accent:#006c58; --accent-soft:#00745a12;
+  --mint:#00648c; --mint-ink:#00648c; --mint-soft:#00648c0e; --violet:#7541c5;
+  --tab:#cdf7e9; --ink-on-tab:#044234; --room-ink:white;
+  --warning:#884400; --danger:#b32246; --focus:#006550;
+  --shadow:0 5px 16px #1736500e; --dialog-shadow:0 20px 66px #152c462e;
 }

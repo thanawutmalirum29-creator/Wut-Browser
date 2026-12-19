@@ -3,7 +3,7 @@
 .app-layout .shell[data-view=workspace] .rail,
 .app-layout .shell #workspace-empty,
 .app-layout #float-top,
-.app-layout #workspace-view .tab-tools .icon:not(#new-tab,#exit-tabs),
+.app-layout #workspace-view .tab-tools .icon:not(#new-tab,#exit-tabs,#pick-layout),
 .app-layout #pane-tabs button:first-child,
 .app-layout .shell #panes.single .pane .pane-head,
 .app-layout #address-form button[type=submit] { display:none }

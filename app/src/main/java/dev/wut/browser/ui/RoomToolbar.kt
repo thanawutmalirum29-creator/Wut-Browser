@@ -4,7 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -64,30 +65,35 @@ internal fun AddressBar(engine: BrowserEngine, th: Boolean, settings: () -> Unit
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, t("Forward","ถัดไป"), Modifier.size(21.dp))
             }
         }
-        val secure = tab?.cloud == null && compact != null && tab?.error == null && tab?.progress == 100
-        Icon(if (secure) Icons.Default.Lock else Icons.Default.Public,
-            if (secure) "HTTPS" else t("Website status","สถานะเว็บไซต์"), Modifier.size(15.dp),
-            tint = if (secure) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
-        if (!editing && compact != null) {
-            Box(Modifier.weight(1f).height(46.dp).clickable(onClickLabel = t("Edit full URL", "แก้ไขลิงก์เต็ม")) {
-                address = url
-                editing = true
-            }.padding(horizontal = 9.dp), contentAlignment = Alignment.CenterStart) {
-                Text(compact, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val colors = MaterialTheme.colorScheme
+        Row(Modifier.weight(1f).padding(vertical = 3.dp).clip(RoundedCornerShape(12.dp))
+            .background(colors.background).border(1.dp, if (editing) colors.primary else colors.outlineVariant, RoundedCornerShape(12.dp))
+            .padding(start = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            val secure = tab?.cloud == null && compact != null && tab?.error == null && tab?.progress == 100
+            Icon(if (secure) Icons.Default.Lock else Icons.Default.Public,
+                if (secure) "HTTPS" else t("Website status","สถานะเว็บไซต์"), Modifier.size(15.dp),
+                tint = if (secure) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!editing && compact != null) {
+                Box(Modifier.weight(1f).height(42.dp).clickable(onClickLabel = t("Edit full URL", "แก้ไขลิงก์เต็ม")) {
+                    address = url
+                    editing = true
+                }.padding(horizontal = 9.dp), contentAlignment = Alignment.CenterStart) {
+                    Text(compact, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            } else key(tab?.id, url) {
+                var hadFocus by remember { mutableStateOf(false) }
+                WutTextField(th, address, { address = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    .focusRequester(requester).onFocusChanged {
+                        if (it.hasFocus) hadFocus = true
+                        else if (hadFocus) editing = false
+                    }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                    onGo = {
+                        if (tab == null) engine.addTab(address) else engine.navigate(tab.id, address)
+                        focus.clearFocus()
+                        editing = false
+                    })
+                LaunchedEffect(editing) { if (editing) requester.requestFocus() }
             }
-        } else key(tab?.id, url) {
-            var hadFocus by remember { mutableStateOf(false) }
-            WutTextField(th, address, { address = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                .focusRequester(requester).onFocusChanged {
-                    if (it.hasFocus) hadFocus = true
-                    else if (hadFocus) editing = false
-                }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-                onGo = {
-                    if (tab == null) engine.addTab(address) else engine.navigate(tab.id, address)
-                    focus.clearFocus()
-                    editing = false
-                })
-            LaunchedEffect(editing) { if (editing) requester.requestFocus() }
         }
         if (editing) {
             IconButton({ focus.clearFocus(); editing = false }, Modifier.size(44.dp)) {
@@ -179,7 +185,8 @@ internal fun RoomBall(th: Boolean, deckHeight: Int, open: () -> Unit) {
                         if (height > 0) y = (y + delta.y / height).coerceIn(0f, 1f)
                     }
                 },
-            shape = CircleShape, color = MaterialTheme.colorScheme.primary, shadowElevation = 5.dp
+            shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary,
+            border = BorderStroke(2.dp, MaterialTheme.colorScheme.onPrimary), shadowElevation = 5.dp
         ) {
             Box(Modifier.fillMaxSize().clickable(role = Role.Button, onClick = open),
                 contentAlignment = Alignment.Center) {
@@ -203,24 +210,25 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .42f))
             .clickable(onClickLabel = close, onClick = dismiss))
-        Surface(Modifier.safeDrawingPadding().padding(12.dp).widthIn(max = 360.dp).fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp), tonalElevation = 4.dp, shadowElevation = 8.dp) {
+        Surface(Modifier.safeDrawingPadding().padding(12.dp).widthIn(max = 580.dp).fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, colors.outlineVariant), shadowElevation = 8.dp) {
             Column(Modifier.padding(12.dp).verticalScroll(rememberScrollState())) {
                 Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(t("Quick actions", "คำสั่งด่วน"), style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold)
                     }
+                    Text("$panes " + t("screens","จอ"), color = colors.primary, fontWeight = FontWeight.Bold)
                     IconButton(dismiss) { Icon(Icons.Default.Close, close) }
                 }
                 Spacer(Modifier.height(8.dp))
                 @Composable fun action(icon: ImageVector, title: String, enabled: Boolean = true,
-                                      game: Boolean = false, closeOnClick: Boolean = true, run: () -> Unit) {
+                                      closeOnClick: Boolean = true, run: () -> Unit) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(14.dp))
                         .clickable(enabled = enabled, role = Role.Button) { if (closeOnClick) dismiss(); run() }
                         .padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         val alpha = if (enabled) 1f else .38f
-                        val tint = if (game) colors.secondary else colors.primary
+                        val tint = colors.primary
                         Box(Modifier.size(36.dp).background(tint.copy(alpha = .12f * alpha), RoundedCornerShape(11.dp)),
                             contentAlignment = Alignment.Center) {
                             Icon(icon, null, Modifier.size(22.dp), tint = tint.copy(alpha = alpha))
@@ -229,7 +237,7 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                         Text(title, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface.copy(alpha = alpha))
                     }
                 }
-                Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHighest) {
+                Surface(shape = RoundedCornerShape(14.dp), color = colors.background, border = BorderStroke(1.dp, colors.outlineVariant)) {
                     Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
                         AdBlocking(th, compact = true)
                     }
@@ -264,14 +272,27 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                         dismissButton = { TextButton({ confirming = false }) { Text(t("Cancel", "ยกเลิก")) } })
                 }
                 heading(t("Game buttons · All game tabs ($gameTabs)", "ปุ่มเกม · ทุกแท็บเกม ($gameTabs)"))
-                RoomCommand.entries.forEach { item ->
-                    val icon = when (item) {
-                        RoomCommand.INVITE -> Icons.Default.MarkEmailUnread
-                        RoomCommand.START -> Icons.Default.PlayArrow
-                        RoomCommand.CONTINUE -> Icons.Default.SkipNext
-                        RoomCommand.REPLAY -> Icons.Default.Replay
+                RoomCommand.entries.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pair.forEach { item ->
+                            val icon = when (item) {
+                                RoomCommand.INVITE -> Icons.Default.MarkEmailUnread
+                                RoomCommand.START -> Icons.Default.PlayArrow
+                                RoomCommand.CONTINUE -> Icons.Default.SkipNext
+                                RoomCommand.REPLAY -> Icons.Default.Replay
+                            }
+                            val strong = item == RoomCommand.START
+                            Button(onClick = { dismiss(); command(item) }, enabled = gameTabs > 0,
+                                modifier = Modifier.weight(1f).heightIn(min = 60.dp), shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = if (strong) colors.primary else colors.surfaceVariant,
+                                    contentColor = if (strong) colors.onPrimary else colors.onSurface),
+                                contentPadding = PaddingValues(8.dp)) {
+                                Icon(icon, null, Modifier.size(20.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(item.label(th), fontSize = 14.sp)
+                            }
+                        }
                     }
-                    action(icon, item.label(th), gameTabs > 0, game = true) { command(item) }
                 }
                 if (lastResults != null) action(Icons.AutoMirrored.Filled.List,
                     t("Last command results", "ผลคำสั่งล่าสุด"), run = lastResults)

@@ -1,4 +1,4 @@
-:root { color-scheme:dark; font:14px/1.4 system-ui,sans-serif; color:#eff1ff; background:#0c0d15 }
+:root { color-scheme:dark; font:14px/1.4 system-ui,sans-serif; color:#f3f7fc; background:#080e18 }
 [hidden] { display:none !important }
 .wut-floating nav, .wut-floating aside, .wut-docked nav { display:none }
 #details header { display:flex; align-items:center; justify-content:space-between; gap:8px }
@@ -10,16 +10,16 @@
 body { margin:0; overflow:hidden }
 main { height:100dvh; display:grid; place-items:center; outline:none }
 main > video, #snapshot { pointer-events:none; display:block; object-fit:contain; width:100%; height:100%; min-width:0; min-height:0; touch-action:none; user-select:none }
-button,select { font:inherit; border:1px solid #ffffff2a; background:#202339ed; color:inherit; padding:6px 10px; border-radius:9px; cursor:pointer }
-button:hover,button:focus-visible { background:#464574 }
+button,select { font:inherit; border:1px solid #ffffff2a; background:#19273af5; color:inherit; padding:6px 10px; border-radius:9px; cursor:pointer }
+button:hover,button:focus-visible { background:#175049 }
 nav,aside { position:fixed; right:6px; top:6px }
 nav { display:flex; gap:4px; opacity:.8 }
 #signal { text-overflow:ellipsis; max-width:46vw; white-space:nowrap; overflow:hidden }
-aside { top:46px; max-width:calc(100vw - 42px); width:270px; max-height:calc(100dvh - 84px); overflow:auto; padding:14px; background:#17192bf7; border-radius:14px; display:grid; gap:10px }
+aside { top:46px; max-width:calc(100vw - 42px); width:270px; max-height:calc(100dvh - 84px); overflow:auto; padding:14px; background:#101a29f7; border-radius:14px; display:grid; gap:10px }
 output { white-space:pre-line; overflow-wrap:anywhere }
 label { display:flex; align-items:center; justify-content:space-between; gap:8px }
-section { position:absolute; text-align:center; max-width:min(92%,400px); background:#17192bf5; padding:14px; border-radius:16px }
-p,small { color:#bec2dd }
+section { position:absolute; text-align:center; max-width:min(92%,400px); background:#101a29f5; padding:14px; border-radius:16px }
+p,small { color:#a2b4c9 }
 #notice { color:#ffce7b }
 
 @media (max-height: 240px) {
@@ -58,8 +58,8 @@ main:focus-visible { box-shadow:inset 0 0 0 2px #abaaff }
 #smart-stream input[type=checkbox] { width:24px; margin-inline:8px; accent-color:#a99cff }
 #smart-stream .stream-quick { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-block:6px }
 #smart-stream button { min-height:42px; white-space:normal; overflow-wrap:anywhere; padding:5px }
-#smart-stream button:first-child { background:#493f86 }
-#smart-stream #stream-metrics { white-space:pre-line; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; font-size:12px; line-height:1.55; padding:8px; background:#101324; border-radius:8px }
+#smart-stream button:first-child { background:#185449 }
+#smart-stream #stream-metrics { white-space:pre-line; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; font-size:12px; line-height:1.55; padding:8px; background:#080e18; border-radius:8px }
 #smart-stream small { display:block; line-height:1.5; margin-bottom:4px }
 
 /* Narrow receivers must keep the advanced controls and close action reachable. */
@@ -68,10 +68,19 @@ main:focus-visible { box-shadow:inset 0 0 0 2px #abaaff }
   max-height:calc(100% - 12px); grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere;
 }
 .wut-docked #details :is(select,button,summary) { min-height:44px; box-sizing:border-box }
-.wut-docked #details header { position:sticky; top:-14px; background:#17192b; z-index:1 }
+.wut-docked #details header { position:sticky; top:-14px; background:#101a29; z-index:1 }
 @media(max-width:340px) {
   .wut-docked #details { padding:8px }
   .wut-docked #details header { top:-8px }
   .wut-docked #details label:has(select) { display:grid; grid-template-columns:minmax(0,1fr); gap:2px }
   .wut-docked #details select { width:100%; max-width:none }
 }
+
+/* Receiver controls stay outside the video and snapshot geometry. */
+#details, main > section { border:1px solid #2a3b50; box-shadow:0 14px 42px #0006 }
+#details header { color:#52f2ca; font-weight:700; padding-block:5px }
+#details label { padding-block:3px; color:#c7d6e8 }
+#details :is(select,button), #retry { min-height:44px; border-radius:10px }
+#retry { background:#52f2ca; color:#04231e; font-weight:700 }
+#smart-stream #stream-metrics { border-left:3px solid #74dfff }
+button:focus-visible,select:focus-visible { outline:2px solid #52f2ca; outline-offset:-2px }

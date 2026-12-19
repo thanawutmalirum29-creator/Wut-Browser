@@ -26,6 +26,7 @@ import dev.wut.browser.core.EngineChoice
 import dev.wut.browser.core.EngineRoute
 import dev.wut.browser.core.NetworkMode
 import dev.wut.browser.data.SessionStore
+import dev.wut.browser.ui.browserColors
 import dev.wut.browser.ui.BrowserMenuSheet
 import dev.wut.browser.ui.KeyboardSettings
 import dev.wut.browser.ui.SettingsGroup
@@ -41,11 +42,11 @@ import org.mozilla.geckoview.GeckoView
 
 @Composable
 internal fun NativeStartup() {
-    MaterialTheme(colorScheme = darkColorScheme()) {
+    MaterialTheme(colorScheme = browserColors(true)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                Text("Wut Browser", style = MaterialTheme.typography.headlineMedium)
+                Text("WUT BROWSER", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                 LinearProgressIndicator(Modifier.padding(20.dp))
             }
         }
@@ -142,12 +143,13 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
             else -> activity.moveTaskToBack(true)
         }
     }
-    MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFC8BBFF), surface = Color(0xFF191B26))) {
+    MaterialTheme(colorScheme = browserColors(true)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding()) {
                 if (!full) Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (engine == null) "Wut Browser" else "GeckoView", Modifier.weight(1f), maxLines = 1)
-                    TextButton({ cloud = true }, enabled = allowed == true) { Text("Native Cloud") }
+                    Text(if (engine == null) "WUT" else "WUT · GeckoView", Modifier.weight(1f), maxLines = 1,
+                        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                    FilledTonalButton({ cloud = true }, enabled = allowed == true) { Text("Native Cloud") }
                     TextButton({ settings = true }) {
                         Text(t("Settings","ตั้งค่า"))
                     }
@@ -222,7 +224,7 @@ private fun ColumnScope.GeckoBrowser(activity: MainActivity, engine: GeckoViewEn
         if (engine.ready) { address = url; activity.consumeIncomingUrl() }
     }
     if (engine.full == null) {
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp)) {
+        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp)) {
             engine.tabs.forEach { tab ->
                 key(tab.id) {
                     FilterChip(selected = tab.id == engine.selected, onClick = { engine.show(tab.id) }, label = {
@@ -240,7 +242,7 @@ private fun ColumnScope.GeckoBrowser(activity: MainActivity, engine: GeckoViewEn
             WutTextField(th, address, { address = it.take(8192) }, Modifier.weight(1f), enabled = engine.ready,
                 label = { Text("HTTPS") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                 onGo = { engine.navigate(address) })
-            TextButton({ engine.navigate(address) }, enabled = engine.ready) { Text(t("Go","ไป")) }
+            Button({ engine.navigate(address) }, enabled = engine.ready) { Text(t("Go","ไป")) }
         }
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             TextButton({ engine.navigate(address, new = true) }, enabled = engine.ready) { Text(t("+ Independent tab","+ แท็บแยก")) }

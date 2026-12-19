@@ -1,12 +1,4 @@
 /* Match BrowserScreen, RoomToolbar and the independent full-screen tab switcher. */
-:root[data-theme=dark] {
-  --surface:#191b26; --raised:#282b3a; --bg:#101118; --accent:#a494ff;
-  --mint:#65e1c5; --mint-ink:#65e1c5; --room-ink:#251458; --sheet:#191b26;
-}
-:root[data-theme=light] {
-  --surface:white; --accent:#6150bd; --mint:#087c68; --mint-ink:#087c68;
-  --room-ink:white; --sheet:white; --bg:#f4f3fa;
-}
 #room-layer { position:fixed; inset-inline:0; z-index:34; pointer-events:none; }
 #room-ball {
   position:absolute; top:6px; left:6px; border-radius:50%;

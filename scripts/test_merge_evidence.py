@@ -313,7 +313,7 @@ class MergeTests(unittest.TestCase):
         from unittest.mock import Mock
         for platform in m.DESKTOP:
             for publish, failed in ((False, False), (True, False), (False, True)):
-                message = "[publish-stable-v0.6.1] release" if publish else "fix"
+                message = "[publish-stable-v0.6.2] release" if publish else "fix"
                 (self.root / "event").write_text(json.dumps({"before": "base", "head_commit": {"message": message}}))
                 env = dict(GITHUB_EVENT_PATH="event", GITHUB_EVENT_NAME="push", GITHUB_SHA="main",
                            GITHUB_REPOSITORY=m.REPO, GITHUB_RUN_ID="5", GITHUB_RUN_ATTEMPT="1",

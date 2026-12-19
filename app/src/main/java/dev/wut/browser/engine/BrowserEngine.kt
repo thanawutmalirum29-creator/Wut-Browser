@@ -540,11 +540,18 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         displayPanes(valid, selectedId)
     }
 
-    private fun displayPanes(ids: List<String>, focus: String?) {
+    /** Overview reuses existing pages and leaves intentionally deferred tabs asleep. */
+    fun showAllScreens() {
+        if (!usable()) return
+        val ids = tabs.map { it.id }.filterNot { it in pendingPopups }
+        if (ids.isNotEmpty()) displayPanes(ids, selectedId, loadDeferred = false)
+    }
+
+    private fun displayPanes(ids: List<String>, focus: String?, loadDeferred: Boolean = true) {
         visibleIds = ids.toSet()
         selectedId = focus?.takeIf { it in visibleIds } ?: ids.first()
         syncLifecycle()
-        ids.forEach { loadTab(it, userRequested = true) }
+        ids.forEach { loadTab(it, userRequested = loadDeferred) }
         persistSoon()
     }
 
@@ -1544,8 +1551,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             ?: AdFilter.intercept(activity.applicationContext, request, AdFilter.enabled(activity), blockChallenge)
 
     private fun client(id: String) = object : WebViewClient() {
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-            filterRequest(request, (view as? WebsiteView)?.blockChallenge == true)
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+            val page = view as? WebsiteView
+            val response = filterRequest(request, page?.blockChallenge == true)
+            if (response == null) page?.traffic?.observe(request)
+            return response
+        }
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             if (views[id] !== view) return true
@@ -1676,6 +1687,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
             if (views[id] !== view) return
             val code = errorResponse.statusCode
+            (view as? WebsiteView)?.traffic?.error(code)
             val scope = if (request.isForMainFrame) NetworkFrameScope.MAIN_FRAME else NetworkFrameScope.RESOURCE_OR_UNKNOWN
             recordNetworkIssue(id, request.url.toString(), NetworkIssueKind.HTTP_STATUS, code, scope,
                 "The server returned HTTP $code. The response may contain the website's own error page. / เซิร์ฟเวอร์ตอบ HTTP $code โดยเนื้อหาอาจเป็นหน้าแจ้งข้อผิดพลาดของเว็บไซต์")

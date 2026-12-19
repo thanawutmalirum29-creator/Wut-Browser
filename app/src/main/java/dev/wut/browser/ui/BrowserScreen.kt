@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -82,8 +83,7 @@ import kotlin.math.roundToInt
 
 private val GameSizes = compositionLocalOf<Map<String,HostViewport>> { emptyMap() }
 
-private val Violet = Color(0xFFA494FF)
-private val Mint = Color(0xFF65E1C5)
+private val SwitcherAccent = Color(0xFF52F2CA)
 
 @Composable
 fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: DiagnosticsSampler) {
@@ -92,9 +92,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     fun t(en: String, thai: String) = if (th) thai else en
     val tablet = config.smallestScreenWidthDp >= 600
     val dark = when (engine.settings.theme) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
-    val colors = if (dark) darkColorScheme(primary = Violet, secondary = Mint,
-        background = Color(0xFF101118), surface = Color(0xFF191B26), surfaceVariant = Color(0xFF282B3A))
-    else lightColorScheme(primary = Color(0xFF6150BD), secondary = Color(0xFF087C68), background = Color(0xFFF4F3FA), surface = Color.White)
+    val colors = browserColors(dark)
     engine.startupFailureReason?.let { reason ->
         BackHandler { activity.finish() }
         MaterialTheme(colorScheme = colors) {
@@ -309,6 +307,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 Column(Modifier.fillMaxSize()) {
                     @Composable fun tabs() = TabStrip(engine, th, reducedEffects, appTabs, activeApp,
                         onApp = { activeApp = it },
+                        menu = { panel = "menu" }, split = { splitPicker = true },
                         onLongPress = { tabMenu = it },
                         onAdd = { newTabUrl = ""; newTabGame = false; newTab = true },
                         onExit = if (showTabs) activity::leaveFullscreen else null)
@@ -345,15 +344,15 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         CompositionLocalProvider(GameSizes provides gameSizes) {
                             SplitContent(engine, visible, enlarged, th, full, scanning = step != null, onReviewTouch = { if (reviewing) touched++ }, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                         }
-                        if (engine.tabs.isEmpty() && !full && !reviewing) {
-                            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Button({ openIndependent(WOLVESVILLE_URL, isGame = true) }) {
-                                    Text(t("Play Wolvesville", "เล่น Wolvesville"))
-                                }
-                                TextButton({ panel = "androidGames" }) {
-                                    Text(t("Android Game Manager", "จัดการเกม Android"))
-                                }
-                            }
+                        val startPage = visible.size == 1 && selected != null && selected.id in visible &&
+                            selected.url == BLANK_PAGE && selected.cloud == null && selected.openerTabId == null &&
+                            selected.error == null && selected.id !in engine.failedPendingTabIds &&
+                            engine.profileOperationStates[selected.profileId] == null
+                        if ((engine.tabs.isEmpty() || startPage) && activeApp == null && !full && !reviewing) {
+                            GameHub(th, play = { openIndependent(WOLVESVILLE_URL, isGame = true) },
+                                newTab = { newTabUrl = ""; newTabGame = false; newTab = true },
+                                games = { panel = "games" }, apps = { chooseApps = true }, cloud = { cloudPlay = true },
+                                manage = { panel = "androidGames" }, settings = { panel = "settings" })
                         }
                         val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
                         val receiver = engine.selectedReceiver()
@@ -571,13 +570,20 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         newTabUrl = game.url; newTabGame = true; newTab = true; panel = null
                     })
                     else -> Column(Modifier.fillMaxWidth().verticalScroll(menuScroll).padding(bottom = 20.dp)) {
-                        Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"),
-                            Modifier.padding(start = 4.dp, top = 12.dp), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        MenuRow(Icons.Default.Settings, t("Settings & updates", "ตั้งค่าและอัปเดต")) { panel = "settings" }
-                        MenuRow(Icons.Default.Person, t("Browser profiles", "โปรไฟล์เบราว์เซอร์")) { panel = "profiles" }
-                        MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }
-                        MenuRow(Icons.Default.Dashboard, "Workspace · Smart Multi-Screen") { panel = "workspace" }
+                        Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(t("Game hub", "ศูนย์เกม"), Modifier.weight(1f), fontWeight = FontWeight.SemiBold,
+                                color = colors.primary, fontSize = 18.sp)
+                            Text("${visible.size} / ${engine.tabs.size} " + t("screens", "จอ"), color = colors.onSurfaceVariant)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            HubAction(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ"), Modifier.weight(1f)) { panel = null; splitPicker = true }
+                            HubAction(Icons.Default.Dashboard, t("Workspaces","ชุดหน้าจอ"), Modifier.weight(1f)) { panel = "workspace" }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            HubAction(Icons.Default.Settings, t("Settings & updates","ตั้งค่าและอัปเดต"), Modifier.weight(1f)) { panel = "settings" }
+                            HubAction(Icons.Default.Person, t("Profiles","โปรไฟล์"), Modifier.weight(1f)) { panel = "profiles" }
+                        }
                         MenuHeading(t("Games", "เกม"))
                         MenuRow(Icons.Default.SportsEsports, t("Android Game Manager", "จัดการเกม Android")) {
                             panel = "androidGames"
@@ -710,7 +716,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
 @Composable
 private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean,
                      apps: List<SharedAppTab>, selectedApp: SharedAppTab?, onApp: (SharedAppTab?) -> Unit,
-                     onLongPress: (String) -> Unit,
+                     menu: () -> Unit, split: () -> Unit, onLongPress: (String) -> Unit,
                      onAdd: () -> Unit, onExit: (() -> Unit)? = null) {
     val list = rememberLazyListState()
     val index = if (selectedApp == null) engine.tabs.indexOfFirst { it.id == engine.selectedId }
@@ -721,21 +727,29 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
                 it.index == index && it.offset >= layout.viewportStartOffset && it.offset + it.size <= layout.viewportEndOffset
             }) list.scrollToItem(index)
     }
+    val colors = MaterialTheme.colorScheme
+    val wide = LocalConfiguration.current.screenWidthDp >= 600
     Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface), verticalAlignment = Alignment.CenterVertically) {
-        LazyRow(Modifier.weight(1f).height(48.dp), state = list, horizontalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp)) {
-            items(engine.tabs, key = { it.id }) { tab ->
+        if (wide && onExit == null) IconButton(menu, Modifier.size(44.dp)) {
+            Icon(Icons.Default.Menu, if (th) "เมนู" else "Menu", tint = colors.primary)
+        }
+        LazyRow(Modifier.weight(1f).height(48.dp), state = list, horizontalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)) {
+            itemsIndexed(engine.tabs, key = { _, tab -> tab.id }) { slot, tab ->
                 val profile = engine.profiles.find { it.id == tab.profileId }
                 val active = selectedApp == null && tab.id == engine.selectedId
-                Row(Modifier.widthIn(min = 100.dp, max = if (onExit != null) 138.dp else 190.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp))
-                    .background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                Row(Modifier.widthIn(min = 124.dp, max = if (onExit != null) 156.dp else 212.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp))
+                    .background(if (active) colors.primaryContainer else colors.background)
+                    .then(if (active) Modifier.border(1.dp, colors.primary, RoundedCornerShape(10.dp)) else Modifier)
                     .combinedClickable(onClick = { onApp(null); engine.selectTab(tab.id) }, onLongClick = { onLongPress(tab.id) }).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(6.dp).background(Color(profile?.colorArgb ?: 0xFF8576FF), CircleShape))
+                    ScreenNumber(slot + 1, active)
+                    Spacer(Modifier.width(5.dp))
+                    Box(Modifier.size(5.dp).background(Color(profile?.colorArgb ?: 0xFF52F2CA), CircleShape))
                     Spacer(Modifier.width(6.dp))
                     if (tab.pinned) Icon(Icons.Default.PushPin, if (th) "ปักหมุด" else "Pinned", Modifier.size(12.dp))
                     Column(Modifier.weight(1f, fill = false)) {
-                        Text(tab.displayTitle.ifEmpty { "Wut" }, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(tab.displayTitle.ifEmpty { "Wut" }, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text("${tab.cloud?.let { "☁ " + it.name } ?: "Local"} · ${profile?.name ?: tab.profileId}",
-                            fontSize = 9.sp, lineHeight = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 10.sp, lineHeight = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     if (tab.progress in 1..99) {
@@ -751,14 +765,26 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
             items(apps, key = { it.id }) { tab ->
                 val active = tab.id == selectedApp?.id
                 Column(Modifier.widthIn(min = 110.dp, max = 190.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp))
-                    .background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                    .background(if (active) colors.primaryContainer else colors.background)
+                    .then(if (active) Modifier.border(1.dp, colors.primary, RoundedCornerShape(10.dp)) else Modifier)
                     .clickable { onApp(tab) }.padding(horizontal=10.dp), verticalArrangement=Arrangement.Center) {
                     Text(tab.title, fontSize=12.sp, lineHeight=16.sp, maxLines=1, overflow=TextOverflow.Ellipsis)
                     Text("☁ " + tab.host.target.name, fontSize=10.sp, lineHeight=12.sp, maxLines=1, overflow=TextOverflow.Ellipsis)
                 }
             }
         }
-        IconButton(onClick = onAdd, Modifier.size(44.dp)) { Icon(Icons.Default.Add, if (th) "แท็บใหม่" else "New tab") }
+        if (onExit == null && engine.tabs.size > 1) {
+            FilledTonalButton(onClick = { onApp(null); engine.showAllScreens() },
+                shape = RoundedCornerShape(10.dp), contentPadding = PaddingValues(horizontal = 9.dp)) {
+                Icon(Icons.Default.GridView, if (th) "แสดงทุกจอ" else "Show all screens", Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text((if (wide) (if (th) "ทุกจอ " else "All ") else "") + engine.tabs.size)
+            }
+        }
+        if (onExit == null) IconButton({ onApp(null); split() }, Modifier.size(44.dp)) {
+            Icon(Icons.Default.VerticalSplit, if (th) "แบ่งหน้าจอ" else "Split view", tint = colors.primary)
+        }
+        FilledIconButton(onClick = onAdd, modifier = Modifier.size(42.dp).padding(2.dp), shape = RoundedCornerShape(10.dp)) { Icon(Icons.Default.Add, if (th) "แท็บใหม่" else "New tab") }
         if (onExit != null) IconButton(onClick = onExit, Modifier.size(44.dp)) {
             Icon(Icons.Default.CloseFullscreen, if (th) "ออกจากเต็มจอ" else "Exit full screen")
         }
@@ -778,6 +804,7 @@ internal fun BrowserMenuSheet(
         containerColor = MaterialTheme.colorScheme.surface) {
         BackHandler(enabled = nested, onBack = back)
         Column(Modifier.fillMaxWidth().fillMaxHeight(.92f)) {
+            Box(Modifier.fillMaxWidth().height(3.dp).background(MaterialTheme.colorScheme.primary))
             Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (nested) IconButton(onClick = back) {
@@ -799,13 +826,15 @@ internal fun BrowserMenuSheet(
 
 @Composable
 private fun MenuHeading(text: String) {
-    Text(text, Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp),
+    Text(text, Modifier.padding(start = 4.dp, top = 18.dp, bottom = 6.dp), fontWeight = FontWeight.Bold,
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }
 
 @Composable private fun MenuRow(icon: ImageVector, title: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled = enabled, onClick = onClick).padding(vertical = 10.dp, horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(22.dp), tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = .3f))
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp).heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(enabled = enabled, onClick = onClick).padding(vertical = 10.dp, horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(36.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)).padding(7.dp),
+            tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = .3f))
         Spacer(Modifier.width(14.dp)); Text(title, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .4f))
     }
 }
@@ -912,9 +941,10 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
     val operation = engine.profileOperationStates[tab.profileId]
     val profileSupported = engine.profiles.any { it.id == tab.profileId } &&
         (tab.profileId == DEFAULT_PROFILE || engine.multiProfileSupported)
-    Column(modifier.then(if (header) Modifier.border(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier)) {
-        if (header) Row(Modifier.fillMaxWidth().height(32.dp).background(MaterialTheme.colorScheme.surface).clickable { engine.selectTab(id) }, verticalAlignment = Alignment.CenterVertically) {
-            Text(tab.displayTitle, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp))
+    Column(modifier.then(if (header) Modifier.border(if (active) 2.dp else 1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier)) {
+        if (header) Row(Modifier.fillMaxWidth().height(36.dp).background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface).clickable { engine.selectTab(id) }.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            ScreenNumber(engine.tabs.indexOfFirst { it.id == id } + 1, active)
+            Text(tab.displayTitle, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp))
             IconButton(onClick = onChoose, Modifier.size(30.dp)) { Icon(Icons.Default.SwapHoriz, if (th) "เลือกแท็บ" else "Choose tab", Modifier.size(17.dp)) }
             IconButton(onClick = onExpand, Modifier.size(30.dp)) { Icon(Icons.Default.OpenInFull, if (th) "ขยาย" else "Expand", Modifier.size(16.dp)) }
         }
@@ -1019,7 +1049,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
                     if (maximumY > 0f) y = (y + delta.y / maximumY).coerceIn(0f, 1f)
                 }
             },
-            shape = CircleShape, color = Color(0xDD242334), border = BorderStroke(1.dp, Violet)) {
+            shape = CircleShape, color = Color(0xEE101A29), border = BorderStroke(1.dp, SwitcherAccent)) {
             // Keep the name and the click on one leaf. A merging parent
             // with a separate Text child exposes a non-actionable virtual label.
             Text(if (floating) index.toString() else "W",
@@ -1029,13 +1059,13 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
                     }
                     .semantics { if (floating) contentDescription = description }
                     .wrapContentSize(Alignment.Center),
-                color = Violet, fontWeight = FontWeight.Black, fontSize = 19.sp)
+                color = SwitcherAccent, fontWeight = FontWeight.Black, fontSize = 19.sp)
         }
         if (floating) return@BoxWithConstraints
         var drag by remember { mutableFloatStateOf(0f) }
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).width(100.dp).height(18.dp)
             .pointerInput(Unit) { detectHorizontalDragGestures(onDragStart = { drag=0f }, onDragEnd = { if (kotlin.math.abs(drag)>35) activity.switchTab(if (drag>0) -1 else 1) }) { change, amount -> change.consume(); drag += amount } }, contentAlignment = Alignment.Center) {
-            Box(Modifier.width(42.dp).height(3.dp).background(Violet.copy(alpha=.65f), CircleShape))
+            Box(Modifier.width(42.dp).height(3.dp).background(SwitcherAccent.copy(alpha=.65f), CircleShape))
         }
     }
 }
@@ -1098,7 +1128,12 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             t("Each tab starts with separate website data and its own session.", "ทุกแท็บมีข้อมูลเว็บไซต์และเซสชันของตัวเอง")
         else t("Update Android System WebView to create new independent tabs.", "อัปเดต Android System WebView เพื่อสร้างแท็บใหม่ที่มีโปรไฟล์อิสระ"), fontSize = 12.sp)
         @Composable fun source(target: CloudTarget?, label: String, enabled: Boolean, details: String = "") {
-            Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { machine = target },
+            val picked = selected?.id == target?.id
+            val palette = MaterialTheme.colorScheme
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(12.dp))
+                .background(if (picked) palette.primaryContainer else palette.surfaceVariant)
+                .border(1.dp, if (picked) palette.primary else palette.outlineVariant, RoundedCornerShape(12.dp))
+                .clickable(enabled = enabled) { machine = target }.padding(end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(selected?.id == target?.id, { machine = target }, enabled = enabled)
                 Column {
@@ -1278,20 +1313,51 @@ private fun WorkspacePanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> 
 
 @Composable private fun SplitPicker(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit, onWorkspace: () -> Unit) {
     var chosen by remember { mutableStateOf(engine.visibleIds.toList()) }
-    AlertDialog(onDismissRequest=onDismiss,title={Text(if(th) "แบ่งพื้นที่เล่น" else "Split your play space")},text={Column {
-        Text(if(th) "เลือกแล้ว ${chosen.size} แท็บ" else "${chosen.size} tabs selected", fontSize=12.sp)
-        TextButton(onClick = { chosen = if (chosen.size == engine.tabs.size) emptyList() else engine.tabs.map { it.id } }) {
-            Text(if (th) "เลือกทั้งหมด / ล้างการเลือก" else "Select all / clear")
-        }
-        LazyColumn(Modifier.heightIn(max=280.dp)) {items(engine.tabs,key={it.id}) {tab -> Row(Modifier.fillMaxWidth().clickable {chosen=if(tab.id in chosen)chosen-tab.id else chosen+tab.id},verticalAlignment=Alignment.CenterVertically) {
-            Checkbox(tab.id in chosen,{chosen=if(tab.id in chosen)chosen-tab.id else chosen+tab.id});Text(tab.displayTitle,maxLines=1,overflow=TextOverflow.Ellipsis)
-        } } }
-    }},confirmButton={TextButton(onClick={engine.setVisibleTabs(chosen);onDismiss()},enabled=chosen.isNotEmpty()) {Text(if(th) "แสดง" else "Show")}}, dismissButton = {
-        Row {
-            TextButton(onClick = onWorkspace) { Text("Workspace") }
-            TextButton(onClick = onDismiss) { Text(if (th) "ยกเลิก" else "Cancel") }
-        }
-    })
+    val colors = MaterialTheme.colorScheme
+    val ids = engine.tabs.map { it.id }
+    fun toggle(id: String) { chosen = if (id in chosen) chosen - id else chosen + id }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(if (th) "แบ่งหน้าจอ" else "Split view") },
+        text = {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 410.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                item {
+                    Text(if (th) "เลือกแล้ว ${chosen.size} จาก ${ids.size} จอ" else "${chosen.size} of ${ids.size} screens selected",
+                        color = colors.primary, fontWeight = FontWeight.SemiBold)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(1, 2, 4, 6, 8, 9, 12, 16).filter { it <= ids.size }.forEach { n ->
+                            val subset = ids.take(n)
+                            FilterChip(chosen == subset, { chosen = subset }, label = { Text(n.toString()) })
+                        }
+                        FilterChip(chosen.size == ids.size && ids.isNotEmpty(), { chosen = ids },
+                            enabled = ids.isNotEmpty(), label = { Text(if (th) "ทุกจอ" else "All") })
+                        TextButton({ chosen = emptyList() }) { Text(if (th) "ล้าง" else "Clear") }
+                    }
+                }
+                itemsIndexed(engine.tabs, key = { _, tab -> tab.id }) { slot, tab ->
+                    val checked = tab.id in chosen
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .background(if (checked) colors.primaryContainer else colors.surfaceVariant)
+                        .toggleable(checked, role = Role.Checkbox) { toggle(tab.id) }.padding(start = 10.dp, end = 6.dp)
+                        .heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ScreenNumber(slot + 1, checked)
+                        Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                            Text(tab.displayTitle.ifEmpty { "Wut" }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(tab.cloud?.name ?: "Local", color = colors.onSurfaceVariant, fontSize = 11.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Checkbox(checked, onCheckedChange = null)
+                    }
+                }
+            }
+        }, confirmButton = {
+            Button({ engine.setVisibleTabs(chosen); onDismiss() }, enabled = chosen.any { it in ids }) {
+                Text(if (th) "แสดง ${chosen.size} จอ" else "Show ${chosen.size}")
+            }
+        }, dismissButton = {
+            Row {
+                TextButton(onClick = onWorkspace) { Text(if (th) "ชุดหน้าจอ" else "Workspaces") }
+                TextButton(onClick = onDismiss) { Text(if (th) "ยกเลิก" else "Cancel") }
+            }
+        })
 }
 
 @Composable
@@ -1604,8 +1670,8 @@ internal fun SettingsScroll(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 internal fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+        color = MaterialTheme.colorScheme.surfaceContainerLow, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp), content = content)
     }
 }
 
@@ -1624,6 +1690,8 @@ private fun SettingsPanel(activity: MainActivity, engine: BrowserEngine, th: Boo
     val s = engine.settings
     SettingsScroll {
         SettingsGroup { AdBlocking(th) }
+        SettingsGroup { UpdateCenter(activity, engine, th) }
+        MenuHeading(t("Browser & input", "เบราว์เซอร์และการป้อนข้อมูล"))
         SettingsGroup { KeyboardSettings(th) }
         SettingsGroup {
             Text("Wut Browser ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)
@@ -1642,6 +1710,7 @@ private fun SettingsPanel(activity: MainActivity, engine: BrowserEngine, th: Boo
                 engine.updateSettings(s.copy(language = it))
             }
         }
+        MenuHeading(t("Game performance", "ประสิทธิภาพเกม"))
         SettingsGroup {
             Text(t("Resource mode","โหมดทรัพยากร"), style = MaterialTheme.typography.titleMedium)
             Toggle(t("Smart resource management", "จัดการทรัพยากรอัตโนมัติ"), s.smartResources) {
@@ -1689,9 +1758,6 @@ private fun SettingsPanel(activity: MainActivity, engine: BrowserEngine, th: Boo
             Text(t("Tabs & privacy","แท็บและความเป็นส่วนตัว"), style = MaterialTheme.typography.titleMedium)
             Toggle(t("Confirm before closing tabs","ยืนยันก่อนปิดแท็บ"),s.protectTabs){engine.updateSettings(s.copy(protectTabs=it))}
             Toggle(t("Allow third-party cookies","อนุญาตคุกกี้ของบุคคลที่สาม"),s.thirdPartyCookies){engine.updateSettings(s.copy(thirdPartyCookies=it))}
-        }
-        SettingsGroup {
-            UpdateCenter(activity, engine, th)
         }
         SettingsGroup {
             GamePerformanceEntry(activity, th)

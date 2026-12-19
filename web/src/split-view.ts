@@ -62,7 +62,24 @@ export function splitControls(current: () => Panes, focus: (id: string) => void)
         new Option((i + 1) + ' · ' + panes.get(id)!.querySelector('strong')!.textContent, id)));
     }
     if (panes.size > 1) second.selectedIndex = 1;
-    panel.showModal();
+    const choices = panel.querySelector<HTMLElement>('#screen-selector')!;
+    choices.replaceChildren();
+    for (const [i,id] of state.order.entries()) {
+      const pane = panes.get(id)!;
+      const entry = document.createElement('button');
+      const slot = document.createElement('b'), title = document.createElement('span');
+      slot.textContent = String(pane.dataset.sessionNumber || i + 1).padStart(2,'0');
+      title.textContent = pane.dataset.alias || pane.dataset.caption || pane.querySelector('strong')!.textContent;
+      entry.setAttribute('aria-pressed',String(!pane.hidden));
+      entry.append(slot,title);
+      entry.onclick = () => {
+        if (current() !== panes || !panes.has(id)) return show();
+        panel.close();
+        focus(id);
+      };
+      choices.append(entry);
+    }
+    if (!panel.open) panel.showModal();
   }
   for (const button of buttons) button.onclick = () => {
     const panes = current();

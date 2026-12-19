@@ -89,6 +89,7 @@ internal class HostedWebView(
 
     // Keep only the latest first-party server status for this document.
     // Never persist response bodies, URLs, credentials or arbitrary error text.
+    val traffic = dev.wut.browser.engine.WebRequestWindow()
     override var serverError: Int? = null
         private set
     private val handler = Handler(Looper.getMainLooper())
@@ -210,7 +211,7 @@ internal class HostedWebView(
                 if (view === this@HostedWebView.view) serverError = null
             }
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
-                if (view !== this@HostedWebView.view || errorResponse.statusCode !in 500..599) return
+                if (view !== this@HostedWebView.view || (errorResponse.statusCode != 429 && errorResponse.statusCode !in 500..599)) return
                 val site = view.url?.let { android.net.Uri.parse(it).host } ?: return
                 val host = request.url.host ?: return
                 fun wolves(name: String) = name == "wolvesville.com" || name.endsWith(".wolvesville.com")
@@ -229,8 +230,10 @@ internal class HostedWebView(
                     "text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(byteArrayOf()))
                 // Owned device tests can supply an HTTPS document only after
                 // the same address check as every other main-frame request.
-                return if (request.isForMainFrame) mainResponse?.invoke(target)
+                val response = if (request.isForMainFrame) mainResponse?.invoke(target)
                     else dev.wut.browser.engine.AdFilter.intercept(appContext, request, blockAds, blockChallenge)
+                if (response == null) traffic.observe(request)
+                return response
             }
 
             override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) = request.cancel()
