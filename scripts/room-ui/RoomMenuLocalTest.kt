@@ -50,6 +50,18 @@ class RoomMenuLocalTest {
         assertEquals("Not ready", RoomInspection(null, false).description(false))
     }
 
+    @Test fun quickActionsAvoidPaneControlsWithoutLosingTheSavedPosition() {
+        var headers by mutableStateOf(emptyList<androidx.compose.ui.geometry.Rect>())
+        ui.setContent { MaterialTheme { RoomBall(true, 0, headers) {} } }
+        fun bounds() = ui.onNodeWithContentDescription("คำสั่งด่วน ลากเพื่อย้าย")
+            .fetchSemanticsNode().boundsInRoot
+        val preferred = bounds()
+        ui.runOnIdle { headers = listOf(preferred) }
+        assertFalse(bounds().overlaps(preferred))
+        ui.runOnIdle { headers = emptyList() }
+        assertEquals(preferred, bounds())
+    }
+
     @Test fun dragTapAndSendOnlyOnExplicitClick() {
         val calls = mutableListOf<RoomCommand>()
         var shield = 0
@@ -59,7 +71,7 @@ class RoomMenuLocalTest {
                 Box(Modifier.fillMaxSize()) {
                     if (!open) RoomBall(true, 0) { open = true }
                     else RoomPanel(true, 1, 4, false, { open = false }, calls::add,
-                        { shield++ }, {}, {}, {})
+                        { shield++ }, {}, {}, {}, {}, null, {})
                 }
             }
         }
@@ -76,13 +88,13 @@ class RoomMenuLocalTest {
             ui.onNodeWithText("ปุ่มเกม · ทุกแท็บเกม (4)").assertIsDisplayed()
             ui.onNodeWithText("จอนี้").assertDoesNotExist()
             assertEquals(idx, calls.size)
-            ui.onNodeWithText(title).assertIsDisplayed().performTouchInput { click() }
+            ui.onNodeWithText(title).performScrollTo().assertIsDisplayed().performTouchInput { click() }
             ui.waitForIdle()
             assertEquals(RoomCommand.entries.take(idx + 1), calls)
             assertEquals(moved, ball().fetchSemanticsNode().boundsInRoot)
         }
         ball().performClick()
-        ui.onNodeWithText("Cloudflare · ขยายเพื่อแตะเอง").performClick()
+        ui.onNodeWithText("Cloudflare · ขยายเพื่อแตะเอง").performScrollTo().performClick()
         ui.waitForIdle()
         assertEquals(1, shield)
         assertEquals(4, calls.size)
@@ -98,11 +110,11 @@ class RoomMenuLocalTest {
             MaterialTheme {
                 Box(Modifier.size(320.dp, 250.dp)) {
                     RoomPanel(false, 0, 0, true, {}, { calls.add(it.name) }, {}, {},
-                        { calls.add("exit") }, { calls.add("menu") })
+                        { calls.add("exit") }, { calls.add("menu") }, {}, null, {})
                 }
             }
         }
-        ui.onNodeWithText("Start game").assertIsNotEnabled().performTouchInput { click() }
+        ui.onNodeWithText("Start game").performScrollTo().assertIsNotEnabled().performTouchInput { click() }
         ui.onNodeWithText("Menu").performScrollTo().assertIsDisplayed().performClick()
         ui.onNodeWithText("Exit full screen").performScrollTo().assertIsDisplayed().performClick()
         ui.waitForIdle()

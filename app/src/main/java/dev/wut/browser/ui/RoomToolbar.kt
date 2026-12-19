@@ -25,6 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -163,7 +166,7 @@ internal fun RoomDispatch.summary(command: RoomCommand, th: Boolean): String {
 }
 
 @Composable
-internal fun RoomBall(th: Boolean, deckHeight: Int, open: () -> Unit) {
+internal fun RoomBall(th: Boolean, deckHeight: Int, headers: Collection<Rect> = emptyList(), open: () -> Unit) {
     val context = LocalContext.current
     // Keep the older fullscreen tab switcher's position independent.
     val prefs = remember(context) { context.getSharedPreferences("wut-overlay", 0) }
@@ -171,11 +174,23 @@ internal fun RoomBall(th: Boolean, deckHeight: Int, open: () -> Unit) {
     var y by remember { mutableFloatStateOf(prefs.getFloat("room-y", .28f)) }
     val density = LocalDensity.current
     val size = 50.dp
-    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(6.dp)) {
+    var top by remember { mutableFloatStateOf(0f) }
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().padding(6.dp)
+        .onGloballyPositioned { top = it.boundsInRoot().top }) {
         val width = with(density) { (maxWidth - size).toPx() }.coerceAtLeast(0f)
         val height = (with(density) { (maxHeight - size).toPx() } - deckHeight).coerceAtLeast(0f)
         Surface(
-            modifier = Modifier.absoluteOffset { IntOffset((x * width).roundToInt(), (y * height).roundToInt()) }
+            modifier = Modifier.absoluteOffset {
+                // Avoid covering swap/expand controls, without overwriting the saved drag position.
+                val preferred = y * height
+                val button = size.toPx()
+                val gap = 4.dp.toPx()
+                val options = listOf(preferred) + headers.flatMap { listOf(it.top - top - button - gap, it.bottom - top + gap) }
+                val safe = options.filter { pos -> pos in 0f..height && headers.none {
+                    top + pos < it.bottom && top + pos + button > it.top
+                } }.minByOrNull { kotlin.math.abs(it - preferred) } ?: preferred
+                IntOffset((x * width).roundToInt(), safe.roundToInt())
+            }
                 .size(size).pointerInput(width, height) {
                     detectDragGestures(onDragEnd = {
                         prefs.edit().putFloat("room-x", x).putFloat("room-y", y).apply()

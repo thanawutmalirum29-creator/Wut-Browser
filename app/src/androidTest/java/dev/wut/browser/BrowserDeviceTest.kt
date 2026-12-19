@@ -85,32 +85,88 @@ class BrowserDeviceTest {
         assertTrue("Final encrypted session checkpoint completed", SessionStore(context).awaitIdle())
     }
 
+    // Local HTML only. Disable network access before assigning the allowed origin.
+    private fun game(body: String): String {
+        val id = main { engine.addTab(TEST_URL, isGame = true) }
+        ready(id)
+        val html = """<!doctype html><html><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+          <style>button{display:block;width:160px;height:60px}</style></head>
+          <body><script>window.taps = []</script>$body</body></html>"""
+        main {
+            val view = requireNotNull(engine.webView(id))
+            view.settings.blockNetworkLoads = true
+            view.loadDataWithBaseURL(WOLVESVILLE_URL, html, "text/html", "UTF-8", WOLVESVILLE_URL)
+        }
+        waitFor("Offline game fixture ready") {
+            main { engine.tab(id)?.url == WOLVESVILLE_URL && engine.tab(id)?.progress == 100 } &&
+                javascript(id, "Array.isArray(window.taps)") == "true"
+        }
+        return id
+    }
+
+    @Test fun startAndReplayReachSplitGamesWithoutHidingEitherPane() {
+        assumeTrue(main { engine.multiProfileSupported })
+        val ids = List(2) {
+            game("""<button>เชิญ</button><button onclick="taps.push(this.textContent);this.textContent='เล่นกับเพื่อนอีกครั้ง'">เริ่มเกม</button>""")
+        }
+        main { engine.setVisibleTabs(ids) }
+        waitFor("Both game surfaces are attached") {
+            main { ids.all { id ->
+                val page = engine.roomResident(id)
+                page != null && engine.roomReady(id, page) && !page.isLayoutRequested &&
+                    (page.parent as? android.view.View)?.let { it.width > 0 && it.height > 0 && !it.isLayoutRequested } == true
+            } }
+        }
+        val pages = main { ids.map { requireNotNull(engine.roomResident(it)) } }
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val ball = By.desc("คำสั่งด่วน ลากเพื่อย้าย")
+        val focus = main { engine.selectedId }
+        fun bounds() = pages.map { page ->
+            val rect = android.graphics.Rect()
+            (page.parent as? android.view.View)?.getGlobalVisibleRect(rect)
+            rect
+        }
+        val before = main {
+            // Only expose the browser's own buttons to UiAutomator, not the HTML labels.
+            pages.forEach { it.importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS }
+            bounds()
+        }
+        assertTrue(before.all { !it.isEmpty })
+        var moved = false
+        val observer = android.view.ViewTreeObserver.OnPreDrawListener {
+            if (engine.selectedId != focus || bounds() != before) moved = true
+            true
+        }
+        main { pages.first().rootView.viewTreeObserver.addOnPreDrawListener(observer) }
+        try {
+            val commands = listOf("เริ่มเกม", "เล่นกับเพื่อนอีกครั้ง")
+            for ((i, label) in commands.withIndex()) {
+                waitFor("Quick actions available") { device.hasObject(ball) }
+                device.findObject(ball).click()
+                waitFor("Command visible") { device.hasObject(By.text(label)) }
+                device.findObject(By.text(label)).click()
+                waitFor("Command completed on both tabs") {
+                    device.hasObject(ball) && ids.all { javascript(it, "taps.length") == (i + 1).toString() }
+                }
+                main {
+                    assertFalse("A pane moved or focus changed during $label", moved)
+                    assertEquals(ids, engine.visibleIds.toList())
+                    ids.forEachIndexed { index, id -> assertSame(pages[index], engine.roomResident(id)) }
+                }
+            }
+        } finally {
+            main { pages.first().rootView.viewTreeObserver.removeOnPreDrawListener(observer) }
+        }
+    }
+
     @Test fun roomButtonsReachHiddenAndSuspendedGamesWithoutSwitchingTabs() {
         lateinit var activity: MainActivity
         scenario.onActivity { activity = it }
         val actions = RoomActions(activity, engine)
         fun send(command: RoomCommand) = runBlocking {
             withContext(Dispatchers.Main) { actions.send(command) }
-        }
-        // Local HTML only. Disable network access before assigning the allowed origin.
-        fun game(body: String): String {
-            val id = main { engine.addTab(TEST_URL, isGame = true) }
-            ready(id)
-            val html = """<!doctype html><html><head><meta charset="utf-8">
-              <meta name="viewport" content="width=device-width,initial-scale=1">
-              <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
-              <style>button{display:block;width:160px;height:60px}</style></head>
-              <body><script>window.taps = []</script>$body</body></html>"""
-            main {
-                val view = requireNotNull(engine.webView(id))
-                view.settings.blockNetworkLoads = true
-                view.loadDataWithBaseURL(WOLVESVILLE_URL, html, "text/html", "UTF-8", WOLVESVILLE_URL)
-            }
-            waitFor("Offline game fixture ready") {
-                main { engine.tab(id)?.url == WOLVESVILLE_URL && engine.tab(id)?.progress == 100 } &&
-                    javascript(id, "Array.isArray(window.taps)") == "true"
-            }
-            return id
         }
         val invitation = """<div id="dialog" role="dialog"><h2>คำเชิญใหม่</h2>
             <button onclick="taps.push('cancel')">ยกเลิก</button>

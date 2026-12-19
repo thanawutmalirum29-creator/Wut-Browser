@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
 
-const image = process.argv[2] || 'wut-cloud-host:0.6.2'
+const image = process.argv[2] || 'wut-cloud-host:0.6.3'
 const root = fileURLToPath(new URL('../public/', import.meta.url))
 const profile = fileURLToPath(new URL('./container-seccomp.json', import.meta.url))
 const name = 'wut-smoke-' + randomUUID()

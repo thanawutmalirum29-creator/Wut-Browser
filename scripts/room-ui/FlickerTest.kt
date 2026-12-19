@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import android.content.Context
 import android.view.View
+import dev.wut.browser.host.HostViewport
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -51,7 +52,7 @@ class FlickerTest {
             Box(Modifier.width(360.dp).height(720.dp)) {
                 PaneGrid(ids, enlarged, .5f, .5f, {}, {}) { id ->
                     PaneSurface(true, 100, { context -> probes.getOrPut(id) { Probe(context) } },
-                        onDown = {}, enlarged = id == enlarged)
+                        onDown = {})
                 }
             }
         }
@@ -65,7 +66,7 @@ class FlickerTest {
                 assertEquals(360, frame.width)
                 assertEquals(720, frame.height)
                 assertTrue(view.scaleX > normal.getValue(id))
-                assertEquals(listOf(id), probes.filterValues { (it.parent as PaneFrame).enlarged }.keys.toList())
+                assertEquals(listOf(id), probes.filterValues { (it.parent as PaneFrame).width == 360 }.keys.toList())
             }
         }
         ui.runOnIdle { enlarged = null }
@@ -76,34 +77,47 @@ class FlickerTest {
         }
     }
 
-    @Test fun quickScanKeepsCanvasSizeAndReturnsToSlotWithoutReflow() {
-        var scan by mutableStateOf(false)
-        val view = Probe(org.robolectric.RuntimeEnvironment.getApplication())
+    @Test fun sevenPortraitGamesStayVisibleAtTheirOriginalResolution() {
+        val ids = List(7) { "tab$it" }
+        val probes = mutableMapOf<String, Probe>()
+        var count by mutableIntStateOf(7)
         ui.setContent {
-            val size = if (scan) Modifier.size(360.dp, 720.dp) else Modifier.size(174.dp, 202.dp)
-            Box(size) {
-                PaneSurface(true, 100, { view }, {}, enlarged = scan, scanning = scan)
+            Box(Modifier.size(360.dp, 520.dp)) {
+                PaneGrid(ids.take(count), null, .5f, .5f, {}, {}, gameAspect = .45f) { id ->
+                    Column {
+                        Spacer(Modifier.height(36.dp))
+                        PaneSurface(true, 100, { probes.getOrPut(id) { Probe(it) } }, {}, gameSize = HostViewport.game)
+                    }
+                }
             }
         }
-        val original = ui.runOnIdle { checkFit(view); Triple(view.width,view.height,view.sizes) }
-        repeat(3) {
-            ui.runOnIdle { scan = true }
-            ui.runOnIdle {
-                val frame = view.parent as PaneFrame
-                assertEquals(360, frame.width)
-                assertEquals(720, frame.height)
-                assertEquals(original, Triple(view.width,view.height,view.sizes))
-                assertEquals(view.scaleX, view.scaleY, .001f)
-                assertTrue(view.translationY > 0f)
-                assertEquals(720f, 2*view.translationY+view.height*view.scaleY, .1f)
+        fun checkGrid() = ui.runOnIdle {
+            val bounds = ids.map { id ->
+                val page = probes.getValue(id)
+                val frame = page.parent as PaneFrame
+                assertEquals(360, page.width)
+                assertEquals(800, page.height)
+                assertEquals(1, page.sizes)
+                if (id != ids.last()) assertEquals(0, page.detaches)
+                assertEquals(page.scaleX, page.scaleY, .001f)
+                assertTrue(page.width * page.scaleX >= 89f)
+                assertEquals(frame.width.toFloat(), page.width * page.scaleX + 2 * page.translationX, .01f)
+                assertEquals(frame.height.toFloat(), page.height * page.scaleY + 2 * page.translationY, .01f)
+                val rect = android.graphics.Rect()
+                assertTrue(frame.getGlobalVisibleRect(rect))
+                assertEquals(frame.width, rect.width())
+                assertEquals(frame.height, rect.height())
+                rect
             }
-            ui.runOnIdle { scan = false }
-            ui.runOnIdle {
-                checkFit(view)
-                assertEquals(original, Triple(view.width,view.height,view.sizes))
-                assertEquals(0, view.detaches)
-            }
+            assertEquals(listOf(90,90,90,90,120,120,120), bounds.map { it.width() })
+            assertEquals(2, bounds.map { it.top }.distinct().size)
+            bounds
         }
+        val original = checkGrid()
+        ui.runOnIdle { count = 6 }
+        ui.waitForIdle()
+        ui.runOnIdle { count = 7 }
+        assertEquals(original.take(6), checkGrid().take(6))
     }
 
     @Test fun resizeAndFocus() {

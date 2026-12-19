@@ -65,7 +65,7 @@ class MenuKeyboardLocalTest {
         val ticket = mutableStateOf("WUT2.local-one")
         val relay = mutableStateOf(false)
         ui.setContent {
-            MaterialTheme { SettingsScroll { HostInvitation(true, ticket.value, relay.value) } }
+            MaterialTheme { SettingsScroll { HostInvitation(true, ticket.value, relay.value, reusable = false) } }
         }
         ui.onNode(hasText("iPad", substring = true)).assertExists()
         ui.waitUntil(6000) { ui.onAllNodesWithContentDescription("QR").fetchSemanticsNodes().size == 1 }

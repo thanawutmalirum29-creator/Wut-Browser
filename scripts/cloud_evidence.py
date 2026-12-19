@@ -22,7 +22,7 @@ def release_workload(channel):
     from android_versions import VERSION, CODE
     require(channel == "stable", "Stable releases only")
     if (VERSION, CODE) in {("0.4.1", 17), ("0.4.2", 18), ("0.4.3", 19), ("0.4.4", 20), ("0.4.5", 21), ("0.4.6", 22),
-                          ("0.5.7", 33), ("0.5.9", 35)}:
+                          ("0.5.7", 33), ("0.5.9", 35), ("0.6.3", 39)}:
         return "smoke"
     return channel
 
@@ -170,7 +170,7 @@ def stage_image(evidence, main, output):
     import re
     from merge_evidence import digest, git
 
-    name = "wut-cloud-host-0.6.2.docker.tar.gz"
+    name = "wut-cloud-host-0.6.3.docker.tar.gz"
     require(evidence.run["head_sha"] == main and evidence.run["head_branch"] == "main" and
             evidence.run["event"] in ("push", "workflow_dispatch"), "Only a main image may be published")
     # Validate the export and restart from the same latest Host job.

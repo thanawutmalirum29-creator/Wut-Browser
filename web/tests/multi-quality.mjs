@@ -93,6 +93,7 @@ const held=async (num,text)=>{
   await menu.getByRole('button',{name:text,exact:true}).click()
 }
 const touch=async i=>{
+  await p.waitForFunction(i=>document.querySelector('.pane[data-session-number="'+i+'"] iframe').contentWindow.wutTab.roomReady(),i)
   const box=await pane(i).locator('iframe').boundingBox()
   const start=calls.length
   await p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
@@ -141,6 +142,34 @@ try {
     return a.right<=b.left || a.left>=b.right || a.bottom<=b.top || a.top>=b.bottom
   })),'the quick control avoids pane toolbars')
   console.log(engine,browser.version(),'8 × 324 × 720 under simulated high load')
+  // A final screenshot alone would miss selecting each tab and restoring the grid.
+  // Inspect real receivers, including two sleeping tabs, with no matching game button.
+  for (const [count,label] of [[8,'เริ่มเกม'],[6,'เล่นกับเพื่อนอีกครั้ง']]) {
+    if (count!==8) await split(count)
+    await p.waitForFunction(()=>[...document.querySelectorAll('.pane:not([hidden]) iframe')].every(f=>f.contentWindow.wutTab.roomReady()))
+    await p.evaluate(()=>{
+      const panes=[...document.querySelectorAll('#panes .pane')]
+      const before=panes.map(el=>el.hidden)
+      const changes=[]
+      const observer=new MutationObserver(records=>{
+        for(const r of records) if (r.target.hidden!==before[panes.indexOf(r.target)]) changes.push(r.target.dataset.sessionNumber)
+      })
+      observer.observe(document.querySelector('#panes'),{subtree:true,attributes:true,attributeFilter:['hidden']})
+      window.endRoomCheck=()=>{observer.disconnect();return changes}
+    })
+    const start=calls.length
+    await quick(label)
+    const result=p.locator('dialog.room-dialog[open] p')
+    await result.first().waitFor({timeout:18000})
+    assert.deepEqual(await p.evaluate(()=>window.endRoomCheck()),[],'no pane hidden or selected during '+label)
+    assert.equal(await result.count(),n)
+    assert.ok((await result.allTextContents()).every(line=>line.includes('ไม่พบปุ่มที่ยืนยันได้')),await result.allTextContents())
+    assert.equal(calls.slice(start).filter(c=>c.op==='control').length,0)
+    assert.equal(await p.locator('.room-sampling').count(),0)
+    await p.tap('dialog.room-dialog[open] header button')
+  }
+  await split(8)
+  console.log('game commands checked all receivers without changing the visible grid')
   for(const [width,height] of [[786,1180],[1180,786]]){
     await p.setViewportSize({width,height})
     for(const count of [1,2,4,6,8]){
@@ -214,7 +243,7 @@ try {
   await held(3,'ย้ายไปทางซ้าย')
   assert.equal(await pane(3).evaluate(el=>el.style.order),'1')
   await held(3,'ปักหมุด')
-  assert.match(await p.locator('#pane-tabs [data-tab-id]').first().innerText(),/3 · จอหลัก/)
+  assert.match(await p.locator('#pane-tabs [data-tab-id]').first().getAttribute('aria-label'),/3 · จอหลัก/)
   assert.match(await pane(3).locator('.tab-name').innerText(),/3 · จอหลัก/)
   await held(3,'เลิกปักหมุด')
   await held(3,'ย้ายไปทางขวา')

@@ -39,7 +39,7 @@ import kotlin.math.roundToInt
 
 internal data class RoomDispatch(val sent: Int, val awaitingJoin: Int, val total: Int, val unavailable: Int,
                                  val details: Map<String, RoomInspection> = emptyMap())
-internal data class RoomStep(val id: String, val number: Int, val total: Int)
+internal data class RoomStep(val number: Int, val total: Int)
 internal data class RoomInspection(val tapped: RoomTarget?, val inspected: Boolean,
                                    val manual: Boolean = false, val next: RoomTarget? = null)
 
@@ -144,7 +144,7 @@ internal class RoomActions(private val activity: Activity, private val engine: B
 
         val details = linkedMapOf<String, RoomInspection>()
         val dispatch = inspectInOrder(targets, ::active) { target, number ->
-            onStep(RoomStep(target.tab.id, number, targets.size))
+            onStep(RoomStep(number, targets.size))
             val tab = target.tab
             report?.put(tab.id, if (tab.state == TabLifecycle.Disconnected || tab.error != null)
                 GameHealth.OFFLINE else GameHealth.UNKNOWN)
@@ -172,11 +172,13 @@ internal class RoomActions(private val activity: Activity, private val engine: B
             } ?: return RoomInspection(null, false)
 
             suspend fun scan(window: Window) {
-                // Never sample a small tile while Compose is expanding the requested pane.
-                fun fullSize() = background || engine.visibleIds.size == 1 ||
-                    (view.parent as? PaneFrame)?.let { it.enlarged && !it.isLayoutRequested } == true
-                fun attached() = valid() && fullSize() && engine.roomResident(id) === view &&
-                    view.rootView === window.decorView && engine.roomReady(id, view)
+                // Inspect a visible WebView in its existing slot. Only detached tabs use
+                // a private display. Never move a sibling offscreen to obtain a frame.
+                fun attached() = valid() && engine.roomResident(id) === view &&
+                    view.rootView === window.decorView && engine.roomReady(id, view) &&
+                    (background || (view.parent as? PaneFrame)?.let {
+                        it.width > 0 && it.height > 0 && !it.isLayoutRequested
+                    } == true)
                 val ready = withTimeoutOrNull(if (target.resident == null) 15000L else 6000L) {
                     // Remove the overlay, finish layout and wait for the receiver's
                     // own current picture instead of tapping the image from before sleep.
@@ -365,7 +367,11 @@ internal class RoomActions(private val activity: Activity, private val engine: B
             touch(MotionEvent.ACTION_CANCEL)
             return null
         }
-        return stable.target.takeIf { touch(MotionEvent.ACTION_UP) }
+        if (!touch(MotionEvent.ACTION_UP)) return null
+        // Direct WebView input bypasses PaneFrame.dispatchTouchEvent. Repaint the
+        // complete scaled page after the transition, just as for a finger tap.
+        (view.parent as? PaneFrame)?.repaintSplit()
+        return stable.target
     }
 
     private suspend fun probe(view: WebView, command: RoomCommand, point: RoomPoint?): JSONArray? {

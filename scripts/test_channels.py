@@ -77,8 +77,10 @@ class Channels(unittest.TestCase):
             self.check_short_release("0.5.7")
         with patch("android_versions.VERSION", "0.5.9"), patch("android_versions.CODE", 35):
             self.check_short_release("0.5.9")
+        with patch("android_versions.VERSION", "0.6.3"), patch("android_versions.CODE", 39):
+            self.check_short_release("0.6.3")
         for version, code in (("0.5.6", 32), ("0.5.7", 34), ("0.5.8", 34),
-                              ("0.5.9", 34), ("0.5.9", 36), ("0.6.0", 36)):
+                              ("0.5.9", 34), ("0.5.9", 36), ("0.6.0", 36), ("0.6.3", 38), ("0.6.4", 40)):
             with patch("android_versions.VERSION", version), patch("android_versions.CODE", code):
                 with self.assertRaises(SystemExit):
                     require_release_measurements(self.short_report())
@@ -104,15 +106,15 @@ class Channels(unittest.TestCase):
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "smoke"), ("cloud", "stable")]:
-            pr = {"title": "[qualify-" + marker + "-v0.6.2] candidate", "head": {"repo": {"full_name": REPO}}}
+            pr = {"title": "[qualify-" + marker + "-v0.6.3] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")
-        for version, code in (("0.5.7", 33), ("0.5.8", 34), ("0.5.9", 35), ("0.5.9", 36), ("0.6.0", 36)):
+        for version, code in (("0.5.7", 33), ("0.5.8", 34), ("0.5.9", 35), ("0.6.3", 39), ("0.5.9", 36), ("0.6.0", 36), ("0.6.3", 38), ("0.6.4", 40)):
             with patch("android_versions.VERSION", version), patch("android_versions.CODE", code):
                 for tier in ("preview", "stable"):
                     policy = channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v{version}] ship"}})
-                    full = tier == "stable" and (version, code) not in {("0.5.7", 33), ("0.5.9", 35)}
+                    full = tier == "stable" and (version, code) not in {("0.5.7", 33), ("0.5.9", 35), ("0.6.3", 39)}
                     self.assertEqual(policy, "stable" if full else "smoke")
                     self.assertEqual(remaining(policy), [30, 60, 120] if full else [])
         with self.assertRaises(SystemExit):

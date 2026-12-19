@@ -45,7 +45,7 @@ dialog.room-dialog[open] { animation:none; }
 body:is(.gaming,.floating-tabs,.room-focus,.full-tabs) .shell #panes > .pane { grid-template-rows:minmax(0,1fr); }
 #panes .fixed-local { position:relative; overflow:hidden; }
 /* Keep the browsing context sized even while another tab is selected. */
-#panes .fixed-local[hidden] {
+#panes .fixed-local[hidden], #panes .room-sampling[hidden] {
   display:block !important; visibility:hidden; position:absolute; inset:0;
   pointer-events:none; contain:strict;
 }

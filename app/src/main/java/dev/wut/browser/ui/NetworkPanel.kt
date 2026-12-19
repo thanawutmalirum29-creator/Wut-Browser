@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.sp
 import dev.wut.browser.MainActivity
 import dev.wut.browser.core.*
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.engine.WebRequestWindow
 import dev.wut.browser.network.NetworkApplyStatus
 
 /** Event-driven status and an explicit, bounded probe. Opening this panel sends no network probe. */
@@ -74,6 +75,7 @@ internal fun NetworkPanel(activity: MainActivity, engine: BrowserEngine, th: Boo
             "Wut ใช้เส้นทางที่ Android กำหนดให้แอป การตรวจพบอินเทอร์เน็ตยังไม่ยืนยันว่าเข้าเกมแต่ละบริการได้"), fontSize = 12.sp)
 
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        VisibleLocalTraffic(engine, th)
         Text(t("Connection mode", "โหมดการเชื่อมต่อ"), fontWeight = FontWeight.SemiBold)
         NetworkOption(mode == NetworkMode.SYSTEM, t("Follow Android · default", "ตามการตั้งค่า Android · ค่าเริ่มต้น"), !applying) { mode = NetworkMode.SYSTEM }
         Text(t("Connect directly when no system proxy is configured; use Android's assigned VPN/proxy when present.",
@@ -220,6 +222,48 @@ private fun networkMessage(message: String, th: Boolean): String {
     return if (th) parts.last() else parts.first()
 }
 
+/** Read existing counters only. Never load, select or resume a tab for diagnostics. */
+@Composable private fun VisibleLocalTraffic(engine: BrowserEngine, th: Boolean) {
+    if (engine.visibleIds.size < 2) return
+    val meters = engine.tabs.mapIndexedNotNull { index, tab ->
+        if (tab.id !in engine.visibleIds) return@mapIndexedNotNull null
+        val page = engine.roomResident(tab.id) as? WebsiteView ?: return@mapIndexedNotNull null
+        (index + 1) to page.traffic
+    }
+    if (meters.isEmpty()) return
+    fun read() = meters.map { (number, meter) -> number to meter.totals() }
+    val screens by produceState(read(), meters) {
+        while (true) {
+            value = read()
+            kotlinx.coroutines.delay(1000)
+        }
+    }
+    SettingsGroup {
+        Text(if (th) "จอ Local ที่แสดง · 60 วินาทีล่าสุด" else "Visible Local screens · last 60 seconds",
+            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+        for ((number, totals) in screens) {
+            Text((if (th) "จอ " else "Screen ") + number.toString().padStart(2, '0') + " · " +
+                totals.requests + if (th) " คำขอ" else " requests", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text(totals.errors(th), fontSize = 12.sp)
+        }
+        if (screens.any { it.second.limited > 0 }) Text(
+            if (th) "พบ HTTP 429 รอก่อน แล้วลองใหม่ทีละจอ" else "HTTP 429 detected. Wait before retrying one screen.",
+            color = MaterialTheme.colorScheme.error)
+        Text(if (th) "นับทั้งหน้าและทรัพยากรย่อย อาจรวมแคช ไม่ครอบคลุม WebSocket และ Service Worker ทั้งหมด แม้ไม่พบข้อผิดพลาด เกมก็อาจหลุดได้"
+            else "Includes pages, resources and possibly cached loads. WebSocket and service worker failures may be missing even if a game disconnects.",
+            fontSize = 12.sp)
+    }
+}
+
+private fun WebRequestWindow.Totals.errors(th: Boolean): String = listOfNotNull(
+    "DNS $dns".takeIf { dns > 0 },
+    (if (th) "เชื่อมต่อไม่ได้ $connection" else "Connection $connection").takeIf { connection > 0 },
+    (if (th) "หมดเวลา $timeouts" else "Timeout $timeouts").takeIf { timeouts > 0 },
+    "TLS $tls".takeIf { tls > 0 },
+    "HTTP 429 × $limited".takeIf { limited > 0 },
+    "HTTP 5xx × $failures".takeIf { failures > 0 },
+).joinToString(" · ").ifEmpty { if (th) "ไม่พบข้อผิดพลาดกลุ่มนี้" else "No errors in these categories" }
+
 @Composable private fun NetworkIssues(engine: BrowserEngine, th: Boolean) {
     engine.selectedWebsite()?.traffic?.let { meter ->
         val totals by produceState(meter.totals(), meter) {
@@ -234,6 +278,7 @@ private fun networkMessage(message: String, th: Boolean): String {
             NetworkMetric(if (th) "คำขอที่ WebView พบ" else "WebView requests", totals.requests.toString())
             NetworkMetric(if (th) "หน้าหลัก / รายการย่อย" else "Main frame / subresources", "${totals.documents} / ${totals.resources}")
             NetworkMetric("HTTP 429 / 5xx", "${totals.limited} / ${totals.failures}")
+            if (engine.visibleIds.size == 1) Text(totals.errors(th), fontSize = 12.sp)
             Text(if (th) "อาจรวมแคชและไม่ครอบคลุม WebSocket หรือ Service Worker ตัวเลขนี้ใช้เทียบการโหลดของแต่ละแท็บ"
                 else "May include cached loads. WebSockets and service workers may be missing. Compare one tab at a time.",
                 fontSize = 12.sp)

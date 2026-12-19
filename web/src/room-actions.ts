@@ -222,13 +222,14 @@ export function roomActions(shell:Shell) {
   // As on Android, one gesture inspects a snapshot of tab identities. No delayed retries of input.
   async function inspect(command:string) {
     if (cancel) return;
-    const targets=games(), original=shell.current(), panes=shell.panes();
+    const targets=games().map(([id,pane])=>({id,pane,tab:receiver(pane)}));
+    const original=shell.current(), panes=shell.panes();
     if (!targets.length) return;
     shell.workspace();
     const progress=document.createElement('button');
     progress.className='room-progress';
     document.body.append(progress);
-    let stopped=false, active=original;
+    let stopped=false;
     const stop=()=>{stopped=true;};
     cancel=stop; progress.onclick=stop;
     const interrupt=(e:Event)=>{ if (e.target!==progress) stop(); };
@@ -238,14 +239,16 @@ export function roomActions(shell:Shell) {
     ball.hidden=true;
     results=[];
     try {
-      for (const [id,pane] of targets) {
-        if (stopped || panes!==shell.panes() || shell.current()!==active) break;
-        if (panes.get(id)!==pane) continue;
-        const tab=receiver(pane);
+      for (const {id,pane,tab} of targets) {
+        if (stopped || panes!==shell.panes() || shell.current()!==original) break;
+        if (panes.get(id)!==pane || tab!==receiver(pane)) continue;
         progress.textContent=tr('Checking','กำลังตรวจ')+' '+(results.length+1)+'/'+targets.length+' ×';
         if (!tab) { results.push(nameOf(pane)+' · '+tr('Not ready','ยังไม่พร้อม')); continue; }
-        active=id; shell.select(id);
-        const current=()=>!stopped && !document.hidden && shell.current()===id && shell.panes()===panes &&
+        // Selecting a tab would suspend every sibling. A hidden receiver can instead
+        // render in place outside grid flow until it supplies a fresh, ready frame.
+        const background=pane.hidden;
+        if (background) pane.classList.add('room-sampling');
+        const current=()=>!stopped && !document.hidden && shell.current()===original && shell.panes()===panes &&
           panes.get(id)===pane && tab===receiver(pane) && allowed(tab.info().url);
         try {
           for (let i=0;i<12 && current() && !tab.roomReady();i++) await wait(100);
@@ -287,12 +290,12 @@ export function roomActions(shell:Shell) {
           }
           results.push(nameOf(pane)+' · '+result);
         } catch { results.push(nameOf(pane)+' · '+tr('Not ready','ยังไม่พร้อม')); }
+        finally { if (background) pane.classList.remove('room-sampling'); }
       }
     } finally {
       document.removeEventListener('pointerdown',interrupt,true);
       document.removeEventListener('keydown',stop,true);
       document.removeEventListener('visibilitychange',stop);
-      if (shell.panes()===panes && shell.current()===active) shell.select(panes.has(original)?original:'');
       progress.remove(); cancel=undefined; ball.hidden=false;
       if (!stopped) report();
     }

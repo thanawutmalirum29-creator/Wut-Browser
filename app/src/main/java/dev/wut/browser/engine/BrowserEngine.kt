@@ -2,8 +2,10 @@ package dev.wut.browser.engine
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import dev.wut.browser.ui.PaneFrame
 import dev.wut.browser.ui.WebsiteView
 import dev.wut.browser.ui.ReceiverView
+import dev.wut.browser.core.isKnownGameUrl
 import dev.wut.browser.core.CloudTarget
 import dev.wut.browser.core.LocalQuality
 import dev.wut.browser.core.QualityScope
@@ -222,6 +224,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private var approvedResidents = 0
     private var customViewTabId: String? = null
     private val handler = Handler(Looper.getMainLooper())
+    private val gameStarts = GameStartQueue(handler)
     internal val fpsReport = FpsReport()
     private var foreground = true
     private var disposed = false
@@ -1315,6 +1318,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     fun onStart() {
         if (!foreground) fpsReport.lifecycle(true)
         foreground = true
+        gameStarts.paused = false
         syncLifecycle()
         if (usable()) {
             adaptiveManager.start()
@@ -1325,6 +1329,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         roomEpoch++
         if (foreground) fpsReport.lifecycle(false)
         foreground = false
+        gameStarts.paused = true
         refreshLocalQuality()
         views.values.filterIsInstance<ReceiverView>().forEach { it.setPaneVisible(false) }
         adaptiveManager.stop()
@@ -1492,7 +1497,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             update(record.id) { it.copy(state = if (foreground && record.id in visibleIds) TabLifecycle.Active else TabLifecycle.Background, error = null) }
             if (load) {
                 restoringTabIds = restoringTabIds + record.id
-                restoreNavigation(record.id, view, generation)
+                if (record.id in visibleIds && visibleIds.size > 1 && isKnownGameUrl(record.url)) {
+                    gameStarts.enqueue(record.id) { restoreNavigation(record.id, view, generation) }
+                } else restoreNavigation(record.id, view, generation)
             }
             view
         }.getOrElse {
@@ -1664,6 +1671,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
         override fun onPageCommitVisible(view: WebView, url: String?) {
             if (views[id] !== view) return
+            (view.parent as? PaneFrame)?.repaintSplit()
             clearMatchingMainFrame(id, url)
         }
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
@@ -1993,6 +2001,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun recordNetworkIssue(id: String, url: String?, kind: NetworkIssueKind, code: Int?, scope: NetworkFrameScope, detail: String) {
+        (views[id] as? WebsiteView)?.traffic?.networkError(kind)
         val origin = safeOrigin(url)
         val now = System.currentTimeMillis()
         val last = networkIssues.firstOrNull()
@@ -2053,6 +2062,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun cancelRestore(id: String) {
+        gameStarts.cancel(id)
         viewGenerations[id] = (viewGenerations[id] ?: 0L) + 1L
         pendingMainFrameUrls.remove(id)
         rejectedMainFrames.remove(id)

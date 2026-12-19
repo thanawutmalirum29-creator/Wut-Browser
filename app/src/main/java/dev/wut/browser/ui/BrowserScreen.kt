@@ -42,6 +42,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
@@ -81,7 +84,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private val GameSizes = compositionLocalOf<Map<String,HostViewport>> { emptyMap() }
+private val PaneHeaderHeight = 36.dp
 
 private val SwitcherAccent = Color(0xFF52F2CA)
 
@@ -237,7 +240,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
             val queue = result.filterValues { it == GameHealth.VERIFY }.keys.toList()
             when {
                 verify && queue.isNotEmpty() -> beginReview(queue, true)
-                result.isEmpty() -> beginReview(visible, false)
+                verify && result.isEmpty() -> beginReview(visible, false)
                 else -> report = result
             }
         }
@@ -337,13 +340,12 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         }
                     }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
-                        // Enlarge in place. Hidden tabs use their private display and
-                        // never replace the selected tab or change the saved split.
-                        val step = roomStep
-                        val enlarged = if (reviewing) selected?.id else step?.id?.takeIf { it in visible }
-                        CompositionLocalProvider(GameSizes provides gameSizes) {
-                            SplitContent(engine, visible, enlarged, th, full, scanning = step != null, onReviewTouch = { if (reviewing) touched++ }, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
-                        }
+                        // Only manual review changes the grid. Command progress is an overlay.
+                        val headers = remember(visible, full, reviewing) { mutableStateMapOf<String, Rect>() }
+                        SplitContent(engine, visible, if (reviewing) selected.id else null, th, full, gameSizes,
+                            onHeader = { id, bounds -> headers[id] = bounds },
+                            onReviewTouch = { touched++ }, onChoose = { chooserSlot = it },
+                            onExpand = { engine.setVisibleTabs(listOf(it)) })
                         val startPage = visible.size == 1 && selected != null && selected.id in visible &&
                             selected.url == BLANK_PAGE && selected.cloud == null && selected.openerTabId == null &&
                             selected.error == null && selected.id !in engine.failedPendingTabIds &&
@@ -371,13 +373,14 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                             }
                         }
                         if (!reviewing && activity.customView == null && !roomPanel) {
+                            val step = roomStep
                             if (step != null) {
                                 Surface(Modifier.align(Alignment.TopCenter), shape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp),
                                     color = MaterialTheme.colorScheme.inverseSurface) {
                                     Text(t("Checking", "กำลังตรวจ") + " ${step.number}/${step.total}",
                                         Modifier.padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp)
                                 }
-                            } else RoomBall(th, keyboardHeight) {
+                            } else RoomBall(th, keyboardHeight, headers.values) {
                                 focusManager.clearFocus()
                                 website?.dismissKeys()
                                 roomNotice.currentSnackbarData?.dismiss()
@@ -856,17 +859,32 @@ private fun MenuHeading(text: String) {
 }
 
 @Composable
-private fun SplitContent(engine: BrowserEngine, ids: List<String>, review: String?, th: Boolean, gaming: Boolean, scanning: Boolean, onReviewTouch: () -> Unit, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
-    PaneGrid(ids, review, engine.splitRatio, engine.rowRatio, { engine.splitRatio = it }, { engine.rowRatio = it }) { id ->
-        WebPane(engine, id, th, !gaming && ids.size > 1 && review != id, review == id, Modifier.fillMaxSize(),
-            { onChoose(ids.indexOf(id)) }, { onExpand(id) }, onReviewTouch, scanning && review == id)
+private fun SplitContent(engine: BrowserEngine, ids: List<String>, review: String?, th: Boolean, gaming: Boolean,
+    gameSizes: Map<String, HostViewport>, onHeader: (String, Rect) -> Unit,
+    onReviewTouch: () -> Unit, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
+    val context = LocalContext.current
+    val sizes = ids.associateWith { id ->
+        val tab = engine.tab(id)
+        if (tab == null || tab.cloud != null) null else gameSizes[id] ?: remember(id, tab.url) {
+            val choice = context.getSharedPreferences("host-setup", 0).getString("size-$id", null)
+            HostViewport.presets.find { "${it.width}x${it.height}" == choice }
+                ?: HostViewport.game.takeIf { isKnownGameUrl(tab.url) }
+        }
+    }
+    val portrait = ids.size > 4 && sizes.values.all { it != null && it.height > it.width }
+    val aspect = if (portrait) sizes.values.filterNotNull().minOf { it.width.toFloat() / it.height } else null
+    PaneGrid(ids, review, engine.splitRatio, engine.rowRatio, { engine.splitRatio = it }, { engine.rowRatio = it },
+        gameAspect = aspect, headers = !gaming) { id ->
+        WebPane(engine, id, th, !gaming && ids.size > 1 && review != id, review == id, sizes[id],
+            { onHeader(id, it) }, { onChoose(ids.indexOf(id)) }, { onExpand(id) }, onReviewTouch)
     }
 }
 
 /** Change placement, not the AndroidView parent. Keep the other panes measured during manual review. */
 @Composable
 internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio: Float,
-    setRatio: (Float) -> Unit, setRows: (Float) -> Unit, pane: @Composable (String) -> Unit) {
+    setRatio: (Float) -> Unit, setRows: (Float) -> Unit, gameAspect: Float? = null,
+    headers: Boolean = true, pane: @Composable (String) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
         val w = constraints.maxWidth
         val h = constraints.maxHeight
@@ -874,12 +892,23 @@ internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio
         val landscape = w > h
         val vertical = n == 4 || n == 2 && landscape
         val horizontal = n == 4 || n == 2 && !landscape
-        val gap = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
+        val density = LocalDensity.current
+        val gap = with(density) { 12.dp.roundToPx() }
         val dx = if (vertical) minOf(w, gap) else 0
         val dy = if (horizontal) minOf(h, gap) else 0
         val x = ((w - dx) * ratio).roundToInt()
         val y = ((h - dy) * (if (n == 4) rowRatio else ratio)).roundToInt()
-        val columns = if (n == 4) 2 else if (n == 2) (if (landscape) 2 else 1)
+        // Fit the largest complete game, accounting for the header on every row.
+        // A 360 × 520 dp grid of seven phones fits 4 + 3 instead of 3 + 3 + 1.
+        val adaptive = gameAspect != null && n > 4
+        val columns = if (adaptive) {
+            val header = if (headers) with(density) { PaneHeaderHeight.roundToPx() } else 0
+            val limit = if (headers) with(density) { w / 90.dp.roundToPx() }.coerceIn(1, n) else n
+            (1..limit).maxBy { cols ->
+                val rows = (n + cols - 1) / cols
+                minOf(w.toFloat() / cols, (h.toFloat() / rows - header) * requireNotNull(gameAspect))
+            }
+        } else if (n == 4) 2 else if (n == 2) (if (landscape) 2 else 1)
             else kotlin.math.ceil(kotlin.math.sqrt(n * if (landscape) 1.5 else 0.7)).toInt().coerceAtLeast(1)
         val rows = (n + columns - 1) / columns
         val reviewing = review in ids
@@ -893,9 +922,11 @@ internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio
             }
         }) { children, _ ->
             val positions = ids.mapIndexed { i, id ->
-                val c = i % columns
-                val r = i / columns
-                val count = minOf(n - r * columns, columns)
+                // Distribute spare slots across game rows, preserving tab order.
+                val r = if (adaptive) i * rows / n else i / columns
+                fun start(row: Int) = if (adaptive) (row * n + rows - 1) / rows else minOf(row * columns, n)
+                val c = i - start(r)
+                val count = start(r + 1) - start(r)
                 val left = if (vertical && c > 0) x + dx else w * c / count
                 val top = if (horizontal && r > 0) y + dy else h * r / rows
                 val right = if (vertical && c == 0) x else w * (c + 1) / count
@@ -926,13 +957,11 @@ internal fun PaneGrid(ids: List<String>, review: String?, ratio: Float, rowRatio
 /** Keep loading chrome out of the measured viewport, including on a single screen. */
 @Composable
 internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.Context) -> android.view.View?,
-    onDown: () -> Unit, enlarged: Boolean = false, scanning: Boolean = false, gameSize: HostViewport? = null) {
+    onDown: () -> Unit, gameSize: HostViewport? = null) {
     val down by rememberUpdatedState(onDown)
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { PaneFrame(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
             frame.split = split
-            frame.enlarged = enlarged
-            frame.scanning = scanning
             frame.gameSize = gameSize
             val view = page(frame.context)
             if (view != null && view.parent !== frame) {
@@ -949,7 +978,8 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
     }
 }
 
-@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, enlarged: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit, onReviewTouch: () -> Unit, scanning: Boolean) {
+@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, enlarged: Boolean,
+    gameSize: HostViewport?, onHeader: (Rect) -> Unit, onChoose: () -> Unit, onExpand: () -> Unit, onReviewTouch: () -> Unit) {
     val tab = engine.tab(id) ?: return
     val active = engine.selectedId == id
     val pending = id in engine.pendingTabIds
@@ -957,8 +987,9 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
     val operation = engine.profileOperationStates[tab.profileId]
     val profileSupported = engine.profiles.any { it.id == tab.profileId } &&
         (tab.profileId == DEFAULT_PROFILE || engine.multiProfileSupported)
-    Column(modifier.then(if (header) Modifier.border(if (active) 2.dp else 1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier)) {
-        if (header) Row(Modifier.fillMaxWidth().height(36.dp).background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface).clickable { engine.selectTab(id) }.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxSize().then(if (header) Modifier.border(if (active) 2.dp else 1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier)) {
+        if (header) Row(Modifier.fillMaxWidth().height(PaneHeaderHeight)
+            .onGloballyPositioned { onHeader(it.boundsInRoot()) }.background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface).clickable { engine.selectTab(id) }.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             ScreenNumber(engine.tabs.indexOfFirst { it.id == id } + 1, active)
             Text(tab.displayTitle, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp))
             IconButton(onClick = onChoose, Modifier.size(30.dp)) { Icon(Icons.Default.SwapHoriz, if (th) "เลือกแท็บ" else "Choose tab", Modifier.size(17.dp)) }
@@ -969,15 +1000,7 @@ internal fun PaneSurface(split: Boolean, progress: Int, page: (android.content.C
                 engine.cancelRoomGesture()
                 if (enlarged) onReviewTouch()
                 if (engine.selectedId != id) engine.selectTab(id)
-            }, enlarged = enlarged, scanning = scanning,
-                gameSize = if (tab.cloud != null) null else GameSizes.current[id] ?: run {
-                    val context = LocalContext.current
-                    remember(id,tab.url) {
-                        val choice = context.getSharedPreferences("host-setup",0).getString("size-$id",null)
-                        HostViewport.presets.find { "${it.width}x${it.height}" == choice }
-                            ?: HostViewport.game.takeIf { isKnownGameUrl(tab.url) }
-                    }
-                })
+            }, gameSize = gameSize)
             if (operation != null) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(20.dp)) {
                     Text(operation.profileName, fontWeight = FontWeight.SemiBold)

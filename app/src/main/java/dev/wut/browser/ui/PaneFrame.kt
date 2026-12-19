@@ -11,16 +11,7 @@ import kotlin.math.roundToInt
  * through the inverse scale. Ordinary pages can still follow their own slot.
  */
 internal class PaneFrame(context: Context) : FrameLayout(context) {
-    var enlarged = false
     var gameSize: HostViewport? = null
-        set(value) {
-            if (field == value) return
-            field = value
-            requestLayout()
-        }
-    // Command scans last only a few frames. Keep the last laid-out page dimensions
-    // so an automatic enlargement never makes a game rebuild its canvas twice.
-    var scanning = false
         set(value) {
             if (field == value) return
             field = value
@@ -47,13 +38,6 @@ internal class PaneFrame(context: Context) : FrameLayout(context) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             return
         }
-        val page = getChildAt(0)
-        if (scanning && page.width > 0 && page.height > 0) {
-            page.measure(MeasureSpec.makeMeasureSpec(page.width, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(page.height, MeasureSpec.EXACTLY))
-            setMeasuredDimension(width, height)
-            return
-        }
         val density = resources.displayMetrics.density
         // Bound the long edge on very thin splits so the compositor stays small.
         val factor = minOf(360f * density / minOf(width, height),
@@ -71,7 +55,7 @@ internal class PaneFrame(context: Context) : FrameLayout(context) {
         page.pivotY = 0f
         val sx = if (w > 0) width.toFloat() / w else 1f
         val sy = if (h > 0) height.toFloat() / h else 1f
-        val fit = gameSize != null || (scanning && split)
+        val fit = gameSize != null
         page.scaleX = if (fit) minOf(sx, sy) else sx
         page.scaleY = if (fit) minOf(sx, sy) else sy
         page.translationX = if (fit) (width - w * page.scaleX) / 2f else 0f
@@ -89,7 +73,8 @@ internal class PaneFrame(context: Context) : FrameLayout(context) {
         }
     }
 
-    private fun repaintSplit() {
+    fun repaintSplit() {
+        if (!split || !isAttachedToWindow) return
         removeCallbacks(repaint)
         getChildAt(0)?.postInvalidateOnAnimation()
         postDelayed(repaint, 320L)
@@ -97,7 +82,7 @@ internal class PaneFrame(context: Context) : FrameLayout(context) {
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         val handled = super.dispatchTouchEvent(event)
-        if (split && handled && event.actionMasked == MotionEvent.ACTION_UP) repaintSplit()
+        if (handled && event.actionMasked == MotionEvent.ACTION_UP) repaintSplit()
         return handled
     }
 
