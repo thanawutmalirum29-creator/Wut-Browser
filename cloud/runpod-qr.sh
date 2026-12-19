@@ -15,7 +15,7 @@ rev=$1
 repo=$root/$rev
 account=wut-pod
 export DEBIAN_FRONTEND=noninteractive
-echo '[1/4] ตรวจ Linux และบัญชีสำหรับ Chromium'
+echo '[1/4] ตรวจ Linux และบัญชีสำหรับ Wut'
 if ! command -v git >/dev/null || ! command -v xz >/dev/null || ! command -v setpriv >/dev/null || ! command -v useradd >/dev/null; then
   apt-get update
   apt-get install -y --no-install-recommends ca-certificates git xz-utils util-linux passwd
@@ -25,9 +25,13 @@ if ! id "$account" >/dev/null 2>&1; then
 fi
 [[ $(id -u "$account") != 0 && $(getent passwd "$account" | cut -d: -f6) == /var/lib/wut-pod ]] || fail 'บัญชี wut-pod ถูกใช้อยู่'
 as_host=(setpriv --reuid="$account" --regid="$(id -g "$account")" --clear-groups --no-new-privs)
-# The Playwright build requires unprivileged user namespaces. Check before large downloads.
-"${as_host[@]}" unshare --user --map-root-user true ||
-  fail 'Pod นี้ไม่อนุญาต user namespaces สำหรับ Chromium sandbox หยุดก่อนดาวน์โหลด ไม่ต้องเปิดพอร์ตเพิ่ม'
+# RunPod container policy can block Chromium user namespaces. Use a
+# browser with its own content sandbox instead of changing Pod permissions.
+engine=chromium
+if ! "${as_host[@]}" unshare --user --map-root-user true 2>/dev/null; then
+  engine=firefox
+  echo 'Pod จำกัด user namespaces เลือก Firefox สำหรับ Wut'
+fi
 install -d -m 0755 "$root"
 echo '[2/4] ตรวจ Node.js และ Wut Browser'
 if [[ ! -x $root/node/bin/node ]]; then
@@ -53,22 +57,29 @@ if [[ ! -d $repo ]]; then
 fi
 cd "$repo"
 [[ $(git rev-parse HEAD) == "$rev" ]] && git diff --quiet HEAD -- || fail 'ซอร์ส Wut ไม่ตรงกับรุ่นที่เลือก'
-echo '[3/4] ตรวจ Chromium และไลบรารี'
-if [[ ! -f .pod-ready ]]; then
+echo "[3/4] ตรวจ $engine และไลบรารี"
+if [[ ! -f .pod-ready-$engine ]]; then
   for dir in desktop cloud/public; do
     npm --prefix "$dir" ci --omit=dev --ignore-scripts --no-audit --no-fund
   done
-  node desktop/node_modules/playwright-core/cli.js install --no-shell chromium
-  chrome=$(cd desktop && node -p 'require("playwright-core").chromium.executablePath()')
-  if ldd "$chrome" | grep 'not found' >/dev/null; then
-    node desktop/node_modules/playwright-core/cli.js install-deps chromium
+  cli=desktop/node_modules/playwright-core/cli.js
+  if [[ $engine == firefox ]]; then
+    node "$cli" install-deps firefox
+    node "$cli" install firefox
+  else
+    node "$cli" install --no-shell chromium
+    chrome=$(cd desktop && node -p 'require("playwright-core").chromium.executablePath()')
+    if ldd "$chrome" | grep 'not found' >/dev/null; then
+      node "$cli" install-deps chromium
+    fi
   fi
   chmod -R a+rX "$PLAYWRIGHT_BROWSERS_PATH"
-  touch .pod-ready
+  touch ".pod-ready-$engine"
 fi
-echo '[4/4] ตรวจ Chromium sandbox และ Wut Relay'
+echo "[4/4] ทดสอบเปิด $engine จับภาพ และตรวจ Wut Relay"
 png=$(mktemp /workspace/Wut-QR-XXXXXXXX.png)
 trap 'unlink "$png" 2>/dev/null || true' EXIT
 "${as_host[@]}" \
-  env -i HOME=/var/lib/wut-pod PATH="$PATH" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" \
-  node desktop/host/runpod-qr.mjs "$png" 3>"$png" 9>&- </dev/null
+  env -i HTTPS_PROXY="${HTTPS_PROXY:-${https_proxy:-}}" NO_PROXY="${NO_PROXY:-${no_proxy:-}}" \
+  WUT_POD_BROWSER="$engine" HOME=/var/lib/wut-pod PATH="$PATH" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" \
+  node --use-system-ca --use-env-proxy desktop/host/runpod-qr.mjs "$png" 3>"$png" 9>&- </dev/null

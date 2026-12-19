@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { setTimeout as delay } from 'node:timers/promises'
 import { crc32, deflateSync } from 'node:zlib'
 import qrcode from 'qrcode-generator'
-import { chromium } from 'playwright-core'
+import { chromium, firefox } from 'playwright-core'
 import { startHost } from './index.mjs'
 import { state } from '../supervisor/state.cjs'
 import { call, parseCode, PeerRejection } from './peer.mjs'
@@ -67,7 +67,8 @@ const controller = new AbortController()
 const store = state(root)
 store.set(true)
 const owner = {store, revision:store.intent()}
-process.env.WUT_CHROMIUM ||= chromium.executablePath()
+const engine = process.env.WUT_POD_BROWSER === 'firefox' ? firefox : chromium
+process.env.WUT_CHROMIUM = engine.executablePath()
 let stop, closing = false
 function exit() {
   if (closing) return
@@ -81,7 +82,7 @@ async function finish() {
   rmSync(root, {recursive:true,force:true})
 }
 for (const signal of ['SIGTERM','SIGINT','SIGHUP']) process.on(signal, exit)
-let stage = 'Chromium sandbox / พอร์ตภายใน 49637'
+let stage = engine.name() + ' / พอร์ตภายใน 49637'
 try {
   stop = await startHost({directory:join(root,'machine'), networkFile, owner,
     report() {}, signal:controller.signal})

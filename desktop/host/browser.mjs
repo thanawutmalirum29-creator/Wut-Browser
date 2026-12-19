@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { chromium } from 'playwright-core'
+import { chromium, firefox } from 'playwright-core'
 import { browserOptions, tunnel, website } from './egress.mjs'
 import { startSender } from './sender.mjs'
 import { captureLifetime } from './capture-lifetime.mjs'
@@ -28,6 +28,34 @@ function viewport(height, view) {
   return { width, height: rows }
 }
 const load = { waitUntil: 'commit', timeout: 15000 }
+
+// Only the RunPod launcher selects Firefox. Keep CONNECT filtering and
+// separate profiles; avoid direct WebRTC, DNS prefetch and local proxy bypass.
+const useFirefox = process.env.WUT_POD_BROWSER === 'firefox'
+function launch(home, executablePath, proxy, options) {
+  const profile = join(home, 'data')
+  if (!useFirefox) return chromium.launchPersistentContext(profile, {
+    ...browserOptions(executablePath, home, proxy), ...options
+  })
+  return firefox.launchPersistentContext(profile, {
+    executablePath, headless: true, timeout: 20000,
+    env: { HOME: home, LANG: 'C.UTF-8', PATH: process.env.PATH },
+    proxy: { server: proxy.origin },
+    firefoxUserPrefs: {
+      'network.proxy.allow_hijacking_localhost': true,
+      'network.dns.disablePrefetch': true,
+      'network.prefetch-next': false,
+      'network.http.speculative-parallel-limit': 0,
+      'media.peerconnection.enabled': false,
+      'permissions.default.camera': 2,
+      'permissions.default.microphone': 2,
+      'permissions.default.geo': 2,
+      'permissions.default.desktop-notification': 2,
+      'dom.events.asyncClipboard.readText': false
+    },
+    ...options
+  })
+}
 
 function gameInput(page, cdp) {
   let timer, mouse = false, touch = false
@@ -59,6 +87,7 @@ function gameInput(page, cdp) {
       const x = Math.round(c.x * (width - 1)), y = Math.round(c.y * (height - 1))
       if (c.type === 'tap') await page.touchscreen.tap(x, y)
       else if (c.type.startsWith('touch')) {
+        if (!cdp) return false
         if (c.type === 'touchStart' && touch) await dispatchTouch('touchCancel')
         if (c.type !== 'touchStart' && !touch) return false
         touch = c.type === 'touchStart' || c.type === 'touchMove'
@@ -84,8 +113,8 @@ export async function checkBrowser(directory, executablePath) {
     proxy = await tunnel()
     // Probe the same persistent-context launch path as a hosted tab. Use
     // a fresh, disposable profile, never the owner's default browser data.
-    browser = await chromium.launchPersistentContext(join(home, 'data'), {
-      ...browserOptions(executablePath, home, proxy), viewport: viewport(144), timeout: 30000
+    browser = await launch(home, executablePath, proxy, {
+      viewport: viewport(144), timeout: 30000
     })
     const [page] = browser.pages()
     await page.screenshot({ type: 'jpeg', timeout: 12000 })
@@ -161,8 +190,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
     // registration and cache for every tab, including simultaneous opens.
     let fixedGame = isGame(state.url) || state.view?.fixed === true
     if (fixedGame && !(state.view?.fixed && isPreset(state.view))) state.view = gameView
-    context = await chromium.launchPersistentContext(join(profile, 'data'), {
-      ...browserOptions(executablePath, profile, proxy),
+    context = await launch(profile, executablePath, proxy, {
       hasTouch: true, viewport: viewport(state.height, state.view), acceptDownloads: false,
       downloadsPath: join(profile, 'discard'), permissions: [], serviceWorkers: 'allow'
     })
@@ -174,16 +202,18 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
     page.on('dialog', d => d.dismiss().catch(() => {}))
     page.on('filechooser', f => f.setFiles([]).catch(() => {}))
     page.on('download', d => d.cancel().catch(() => {}))
-    const cdp = await context.newCDPSession(page)
-    captures = captureLifetime(() => context.newCDPSession(page))
-    // This event represents a new document, including history/BFCache and
-    // page-initiated navigation. Hash/history state changes have their own
-    // navigatedWithinDocument event and leave an active capture intact.
-    cdp.on('Page.frameNavigated', ({ frame }) => { if (!frame.parentId) captures.invalidate() })
-    await cdp.send('Page.enable')
-    await cdp.send('Browser.setDownloadBehavior', { behavior: 'deny' })
-    for (const name of ['clipboard-read', 'clipboard-write', 'microphone', 'camera', 'geolocation']) {
-      await cdp.send('Browser.setPermission', { permission: { name }, setting: 'denied' })
+    const cdp = useFirefox ? null : await context.newCDPSession(page)
+    if (cdp) {
+      captures = captureLifetime(() => context.newCDPSession(page))
+      // This event represents a new document, including history/BFCache and
+      // page-initiated navigation. Hash/history state changes have their own
+      // navigatedWithinDocument event and leave an active capture intact.
+      cdp.on('Page.frameNavigated', ({ frame }) => { if (!frame.parentId) captures.invalidate() })
+      await cdp.send('Page.enable')
+      await cdp.send('Browser.setDownloadBehavior', { behavior: 'deny' })
+      for (const name of ['clipboard-read', 'clipboard-write', 'microphone', 'camera', 'geolocation']) {
+        await cdp.send('Browser.setPermission', { permission: { name }, setting: 'denied' })
+      }
     }
     let blockChallenge = false
     await context.route('**/*', route => {
@@ -246,23 +276,26 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       if (lastFrame && performance.now() - frameAt < 1000 / fps &&
           lastFrame.height === height && lastFrame.quality === quality) return lastFrame
       const at = performance.now()
-      const { data } = await captures.run(async (surface, cache) => {
-        // Scaled captures restore the override associated with their own
-        // CDP session. Initialize that baseline and update it after Auto Fit.
-        if (cache.width !== view.width || cache.height !== view.height) {
-          await measureSurface(surface, view, true)
-          cache.width = view.width
-          cache.height = view.height
-        }
-        return captureJpeg(surface, quality, clip, view)
-      })
+      // Firefox provides native viewport JPEGs and has no CDP capture scale.
+      const { data } = useFirefox
+        ? { data: (await page.screenshot({type:'jpeg', quality, timeout:12000})).toString('base64') }
+        : await captures.run(async (surface, cache) => {
+            // Scaled captures restore the override associated with their own
+            // CDP session. Initialize that baseline and update it after Auto Fit.
+            if (cache.width !== view.width || cache.height !== view.height) {
+              await measureSurface(surface, view, true)
+              cache.width = view.width
+              cache.height = view.height
+            }
+            return captureJpeg(surface, quality, clip, view)
+          })
       const frame = { data, height, quality, captureMs: Math.round(performance.now()-at), hash: createHash('sha256').update(data).digest('base64url') }
       // A navigation or resize can finish while a screenshot is encoding.
       if (generation === version) { lastFrame = frame; frameAt = at }
       return frame
     }
     const info = async () => ({
-      blockChallenge, autoFit: true, touchScroll: true, snapshotV2: true, maxSnapshot:1080, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
+      blockChallenge, autoFit: true, touchScroll: !useFirefox, snapshotV2: !useFirefox, maxSnapshot:1080, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
     })
     async function execute(task) {
       switch (task.op) {
@@ -330,7 +363,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
             const current = page.viewportSize()
             const changed = current.width !== next.width || current.height !== next.height
             if (changed) await page.setViewportSize(next)
-            await measureSurface(cdp, next, changed)
+            if (cdp) await measureSurface(cdp, next, changed)
             if (fixedGame || task.view) state.view = fixedGame ? {...next, fixed:true} : next
             state.fps = task.fps
             state.height = task.height
@@ -342,7 +375,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
           break
         }
         case 'rtc': {
-          if (!turn || state.fps === 1 || task.offer?.type !== 'offer' || typeof task.offer.sdp !== 'string' ||
+          if (!cdp || !turn || state.fps === 1 || task.offer?.type !== 'offer' || typeof task.offer.sdp !== 'string' ||
               task.offer.sdp.length > 65536) throw new Error('invalid')
           if (sender) await sender.close()
           sender = await startSender({ state, cdp, executablePath, profile, turn, offer: task.offer })
