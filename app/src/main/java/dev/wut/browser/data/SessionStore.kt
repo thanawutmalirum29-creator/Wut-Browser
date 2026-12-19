@@ -504,11 +504,17 @@ class SessionStore(context: Context) {
         require(instances.size == instances.toSet().size)
         val owners = parsedProfiles.associateBy { it.id }
         require(owners[DEFAULT_PROFILE]?.cloud == null)
+        require((owners.keys + parsedOperations.map { it.profileId }).none { it.startsWith("host-") }) {
+            "Native host storage cannot be owned by a browser profile"
+        }
         val validProfiles = owners.keys
         require(parsedOperations.none { it.kind == ProfileOperationKind.CLEAR && it.profileId !in validProfiles }) { "Clear operation has no profile" }
+        // Only unambiguous, pre-profile sessions may inherit the original store.
+        val legacyDefault = schema == 1 && owners.keys == setOf(DEFAULT_PROFILE) &&
+            (0 until tabs.length()).none { i -> tabs.getJSONObject(i).has("profileId") }
         val parsedTabs = (0 until tabs.length()).mapNotNull { index -> tabs.getJSONObject(index).let {
             val url = it.getString("url")
-            val profile = if (!it.has("profileId")) DEFAULT_PROFILE else it.get("profileId") as? String
+            val profile = if (!it.has("profileId") && legacyDefault) DEFAULT_PROFILE else it.opt("profileId") as? String
                 ?: error("Invalid saved profile identifier")
             val id = it.getString("id")
             val opener = optionalString(it, "openerTabId")
@@ -532,6 +538,21 @@ class SessionStore(context: Context) {
                 isGame = it.optBoolean("isGame", isKnownGameUrl(url)), openerTabId = opener,
                 userTitle = optionalString(it, "userTitle")?.trim()?.take(160)?.takeIf(String::isNotEmpty))
         } }.also { require(it.distinctBy { tab -> tab.id }.size == it.size) { "Duplicate tab identifiers" } }
+        // Closed openers can be absent. An existing opener must belong to the same
+        // engine store. A broken reference never authorizes joining another profile.
+        val byTab = parsedTabs.associateBy { it.id }
+        val verified = mutableSetOf<String>()
+        for (row in parsedTabs) {
+            val chain = mutableSetOf<String>()
+            var current = row
+            while (current.id !in verified) {
+                require(chain.add(current.id)) { "Cyclic popup owner" }
+                val parent = current.openerTabId?.let(byTab::get) ?: break
+                require(parent.profileId == row.profileId && parent.cloud == null) { "Cross-profile popup owner" }
+                current = parent
+            }
+            verified.addAll(chain)
+        }
         val cloudTabs = parsedTabs.filter { it.cloud != null }
         require(cloudTabs.distinctBy { it.profileId }.size == cloudTabs.size) { "Shared cloud profile" }
         // Older snapshots have no retained location. Seed it from their own top-level tabs,

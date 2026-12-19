@@ -443,6 +443,14 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         return record.id
     }
 
+    /** A deliberate action in the profile manager. No URL, history or opener is copied. */
+    internal fun shareLocalProfile(id: String): Boolean {
+        if (!usable() || !multiProfileSupported || id == DEFAULT_PROFILE || !canUseProfile(id)) return false
+        val profile = profiles.singleOrNull { it.id == id && it.cloud == null && it.gameId == null } ?: return false
+        addTabRecord(BrowserTab(url = BLANK_PAGE, title = "New tab", profileId = profile.id), true)
+        return true
+    }
+
     private fun addTabRecord(record: BrowserTab, select: Boolean) {
         tabs.add(record)
         rememberProfileLocation(record)
@@ -613,6 +621,22 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     /** Lazily loads restored/unloaded tabs, but never reloads a disconnected tab automatically. */
+    private fun bindProfile(view: WebView, id: String) {
+        check(!id.startsWith("host-"))
+        if (id != DEFAULT_PROFILE) {
+            check(multiProfileSupported)
+            WebViewCompat.setProfile(view, id)
+        }
+        if (multiProfileSupported) check(WebViewCompat.getProfile(view).name == id)
+    }
+
+    /** Read only already attached local views. Never wake a suspended document for a check. */
+    internal fun attachedProfile(id: String): String? {
+        val view = views[id] ?: return null
+        if (!multiProfileSupported || view is ReceiverView) return null
+        return runCatching { WebViewCompat.getProfile(view).name }.getOrNull()
+    }
+
     fun webView(id: String): WebView? {
         if (!usable()) return null
         views[id]?.let { return it }
@@ -953,7 +977,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (value.performanceMode != settings.performanceMode || value.customResidentCap != settings.customResidentCap)
             approvedResidents = 0
         settings = value.copy(network = settings.network)
-        views.forEach { (id, view) -> cookieManager(tab(id)?.profileId ?: DEFAULT_PROFILE).setAcceptThirdPartyCookies(view, view !is ReceiverView && value.thirdPartyCookies) }
+        views.forEach { (id, view) ->
+            val owner = tab(id) ?: return@forEach
+            cookieManager(owner.profileId).setAcceptThirdPartyCookies(view, view !is ReceiverView && value.thirdPartyCookies)
+        }
         syncLifecycle()
         applyAdaptivePolicy(adaptiveState)
         // Queue the exact choice now, even if package replacement interrupts
@@ -1425,7 +1452,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             val view = WebsiteView(activity)
             created = view
             // MUST be the first WebView operation. Settings access initializes the default profile.
-            if (record.profileId != DEFAULT_PROFILE) WebViewCompat.setProfile(view, record.profileId)
+            bindProfile(view, record.profileId)
             view.installEditor(editor)
             views[record.id] = view
             webViewCount = views.size
@@ -1491,7 +1518,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         return runCatching {
             val view = ReceiverView(activity)
             created = view
-            WebViewCompat.setProfile(view, record.profileId)
+            bindProfile(view, record.profileId)
             views[id] = view
             webViewCount = views.size
             cookieManager(record.profileId).setAcceptThirdPartyCookies(view, false)

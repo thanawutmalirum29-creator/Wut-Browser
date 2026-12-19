@@ -22,13 +22,29 @@ class GeckoSessionManagerTest {
         val tabs = next.restore()
         assertEquals(3,tabs.size)
         assertEquals(listOf(1, 2, 3), tabs.map { it.number })
+        assertEquals(saved.states,next.states)
         next.save(tabs.drop(1))
         assertEquals(listOf(2, 3), manager().restore().map { it.number })
         assertNotEquals(tabs[0].profile,tabs[1].profile)
         assertEquals(tabs[0].profile,tabs[2].profile)
         assertTrue(tabs.all { it.muted })
-        assertEquals(saved.states,next.states)
+        assertFalse(next.states.containsKey(first.id))
         assertEquals("เล่น",tabs.first().title)
+    }
+
+    @Test fun historyCannotMoveToAnotherContext() = runBlocking {
+        var disk: String? = null
+        val manager = GeckoSessionManager({ disk }, { disk = it })
+        manager.restore()
+        val tab = GeckoTab(ProfileManager.newId(), ProfileManager.newId(), "https://owned.example/")
+        manager.states[tab.id] = "only mine"
+        manager.save(listOf(tab))
+        val other = ProfileManager.newId()
+        assertTrue(runCatching { manager.save(listOf(tab.copy(profile = other))) }.isFailure)
+        disk = JSONArray(disk).apply { getJSONObject(0).put("profile", other) }.toString()
+        val reader = GeckoSessionManager({ disk }, { disk = it })
+        assertTrue(runCatching { reader.restore() }.isFailure)
+        assertTrue(reader.states.isEmpty())
     }
 
     @Test fun failedRestoreDoesNotReplaceOriginalAndSkipsOversizedHistory() = runBlocking {

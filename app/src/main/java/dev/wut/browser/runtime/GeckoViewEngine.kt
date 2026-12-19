@@ -35,8 +35,11 @@ internal class GeckoSessionManager(
 
     val states = mutableMapOf<String, String>()
     private var readable = false
+    private var owners = emptyMap<String, String>()
 
     suspend fun restore(): List<GeckoTab> = withContext(Dispatchers.IO) {
+        readable = false
+        val histories = mutableMapOf<String, String>()
         val rows = read()?.let { JSONArray(it) } ?: JSONArray()
         val used = mutableSetOf<Int>()
         val result = List(rows.length()) { i ->
@@ -47,25 +50,36 @@ internal class GeckoSessionManager(
             ProfileManager.container(profile)
             val url = row.getString("url")
             require(UrlPolicy.isAllowedNavigation(url) && UrlPolicy.externalLink(url) != null)
-            if (!row.isNull("history")) states[id] = row.getString("history")
+            if (row.has("historyProfile")) require(row.getString("historyProfile") == profile)
+            if (!row.isNull("history")) histories[id] = row.getString("history")
             val number = row.optInt("number", i + 1).takeIf { it > 0 && it !in used } ?: SessionNumbers.firstFree(used)
             used.add(number)
             GeckoTab(id, profile, url, row.optString("title").take(160), muted = true, number = number)
         }
         require(result.distinctBy { it.id }.size == result.size)
+        states.clear()
+        states.putAll(histories)
+        owners = result.associate { it.id to it.profile }
         readable = true
         result
     }
 
     fun save(tabs: List<GeckoTab>) {
         if (!readable) return
+        require(tabs.distinctBy { it.id }.size == tabs.size)
+        tabs.forEach {
+            ProfileManager.container(it.profile)
+            require(owners[it.id]?.let { owner -> owner == it.profile } != false)
+        }
+        owners = tabs.associate { it.id to it.profile }
+        states.keys.retainAll(owners.keys)
         var remaining = 2_000_000
         val rows = JSONArray()
         for (tab in tabs) {
             val row = JSONObject().put("id", tab.id).put("profile", tab.profile)
                 .put("url", tab.url).put("title", tab.title).put("number", tab.number)
             states[tab.id]?.takeIf { it.length <= remaining }?.let {
-                row.put("history", it)
+                row.put("history", it).put("historyProfile", tab.profile)
                 remaining -= it.length
             }
             rows.put(row)
@@ -152,6 +166,7 @@ internal class GeckoViewEngine(context: Context) {
                 val session = GeckoSession(GeckoSessionSettings.Builder().contextId(ProfileManager.container(tab.profile))
                     .useTrackingProtection(dev.wut.browser.engine.AdFilter.enabled(app))
                     .allowJavascript(true).suspendMediaWhenInactive(true).build())
+                check(session.settings.contextId == ProfileManager.container(tab.profile))
                 live[id] = session
                 delegates(id, session)
                 session.open(runtime())

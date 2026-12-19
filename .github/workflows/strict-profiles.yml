@@ -1,0 +1,55 @@
+name: Strict profile device checks
+on:
+  push:
+    branches: [work/strict-profile-isolation]
+    paths: ['app/**', 'core/**', 'scripts/strict-device.sh', 'scripts/android_emulator.sh', '.github/workflows/strict-profiles.yml']
+permissions:
+  contents: read
+jobs:
+  strict-device:
+    name: Android • ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [isolation, upgrade]
+    env:
+      STRICT_SUITE: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      - run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0' 'platforms;android-36'
+      - name: Build with owned network fixtures
+        if: matrix.suite == 'isolation'
+        run: bash gradlew --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Core and Android unit checks
+        if: matrix.suite == 'upgrade'
+        run: bash gradlew --console=plain :core:test :app:testDebugUnitTest
+      - name: Boot a fresh emulator and run owned scenarios
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          bash scripts/android_emulator.sh strict
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: strict-${{ matrix.suite }}-${{ github.run_attempt }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            app/build/test-results/
+            core/build/test-results/
+            evidence/strict/
+            evidence/profile-upgrade/*.json
+            evidence/profile-upgrade/*-junit.xml

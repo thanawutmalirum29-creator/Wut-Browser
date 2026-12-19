@@ -40,6 +40,7 @@ class IndependentSessionDeviceTest {
     private lateinit var scenario: ActivityScenario<MainActivity>
     private lateinit var engine: BrowserEngine
     private val challenges = mutableSetOf<String>()
+    private val matrixCap get() = if (InstrumentationRegistry.getArguments().getString("strict16") == "1") 16 else 8
 
     @Before fun prepare() {
         val store = SessionStore(context)
@@ -50,7 +51,7 @@ class IndependentSessionDeviceTest {
             profiles = previous.profiles,
             profileOperations = previous.profileOperations,
             selectedTabId = seed,
-            settings = BrowserSettings(performanceMode = PerformanceMode.CUSTOM, customResidentCap = 8),
+            settings = BrowserSettings(performanceMode = PerformanceMode.CUSTOM, customResidentCap = matrixCap),
         ))
         assertTrue("Controlled snapshot and any pending retirement intents saved", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
@@ -81,7 +82,7 @@ class IndependentSessionDeviceTest {
             val markers = mutableMapOf<String, String>()
             val sessions = mutableMapOf<String, String>()
             val sharedMarker = "owned-shared-${UUID.randomUUID()}"
-            for (count in listOf(2, 4, 8)) {
+            for (count in listOf(2, 4, 8, 16).filter { it <= matrixCap }) {
                 while (ids.size < count) ids += open(profileId = if (mode == "sharedDefault") DEFAULT_PROFILE else null)
                 ids.forEach { id ->
                     if (id !in markers) {

@@ -543,6 +543,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 "updates" -> t("App update", "อัปเดตแอป")
                 "settings" -> t("Settings", "ตั้งค่า")
                 "network" -> t("Network", "เครือข่าย")
+                "privacy" -> t("Privacy & Profile Isolation", "ความเป็นส่วนตัวและการแยกโปรไฟล์")
                 "profiles" -> t("Profiles", "โปรไฟล์")
                 "performance" -> t("Performance", "ประสิทธิภาพ")
                 "androidGames" -> t("Android Game Manager", "จัดการเกม Android")
@@ -558,7 +559,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     }
                     "workspace" -> WorkspacePanel(engine, th, onDismiss = { panel = null },
                         onConfirm = { text, action -> confirm = text to action })
-                    "settings" -> SettingsPanel(activity, engine, th)
+                    "settings" -> SettingsPanel(activity, engine, th) { panel = "privacy" }
+                    "privacy" -> SettingsScroll { ProfileIsolation(th, browser = engine) }
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
                     "performance" -> PerformancePanel(activity, engine, diagnostics, th)
                     "network" -> NetworkPanel(activity, engine, th)
@@ -620,6 +622,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         }
                         CloudHostSwitch(activity, th)
                         MenuHeading(t("Diagnostics", "การตรวจสอบ"))
+                        MenuRow(Icons.Default.Security, t("Privacy & Profile Isolation", "ความเป็นส่วนตัวและการแยกโปรไฟล์")) { panel = "privacy" }
                         MenuRow(Icons.Default.Speed, t("Performance monitor", "ตรวจประสิทธิภาพ")) { panel = "performance" }
                         MenuRow(Icons.Default.Wifi, t("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ")) { panel = "network" }
                         MenuRow(Icons.Default.Science, t("Open local test lab", "เปิดเว็บทดสอบในเครื่อง")) { openIndependent(TEST_URL, isGame = false); panel = null }
@@ -1493,6 +1496,14 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
                         }
                     }
                     Text(t("$openCount open tabs", "เปิดอยู่ $openCount แท็บ"), fontSize = 12.sp)
+                    if (profile.id != DEFAULT_PROFILE && profile.cloud == null && profile.gameId == null && openCount > 0) {
+                        TextButton(enabled = supported && operation == null, onClick = {
+                            onConfirm(t("Share sign-in and site data with ${profile.name} in a new tab?",
+                                "เปิดแท็บใหม่โดยใช้บัญชีและข้อมูลเว็บไซต์ร่วมกับ ${profile.name} หรือไม่")) {
+                                engine.shareLocalProfile(profile.id)
+                            }
+                        }) { Text(t("New tab in this profile", "เปิดแท็บในโปรไฟล์นี้")) }
+                    }
                     profile.cloud?.let { Text("☁ " + it.name, fontSize = 11.sp, maxLines = 1) }
                     Text(profile.lastUrl, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1685,11 +1696,14 @@ private fun ChoiceChips(selected: String, choices: List<Pair<String, String>>, c
 }
 
 @Composable
-private fun SettingsPanel(activity: MainActivity, engine: BrowserEngine, th: Boolean) {
+private fun SettingsPanel(activity: MainActivity, engine: BrowserEngine, th: Boolean, privacy: () -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     val s = engine.settings
     SettingsScroll {
-        SettingsGroup { AdBlocking(th) }
+        SettingsGroup {
+            MenuRow(Icons.Default.Security, t("Privacy & Profile Isolation", "ความเป็นส่วนตัวและการแยกโปรไฟล์"), onClick = privacy)
+            AdBlocking(th)
+        }
         SettingsGroup { UpdateCenter(activity, engine, th) }
         MenuHeading(t("Browser & input", "เบราว์เซอร์และการป้อนข้อมูล"))
         SettingsGroup { KeyboardSettings(th) }

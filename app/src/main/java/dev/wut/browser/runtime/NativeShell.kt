@@ -186,6 +186,11 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
                     }
                     if (allowed == true) SettingsGroup { updateButton() }
                     SettingsGroup { EngineSettings(activity, th) }
+                    var showPrivacy by remember { mutableStateOf(false) }
+                    TextButton(onClick = { showPrivacy = !showPrivacy }) {
+                        Text(t("Privacy & Profile Isolation", "ความเป็นส่วนตัวและการแยกโปรไฟล์"))
+                    }
+                    if (showPrivacy) dev.wut.browser.ui.ProfileIsolation(th, gecko = engine)
                     if (engine != null && allowed == true) SettingsGroup {
                         CloudHostSwitch(activity, th, textOnly = systemFailed ||
                             !activity.engines.report.capabilities.system)
