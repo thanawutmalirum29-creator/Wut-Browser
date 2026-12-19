@@ -22,7 +22,7 @@ def release_workload(channel):
     from android_versions import VERSION, CODE
     require(channel == "stable", "Stable releases only")
     if (VERSION, CODE) in {("0.4.1", 17), ("0.4.2", 18), ("0.4.3", 19), ("0.4.4", 20), ("0.4.5", 21), ("0.4.6", 22),
-                          ("0.5.7", 33)}:
+                          ("0.5.7", 33), ("0.5.9", 35)}:
         return "smoke"
     return channel
 
