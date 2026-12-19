@@ -57,7 +57,7 @@ class SessionStoreDeviceTest {
             selectedTabId = "test-tab",
         )
         store.save(snapshot)
-        store.saveWebViewState("test-tab", Bundle().apply { putString("fixture-private", privateMarker) })
+        store.saveWebViewState("test-tab", Bundle().apply { putString("fixture-private", privateMarker) }, "profile-A")
         store.setPendingProfileDeletions(setOf("retired-profile"))
         assertTrue("Encrypted writes reached a durable checkpoint", store.awaitIdle())
         assertNull(store.storageError)
@@ -72,7 +72,9 @@ class SessionStoreDeviceTest {
         assertTrue(result.tabs.single().pinned)
         assertTrue(result.tabs.single().keepAlive)
         assertEquals(snapshot.tabs.single().isGame, result.tabs.single().isGame)
-        assertEquals(privateMarker, restored.readWebViewState("test-tab")?.getString("fixture-private"))
+        assertEquals(privateMarker, restored.readWebViewState("test-tab", "profile-A")?.getString("fixture-private"))
+        assertNull(restored.readWebViewState("test-tab", "other-profile"))
+        assertEquals(privateMarker, restored.readWebViewState("test-tab", "profile-A")?.getString("fixture-private"))
         assertEquals(setOf("retired-profile"), restored.pendingProfileDeletions())
         File(directory, "browser-session").listFiles()!!.forEach { file ->
             assertFalse("${file.name} contains plaintext navigation data", file.readBytes().toString(Charsets.UTF_8).contains(privateMarker))
@@ -322,7 +324,8 @@ class SessionStoreDeviceTest {
         val template = readAuthenticatedSnapshot().toString()
         val retired = "retired-exact-profile"
         val sibling = "untouched-sibling-profile"
-        val cases = listOf("retired-reference", "borrowed-history", "invalid-profile-array", "invalid-tab-array")
+        val cases = listOf("retired-reference", "borrowed-history", "invalid-profile-array", "invalid-tab-array",
+            "no-owner", "foreign-opener", "opener-cycle", "host-profile")
         cases.forEach { name ->
             val wire = JSONObject(template).put("retiredProfileIds", JSONArray().put(retired))
                 .put("profiles", JSONArray().put(JSONObject().put("id", DEFAULT_PROFILE).put("name", "Default"))
@@ -334,6 +337,15 @@ class SessionStoreDeviceTest {
                 .put("profileId", retired).put("profileName", "Retired").put("token", "exact-delete-token")
                 .put("kind", "DELETE").put("status", "PENDING_RESTART").put("nativeComplete", false)
                 .put("affectedTabIds", JSONArray().put("owned-history"))))
+            val tab = wire.getJSONArray("tabs").getJSONObject(0)
+            if (name == "no-owner") tab.remove("profileId")
+            if (name == "host-profile") wire.getJSONArray("profiles").getJSONObject(1).put("id", "host-private")
+            if (name == "foreign-opener" || name == "opener-cycle") {
+                tab.put("url", TEST_URL).put("openerTabId", "other")
+                val other = JSONObject().put("id", "other").put("url", TEST_URL).put("profileId", DEFAULT_PROFILE)
+                if (name == "opener-cycle") other.put("profileId", sibling).put("openerTabId", "owned-history")
+                wire.getJSONArray("tabs").put(other)
+            }
             if (name == "invalid-profile-array") wire.put("profiles", "invalid")
             if (name == "invalid-tab-array") wire.put("tabs", "invalid")
             writeAuthenticatedSchemaFixture(wire)

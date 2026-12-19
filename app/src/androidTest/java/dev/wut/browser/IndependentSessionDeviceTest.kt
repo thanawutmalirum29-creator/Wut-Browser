@@ -40,6 +40,7 @@ class IndependentSessionDeviceTest {
     private lateinit var scenario: ActivityScenario<MainActivity>
     private lateinit var engine: BrowserEngine
     private val challenges = mutableSetOf<String>()
+    private val matrixCap get() = if (InstrumentationRegistry.getArguments().getString("strict16") == "1") 16 else 8
 
     @Before fun prepare() {
         val store = SessionStore(context)
@@ -50,7 +51,7 @@ class IndependentSessionDeviceTest {
             profiles = previous.profiles,
             profileOperations = previous.profileOperations,
             selectedTabId = seed,
-            settings = BrowserSettings(performanceMode = PerformanceMode.CUSTOM, customResidentCap = 8),
+            settings = BrowserSettings(performanceMode = PerformanceMode.CUSTOM, customResidentCap = matrixCap),
         ))
         assertTrue("Controlled snapshot and any pending retirement intents saved", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
@@ -81,7 +82,7 @@ class IndependentSessionDeviceTest {
             val markers = mutableMapOf<String, String>()
             val sessions = mutableMapOf<String, String>()
             val sharedMarker = "owned-shared-${UUID.randomUUID()}"
-            for (count in listOf(2, 4, 8)) {
+            for (count in listOf(2, 4, 8, 16).filter { it <= matrixCap }) {
                 while (ids.size < count) ids += open(profileId = if (mode == "sharedDefault") DEFAULT_PROFILE else null)
                 ids.forEach { id ->
                     if (id !in markers) {
@@ -150,7 +151,7 @@ class IndependentSessionDeviceTest {
                     .put("paneRequests", panes).put("readbacks", readings).put("memory", memory)
                     .put("switchIntervalMs", elapsed).put("appProcessCpuMs", cpu)
                     .put("appProcessCpuPercentOneCore", 100.0 * cpu / elapsed.coerceAtLeast(1))
-                    .put("requestedResidentCap", 8).put("effectiveResidentCap", main { engine.resourceGuidance.residentCap })
+                    .put("requestedResidentCap", matrixCap).put("effectiveResidentCap", main { engine.resourceGuidance.residentCap })
                     .put("measuredPressure", main { engine.adaptiveState.pressure.name }))
                 record("matched_profile_matrix", JSONObject().put("status", "running").put("samples", samples))
             }
@@ -169,6 +170,7 @@ class IndependentSessionDeviceTest {
             val sharedA = open(server.pageUrl, profile(a))
             val default = open(server.pageUrl, DEFAULT_PROFILE)
             val sharedDefault = open(server.pageUrl, DEFAULT_PROFILE)
+            if (matrixCap == 16) verifyChannels(a, b, sharedA)
             val identities = mapOf(a to "owned-A-${UUID.randomUUID()}", b to "owned-B-${UUID.randomUUID()}",
                 default to "owned-Default-${UUID.randomUUID()}")
             listOf(a, b, default).forEach { assertAuth(call(it, "window.profileFixture.whoami()"), null) }
@@ -211,6 +213,67 @@ class IndependentSessionDeviceTest {
                 .put("aLogoutPreservesBAndDefault", true).put("defaultLogoutPreservesB", true)
                 .put("unaffectedViewsAndDocumentsRetained", true).put("server", server.evidence()))
         }
+    }
+
+    private fun verifyChannels(a: String, b: String, sharedA: String) {
+        val setup = """
+            (() => {
+                window.ownedSeen = {broadcast:[],storage:[]}
+                window.ownedChannel = new BroadcastChannel('fixed-owned-channel')
+                ownedChannel.onmessage = e => ownedSeen.broadcast.push(e.data)
+                addEventListener('storage', e => {
+                    if (e.key === 'fixed-message') ownedSeen.storage.push(e.newValue)
+                })
+                window.ownedSend = value => {
+                    localStorage.setItem('fixed-message',value)
+                    ownedChannel.postMessage(value)
+                }
+                window.cacheToken = async () => ({v:await (await fetch('cache-token')).text()})
+                window.checkLock = () => navigator.locks.request('fixed-lock',{ifAvailable:true}, lock => ({free:!!lock}))
+                if (window.SharedWorker) {
+                    window.ownedWorker = new SharedWorker('shared.js','owned')
+                    window.workerValue = value => new Promise(resolve => {
+                        ownedWorker.port.onmessage = e => resolve({marker:e.data})
+                        ownedWorker.port.postMessage(value)
+                    })
+                }
+                return !window.opener
+            })()
+        """
+        listOf(a, b, sharedA).forEach { assertEquals("true", js(it, setup)) }
+        js(a, "ownedSend('a')")
+        waitFor("Same profile receives storage and channel events") {
+            js(sharedA, "ownedSeen.broadcast[0]==='a' && ownedSeen.storage[0]==='a'") == "true"
+        }
+        js(b, "ownedSend('b')")
+        js(sharedA, "ownedSend('shared')")
+        waitFor("Reciprocal channel control") {
+            js(a, "ownedSeen.broadcast.includes('shared') && ownedSeen.storage.includes('shared')") == "true"
+        }
+        val facts = JSONObject()
+        val first = call(a, "cacheToken()").getString("v")
+        assertTrue(first.isNotEmpty())
+        assertNotEquals(first, call(b, "cacheToken()").getString("v"))
+        facts.put("httpCache", if (call(sharedA, "cacheToken()").getString("v") == first) "Isolated" else "Not Verified")
+        if (js(a, "!!navigator.locks") == "true") {
+            js(a, "navigator.locks.request('fixed-lock',()=>new Promise(resolve=>window.unlock=resolve));'started'")
+            waitFor("Lock held by A") { js(a, "!!window.unlock") == "true" }
+            assertFalse(call(sharedA, "checkLock()").getBoolean("free"))
+            assertTrue(call(b, "checkLock()").getBoolean("free"))
+            js(a, "unlock()")
+            facts.put("webLocks", "Isolated")
+        } else facts.put("webLocks", "Unsupported")
+        if (js(a, "!!window.SharedWorker") == "true") {
+            assertEquals("only-a", call(a, "workerValue('only-a')").getString("marker"))
+            assertEquals("only-a", call(sharedA, "workerValue(null)").getString("marker"))
+            assertTrue(call(b,"workerValue(null)").isNull("marker"))
+            facts.put("sharedWorker", "Isolated")
+        } else facts.put("sharedWorker", "Unsupported")
+        SystemClock.sleep(350)
+        assertEquals("true", js(a, "JSON.stringify(ownedSeen)===JSON.stringify({broadcast:['shared'],storage:['shared']})"))
+        assertEquals("true", js(sharedA, "JSON.stringify(ownedSeen)===JSON.stringify({broadcast:['a'],storage:['a']})"))
+        assertEquals("true", js(b, "!ownedSeen.broadcast.length && !ownedSeen.storage.length"))
+        record("strict_channels", facts.put("storageEvents", "Isolated").put("broadcastChannel", "Isolated"))
     }
 
     private fun verifyGoogleReturnWithManyTabs(opener: String, server: LocalProfileFixture, device: UiDevice): JSONObject {

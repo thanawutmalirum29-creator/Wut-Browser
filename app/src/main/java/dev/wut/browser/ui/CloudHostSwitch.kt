@@ -226,6 +226,21 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         Text(t("Manage host · code and devices", "จัดการโฮสต์ · รหัสและอุปกรณ์"))
     }
     if (!show) return
+    val nativeProfiles = keys.indices.count { dashboard?.optJSONObject(it)?.optBoolean("profileBound") == true }
+    val isolation = when {
+        mode == HostMode.COMPAT -> "Shared"
+        mode == HostMode.TEXT -> "Unsupported"
+        nativeProfiles == keys.size && nativeProfiles > 0 -> "Isolated"
+        else -> "Not Verified"
+    }
+    Text(t("Native Cloud Host • Profile bindings", "Native Cloud Host • การผูกโปรไฟล์") + " · $isolation",
+        color = MaterialTheme.colorScheme.primary)
+    if (mode == HostMode.FULL || mode == HostMode.GUEST) {
+        Text(t("$nativeProfiles verified WebView profiles • one tab per profile • network shared",
+            "ยืนยันได้ $nativeProfiles โปรไฟล์ WebView • หนึ่งแท็บต่อโปรไฟล์ • ใช้เครือข่ายร่วมกัน"))
+    } else if (mode == HostMode.COMPAT) {
+        Text(t("This device shares website storage between guest tabs.", "อุปกรณ์นี้ใช้ข้อมูลเว็บไซต์ร่วมกันระหว่างแท็บผู้รับ"))
+    }
     if (mode != HostMode.TEXT) {
         val limit = dev.wut.browser.host.TunnelPool.LIMIT
         Text(t("Web connections · $paths/$limit active · $busyPaths refused at capacity · $failedPaths setup failures since start",

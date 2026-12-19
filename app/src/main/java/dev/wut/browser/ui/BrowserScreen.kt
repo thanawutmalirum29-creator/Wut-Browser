@@ -543,6 +543,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 "updates" -> t("App update", "อัปเดตแอป")
                 "settings" -> t("Settings", "ตั้งค่า")
                 "network" -> t("Network", "เครือข่าย")
+                "privacy" -> t("Privacy & Profile Isolation", "ความเป็นส่วนตัวและการแยกโปรไฟล์")
                 "profiles" -> t("Profiles", "โปรไฟล์")
                 "performance" -> t("Performance", "ประสิทธิภาพ")
                 "androidGames" -> t("Android Game Manager", "จัดการเกม Android")
@@ -558,7 +559,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     }
                     "workspace" -> WorkspacePanel(engine, th, onDismiss = { panel = null },
                         onConfirm = { text, action -> confirm = text to action })
-                    "settings" -> SettingsPanel(activity, engine, th)
+                    "settings" -> SettingsPanel(activity, engine, th) { panel = "privacy" }
+                    "privacy" -> SettingsScroll { ProfileIsolation(th, browser = engine) }
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
                     "performance" -> PerformancePanel(activity, engine, diagnostics, th)
                     "network" -> NetworkPanel(activity, engine, th)
@@ -620,6 +622,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         }
                         CloudHostSwitch(activity, th)
                         MenuHeading(t("Diagnostics", "การตรวจสอบ"))
+                        MenuRow(Icons.Default.Security, t("Privacy & Profile Isolation", "ความเป็นส่วนตัวและการแยกโปรไฟล์")) { panel = "privacy" }
                         MenuRow(Icons.Default.Speed, t("Performance monitor", "ตรวจประสิทธิภาพ")) { panel = "performance" }
                         MenuRow(Icons.Default.Wifi, t("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ")) { panel = "network" }
                         MenuRow(Icons.Default.Science, t("Open local test lab", "เปิดเว็บทดสอบในเครื่อง")) { openIndependent(TEST_URL, isGame = false); panel = null }
@@ -664,13 +667,26 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 } }, confirmButton = { TextButton(onClick = { tabMenu = null }) { Text(t("Done", "เสร็จ")) } })
         } }
         activity.closeRequested?.let { id ->
-            LaunchedEffect(id) { if (engine.closeTab(id)) activity.closeRequested = null }
+            val keepLocal = engine.tab(id)?.let { it.cloud == null && engine.retiresProfile(it) } == true
+            LaunchedEffect(id) { if (!keepLocal && engine.closeTab(id)) activity.closeRequested = null }
             if (engine.tab(id) != null) AlertDialog(onDismissRequest = { activity.closeRequested = null }, title = { Text(t("Close this game tab?", "ปิดแท็บเกมนี้หรือไม่?")) },
-                text = { Text(if (engine.tab(id)?.let(engine::retiresProfile) == true)
+                text = { Text(if (keepLocal)
+                    t("Keep the local profile to reopen it from Profiles. Deleting it removes its saved sign-in and site data.",
+                        "เก็บโปรไฟล์ไว้เพื่อเปิดใหม่จากเมนูโปรไฟล์ ถ้าลบโปรไฟล์ ข้อมูลเข้าสู่ระบบและข้อมูลเว็บไซต์จะถูกลบด้วย")
+                    else if (engine.tab(id)?.let(engine::retiresProfile) == true)
                     t("Closing removes this tab’s profile and sign-in data from Wut. Your website account remains active.",
                         "ปิดแล้วจะลบโปรไฟล์และข้อมูลเข้าสู่ระบบของแท็บนี้ออกจาก Wut บัญชีบนเว็บไซต์ยังคงอยู่")
                     else t("Close this tab and keep the shared profile?", "ปิดแท็บนี้และเก็บโปรไฟล์ที่ใช้ร่วมกันไว้หรือไม่")) },
-                confirmButton = { TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) { Text(t("Close tab", "ปิดแท็บ")) } },
+                confirmButton = {
+                    Column {
+                        if (keepLocal) Button(onClick = { engine.detachTab(id); activity.closeRequested = null }) {
+                            Text(t("Close and keep profile", "ปิดและเก็บโปรไฟล์"))
+                        }
+                        TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) {
+                            Text(if (keepLocal) t("Delete profile and close", "ลบโปรไฟล์แล้วปิด") else t("Close tab", "ปิดแท็บ"))
+                        }
+                    }
+                },
                 dismissButton = { TextButton(onClick = { activity.closeRequested = null }) { Text(t("Keep playing", "เล่นต่อ")) } })
         }
         if (newTab) NewTabDialog(engine, th, newTabUrl, newTabGame, libraryGame, ::playApp, forgetApps = { host ->
@@ -1493,6 +1509,14 @@ private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit
                         }
                     }
                     Text(t("$openCount open tabs", "เปิดอยู่ $openCount แท็บ"), fontSize = 12.sp)
+                    if (profile.id != DEFAULT_PROFILE && profile.cloud == null && profile.gameId == null && openCount > 0) {
+                        TextButton(enabled = supported && operation == null, onClick = {
+                            onConfirm(t("Share sign-in and site data with ${profile.name} in a new tab?",
+                                "เปิดแท็บใหม่โดยใช้บัญชีและข้อมูลเว็บไซต์ร่วมกับ ${profile.name} หรือไม่")) {
+                                engine.shareLocalProfile(profile.id)
+                            }
+                        }) { Text(t("New tab in this profile", "เปิดแท็บในโปรไฟล์นี้")) }
+                    }
                     profile.cloud?.let { Text("☁ " + it.name, fontSize = 11.sp, maxLines = 1) }
                     Text(profile.lastUrl, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1685,11 +1709,14 @@ private fun ChoiceChips(selected: String, choices: List<Pair<String, String>>, c
 }
 
 @Composable
-private fun SettingsPanel(activity: MainActivity, engine: BrowserEngine, th: Boolean) {
+private fun SettingsPanel(activity: MainActivity, engine: BrowserEngine, th: Boolean, privacy: () -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     val s = engine.settings
     SettingsScroll {
-        SettingsGroup { AdBlocking(th) }
+        SettingsGroup {
+            MenuRow(Icons.Default.Security, t("Privacy & Profile Isolation", "ความเป็นส่วนตัวและการแยกโปรไฟล์"), onClick = privacy)
+            AdBlocking(th)
+        }
         SettingsGroup { UpdateCenter(activity, engine, th) }
         MenuHeading(t("Browser & input", "เบราว์เซอร์และการป้อนข้อมูล"))
         SettingsGroup { KeyboardSettings(th) }

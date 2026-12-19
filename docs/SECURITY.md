@@ -1,5 +1,13 @@
 # Security and data boundaries
 
+## Strict Profile Isolation
+
+Treat the local profile, host owner and tab identifiers as separate boundaries. Never recover a broken partition by copying a login or reusing the default store. Restore validates same-profile popup relationships and rejects cycles. Same-profile tabs normally share cookies, local and database storage, service workers and origin-scoped communication. Session storage and navigation belong to a browsing context. A popup can have an initial copy of the opener’s session storage under web rules. OAuth popups need an authorized same-profile opener. Verify both origin and source when handling messages. Never forward arbitrary cross-tab messages. Android website permissions require a visible matching site and are limited to the requested resources. Device-level permissions, launcher history, downloads and shared system services are separate concerns.
+
+The privacy screen checks live engine bindings. The PWA diagnostic reads a random marker from another Wut document and removes it. A missing marker cannot prove isolation. No login data is read. Safari and installed WebKit apps can have different retention policies. Chromium storage partitioning and Firefox Total Cookie Protection generally depend on top-level site and browser context. Reusing a top-level Wut site with different launcher labels does not create per-tab stores. Embedded, sandboxed and credentialless frames may restrict access or lose login state. Firefox Containers require the separate extension. Cache eviction remains possible on all devices.
+
+Websites can observe IP and network characteristics, language, time zone, screen and viewport dimensions, renderer capabilities, media support, permission-dependent signals, visibility, focus, timing and account activity. Sites can correlate this information or a reused login. No anti-cheat evasion, identity alteration or anonymity guarantee is provided. Blocking verification resources can prevent login. It cannot complete verification.
+
 Wut Browser's security goal is to provide ordinary, local web browsing without collecting player credentials, weakening TLS checks, modifying games, or confusing separate browser profiles. This preview is not a security certification or a substitute for updating Android and Android System WebView.
 
 ## Data flow

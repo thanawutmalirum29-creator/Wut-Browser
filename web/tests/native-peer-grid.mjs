@@ -90,7 +90,7 @@ try {
     // A second launcher has not authenticated to A. It must not inherit
     // discovered hosts, old account labels or an open stream from the first.
     await page.tap('#room-ball');
-    await page.tap('#room-panel > button:last-child');
+    await page.tap('#room-panel [data-quick-action="Menu"]');
     await page.tap('[data-menu=profiles]');
     await page.click('#new-profile',{timeout:8000});
     await page.fill('#profile-name','Second');

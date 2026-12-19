@@ -20,6 +20,14 @@ internal data class GeckoTab(val id: String, val profile: String, val url: Strin
 
 internal object ProfileManager {
     fun newId() = UUID.randomUUID().toString()
+
+    fun session(profile: String, protection: Boolean): GeckoSession {
+        val expected = container(profile)
+        val settings = GeckoSessionSettings.Builder().contextId(expected)
+            .useTrackingProtection(protection).allowJavascript(true).suspendMediaWhenInactive(true).build()
+        return GeckoSession(settings).also { check(it.settings.contextId == expected) }
+    }
+
     fun container(profile: String): String {
         require(UUID.fromString(profile).toString() == profile)
         return "wut-" + profile
@@ -35,8 +43,11 @@ internal class GeckoSessionManager(
 
     val states = mutableMapOf<String, String>()
     private var readable = false
+    private var owners = emptyMap<String, String>()
 
     suspend fun restore(): List<GeckoTab> = withContext(Dispatchers.IO) {
+        readable = false
+        val histories = mutableMapOf<String, String>()
         val rows = read()?.let { JSONArray(it) } ?: JSONArray()
         val used = mutableSetOf<Int>()
         val result = List(rows.length()) { i ->
@@ -47,25 +58,36 @@ internal class GeckoSessionManager(
             ProfileManager.container(profile)
             val url = row.getString("url")
             require(UrlPolicy.isAllowedNavigation(url) && UrlPolicy.externalLink(url) != null)
-            if (!row.isNull("history")) states[id] = row.getString("history")
+            if (row.has("historyProfile")) require(row.getString("historyProfile") == profile)
+            if (!row.isNull("history")) histories[id] = row.getString("history")
             val number = row.optInt("number", i + 1).takeIf { it > 0 && it !in used } ?: SessionNumbers.firstFree(used)
             used.add(number)
             GeckoTab(id, profile, url, row.optString("title").take(160), muted = true, number = number)
         }
         require(result.distinctBy { it.id }.size == result.size)
+        states.clear()
+        states.putAll(histories)
+        owners = result.associate { it.id to it.profile }
         readable = true
         result
     }
 
     fun save(tabs: List<GeckoTab>) {
         if (!readable) return
+        require(tabs.distinctBy { it.id }.size == tabs.size)
+        tabs.forEach {
+            ProfileManager.container(it.profile)
+            require(owners[it.id]?.let { owner -> owner == it.profile } != false)
+        }
+        owners = tabs.associate { it.id to it.profile }
+        states.keys.retainAll(owners.keys)
         var remaining = 2_000_000
         val rows = JSONArray()
         for (tab in tabs) {
             val row = JSONObject().put("id", tab.id).put("profile", tab.profile)
                 .put("url", tab.url).put("title", tab.title).put("number", tab.number)
             states[tab.id]?.takeIf { it.length <= remaining }?.let {
-                row.put("history", it)
+                row.put("history", it).put("historyProfile", tab.profile)
                 remaining -= it.length
             }
             rows.put(row)
@@ -149,9 +171,7 @@ internal class GeckoViewEngine(context: Context) {
         focus(id)
         if (live[id] == null) {
             try {
-                val session = GeckoSession(GeckoSessionSettings.Builder().contextId(ProfileManager.container(tab.profile))
-                    .useTrackingProtection(dev.wut.browser.engine.AdFilter.enabled(app))
-                    .allowJavascript(true).suspendMediaWhenInactive(true).build())
+                val session = ProfileManager.session(tab.profile, dev.wut.browser.engine.AdFilter.enabled(app))
                 live[id] = session
                 delegates(id, session)
                 session.open(runtime())
@@ -242,6 +262,26 @@ internal class GeckoViewEngine(context: Context) {
     }
     fun forward() { if (history[selected]?.second == true) session(selected)?.goForward() }
     fun reload() { selected?.let { session(it)?.reload() ?: show(it, true) } }
+    fun park(id: String) {
+        if (tab(id) == null || closed) return
+        release(id)
+        visible = visible - id
+        if (selected == id) selected = visible.firstOrNull()
+        if (full == id) full = null
+        checkpoint()
+        sync()
+    }
+
+    fun share(id: String) {
+        val source = tab(id) ?: return
+        if (!ready || closed || selected != id) return
+        val child = GeckoTab(ProfileManager.newId(), source.profile, source.url,
+            number = SessionNumbers.firstFree(tabs.map { it.number }))
+        tabs.add(child)
+        checkpoint()
+        show(child.id)
+    }
+
     fun remove(id: String) {
         val profile = tab(id)?.profile ?: return
         release(id)

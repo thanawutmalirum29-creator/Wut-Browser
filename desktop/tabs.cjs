@@ -6,6 +6,7 @@ const {randomUUID} = require('node:crypto')
 const {effective, manageQuality, preference} = require('./local-quality.cjs')
 
 const uuid = id => typeof id === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)
+const validInstance = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,96}$/.test(value)
 const validLauncher = id => id === 'main' || uuid(id)
 function site(value) {
   if (typeof value !== 'string' || value.length > 8192) throw Error('Invalid address')
@@ -37,11 +38,14 @@ class TabStore {
     const sessions = new Set()
     let migrated = false
     for (const [key, profile] of data.instances ?? []) {
-      if (!uuid(profile) || typeof key !== 'string' || this.instances.has(key) || profiles.has(profile))
+      const [launcher, instance, extra] = typeof key === 'string' ? key.split('/') : []
+      if (!uuid(profile) || !validLauncher(launcher) || !validInstance(instance) || extra !== undefined ||
+          this.instances.has(key) || profiles.has(profile))
         throw Error('Invalid instance registry')
       this.instances.set(key, profile)
       profiles.add(profile)
     }
+    const instanceProfiles = new Set(profiles)
     profiles.clear()
     for (const {id, profileId, launcherId, url, title, sessionId, instance} of data.tabs) {
       if (!uuid(id) || !uuid(profileId) || !validLauncher(launcherId) || profiles.has(profileId) ||
@@ -53,7 +57,9 @@ class TabStore {
       if (sessionId === undefined) migrated = true
       profiles.add(profileId)
       sessions.add(session)
-      if (instance && this.instances.get(launcherId + '/' + instance) !== profileId) throw Error('Invalid instance binding')
+      if (instance === undefined ? instanceProfiles.has(profileId)
+        : !validInstance(instance) || this.instances.get(launcherId + '/' + instance) !== profileId)
+        throw Error('Invalid instance binding')
       this.rows.set(id, {id, profileId, sessionId:session, launcherId, url:site(url), title:title.slice(0,160),
         ...(instance ? {instance} : {})})
     }
@@ -69,7 +75,7 @@ class TabStore {
   }
   create(id, url, launcherId = 'main', instance) {
     if (!uuid(id) || !validLauncher(launcherId) || this.rows.has(id)) throw Error('Invalid or existing tab')
-    if (instance !== undefined && (typeof instance !== 'string' || !/^[A-Za-z0-9_-]{1,96}$/.test(instance))) throw Error('Invalid instance')
+    if (instance !== undefined && !validInstance(instance)) throw Error('Invalid instance')
     const key = launcherId + '/' + instance
     const known = instance && this.instances.get(key)
     if (known && [...this.rows.values()].some(row => row.profileId === known)) throw Error('Instance already active')
@@ -280,7 +286,8 @@ function createTabs(window, directory, fullscreen) {
   }
   function state(tab) {
     const history = tab.view.webContents.navigationHistory
-    return {...tab.row, status:tab.status, canGoBack:history.canGoBack(), canGoForward:history.canGoForward()}
+    const bound = tab.view.webContents.session === tab.storage
+    return {...tab.row, profileBound:bound, status:tab.status, canGoBack:history.canGoBack(), canGoForward:history.canGoForward()}
   }
   function notify(tab, status) {
     if (!live.has(tab.row.id) || window.isDestroyed()) return
@@ -309,10 +316,14 @@ function createTabs(window, directory, fullscreen) {
       preload:path.join(__dirname, 'local-preload.cjs')
     }})
     const wc = view.webContents
+    if (wc.session !== storage || storage === session.defaultSession) {
+      wc.close()
+      throw Error('Browser partition unavailable')
+    }
     lockZoom(wc)
     fullscreen?.observe(wc)
     const frame = new View()
-    const tab = {row, view, frame, status:'loading', failures:0}
+    const tab = {row, view, frame, storage, status:'loading', failures:0}
     live.set(row.id, tab)
     view.setVisible(false)
     quality.attach(tab)

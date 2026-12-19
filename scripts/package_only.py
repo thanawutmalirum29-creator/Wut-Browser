@@ -11,7 +11,7 @@ from android_versions import VERSION, CODE
 from desktop_evidence import WEB_ARCHIVE, package_names, package_hashes
 from merge_evidence import Evidence, REPO, api, check, digest, git, verify_run
 
-BASE = "6006cfa1768ddf6089ec98a5d6668ff591f9b2cb"
+BASE = "57182a995fba192e2b70d7d9d34785bf53559f42"
 TITLE = "[publish-stable-v0.6.2] Redesign the gaming browser and multi-screen controls"
 IMAGE = "wut-cloud-host-0.6.2.docker.tar.gz"
 PLATFORMS = ("linux", "windows", "cloud")

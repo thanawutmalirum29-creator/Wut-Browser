@@ -28,7 +28,7 @@ for (const name of ['chromium','webkit']) test(name + ' · local keyboard, touch
   await page.waitForFunction(() => !!window.WutKeyboard)
   // Use English accessibility labels for these keyboard gestures.
   await page.tap('#room-ball')
-  await page.tap('#room-panel > button:last-child')
+  await page.tap('#room-panel [data-quick-action="Menu"]')
   await page.tap('[data-menu=settings]')
   await page.selectOption('#language','en')
   await page.waitForFunction(() => document.documentElement.lang === 'en')

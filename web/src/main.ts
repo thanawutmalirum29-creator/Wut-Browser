@@ -2,6 +2,7 @@ import '../../app/src/main/assets/cloud/editor.js';
 import '../../app/src/main/assets/cloud/direct-client.js';
 import '../../app/src/main/assets/cloud/keyboard.js';
 import './style.css';
+import { privacyPanel } from './privacy';
 import './page-fit';
 import { setupDelivery } from './update-center';
 import './library/navigation.css';
@@ -308,6 +309,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         </nav>
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
         <div class="panel" id="privacy-settings">
+          <button id="open-isolation">${text('isolationTitle')}</button>
           <label class="ad-control">${text('blockAds')}<input type="checkbox" role="switch" id="block-ads" checked disabled></label>
           ${text(desktop ? 'filterDesktop' : 'filterWeb', 'p', 'class="hint"')}
         </div>
@@ -363,6 +365,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
     <div class="menu-content">
     <div class="menu-lead">${text('gameHub','h3')}<strong id="menu-count"></strong></div>
     ${menuItem('settings','settingsUpdates',gearPath)}
+    ${menuItem('privacy','isolationTitle','M12 2 3 6v6c0 5 5 9 9 10 4-1 9-5 9-10V6zM8 12l3 3 5-6')}
     ${menuItem('profiles','profileTitle','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20v-2c0-2.7 5.3-4 8-4s8 1.3 8 4v2z')}
     <button data-menu="workspace">${gridIcon}${text('splitLabel')}</button>
     ${menuItem('layouts','workspaces','M3 3h8v10H3zM13 3h8v6h-8zM3 15h8v6H3zM13 11h8v10h-8z')}
@@ -1424,14 +1427,22 @@ const cloudPanel = $<HTMLDetailsElement>('#cloud-play');
 // between containers destroys its document on Safari.
 const subPanel = $<HTMLDialogElement>('#sub-panel');
 let restorePanel: (() => void) | undefined;
-function showPanel(action: 'settings'|'profiles'|'library'|'layouts'|'monitor') {
+$('#open-isolation').onclick = () => showPanel('privacy');
+function showPanel(action: 'settings'|'profiles'|'library'|'layouts'|'monitor'|'privacy') {
   restorePanel?.();
-  const titles = {profiles:'profile',library:'yourGames',settings:'settings',layouts:'workspaces',monitor:'monitor'} as const;
+  const titles = {privacy:'isolationTitle',profiles:'profile',library:'yourGames',settings:'settings',layouts:'workspaces',monitor:'monitor'} as const;
   const title = $('#sub-title');
   title.dataset.i18n = titles[action];
   title.textContent = t(titles[action]);
   const content = $('#sub-content');
-  if (action === 'layouts') {
+  if (action === 'privacy') {
+    content.append(privacyPanel({
+      thai:store.state.settings.lang === 'th', desktop:!!desktop,
+      active:currentPane()?.dataset.kind,
+      profiles:profiles.map(p=>({label:profileName(p), panes:[...sessions.get(p.id)?.panes.values() ?? []]}))
+    }));
+    restorePanel = () => {content.replaceChildren(); restorePanel = undefined;};
+  } else if (action === 'layouts') {
     const owner = panes;
     content.append(workspacePanel({
       profile:activeId, panes, t, current:split.snapshot(focusedPane), confirm:confirmAction,
@@ -1788,6 +1799,7 @@ menu.onclick = event => {
   const action = (event.target as Element).closest<HTMLElement>('[data-menu]')?.dataset.menu;
   if (!action) return;
   menu.close();
+  if (action === 'privacy') return showPanel('privacy');
   if (action === 'tools') {
     appLayout = !appLayout;
     document.body.classList.toggle('app-layout', appLayout);

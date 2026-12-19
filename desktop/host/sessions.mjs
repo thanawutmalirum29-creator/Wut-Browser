@@ -6,7 +6,7 @@ import { website } from './egress.mjs'
 
 const ttl = 180000
 const validSession = id => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id)
-const validProfile = id => typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id)
+const validProfile = id => typeof id === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)
 
 async function within(promise, ms) {
   let timer
@@ -125,12 +125,29 @@ export async function sessions({ directory, store, executablePath, turn, onPage,
   }
   await mkdir(root, { mode: 0o700, recursive: true })
   const retained = new Set()
-  for (const state of await store.load()) {
-    if (!validProfile(state.profileId) || !validSession(state.session) ||
-        retained.has(state.profileId) || tabs.has(state.session) || !website(state.url) ||
-        !(Date.now() - state.seen < ttl)) continue
+  const registry = await store.load()
+  const ids = new Set(), partitions = new Set()
+  // Validate every binding before opening a browser or collecting expired directories.
+  // A damaged row must not silently turn a retained profile into an orphan.
+  if (!Array.isArray(registry)) throw Error('Invalid profile registry')
+  for (const state of registry) {
+    if (!state || !validProfile(state.profileId) || !validSession(state.session) ||
+        (state.peerOwner !== undefined && !validSession(state.peerOwner)) ||
+        partitions.has(state.profileId) || ids.has(state.session) || !website(state.url) ||
+        !Number.isSafeInteger(state.seen) || state.seen < 0) throw Error('Invalid profile binding')
+    partitions.add(state.profileId)
+    ids.add(state.session)
+  }
+  for (const state of registry) {
+    if (Date.now() - state.seen >= ttl) continue
     retained.add(state.profileId)
     attach(state)
+  }
+  function owned(task) {
+    const tab = tabs.get(task.session)
+    if ((task.peerOwner !== undefined && !validSession(task.peerOwner)) ||
+        (tab && tab.state.peerOwner !== task.peerOwner)) throw Error('gone')
+    return tab
   }
   const discard = profileId => rm(join(root, profileId), { recursive: true, force: true, maxRetries: 3 })
   for (const id of await readdir(root)) if (validProfile(id) && !retained.has(id)) await discard(id)
@@ -155,7 +172,7 @@ export async function sessions({ directory, store, executablePath, turn, onPage,
     },
     async execute(task) {
       if (stopped || !validSession(task.session)) throw new Error('invalid')
-      let tab = tabs.get(task.session)
+      let tab = owned(task)
       if (!tab) {
         if (task.op !== 'open') throw new Error('gone')
         const url = website(task.url)
@@ -165,7 +182,7 @@ export async function sessions({ directory, store, executablePath, turn, onPage,
         if (measure) {
           const facts = await measure()
           if (stopped) throw new Error('gone')
-          if (tabs.has(task.session)) return tabs.get(task.session).execute(task)
+          if (tabs.has(task.session)) return owned(task).execute(task)
           if (facts.freeMiB != null && facts.freeMiB < 160 * (starting + 1)) throw new Error('busy')
         }
         tab = attach({ session: task.session, ...(validSession(task.peerOwner) ? {peerOwner:task.peerOwner} : {}), tabId: randomUUID(), profileId: randomUUID(), seq: 0,

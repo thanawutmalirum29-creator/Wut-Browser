@@ -100,7 +100,10 @@ class HostSessionsTest {
         assertFalse(sessions.execute(task("frame")).has("serverError"))
         assertEquals(500, sessions.execute(task("frame", second)).getInt("serverError"))
         assertEquals(500, sessions.execute(task("frame", second).put("metadataOnly", true)).getInt("serverError"))
-        for (code in listOf(429, 600, null)) {
+        pages[1].serverError = 429
+        assertEquals(429, sessions.execute(task("frame", second)).getInt("serverError"))
+        assertFalse(sessions.execute(task("frame")).has("serverError"))
+        for (code in listOf(400, 428, 430, 600, null)) {
             pages[1].serverError = code
             assertFalse(sessions.execute(task("frame", second)).has("serverError"))
         }

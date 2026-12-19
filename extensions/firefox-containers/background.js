@@ -76,6 +76,7 @@ async function snapshot() {
   for (const record of records) {
     try {
       const identity = await browser.contextualIdentities.get(record.cookieStoreId);
+      if (!identity || identity.cookieStoreId !== record.cookieStoreId) throw new Error('Container mismatch');
       const tabs = await ownedTabs(record);
       sessions.push({...record, available: true, nativeName: identity.name,
         colorCode: identity.colorCode, openTabs: tabs.length});
@@ -84,6 +85,26 @@ async function snapshot() {
     }
   }
   return {version: 1, capabilities: available, sessions};
+}
+
+function verifiedTab(tab, record) {
+  if (!Number.isInteger(tab?.id) || tab.cookieStoreId !== record.cookieStoreId || tab.incognito) {
+    throw new Error('Firefox did not attach the requested container. Navigation stopped.');
+  }
+  return tab;
+}
+
+// Never send the website URL to Firefox until the blank tab is in the requested store.
+async function openOwned(record) {
+  const url = checkedUrl(record.url);
+  const tab = await browser.tabs.create({url: 'about:blank', cookieStoreId: record.cookieStoreId});
+  try {
+    verifiedTab(tab, record);
+    return verifiedTab(await browser.tabs.update(tab.id, {url}), record);
+  } catch (error) {
+    if (Number.isInteger(tab?.id)) await browser.tabs.remove(tab.id).catch(() => {});
+    throw error;
+  }
 }
 
 async function perform(message) {
@@ -97,6 +118,10 @@ async function perform(message) {
       name, color: colors[records.length % colors.length].color,
       icon: icons[records.length % icons.length].icon,
     });
+    if (!/^firefox-container-[1-9][0-9]*$/.test(identity?.cookieStoreId) ||
+        records.some(row => row.cookieStoreId === identity.cookieStoreId)) {
+      throw new Error('Firefox did not return a new container. No tab was opened.');
+    }
     const record = {recordId: crypto.randomUUID(), cookieStoreId: identity.cookieStoreId,
       name, url, color: identity.color, icon: identity.icon,
       createdAt: new Date().toISOString(), lastOpenedAt: null};
@@ -106,7 +131,7 @@ async function perform(message) {
       throw new Error('Firefox created the container, but its record could not be saved. No tab was opened. Find the named container in Firefox settings.');
     }
     // Persist the exact identity before navigating. A tab failure retains it for retry.
-    const tab = await browser.tabs.create({url, cookieStoreId: record.cookieStoreId});
+    const tab = await openOwned(record);
     record.lastOpenedAt = new Date().toISOString();
     await writeRecords(records);
     return {record, tabId: tab.id, cookieStoreId: tab.cookieStoreId, created: true};
@@ -129,9 +154,10 @@ async function perform(message) {
     let tab;
     if (tabs.length) {
       tab = await browser.tabs.update((tabs.find(item => item.active) || tabs[0]).id, {active: true});
+      verifiedTab(tab, record);
       await browser.windows.update(tab.windowId, {focused: true});
     } else {
-      tab = await browser.tabs.create({url: checkedUrl(record.url), cookieStoreId: record.cookieStoreId});
+      tab = await openOwned(record);
     }
     record.lastOpenedAt = new Date().toISOString();
     await writeRecords(records);

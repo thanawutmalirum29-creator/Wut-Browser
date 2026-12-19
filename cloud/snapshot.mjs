@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { gameInput, inputLeaseMs, launchChromium, loadGame } from './host.mjs'
+import { createSessionContext, gameInput, inputLeaseMs, launchChromium, loadGame } from './host.mjs'
 import { browserControls } from './control.mjs'
 
 export function readSnapshot(body, games, maxHeight) {
@@ -41,9 +41,7 @@ export async function launchSnapshot({ executablePath, sandbox, game, snapshot, 
     signal.addEventListener('abort', close, { once: true })
     browser.once('disconnected', end)
     const { height, quality, format } = snapshot
-    const context = await browser.newContext({ viewport: { height, width: Math.round(height * 16 / 9) },
-      hasTouch: true, serviceWorkers: 'block', permissions: [], acceptDownloads: false })
-    await context.route('**/*', route => route.abort())
+    const context = await createSessionContext(browser, {height, width: Math.round(height * 16 / 9)})
     const page = await context.newPage()
     context.on('page', popup => popup.close().catch(() => {}))
     page.on('crash', end)

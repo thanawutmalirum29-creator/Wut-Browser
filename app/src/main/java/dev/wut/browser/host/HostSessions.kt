@@ -164,6 +164,7 @@ internal class HostSessions(
             val size = t.videoSize
             val mode = if (t.page.supportsVideo) videoCapabilities.best(size) else null
             put(JSONObject().put("key",key).put("title",t.page.title.take(80))
+                .put("profileBound", (t.page as? HostedWebView)?.profileMatches(t.profile) == true)
                 .put("siteRequests", (t.page as? HostedWebView)?.traffic?.totals()?.requests)
                 .put("serverError", t.page.serverError).put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)
                 .put("sentFps",if (t.video.active) null else t.sentFrames.rate()).put("video",t.video.active)

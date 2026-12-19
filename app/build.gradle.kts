@@ -69,6 +69,9 @@ android {
     if (providers.gradleProperty("wutProjectionTests").orNull == "true") {
         sourceSets.getByName("androidTest").kotlin.srcDir("src/projectionTest/java")
     }
+    if (networkFixtures && providers.gradleProperty("wutStrictFixtures").orNull == "true") {
+        sourceSets.getByName("androidTest").kotlin.srcDir("src/strictTest/java")
+    }
     if (networkFixtures) {
         sourceSets.getByName("debug") {
             manifest.srcFile("src/networkFixtures/AndroidManifest.xml")

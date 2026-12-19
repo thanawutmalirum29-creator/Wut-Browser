@@ -1,0 +1,12 @@
+.isolation-view { display:grid; gap:10px; min-width:0; padding:4px 2px 18px; overflow-wrap:anywhere }
+.isolation-view :is(h3,h4,p) { margin:0 }
+.isolation-view h3 { color:var(--accent); font-size:1.2rem }
+.isolation-view h4 { margin-top:8px; font-size:1rem }
+.isolation-view div { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border-radius:12px; background:var(--raised); border:1px solid var(--line) }
+.isolation-view strong { flex:none; font-variant-numeric:tabular-nums; color:var(--mint) }
+.isolation-view [data-status] { color:var(--warning) }
+.isolation-view [data-status=Isolated] { color:var(--accent) }
+.isolation-view p { font-size:.9rem; line-height:1.55; color:var(--muted) }
+.isolation-view output { border-inline-start:3px solid var(--mint); padding-inline:12px; font-size:.9rem }
+.isolation-view button { margin-top:6px; font-weight:700; background:var(--accent); color:var(--room-ink) }
+#open-isolation { width:100%; margin-bottom:10px }

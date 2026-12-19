@@ -5,7 +5,7 @@ export async function webTools(page, english = false) {
   if (await page.isVisible('#qr-screen')) await page.click('#qr-back');
   if (await page.locator('body.app-layout').count()) {
     await page.click('#room-ball');
-    await page.click('#room-panel > button:last-child');
+    await page.click('#room-panel [data-quick-action="Menu"]');
     await page.click('#app-menu [data-menu=tools]');
   }
   await page.locator('[data-nav=home]').waitFor();

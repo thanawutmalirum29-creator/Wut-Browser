@@ -21,6 +21,14 @@
       <p class="help">Each launch creates a separate container. Websites open as ordinary Firefox tabs.</p>
     </section>
     <div id="status" role="status" aria-live="polite">Checking Firefox Containers…</div>
+    <section aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Privacy &amp; Profile Isolation · การแยกโปรไฟล์</h2>
+      <p id="boundary">Firefox Containers · Not Verified</p>
+      <p class="help">Separate cookie stores for different containers. Tabs in the same container share sign-ins. History and network may be shared. This check verifies container assignments only.</p>
+      <p class="help" lang="th">แต่ละคอนเทนเนอร์แยกคุกกี้ แท็บในคอนเทนเนอร์เดียวกันใช้บัญชีร่วมกัน ประวัติและเครือข่ายอาจใช้ร่วมกัน การตรวจนี้ยืนยันเฉพาะการผูกแท็บกับคอนเทนเนอร์</p>
+      <button type="button" id="check-boundary">Check bindings · ทดสอบการแยกโปรไฟล์</button>
+      <p>Last check · ผลล่าสุด <output id="boundary-result" aria-live="polite">Not Verified</output></p>
+    </section>
     <section aria-labelledby="sessions-heading">
       <div class="section-heading"><h2 id="sessions-heading">Retained sessions</h2><button id="refresh" class="secondary" type="button">Refresh</button></div>
       <div id="sessions"></div>

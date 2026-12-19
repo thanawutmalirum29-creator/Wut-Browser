@@ -5,6 +5,9 @@
 set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true ]]
 case "${GITHUB_JOB:-}/${1:-}" in
+  strict-device/strict)
+    [[ ${GITHUB_REF:-} == refs/heads/work/strict-profile-isolation ]]
+    api=37.0; suite=scripts/strict-device.sh ;;
   manager-device/manager)
     [[ ${GITHUB_REF:-} == refs/heads/work/game-copies ]]
     api=${MANAGER_API:?}

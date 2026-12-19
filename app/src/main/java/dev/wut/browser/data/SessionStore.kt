@@ -102,9 +102,16 @@ class SessionStore(context: Context) {
         }
     }
 
-    fun saveWebViewState(tabId: String, state: Bundle) {
+    fun saveWebViewState(tabId: String, state: Bundle, profileId: String = DEFAULT_PROFILE) {
+        require(validIdentifier(profileId) && !profileId.startsWith("host-"))
         val file = stateFile(tabId)
-        val owned = state.deepCopy()
+        // The identifiers are inside the authenticated record. Moving the encrypted
+        // file or reassigning a tab cannot transfer its back/forward history.
+        val owned = Bundle().apply {
+            putString("wut.tab", tabId)
+            putString("wut.profile", profileId)
+            putBundle("wut.history", state.deepCopy())
+        }
         worker.write("tab-$tabId") {
             if (worker.writesBlocked) return@write
             val parcel = Parcel.obtain()
@@ -118,13 +125,13 @@ class SessionStore(context: Context) {
     }
 
     /** Blocking compatibility API for tests/worker callers; engine restoration uses async. */
-    fun readWebViewState(tabId: String): Bundle? {
+    fun readWebViewState(tabId: String, profileId: String? = null): Bundle? {
         val file = stateFile(tabId)
-        return worker.call { readState(file) }
+        return worker.call { readState(file, tabId, profileId) }
     }
-    fun readWebViewStateAsync(tabId: String, callback: (Bundle?) -> Unit) {
+    fun readWebViewStateAsync(tabId: String, profileId: String, callback: (Bundle?) -> Unit) {
         val file = stateFile(tabId)
-        worker.read { val value = readState(file); main.post { callback(value) } }
+        worker.read { val value = readState(file, tabId, profileId); main.post { callback(value) } }
     }
     fun deleteWebViewState(tabId: String) {
         val file = stateFile(tabId)
@@ -260,14 +267,24 @@ class SessionStore(context: Context) {
             BrowserSnapshot()
         }
     }
-    private fun readState(file: File): Bundle? {
+    private fun readState(file: File, tabId: String, profileId: String?): Bundle? {
         val parcel = Parcel.obtain()
         return try {
             if (!exists(file)) return null
             val bytes = readEncrypted(file)
             parcel.unmarshall(bytes, 0, bytes.size)
             parcel.setDataPosition(0)
-            parcel.readBundle(javaClass.classLoader)
+            val record = parcel.readBundle(javaClass.classLoader) ?: return null
+            if (record.containsKey("wut.history") || record.containsKey("wut.tab") || record.containsKey("wut.profile")) {
+                require(record.getString("wut.tab") == tabId)
+                require(profileId == null || record.getString("wut.profile") == profileId)
+                requireNotNull(record.getBundle("wut.history"))
+            } else {
+                // The old format was keyed by exact tab ID. Require its durable owner
+                // before allowing the engine to use it, then wrap on the next save.
+                if (profileId != null) require(readSnapshot().tabs.singleOrNull { it.id == tabId }?.profileId == profileId)
+                record
+            }
         } catch (_: Exception) {
             reportError("A tab's saved navigation history could not be restored. Its last URL remains available.")
             null
@@ -504,11 +521,17 @@ class SessionStore(context: Context) {
         require(instances.size == instances.toSet().size)
         val owners = parsedProfiles.associateBy { it.id }
         require(owners[DEFAULT_PROFILE]?.cloud == null)
+        require((owners.keys + parsedOperations.map { it.profileId }).none { it.startsWith("host-") }) {
+            "Native host storage cannot be owned by a browser profile"
+        }
         val validProfiles = owners.keys
         require(parsedOperations.none { it.kind == ProfileOperationKind.CLEAR && it.profileId !in validProfiles }) { "Clear operation has no profile" }
+        // Only unambiguous, pre-profile sessions may inherit the original store.
+        val legacyDefault = schema == 1 && owners.keys == setOf(DEFAULT_PROFILE) &&
+            (0 until tabs.length()).none { i -> tabs.getJSONObject(i).has("profileId") }
         val parsedTabs = (0 until tabs.length()).mapNotNull { index -> tabs.getJSONObject(index).let {
             val url = it.getString("url")
-            val profile = if (!it.has("profileId")) DEFAULT_PROFILE else it.get("profileId") as? String
+            val profile = if (!it.has("profileId") && legacyDefault) DEFAULT_PROFILE else it.opt("profileId") as? String
                 ?: error("Invalid saved profile identifier")
             val id = it.getString("id")
             val opener = optionalString(it, "openerTabId")
@@ -532,6 +555,21 @@ class SessionStore(context: Context) {
                 isGame = it.optBoolean("isGame", isKnownGameUrl(url)), openerTabId = opener,
                 userTitle = optionalString(it, "userTitle")?.trim()?.take(160)?.takeIf(String::isNotEmpty))
         } }.also { require(it.distinctBy { tab -> tab.id }.size == it.size) { "Duplicate tab identifiers" } }
+        // Closed openers can be absent. An existing opener must belong to the same
+        // engine store. A broken reference never authorizes joining another profile.
+        val byTab = parsedTabs.associateBy { it.id }
+        val verified = mutableSetOf<String>()
+        for (row in parsedTabs) {
+            val chain = mutableSetOf<String>()
+            var current = row
+            while (current.id !in verified) {
+                require(chain.add(current.id)) { "Cyclic popup owner" }
+                val parent = current.openerTabId?.let(byTab::get) ?: break
+                require(parent.profileId == row.profileId && parent.cloud == null) { "Cross-profile popup owner" }
+                current = parent
+            }
+            verified.addAll(chain)
+        }
         val cloudTabs = parsedTabs.filter { it.cloud != null }
         require(cloudTabs.distinctBy { it.profileId }.size == cloudTabs.size) { "Shared cloud profile" }
         // Older snapshots have no retained location. Seed it from their own top-level tabs,

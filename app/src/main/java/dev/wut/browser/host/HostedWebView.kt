@@ -265,6 +265,12 @@ internal class HostedWebView(
         handler.postDelayed({ health() }, delay)
     }
 
+    internal fun profileMatches(expected: String): Boolean {
+        val page = view ?: return false
+        if (closed || mode == HostMode.COMPAT || mode == HostMode.TEXT || expected != profile) return false
+        return runCatching { WebViewCompat.getProfile(page).name == expected }.getOrDefault(false)
+    }
+
     override fun health() {
         if (closed) return
         val time = SystemClock.elapsedRealtime()

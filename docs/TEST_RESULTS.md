@@ -1,5 +1,34 @@
 # Wut Browser — actual verification record
 
+## Profile work before the 0.6.2 packaging run
+
+The owner requested no additional application tests on the merged release and omitted 30, 60 and 120 minute runs. No skipped scenario is credited. The following are earlier development observations from owned fixtures. Final UI and packaging changes are outside this evidence.
+
+[Android CI on f567fac](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/50442203852) passed both jobs. API 37 emulator, WebView 145.0.7632.218. Ten focused instrumentation cases completed without skips. The shared and independent runs used a fixed origin, cookies, localStorage, per-tab sessionStorage, IndexedDB, CacheStorage and service worker readback. The two-profile comparison also covered HTTP cache reuse, Web Locks, BroadcastChannel and storage events. SharedWorker was unsupported. Synthetic authentication, logout, opener messaging, a retained location, host tabs and rejection of invalid mappings were exercised. Gecko sessions used the production context builder on loopback with WebView before and after. This exercised same-origin cookies and local storage across engines, without testing a full user-driven settings switch.
+
+| Independent WebViews | Switches | App and verified renderer PSS in KiB | App CPU ms | Switch interval ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 100 | 476032 | 10425 | 9116 |
+| 4 | 100 | 509400 | 12378 | 9725 |
+| 8 | 100 | 532686 | 11770 | 9598 |
+| 16 | 100 | 665001 | 11909 | 9681 |
+
+The 16-view run actually used a cap of 16. A stale requested-cap label of 8 in that artifact has been corrected in the recorder. CPU is cumulative across app threads and excludes renderers. These short samples cannot establish absence of leaks or capacity on other devices.
+
+The upgrade job used 8 profiles and a same-source disposable debug APK, code 38 to 39. Seed, process stop, fresh-process preflight, install -r and readback completed without skips. The production release uses code 38 and preserves the signing identity. A signed 37 to 38 install and physical-device testing remain unverified.
+
+| Earlier local observations | Scope and limitations |
+| --- | --- |
+| Desktop and host | 65 focused checks passed. Linux Chromium 156.0.8078.79 ran 2, 4, 8 and 16 concurrent persistent host profiles. Each reopened its own local data in a fresh process. A process restart may restore its own sessionStorage. No cross-profile marker was accepted. Windows runtime behavior remains unverified. |
+| Cloud Chromium | 20 focused checks passed. The capture context factory ran 2, 4, 8 and 16 contexts with an owned page route in Chromium 151. Service workers and popups are restricted. HTTP cache reuse and real remote permissions were unverified. |
+| Firefox Containers | Firefox 162.0.1 and GeckoDriver 0.37.1, 2192 assertions passed on a temporary extension and disposable profile. 2, 4, 8 and 16 active containers, retained registry of 30, shared controls, mock auth and browser restart. Distribution signing was outside the check. |
+| Web and PWA | English and Thai panel controls at 390 × 844 worked on Chromium, Firefox and WebKit. Wut localStorage was shared in the positive control. Playwright contexts were separate reference environments, never proof of PWA isolation. |
+| WebKit 26.5 Linux | All four reference sizes failed CacheStorage retention on reopening after the last page closed. The account, local storage, IndexedDB and worker registration remained. This is a missing value, with no observed foreign marker. No Safari or iPad result is inferred. |
+
+Reproduction sources include web/tests/strict-site, web/tests/strict-profiles.mjs, web/tests/strict-ui.mjs, desktop/host/test/strict-matrix.mjs and extensions/firefox-containers/tests/run_firefox.py. No game site was used for the load checks.
+
+## Earlier reports
+
 Latest verified release: 2026-12-13 (Asia/Bangkok). This report separates executed checks from planned or unavailable validation. A compiled test is not a passed device test. Earlier dated checkpoints remain below as history.
 
 ## Verified v0.1.3 preview release — 13 December 2026

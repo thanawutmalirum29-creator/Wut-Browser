@@ -240,3 +240,16 @@ test('page zoom returns to one without changing the size of another tab', () => 
   page.emit('did-finish-load')
   assert.equal(page.zoom,1)
 })
+
+test('a retained launcher partition cannot be borrowed by an unbound or foreign tab', t => {
+  const saved = store(t)
+  const first = saved.create(randomUUID(), 'https://owned.example/', 'main', 'retained')
+  const original = {...first}
+  for (const change of [{instance:undefined}, {launcherId:randomUUID()}, {instance:''}, {instance:'../retained'}]) {
+    Object.assign(first, original, change)
+    saved.save()
+    const before = fs.readFileSync(saved.file)
+    assert.throws(() => new TabStore(path.dirname(saved.file)), /instance binding/)
+    assert.deepEqual(fs.readFileSync(saved.file), before)
+  }
+})

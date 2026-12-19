@@ -361,7 +361,8 @@ def main():
             controls.append({'name': name, 'native': native, 'handle': handle, 'marker': marker, 'account': account, 'documentId': read['documentId']})
         report['phases']['controlsSeeded'] = {'status': 'passed', 'controls': controls}
         matrix = []
-        for count in (2, 4, 8):
+        counts = (2, 4, 8, 16)
+        for count in counts:
             rows = []
             for index in range(count):
                 label = f'{count}-container-{index + 1}'
@@ -384,10 +385,10 @@ def main():
                 observations.append({'recordId': row['recordId'], 'cookieStoreId': row['cookieStoreId'], 'marker': row['marker'], 'readback': read})
             matrix.append({'count': count, 'status': 'passed', 'observations': observations})
             saved_rows.extend(rows)
-            if count < 8:
+            if count < counts[-1]:
                 for row in rows:
                     message('close', recordId=row['recordId'])
-            report['phases']['matrix'] = {'status': 'passed' if count == 8 else 'running', 'samples': matrix, 'createMethod': 'Native WebDriver clicks on the extension form.'}
+            report['phases']['matrix'] = {'status': 'passed' if count == counts[-1] else 'running', 'samples': matrix, 'createMethod': 'Native WebDriver clicks on the extension form.'}
             checkpoint()
         a, b = rows[:2]
         account_a, account_b = run_id + '-account-A', run_id + '-account-B'
@@ -504,7 +505,7 @@ def main():
         for row in saved_rows:
             message('close', recordId=row['recordId'])
         before_restart = message('snapshot')
-        check('before-restart/14-retained-containers', len(before_restart['sessions']), 14)
+        check('before-restart/retained-containers', len(before_restart['sessions']), sum(counts))
         for control in controls:
             driver.switch_to.window(control['handle'])
             driver.close()

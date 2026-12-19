@@ -6,7 +6,7 @@ const viewports = [[390,844],[844,390],[768,1024],[1024,768],[1180,820],[1280,87
 const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 const menu = async page => {
   await page.tap('#room-ball');
-  await page.tap('#room-panel > button:last-child');
+  await page.tap('#room-panel [data-quick-action="Menu"]');
 };
 
 export async function appLayout(browser, name, origin, output) {

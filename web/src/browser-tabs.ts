@@ -10,7 +10,7 @@ import type { QualityBridge } from './desktop-quality';
 
 interface LocalTab {
   id: string; url: string; title: string; profileId: string; launcherId: string;
-  status?: string; canGoBack?: boolean; canGoForward?: boolean;
+  profileBound?: boolean; status?: string; canGoBack?: boolean; canGoForward?: boolean;
 }
 type Control = Record<string, unknown>;
 type HostState = { receivers?: {id:string;code:string}[]; code?: string; qr?: string; enabled: boolean; status: string; reason?: string };
@@ -596,6 +596,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     const pane = native.get(data.id);
     if (!pane) return;
     pane.dataset.profileId = data.profileId;
+    pane.dataset.profileBound = String(data.profileBound === true);
     pane.dataset.status = data.status ?? '';
     pane.querySelector<HTMLElement>('.pane-label')!.title = data.status ?? '';
     state(pane, data.url, data.title, 'Local');

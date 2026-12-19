@@ -178,6 +178,7 @@ export function roomActions(shell:Shell) {
       box.append(icon(name));
       button.append(box,label);
       button.disabled=!enabled;
+      button.dataset.quickAction=name;
       if (game) button.className='game-command';
       button.onclick=()=>{ panel.close(); run(); };
       panel.append(button);

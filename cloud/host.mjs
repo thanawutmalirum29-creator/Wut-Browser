@@ -6,6 +6,21 @@ import { browserControls } from './control.mjs'
 import { gpuActive } from './runtime.mjs'
 import { chromium, errors } from 'playwright-core'
 
+// Both capture paths use a fresh, non-persistent store. Callers install narrowly
+// scoped page routes. The context also covers any unapproved popup's first request.
+export async function createSessionContext(browser, viewport) {
+  const context = await browser.newContext({
+    viewport, hasTouch: true, serviceWorkers: 'block', permissions: [], acceptDownloads: false
+  })
+  try {
+    await context.route('**/*', route => route.abort())
+    return context
+  } catch (error) {
+    await context.close().catch(() => {})
+    throw error
+  }
+}
+
 const origin = 'https://orbit.wut.invalid'
 // The built-in sample uses these exact local files and no upstream HTTP.
 const files = new Map([
@@ -237,12 +252,7 @@ export async function launchGame({
     stage = 'tab setup'
     browser.once('disconnected', end)
     const viewport = { width: maxHeight * 16 / 9, height: maxHeight }
-    const context = await browser.newContext({
-      viewport, hasTouch: true,
-      serviceWorkers: 'block', permissions: [], acceptDownloads: false
-    })
-    // Page routes override this default-deny rule. New windows have no routes.
-    await context.route('**/*', route => route.abort())
+    const context = await createSessionContext(browser, viewport)
     const page = await context.newPage()
     const publisher = await context.newPage()
     context.on('page', popup => popup.close().catch(() => {}))
