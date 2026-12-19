@@ -1,5 +1,8 @@
 package dev.wut.browser
 
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import androidx.webkit.WebViewCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.wut.browser.runtime.ProfileManager
 import java.net.InetAddress
@@ -81,7 +84,30 @@ class GeckoIsolationDeviceTest {
         fun close(page: GeckoSession) {
             instrument.runOnMainSync { page.close(); pages.remove(page) }
         }
+        val webProfile = "wut_" + ProfileManager.newId().replace("-", "")
+        fun webViewProbe(action: String) {
+            val status = LinkedBlockingQueue<String>()
+            lateinit var view: WebView
+            instrument.runOnMainSync {
+                view = WebView(instrument.targetContext)
+                WebViewCompat.setProfile(view, webProfile)
+                check(WebViewCompat.getProfile(view).name == webProfile)
+                view.settings.javaScriptEnabled = true
+                view.settings.domStorageEnabled = true
+                view.webChromeClient = object : WebChromeClient() {
+                    override fun onReceivedTitle(view: WebView, title: String?) {
+                        if (title == "passed-web" || title == "failed-web") status.offer(title)
+                    }
+                }
+                // Same scheme, host, port, keys and document, served from memory in WebView.
+                val doc = html.toString(Charsets.UTF_8).replace("location.hash.slice(1)", "'$action-web'")
+                view.loadDataWithBaseURL("http://127.0.0.1:${server.localPort}/fixture", doc, "text/html", "UTF-8", null)
+            }
+            try { assertEquals("passed-web", status.poll(30, TimeUnit.SECONDS)) }
+            finally { instrument.runOnMainSync { view.destroy() } }
+        }
         try {
+            webViewProbe("seed")
             instrument.runOnMainSync { runtime = GeckoRuntime.create(instrument.targetContext.applicationContext) }
             for (count in listOf(2, 4, 8, 16)) {
                 while (profiles.size < count) {
@@ -93,7 +119,9 @@ class GeckoIsolationDeviceTest {
                 println("Gecko contexts checked $count")
             }
             pages.toList().forEach(::close)
+            webViewProbe("read")
             for (i in profiles.indices) close(probe(i, "reopen"))
+            webViewProbe("read")
         } finally {
             server.close()
             listener.join(1000)

@@ -257,7 +257,16 @@ private fun ColumnScope.GeckoBrowser(activity: MainActivity, engine: GeckoViewEn
                 TextButton(engine::reload) { Text(t("Reload","โหลดใหม่")) }
                 TextButton(engine::mute) { Text(if (selected.muted) t("Unmute","เปิดเสียง") else t("Mute","ปิดเสียง")) }
                 TextButton({ engine.fullscreen(true) }) { Text(t("Full screen","เต็มจอ")) }
-                TextButton({ engine.remove(selected.id) }) { Text(t("Close tab","ปิดแท็บ")) }
+                TextButton({ engine.share(selected.id) }) { Text(t("+ Same profile", "+ โปรไฟล์เดียวกัน")) }
+                TextButton({ engine.park(selected.id) }) { Text(t("Park and keep profile", "พักและเก็บโปรไฟล์")) }
+                var deleting by remember(selected.id) { mutableStateOf(false) }
+                TextButton({ deleting = true }) { Text(t("Close tab","ปิดแท็บ")) }
+                if (deleting) AlertDialog(onDismissRequest = { deleting = false },
+                    title = { Text(t("Close tab?", "ปิดแท็บหรือไม่")) },
+                    text = { Text(t("Closing the final tab deletes its local profile. Park the tab to keep your login.",
+                        "เมื่อปิดแท็บสุดท้ายในโปรไฟล์ ข้อมูลในเครื่องจะถูกลบ หากต้องการเก็บบัญชีไว้ ให้เลือกพักแท็บ")) },
+                    confirmButton = { TextButton({ deleting = false; engine.remove(selected.id) }) { Text(t("Close", "ปิด")) } },
+                    dismissButton = { TextButton({ deleting = false }) { Text(t("Cancel", "ยกเลิก")) } })
             }
         }
     }

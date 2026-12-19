@@ -57,7 +57,7 @@ class SessionStoreDeviceTest {
             selectedTabId = "test-tab",
         )
         store.save(snapshot)
-        store.saveWebViewState("test-tab", Bundle().apply { putString("fixture-private", privateMarker) })
+        store.saveWebViewState("test-tab", Bundle().apply { putString("fixture-private", privateMarker) }, "profile-A")
         store.setPendingProfileDeletions(setOf("retired-profile"))
         assertTrue("Encrypted writes reached a durable checkpoint", store.awaitIdle())
         assertNull(store.storageError)
@@ -72,7 +72,9 @@ class SessionStoreDeviceTest {
         assertTrue(result.tabs.single().pinned)
         assertTrue(result.tabs.single().keepAlive)
         assertEquals(snapshot.tabs.single().isGame, result.tabs.single().isGame)
-        assertEquals(privateMarker, restored.readWebViewState("test-tab")?.getString("fixture-private"))
+        assertEquals(privateMarker, restored.readWebViewState("test-tab", "profile-A")?.getString("fixture-private"))
+        assertNull(restored.readWebViewState("test-tab", "other-profile"))
+        assertEquals(privateMarker, restored.readWebViewState("test-tab", "profile-A")?.getString("fixture-private"))
         assertEquals(setOf("retired-profile"), restored.pendingProfileDeletions())
         File(directory, "browser-session").listFiles()!!.forEach { file ->
             assertFalse("${file.name} contains plaintext navigation data", file.readBytes().toString(Charsets.UTF_8).contains(privateMarker))

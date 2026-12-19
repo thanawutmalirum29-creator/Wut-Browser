@@ -262,6 +262,26 @@ internal class GeckoViewEngine(context: Context) {
     }
     fun forward() { if (history[selected]?.second == true) session(selected)?.goForward() }
     fun reload() { selected?.let { session(it)?.reload() ?: show(it, true) } }
+    fun park(id: String) {
+        if (tab(id) == null || closed) return
+        release(id)
+        visible = visible - id
+        if (selected == id) selected = visible.firstOrNull()
+        if (full == id) full = null
+        checkpoint()
+        sync()
+    }
+
+    fun share(id: String) {
+        val source = tab(id) ?: return
+        if (!ready || closed || selected != id) return
+        val child = GeckoTab(ProfileManager.newId(), source.profile, source.url,
+            number = SessionNumbers.firstFree(tabs.map { it.number }))
+        tabs.add(child)
+        checkpoint()
+        show(child.id)
+    }
+
     fun remove(id: String) {
         val profile = tab(id)?.profile ?: return
         release(id)

@@ -23,6 +23,7 @@ run_class() {
 }
 status=0
 run_class host 'AndroidHostDeviceTest#guestTabsKeepSeparateStorageImagesAndTapsAfterReopening' || status=1
+run_class history 'SessionStoreDeviceTest#encryptedMetadataAndNavigationStateRoundTrip' || status=1
 run_class session 'SessionStoreDeviceTest#malformedRetirementReferencesCannotHideBehindDiscardedTabUrls' || status=1
 run_class gecko GeckoIsolationDeviceTest || status=1
 run_class profiles IndependentSessionDeviceTest || status=1

@@ -44,6 +44,17 @@ class LocalProfileFixture : Closeable {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path.orEmpty().substringBefore('?')
+                if (path == "/test/profiles/cache-token") {
+                    return response(200, UUID.randomUUID().toString()).setHeader("Cache-Control", "private, max-age=180")
+                }
+                if (path == "/test/profiles/shared.js") {
+                    return response(200, """
+                        let marker = null
+                        onconnect = ({ports:[port]}) => {
+                          port.onmessage = ({data}) => { if (data) marker = data; port.postMessage(marker) }
+                        }
+                    """.trimIndent()).setHeader("Content-Type", "application/javascript")
+                }
                 if (path == "/test/profiles/google-redirect") {
                     googleRedirects.incrementAndGet()
                     return response(302, "").setHeader("Location", googleAuthorizationUrl)

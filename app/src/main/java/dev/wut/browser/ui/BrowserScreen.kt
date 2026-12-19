@@ -667,13 +667,26 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 } }, confirmButton = { TextButton(onClick = { tabMenu = null }) { Text(t("Done", "เสร็จ")) } })
         } }
         activity.closeRequested?.let { id ->
-            LaunchedEffect(id) { if (engine.closeTab(id)) activity.closeRequested = null }
+            val keepLocal = engine.tab(id)?.let { it.cloud == null && engine.retiresProfile(it) } == true
+            LaunchedEffect(id) { if (!keepLocal && engine.closeTab(id)) activity.closeRequested = null }
             if (engine.tab(id) != null) AlertDialog(onDismissRequest = { activity.closeRequested = null }, title = { Text(t("Close this game tab?", "ปิดแท็บเกมนี้หรือไม่?")) },
-                text = { Text(if (engine.tab(id)?.let(engine::retiresProfile) == true)
+                text = { Text(if (keepLocal)
+                    t("Keep the local profile to reopen it from Profiles. Deleting it removes its saved sign-in and site data.",
+                        "เก็บโปรไฟล์ไว้เพื่อเปิดใหม่จากเมนูโปรไฟล์ ถ้าลบโปรไฟล์ ข้อมูลเข้าสู่ระบบและข้อมูลเว็บไซต์จะถูกลบด้วย")
+                    else if (engine.tab(id)?.let(engine::retiresProfile) == true)
                     t("Closing removes this tab’s profile and sign-in data from Wut. Your website account remains active.",
                         "ปิดแล้วจะลบโปรไฟล์และข้อมูลเข้าสู่ระบบของแท็บนี้ออกจาก Wut บัญชีบนเว็บไซต์ยังคงอยู่")
                     else t("Close this tab and keep the shared profile?", "ปิดแท็บนี้และเก็บโปรไฟล์ที่ใช้ร่วมกันไว้หรือไม่")) },
-                confirmButton = { TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) { Text(t("Close tab", "ปิดแท็บ")) } },
+                confirmButton = {
+                    Column {
+                        if (keepLocal) Button(onClick = { engine.detachTab(id); activity.closeRequested = null }) {
+                            Text(t("Close and keep profile", "ปิดและเก็บโปรไฟล์"))
+                        }
+                        TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) {
+                            Text(if (keepLocal) t("Delete profile and close", "ลบโปรไฟล์แล้วปิด") else t("Close tab", "ปิดแท็บ"))
+                        }
+                    }
+                },
                 dismissButton = { TextButton(onClick = { activity.closeRequested = null }) { Text(t("Keep playing", "เล่นต่อ")) } })
         }
         if (newTab) NewTabDialog(engine, th, newTabUrl, newTabGame, libraryGame, ::playApp, forgetApps = { host ->

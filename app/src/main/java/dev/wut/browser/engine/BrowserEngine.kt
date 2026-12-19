@@ -1928,7 +1928,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun restoreNavigation(id: String, view: WebView, generation: Long?) {
-        store.readWebViewStateAsync(id) { state ->
+        val owner = tab(id)?.profileId ?: return
+        store.readWebViewStateAsync(id, owner) { state ->
+            if (tab(id)?.profileId != owner) return@readWebViewStateAsync
             if (disposed || views[id] !== view || viewGenerations[id] != generation) return@readWebViewStateAsync
             if (!networkReady) {
                 // Keep the existing view blank until the pending process-wide route is confirmed.
@@ -2087,7 +2089,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (id in restoringTabIds || view is ReceiverView) return
         runCatching {
             val bundle = Bundle()
-            if (view.saveState(bundle) != null) store.saveWebViewState(id, bundle)
+            val owner = tab(id)?.profileId ?: return
+            if (view.saveState(bundle) != null) store.saveWebViewState(id, bundle, owner)
         }
     }
     private fun saveAllWebStates() { views.forEach { (id, view) -> saveWebState(id, view) } }
