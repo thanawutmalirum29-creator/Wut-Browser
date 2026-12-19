@@ -363,11 +363,17 @@ internal class RoomActions(private val activity: Activity, private val engine: B
         }
         gesture.beginTouch(stable.target)
         if (!touch(MotionEvent.ACTION_DOWN)) return null
-        if (!current()) {
-            touch(MotionEvent.ACTION_CANCEL)
-            return null
+        // Give the renderer a distinct press and release. A zero-duration
+        // touch on a scaled WebView can be lost even when both calls succeed.
+        var released = false
+        try {
+            delay(40)
+            if (!current()) return null
+            released = true
+            if (!touch(MotionEvent.ACTION_UP)) return null
+        } finally {
+            if (!released) touch(MotionEvent.ACTION_CANCEL)
         }
-        if (!touch(MotionEvent.ACTION_UP)) return null
         // Direct WebView input bypasses PaneFrame.dispatchTouchEvent. Repaint the
         // complete scaled page after the transition, just as for a finger tap.
         (view.parent as? PaneFrame)?.repaintSplit()

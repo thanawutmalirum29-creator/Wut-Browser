@@ -145,15 +145,17 @@ class LocalizationDeviceTest {
         waitFor("$language menu control rendered") { device.findObject(By.desc(menuDescription)) != null }
         device.findObject(By.desc(menuDescription)).click()
         visibleText(device, text("Menu", "เมนู")).click()
-        val menuAnchor = visibleText(device, text("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"))
+        val menuAnchor = visibleText(device, text("Game hub", "ศูนย์เกม"))
+        menuLabels.put(menuAnchor.text)
         val menuScroll = scrollParentClass(menuAnchor)
         for (label in listOf(
+            text("Split view", "แบ่งหน้าจอ"),
+            text("Settings & updates", "ตั้งค่าและอัปเดต"),
+            text("Browser profiles", "โปรไฟล์เบราว์เซอร์"),
             text("Games & favorites", "เกมและรายการโปรด"),
             text("Cloud Play", "เล่นบนคลาวด์"),
-            text("Browser profiles", "โปรไฟล์เบราว์เซอร์"),
             text("Performance monitor", "ตรวจประสิทธิภาพ"),
             text("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ"),
-            text("Settings & updates", "ตั้งค่าและอัปเดต"),
         )) menuLabels.put(revealText(device, label, menuScroll, scrollGestures).text)
         observation.put("menuCapture", capture(device, "localization-$language-menu"))
         revealText(device, text("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ"), menuScroll, scrollGestures).click()
@@ -206,7 +208,7 @@ class LocalizationDeviceTest {
         }
         visibleDescription(device, menuDescription).click()
         visibleText(device, text("Menu", "เมนู")).click()
-        val reopened = visibleText(device, text("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"))
+        val reopened = visibleText(device, text("Game hub", "ศูนย์เกม"))
         revealText(device, text("Cloud Play", "เล่นบนคลาวด์"), scrollParentClass(reopened), scrollGestures).click()
         val exitPlayer = text("Return to browser", "กลับไปที่เบราว์เซอร์")
         visibleDescription(device, exitPlayer)

@@ -540,11 +540,10 @@ class SessionStoreDeviceTest {
         assertArrayEquals("The normalized durable snapshot is stable on the next read", durableBytes, sessionFile().readBytes())
     }
 
-    @Test fun authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault() {
+    @Test fun authenticatedMissingProfileIdIsPreservedForBlockedRecovery() {
         val store = initializedWireStore()
         val wire = legacySessionFixture()
         wire.getJSONArray("tabs").getJSONObject(0).put("profileId", "missing-profile")
-        wire.getJSONArray("tabs").getJSONObject(1).remove("profileId")
         writeAuthenticatedSchemaFixture(wire)
 
         val loaded = store.load()
@@ -552,13 +551,45 @@ class SessionStoreDeviceTest {
         assertNull(store.storageError)
         assertEquals("An explicit missing registry ID remains available for blocked recovery", "missing-profile",
             loaded.tabs.first { it.id == "legacy-retired-tab" }.profileId)
-        assertEquals("Only the absent old-schema field selects Default", DEFAULT_PROFILE,
+        assertEquals("The other tab keeps its own profile", "legacy-kept-profile",
             loaded.tabs.first { it.id == "legacy-kept-tab" }.profileId)
         assertFalse("Loading does not invent a registry row for the missing profile", loaded.profiles.any { it.id == "missing-profile" })
         val durableTabs = readAuthenticatedSnapshot().getJSONArray("tabs")
         assertEquals(2, durableTabs.length())
         assertEquals("missing-profile", durableTabs.getJSONObject(0).getString("profileId"))
-        assertEquals(DEFAULT_PROFILE, durableTabs.getJSONObject(1).getString("profileId"))
+        assertEquals("legacy-kept-profile", durableTabs.getJSONObject(1).getString("profileId"))
+    }
+
+    @Test fun onlyPreProfileLegacySessionsInheritDefault() {
+        val store = initializedWireStore()
+        val wire = legacySessionFixture().apply { remove("profiles") }
+        val tabs = wire.getJSONArray("tabs")
+        for (i in 0 until tabs.length()) tabs.getJSONObject(i).remove("profileId")
+        writeAuthenticatedSchemaFixture(wire)
+
+        val loaded = store.load()
+        assertTrue(store.snapshotReadable)
+        assertNull(store.storageError)
+        assertEquals(listOf(DEFAULT_PROFILE, DEFAULT_PROFILE), loaded.tabs.map { it.profileId })
+        val durableTabs = readAuthenticatedSnapshot().getJSONArray("tabs")
+        assertEquals(2, durableTabs.length())
+        for (i in 0 until durableTabs.length()) assertEquals(DEFAULT_PROFILE, durableTabs.getJSONObject(i).getString("profileId"))
+    }
+
+    @Test fun missingFieldInMixedLegacySessionBlocksDefaultFallbackAndPreservesOriginal() {
+        val store = initializedWireStore()
+        val wire = legacySessionFixture()
+        wire.getJSONArray("tabs").getJSONObject(0).put("profileId", "missing-profile")
+        wire.getJSONArray("tabs").getJSONObject(1).remove("profileId")
+        writeAuthenticatedSchemaFixture(wire)
+        val original = sessionFile().readBytes()
+
+        assertTrue("Ambiguous profile ownership must not expose any tab", store.load().tabs.isEmpty())
+        assertFalse(store.snapshotReadable)
+        assertNotNull(store.storageError)
+        store.save(BrowserSnapshot())
+        assertFalse("A blocked load also blocks replacement", store.awaitIdle())
+        assertArrayEquals(original, sessionFile().readBytes())
     }
 
     @Test fun tabStateIdentifiersCannotEscapeTheirPrivateDirectory() {

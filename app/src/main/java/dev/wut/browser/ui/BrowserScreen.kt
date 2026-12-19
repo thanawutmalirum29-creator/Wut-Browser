@@ -587,7 +587,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             HubAction(Icons.Default.Settings, t("Settings & updates","ตั้งค่าและอัปเดต"), Modifier.weight(1f)) { panel = "settings" }
-                            HubAction(Icons.Default.Person, t("Profiles","โปรไฟล์"), Modifier.weight(1f)) { panel = "profiles" }
+                            HubAction(Icons.Default.Person, t("Browser profiles","โปรไฟล์เบราว์เซอร์"), Modifier.weight(1f)) { panel = "profiles" }
                         }
                         MenuHeading(t("Games", "เกม"))
                         MenuRow(Icons.Default.SportsEsports, t("Android Game Manager", "จัดการเกม Android")) {

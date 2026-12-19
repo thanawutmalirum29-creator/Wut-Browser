@@ -104,6 +104,25 @@ class RoomMenuLocalTest {
         assertEquals(4, calls.size)
     }
 
+    @Test fun sevenScreensKeepTheGameAndLayoutCommandsInReach() {
+        val calls = mutableListOf<String>()
+        ui.setContent {
+            MaterialTheme {
+                Box(Modifier.size(360.dp, 720.dp)) {
+                    RoomPanel(false, 7, 7, false, {}, { calls.add(it.name) }, {},
+                        { calls.add("split") }, { calls.add("full") }, {}, {}, false, {},
+                        screenSize = {}, hostApps = {})
+                }
+            }
+        }
+        listOf("Start game", "Play with friends again", "Split view", "Gaming mode").forEach {
+            ui.onNodeWithText(it).assertIsDisplayed().assertIsEnabled()
+        }
+        ui.onNodeWithText("Gaming mode").performTouchInput { click() }
+        ui.waitForIdle()
+        assertEquals(listOf("full"), calls)
+    }
+
     @Test fun compactWindowCanScrollAndDisabledCommandsNeverSend() {
         val calls = mutableListOf<String>()
         ui.setContent {

@@ -109,7 +109,18 @@ class BrowserDeviceTest {
     @Test fun startAndReplayReachSplitGamesWithoutHidingEitherPane() {
         assumeTrue(main { engine.multiProfileSupported })
         val ids = List(2) {
-            game("""<button>เชิญ</button><button onclick="taps.push(this.textContent);this.textContent='เล่นกับเพื่อนอีกครั้ง'">เริ่มเกม</button>""")
+            game("""<button>เชิญ</button><button id="play">เริ่มเกม</button>
+                <script>
+                  const play = document.getElementById('play')
+                  window.eventsSeen = []
+                  for (const type of ['pointerdown','pointerup','pointercancel','click']) {
+                    document.addEventListener(type, e => eventsSeen.push([type,e.target.id,e.clientX,e.clientY]))
+                  }
+                  play.onclick = function () {
+                    window.taps.push(play.textContent)
+                    play.textContent = 'เล่นกับเพื่อนอีกครั้ง'
+                  }
+                </script>""")
         }
         main { engine.setVisibleTabs(ids) }
         waitFor("Both game surfaces are attached") {
@@ -142,13 +153,28 @@ class BrowserDeviceTest {
         main { pages.first().rootView.viewTreeObserver.addOnPreDrawListener(observer) }
         try {
             val commands = listOf("เริ่มเกม", "เล่นกับเพื่อนอีกครั้ง")
+            val probe = context.assets.open("room-probe.js").bufferedReader().use { it.readText() }
             for ((i, label) in commands.withIndex()) {
+                val command = if (i == 0) RoomCommand.START else RoomCommand.REPLAY
                 waitFor("Quick actions available") { device.hasObject(ball) }
                 device.findObject(ball).click()
-                waitFor("Command visible") { device.hasObject(By.text(label)) }
-                device.findObject(By.text(label)).click()
-                waitFor("Command completed on both tabs") {
-                    device.hasObject(ball) && ids.all { javascript(it, "taps.length") == (i + 1).toString() }
+                val control = By.pkg(context.packageName).text(label)
+                waitFor("Command visible: $label") { device.hasObject(control) }
+                device.findObject(control).click()
+                val expected = JSONArray(commands.take(i + 1)).toString()
+                try {
+                    waitFor("$label completed on both tabs") {
+                        ids.all { javascript(it, "window.taps") == expected } && device.hasObject(ball)
+                    }
+                } catch (failure: AssertionError) {
+                    // Only the two offline fixtures. Report the actual event sequence,
+                    // viewport and hit test so a missed tap is distinct from a repeated one.
+                    val state = ids.map { id ->
+                        val frame = javascript(id, "[window.taps,window.eventsSeen,document.hidden,innerWidth,innerHeight,visualViewport.scale]")
+                        val hit = javascript(id, "$probe('${command.name}',false,null,null)")
+                        "$frame target=$hit"
+                    }
+                    throw AssertionError("${failure.message}. Frames: $state, changed=$moved, ball=${device.hasObject(ball)}", failure)
                 }
                 main {
                     assertFalse("A pane moved or focus changed during $label", moved)

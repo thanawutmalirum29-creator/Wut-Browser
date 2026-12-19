@@ -312,15 +312,15 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                 if (lastResults != null) action(Icons.AutoMirrored.Filled.List,
                     t("Last command results", "ผลคำสั่งล่าสุด"), run = lastResults)
                 heading(t("Screens & display", "จัดการหน้าจอ"))
+                action(Icons.Default.VerticalSplit, t("Split view", "แบ่งหน้าจอ"), run = split)
+                action(if (full) Icons.Default.CloseFullscreen else Icons.Default.Fullscreen,
+                    if (full) t("Exit full screen", "ออกจากเต็มจอ") else t("Gaming mode", "โหมดเกม"), run = fullscreen)
                 action(Icons.Default.Shield, t("Cloudflare · Enlarge to tap", "Cloudflare · ขยายเพื่อแตะเอง"),
                     panes > 0, run = focusPanes)
                 action(Icons.Default.MonitorHeart, t("Check game screens", "ตรวจสุขภาพจอเกม"),
                     gameTabs > 0, run = checkScreens)
                 if (screenSize != null) action(Icons.Default.AspectRatio, t("Change screen size", "เปลี่ยนขนาดจอ"), panes > 0, run = screenSize)
                 if (hostApps != null) action(Icons.Default.SportsEsports, t("Play host apps", "เล่นแอปบนโฮสต์"), run = hostApps)
-                action(Icons.Default.VerticalSplit, t("Split view", "แบ่งหน้าจอ"), run = split)
-                action(if (full) Icons.Default.CloseFullscreen else Icons.Default.Fullscreen,
-                    if (full) t("Exit full screen", "ออกจากเต็มจอ") else t("Gaming mode", "โหมดเกม"), run = fullscreen)
             }
         }
     }

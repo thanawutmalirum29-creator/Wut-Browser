@@ -371,7 +371,7 @@ class ProfileLocalizationDeviceTest {
         fun t(en: String, th: String) = if (language == "th") th else en
         visibleDescription(device, t("Quick actions, drag to move", "คำสั่งด่วน ลากเพื่อย้าย")).click()
         visibleText(device, t("Menu", "เมนู")).click()
-        val menuTitle = t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ")
+        val menuTitle = t("Game hub", "ศูนย์เกม")
         visibleText(device, menuTitle)
         revealText(device, t("Browser profiles", "โปรไฟล์เบราว์เซอร์"), scrollParentClass(device, menuTitle), gestures).click()
         visibleText(device, t("Profiles", "โปรไฟล์"))
