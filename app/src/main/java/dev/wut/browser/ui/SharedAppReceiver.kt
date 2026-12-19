@@ -46,7 +46,7 @@ internal data class SharedAppTab(val host: CloudMachine, val key: String, val ti
 // Restore tab chips without opening a host window or retaining a stream capability.
 internal fun savedAppTabs(data: String): List<SharedAppTab> = runCatching {
     val rows = JSONArray(data)
-    List(rows.length()) { i ->
+    (0 until rows.length()).mapNotNull { i -> runCatching {
         val row = rows.getJSONObject(i)
         val target = CloudTarget(row.getString("host"),row.getString("label"))
         val device = row.getString("device")
@@ -54,7 +54,7 @@ internal fun savedAppTabs(data: String): List<SharedAppTab> = runCatching {
         require(device.matches(Regex("[a-f0-9]{10}")) && PeerWire.hex.matches(key) && PeerWire.hex.matches(target.id))
         SharedAppTab(CloudMachine(target,"",true,direct=true,appShare="off",deviceCode=device),key,
             row.getString("title").take(64))
-    }.distinctBy { it.id }
+    }.getOrNull() }.distinctBy { it.id }
 }.getOrDefault(emptyList())
 
 internal fun tabBookmarks(tabs: List<SharedAppTab>) = JSONArray().apply {

@@ -39,6 +39,19 @@ internal suspend fun HostTunnel.install(context: Context) {
 class CloudHostService : Service() {
     companion object {
         const val QUERY = "dev.wut.browser.host.QUERY"
+
+        // A package-scoped ordered request reaches only an already running
+        // service. Never start a host or pass credentials to the UI process.
+        internal suspend fun saveBeforeInstall(context: Context): Boolean {
+            val result = CompletableDeferred<Boolean>()
+            val request = Intent(QUERY).setPackage(context.packageName).putExtra("op", "saveForUpdate")
+            context.sendOrderedBroadcast(request, null, object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    result.complete(resultCode == android.app.Activity.RESULT_OK)
+                }
+            }, null, android.app.Activity.RESULT_OK, null, null)
+            return withTimeoutOrNull(8_000) { result.await() } == true
+        }
         const val PREVIEW = "dev.wut.browser.host.PREVIEW"
         const val STATUS = "dev.wut.browser.host.STATUS"
         const val START = "dev.wut.browser.host.START"
@@ -91,6 +104,30 @@ class CloudHostService : Service() {
             val value = intent.getStringExtra("value").orEmpty()
             if (terminating) return
             when (op) {
+                "saveForUpdate" -> {
+                    if (!isOrderedBroadcast || !recoverable) return
+                    val pending = goAsync()
+                    scope.launch {
+                        var saved = false
+                        try {
+                            val tabs = sessions ?: return@launch
+                            val snapshot = tabs.snapshot()
+                            val profiles = ProfileStore.getInstance()
+                            val cookies = (0 until snapshot.length()).mapNotNull { i ->
+                                profiles.getProfile(snapshot.getJSONObject(i).getString("profile"))?.cookieManager
+                            }
+                            withContext(Dispatchers.IO) { cookies.forEach { it.flush() } }
+                            checkpoint()
+                            saved = !terminating && sessions === tabs && owner.activation != null
+                        } catch (e: CancellationException) { throw e }
+                        catch (_: Exception) { /* Leave the current installation in place. */ }
+                        finally {
+                            pending.resultCode = if (saved) android.app.Activity.RESULT_OK else android.app.Activity.RESULT_CANCELED
+                            pending.finish()
+                        }
+                    }
+                    return
+                }
                 "stopNative" -> peer?.stopNative()
                 "declineScreen" -> peer?.declineScreen(value)
                 "nativeView" -> {

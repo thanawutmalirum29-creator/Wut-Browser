@@ -12,18 +12,17 @@ def next_stable(version: str) -> str:
     return f"{major + carry}.{minor}.{patch}"
 
 
-BASELINE_SOURCE = "92ec32faa5db69ef3a8d1ac3f4013144bef7abcf"
-BASELINE_SHA256 = "7814e118828cd35085473e6d4c51a4bdf6e02d7581a52b3d2bc3ed8066f35099"
-BASELINE_VERSION, BASELINE_CODE = "0.5.9", 35
-# Store the literal published filenames so changing the release pair without
-# refreshing any of the four ZIP digests fails the version tests.
+BASELINE_SOURCE = "f4ddc93e301f91e9b5882fc3b535017093060a8a"
+BASELINE_SHA256 = "39a9507e088817adc2cc6516be11e1df9fc8145c240d1571455e99705ed6bd09"
+BASELINE_VERSION, BASELINE_CODE = "0.6.0", 36
+# Bind each patch to the exact published APK ZIP for its ABI.
 BASELINE_ZIPS = {
-    "wut-browser-0.5.9-arm64-v8a.apk.zip": "f9f64bf5d79944035173f80fd1d36d92276af9ef960a555851893e14fe07be3f",
-    "wut-browser-0.5.9-armeabi-v7a.apk.zip": "430f71f3ed52071f09677654ba989dbc687fb7ac2ec78198e42dc081ddb8fb11",
-    "wut-browser-0.5.9-x86.apk.zip": "565c55b265e780d28dd6033da768030ccde7f9f3864e7d6e59f1d7539e8fda47",
-    "wut-browser-0.5.9-x86_64.apk.zip": "bfc11374adc85895d0f11ecc9fc7a9284c0cf9e97cf76c2170fec2b003244da5",
+    "wut-browser-0.6.0-arm64-v8a.apk.zip": "5a6811cf525c7e097ffc072fc65b4cca5333ab2e1b2954e60244142db454bf5c",
+    "wut-browser-0.6.0-armeabi-v7a.apk.zip": "6b9aa8a0a32767a279406752b10d3446c76f4b87cc8fa235cd9fb22c91b2a1b0",
+    "wut-browser-0.6.0-x86.apk.zip": "133ac130f11f9f76fdf27aa9f96150a4ee8e97ee1bdad957be9a84f90bafd82b",
+    "wut-browser-0.6.0-x86_64.apk.zip": "0553ab600ab1297efc1f277945588a56d9148fdf18e11d2f15ac7fe60628ab4f",
 }
-VERSION, CODE = "0.6.0", 36
+VERSION, CODE = "0.6.1", 37
 if VERSION != next_stable(BASELINE_VERSION) or CODE != BASELINE_CODE + 1:
     raise ValueError("Stable version and Android code must follow the last published release")
 NEXT_CODE = CODE + 1  # Disposable same-source upgrade only. Never a production APK.

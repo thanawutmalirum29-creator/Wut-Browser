@@ -7,13 +7,19 @@ import androidx.compose.ui.platform.LocalContext
 import dev.wut.browser.engine.AdFilter
 
 @Composable
-internal fun AdBlocking(th: Boolean, gecko: Boolean = false, changed: (Boolean) -> Unit = {}) {
+internal fun AdBlocking(th: Boolean, gecko: Boolean = false, compact: Boolean = false, changed: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(AdFilter.enabled(context)) }
     Toggle(if (th) "บล็อกโฆษณาภายนอก" else "Block external ads", enabled) {
         AdFilter.setEnabled(context, it)
         enabled = it
         changed(it)
+    }
+    if (compact) {
+        Text(if (th) "รีโหลดหน้าเว็บ หรือเปิดแท็บ Cloud ใหม่บนโฮสต์ที่รองรับ"
+            else "Reload the page or open a new Cloud tab on a supported host.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
     }
     val engine = if (gecko) {
         if (th) "GeckoView กรองตัวติดตามโฆษณาที่รู้จัก" else "GeckoView filters known ad trackers."

@@ -185,9 +185,12 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
     for (const name of ['clipboard-read', 'clipboard-write', 'microphone', 'camera', 'geolocation']) {
       await cdp.send('Browser.setPermission', { permission: { name }, setting: 'denied' })
     }
+    let blockChallenge = false
     await context.route('**/*', route => {
       const request = route.request()
       if (!website(request.url())) return route.abort()
+      if (blockChallenge && (!request.isNavigationRequest() || request.frame() !== page.mainFrame()) &&
+          new URL(request.url()).hostname.replace(/\.$/, '') === 'challenges.cloudflare.com') return route.abort('blockedbyclient')
       if (state.blockAds !== false && (!request.isNavigationRequest() || request.frame() !== page.mainFrame()) &&
           adFilter.blockedAdHost(new URL(request.url()).hostname)) return route.abort('blockedbyclient')
       return route.continue()
@@ -259,7 +262,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       return frame
     }
     const info = async () => ({
-      autoFit: true, touchScroll: true, snapshotV2: true, maxSnapshot:1080, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
+      blockChallenge, autoFit: true, touchScroll: true, snapshotV2: true, maxSnapshot:1080, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
     })
     async function execute(task) {
       switch (task.op) {
@@ -312,7 +315,10 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
         }
         case 'back': await page.goBack(load); break
         case 'forward': await page.goForward(load); break
-        case 'reload': await page.reload(load); break
+        case 'reload':
+          if (typeof task.blockChallenge === 'boolean') blockChallenge = task.blockChallenge
+          await page.reload(load)
+          break
         case 'quality': {
           if (!heights.includes(task.height) || !rates.includes(task.fps)) throw new Error('invalid')
           const requested = viewport(task.height, task.view ?? state.view)

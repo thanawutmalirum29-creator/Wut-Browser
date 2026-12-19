@@ -209,7 +209,8 @@ class SessionStore(context: Context) {
             if (exists(gecko)) readEncrypted(gecko)
             if (!exists(session) && !exists(updateMirror)) return@call
         }
-        val data = readEncrypted(session)
+        val data = checkNotNull(readForUpdate(session))
+        decodeSnapshot(JSONObject(data.toString(Charsets.UTF_8)))
         writeEncrypted(updateMirror, data)
         check(readEncrypted(updateMirror).contentEquals(data))
         worker.installing = true
@@ -220,7 +221,12 @@ class SessionStore(context: Context) {
         return try { readEncrypted(file) } catch (_: Exception) {
             // A separately authenticated snapshot can recover a torn write. An incompatible
             // schema or invalid profile operation still blocks the load normally.
-            readEncrypted(updateMirror)
+            val recovered = readEncrypted(updateMirror)
+            decodeSnapshot(JSONObject(recovered.toString(Charsets.UTF_8)))
+            // Repair before a later save can invalidate the only good copy.
+            writeEncrypted(file, recovered, repairing = true)
+            check(readEncrypted(file).contentEquals(recovered))
+            recovered
         }
     }
 
@@ -344,7 +350,7 @@ class SessionStore(context: Context) {
         cipher.updateAAD(file.name.toByteArray(Charsets.UTF_8))
         return cipher.doFinal(input, 13, input.size - 13)
     }
-    private fun writeEncrypted(file: File, plain: ByteArray) {
+    private fun writeEncrypted(file: File, plain: ByteArray, repairing: Boolean = false) {
         require(plain.size < MAX_BYTES - 64) { "Saved state exceeds limit" }
         check(directory.exists() || directory.mkdirs()) { "Session directory unavailable" }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -352,7 +358,7 @@ class SessionStore(context: Context) {
         cipher.updateAAD(file.name.toByteArray(Charsets.UTF_8))
         require(cipher.iv.size == 12)
         val encrypted = byteArrayOf(1) + cipher.iv + cipher.doFinal(plain)
-        val snapshot = file.name == "session.bin"
+        val snapshot = !repairing && file.name == "session.bin"
         if (snapshot && exists(updateMirror)) {
             AtomicFile(updateMirror).delete()
             check(!exists(updateMirror))

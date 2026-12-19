@@ -10,6 +10,9 @@ interface Shell {
   workspace(): void;
   game(mode: 'plain'|'tabs'|'floating'|'exit'): void;
   menu(): void;
+  settings(): void;
+  adControl(): HTMLLabelElement;
+  challenge(): {enabled:boolean; toggle(title:string):void} | undefined;
   quality?:()=>void;
   split(): void;
   apps(): void;
@@ -28,6 +31,8 @@ const paths:Record<string,string> = {
   PlayArrow:'M8 5v14l11-7z', SkipNext:'M5 5v14l10-7zM16 5h3v14h-3z',
   Replay:'M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8',
   List:'M3 5h2v2H3zM7 5h14v2H7zM3 11h2v2H3zM7 11h14v2H7zM3 17h2v2H3zM7 17h14v2H7z',
+  Block:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M5.7 7.1l11.2 11.2a8 8 0 0 1-11.2-11.2M7.1 5.7a8 8 0 0 1 11.2 11.2z',
+  Settings:'M10 2h4l.7 3 2 .9 3-1 2 3.5-2.2 2.1v3l2.2 2.1-2 3.5-3-1-2 .9-.7 3h-4l-.7-3-2-.9-3 1-2-3.5 2.2-2.1v-3L2.3 8.4l2-3.5 3 1 2-.9zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
   Shield:'M12 2 3 6v6q0 7 9 10 9-3 9-10V6z',
   MonitorHeart:'M2 4h20v7h-6l-3-5-4 9-2-4H2zM2 13h4l3 6 4-9 2 3h7v7H2z',
   Split:'M3 3h8v18H3zm10 0h8v18h-8z',
@@ -336,10 +341,32 @@ export function roomActions(shell:Shell) {
   ball.onclick=e=>{
     if (moved && e.detail) return;
     const count=games().length, any=!!shell.panes().size;
-    const {item,panel}=dialog(tr('Quick actions','คำสั่งด่วน'),tr('Game buttons · All game tabs','ปุ่มเกม · ทุกแท็บเกม')+' ('+count+')');
+    const {item,panel}=dialog(tr('Quick actions','คำสั่งด่วน'));
     panel.id='room-panel';
+    const privacy=document.createElement('div'), hint=document.createElement('p');
+    privacy.className='quick-privacy';
+    hint.textContent=window.wutDesktop ? tr('Reload Local pages. Applies to new Cloud tabs.', 'รีโหลดหน้า Local มีผลกับแท็บ Cloud ใหม่') :
+      tr('For new Cloud tabs on supported hosts.', 'ใช้กับแท็บ Cloud ใหม่บนโฮสต์ที่รองรับ');
+    privacy.append(shell.adControl(),hint);
+    const links=document.createElement('div');
+    links.className='quick-links';
+    links.append(item('Settings',tr('Settings','ตั้งค่า'),shell.settings),item('Menu',tr('Menu','เมนู'),shell.menu));
+    panel.append(privacy,links);
+    const challenge=shell.challenge();
+    if (challenge) {
+      const title=challenge.enabled ? tr('Allow Cloudflare again','อนุญาต Cloudflare อีกครั้ง') :
+        tr('Try blocking Cloudflare','ลองบล็อก Cloudflare');
+      item('Block',title,()=>challenge.toggle(title)).className='challenge-action';
+    }
+    function heading(label:string) {
+      const h=document.createElement('h3');
+      h.textContent=label;
+      panel.append(h);
+    }
+    heading(tr('Game buttons · All game tabs','ปุ่มเกม · ทุกแท็บเกม')+' ('+count+')');
     for (const [code,path,en,th] of commands) item(path,tr(en,th),()=>void inspect(code),count>0,true);
     if (results.length) item('List',tr('Last command results','ผลคำสั่งล่าสุด'),report);
+    heading(tr('Screens & display','จัดการหน้าจอ'));
     item('Shield',tr('Cloudflare · Enlarge to tap','Cloudflare · ขยายเพื่อแตะเอง'),review,any);
     item('MonitorHeart',tr('Check game screens','ตรวจสุขภาพจอเกม'),()=>void inspect(''),count>0);
     if (shell.quality) item('MonitorHeart',tr('Picture quality','คุณภาพภาพ'),shell.quality,any);
@@ -348,7 +375,6 @@ export function roomActions(shell:Shell) {
     item('Split',tr('Split view','แบ่งหน้าจอ'),shell.split);
     const full=document.body.matches('.gaming,.floating-tabs,.full-tabs');
     item('Fullscreen',full?tr('Exit full screen','ออกจากเต็มจอ'):tr('Gaming mode','โหมดเกม'),fullscreen,any);
-    item('Menu',tr('Menu','เมนู'),shell.menu);
   };
   draw();
   return {chooseSize,fullscreen,draw};

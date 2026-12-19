@@ -230,7 +230,7 @@ internal class HostedWebView(
                 // Owned device tests can supply an HTTPS document only after
                 // the same address check as every other main-frame request.
                 return if (request.isForMainFrame) mainResponse?.invoke(target)
-                    else dev.wut.browser.engine.AdFilter.intercept(appContext, request, blockAds)
+                    else dev.wut.browser.engine.AdFilter.intercept(appContext, request, blockAds, blockChallenge)
             }
 
             override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) = request.cancel()
@@ -287,6 +287,8 @@ internal class HostedWebView(
         current().loadUrl(url)
         location = url
     }
+
+    @Volatile var blockChallenge = false
 
     override suspend fun history(op: String) {
         val page = current()

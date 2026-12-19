@@ -1,6 +1,8 @@
 export const copy = {
   th: {
     blockAds: 'บล็อกโฆษณาภายนอก',
+    challengeWarning: 'จะโหลดเฉพาะแท็บนี้ใหม่ การบล็อกตัวตรวจสอบอาจทำให้ล็อกอินไม่ได้และไม่ช่วยให้ผ่านการยืนยัน ปิดกลับได้ที่ปุ่มเดิม',
+    challengeBlocked: 'บล็อกตัวตรวจสอบในแท็บนี้แล้ว', challengeAllowed: 'อนุญาตตัวตรวจสอบอีกครั้งแล้ว',
     filterDesktop: 'กรองโดเมนโฆษณาด้วย EasyList ในแท็บ Local และแท็บ Cloud ใหม่บนโฮสต์ที่รองรับ รีโหลดหน้า Local เพื่อใช้กับทั้งหน้า โฆษณาฝังในเนื้อหาอาจยังแสดงอยู่',
     filterWeb: 'ใช้ EasyList กับแท็บ Cloud ใหม่บนโฮสต์ที่รองรับ เบราว์เซอร์จำกัดการกรองในกรอบ Local แท็บภายนอก และภาพจากแอป Android',
     windowSharing: 'แชร์เฉพาะแอป · ทดลอง', windowSample: 'เปิดห้องทดลองนาฬิกา', windowLinux: 'เลือกหน้าต่าง Linux', windowStop: 'หยุดแชร์หน้าต่าง',
@@ -50,6 +52,9 @@ export const copy = {
     verifiedDownload: 'ดาวน์โหลดตัวติดตั้งที่ตรวจสอบแล้ว', installerReady: 'เปิดโฟลเดอร์ที่เก็บตัวติดตั้งแล้ว',
     compute: 'ประมวลผลแท็บใหม่ที่', externalTab: 'แท็บภายนอก', localEmbed: 'Local · จำกัด',
     newTab: 'แท็บใหม่', tabBack: 'ย้อนกลับ', tabForward: 'ไปข้างหน้า', tabReload: 'โหลดใหม่',
+    tabStorageWarning:'เก็บการเชื่อมต่อแท็บนี้ไม่ได้ หากปิดแอปอาจต้องล็อกอินใหม่',
+    resumeTab:'เชื่อมต่อแท็บเดิม', openTabNow:'เปิดแท็บ', missingSession:'ไม่พบข้อมูลเชื่อมต่อเดิม',
+    legacyTabWarning:'เหลือเพียงชื่อแท็บจากรุ่นเก่า การเปิดต่อจะเริ่มเซสชันใหม่บนโฮสต์เดิมและอาจต้องล็อกอินอีกครั้ง',
     tabUnavailable: 'เปิดแท็บไม่ได้ ตรวจสอบการเชื่อมต่อและเครื่องที่เลือก',
     cloneGame: 'โคลนเกม', gameGroup: 'กลุ่มเกม', gameIcon: 'ไอคอน', allGames: 'ทุกกลุ่ม',
     sharingHint: 'เก็บ QR เป็นความลับ ทุกคนที่มี QR ใช้เปิดแท็บบนโฮสต์ได้จนกว่าจะเปลี่ยน QR หรือหยุดแชร์',
@@ -166,6 +171,8 @@ export const copy = {
   },
   en: {
     blockAds: 'Block external ads',
+    challengeWarning: 'Reload only this tab? Blocking the verification widget can prevent sign-in. It cannot verify you. Allow it again here to undo.',
+    challengeBlocked: 'Verification widget blocked in this tab', challengeAllowed: 'Verification widget allowed again',
     filterDesktop: 'Filters ad domains with EasyList in Local tabs and new Cloud tabs on supported hosts. Reload a Local page for full effect. Embedded ads may remain.',
     filterWeb: 'Applies EasyList to new Cloud tabs on supported hosts. Local embeds, external tabs and shared Android apps are outside this filter.',
     windowSharing: 'Share one app · Experimental', windowSample: 'Open clock lab', windowLinux: 'Choose a Linux window', windowStop: 'Stop window sharing',
@@ -232,6 +239,9 @@ export const copy = {
     verifiedDownload: 'Download verified installer', installerReady: 'Opened the installer folder.',
     compute: 'Run new tabs on', externalTab: 'External tab', localEmbed: 'Local · limited',
     newTab: 'New tab', tabBack: 'Back', tabForward: 'Forward', tabReload: 'Reload',
+    tabStorageWarning:'Cannot save this connection. You may need to sign in again after closing the app.',
+    resumeTab:'Reconnect to this tab', openTabNow:'Open tab', missingSession:'Previous connection unavailable',
+    legacyTabWarning:'Only a tab shortcut remains from an older version. Continuing starts a fresh session on the same host and may require signing in again.',
     tabUnavailable: 'Tab unavailable. Check the connection and selected host.',
     cloneGame: 'Clone game', gameGroup: 'Game group', gameIcon: 'Icon', allGames: 'All groups',
     sharingHint: 'Keep this QR private. Anyone with it can open tabs until you replace the QR or stop hosting.',

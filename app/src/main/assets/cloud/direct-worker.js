@@ -331,6 +331,90 @@
       }
     })
   }
+  // A paired tab belongs to one grant. Its credential and stream settings
+  // are sealed under that grant's non-exportable key and disappear on Forget.
+  const tabId = value => typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value)
+  const launcher = value => value === 'main' || tabId(value)
+  const tabData = (host, id, profile) => encode(['wut-tab-v1',host,id,profile].join('|'))
+  async function openTabRecord(row, id, profile) {
+    const entry = row.tabs?.[id]
+    check(entry && entry.profile === profile && tabId(id) && launcher(profile))
+    const bytes = await crypto.subtle.decrypt({name:'AES-GCM',iv:entry.iv,
+      additionalData:tabData(row.id,id,profile)},row.key,entry.bytes)
+    const data = JSON.parse(new TextDecoder().decode(bytes))
+    check(data.session.direct && data.session.host === row.id && hex(data.session.token) &&
+      (data.session.requested === row.id || data.session.requested === 'auto') &&
+      typeof data.session.opened === 'boolean' && new URL(data.site).protocol === 'https:')
+    return data
+  }
+  async function tabIndex() {
+    const hosts = await storage(db=>db.getAll())
+    const result = []
+    for (const row of hosts) {
+      if (!hex(row.id)) continue
+      for (const [id,entry] of Object.entries(row.tabs || {})) {
+        try {
+          const {site,session} = await openTabRecord(row,id,entry.profile)
+          // No tab tokens, page content or sign-in paths in the shell.
+          result.push({id,launcherId:entry.profile,url:site,target:session.requested,resumeHost:row.id})
+        } catch { /* Isolate a damaged record from its neighbours. */ }
+      }
+    }
+    return result
+  }
+  async function tabRecord(op, {host,id,profile,session,site}) {
+    check(hex(host) && tabId(id) && launcher(profile))
+    if (op === 'forgetTab') {
+      await storage(db=>{
+        const read = db.get(host)
+        read.onsuccess = () => {
+          const row = read.result
+          if (row?.tabs?.[id]?.profile === profile) {
+            delete row.tabs[id]
+            db.put(row)
+          }
+        }
+        return read
+      })
+      return true
+    }
+    const row = await storage(db=>db.get(host))
+    check(row && active?.id === host)
+    const secret = await crypto.subtle.decrypt({name:'AES-GCM',iv:row.iv,
+      additionalData:encode((row.peer?'WUT2|':'')+row.id+row.origin)},row.key,row.bytes)
+    check(active.token === new TextDecoder().decode(secret))
+    if (op === 'readTab') return (await openTabRecord(row,id,profile)).session
+    check(session.direct === true && session.host === host && hex(session.token) &&
+      (session.requested === host || session.requested === 'auto') && typeof session.opened === 'boolean')
+    if (row.tabs?.[id]) {
+      const prior = (await openTabRecord(row,id,profile)).session
+      check(prior.token === session.token && prior.requested === session.requested)
+      if (prior.opened) session.opened = true
+    }
+    const url = new URL(site)
+    check(url.protocol === 'https:')
+    const iv = crypto.getRandomValues(new Uint8Array(12))
+    const bytes = await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:tabData(host,id,profile)},
+      row.key,encode(JSON.stringify({site:url.origin+'/',session})))
+    // Re-read in the write transaction. Never undo another window's Forget,
+    // re-pair, close or newer update while ciphertext was being prepared.
+    let committed = false
+    await storage(db=>{
+      const read = db.get(host)
+      read.onsuccess = () => {
+        const current = read.result
+        if (!current || toHex(current.iv) !== toHex(row.iv) ||
+            toHex(current.tabs?.[id]?.iv) !== toHex(row.tabs?.[id]?.iv)) return
+        current.tabs ??= {}
+        current.tabs[id] = {profile,iv,bytes}
+        db.put(current)
+        committed = true
+      }
+      return read
+    })
+    check(committed)
+    return true
+  }
   // Modify just the label in the same transaction that reads the grant.
   // A concurrent Forget in a second window must never recreate the entry.
   async function rename({ id, alias }) {
@@ -423,6 +507,8 @@
     })
   }
   async function handle({ op, value }, trace) {
+    if (!native && op === 'tabIndex') return tabIndex()
+    if (!native && ['readTab','writeTab','forgetTab'].includes(op)) return tabRecord(op,value)
     if (op === 'metrics') {
       check(active && value === active.id)
       if (active.peer) return directory(active)

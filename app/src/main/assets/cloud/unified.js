@@ -151,7 +151,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.6.0 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.6.1 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit || fixedGame
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -252,11 +252,22 @@
   const storeKey = 'wut.network.tab.v1.' + id
   const storage = () => location.hostname === 'wut-cloud.invalid' ? localStorage : sessionStorage
   const desktop = location.protocol === 'wut:' && window.parent !== window ? window.parent.wutDesktop : null
+  const profile = docked && !desktop && params.get('launcher') || ''
+  const resumeHost = profile && params.get('resumeHost')
+  let writes = Promise.resolve(), warned = false
   const persist = async () => {
     if (closed) return
     if (session && fixedGame) session.gameSize = gameView
     if (desktop) return desktop.saveSession(id, session).catch(() => false)
     try { storage().setItem(storeKey, JSON.stringify(session)) } catch {}
+    if (profile && session?.direct && direct?.id === session.host) {
+      const record = {host:session.host,id,profile,session:JSON.parse(JSON.stringify(session)),site:new URL(url).origin}
+      writes = writes.then(()=>window.WutDirect('writeTab',record)).catch(()=>{
+        if (!warned && !closed) window.dispatchEvent(new Event('wut-tab-storage-error'))
+        warned = true
+      })
+      await writes
+    }
   }
   const managed = docked && !desktop && params.get('quality')==='1'
   const smart = WutStreamControls.create({
@@ -265,8 +276,14 @@
     setVideo:()=>{ if (connected) void quality({fps:1}) },
     wake:()=>{ known=undefined; resize(); invalidate() }
   })
-  const info = () => ({ url, title, host: host?.name || 'Cloud', status: state })
+  let blockChallenge
+  const info = () => ({ url, title, host: host?.name || 'Cloud', status: state, blockChallenge })
+  async function changeChallenge(enabled) {
+    if (typeof enabled !== 'boolean' || typeof blockChallenge !== 'boolean' || !visible() || state !== 'Online') return false
+    return await action('reload', { blockChallenge:enabled }) && blockChallenge === enabled
+  }
   const emit = data => {
+    if (typeof data?.blockChallenge === 'boolean') blockChallenge = data.blockChallenge
     inputNotice()
     if (https(data?.url)) url = https(data.url)
     if (!fixedGame && isGame(url)) {
@@ -736,15 +753,29 @@
     try {
       if (!session) {
         if (desktop) session = await desktop.readSession(id)
-        else try { session = JSON.parse(storage().getItem(storeKey)) } catch {}
+        else {
+          try { session = JSON.parse(storage().getItem(storeKey)) }
+          catch { return status('Invalid session',tr('Cannot read this tab safely.', 'อ่านแท็บนี้อย่างปลอดภัยไม่ได้')) }
+        }
       }
       if (session && (session.requested !== requested || !validHost(session.host) ||
           (requested !== 'auto' && requested !== session.host) || typeof session.opened !== 'boolean' ||
           !/^[0-9a-f]{64}$/.test(session.token))) return status('Invalid session')
+      if (resumeHost) {
+        if (!validHost(resumeHost) || (requested !== 'auto' && requested !== resumeHost) ||
+            (session && (!session.direct || session.host !== resumeHost))) return status('Invalid session')
+        direct = await window.WutDirect('select',resumeHost)
+        if (direct?.id !== resumeHost) throw Error('Pairing unavailable')
+        const saved = await window.WutDirect('readTab',{host:resumeHost,id,profile})
+        if (!saved?.direct || saved.host !== resumeHost || saved.requested !== requested ||
+            (session && session.token !== saved.token)) return status('Invalid session')
+        session = saved
+      }
+      if (closed) return
       const savedSize = gamePresets.find(size => sameSize(size, session?.gameSize))
       if (savedSize) { gameView = savedSize; fixedGame = true }
       // Once enrolled, never send a private tab token through a public fallback.
-      if (!session || session.direct) {
+      if (!resumeHost && (!session || session.direct)) {
         direct = await window.WutDirect?.('select', session?.host || requested)
         if (!direct && session?.direct) throw Error('Pairing unavailable')
       }
@@ -807,9 +838,13 @@
         diagnostic('open', before)
         capability(result, view)
         session.opened = true
-        persist()
+        await persist()
         emit(result)
+      } else if (profile && session.direct) {
+        // Warm upgrades migrate the old window-only handle before taking input.
+        await persist()
       }
+      if (closed) return
       await smart.join()
       connected = true
       schedule(0)
@@ -1001,17 +1036,20 @@
     stopVideo()
     if (desktop) void desktop.saveSession(id, null).catch(() => {})
     else try { storage().removeItem(storeKey) } catch {}
+    const forget = profile && (resumeHost || session?.direct) ?
+      writes.then(()=>window.WutDirect('forgetTab',{id,profile,host:resumeHost || session.host})).catch(()=>{}) : undefined
     if (session) {
       // The pane may be removed synchronously by the parent.
       const body = JSON.stringify({ op: 'close', host: session.host, id, token: session.token })
       if (session.direct) {
-        return window.WutDirect('session', JSON.parse(body)).catch(() => {})
+        return Promise.allSettled([forget,window.WutDirect('session', JSON.parse(body))])
       }
       for (const origin of endpoints) fetch(origin + '/v1/session', {
         method: 'POST', keepalive: true, credentials: 'omit', redirect: 'error',
         headers: { 'Content-Type': 'application/json' }, body
       }).catch(() => {})
     }
+    return forget
   }
   function visibilityChange() {
     // The parent iframe, our stage and the document can all report one
@@ -1116,7 +1154,7 @@
     void quality({height:change.height})
     return true
   }
-  window.wutTab = { streamState, changeStream, secondary:smart.setSecondary, info, roomReady, roomTap, gameSize:()=> fixedGame ? gameView : null, setGameSize, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
+  window.wutTab = { checkpoint: () => writes, streamState, changeStream, changeChallenge, secondary:smart.setSecondary, info, roomReady, roomTap, gameSize:()=> fixedGame ? gameView : null, setGameSize, close, keyboard, paneBudget: setPaneBudget, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality(change = {},deferred = false) {

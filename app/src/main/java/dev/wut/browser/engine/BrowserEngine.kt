@@ -316,7 +316,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     workspaces.addAll(snapshot.workspaces)
                     tabs.addAll(snapshot.tabs.map { tab ->
                         val unavailable = profiles.none { it.id == tab.profileId } || (tab.profileId != DEFAULT_PROFILE && !multiProfileSupported)
-                        tab.copy(muted = !resumeSelection || tab.muted, state = if (unavailable) TabLifecycle.Disconnected else TabLifecycle.Unloaded, progress = 0,
+                        tab.copy(state = if (unavailable) TabLifecycle.Disconnected else TabLifecycle.Unloaded, progress = 0,
                             error = if (unavailable) "The saved profile is unavailable. Its ID was preserved; no replacement session was opened. / โปรไฟล์ที่บันทึกไว้ไม่พร้อมใช้งาน คงรหัสเดิมไว้และไม่ได้เปิดเซสชันอื่นแทน" else null)
                     })
                     tabs.forEach { tab -> tab.openerTabId?.let { popupOpeners[tab.id] = it } }
@@ -949,7 +949,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         views.forEach { (id, view) -> cookieManager(tab(id)?.profileId ?: DEFAULT_PROFILE).setAcceptThirdPartyCookies(view, view !is ReceiverView && value.thirdPartyCookies) }
         syncLifecycle()
         applyAdaptivePolicy(adaptiveState)
-        persistSoon()
+        // Queue the exact choice now, even if package replacement interrupts
+        // the Activity before the debounced navigation save runs.
+        persistNow()
     }
 
     fun addFavorite(name: String, url: String, group: String = "", icon: String = "🎮"): Boolean {
@@ -1537,12 +1539,13 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         recoverTab(id)
     }
 
-    private fun filterRequest(request: WebResourceRequest): WebResourceResponse? =
+    private fun filterRequest(request: WebResourceRequest, blockChallenge: Boolean = false): WebResourceResponse? =
         assetLoader.shouldInterceptRequest(request.url)
-            ?: AdFilter.intercept(activity.applicationContext, request, AdFilter.enabled(activity))
+            ?: AdFilter.intercept(activity.applicationContext, request, AdFilter.enabled(activity), blockChallenge)
 
     private fun client(id: String) = object : WebViewClient() {
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = filterRequest(request)
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+            filterRequest(request, (view as? WebsiteView)?.blockChallenge == true)
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             if (views[id] !== view) return true

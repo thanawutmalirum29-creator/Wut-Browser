@@ -62,6 +62,7 @@ internal class HostOwner(context: Context) {
             .putLong("started", System.currentTimeMillis()).putBoolean("boot",false).putBoolean("wake",false).commit())
     }
     fun stop() {
+        // Explicitly stopping or revoking the host disarms unattended recovery.
         prefs.edit().remove("armed").remove("started").remove("temporary").remove("boot").remove("wake").commit()
     }
     fun option(name: String, enabled: Boolean) {
@@ -74,7 +75,9 @@ internal class HostOwner(context: Context) {
         val began = prefs.getLong("started", Long.MAX_VALUE)
         val stopped = runCatching {
             app.getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(null,0,16).any {
-                it.timestamp >= began && it.reason in setOf(ApplicationExitInfo.REASON_USER_REQUESTED,
+                // A stopped game helper in the same package is not a host stop.
+                it.processName in setOf(app.packageName, app.packageName + ":cloud_host") &&
+                    it.timestamp >= began && it.reason in setOf(ApplicationExitInfo.REASON_USER_REQUESTED,
                     ApplicationExitInfo.REASON_USER_STOPPED)
             }
         }.getOrDefault(true)

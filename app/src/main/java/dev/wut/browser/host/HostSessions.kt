@@ -406,7 +406,13 @@ internal class HostSessions(
                         }
                         page.navigate(url)
                     }
-                    "back", "forward", "reload" -> page.history(op)
+                    "reload" -> {
+                        if (page is HostedWebView && task.has("blockChallenge")) {
+                            page.blockChallenge = task.opt("blockChallenge") as? Boolean ?: throw HostRejection("invalid")
+                        }
+                        page.history(op)
+                    }
+                    "back", "forward" -> page.history(op)
                     "control" -> return@withLock control(tab, task)
                     else -> throw HostRejection("invalid")
                 }
@@ -418,6 +424,7 @@ internal class HostSessions(
                 if (tabs[session] !== tab) throw HostRejection("gone")
             }
             val result = metadata(reply, page.url, tab.seq).put("title", page.title.take(160))
+            if (page is HostedWebView) result.put("blockChallenge", page.blockChallenge)
             if (op == "frame") {
                 // Only the transport can count this image. A probe, a missed draw or
                 // an unchanged hash must never raise the measured send rate.

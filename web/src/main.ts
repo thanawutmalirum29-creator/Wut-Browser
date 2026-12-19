@@ -86,6 +86,7 @@ const glyph = (path: string) => `<svg viewBox="0 0 24 24" width="22" height="22"
 const compactNav: Partial<Record<View,CopyKey>> = { home: 'shortHome', library: 'shortLibrary', localFiles: 'shortFiles', history: 'shortHistory', workspace: 'shortWorkspace' };
 const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button" data-nav="${id}" aria-current="${id === 'home' ? 'page' : 'false'}"><span class="nav-symbol" aria-hidden="true">${glyph(icon)}</span>${text(key,'span','class="nav-label"')}${text(compactNav[id] ?? key,'span','class="nav-short" aria-hidden="true"')}</button>`;
 
+const gearPath = 'M10 2h4l.7 3 2 .9 3-1 2 3.5-2.2 2.1v3l2.2 2.1-2 3.5-3-1-2 .9-.7 3h-4l-.7-3-2-.9-3 1-2-3.5 2.2-2.1v-3L2.3 8.4l2-3.5 3 1 2-.9zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0';
 const gridIcon = glyph('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z');
 const qualityIcon = glyph('M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19Z')+'<span class="quality-value">—</span>';
 const closeIcon = glyph('M6 6l12 12M18 6 6 18');
@@ -130,6 +131,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             <button class="tab-action icon quiet" type="button" data-page="reload">${glyph('M4 12a8 8 0 1 1 3 6 M4 4v8h8')}${text('tabReload','span','class="sr-only"')}</button>
             <span class="site-status">${glyph('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20M12 2Q4 12 12 22Q20 12 12 2')}</span>
             <input id="address" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="2048" placeholder="${esc(t('addressPlaceholder'))}">
+            <button type="button" class="icon quiet" id="toolbar-settings" aria-haspopup="dialog">${glyph(gearPath)}${text('settingsUpdates','span','class="sr-only"')}</button>
             <button id="live-quality" type="button" hidden>${qualityIcon}</button>
             <button id="cancel-address" type="button" class="icon quiet">${closeIcon}${text('cancel','span','class="sr-only"')}</button>
             <kbd aria-hidden="true">/</kbd><button type="button" id="save-address" class="icon quiet">${glyph('M6 3h12v18l-6-4-6 4Z M12 7v6M9 10h6')}${text('save','span','class="sr-only"')}</button>
@@ -281,7 +283,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       <section data-views="settings" hidden>
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
         <div class="panel">
-          <label class="row"><input type="checkbox" role="switch" id="block-ads" checked disabled>${text('blockAds')}</label>
+          <label class="ad-control">${text('blockAds')}<input type="checkbox" role="switch" id="block-ads" checked disabled></label>
           ${text(desktop ? 'filterDesktop' : 'filterWeb', 'p', 'class="hint"')}
         </div>
         <div class="panel" id="delivery-settings">
@@ -335,7 +337,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
     <form method="dialog"><h2 id="menu-title" tabindex="-1" autofocus>WUT BROWSER</h2><button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
     <div class="menu-content">
     ${text('menuHint','p')}
-    ${menuItem('settings','settingsUpdates','M10 2h4l.7 3 2 .9 3-1 2 3.5-2.2 2.1v3l2.2 2.1-2 3.5-3-1-2 .9-.7 3h-4l-.7-3-2-.9-3 1-2-3.5 2.2-2.1v-3L2.3 8.4l2-3.5 3 1 2-.9zM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0')}
+    ${menuItem('settings','settingsUpdates',gearPath)}
     ${menuItem('profiles','profileTitle','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20v-2c0-2.7 5.3-4 8-4s8 1.3 8 4v2z')}
     <button data-menu="workspace">${gridIcon}${text('splitLabel')}</button>
     ${menuItem('layouts','workspaces','M3 3h8v10H3zM13 3h8v6h-8zM3 15h8v6H3zM13 11h8v10h-8z')}
@@ -1096,7 +1098,7 @@ function sessionNumber(id: string, existing: Map<string, HTMLElement>): string {
 }
 
 const isGameAddress = (url:string) => /^https:\/\/(?:[a-z0-9-]+\.)*wolvesville\.com(?=[:/?#]|$)/i.test(url);
-function addPane(url: string, name: string, target: string, restored?: { id: string; launcherId: string; instance?: string; size?:string }, instance = restored?.instance, defer = false, game = false): void {
+function addPane(url: string, name: string, target: string, restored?: { id: string; launcherId: string; instance?: string; size?:string; resumeHost?:string }, instance = restored?.instance, defer = false, game = false): void {
   const id = restored?.id ?? crypto.randomUUID();
   const group = restored?.launcherId ?? activeId;
   if (!profiles.some(p => p.id === group)) return;
@@ -1106,6 +1108,7 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   pane.className = 'pane';
   pane.dataset.sessionNumber = sessionNumber(id, session.panes);
   if (instance) pane.dataset.instance = instance;
+  if (restored?.resumeHost) pane.dataset.resumeHost = restored.resumeHost;
   pane.dataset.target = target;
   pane.dataset.launcherId = group;
   if (!desktop && isGameAddress(url)) {
@@ -1130,6 +1133,7 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   pane.querySelector('[data-keys]')?.addEventListener('click', () => tabs.command(pane, 'keyboard'));
   const attach = () => {
     deferred.delete(pane);
+    pane.querySelector('.resume-tab')?.remove();
     tabs.attach(pane, id, group, url, target, !!restored);
     if (target === 'local' && (game || isGameAddress(url))) {
       const [w,h] = (pane.dataset.size || '360x800').split('x').map(Number);
@@ -1141,7 +1145,14 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
     pane.dataset.tabId = id;
     pane.dataset.kind = url ? 'deferred' : 'blank';
     pane.dataset.url = url;
-    if (url) deferred.set(pane,attach);
+    if (url) {
+      deferred.set(pane,attach);
+      const resume = document.createElement('button');
+      resume.className='resume-tab';
+      resume.textContent=t(restored?.resumeHost ? 'resumeTab' : 'openTabNow');
+      resume.onclick=()=>focusPane(id);
+      pane.append(resume);
+    }
   } else attach();
   $('#panes').append(pane);
   session.panes.set(id, pane);
@@ -1223,13 +1234,21 @@ async function restoreTabs() {
   for (const item of await tabs.saved()) {
     const pin = games.get(item.id);
     games.delete(item.id);
-    addPane(item.url, new URL(item.url).hostname, item.target, {...item, size:pin?.size});
+    addPane(item.url, pin ? 'Wolvesville' : new URL(item.url).hostname, item.target,
+      {...item, size:pin?.size}, undefined, !!item.cold, !!pin);
   }
-  // A cold browser launch has no session capability. Recreate a tab chip
-  // only. The user explicitly opens it on the same device, never a fallback.
+  // Older pins can predate the encrypted resume store. A routing ID alone
+  // must never reopen a different host or claim to restore a lost login.
   for (const pin of [...games.values()].sort((a,b)=>a.number-b.number)) {
     if (pin.target === 'local' && !supportsLocal) continue;
     addPane(gameAddress,'Wolvesville',pin.target,pin,undefined,true,true);
+    if (pin.target !== 'local') {
+      const pane=sessions.get(pin.launcherId)?.panes.get(pin.id);
+      const attach=pane && deferred.get(pane);
+      if (pane && attach) deferred.set(pane,()=>confirmAction(t('missingSession'),t('legacyTabWarning'),()=>{
+        if (pane.isConnected && panes.get(pin.id)===pane) { attach(); renderPanes(); }
+      },t('openTabNow')));
+    }
   }
   if (desktop) {
     try {
@@ -1259,7 +1278,21 @@ function requestUpdate(): void {
   confirmAction(t('updateReady'),t('updateBody'), async () => {
     // Updates may contain the reader for a newer schema. Never require an old
     // store instance to read or rewrite incompatible data before updating code.
-    try { if (await pwa.activateUpdate()) location.reload(); else toast(t('noUpdate')); }
+    try {
+      // Finish pending encrypted writes across all profiles before replacing this document.
+      const pending:Promise<unknown>[] = [];
+      for (const [profile,group] of sessions) {
+        if (!desktop) saveOrder(profile,group.panes);
+        for (const pane of group.panes.values()) {
+          if (pane.dataset.kind !== 'cloud') continue;
+          const receiver=pane.querySelector('iframe')?.contentWindow?.wutTab;
+          if (receiver?.checkpoint) pending.push(receiver.checkpoint());
+        }
+      }
+      await Promise.all(pending);
+      selectProfile(activeId);
+      if (await pwa.activateUpdate()) location.reload(); else toast(t('noUpdate'));
+    }
     catch { toast(t('updateFailed')); }
   },t('updateNow'));
 }
@@ -1301,7 +1334,8 @@ document.addEventListener('click', event => {
       players.get(pane)?.close();
       players.delete(pane);
       forgetAppTab(id);
-      const closing = ['blank','deferred','app','native'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
+      const closing = pane.dataset.kind==='deferred' ? tabs.forgetResume(pane) :
+        ['blank','app','native'].includes(pane.dataset.kind!) ? undefined : tabs.command(pane, 'close');
       panes.delete(id);
       if (!desktop) saveOrder(activeId,panes);
       forgetGame(id);
@@ -1630,7 +1664,39 @@ function hostApps(host = currentPane()?.dataset.target) {
   if (view !== 'workspace' && view !== 'home') navigate('home');
   tabs.hostApps(host);
 }
+function openSettings() {
+  window.WutKeyboard.hide();
+  if (appLayout) showPanel('settings');
+  else navigate('settings');
+}
+$('#toolbar-settings').onclick = openSettings;
 const quick = roomActions({
+  settings:openSettings,
+  adControl() {
+    const label=document.createElement('label');
+    label.className='ad-control';
+    const toggle=adSwitch.cloneNode() as HTMLInputElement;
+    toggle.id='quick-block-ads';
+    toggle.checked=adSwitch.checked;
+    toggle.onchange=()=>void syncAdFilter(toggle.checked);
+    label.append(t('blockAds'),toggle);
+    return label;
+  },
+  challenge() {
+    const pane = currentPane();
+    if (!pane || pane.hidden || pane.dataset.kind !== 'cloud') return;
+    const receiver = pane.querySelector('iframe')?.contentWindow?.wutTab;
+    const info = receiver?.info();
+    if (!receiver || info?.status!=='Online' || typeof info.blockChallenge!=='boolean') return;
+    const enabled = info.blockChallenge;
+    return {enabled, toggle(title:string) {
+      confirmAction(title, t('challengeWarning'),async()=>{
+        if (pane!==currentPane() || pane.hidden || pane.querySelector('iframe')?.contentWindow?.wutTab!==receiver ||
+            !(await receiver.changeChallenge(!enabled))) { toast(t('tabUnavailable')); return; }
+        toast(t(enabled?'challengeAllowed':'challengeBlocked'));
+      },t('tabReload'));
+    }};
+  },
   panes:()=>panes, current:()=>focusedPane, select:focusPane,
   workspace:()=>navigate('workspace'), notice:toast, apps:()=>hostApps(),
   quality:picture ? ()=>picture.show() : undefined,
@@ -1732,13 +1798,19 @@ $('#clear-history').addEventListener('click',()=>confirmAction(t('clearHistory')
 $('#theme-toggle').addEventListener('click',()=>void commit(()=>store.updateSettings({theme:document.documentElement.dataset.theme==='dark'?'light':'dark'})));
 const adSwitch = $<HTMLInputElement>('#block-ads');
 async function syncAdFilter(value?: boolean) {
+  const mirrors = () => document.querySelectorAll<HTMLInputElement>('#quick-block-ads');
   adSwitch.disabled = true;
+  mirrors().forEach(toggle=>toggle.disabled=true);
+  const last = value === undefined ? adSwitch.checked : !value;
   try {
     adSwitch.checked = await adPreference(value);
   } catch {
-    if (value !== undefined) adSwitch.checked = !value;
+    adSwitch.checked = last;
     toast(t('storageProblem'));
-  } finally { adSwitch.disabled = false; }
+  } finally {
+    adSwitch.disabled = false;
+    mirrors().forEach(toggle=>{toggle.checked=adSwitch.checked; toggle.disabled=false;});
+  }
 }
 void syncAdFilter();
 adSwitch.addEventListener('change', () => void syncAdFilter(adSwitch.checked));

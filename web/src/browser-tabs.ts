@@ -47,8 +47,10 @@ interface Desktop {
   installUpdate(): Promise<boolean>;
   streamProfile(): Promise<{payload:string; signature:string}>;
 }
-type RemoteState = { url: string; title: string; host: string; status: string };
+type RemoteState = { blockChallenge?: boolean; url: string; title: string; host: string; status: string };
 interface Receiver extends Stream {
+  checkpoint():Promise<unknown>;
+  changeChallenge(enabled:boolean):Promise<boolean>;
   roomReady(): boolean;
   roomTap(x:number,y:number): Promise<boolean>;
   gameSize(): {width:number;height:number}|null;
@@ -96,7 +98,10 @@ const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
 type Host = { gameScreens?: boolean; appShare?: string; updateAllowed?: boolean; updateState?: string; peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
   version?: string; swapMiB?: number; freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
-interface CloudTab { id: string; target: string; launcherId: string; url: string }
+interface CloudTab {
+  id: string; target: string; launcherId: string; url: string;
+  resumeHost?: string; cold?: boolean;
+}
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
 type Hooks = {
   text(key: CopyKey): string;
@@ -659,20 +664,39 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     catch { /* An in-memory session still works. */ }
   }
   async function saved(): Promise<CloudTab[]> {
-    try {
-      const data = desktop ? await desktop.loadCloudTabs() : JSON.parse(sessionStorage.getItem('wut.cloud.tabs.v1') || '[]');
-      const ids = new Set<string>();
-      if (Array.isArray(data)) return data.filter(item => {
-        if (!item || !uuid.test(item.id) || ids.has(item.id) || !validHost(item.target)
-          || typeof item.launcherId !== 'string' || typeof item.url !== 'string' || !item.url.startsWith('https://')) return false;
+    const entries = new Map<string,CloudTab>();
+    function merge(data:unknown, durable=false) {
+      if (!Array.isArray(data)) return;
+      for (const row of data) {
+        if (!row || !uuid.test(row.id) || !validHost(row.target) ||
+            typeof row.launcherId !== 'string' || typeof row.url !== 'string' || !row.url.startsWith('https://')) continue;
         try {
-          if (validateUrl(item.url) !== item.url) return false;
-          ids.add(item.id);
-          return true;
-        } catch { return false; }
-      });
-    } catch { /* Leave malformed legacy data untouched. */ }
-    return [];
+          if (validateUrl(row.url) !== row.url) continue;
+          const warm = entries.get(row.id);
+          if (durable) {
+            if (!validHost(row.resumeHost) || row.resumeHost==='auto' ||
+                (row.target!=='auto' && row.target!==row.resumeHost)) continue;
+            if (warm && (warm.target !== row.target || warm.launcherId !== row.launcherId)) continue;
+            entries.set(row.id,{...row,url:warm?.url ?? row.url,cold:!warm});
+          } else if (!warm) entries.set(row.id,{id:row.id,target:row.target,url:row.url,launcherId:row.launcherId});
+        } catch { /* Preserve the remaining records. */ }
+      }
+    }
+    try {
+      merge(desktop ? await desktop.loadCloudTabs() : JSON.parse(sessionStorage.getItem('wut.cloud.tabs.v1') || '[]'));
+    } catch { hooks.toast(hooks.text('storageProblem')); }
+    if (!desktop) {
+      try { merge(await direct('tabIndex'),true); }
+      catch { hooks.toast(hooks.text('tabStorageWarning')); }
+    }
+    return [...entries.values()];
+  }
+  async function forgetResume(pane:HTMLElement) {
+    const {tabId:id,launcherId:profile,resumeHost:host} = pane.dataset;
+    if (!desktop && host && id && profile) {
+      try { await direct('forgetTab',{id,host,profile}); }
+      catch { hooks.toast(hooks.text('storageProblem')); }
+    }
   }
 
   function attach(pane: HTMLElement, id: string, launcherId: string, url: string, target: string, restored = false) {
@@ -719,8 +743,10 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     } else {
       pane.dataset.kind = 'cloud';
       cloud.set(id, { id, launcherId, target, url });
-      if (!restored) save();
-      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(), blockAds: blockAds ? '1' : '0', host: target, url, id, ...(pane.dataset.game ? {game:'1'} : {}), ...(pane.dataset.size ? {preset:pane.dataset.size} : {}), toolbar: 'pane', ...(!desktop ? {quality:'1', ...initialQuality(launcherId)} : {}), lang: document.documentElement.lang });
+      if (!restored || pane.dataset.resumeHost) save();
+      frame.src = network + 'unified.html#' + new URLSearchParams({ ...diagnosticParameters(),
+        ...(!desktop ? {launcher:launcherId, ...(pane.dataset.resumeHost ? {resumeHost:pane.dataset.resumeHost} : {})} : {}),
+        blockAds: blockAds ? '1' : '0', host: target, url, id, ...(pane.dataset.game ? {game:'1'} : {}), ...(pane.dataset.size ? {preset:pane.dataset.size} : {}), toolbar: 'pane', ...(!desktop ? {quality:'1', ...initialQuality(launcherId)} : {}), lang: document.documentElement.lang });
       frame.addEventListener('load', () => {
         const win = frame.contentWindow;
         if (!win?.wutTab) { failed(); return; }
@@ -746,6 +772,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         });
         if (desktop) signal.onclick = () => { void win.wutTab?.connection().catch(failed); };
         else win.addEventListener('pointerdown',()=>pane.dispatchEvent(new Event('wut-control',{bubbles:true})),true);
+        win.addEventListener('wut-tab-storage-error', () => hooks.toast(hooks.text('tabStorageWarning')));
         win.addEventListener('wut-location', update);
         win.addEventListener('wut-direct-step', event => {
           if (cloud.has(id) && launcherId === hooks.profile() && !pane.hidden) {
@@ -793,7 +820,8 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       const receiver = frame.contentWindow?.wutTab;
       if (receiver) return Promise.resolve(receiver[action](url)).catch(failed);
       else if (action === 'reload') frame.src = frame.src;
-      else if (action !== 'close') failed();
+      else if (action === 'close') return forgetResume(pane);
+      else failed();
       return;
     }
     if (action === 'reload') frame.src = frame.src;
@@ -843,7 +871,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     document.body.append(dialog);
     dialog.showModal();
   }
-  return { scan: showScanner!, scanIfNew, shortcuts, sendApp, hostApps, attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
+  return { scan: showScanner!, scanIfNew, shortcuts, sendApp, hostApps, attach, command, layout, nativeState, saved, forgetResume, showStatus, restoreChoice, diagnose, tested: () => lastTest };
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {

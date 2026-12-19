@@ -248,3 +248,18 @@ body:not(.app-layout) #app-menu :is([data-menu=layouts],[data-menu=monitor]),
   #qr-screen .qr-body { grid-template-columns:minmax(0,520px) minmax(230px,360px); justify-content:center; align-items:center }
   #qr-screen .qr-view { width:min(100%,100dvh - 140px) }
 }
+
+#toolbar-settings { display:none }
+.app-layout .shell #address-form #toolbar-settings {
+  display:inline-flex; flex:none; align-items:center; justify-content:center; order:6; color:var(--accent);
+}
+.app-layout .shell #address-form:has(input:focus) #toolbar-settings { display:none }
+@media (max-width:360px) {
+  .app-layout .shell #address-form .site-status { display:none }
+}
+
+#panes .pane[data-kind=deferred] { position:relative; }
+#panes .pane .resume-tab {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); max-width:90%; min-height:48px;
+  color:var(--room-ink); background:var(--accent); font-weight:600; border-radius:24px; padding:10px 20px;
+}

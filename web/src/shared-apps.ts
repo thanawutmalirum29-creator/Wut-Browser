@@ -173,8 +173,11 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   const sizes = [0,144,240,360,480,720,960];
   const preference = 'wut.app.edge.'+pane.dataset.tabId;
   try {
-    const value = Number(sessionStorage.getItem(preference));
-    if (sizes.includes(value)) requested = value;
+    const stored = localStorage.getItem(preference) ?? sessionStorage.getItem(preference);
+    if (stored !== null && sizes.includes(Number(stored))) {
+      requested = Number(stored);
+      localStorage.setItem(preference,stored);
+    }
   } catch { /* Memory only. */ }
   let foreground = false, editor = "", visible = false, control = false, busy = false, token = '', hintUntil = 0;
   let start: {x:number,y:number,at:number,id:number}|undefined;
@@ -355,7 +358,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     changeStream({height}:{height?:number}) {
       if (!visible || !binding || !adjustable || height===undefined || !sizes.includes(height)) return false;
       requested = height;
-      try { sessionStorage.setItem(preference,String(requested)); } catch { /* Memory only. */ }
+      try { localStorage.setItem(preference,String(requested)); } catch { /* Memory only. */ }
       return true;
     },
     show(active:boolean, selected=active) {
@@ -371,7 +374,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     restart,
     close() {
       visible=false; pause(); leave(); binding=undefined;
-      try { sessionStorage.removeItem(preference); } catch { /* Memory only. */ }
+      try { localStorage.removeItem(preference); sessionStorage.removeItem(preference); } catch { /* Memory only. */ }
     }
   };
 }

@@ -24,12 +24,18 @@ internal object AdFilter {
         }.also { cached = it }
     }
 
-    fun intercept(context: Context, request: WebResourceRequest, enabled: Boolean): WebResourceResponse? {
-        if (!enabled || request.isForMainFrame) return null
+    fun intercept(context: Context, request: WebResourceRequest, enabled: Boolean,
+                  blockChallenge: Boolean = false): WebResourceResponse? {
+        if (request.isForMainFrame || (!enabled && !blockChallenge)) return null
         val uri = request.url
         if (uri.scheme != "https" && uri.scheme != "http") return null
         var host = uri.host?.lowercase()?.trimEnd('.') ?: return null
         if (host.length !in 3..253) return null
+        // Optional, per live page. Never substitute a response that passes verification.
+        if (blockChallenge && host == "challenges.cloudflare.com")
+            return WebResourceResponse("text/plain", "utf-8", 403, "Blocked", mapOf("Cache-Control" to "no-store"),
+                ByteArrayInputStream(ByteArray(0)))
+        if (!enabled) return null
         val rules = domains(context)
         while ('.' in host) {
             if (host in rules) return WebResourceResponse("text/plain", "utf-8", 204, "No Content",

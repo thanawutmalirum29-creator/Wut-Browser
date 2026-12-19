@@ -2,7 +2,7 @@
 # Archive tracked sources only. Preserve the Docker build context at the ZIP root.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-version=0.6.0
+version=0.6.1
 prefix="wut-cloud-$version"
 out=${1:-distribution/$prefix.zip}
 mkdir -p "$(dirname "$out")"

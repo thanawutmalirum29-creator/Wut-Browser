@@ -101,3 +101,26 @@ body:is(.gaming,.floating-tabs,.room-focus,.full-tabs) .shell #panes > .pane { g
   .shell[data-view=home] .quick-games { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .shell #host-apps-home { grid-column:1/-1; }
 }
+
+/* Keep privacy and navigation in reach even when no game is running. */
+.quick-privacy { background:var(--raised); border:1px solid var(--line); border-radius:16px; margin:10px 0; padding:2px 14px 12px; }
+.quick-privacy p { margin:0; text-align:start; line-height:1.5; }
+.room-dialog h3 { margin:16px 10px 4px; font-size:14px; font-weight:600; color:var(--accent); }
+.quick-links { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px; }
+.quick-links button { border:0; border-radius:16px; display:flex; justify-content:center; align-items:center; gap:8px;
+  font:inherit; font-weight:600; color:var(--accent); background:var(--accent-soft); min-height:48px; }
+.quick-links button span { display:grid; place-items:center; }
+.quick-links button svg { width:20px; height:20px; }
+.quick-links button:is(:hover,:focus-visible) { background:var(--accent); color:var(--room-ink); }
+.room-dialog .challenge-action span { color:var(--text); }
+label.ad-control, .room-dialog label.ad-control { display:flex; align-items:center; justify-content:space-between;
+  min-height:52px; width:100%; gap:12px; padding:0; font-size:16px; font-weight:600; color:var(--text); cursor:pointer; }
+.ad-control input[role=switch], .room-dialog .ad-control input[role=switch] {
+  appearance:none; -webkit-appearance:none; flex:none; width:50px; height:30px; min-height:0; border:2px solid var(--muted);
+  padding:0; border-radius:16px; margin:0; cursor:pointer; background:radial-gradient(circle at 13px 50%,var(--muted) 8px,transparent 9px);
+}
+.ad-control input[role=switch]:checked, .room-dialog .ad-control input[role=switch]:checked {
+  border-color:var(--accent); background:radial-gradient(circle at 33px 50%,var(--room-ink) 10px,transparent 11px) var(--accent);
+}
+.ad-control input:focus-visible { outline:3px solid var(--mint); outline-offset:3px; }
+.ad-control input:disabled { opacity:.55; cursor:wait; }

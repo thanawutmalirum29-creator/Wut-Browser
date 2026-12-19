@@ -163,6 +163,7 @@ internal fun CloudPlay(activity: MainActivity, th: Boolean, ready: Boolean, clos
 // Only the packaged player can enable the connection, and only from its
 // explicit system-keyboard button. Old WebViews still get inputmode=none.
 internal class ReceiverView(context: Context) : WebView(context) {
+    var blockChallenge by mutableStateOf<Boolean?>(null)
     var deckPixels by mutableIntStateOf(0)
     private val scopedMessages = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
     private var manual = false

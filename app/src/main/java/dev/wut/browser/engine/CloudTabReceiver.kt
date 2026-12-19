@@ -107,7 +107,11 @@ internal class CloudTabReceiver(
                 if (!view.isShown || !view.hasWindowFocus() || url == null || alternate == target.id) return@addWebMessageListener
                 val choice = runCatching { CloudTarget(alternate, "Cloud") }.getOrNull() ?: return@addWebMessageListener
                 if (choice.id != "auto") alternative(url, choice)
-            } else location(CloudLocation(url, title, host, info.optString("status") == "Online"))
+            } else {
+                val online = info.optString("status") == "Online"
+                view.blockChallenge = if (online) info.opt("blockChallenge") as? Boolean else null
+                location(CloudLocation(url, title, host, online))
+            }
         }
         WebViewCompat.addWebMessageListener(view, "WutPeer", setOf(ORIGIN)) { _, msg, origin, main, reply ->
             if (!main || origin.toString().trimEnd('/') != ORIGIN) return@addWebMessageListener

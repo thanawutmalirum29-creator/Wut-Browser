@@ -313,7 +313,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         onAdd = { newTabUrl = ""; newTabGame = false; newTab = true },
                         onExit = if (showTabs) activity::leaveFullscreen else null)
                     if (!reviewing && (showTabs || (!full && tablet))) tabs()
-                    if (!reviewing && !full && tablet && activeApp == null) AddressBar(engine, th)
+                    if (!reviewing && !full && tablet && activeApp == null) AddressBar(engine, th) { panel = "settings" }
                     if (setup && !full && !reviewing) {
                         fun finishSetup() { prefs.edit().putBoolean("offered",true).apply(); setup = false }
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -424,7 +424,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         PaneFocusBar(if (current in ids) ids else visible,current,th,::showReview,::leaveReview)
                     } else if (!full && !tablet) {
                         tabs()
-                        if (activeApp == null) AddressBar(engine, th)
+                        if (activeApp == null) AddressBar(engine, th) { panel = "settings" }
                     }
                 }
                 if (engine.savingForExternal) Surface(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(8.dp), shape = RoundedCornerShape(10.dp)) {
@@ -445,11 +445,22 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     }
                 }
                 if (roomPanel) {
+                    val localPage = engine.selectedWebsite()
+                    val receiver = engine.selectedReceiver()
+                    val challenge = if (activeApp == null) localPage?.blockChallenge ?: receiver?.blockChallenge else null
                     RoomPanel(th, visible.size, RoomControls.targets(engine.tabs).size,
                         full, dismiss = { roomPanel = false }, command = ::roomCommand,
                         focusPanes = { inspectScreens(true) }, checkScreens = { inspectScreens(false) }, split = { splitPicker = true },
                         fullscreen = { if (full) activity.leaveFullscreen() else activity.requestFullscreen() },
-                        menu = { panel = "menu" },
+                        menu = { panel = "menu" }, settings = { panel = "settings" },
+                        challenge = challenge, changeChallenge = { enabled ->
+                            if (localPage != null && localPage === engine.selectedWebsite()) {
+                                localPage.blockChallenge = enabled
+                                localPage.reload()
+                            } else if (receiver != null && receiver === engine.selectedReceiver()) {
+                                receiver.evaluateJavascript("window.wutTab?.changeChallenge($enabled)", null)
+                            }
+                        },
                         screenSize = { changingSize = true }, hostApps = { chooseApps = true },
                         lastResults = if (lastCommand != null) ({ showResults = true }) else null)
                 }

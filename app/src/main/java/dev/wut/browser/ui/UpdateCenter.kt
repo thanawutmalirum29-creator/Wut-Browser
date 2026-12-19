@@ -1,5 +1,6 @@
 package dev.wut.browser.ui
 
+import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -183,7 +184,18 @@ internal fun UpdateCenter(activity: MainActivity, engine: BrowserEngine?, th: Bo
         Button(enabled = !busy && engine?.savingForExternal != true && (engine != null || nativeSystemRoute), onClick = {
             saveBeforeInstall(onSaved = {
                 runUpdate {
-                    withContext(Dispatchers.IO) { SessionStore(activity).checkpointForUpdate(nativeShell = engine == null) }
+                    withContext(Dispatchers.IO) {
+                        SessionStore(activity).checkpointForUpdate(nativeShell = engine == null)
+                        // commit waits for outstanding apply() writes in each store.
+                        // The host process owns its own preferences.
+                        for (name in listOf("web-privacy", "host-setup", "wut-overlay", "wut_keyboard",
+                            "cloud-receiver", "android-game-settings", "wut-browser-engine", "wut-updates")) {
+                            check(activity.getSharedPreferences(name, Context.MODE_PRIVATE).edit().commit())
+                        }
+                    }
+                    if (!dev.wut.browser.host.CloudHostService.saveBeforeInstall(activity))
+                        return@runUpdate t("Could not save the running host. Retry before installing.",
+                            "ยังบันทึกข้อมูลโฮสต์ไม่ได้ กรุณาลองติดตั้งอีกครั้ง")
                     val intent = updater.installIntent(verified)
                     if (!activity.isFinishing && !activity.isDestroyed) activity.startActivity(intent)
                     t("Waiting for Android confirmation", "รอการยืนยันจาก Android")

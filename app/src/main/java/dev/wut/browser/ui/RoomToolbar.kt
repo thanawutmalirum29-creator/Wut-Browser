@@ -45,7 +45,7 @@ import dev.wut.browser.engine.RoomInspection
 import kotlin.math.roundToInt
 
 @Composable
-internal fun AddressBar(engine: BrowserEngine, th: Boolean) {
+internal fun AddressBar(engine: BrowserEngine, th: Boolean, settings: () -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     val tab = engine.tab(engine.selectedId)
     val focus = LocalFocusManager.current
@@ -99,6 +99,10 @@ internal fun AddressBar(engine: BrowserEngine, th: Boolean) {
             }
             IconButton({ tab?.let { engine.reload(it.id) } }, enabled = tab != null, modifier = Modifier.size(44.dp)) {
                 Icon(Icons.Default.Refresh, t("Reload","โหลดใหม่"), Modifier.size(20.dp))
+            }
+            IconButton(settings, Modifier.size(44.dp)) {
+                Icon(Icons.Default.Settings, t("Settings & updates","ตั้งค่าและอัปเดต"),
+                    Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
             }
         }
     }
@@ -189,7 +193,8 @@ internal fun RoomBall(th: Boolean, deckHeight: Int, open: () -> Unit) {
 @Composable
 internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                        dismiss: () -> Unit, command: (RoomCommand) -> Unit, focusPanes: () -> Unit,
-                       split: () -> Unit, fullscreen: () -> Unit, menu: () -> Unit,
+                       split: () -> Unit, fullscreen: () -> Unit, menu: () -> Unit, settings: () -> Unit,
+                       challenge: Boolean?, changeChallenge: (Boolean) -> Unit,
                        screenSize: (() -> Unit)? = null, hostApps: (() -> Unit)? = null,
                        checkScreens: () -> Unit = {}, lastResults: (() -> Unit)? = null) {
     fun t(en: String, thai: String) = if (th) thai else en
@@ -205,16 +210,14 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                     Column(Modifier.weight(1f)) {
                         Text(t("Quick actions", "คำสั่งด่วน"), style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold)
-                        Text(t("Game buttons · All game tabs ($gameTabs)", "ปุ่มเกม · ทุกแท็บเกม ($gameTabs)"),
-                            style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     }
                     IconButton(dismiss) { Icon(Icons.Default.Close, close) }
                 }
                 Spacer(Modifier.height(8.dp))
                 @Composable fun action(icon: ImageVector, title: String, enabled: Boolean = true,
-                                      game: Boolean = false, run: () -> Unit) {
+                                      game: Boolean = false, closeOnClick: Boolean = true, run: () -> Unit) {
                     Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(14.dp))
-                        .clickable(enabled = enabled, role = Role.Button) { dismiss(); run() }
+                        .clickable(enabled = enabled, role = Role.Button) { if (closeOnClick) dismiss(); run() }
                         .padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         val alpha = if (enabled) 1f else .38f
                         val tint = if (game) colors.secondary else colors.primary
@@ -226,6 +229,41 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                         Text(title, style = MaterialTheme.typography.bodyLarge, color = colors.onSurface.copy(alpha = alpha))
                     }
                 }
+                Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHighest) {
+                    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
+                        AdBlocking(th, compact = true)
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val button = Modifier.weight(1f).heightIn(min = 48.dp)
+                    FilledTonalButton({ dismiss(); settings() }, button, contentPadding = PaddingValues(8.dp)) {
+                        Icon(Icons.Default.Settings, null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(t("Settings", "ตั้งค่า"))
+                    }
+                    FilledTonalButton({ dismiss(); menu() }, button, contentPadding = PaddingValues(8.dp)) {
+                        Icon(Icons.Default.Menu, null, Modifier.size(20.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(t("Menu", "เมนู"))
+                    }
+                }
+                @Composable fun heading(label: String) {
+                    Text(label, Modifier.padding(start = 10.dp, top = 16.dp, bottom = 4.dp),
+                        style = MaterialTheme.typography.labelLarge, color = colors.primary)
+                }
+                if (challenge != null) {
+                    var confirming by remember(challenge) { mutableStateOf(false) }
+                    val label = if (challenge) t("Allow Cloudflare again", "อนุญาต Cloudflare อีกครั้ง")
+                        else t("Try blocking Cloudflare", "ลองบล็อก Cloudflare")
+                    action(Icons.Default.Block, label, closeOnClick = false) { confirming = true }
+                    if (confirming) AlertDialog(onDismissRequest = { confirming = false },
+                        title = { Text(label) },
+                        text = { Text(t("Reload this tab? Blocking the verification widget can prevent sign-in. It cannot verify you. Allow it again here to undo.",
+                            "จะโหลดแท็บนี้ใหม่ การบล็อกตัวตรวจสอบอาจทำให้ล็อกอินไม่ได้และไม่ช่วยให้ผ่านการยืนยัน ปิดกลับได้ที่ปุ่มเดิม")) },
+                        confirmButton = { TextButton({ dismiss(); changeChallenge(!challenge) }) { Text(t("Reload this tab", "โหลดแท็บนี้ใหม่")) } },
+                        dismissButton = { TextButton({ confirming = false }) { Text(t("Cancel", "ยกเลิก")) } })
+                }
+                heading(t("Game buttons · All game tabs ($gameTabs)", "ปุ่มเกม · ทุกแท็บเกม ($gameTabs)"))
                 RoomCommand.entries.forEach { item ->
                     val icon = when (item) {
                         RoomCommand.INVITE -> Icons.Default.MarkEmailUnread
@@ -237,6 +275,7 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                 }
                 if (lastResults != null) action(Icons.AutoMirrored.Filled.List,
                     t("Last command results", "ผลคำสั่งล่าสุด"), run = lastResults)
+                heading(t("Screens & display", "จัดการหน้าจอ"))
                 action(Icons.Default.Shield, t("Cloudflare · Enlarge to tap", "Cloudflare · ขยายเพื่อแตะเอง"),
                     panes > 0, run = focusPanes)
                 action(Icons.Default.MonitorHeart, t("Check game screens", "ตรวจสุขภาพจอเกม"),
@@ -246,7 +285,6 @@ internal fun RoomPanel(th: Boolean, panes: Int, gameTabs: Int, full: Boolean,
                 action(Icons.Default.VerticalSplit, t("Split view", "แบ่งหน้าจอ"), run = split)
                 action(if (full) Icons.Default.CloseFullscreen else Icons.Default.Fullscreen,
                     if (full) t("Exit full screen", "ออกจากเต็มจอ") else t("Gaming mode", "โหมดเกม"), run = fullscreen)
-                action(Icons.Default.Menu, t("Menu", "เมนู"), run = menu)
             }
         }
     }

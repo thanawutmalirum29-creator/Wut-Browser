@@ -14,6 +14,12 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ไฟล์ `scripts/android_versions.py` ตรวจรุ่นใหม่กับฐานก่อนประกอบแพ็กเกจ ทดสอบกฎด้วย `python3 scripts/test_android_versions.py` และปรับเลขรุ่นในแอป ไฟล์แพ็กเกจและขั้นเผยแพร่ให้ตรงกัน
 
+## 0.6.1 · เมนูและการคืนแท็บ
+
+เจ้าของอนุมัติให้ข้ามชุดทดสอบและเผยแพร่ทุกแพลตฟอร์มเฉพาะ Stable 0.6.1 (37) จาก main ต่อจาก `69d3b24e96f0b7cff783f8bdd9375c34d88a89b4` ด้วยหัวข้อ `[publish-stable-v0.6.1] Restore paired tabs and settings and simplify browser controls` ตาม scripts/package_only.py
+
+บันทึก tests, signedUpgrade และ cloudEndurance เป็น `not_run` คงการตรวจลายเซ็น แฮช APK และ ZIP ย่อยจาก 0.6.0 (36) แพตช์ ไฟล์สาธารณะ GitHub Latest เว็บหลักและหน้าสแกน QR
+
 ## 0.6.0 · ปุ่มเพิ่มจอเกม
 
 เจ้าของให้ทดสอบเฉพาะสิ่งที่แก้แล้วสร้างแพ็กเกจทันที ข้อยกเว้นครั้งเดียวใช้กับ 0.6.0 (36) บน main ต่อจาก `2b4dc5269f3d98aeacaa6c1001ef5a0fc89902f6` หัวข้อ `[publish-stable-v0.6.0] Add game screens directly from paired apps and open isolated copies` ตาม scripts/package_only.py
