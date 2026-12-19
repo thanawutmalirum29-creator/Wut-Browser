@@ -1,3 +1,11 @@
+# Wut Browser 0.6.0 · เพิ่มจอเกมจากแท็บเดิม
+
+[วิธีเพิ่มจอ](docs/ANDROID_GAME_MANAGER.md) · [การเผยแพร่](docs/RELEASE_PIPELINE.md)
+
+เลือกชุดที่โฮสต์อนุญาตตามเกมและอุปกรณ์ที่จับคู่ ขอจอเพิ่มได้จากหน้าต่างที่มีสิทธิ์ควบคุม เจ้าของยืนยันการสร้างโปรไฟล์และสิทธิ์แชร์บน Android เท่านั้น การส่งคำขอไม่ให้สิทธิ์ shell หรือ SU
+
+การทดสอบเฉพาะส่วนที่เปลี่ยนแปลงใช้ AppShareTest, GameManagerTest และ sharedAppsBrowserTest ผ่าน Chromium และ WebKit กับโฮสต์จำลอง ตรวจการเปลี่ยนจากหน้าต่างเดียวเป็นสองจอแล้วเพิ่มจอที่สามโดยคงแท็บเดิม ขอบเขตนี้ไม่รวมการใช้งานบน iPad จริง เกมจริง และการสร้างโปรไฟล์ผ่านหน้าจอของผู้ผลิตมือถือแต่ละราย
+
 # Wut Browser 0.5.9 · Android Game Manager
 
 [PR #59](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/59) · [คู่มือ](docs/ANDROID_GAME_MANAGER.md) · ไม่รวมใน Stable 0.5.8

@@ -30,6 +30,7 @@ internal class PrivateHost(
     private val context: Context,
     private val tabs: HostSessions,
     private val grants: PeerGrants = PeerGrants(),
+    private val onScreenRequest: () -> Unit = {},
     private val persist: suspend () -> Unit = {},
 ) : AutoCloseable {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -87,15 +88,30 @@ internal class PrivateHost(
         sharing.filterValues { it.native }.keys.forEach { stopApps(it) }
     }
 
-    fun allowNative(handle: String, labels: List<String>, sources: List<android.os.Messenger>, control: Boolean) {
-        if (grants.devices[handle]?.paused != false || handle in grants.appApprovals ||
-            sharing[handle]?.active == true || labels.size !in 1..24 || labels.size != sources.size) return
+    fun declineScreen(handle: String) { sharing[handle]?.declineScreen() }
+
+    fun allowNative(handle: String, labels: List<String>, sources: List<android.os.Messenger>, control: Boolean,
+                    packages: List<String>, profiles: List<String>, replace: Boolean, revoke: () -> Unit) {
+        if (grants.devices[handle]?.paused != false || labels.size !in 1..24 ||
+            labels.size != sources.size || labels.size != packages.size || labels.size != profiles.size) return
+        // Keep the owner's original tab when switching from a single window.
+        // A separate profile always has its own ID. Routing IDs grant no access.
+        val routes = packages.indices.map { i ->
+            PeerWire.hash("wut-app|${grants.routeKey}|$handle|${packages[i]}|${profiles[i]}")
+        }
+        if (routes.distinct().size != routes.size) return
         val keys = labels.map { PeerWire.token() }
         val windows = NativeWindow(context, keys.zip(sources).toMap())
         if (!windows.ready) return
+        if (handle in grants.appApprovals || sharing[handle]?.active == true) {
+            if (!replace) return
+            if (handle in grants.appApprovals) revoke()
+            if (handle in grants.appApprovals || grants.devices[handle]?.paused != false) return
+        }
         stopApps(handle)
         sharing[handle] = AppShare(handle, keys.zip(labels.map { it.take(64) }).toMap(),
-            control, windows, SystemClock::elapsedRealtime)
+            control, windows, false, SystemClock::elapsedRealtime, tabs = keys.zip(routes).toMap(),
+            packages = keys.zip(packages).toMap())
     }
 
     /** Only the private owner receiver can choose apps and grant access. */
@@ -275,7 +291,9 @@ internal class PrivateHost(
                     }
                     body.getString("op") == "sharedApp" -> withTimeout(6000) {
                         val apps = if (body.optString("action") == "list") listedApps(device.handle) else sharing[device.handle]
-                        (apps ?: throw HostRejection("denied")).execute(req,grants,persist)
+                        val result = (apps ?: throw HostRejection("denied")).execute(req,grants,persist)
+                        if (body.optString("action") == "requestScreen") onScreenRequest()
+                        result
                     }
                     else -> withTimeout(16000) { tabs.executePeer(req, grants, receipt, persist) }
                 }
@@ -396,6 +414,7 @@ internal class PrivateHost(
                     if (live == null && grant == null) continue
                     put(handle, JSONObject().put("ownerSelection", live?.ownerSelection ?: grant?.packages)
                         .put("native", live?.native == true)
+                        .put("screenRequest", live?.screenRequest)
                         .put("typing", live?.typing ?: grant?.typing ?: false)
                         .put("requestedApp", live?.requestedApp)
                         .put("appMode", live?.mode ?: if (grant?.control == true) "control" else "view")

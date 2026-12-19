@@ -92,11 +92,15 @@ class CloudHostService : Service() {
             if (terminating) return
             when (op) {
                 "stopNative" -> peer?.stopNative()
+                "declineScreen" -> peer?.declineScreen(value)
                 "nativeView" -> {
                     @Suppress("DEPRECATION")
                     val sources = intent.getParcelableArrayListExtra<android.os.Messenger>("views")
                     if (sources != null) peer?.allowNative(value, intent.getStringArrayListExtra("labels").orEmpty(),
-                        sources, intent.getBooleanExtra("control", false))
+                        sources, intent.getBooleanExtra("control", false),
+                        intent.getStringArrayListExtra("packages").orEmpty(),
+                        intent.getStringArrayListExtra("profiles").orEmpty(),
+                        intent.getBooleanExtra("replace", false)) { revokeApps(value) }
                 }
                 "shareGames" -> {
                     @Suppress("DEPRECATION")
@@ -229,7 +233,10 @@ class CloudHostService : Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         val immutable = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val stop = PendingIntent.getService(this, 1, Intent(this, javaClass).setAction(STOP), immutable)
+        val apps = peer?.shares.orEmpty()
+        val request = apps.firstOrNull { it.screenRequest != null }
         val open = PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java)
+            .apply { if (request != null) action = MainActivity.GAME_REQUESTS }
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), immutable)
         val count = sessions?.count ?: 0
         val message = when (state) {
@@ -237,8 +244,8 @@ class CloudHostService : Service() {
             "failed" -> if (th) "เริ่มไม่ได้" else "Unavailable"
             else -> if (th) "กำลังเชื่อมต่อ · $count แท็บ" else "Connecting · $count tabs"
         }
-        val apps = peer?.shares.orEmpty()
-        val label = if (apps.isEmpty()) message else {
+        val label = if (request != null) request.owner.take(10) + if (th) " ขอเพิ่มจอเกม · แตะเพื่อจัดการ" else " requests a game screen · Review"
+        else if (apps.isEmpty()) message else {
             val mode = if (apps.any { it.mode == "control" }) (if (th) "ควบคุมแอป" else "Controlling apps")
                 else (if (th) "ดูแอป" else "Viewing apps")
             mode + " · " + apps.joinToString { it.owner.take(10) }
@@ -337,7 +344,7 @@ class CloudHostService : Service() {
                 report()
                 try {
                     val host = withContext(Dispatchers.IO) {
-                        PrivateHost(this@CloudHostService, tabs, grants) { checkpoint() }
+                        PrivateHost(this@CloudHostService, tabs, grants, ::report) { checkpoint() }
                     }
                     peer = host
                     host.start()
@@ -369,7 +376,7 @@ class CloudHostService : Service() {
     }
 
     private fun report() {
-        val label = state + (sessions?.count ?: 0) + peer?.shares?.map { it.owner to it.mode } + grants.appApprovals.size
+        val label = state + (sessions?.count ?: 0) + peer?.shares?.map { Triple(it.owner, it.mode, it.screenRequest != null) } + grants.appApprovals.size
         if (!terminating && state != "off" && lastNotice != label && owner.notifications) {
             getSystemService(NotificationManager::class.java).notify(NOTICE,notification())
             lastNotice = label

@@ -55,6 +55,43 @@ class AppShareTest {
         base.put("stream",send("open").getString("stream"))
         base.put("frame",send("frame").getString("frame")).put("x",.45).put("y",.3).put("kind","tap")
     }
+    @Test fun screenRequestOnlyNotifiesOwnerAndExpires() = runBlocking {
+        open()
+        val list = send("list")
+        val row = list.getJSONArray("apps").getJSONObject(0)
+        assertTrue(row.getBoolean("canRequest"))
+        assertTrue(PeerWire.hex.matches(row.getString("group")))
+        base.put("pkg", "different.app").put("user", 42)
+        assertTrue(send("requestScreen").getBoolean("pending"))
+        assertTrue(send("requestScreen").getBoolean("pending"))
+        assertEquals("my.app", permission.screenRequest)
+        assertEquals(1, windows.opened)
+        assertTrue(send("input").getBoolean("accepted"))
+        assertFalse(send("list").toString().contains("my.app"))
+        now += 300001
+        assertNull(permission.screenRequest)
+        assertTrue(send("requestScreen").getBoolean("pending"))
+        permission.declineScreen()
+        assertNull(permission.screenRequest)
+        assertTrue(runCatching { send("requestScreen") }.isFailure)
+        now += 61000
+        assertTrue(runCatching { permission.execute(request("requestScreen"), grants) { device.paused = true } }.isFailure)
+        assertNull(permission.screenRequest)
+    }
+
+    @Test fun noRequestFromViewOnlyOtherDeviceOrOldLease() = runBlocking {
+        permission = share(false)
+        select()
+        assertTrue(runCatching { send("requestScreen") }.isFailure)
+        permission = share()
+        assertTrue(runCatching { send("requestScreen") }.isFailure)
+        select()
+        val other = PeerGrants.Device(PeerWire.token(),"other",now).also { grants.devices[it.handle] = it }
+        assertTrue(runCatching { permission.execute(request("requestScreen",other),grants) {} }.isFailure)
+        assertNull(permission.screenRequest)
+        assertEquals(0, windows.opened)
+    }
+
     @Test fun resolutionOnlyChangesTheGrantedFrame() = runBlocking {
         open()
         assertEquals(960,windows.edge)

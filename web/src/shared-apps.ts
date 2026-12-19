@@ -1,9 +1,9 @@
 import './shared-apps.css';
 
-type Send = (data: Record<string, unknown>) => Promise<unknown>;
+export type Send = (data: Record<string, unknown>) => Promise<unknown>;
 export type AppHost = { host: string; device: string; label: string };
 export type GameTab = AppHost & { key: string; name: string; independent?: boolean };
-type App = { id: string; name: string; tab?: string };
+type App = { id: string; name: string; tab?: string; group?: string; pending?: boolean; canRequest?: boolean };
 const valid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 const tr = (en:string, th:string) => document.documentElement.lang === 'th' ? th : en;
 const button = (text: string, click: () => void) => {
@@ -18,10 +18,12 @@ export async function listApps(peer: AppHost, send: Send) {
   const data = await send({action:'list',host:peer.host,device:peer.device}) as {apps:App[], lease:string, mode:string, independent?:boolean};
   if (!valid(data.lease) || !Array.isArray(data.apps) || !data.apps.length || data.apps.length>24 ||
       !['view','control'].includes(data.mode)) throw Error();
+  if (new Set(data.apps.map(app=>app.tab ?? app.id)).size!==data.apps.length) throw Error();
   return data.apps.map(app=>{
     if (!valid(app.id) || typeof app.name !== 'string' || (app.tab != null && !valid(app.tab))) throw Error();
     const tab:GameTab = {...peer,independent:data.independent===true,key:app.tab ?? app.id,name:app.name.slice(0,64)};
-    return {tab, app:app.id, lease:data.lease, control:data.mode==='control'};
+    return {tab, app:app.id, lease:data.lease, control:data.mode==='control',
+      group:valid(app.group) ? app.group : undefined, pending:app.pending===true, canRequest:app.canRequest===true};
   });
 }
 
@@ -132,7 +134,7 @@ export function savedAppTabs() {
   return tabs;
 }
 
-export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>void, wolves:()=>void, focus:()=>void) {
+export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>void, wolves:()=>void, focus:()=>void, add:()=>void) {
   const player = document.createElement('section');
   player.className = 'app-player';
   const bar = document.createElement('header'), message = document.createElement('span');
@@ -158,7 +160,9 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   edit.append(field,apply,button(tr('Cancel','ยกเลิก'),()=>resetEditor()));
   edit.hidden = keyboard.hidden = true;
   edit.className = 'app-editor';
-  bar.append(message,keyboard,retry,back);
+  const more = button(tr('+ Add game screen','+ เพิ่มจอเกม'),add);
+  more.className='add-screen';
+  bar.append(message,more,keyboard,retry,back);
   if (/wolvesville/i.test(tab.name)) bar.append(button(tr('Play Wolvesville in a new web tab on this host','เล่น Wolvesville ในแท็บเว็บใหม่บนโฮสต์นี้'),wolves));
   bar.append(button(tr('Close tab','ปิดแท็บ'),()=>pane.querySelector<HTMLButtonElement>('[data-close-pane]')!.click()));
   stage.append(img,resume);
@@ -332,6 +336,17 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   };
   retry.hidden = true;
   return {
+    tab,
+    add,
+    update(next:GameTab) {
+      const changed = tab.independent!==next.independent;
+      Object.assign(tab,next);
+      img.alt=tab.name;
+      pane.dataset.caption=tab.name;
+      pane.dataset.copy=String(!!tab.independent);
+      pane.querySelector('strong')!.textContent=tab.label+' · '+tab.name;
+      if (changed || !binding) restart();
+    },
     streamState() {
       return {online:visible && !!binding && !img.hidden, snapshot:true, max:adjustable ? 960 : 0,
         requested:adjustable ? requested : 0, target:adjustable && requested || 960, edge:true,

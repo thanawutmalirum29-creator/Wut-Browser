@@ -97,6 +97,12 @@ internal fun NativeAppShell(activity: MainActivity, engine: GeckoViewEngine?, sy
     var th by remember { mutableStateOf(activity.resources.configuration.locales[0].language == "th") }
     var allowed by remember { mutableStateOf<Boolean?>(null) }
     var games by remember { mutableStateOf(false) }
+    LaunchedEffect(activity.reviewGameRequests) {
+        if (activity.reviewGameRequests) {
+            activity.reviewGameRequests = false
+            games = true
+        }
+    }
     var settings by remember { mutableStateOf(false) }
     var cloud by remember { mutableStateOf(false) }
     var updates by remember { mutableStateOf(false) }

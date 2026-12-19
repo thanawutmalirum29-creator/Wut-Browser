@@ -14,6 +14,7 @@ internal class AppShare(
     val ownerSelection: String? = null,
     private val tabs: Map<String,String> = emptyMap(),
     val typing: Boolean = false,
+    private val packages: Map<String, String> = emptyMap(),
 ) {
     constructor(owner: String, apps: Map<String,String>, control: Boolean, windows: AppWindows, now: () -> Long) :
         this(owner, apps, control, windows, false, now)
@@ -28,6 +29,14 @@ internal class AppShare(
     val native get() = windows.independent
     val mode get() = if (control) "control" else "view"
     val requestedApp get() = streams[""]?.requestedApp
+    // A request is an expiring note in the owner's UI. The receiver cannot
+    // specify a package or profile, trigger provisioning or change a grant.
+    private var requestedKey: String? = null
+    private var requestedUntil = 0L
+    private var nextRequest = 0L
+    private val pending get() = requestedKey?.takeIf { now() < requestedUntil && active }
+    val screenRequest get() = pending?.let { if (native) packages[it] else it }
+    fun declineScreen() { requestedKey = null }
 
     private inner class Stream {
         private var streamUntil = 0L
@@ -130,11 +139,33 @@ internal class AppShare(
         val action = body.getString("action")
         if (action == "list") {
             val rows = JSONArray()
-            ids.forEach { (id, pkg) -> rows.put(JSONObject().put("id", id).put("name", apps.getValue(pkg)).put("tab", tabs[pkg])) }
+            val request = pending
+            ids.forEach { (id, pkg) ->
+                val target = if (native) packages[pkg] else pkg
+                rows.put(JSONObject().put("id", id).put("name", apps.getValue(pkg)).put("tab", tabs[pkg])
+                    .put("group", target?.let { PeerWire.hash("wut-game|${grants.routeKey}|$owner|$it") })
+                    .put("pending", request == pkg)
+                    .put("canRequest", control && target != null && request == null && now() >= nextRequest))
+            }
             return JSONObject().put("independent", native).put("lease", lease).put("mode", mode).put("apps", rows)
         }
         require(body.getString("lease") == lease)
         val pkg = requireNotNull(ids[body.getString("app")])
+        if (action == "requestScreen") {
+            require(control && (!native || pkg in packages))
+            if (pending != pkg) {
+                require(pending == null && now() >= nextRequest)
+                grants.protect(req)
+                save()
+                grants.authorize(req)
+                requireLive()
+                require(pending == null && now() >= nextRequest)
+                requestedKey = pkg
+                requestedUntil = now() + 5 * 60_000
+                nextRequest = now() + 60_000
+            }
+            return JSONObject().put("pending", true)
+        }
         if (action == "open" || action == "input" || action == "leave") {
             grants.protect(req)
             save()

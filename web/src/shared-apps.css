@@ -41,3 +41,8 @@ dialog.shared-games { width: 100vw; height: 100dvh; max-width: 100vw; max-height
 .app-player .app-editor input { min-width:0; flex:1; font-size:16px; min-height:42px }
 .app-player .app-editor button { min-height:42px; flex:none; padding:6px 10px }
 .pane.selected-copy { outline: 2px solid #b1a6ff; outline-offset: -2px; }
+.app-player header .add-screen, #new-game-screen { background:var(--accent); color:var(--room-ink); font-weight:600; min-height:42px }
+#new-game-screen { width:100%; overflow-wrap:anywhere }
+.add-game-screen small { display:block; margin-top:6px; color:var(--muted); overflow-wrap:anywhere }
+.add-game-screen p { line-height:1.6 }
+.add-game-screen > div:last-child button:first-child { background:var(--accent); color:var(--room-ink); font-weight:600 }

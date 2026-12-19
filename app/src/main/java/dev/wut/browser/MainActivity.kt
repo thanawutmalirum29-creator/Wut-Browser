@@ -53,6 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity(), BrowserHost {
+    companion object { const val GAME_REQUESTS = "dev.wut.browser.GAME_REQUESTS" }
     internal lateinit var engines: BrowserEngineManager
         private set
     internal var gecko: GeckoViewEngine? = null
@@ -105,7 +106,11 @@ class MainActivity : ComponentActivity(), BrowserHost {
 
     fun consumeIncomingUrl() { incomingUrl = null }
 
+    var reviewGameRequests by mutableStateOf(false)
+
     private fun acceptExternalLink(request: Intent) {
+        // Navigation only. The manager reads real requests from the private host.
+        if (request.action == GAME_REQUESTS) reviewGameRequests = true
         if (request.action != Intent.ACTION_VIEW) return
         val url = request.dataString?.let(UrlPolicy::externalLink)
         if (url == null) onMessage(tr("Unsupported web link", "ไม่รองรับลิงก์นี้"))
@@ -135,6 +140,8 @@ class MainActivity : ComponentActivity(), BrowserHost {
         enableEdgeToEdge()
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
             acceptExternalLink(intent)
+            if (intent.action == Intent.ACTION_MAIN && dev.wut.browser.games.WorkCopy.requested(this) != null)
+                reviewGameRequests = true
         }
         setContent { NativeStartup() }
         lifecycleScope.launch {

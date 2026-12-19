@@ -104,7 +104,7 @@ class Channels(unittest.TestCase):
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "smoke"), ("cloud", "stable")]:
-            pr = {"title": "[qualify-" + marker + "-v0.5.9] candidate", "head": {"repo": {"full_name": REPO}}}
+            pr = {"title": "[qualify-" + marker + "-v0.6.0] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")

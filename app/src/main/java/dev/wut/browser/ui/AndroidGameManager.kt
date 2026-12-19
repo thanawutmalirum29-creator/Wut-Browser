@@ -62,6 +62,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
     val focused = panes.firstOrNull { it.app.key == focus } ?: panes.firstOrNull()
     var columns by remember { mutableIntStateOf(2) }
     val pressure = load?.pressure == true
+    val requests = gameScreenRequests(activity, foreground)
 
     // Wut Keyboard uses a popup. Release the search editor before opening
     // a different window so it cannot cover the dialog's Save or Cancel.
@@ -119,6 +120,19 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
             section = Section.SCREENS
         }
     }
+    fun workProfile(app: GameApp) {
+        focusManager.clearFocus(force = true)
+        clone = null
+        confirm = t("Use Android setup to make Wut Browser the administrator of a new work profile for ${app.pkg}? This gives Wut management rights within the new profile. Open Wut with the briefcase badge and choose Enable and open. Removing the work profile later erases its data.",
+            "ให้ Android สร้างโปรไฟล์งานสำหรับ ${app.pkg} และให้ Wut Browser เป็นผู้ดูแลโปรไฟล์ใหม่นี้หรือไม่ Wut จะได้รับสิทธิ์จัดการภายในโปรไฟล์งาน จากนั้นเปิด Wut ที่มีรูปกระเป๋า → เปิดใช้แล้วเล่น หากลบโปรไฟล์งานภายหลัง ข้อมูลในนั้นจะถูกลบ") to {
+            runCatching { WorkCopy.request(activity, app) }.onSuccess {
+                message = t("After approval, open Wut with the briefcase badge → Enable and open.",
+                    "เมื่ออนุมัติแล้ว เปิด Wut ที่มีรูปกระเป๋า → เปิดใช้แล้วเล่น")
+                launch(it)
+            }.onFailure { message = t("Check work profile availability in Android Settings.",
+                "ตรวจว่าเพิ่มโปรไฟล์งานได้ในการตั้งค่า Android") }
+        }
+    }
     fun stop(pane: NativePane, restart: Boolean) {
         confirm = t("Force stop ${pane.app.label} in profile #${pane.app.serial}? All its processes in this profile will stop. Unsaved progress may be lost.",
             "บังคับหยุด ${pane.app.label} ในโปรไฟล์ #${pane.app.serial} หรือไม่ ทุกโปรเซสของแอปในโปรไฟล์นี้จะหยุด อาจเสียความคืบหน้าที่ยังไม่บันทึก") to {
@@ -130,22 +144,30 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
             }
         }
     }
-    fun openCopies(apps: List<GameApp>) {
-        task(t("Check Shizuku access.", "ตรวจสิทธิ์ Shizuku")) {
-            val service = connection.get()
-            for (app in apps) {
-                val old = panes.firstOrNull { it.app.key == app.key }
-                if (old != null && old.state != PaneState.LOST) continue
-                old?.let(::remove)
-                val pane = NativePane(app, quality(app))
-                pane.start(scope, service)
-                panes.add(pane)
-            }
-            focus = apps.first().key
-            section = Section.SCREENS
+    var offerTo by remember { mutableStateOf<String?>(null) }
+    suspend fun showCopies(apps: List<GameApp>, receiver: String?) {
+        val service = connection.get()
+        for (app in apps) {
+            val old = panes.firstOrNull { it.app.key == app.key }
+            if (old != null && old.state != PaneState.LOST) continue
+            old?.let(::remove)
+            val pane = NativePane(app, quality(app))
+            pane.start(scope, service)
+            panes.add(pane)
         }
+        focus = apps.first().key
+        offerTo = receiver?.takeIf { (it to apps.first().pkg) in requests }
+        section = if (offerTo != null) Section.DEVICES else Section.SCREENS
     }
-    fun create(app: GameApp, plan: List<ProfileKind>) {
+    fun openCopies(apps: List<GameApp>, receiver: String? = null) {
+        focusManager.clearFocus(force = true)
+        task(t("Check Shizuku access.", "ตรวจสิทธิ์ Shizuku")) { showCopies(apps, receiver) }
+    }
+    fun copiesFor(pkg: String) = catalog?.apps.orEmpty()
+        .filter { it.pkg == pkg && it.nativeEligible && it.unlocked }
+        .sortedWith(compareBy({ it.uid >= 100000 }, { it.serial }))
+
+    fun create(app: GameApp, plan: List<ProfileKind>, quick: Boolean = false, receiver: String? = null) {
         val count = plan.size
         val root = shell != ShellState.READY
         val method = if (root) "SU" else "Shizuku · ADB"
@@ -157,19 +179,25 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
             ProfileKind.WORK -> t("Work profile", "โปรไฟล์งาน")
             ProfileKind.USER -> t("Separate Android users", "ผู้ใช้ Android แยก")
         }
-        confirm = t("$method · $purpose × $count. Enable ${app.pkg} without copying its data? This creates permanent users up to the Android limit. Wut cannot remove them.",
-            "$method · $purpose จำนวน $count ชุด เปิดใช้ ${app.pkg} โดยไม่คัดลอกข้อมูลหรือไม่ สร้างถาวรตามโควตาของ Android และลบผ่าน Wut ไม่ได้") to {
+        val launchInfo = if (quick) t(" Open the original and the new copy in separate screens.",
+            " จากนั้นเปิดต้นฉบับกับชุดใหม่แยกจอกัน") else ""
+        confirm = t("$method · $purpose × $count. Enable ${app.pkg} without copying its data? This creates permanent users up to the Android limit. Wut cannot remove them.$launchInfo",
+            "$method · $purpose จำนวน $count ชุด เปิดใช้ ${app.pkg} โดยไม่คัดลอกข้อมูลหรือไม่ สร้างถาวรตามโควตาของ Android และลบผ่าน Wut ไม่ได้$launchInfo") to {
             task(t("Creation unconfirmed. Check Android users before retrying.",
                 "ยังยืนยันไม่ได้ ตรวจผู้ใช้ Android ก่อนลองอีกครั้ง")) {
                 try {
                     val service = if (root) null else connection.get()
+                    var createdUser = 0
                     val result = createProfiles(plan, allocate = { kind, slot ->
                         withContext(Dispatchers.IO) {
                             check(inventory(activity).apps.contains(app))
                             val id = if (root) OwnerAccess.provision(app.pkg, true, kind, slot)
                                 else requireNotNull(service).createProfile(app.pkg, app.updated, kind.name, slot)
                             // Commit each completed registration before allocating another permanent user.
-                            if (id > 0) check(prefs.edit().putString("slot/$id", "$slot/${app.pkg}").commit())
+                            if (id > 0) {
+                                check(prefs.edit().putString("slot/$id", "$slot/${app.pkg}").commit())
+                                createdUser = id
+                            }
                             id
                         }
                     }) { completed ->
@@ -189,8 +217,44 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                     search = app.pkg
                     group = ""
                     section = Section.APPS
+                    if (quick && service != null && result.completed == 1 && foreground) {
+                        // Re-read the allocation. Never create another profile if launch fails.
+                        message = t("Copy saved. Unlock it in Android and refresh Apps if it cannot open.",
+                            "เก็บชุดใหม่ไว้แล้ว ถ้าเปิดไม่ได้ให้ปลดล็อกโปรไฟล์ใน Android แล้วโหลดรายชื่อแอปใหม่")
+                        try {
+                            val fresh = withContext(Dispatchers.IO) { inventory(activity).withSlots(activity, service) }
+                            catalog = fresh
+                            val copies = copiesFor(app.pkg)
+                            val original = copies.single { it.uid == app.uid && it.updated == app.updated }
+                            val added = copies.single { it.uid / 100000 == createdUser }
+                            if (foreground) {
+                                showCopies(listOf(original, added), receiver)
+                                message = ""
+                            }
+                        } catch (e: CancellationException) { throw e }
+                        catch (_: Exception) { /* Saved above. The owner can retry opening without creating another user. */ }
+                    }
                 } finally { refresh++ }
             }
+        }
+    }
+    fun addScreen(pkg: String, receiver: String? = null) {
+        focusManager.clearFocus(force = true)
+        val copies = copiesFor(pkg)
+        val original = copies.firstOrNull { it.uid < 100000 }
+        val next = copies.firstOrNull { candidate ->
+            candidate.uid >= 100000 && panes.none { it.app.key == candidate.key && it.state != PaneState.LOST }
+        }
+        when {
+            original == null -> {
+                group = ""
+                search = pkg
+                section = Section.APPS
+                message = t("Enable and unlock the original app and refresh.", "เปิดใช้และปลดล็อกแอปต้นฉบับ แล้วโหลดใหม่")
+            }
+            shell != ShellState.READY -> section = Section.ACCESS
+            next != null -> openCopies(listOf(original, next), receiver)
+            else -> create(original, listOf(ProfileKind.AUTO), quick = true, receiver = receiver)
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
@@ -248,7 +312,24 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(Section.APPS to t("Apps", "แอป"), Section.SCREENS to t("Screens", "จอ") + " · " + panes.size,
                 Section.ACCESS to t("Access", "สิทธิ์"), Section.DEVICES to t("Devices", "อุปกรณ์")).forEach { (item, name) ->
-                FilterChip(section == item, { section = item }, { Text(name) })
+                FilterChip(section == item, { offerTo = null; section = item }, { Text(name) })
+            }
+        }
+        requests.firstOrNull()?.let { (handle, pkg) ->
+            val copies = copiesFor(pkg)
+            val name = copies.firstOrNull()?.label ?: pkg
+            val live = panes.count { it.app.pkg == pkg && it.state != PaneState.LOST }
+            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                Text(handle.take(10) + t(" requests ", " ขอเพิ่มจอ ") + name, style = MaterialTheme.typography.bodySmall)
+                if (live >= 2) Button({ offerTo = handle; section = Section.DEVICES }) { Text(t("Share screens", "แชร์จอเกม")) }
+                TextButton({ addScreen(pkg, handle) }, enabled = !busy && catalog != null) {
+                    Text(when {
+                        shell != ShellState.READY -> t("Set up access", "ตั้งค่าสิทธิ์")
+                        copies.size > maxOf(1, live) -> t("Open copy", "เปิดชุดเพิ่ม")
+                        else -> t("Add game screen", "เพิ่มจอเกม")
+                    })
+                }
+                TextButton({ declineScreenRequest(activity, handle) }) { Text(t("Decline", "ปฏิเสธ")) }
             }
         }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -264,12 +345,16 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                                     WorkCopy.dismiss(activity)
                                     search = requested
                                     refresh++
+                                    val installed = withContext(Dispatchers.IO) {
+                                        inventory(activity).apps.firstOrNull { it.user == Process.myUserHandle() && it.pkg == requested }
+                                    }
+                                    if (installed != null && foreground) system(installed)
                                 } else {
                                     message = t("Android requires installation in this profile. Use the work store.",
                                         "Android ต้องการให้ติดตั้งในโปรไฟล์นี้ กดเปิดร้านค้าในโปรไฟล์งาน")
                                 }
                             }
-                        }, enabled = !busy) { Text(t("Enable copy", "เปิดใช้ชุดนี้")) }
+                        }, enabled = !busy) { Text(t("Enable and open", "เปิดใช้แล้วเล่น")) }
                         TextButton({ launch(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$requested"))
                             .setPackage("com.android.vending")) }) { Text(t("Work store", "ร้านค้าในโปรไฟล์งาน")) }
                         TextButton({ WorkCopy.dismiss(activity); refresh++ }) { Text(t("Dismiss", "ปิด")) }
@@ -311,8 +396,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                             }
                         }
                         if (app.nativeEligible && app.uid < 100000) {
-                            val copies = catalog?.apps.orEmpty().filter { it.pkg == app.pkg && it.nativeEligible && it.unlocked }
-                                .sortedWith(compareBy({ it.uid >= 100000 }, { it.serial }))
+                            val copies = copiesFor(app.pkg)
                             if (copies.size > 1) Row(Modifier.horizontalScroll(rememberScrollState())) {
                                 for ((index, copy) in copies.withIndex()) {
                                     FilterChip(selected = panes.any { it.app.key == copy.key && it.state != PaneState.LOST },
@@ -321,6 +405,15 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                                 }
                             }
                             Row(Modifier.horizontalScroll(rememberScrollState())) {
+                                if (shell == ShellState.READY) FilledTonalButton({
+                                    addScreen(app.pkg)
+                                }, enabled = !busy && app.unlocked) {
+                                    Text(if (copies.size == 1) t("Clone & open", "โคลนแล้วเปิด") else t("+ Add game screen", "+ เพิ่มจอเกม"))
+                                } else if (canProvision && copies.size == 1) {
+                                    FilledTonalButton({ workProfile(app) }, enabled = !busy && app.unlocked) {
+                                        Text(t("Clone · work profile", "โคลนในโปรไฟล์งาน"))
+                                    }
+                                }
                                 TextButton({ showOptions(app, copying = true) }, enabled = !busy) { Text(t("Create another copy", "สร้างชุดเพิ่ม")) }
                                 if (copies.size > 1) TextButton({
                                     if (shell == ShellState.READY) openCopies(copies) else section = Section.ACCESS
@@ -336,6 +429,9 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                 if (panes.isEmpty()) Text(t("Open an app with Shizuku access to add a screen.", "ให้สิทธิ์ Shizuku แล้วเปิดแอปเพื่อเพิ่มจอ"))
                 else {
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        FilledTonalButton({ focused?.let { addScreen(it.app.pkg) } }, enabled = !busy && catalog != null) {
+                            Text(t("+ Add game screen", "+ เพิ่มจอเกม"))
+                        }
                         for (n in 1..3) FilterChip(columns == n, { columns = n }, { Text("$n ×") })
                         Text(t("  Tap to focus · Closing the manager releases displays",
                             "  แตะเพื่อเลือกจอ · ปิดตัวจัดการเพื่อคืนจอ"), style = MaterialTheme.typography.bodySmall)
@@ -403,10 +499,11 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                 OutlinedButton(cloud) { Text("Cloud Play") }
                 HorizontalDivider()
                 Text(t("Share this device", "แชร์เครื่องนี้"), style = MaterialTheme.typography.titleMedium)
-                Text(t("Select a live screen, start the host and choose a paired device. Stop any previous app share first.",
-                    "เลือกจอที่กำลังเล่น เปิดโฮสต์แล้วเลือกอุปกรณ์ที่จับคู่ หยุดแชร์แอปเดิมก่อน"))
+                Text(t("Open each copy, then share the original and the other screens with the same paired device.",
+                    "เปิดเกมแต่ละชุด แล้วเลือกแชร์จอต้นฉบับพร้อมจอชุดอื่นให้เครื่องที่จับคู่ไว้เครื่องเดียวกัน"))
                 focused?.let { Text(it.app.label + " · #" + it.app.serial) }
-                CloudHostSwitch(activity, th, textOnly = textOnly, native = panes.sortedBy { it !== focused })
+                CloudHostSwitch(activity, th, textOnly = textOnly, native = panes.sortedBy { it !== focused },
+                    requestedDevice = offerTo, onOfferShown = { offerTo = null })
             }
         }
     }
@@ -436,16 +533,7 @@ internal fun AndroidGameManager(activity: MainActivity, engine: BrowserEngine?, 
                     "แต่ละชุดใช้ APK เดิม แยกข้อมูลด้วย Android จำนวนชุดและการเปิดพร้อมกันขึ้นกับเครื่อง"))
                 if (canProvision) {
                     Button({
-                        clone = null
-                        confirm = t("Use Android setup to make Wut Browser the administrator of a new work profile for ${app.pkg}? This gives Wut management rights within the new profile. Open Wut with the briefcase badge and choose Android Game Manager → Enable copy. Removing the work profile later erases its data.",
-                            "ให้ Android สร้างโปรไฟล์งานสำหรับ ${app.pkg} และให้ Wut Browser เป็นผู้ดูแลโปรไฟล์ใหม่นี้หรือไม่ Wut จะได้รับสิทธิ์จัดการภายในโปรไฟล์งาน จากนั้นเปิด Wut ที่มีรูปกระเป๋า → จัดการเกม Android → เปิดใช้ชุดนี้ หากลบโปรไฟล์งานภายหลัง ข้อมูลในนั้นจะถูกลบ") to {
-                            runCatching { WorkCopy.request(activity, app) }.onSuccess {
-                                message = t("After approval, open Wut with the briefcase badge → Android Game Manager → Enable copy.",
-                                    "เมื่ออนุมัติแล้ว เปิด Wut ที่มีรูปกระเป๋า → จัดการเกม Android → เปิดใช้ชุดนี้")
-                                launch(it)
-                            }.onFailure { message = t("Check work profile availability in Android Settings.",
-                                "ตรวจว่าเพิ่มโปรไฟล์งานได้ในการตั้งค่า Android") }
-                        }
+                        workProfile(app)
                     }, Modifier.fillMaxWidth()) { Text(t("Create work copy · no root or ADB", "สร้างชุดในโปรไฟล์งาน · ไม่ใช้ Root หรือ ADB")) }
                 }
                 if (ready) {

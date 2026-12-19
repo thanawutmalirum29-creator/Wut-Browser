@@ -43,7 +43,8 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Boolean = false,
-    native: List<dev.wut.browser.games.NativePane> = emptyList()) {
+    native: List<dev.wut.browser.games.NativePane> = emptyList(), requestedDevice: String? = null,
+    onOfferShown: () -> Unit = {}) {
     fun t(en: String, thai: String) = if (th) thai else en
     var shareWith by remember { mutableStateOf<String?>(null) }
     var state by remember { mutableStateOf("off") }
@@ -59,7 +60,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
     var failedPaths by remember { mutableIntStateOf(0) }
     var lastReport by remember { mutableLongStateOf(0) }
     var details by remember { mutableStateOf(JSONObject()) }
-    var show by remember { mutableStateOf(false) }
+    var show by remember { mutableStateOf(native.isNotEmpty()) }
     val previews = remember { mutableStateMapOf<String,Bitmap>() }
     var monitor by remember { mutableStateOf("manage") }
     var selected by remember { mutableStateOf("") }
@@ -128,6 +129,13 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
         Text(t("Cloud Host status unavailable. Use its notification to stop a running host.",
             "อ่านสถานะ Cloud Host ไม่ได้ หากเปิดอยู่ให้หยุดผ่านการแจ้งเตือน"))
         return
+    }
+    LaunchedEffect(requestedDevice, details) {
+        val handle = requestedDevice ?: return@LaunchedEffect
+        if (state != "ready") return@LaunchedEffect
+        val pkg = details.optJSONObject("appAccess")?.optJSONObject(handle)?.optString("screenRequest")
+        if (native.any { it.app.pkg == pkg }) { show = true; shareWith = handle }
+        onOfferShown()
     }
     val dashboard = details.optJSONArray("dashboard")
     val keys = List(dashboard?.length() ?: 0) { dashboard!!.getJSONObject(it).getString("key") }
@@ -256,45 +264,61 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, textOnly: Bool
                 TextButton({ manage("stopApps", handle) }) {
                     Text(t("Stop Native view", "หยุดแชร์ภาพ Native"))
                 }
-            } else {
-                if (!paused && native.isNotEmpty() && access == null) {
-                    OutlinedButton({ shareWith = handle }) {
-                        Text(t("Share Native screens", "แชร์จอ Native"))
-                    }
-                    if (shareWith == handle) {
-                        var chosen by remember { mutableStateOf(setOf(native.first())) }
-                        var control by remember { mutableStateOf(false) }
-                        val selectedPanes = native.filter { it in chosen }
-                        val allowed = selectedPanes.isNotEmpty() && selectedPanes.all { it.interactive }
-                        AlertDialog(onDismissRequest = { shareWith = null },
-                            title = { Text(t("Share with ", "แชร์ให้ ") + handle.take(10)) },
-                            text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-                                Text(t("Share only the selected screens for up to 30 min. Control lets this device act as you. Closing the manager or locking stops sharing.",
-                                    "แชร์จอที่เลือกสูงสุด 30 นาที สิทธิ์ควบคุมทำให้เครื่องนี้ทำรายการแทนคุณได้ ปิดตัวจัดการหรือล็อกจอเพื่อหยุด"))
-                                for (pane in native) key(pane) {
-                                    Toggle(pane.app.label + " · #" + pane.app.serial, pane in chosen) {
-                                        chosen = if (it) chosen + pane else chosen - pane
-                                        control = false
-                                    }
-                                }
-                                if (allowed) Toggle(t("Allow touch", "ให้แตะได้"), control) { control = it }
-                                else Text(t("Select screens with targeted input to allow touch.", "เลือกจอที่ระบุ UID ปลายทางได้หากต้องการให้แตะ"))
-                            } },
-                            confirmButton = { Button({
-                                shareWith = null
-                                val touch = control && allowed
-                                activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
-                                    .putExtra("op", "nativeView").putExtra("value", handle).putExtra("control", touch)
-                                    .putStringArrayListExtra("labels", ArrayList(selectedPanes.map { it.app.label + " · #" + it.app.serial }))
-                                    .putParcelableArrayListExtra("views", ArrayList(selectedPanes.map { dev.wut.browser.host.offerWindow(it, touch) })))
-                            }, enabled = selectedPanes.size in 1..24 && selectedPanes.all { it.fresh() && !it.paused }) {
-                                Text(if (control && allowed) t("Allow touch", "ให้แตะได้") else t("Share view", "ให้ดูภาพ"))
-                            } },
-                            dismissButton = { TextButton({ shareWith = null }) { Text(t("Cancel", "ยกเลิก")) } })
-                    }
-                }
-                if (!paused && Build.VERSION.SDK_INT >= 34) key(handle) { AppSharing(activity, th, handle, details) }
             }
+            if (!paused && native.isNotEmpty()) key(handle, access != null) {
+                OutlinedButton({ shareWith = handle }) {
+                    Text(if (access == null) t("Share Native screens", "แชร์จอ Native")
+                        else t("Change shared screens", "เลือกจอเกมที่จะแชร์"))
+                }
+                if (shareWith == handle) {
+                    val requested = access?.optString("screenRequest")
+                    var chosen by remember { mutableStateOf(native.filter { it.app.pkg == requested }
+                        .toSet().ifEmpty { setOf(native.first()) }) }
+                    var control by remember { mutableStateOf(false) }
+                    val selectedPanes = native.filter { it in chosen }
+                    val allowed = selectedPanes.isNotEmpty() && selectedPanes.all { it.interactive }
+                    AlertDialog(onDismissRequest = { shareWith = null },
+                        title = { Text(t("Share with ", "แชร์ให้ ") + handle.take(10)) },
+                        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                            Text(t("Share only the selected screens for up to 30 min. Control lets this device act as you. Closing the manager or locking stops sharing.",
+                                "แชร์จอที่เลือกสูงสุด 30 นาที สิทธิ์ควบคุมทำให้เครื่องนี้ทำรายการแทนคุณได้ ปิดตัวจัดการหรือล็อกจอเพื่อหยุด"))
+                            if (access != null) Text(t(
+                                "Confirming replaces this device’s previous share and clears its remembered app permissions. Other devices are unaffected.",
+                                "เมื่อยืนยัน จอที่เลือกจะแทนการแชร์เดิม และยกเลิกสิทธิ์แชร์แอปที่จำไว้เฉพาะเครื่องนี้"))
+                            for (pane in native) key(pane) {
+                                Toggle(pane.app.label + " · #" + pane.app.serial, pane in chosen) {
+                                    chosen = if (it) chosen + pane else chosen - pane
+                                    control = false
+                                }
+                            }
+                            if (selectedPanes.any { !it.fresh() || it.paused }) Text(t(
+                                "Resume the selected screens and wait for a live picture.",
+                                "เปิดภาพจอที่เลือกไว้แล้วรอให้มีภาพสดก่อนแชร์"))
+                            if (allowed) Toggle(t("Allow touch", "ให้แตะได้"), control) { control = it }
+                            else Text(t("Select screens with targeted input to allow touch.", "เลือกจอที่ระบุ UID ปลายทางได้หากต้องการให้แตะ"))
+                        } },
+                        confirmButton = { Button({
+                            shareWith = null
+                            val touch = control && allowed
+                            activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
+                                .putExtra("op", "nativeView").putExtra("value", handle).putExtra("control", touch)
+                                .putExtra("replace", access != null)
+                                .putStringArrayListExtra("packages", ArrayList(selectedPanes.map { it.app.pkg }))
+                                .putStringArrayListExtra("profiles", ArrayList(selectedPanes.map {
+                                    val app = it.app
+                                    if (app.uid < 100000) app.updated.toString()
+                                    else "profile:${app.serial}:${app.uid}:${app.installed}"
+                                }))
+                                .putStringArrayListExtra("labels", ArrayList(selectedPanes.map { it.app.label + " · #" + it.app.serial }))
+                                .putParcelableArrayListExtra("views", ArrayList(selectedPanes.map { dev.wut.browser.host.offerWindow(it, touch) })))
+                        }, enabled = selectedPanes.size in 1..24 && selectedPanes.all { it.fresh() && !it.paused }) {
+                            Text(if (control && allowed) t("Allow touch", "ให้แตะได้") else t("Share view", "ให้ดูภาพ"))
+                        } },
+                        dismissButton = { TextButton({ shareWith = null }) { Text(t("Cancel", "ยกเลิก")) } })
+                }
+            }
+            if (!paused && access?.optBoolean("native") != true && Build.VERSION.SDK_INT >= 34)
+                key(handle) { AppSharing(activity, th, handle, details) }
             Row {
                 TextButton({ if (paused) manage("resume",handle) else confirm = "disconnect" to handle }) {
                     Text(if (paused) t("Allow again", "อนุญาตอีกครั้ง") else t("Disconnect", "ตัดการเชื่อมต่อ"))

@@ -147,6 +147,13 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     }
     LaunchedEffect(engine.selectedId) { activeApp = null }
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(activity.reviewGameRequests) {
+        if (activity.reviewGameRequests) {
+            activity.reviewGameRequests = false
+            activity.leaveFullscreen()
+            panel = "androidGames"
+        }
+    }
     var chooseAgent by remember { mutableStateOf(false) }
     var nativeCloud by remember { mutableStateOf(false) }
     var cloudPlay by remember { mutableStateOf(false) }
@@ -394,9 +401,18 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                         SnackbarHost(roomNotice, Modifier.align(Alignment.TopCenter))
                         activeApp?.let { tab ->
-                            if (engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) key(tab.id) {
-                                SharedAppPlayer(engine.cloudDirectory.direct, tab, th, choose = { chooseApps = true },
-                                    close = { appTabs.removeAll { it.id == tab.id }; saveApps(); activeApp = null })
+                            if (engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) key(tab.host.target.id, tab.host.deviceCode) {
+                                SharedAppGrid(engine.cloudDirectory.direct, tab, th, choose = { chooseApps = true },
+                                    save = { screen ->
+                                        val index = appTabs.indexOfFirst { it.id == screen.id }
+                                        if (index == -1) appTabs.add(screen) else appTabs[index] = screen
+                                        saveApps()
+                                    },
+                                    close = { screen, next ->
+                                        appTabs.removeAll { it.id == screen.id }
+                                        saveApps()
+                                        if (activeApp?.id == screen.id) activeApp = next
+                                    })
                             } else Surface(Modifier.fillMaxSize()) {
                                 TextButton({ activeApp = null }) { Text(t("Host offline · Back","โฮสต์ออฟไลน์ · กลับ")) }
                             }

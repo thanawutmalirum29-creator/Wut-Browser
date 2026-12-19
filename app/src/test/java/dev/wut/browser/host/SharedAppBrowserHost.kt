@@ -82,18 +82,24 @@ private class SharedAppBrowserHost : AppWindows {
                 val bytes = reply(Base64.getDecoder().decode(input.getString("bytes")))
                 result.put("bytes", Base64.getEncoder().encodeToString(bytes))
             }
-            "view", "control", "copies" -> {
+            "view", "control", "copies", "expanded" -> {
                 sharing?.stop()
-                independent = op == "copies"
-                val selected = if (independent) mapOf("copyA" to "Counter A", "copyB" to "Counter B") else apps
+                independent = op == "copies" || op == "expanded"
+                val selected = when (op) {
+                    "expanded" -> mapOf("fixture.clock" to "Clock · #0", "other" to "Other",
+                        "copy" to "Clock · #10", "extra" to "Clock · #11")
+                    "copies" -> mapOf("copyA" to "Counter A", "copyB" to "Counter B")
+                    else -> apps
+                }
                 sharing = AppShare(grants.devices.keys.first(), selected, op != "view", this, true, System::currentTimeMillis,
-                    tabs = selected.keys.associateWith { PeerWire.hash(it) })
+                    tabs = selected.keys.associateWith { PeerWire.hash(it) },
+                    packages = selected.keys.associateWith { if (it in setOf("copy", "extra")) "fixture.clock" else it })
             }
             "editor" -> editor = if (input.getBoolean("value")) PeerWire.token() else null
             "protected" -> protectedWindow = input.getBoolean("value")
             "visible" -> visible = input.getBoolean("value")
             "stop" -> { sharing?.stop(); sharing = null }
-            "status" -> result.put("edits",edits).put("events", events).put("device", grants.devices.keys.first().take(10))
+            "status" -> result.put("request",sharing?.screenRequest).put("edits",edits).put("events", events).put("device", grants.devices.keys.first().take(10))
                 .put("receivers", grants.devices.size).put("edge",edge)
             else -> error("Unexpected fixture operation")
         }

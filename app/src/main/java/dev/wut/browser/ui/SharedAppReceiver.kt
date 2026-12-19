@@ -10,6 +10,10 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -58,7 +62,10 @@ internal fun tabBookmarks(tabs: List<SharedAppTab>) = JSONArray().apply {
         .put("device",tab.host.deviceCode).put("key",tab.key).put("title",tab.title))
 }.toString()
 
-private data class SharedChoice(val tab: SharedAppTab, val app: String, val lease: String, val control: Boolean)
+private data class SharedChoice(
+    val tab: SharedAppTab, val app: String, val lease: String, val control: Boolean,
+    val independent: Boolean, val group: String?, val pending: Boolean, val canRequest: Boolean,
+)
 
 private suspend fun DirectHosts.choices(host: CloudMachine): List<SharedChoice> {
     val data = sharedApp(host,"list",JSONObject())
@@ -70,7 +77,9 @@ private suspend fun DirectHosts.choices(host: CloudMachine): List<SharedChoice> 
         val row = rows.getJSONObject(i)
         val id = row.getString("id").also { require(PeerWire.hex.matches(it)) }
         val key = row.optString("tab",id).also { require(PeerWire.hex.matches(it)) }
-        SharedChoice(SharedAppTab(host,key,row.getString("name").take(64)),id,lease,control)
+        SharedChoice(SharedAppTab(host,key,row.getString("name").take(64)),id,lease,control,
+            data.optBoolean("independent"), row.optString("group").takeIf { PeerWire.hex.matches(it) },
+            row.optBoolean("pending"), row.optBoolean("canRequest"))
     }
 }
 
@@ -131,8 +140,110 @@ internal fun SharedAppReceiver(direct: DirectHosts, host: CloudMachine, th: Bool
 }
 
 @Composable
-internal fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
-                             choose: () -> Unit, close: () -> Unit) {
+internal fun SharedAppGrid(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
+                           choose: () -> Unit, save: (SharedAppTab) -> Unit, close: (SharedAppTab, SharedAppTab?) -> Unit) {
+    val screens = remember { mutableStateListOf(tab) }
+    LaunchedEffect(tab.id) {
+        if (screens.none { it.id == tab.id }) { screens.clear(); screens.add(tab) }
+    }
+    var adding by remember { mutableStateOf<SharedAppTab?>(null) }
+    var revision by remember { mutableIntStateOf(0) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val columns = if (screens.size > 1 && maxWidth >= 600.dp) 2 else 1
+        val rows = maxOf(1, (screens.size + columns - 1) / columns)
+        val height = if (rows == 1) maxHeight else (maxHeight / rows).coerceAtLeast(218.dp)
+        LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize()) {
+            items(screens, key = { it.id }) { screen ->
+                Box(Modifier.height(height)) {
+                    SharedAppPlayer(direct, screen, th, revision, screens.size > 1, choose,
+                        add = { adding = screen },
+                        close = {
+                            screens.remove(screen)
+                            close(screen, screens.firstOrNull())
+                        })
+                }
+            }
+        }
+    }
+    adding?.let { source ->
+        AddSharedScreen(direct, source, screens.map { it.key }, th, { adding = null }) { first, next ->
+            adding = null
+            val index = screens.indexOfFirst { it.key == first.key }
+            if (index >= 0 && screens.none { it.key == next.key }) {
+                screens[index] = first
+                screens.add(next)
+                save(first)
+                save(next)
+                revision++
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddSharedScreen(direct: DirectHosts, source: SharedAppTab, shown: List<String>, th: Boolean,
+                            dismiss: () -> Unit, join: (SharedAppTab, SharedAppTab) -> Unit) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    var rows by remember { mutableStateOf<List<SharedChoice>?>(null) }
+    var foreground by remember { mutableStateOf(true) }
+    var sending by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var refresh by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { foreground = false; rows = null }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { foreground = true }
+    LaunchedEffect(foreground, refresh) {
+        if (!foreground) return@LaunchedEffect
+        while (isActive) {
+            try {
+                val list = direct.choices(source.host)
+                rows = list
+                val current = list.singleOrNull { it.tab.key == source.key }
+                if (current != null && current.independent && current.group != null) {
+                    val next = list.firstOrNull { it.group == current.group && it.tab.key !in shown }
+                    if (next != null) { join(current.tab, next.tab); return@LaunchedEffect }
+                }
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { rows = emptyList() }
+            delay(2500)
+        }
+    }
+    val current = rows?.singleOrNull { it.tab.key == source.key }
+    AlertDialog(onDismissRequest = dismiss, title = { Text(t("Add game screen", "เพิ่มจอเกม") + " · " + source.title) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text(source.host.target.name + " · " + source.host.deviceCode)
+            Text(when {
+                rows == null -> t("Checking…", "กำลังตรวจสิทธิ์…")
+                current == null -> t("Share both screens on the same host, including the original.", "รอให้โฮสต์เดิมแชร์ทั้งสองจอรวมจอต้นฉบับ")
+                current.pending -> t("Tap the Wut notification on Android to approve the screens.", "ส่งคำขอแล้ว แตะการแจ้งเตือน Wut บน Android แล้วอนุญาตจอที่ต้องการ")
+                failed -> t("Request failed. Check host access.", "ส่งคำขอไม่ได้ ตรวจสิทธิ์ที่โฮสต์")
+                current.canRequest -> t("Ask the owner for a separate copy.", "ขอให้เจ้าของเปิดชุดแยกสำหรับเกมนี้")
+                else -> t("In Android Game Manager, open both copies and share both under Devices.", "ที่จัดการเกม Android เปิดทั้งสองชุดแล้วเลือกแชร์ทั้งสองจอในอุปกรณ์")
+            })
+            if (current?.independent == true) for (row in rows.orEmpty()) {
+                if (row.tab.key !in shown) TextButton({ join(current.tab, row.tab) }) { Text(row.tab.title) }
+            }
+        } },
+        confirmButton = {
+            if (current != null && current.control && current.canRequest && !current.pending) Button({
+                sending = true
+                scope.launch {
+                    try {
+                        val reply = direct.sharedApp(source.host, "requestScreen",
+                            JSONObject().put("app", current.app).put("lease", current.lease))
+                        failed = !reply.optBoolean("pending")
+                    } catch (e: CancellationException) { throw e }
+                    catch (_: Exception) { failed = true }
+                    finally { sending = false; refresh++ }
+                }
+            }, enabled = !sending) { Text(t("Request screen", "ขอเพิ่มจอจากโฮสต์")) }
+        },
+        dismissButton = { TextButton(dismiss) { Text(t("Close", "ปิด")) } })
+}
+
+@Composable
+private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean, revision: Int, grid: Boolean,
+                            choose: () -> Unit, add: () -> Unit, close: () -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     val host = tab.host
     var reload by remember { mutableIntStateOf(0) }
@@ -161,20 +272,23 @@ internal fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { foreground = false; clear() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { foreground = true }
-    LaunchedEffect(reload,foreground) {
+    LaunchedEffect(reload,foreground,revision) {
         if (!foreground) return@LaunchedEffect
         var retry = true
         while (isActive) {
             try {
                 message = t("Connecting…","กำลังเชื่อมต่อ…")
                 val match = direct.choices(host).singleOrNull { it.tab.key == tab.key } ?: error("Unavailable")
+                if (grid && !match.independent) error("Single window")
                 selected = match
                 control = match.control
                 stream = direct.sharedApp(host,"open",args()).getString("stream").also { require(PeerWire.hex.matches(it)) }
                 while (isActive) {
                     if (!pressing && !touching) {
                         val until = SystemClock.elapsedRealtime() + 4500
-                        val result = withTimeoutOrNull(4500) { direct.sharedApp(host,"frame",args().put("keyboard", control)) } ?: error("Timeout")
+                        val frameArgs = args().put("keyboard", control && !grid)
+                        if (grid) frameArgs.put("maxEdge", 480)
+                        val result = withTimeoutOrNull(4500) { direct.sharedApp(host,"frame",frameArgs) } ?: error("Timeout")
                         if (!pressing && !touching && result.optString("state") == "ready") {
                             val bytes = Base64.decode(result.getString("jpeg").also { require(it.length < 1500000) },Base64.NO_WRAP)
                             val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -196,7 +310,7 @@ internal fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean
                             else t("Open the game on the host and keep it visible.","เปิดเกมบนโฮสต์แล้วค้างไว้ด้านหน้า")
                         }
                     }
-                    delay(550)
+                    delay(if (grid) 900 else 550)
                 }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) {
@@ -215,8 +329,10 @@ internal fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean
     }
     Surface(Modifier.fillMaxSize()) {
         Column {
-            Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically) {
-                Text(message,Modifier.weight(1f),style=MaterialTheme.typography.bodySmall)
+            Text((if (grid) tab.title + " · " else "") + message, Modifier.padding(horizontal = 8.dp),
+                style = MaterialTheme.typography.bodySmall, maxLines = 2)
+            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment=Alignment.CenterVertically) {
+                FilledTonalButton(add) { Text(t("+ Add game screen", "+ เพิ่มจอเกม")) }
                 if (image == null) TextButton({ reload++ }) { Text(t("Retry","ลองอีกครั้ง")) }
                 if (editor.isNotEmpty()) TextButton({ writing = true }) { Text(t("Keyboard","แป้นพิมพ์")) }
                 TextButton(choose) { Text(t("Games","เปลี่ยนเกม")) }

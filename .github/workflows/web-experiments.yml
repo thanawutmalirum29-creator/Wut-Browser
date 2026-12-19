@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '36a3c421ae7389e61c0ca3d67c348bc114c31c41' && startsWith(github.event.head_commit.message, '[publish-stable-v0.5.9] Package approved game manager, independent profiles and receiver keyboard')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '2b4dc5269f3d98aeacaa6c1001ef5a0fc89902f6' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.0] Add game screens directly from paired apps and open isolated copies')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

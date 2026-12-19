@@ -14,6 +14,12 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ไฟล์ `scripts/android_versions.py` ตรวจรุ่นใหม่กับฐานก่อนประกอบแพ็กเกจ ทดสอบกฎด้วย `python3 scripts/test_android_versions.py` และปรับเลขรุ่นในแอป ไฟล์แพ็กเกจและขั้นเผยแพร่ให้ตรงกัน
 
+## 0.6.0 · ปุ่มเพิ่มจอเกม
+
+เจ้าของให้ทดสอบเฉพาะสิ่งที่แก้แล้วสร้างแพ็กเกจทันที ข้อยกเว้นครั้งเดียวใช้กับ 0.6.0 (36) บน main ต่อจาก `2b4dc5269f3d98aeacaa6c1001ef5a0fc89902f6` หัวข้อ `[publish-stable-v0.6.0] Add game screens directly from paired apps and open isolated copies` ตาม scripts/package_only.py
+
+หลักฐานการสร้างแพ็กเกจระบุ packaging_only และบันทึก tests, signedUpgrade กับ cloudEndurance เป็น not_run ผลทดสอบเฉพาะส่วนก่อนส่งงานอยู่ใน [สถานะโครงการ](../PROJECT_STATUS.md) คงการตรวจลายเซ็นเดิม แพตช์จาก 0.5.9 (35) ไฟล์ทั้งห้าแพลตฟอร์ม และเว็บสาธารณะตามเดิม
+
 ## 0.5.9 · เจ้าของอนุมัติให้สร้างแพ็กเกจทันที
 
 รวม PR #59 แล้ว เจ้าของขอให้ข้าม Cloud Play ระยะยาวและงานตรวจที่ยังไม่จบเพื่อเริ่มสร้างแอปทันที ข้อยกเว้นจำกัดเฉพาะ 0.5.9 (35) บน main ที่มี parent `36a3c421ae7389e61c0ca3d67c348bc114c31c41` และหัวข้อ `[publish-stable-v0.5.9] Package approved game manager, independent profiles and receiver keyboard` ตรงทุกตัวอักษร ตรวจใน `scripts/package_only.py` ไม่ใช้กับคอมมิตอื่น
