@@ -75,11 +75,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Owner-approved packaging for the 0.6.2 gaming UI release. Use fresh main builds
+  # Owner-approved packaging for the 0.6.3 split-screen release. Use fresh main builds
   # without credentials and keep app tests out of this one release.
-  package-062:
-    if: github.event_name == 'push' && github.event.before == '57182a995fba192e2b70d7d9d34785bf53559f42' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.2] Redesign the gaming browser and multi-screen controls')
-    name: package-062-${{ matrix.platform }}
+  package-063:
+    if: github.event_name == 'push' && github.event.before == 'c095e5485dce03a3480453316ef0e00b8ddf1475' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.3] Package and sign the split-screen fixes for Android and all Stable platforms')
+    name: package-063-${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -133,20 +133,20 @@ jobs:
         if: matrix.platform == 'cloud'
         run: |
           mkdir packaged
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.6.2 .
-          docker save wut-cloud-host:0.6.2 | gzip -1 > packaged/wut-cloud-host-0.6.2.docker.tar.gz
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.6.3 .
+          docker save wut-cloud-host:0.6.3 | gzip -1 > packaged/wut-cloud-host-0.6.3.docker.tar.gz
       - name: Bind packages to exact main
         run: python scripts/package_only.py "$PLATFORM"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: package-062-${{ matrix.platform }}-${{ github.run_attempt }}
+          name: package-063-${{ matrix.platform }}-${{ github.run_attempt }}
           path: packaged/
           retention-days: 14
           if-no-files-found: error
           compression-level: 0
 
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '57182a995fba192e2b70d7d9d34785bf53559f42' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.2] Redesign the gaming browser and multi-screen controls')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'c095e5485dce03a3480453316ef0e00b8ddf1475' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.3] Package and sign the split-screen fixes for Android and all Stable platforms')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -181,7 +181,7 @@ jobs:
 
   desktop:
     name: desktop-${{ matrix.platform }}
-    if: ${{ !(github.event_name == 'push' && github.event.before == '57182a995fba192e2b70d7d9d34785bf53559f42' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.2] Redesign the gaming browser and multi-screen controls')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'c095e5485dce03a3480453316ef0e00b8ddf1475' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.3] Package and sign the split-screen fixes for Android and all Stable platforms')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     strategy:

@@ -1,4 +1,4 @@
-"""Owner-approved packaging of 0.6.2 only. No test or upgrade pass is implied."""
+"""Owner-approved packaging of 0.6.3 only. No test or upgrade pass is implied."""
 import json
 import os
 from pathlib import Path
@@ -11,18 +11,18 @@ from android_versions import VERSION, CODE
 from desktop_evidence import WEB_ARCHIVE, package_names, package_hashes
 from merge_evidence import Evidence, REPO, api, check, digest, git, verify_run
 
-BASE = "57182a995fba192e2b70d7d9d34785bf53559f42"
-TITLE = "[publish-stable-v0.6.2] Redesign the gaming browser and multi-screen controls"
-IMAGE = "wut-cloud-host-0.6.2.docker.tar.gz"
+BASE = "c095e5485dce03a3480453316ef0e00b8ddf1475"
+TITLE = "[publish-stable-v0.6.3] Package and sign the split-screen fixes for Android and all Stable platforms"
+IMAGE = "wut-cloud-host-0.6.3.docker.tar.gz"
 PLATFORMS = ("linux", "windows", "cloud")
 
 
 def source():
     sha = os.environ["GITHUB_SHA"]
-    check((VERSION, CODE) == ("0.6.2", 38) and os.environ["GITHUB_REPOSITORY"] == REPO
+    check((VERSION, CODE) == ("0.6.3", 39) and os.environ["GITHUB_REPOSITORY"] == REPO
           and os.environ["GITHUB_REF"] == "refs/heads/main" and git("rev-parse", "HEAD") == sha
           and git("log", "-1", "--format=%P") == BASE and git("log", "-1", "--format=%s") == TITLE,
-          "Not the approved one-time 0.6.2 packaging commit")
+          "Not the approved one-time 0.6.3 packaging commit")
     return {"source": sha, "tree": git("rev-parse", "HEAD^{tree}"), "version": VERSION, "code": CODE}
 
 
@@ -66,7 +66,7 @@ def stage():
     dist.mkdir()
     packages = {}
     for platform in PLATFORMS:
-        job = "package-062-" + platform
+        job = "package-063-" + platform
         owner = evidence.for_job(job)
         with tempfile.TemporaryDirectory() as directory:
             src = Path(directory)
