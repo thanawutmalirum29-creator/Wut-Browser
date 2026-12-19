@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Run in a private RunPod Jupyter terminal. Temporary WUT2 owner, no Docker.
+set -Eeuo pipefail
+umask 022
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+fail() { echo "Wut: $*" >&2; exit 1; }
+[[ -t 1 && -t 2 ]] || fail 'ใช้ Terminal ส่วนตัวใน JupyterLab'
+[[ ${1:-} =~ ^[a-f0-9]{40}$ ]] || fail 'ต้องระบุ Git revision'
+[[ $EUID == 0 && $(uname -m) == x86_64 && -n ${RUNPOD_POD_ID:-} ]] || fail 'ต้องใช้ RunPod Linux x86_64 และ root'
+[[ -d /workspace && -w /workspace ]] || fail 'ตรวจ /workspace'
+exec 9>/run/wut-qr.lock
+flock -n 9 || fail 'Wut ทำงานอยู่แล้ว ต้องการ QR ใหม่ให้กด Ctrl+C ใน Terminal เดิมก่อน'
+root=/opt/wut-runpod
+rev=$1
+repo=$root/$rev
+account=wut-pod
+export DEBIAN_FRONTEND=noninteractive
+echo '[1/4] ตรวจ Linux และบัญชีสำหรับ Chromium'
+if ! command -v git >/dev/null || ! command -v xz >/dev/null || ! command -v setpriv >/dev/null || ! command -v useradd >/dev/null; then
+  apt-get update
+  apt-get install -y --no-install-recommends ca-certificates git xz-utils util-linux passwd
+fi
+if ! id "$account" >/dev/null 2>&1; then
+  useradd --system --home-dir /var/lib/wut-pod --shell /usr/sbin/nologin --create-home "$account"
+fi
+[[ $(id -u "$account") != 0 && $(getent passwd "$account" | cut -d: -f6) == /var/lib/wut-pod ]] || fail 'บัญชี wut-pod ถูกใช้อยู่'
+as_host=(setpriv --reuid="$account" --regid="$(id -g "$account")" --clear-groups --no-new-privs)
+# The Playwright build requires unprivileged user namespaces. Check before large downloads.
+"${as_host[@]}" unshare --user --map-root-user true ||
+  fail 'Pod นี้ไม่อนุญาต user namespaces สำหรับ Chromium sandbox หยุดก่อนดาวน์โหลด ไม่ต้องเปิดพอร์ตเพิ่ม'
+install -d -m 0755 "$root"
+echo '[2/4] ตรวจ Node.js และ Wut Browser'
+if [[ ! -x $root/node/bin/node ]]; then
+  temp=$(mktemp -d "$root/node.XXXXXXXX")
+  curl --retry 3 -fsSL https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-x64.tar.xz -o "$temp/archive"
+  echo "4f2b175a6d53a5c617a80dba2676238a0688cef28c6da4eba35c7d844e66fcfb  $temp/archive" | sha256sum -c -
+  tar -xJf "$temp/archive" -C "$temp"
+  mv -T "$temp/node-v24.22.3-linux-x64" "$root/node"
+  unlink "$temp/archive"
+  rmdir "$temp"
+fi
+export PATH="$root/node/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH="$root/browsers"
+if [[ ! -d $repo ]]; then
+  src=$(mktemp -d "$root/src.XXXXXXXX")
+  git init -q "$src"
+  git -C "$src" remote add origin https://github.com/thanawutmalirum29-creator/Wut-Browser.git
+  git -C "$src" sparse-checkout init --cone
+  git -C "$src" sparse-checkout set desktop/host desktop/supervisor app/src/main/assets/cloud cloud/public
+  GIT_TERMINAL_PROMPT=0 git -C "$src" fetch --quiet --filter=blob:none --depth=1 origin "$rev"
+  git -C "$src" checkout --quiet --detach "$rev"
+  chmod 755 "$src"
+  mv -T "$src" "$repo"
+fi
+cd "$repo"
+[[ $(git rev-parse HEAD) == "$rev" ]] && git diff --quiet HEAD -- || fail 'ซอร์ส Wut ไม่ตรงกับรุ่นที่เลือก'
+echo '[3/4] ตรวจ Chromium และไลบรารี'
+if [[ ! -f .pod-ready ]]; then
+  for dir in desktop cloud/public; do
+    npm --prefix "$dir" ci --omit=dev --ignore-scripts --no-audit --no-fund
+  done
+  node desktop/node_modules/playwright-core/cli.js install --no-shell chromium
+  chrome=$(cd desktop && node -p 'require("playwright-core").chromium.executablePath()')
+  if ldd "$chrome" | grep 'not found' >/dev/null; then
+    node desktop/node_modules/playwright-core/cli.js install-deps chromium
+  fi
+  chmod -R a+rX "$PLAYWRIGHT_BROWSERS_PATH"
+  touch .pod-ready
+fi
+echo '[4/4] ตรวจ Chromium sandbox และ Wut Relay'
+png=$(mktemp /workspace/Wut-QR-XXXXXXXX.png)
+trap 'unlink "$png" 2>/dev/null || true' EXIT
+"${as_host[@]}" \
+  env -i HOME=/var/lib/wut-pod PATH="$PATH" LANG=C.UTF-8 PLAYWRIGHT_BROWSERS_PATH="$PLAYWRIGHT_BROWSERS_PATH" \
+  node desktop/host/runpod-qr.mjs "$png" 3>"$png" 9>&- </dev/null
