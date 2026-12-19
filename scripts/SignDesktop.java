@@ -41,7 +41,7 @@ class SignDesktop {
     static void signAndroid(PrivateKey key, Certificate cert) throws Exception {
         var body = Files.readAllBytes(Path.of("delta-payload.json"));
         if (body.length > 16_384 || !new String(body, StandardCharsets.UTF_8)
-                .startsWith("{\"format\":\"wut-apk-delta-v1\",\"package\":\"dev.wut.browser\",\"version\":\"0.6.2\",\"code\":37,"))
+                .startsWith("{\"format\":\"wut-apk-delta-v1\",\"package\":\"dev.wut.browser\",\"version\":\"0.6.2\",\"code\":38,"))
             throw new SecurityException("Unexpected Android delta payload");
         writeSigned(key, cert, body, Path.of("checkpoint/distribution/android-delta.json"));
     }

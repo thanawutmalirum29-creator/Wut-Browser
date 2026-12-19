@@ -16,7 +16,9 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ## 0.6.2 · หน้าตาเกมมิงและการควบคุมหลายจอ
 
-เจ้าของอนุมัติเผยแพร่ Stable 0.6.2 (38) ทุกแพลตฟอร์มโดยข้ามการทดสอบจาก main ต่อจาก `6c612d735cc88117c360574710fe58cff469aeb0` ด้วยหัวข้อ `[publish-stable-v0.6.2] Redesign the gaming browser and multi-screen controls` ตาม scripts/package_only.py
+รอบแรกหยุดก่อนเผยแพร่เพราะตัวตรวจข้อมูลแพตช์ยังระบุรหัส 37 จึงแก้เงื่อนไขให้ตรงกับ APK รุ่น 38 แล้วสร้างและลงนามแพ็กเกจใหม่จากต้นทางเดียวกันทั้งหมด
+
+เจ้าของอนุมัติเผยแพร่ Stable 0.6.2 (38) ทุกแพลตฟอร์มโดยข้ามการทดสอบจาก main ต่อจาก `6006cfa1768ddf6089ec98a5d6668ff591f9b2cb` ด้วยหัวข้อ `[publish-stable-v0.6.2] Redesign the gaming browser and multi-screen controls` ตาม scripts/package_only.py
 
 บันทึก tests, signedUpgrade และ cloudEndurance เป็น `not_run` ตรวจไฟล์ลงนามและแฮช APK ทุกสถาปัตยกรรมของฐาน 0.6.1 (37) แพตช์ ไฟล์สาธารณะ GitHub Latest เว็บหลักและหน้าสแกน QR เช่นเดิม
 

@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '6c612d735cc88117c360574710fe58cff469aeb0' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.2] Redesign the gaming browser and multi-screen controls')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '6006cfa1768ddf6089ec98a5d6668ff591f9b2cb' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.2] Redesign the gaming browser and multi-screen controls')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:
