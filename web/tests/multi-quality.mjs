@@ -135,6 +135,19 @@ try {
   failSecond=false
   await p.waitForFunction(()=>!document.querySelector('#picture-quality .picture-status')?.textContent.includes('HTTP 500'))
   await dismiss()
+  // The floating quick control follows the actual touched pane; changing
+  // FPS must not edit the other seven capture sessions or expose bulk scope.
+  await touch(3)
+  await p.tap('#focused-quality')
+  assert.match(await dialog.locator('h3').innerText(),/จอ 3/)
+  assert.equal(await dialog.locator('[data-scope]').count(),0)
+  const beforeRates=(await state()).map(s=>s.rate)
+  await dialog.locator('[data-boost]').tap()
+  await p.waitForFunction(()=>document.querySelector('.pane[data-session-number="3"] iframe').contentWindow.wutTab.streamState()?.rate==='s10')
+  assert.deepEqual((await state()).map(s=>s.rate),beforeRates.map((v,i)=>i===2?'s10':v))
+  await dialog.locator('[data-fps]').selectOption(beforeRates[2])
+  await p.waitForFunction(rate=>document.querySelector('.pane[data-session-number="3"] iframe').contentWindow.wutTab.streamState()?.rate===rate,beforeRates[2])
+  await dismiss()
   const frames=p.locator('.pane iframe')
   const original=await frames.evaluateAll(list=>list.map(f=>f.contentWindow.performance.timeOrigin))
   assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.pane-head')].every(el=>{

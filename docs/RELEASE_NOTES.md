@@ -1,3 +1,16 @@
+# Wut Browser v0.6.5 (candidate)
+
+Android versionCode 41 · Windows/Linux · Web/PWA · Cloud Host
+
+- แตะปุ่ม ⚡ ที่จอปัจจุบันเพื่อดู FPS ที่รับจริง เลือก FPS ความละเอียด หรือบูสต์ไปยังอัตราที่โฮสต์รองรับ
+- จอ Android ที่แชร์ตามสิทธิ์ใช้การขอภาพครั้งเดียวในแต่ละครั้งและลดเวลารอหลังรับภาพ; จออื่นลดอัตราเมื่อไม่ได้เลือก
+- เป้าหมาย Accessibility 3 FPS, Native 10 FPS, Cloud Snapshot 10 FPS, WebRTC ตามที่โฮสต์รองรับสูงสุด 60 FPS. เครื่องจริงและเครือข่ายอาจรับได้ต่ำกว่า
+- คงขอบเขตการอนุญาตเดิมและไม่เปลี่ยน FPS ภายในเกมหรือหน้าต่างที่ไม่ได้แชร์
+
+ยังไม่เผยแพร่; ต้องตรวจ CI และการลงนามตามปกติ
+
+---
+
 # Wut Browser v0.6.4 Stable
 
 Android 8 ขึ้นไป · dev.wut.browser · versionCode 40 · Windows และ Linux x64 · Web/PWA · Cloud Host

@@ -146,6 +146,10 @@ internal fun SharedAppGrid(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
     LaunchedEffect(tab.id) {
         if (screens.none { it.id == tab.id }) { screens.clear(); screens.add(tab) }
     }
+    var focusedId by remember { mutableStateOf(tab.id) }
+    LaunchedEffect(screens.map { it.id }) {
+        if (screens.none { it.id == focusedId }) focusedId = screens.firstOrNull()?.id.orEmpty()
+    }
     var adding by remember { mutableStateOf<SharedAppTab?>(null) }
     var revision by remember { mutableIntStateOf(0) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -155,7 +159,8 @@ internal fun SharedAppGrid(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
         LazyVerticalGrid(GridCells.Fixed(columns), Modifier.fillMaxSize()) {
             items(screens, key = { it.id }) { screen ->
                 Box(Modifier.height(height)) {
-                    SharedAppPlayer(direct, screen, th, revision, screens.size > 1, choose,
+                    SharedAppPlayer(direct, screen, th, revision, screens.size > 1, focusedId == screen.id,
+                        focus = { focusedId = screen.id }, choose = choose,
                         add = { adding = screen },
                         close = {
                             screens.remove(screen)
@@ -242,11 +247,19 @@ private fun AddSharedScreen(direct: DirectHosts, source: SharedAppTab, shown: Li
 }
 
 @Composable
-private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean, revision: Int, grid: Boolean,
+private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean, revision: Int, grid: Boolean, focused: Boolean, focus: () -> Unit,
                             choose: () -> Unit, add: () -> Unit, close: () -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     val host = tab.host
     var reload by remember { mutableIntStateOf(0) }
+    var cap by remember { mutableIntStateOf(0) }
+    var targetFps by remember(tab.id) { mutableIntStateOf(0) }
+    var targetEdge by remember(tab.id) { mutableIntStateOf(0) }
+    var showQuality by remember { mutableStateOf(false) }
+    var measured by remember { mutableStateOf("—") }
+    val isFocused by rememberUpdatedState(focused || !grid)
+    val onFocus by rememberUpdatedState(focus)
+    LaunchedEffect(focused, grid) { if (!isFocused) showQuality = false }
     var foreground by remember { mutableStateOf(true) }
     var control by remember { mutableStateOf(false) }
     var image by remember { mutableStateOf<Bitmap?>(null) }
@@ -263,7 +276,7 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
     val unavailable = t("Check the host and game access.","ตรวจการเชื่อมต่อและสิทธิ์เกมที่โฮสต์")
     var selected by remember { mutableStateOf<SharedChoice?>(null) }
     fun args() = JSONObject().put("lease",selected?.lease).put("app",selected?.app).put("stream",stream)
-    fun clear() { editor = ""; writing = false; image = null; frame = ""; imageUntil = 0L }
+    fun clear() { editor = ""; writing = false; image = null; frame = ""; imageUntil = 0L; measured = "—" }
     LaunchedEffect(imageUntil) {
         val until = imageUntil
         if (until == 0L) return@LaunchedEffect
@@ -282,35 +295,56 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
                 if (grid && !match.independent) error("Single window")
                 selected = match
                 control = match.control
-                stream = direct.sharedApp(host,"open",args()).getString("stream").also { require(PeerWire.hex.matches(it)) }
+                val opened = direct.sharedApp(host,"open",args())
+                stream = opened.getString("stream").also { require(PeerWire.hex.matches(it)) }
+                cap = opened.optInt("maxFps").takeIf { it == 3 || it == 10 } ?: 0
+                if (targetFps > (if (cap == 0) 2 else cap)) targetFps = 0
+                val paints = ArrayDeque<Long>()
                 while (isActive) {
+                    val began = SystemClock.elapsedRealtime()
+                    val rate = if (isFocused) targetFps.takeIf { it > 0 } ?: cap.takeIf { it > 0 } ?: 2 else 1
+                    var retryMs = 0L
                     if (!pressing && !touching) {
                         val until = SystemClock.elapsedRealtime() + 4500
                         val frameArgs = args().put("keyboard", control && !grid)
-                        if (grid) frameArgs.put("maxEdge", 480)
+                        if (cap > 0) frameArgs.put("fps",rate)
+                        val edge = if (!isFocused) 240 else if (targetEdge > 0) targetEdge else if (grid) 480 else 960
+                        frameArgs.put("maxEdge",edge)
                         val result = withTimeoutOrNull(4500) { direct.sharedApp(host,"frame",frameArgs) } ?: error("Timeout")
                         if (!pressing && !touching && result.optString("state") == "ready") {
-                            val bytes = Base64.decode(result.getString("jpeg").also { require(it.length < 1500000) },Base64.NO_WRAP)
-                            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                            BitmapFactory.decodeByteArray(bytes,0,bytes.size,options)
-                            require(options.outWidth in 1..960 && options.outHeight in 1..960)
-                            val decoded = requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size))
+                            val decoded = withContext(Dispatchers.Default) {
+                                val bytes = Base64.decode(result.getString("jpeg").also { require(it.length < 1500000) },Base64.NO_WRAP)
+                                val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                                BitmapFactory.decodeByteArray(bytes,0,bytes.size,options)
+                                require(options.outWidth in 1..960 && options.outHeight in 1..960)
+                                requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size))
+                            }
+                            // A gesture can begin while decoding off the UI thread.
+                            if (pressing || touching) { decoded.recycle(); continue }
                             require(SystemClock.elapsedRealtime() < until)
                             frame = result.getString("frame").also { require(PeerWire.hex.matches(it)) }
                             val key = result.optString("editor").takeIf { control && PeerWire.hex.matches(it) }.orEmpty()
                             if (key != editor) { editor = key; writing = key.isNotEmpty() }
                             image = decoded
+                            val at = SystemClock.elapsedRealtime()
+                            paints.addLast(at)
+                            while (paints.isNotEmpty() && paints.first() < at - 4000) paints.removeFirst()
+                            measured = if (paints.size > 1) "%.1f".format((paints.size-1)*1000.0/(at-paints.first()).coerceAtLeast(1)) else "—"
                             imageUntil = until
                             retry = true
                             message = if (control) t("Tap, hold or drag","แตะ กดค้าง หรือลาก") else t("View only","ดูอย่างเดียว")
+                        } else if (result.optString("state") == "wait") {
+                            retryMs = result.optLong("retryMs",150).coerceIn(50L,1000L)
                         } else if (result.optString("state") == "hidden") {
+                            retryMs = 1000
+                            paints.clear()
                             clear()
                             message = if (result.optString("reason") == "protected")
                                 t("Android protects this window.","Android ป้องกันภาพหน้าต่างนี้")
                             else t("Open the game on the host and keep it visible.","เปิดเกมบนโฮสต์แล้วค้างไว้ด้านหน้า")
                         }
                     }
-                    delay(if (grid) 900 else 550)
+                    delay(maxOf(50L,retryMs,(1000L + rate - 1) / rate - (SystemClock.elapsedRealtime()-began)))
                 }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) {
@@ -369,10 +403,11 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
                 image?.let { picture ->
                     Image(picture.asImageBitmap(),tab.title,
                         Modifier.aspectRatio(picture.width.toFloat()/picture.height)
-                            .pointerInput(stream) {
-                                if (!control) return@pointerInput
+                            .pointerInput(stream, control) {
                                 awaitEachGesture {
                                     val down = awaitFirstDown()
+                                    if (!isFocused) { onFocus(); return@awaitEachGesture }
+                                    if (!control) return@awaitEachGesture
                                     if (pressing || frame.isBlank()) return@awaitEachGesture
                                     val command = args().put("frame",frame).put("x",down.position.x / size.width)
                                         .put("y",down.position.y / size.height)
@@ -403,7 +438,32 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
                                 }
                             })
                 }
+                if (isFocused && image != null) {
+                    SmallFloatingActionButton(
+                        onClick = { showQuality = true },
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+                    ) { Text("⚡ " + measured + " FPS", Modifier.padding(horizontal=8.dp)) }
+                }
             }
         }
+    }
+    if (showQuality && isFocused) {
+        AlertDialog(onDismissRequest={showQuality=false}, title={Text(t("Picture quality · this screen","คุณภาพภาพ · จอนี้"))},
+            text={
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(t("Target FPS","เป้าหมาย FPS") + " · " + measured + " FPS " + t("received","รับจริง"))
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        for (rate in listOf(0,1,2,3,5,10).filter { it <= (if (cap == 0) 2 else cap) })
+                            FilterChip(targetFps==rate,{targetFps=rate},{Text(if(rate==0)t("Auto","อัตโนมัติ") else "$rate FPS")})
+                    }
+                    TextButton({targetFps=if(cap==0)2 else cap}) {Text(t("⚡ Boost FPS","⚡ บูสต์ FPS"))}
+                    Text(t("Longest side","ความละเอียดด้านยาว"))
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        for (edge in listOf(0,144,240,360,480,720,960))
+                            FilterChip(targetEdge==edge,{targetEdge=edge},{Text(if(edge==0)t("Auto","อัตโนมัติ") else "$edge px")})
+                    }
+                    Text(t("Actual speed depends on host and network.","ความเร็วจริงขึ้นกับโฮสต์และเครือข่าย"))
+                }
+            },confirmButton={TextButton({showQuality=false}){Text(t("Done","เสร็จ"))}})
     }
 }

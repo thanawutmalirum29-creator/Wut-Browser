@@ -169,7 +169,14 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   player.append(bar,edit,stage);
   pane.append(player);
   let epoch = 0, timer = 0, expires = 0, until = 0;
-  let adjustable = false, requested = 0;
+  let adjustable = false, requested = 0, rate = 0, maxFps = 0;
+  const paints:number[] = [];
+  const currentFps = ()=>foreground ? rate || maxFps || 2 : 1;
+  const ratePreference = 'wut.app.fps.'+pane.dataset.tabId;
+  try {
+    const saved = Number(localStorage.getItem(ratePreference));
+    if ([0,1,2,3,5,10].includes(saved)) rate = saved;
+  } catch { /* Memory only. */ }
   const sizes = [0,144,240,360,480,720,960];
   const preference = 'wut.app.edge.'+pane.dataset.tabId;
   try {
@@ -225,7 +232,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   function clear() {
     selectEditor();
     clearTimeout(expires);
-    token = ''; start = undefined; img.hidden = true; img.removeAttribute('src');
+    token = ''; start = undefined; paints.length=0; img.hidden = true; img.removeAttribute('src');
   }
   function pause() {
     epoch++;
@@ -245,10 +252,12 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       if (!current(n)) return;
       if (!row || (!foreground && !row.tab.independent)) { unavailable(); return; }
       const {app,lease} = row;
-      const {stream,maxEdge} = await call('open',{app,lease}) as {stream:string;maxEdge?:number};
+      const {stream,maxEdge,maxFps:cap} = await call('open',{app,lease}) as {stream:string;maxEdge?:number;maxFps?:number};
       if (!valid(stream)) throw Error();
       if (!current(n)) { leave({app,lease,stream}); return; }
       adjustable = maxEdge===960;
+      maxFps = cap===3 || cap===10 ? cap : 0;
+      if (rate > (maxFps || 2)) rate = 0;
       binding = {app,lease,stream};
       control = row.control;
       void refresh(n,false);
@@ -266,9 +275,11 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     if (!current(n) || !binding) return;
     if (start || busy) { timer = window.setTimeout(()=>refresh(n),100); return; }
     try {
-      const deadline = performance.now()+4500;
+      const began = performance.now();
+      const deadline = began+4500;
+      let retryMs = 0;
       const edge = foreground ? requested : Math.min(requested || 240,240);
-      const next = await call('frame',{...binding,...(adjustable && edge ? {maxEdge:edge} : {}),keyboard:foreground && control}) as {state:string,frame:string,jpeg:string,reason?:string,editor?:string};
+      const next = await call('frame',{...binding,...(adjustable && edge ? {maxEdge:edge} : {}),...(maxFps ? {fps:currentFps()} : {}),keyboard:foreground && control}) as {state:string,frame:string,jpeg:string,reason?:string,editor?:string,retryMs?:number};
       if (!current(n)) return;
       if (next.state==='ready' && valid(next.frame) && typeof next.jpeg==='string' && next.jpeg.length<1_500_000) {
         const decoded = new Image();
@@ -281,6 +292,8 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
           until=deadline;
           img.src = decoded.src;
           img.hidden = false;
+          paints.push(performance.now());
+          while (paints.length && paints[0]<performance.now()-4000) paints.shift();
           retry.hidden = resume.hidden = true;
           token = next.frame;
           selectEditor(next.editor);
@@ -289,7 +302,10 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
           clearTimeout(expires);
           expires = window.setTimeout(unavailable,until-performance.now());
         }
-      } else if (next.state!=='wait') {
+      } else if (next.state==='wait') {
+        retryMs = Number.isFinite(next.retryMs) ? Math.min(1000,Math.max(50,next.retryMs!)) : 150;
+      } else {
+        retryMs=1000;
         clear();
         const protectedWindow = next.reason==='protected';
         retry.hidden = !control || protectedWindow;
@@ -298,7 +314,10 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
           : tr('Open '+tab.name+' on the host and leave it in front.','กำลังรอแอปที่เลือก เปิด '+tab.name+' บนโฮสต์แล้วค้างไว้หน้าเกม') +
             (control ? '' : tr(' View only. Ask the owner to change access.',' · ดูอย่างเดียว ให้เจ้าของเปลี่ยนแอปและสิทธิ์ควบคุม'));
       }
-      timer = window.setTimeout(()=>refresh(n),foreground ? 550 : 1400);
+      // Pace from the start of the last request, not after network + decode.
+      // One frame is in flight at a time. Retrying a busy host is bounded.
+      const interval = foreground ? Math.ceil(1000/currentFps()) : 1400;
+      timer = window.setTimeout(()=>refresh(n),Math.max(50,retryMs,interval-(performance.now()-began)));
     } catch {
       if (!current(n)) return;
       clear();
@@ -353,9 +372,20 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     streamState() {
       return {online:visible && !!binding && !img.hidden, snapshot:true, max:adjustable ? 960 : 0,
         requested:adjustable ? requested : 0, target:adjustable && requested || 960, edge:true,
-        width:img.hidden ? 0 : img.naturalWidth, height:img.hidden ? 0 : img.naturalHeight};
+        width:img.hidden ? 0 : img.naturalWidth, height:img.hidden ? 0 : img.naturalHeight,
+        fps:img.hidden || paints.length<2 || performance.now()-paints[paints.length-1]>2000 ? '—' :
+          ((paints.length-1)*1000/Math.max(1,paints[paints.length-1]-paints[0])).toFixed(1),
+        rate:rate===0?'auto':'s'+rate, rates:['auto',...[1,2,3,5,10].filter(v=>v<=(maxFps||2)).map(v=>'s'+v)]};
     },
-    changeStream({height}:{height?:number}) {
+    changeStream({height,rate:nextRate}:{height?:number;rate?:string}) {
+      if (nextRate!==undefined) {
+        const value = nextRate==='auto' ? 0 : Number(nextRate.slice(1));
+        if (!foreground || !binding || ![0,1,2,3,5,10].includes(value) || value>(maxFps||2) ||
+            (nextRate!=='auto' && nextRate!=='s'+value)) return false;
+        rate=value;
+        try { localStorage.setItem(ratePreference,String(rate)); } catch { /* Memory only. */ }
+        return true;
+      }
       if (!visible || !binding || !adjustable || height===undefined || !sizes.includes(height)) return false;
       requested = height;
       try { localStorage.setItem(preference,String(requested)); } catch { /* Memory only. */ }
@@ -374,7 +404,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     restart,
     close() {
       visible=false; pause(); leave(); binding=undefined;
-      try { localStorage.removeItem(preference); sessionStorage.removeItem(preference); } catch { /* Memory only. */ }
+      try { localStorage.removeItem(preference); sessionStorage.removeItem(preference); localStorage.removeItem(ratePreference); } catch { /* Memory only. */ }
     }
   };
 }

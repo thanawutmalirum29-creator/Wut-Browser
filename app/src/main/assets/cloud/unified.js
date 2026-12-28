@@ -151,7 +151,7 @@
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.6.4 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = [fixedGame ? tr('Fixed game size', 'ขนาดเกมคงที่') : 'Web 0.6.5 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit || fixedGame
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -1378,6 +1378,7 @@
       if (!closed && visible() && performance.now()-metricsAt >= 950) emit()
     }, 1000)
     $('#signal').setAttribute('aria-expanded', String(open))
+    $('#quick-quality').setAttribute('aria-expanded', String(open))
     if (docked) {
       if (open) {
         window.WutKeyboard?.hide()
@@ -1396,6 +1397,24 @@
     }
   }
   $('#signal').onclick = () => toggleDetails()
+  $('#quick-quality').onclick = () => toggleDetails()
+  $('#quick-quality').title = tr('FPS and resolution for this screen','ปรับ FPS และความละเอียดจอนี้')
+  $('#boost-stream').textContent = tr('⚡ Boost stream FPS','⚡ บูสต์ FPS')
+  $('#boost-stream').onclick = () => {
+    if (!connected || applying || retired || closed || state!=='Online' || !visible()) return
+    const rate=$('#rate')
+    const options=[...rate.options].filter(o=>!o.hidden && !o.disabled).map(o=>o.value)
+    const best=['60','30','24','20','15','10','5','s10','s5','s2','auto','1'].find(v=>options.includes(v))
+    if (best && best!==rate.value) {
+      rate.value=best
+      rate.dispatchEvent(new Event('change'))
+    }
+  }
+  setInterval(() => {
+    if (docked || closed || !visible()) return
+    const fps=state==='Online' && connectedAt!=null ? recentFps(performance.now()) : '—'
+    $('#quick-quality').textContent = '⚡ '+fps+' FPS'
+  },1000)
   $('#close-details').textContent = tr('Close', 'ปิด')
   $('#close-details').onclick = () => toggleDetails(false)
   document.addEventListener('keydown', e => {

@@ -676,7 +676,7 @@ const switcher = floatingTabs($<HTMLButtonElement>('#floating-screen'), {
 });
 const split = splitControls(() => panes, focusPane);
 const picture=desktop ? undefined : pictureControls({
-  panes:()=>panes, profile:()=>activeId, active:()=>view==='workspace',
+  panes:()=>panes, profile:()=>activeId, focused:()=>focusedPane, active:()=>view==='workspace',
   shared:p=>players.get(p), name:caption, notice:toast, resize:p=>quick.chooseSize(p)
 });
 if (picture) {
@@ -1248,7 +1248,7 @@ function playApp(tab:GameTab, pin?:{id:string;launcherId:string}, grid=false) {
   $('#panes').append(pane);
   players.set(pane,appPlayer(pane,tab,tabs.sendApp,()=>tabs.hostApps(tab.host),()=>playWolves(tab.host),()=>{
     if (focusedPane || !tab.independent) focusPane(id);
-    else { selectedCopy=id; displayPlayers(); }
+    else { selectedCopy=id; displayPlayers(); picture?.select(pane); }
   },()=>addGameScreen(tab,tabs.sendApp,()=>{
     if (activeId!==group || panes.get(id)!==pane || pane.hidden || view!=='workspace') return;
     return [...panes.values()].filter(p=>!p.hidden && p.dataset.target===tab.host && p.dataset.device===tab.device)

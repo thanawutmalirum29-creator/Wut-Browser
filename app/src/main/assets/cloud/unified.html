@@ -28,6 +28,7 @@
   </main>
   <nav>
     <button id="signal" aria-controls="details" aria-expanded="false">☁</button>
+    <button id="quick-quality" type="button" aria-controls="details" aria-expanded="false">⚡ FPS</button>
     <button id="keys" aria-label="Wut keyboard">⌨</button>
   </nav>
   <aside hidden id="details">
@@ -48,6 +49,7 @@
     <label hidden id="compression">JPEG<select id="jpeg">
       <option>38</option><option>50</option><option selected>67</option><option>82</option><option>90</option>
     </select></label>
+    <button type="button" id="boost-stream">⚡ Boost stream FPS</button>
     <label>Stream<select id="rate">
       <option value="1">Snapshot · 1 FPS</option>
       <option value="s2">Snapshot · 2 FPS</option>

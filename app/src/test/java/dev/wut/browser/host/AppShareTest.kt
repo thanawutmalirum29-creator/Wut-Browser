@@ -93,6 +93,31 @@ class AppShareTest {
         assertEquals(0, windows.opened)
     }
 
+    @Test fun fasterCaptureIsNegotiatedAndRateLimitedPerStream() = runBlocking {
+        select()
+        val opened = send("open")
+        assertEquals(3, opened.getInt("maxFps"))
+        base.put("stream", opened.getString("stream")).put("fps",3)
+        assertEquals("ready",send("frame").getString("state"))
+        now += 333
+        assertEquals("wait",send("frame").getString("state"))
+        now += 17
+        assertEquals("ready",send("frame").getString("state"))
+        base.put("fps",10)
+        assertTrue(runCatching { send("frame") }.isFailure)
+        windows.independent=true
+        permission=share()
+        select()
+        val native=send("open")
+        assertEquals(10,native.getInt("maxFps"))
+        base.put("stream",native.getString("stream")).put("fps",10)
+        assertEquals("ready",send("frame").getString("state"))
+        now += 99
+        assertEquals("wait",send("frame").getString("state"))
+        now += 1
+        assertEquals("ready",send("frame").getString("state"))
+    }
+
     @Test fun resolutionOnlyChangesTheGrantedFrame() = runBlocking {
         open()
         assertEquals(960,windows.edge)
