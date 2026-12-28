@@ -1,3 +1,7 @@
+# Wut Browser 0.6.8 · แชร์ทั้งโทรศัพท์ (candidate)
+
+[แผนและวิธีใช้](docs/FULL_DISPLAY_SHARE.th.md) — แยก consent ชั่วคราวจากแชร์รายแอป, JPEG/H.264, ป้าย transport, Home/Back และแตะ/ลากบนแอปทั่วไป. Browser fixture และ synthetic AVC ผ่าน; Android/Redfinger จริงยังไม่ยืนยัน.
+
 # Wut Browser 0.6.7 · แก้การเริ่มวิดีโอ Redfinger
 
 ภาพจริงของผู้ใช้ 0.6.6 แสดง snapshot 960×540; capture 2,016ms, round-trip 2,162ms แม้เจ้าของกดสตรีม. ตรวจพบ source-level defect: callback resize ปิด MediaProjection เมื่อจอเปลี่ยนแนว และ fallback ล็อก snapshotOnly จนเปิดแท็บใหม่. แก้ใช้ virtual display เดิมและ encoder ใหม่เมื่อหมุนจอ, แยก token ของ grant จาก encoder epoch, ยอมรับการอนุญาตใหม่ที่ชัดเจนในแท็บเดิม, แจ้งเหตุผลฝั่ง host และ receiver, เริ่มรับ video ก่อนยิง anchor capture. TypeScript และ browser synthetic video/quality/touch/fallback/reapproval ผ่าน; ยังไม่ได้พิสูจน์ต้นเหตุบน Redfinger จริงหรือ FPS จริง.

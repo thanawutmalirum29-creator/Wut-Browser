@@ -100,13 +100,13 @@ if __name__ == '__main__':
               "Use the complete package for other versions or builds.")
     ci = json.loads((dist / 'ci-evidence.json').read_text())
     continuity = json.loads((dist / 'version-and-signer-continuity.json').read_text())
-    if os.environ.get("WUT_PACKAGE_067") == "yes":
+    if os.environ.get("WUT_PACKAGE_068") == "yes":
         from package_only import source
         check(source()["source"] == ci["source"] and ci["mode"] == "packaging_only"
               and ci["tests"] == ci["signedUpgrade"] == ci["cloudEndurance"] == "not_run" and continuity["status"] == "verified",
               "Wrong packaging report")
         report = (f"## Build and signing\n\n"
-                  f"This packaging-only release skipped app tests, timed Cloud Play and the signed upgrade test. PR #63 device suite: 70 passed, 8 skipped, 1 failed (split-pane button); the owner approved release with that known failure. Package hashes and the signing identity were verified. "
+                  f"This packaging-only release skipped app tests, timed Cloud Play and the signed upgrade test. PR #64 source 0d48b60f84d20d5b7dad10db2f16753458e7ff1c: Web CI, projection, Android build/lint/unit and API 35 regression passed. Canonical device suite: 70 passed, 8 skipped, 1 failed (existing split-pane button test). Owner requested proceeding to signing. Physical Redfinger full display is not yet verified. Package hashes and the signing identity were verified. "
                   f"[Source](https://github.com/{REPO}/commit/{ci['source']}) · "
                   f"[Packages](https://github.com/{REPO}/actions/runs/{ci['mainRunId']})\n\n"
                   f"APK SHA-256 `{continuity['candidate']['sha256']}`\n\n"

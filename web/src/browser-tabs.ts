@@ -556,13 +556,13 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       ? await listApps(peer(host),sendApp).catch(()=>[]) : [];
     if (version!==listing || profile!==hooks.profile() || document.hidden) return;
     for (const target of targets) {
-      const signature = JSON.stringify(apps.map(r=>r.tab));
+      const signature = JSON.stringify(apps.map(r=>({tab:r.tab,control:r.control})));
       if (target.dataset.items===signature && target.childElementCount===apps.length) continue;
       target.dataset.items = signature;
-      target.replaceChildren(...apps.map(({tab})=>{
+      target.replaceChildren(...apps.map(({tab,control})=>{
         const item = document.createElement('button');
         item.type = 'button';
-        item.textContent = tab.name + (host?.id===current ? '' : ' · '+tab.label);
+        item.textContent = (tab.fullDisplay ? (document.documentElement.lang==='th'?'เปิดทั้งโทรศัพท์':'Open entire phone')+' · '+(tab.fullMode==='video'?'H.264':'JPEG')+' · '+(control?(document.documentElement.lang==='th'?'อนุญาตควบคุม':'Control allowed'):(document.documentElement.lang==='th'?'ดูอย่างเดียว':'View only')) : tab.name) + (host?.id===current ? '' : ' · '+tab.label);
         item.title = tab.label + ' · ' + tab.device;
         item.onclick = () => { if (profile===hooks.profile()) hooks.playApp(tab); };
         return item;

@@ -78,6 +78,8 @@ class AppWindowService : AccessibilityService() {
             private set
     }
     private var generation = 0
+    private var displayWindowChangedAt = 0L
+    private var fullDisplayObserve:(()->Unit)?=null
     private val captureGate = Mutex()
     private val lastWindowCapture = LinkedHashMap<Int,Long>()
     // The platform rejects a repeated request for the same window at <=333 ms.
@@ -121,12 +123,15 @@ class AppWindowService : AccessibilityService() {
         timer.postDelayed(restore, 4500)
     }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if(event?.eventType in setOf(AccessibilityEvent.TYPE_WINDOWS_CHANGED,AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED))
+            runCatching { fullDisplayObserve?.invoke() }
         typingIn?.let { if (allowedWindow(it) == null) restoreKeyboard() }
     }
-    override fun onInterrupt() { restoreKeyboard(); generation++ }
+    override fun onInterrupt() { restoreKeyboard(); generation++;fullDisplayObserve=null }
     override fun onDestroy() {
         restoreKeyboard()
         generation++
+        fullDisplayObserve=null
         if (current === this) current = null
         super.onDestroy()
     }
@@ -134,6 +139,137 @@ class AppWindowService : AccessibilityService() {
     private fun allowedWindow(pkg: String): AccessibilityWindowInfo? =
         windows.singleOrNull { it.displayId == Display.DEFAULT_DISPLAY && it.isActive && it.isFocused &&
             it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.root?.packageName?.toString() == pkg }
+
+    /** Local owner-approved full-display session, distinct from persistent
+     * per-app permission. Never dispatch into system/protected/host windows.
+     * An ordinary launcher/app or approved WutFlow overlay can be controlled;
+     * Android's permission, security and sensitive input surfaces stay local. */
+    internal fun bindFullDisplay(snapshot:FullDisplaySnapshot?,video:AppScreenVideo?,edge:Int):AppWindows {
+        require((snapshot==null)!=(video==null))
+        val original=generation
+        val ownerApps=launchableApps(this).keys
+        val homes=packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),0)
+            .map { it.activityInfo.packageName }.toSet()
+        fun sourceSize()=(snapshot?.width?:video!!.sourceWidth) to (snapshot?.height?:video!!.sourceHeight)
+        fun displaySize():Pair<Int,Int>{
+            val metrics=android.util.DisplayMetrics()
+            @Suppress("DEPRECATION")
+            getSystemService(android.hardware.display.DisplayManager::class.java)
+                .getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(metrics)
+            return metrics.widthPixels to metrics.heightPixels
+        }
+        fun rootSafe(node:AccessibilityNodeInfo?):Boolean {
+            if(node==null||!node.isVisibleToUser||node.isPassword||node.isAccessibilityDataSensitive)return false
+            val focus=node.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            return focus==null||(!focus.isPassword&&!focus.isAccessibilityDataSensitive)
+        }
+        fun plain(w:AccessibilityWindowInfo):Boolean{
+            val pkg=w.root?.packageName?.toString()?:return false
+            return w.type==AccessibilityWindowInfo.TYPE_APPLICATION&&pkg!=packageName&&
+                (pkg in ownerApps||pkg in homes)&&rootSafe(w.root)
+        }
+        fun companion(w:AccessibilityWindowInfo)=w.type in setOf(AccessibilityWindowInfo.TYPE_SYSTEM,AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY)&&
+            WUT_FLOW_PACKAGE in ownerApps&&w.root?.packageName?.toString()==WUT_FLOW_PACKAGE&&rootSafe(w.root)
+        fun selected():List<AccessibilityWindowInfo>?{
+            if(sourceSize()!=displaySize())return null
+            val all=windows.filter{it.displayId==Display.DEFAULT_DISPLAY}
+            val focused=all.filter{it.isActive||it.isFocused}
+            if(focused.isEmpty()||focused.any{!plain(it)&&!companion(it)})return null
+            val base=all.filter(::plain).filter{it.isActive||it.isFocused||
+                focused.any(::companion)&&focused.none(::plain)}.maxByOrNull{it.layer}?:return null
+            if(all.any{it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.layer>base.layer&&it.id!=base.id})return null
+            return (listOf(base)+all.filter{it.layer>base.layer&&companion(it)}).sortedBy{it.layer}
+        }
+        fun stamps(ws:List<AccessibilityWindowInfo>)=ws.map{w->
+            val b=Rect().also(w::getBoundsInScreen);OverlayStamp(w.id,b.left,b.top,b.right,b.bottom,w.layer)
+        }
+        var signature:List<Pair<OverlayStamp,String>>?=null
+        var revision=0L
+        fun observe(){
+            val current=selected()?.let{ws->stamps(ws).zip(ws.map{it.root?.packageName?.toString().orEmpty()})}
+            if(current!=signature){signature=current;revision++;displayWindowChangedAt=SystemClock.elapsedRealtime()}
+        }
+        val observer:()->Unit={observe()}
+        fullDisplayObserve=observer
+        displayWindowChangedAt=SystemClock.elapsedRealtime()
+        observe()
+        return object:AppWindows{
+            private var ended=false
+            override val fullDisplay=true
+            override val fullMode=if(video!=null)"video" else "snapshot"
+            override val fullRevision get():Long{observe();return revision}
+            override val maxEdge=edge.coerceAtMost(960)
+            override val ready get()=!ended&&original==generation&&current===this@AppWindowService&&
+                snapshot?.closed!=true&&video?.closed!=true&&getSystemService(PowerManager::class.java).isInteractive&&
+                !getSystemService(KeyguardManager::class.java).isDeviceLocked&&!getSystemService(KeyguardManager::class.java).isKeyguardLocked&&
+                HostOwner.canShowStop(this@AppWindowService)
+            override fun end(){if(!ended){ended=true;if(fullDisplayObserve===observer)fullDisplayObserve=null;snapshot?.close();video?.close()}}
+            override fun open(pkg:String){require(pkg==FULL_DISPLAY_KEY&&ready)}
+            override fun videoEligible(pkg:String):Boolean{observe();return pkg==FULL_DISPLAY_KEY&&ready&&selected()!=null}
+            override suspend fun capture(pkg:String,maxEdge:Int):AppImage?{
+                if(!videoEligible(pkg))return null
+                val before=selected()?:return null
+                val stamp=stamps(before)
+                val (w,h)=sourceSize()
+                val picture=snapshot?.picture(maxEdge)
+                if(snapshot!=null&&picture==null)return null
+                val at=picture?.time?:video!!.lastFrameTime
+                if(SystemClock.elapsedRealtime()-at !in 0..4500||at<displayWindowChangedAt+150||
+                    picture!=null&&(picture.width!=w||picture.height!=h)||!videoEligible(pkg)||
+                    sourceSize()!=(w to h)||stamps(selected()?:return null)!=stamp)return null
+                return AppImage(before.first().id,w,h,at,picture?.jpeg.orEmpty(),overlays=stamp)
+            }
+            private fun validFrame(pkg:String,f:AppImage):List<AccessibilityWindowInfo>?{
+                if(!videoEligible(pkg)||SystemClock.elapsedRealtime()-f.time !in 0..4500||
+                    f.time<displayWindowChangedAt||sourceSize()!=(f.width to f.height))return null
+                val current=selected()?:return null
+                return current.takeIf{stamps(it)==f.overlays}
+            }
+            override suspend fun navigate(pkg:String,frame:AppImage,kind:String):Boolean{
+                if(validFrame(pkg,frame)==null)return false
+                return performGlobalAction(when(kind){
+                    "home"->GLOBAL_ACTION_HOME
+                    "back"->GLOBAL_ACTION_BACK
+                    else->return false
+                })
+            }
+            override suspend fun act(pkg:String,frame:AppImage,touch:AppTouch):Boolean {
+                val chosen=validFrame(pkg,frame)?:return false
+                val x=(touch.x*frame.width).toInt();val y=(touch.y*frame.height).toInt()
+                val ex=(touch.endX*frame.width).toInt();val ey=(touch.endY*frame.height).toInt()
+                val area=Rect(minOf(x,ex),minOf(y,ey),maxOf(x,ex)+1,maxOf(y,ey)+1)
+                val target=chosen.lastOrNull{Region().also(it::getRegionInScreen).contains(x,y)}?:return false
+                val region=Region(area)
+                region.op(Region().also(target::getRegionInScreen),Region.Op.DIFFERENCE)
+                if(!region.isEmpty||windows.any{it.displayId==Display.DEFAULT_DISPLAY&&it.id!=target.id&&it.layer>=target.layer&&
+                    Rect.intersects(area,Rect().also(it::getBoundsInScreen))})return false
+                val root=target.root?:return false
+                val targetPkg=root.packageName?.toString()?:return false
+                // Bound traversal and deny sensitive intersecting nodes, including
+                // an obscured password field. No text injection or OS permission UI.
+                var budget=1024
+                fun safe(node:AccessibilityNodeInfo,depth:Int):Boolean{
+                    if(--budget<0||depth>35)return false
+                    if(!node.isVisibleToUser||!Rect.intersects(area,Rect().also(node::getBoundsInScreen)))return true
+                    if(node.windowId!=target.id||node.packageName?.toString()!=targetPkg||
+                        node.isPassword||node.isAccessibilityDataSensitive||!node.isEnabled||node.childCount>budget)return false
+                    return (0 until node.childCount).all{index->node.getChild(index)?.let{safe(it,depth+1)}?:true}
+                }
+                if(!rootSafe(root)||!safe(root,0)||validFrame(pkg,frame)==null)return false
+                val path=Path().apply{moveTo(x.toFloat(),y.toFloat());if(x!=ex||y!=ey)lineTo(ex.toFloat(),ey.toFloat())}
+                val duration=when(touch.kind){"tap"->65L;"hold"->android.view.ViewConfiguration.getLongPressTimeout().toLong()+100;else->270L}
+                val gesture=GestureDescription.Builder().setDisplayId(Display.DEFAULT_DISPLAY)
+                    .addStroke(GestureDescription.StrokeDescription(path,0,duration)).build()
+                return suspendCancellableCoroutine{done->
+                    val cb=object:GestureResultCallback(){
+                        override fun onCompleted(description:GestureDescription){if(done.isActive)done.resume(true)}
+                        override fun onCancelled(description:GestureDescription){if(done.isActive)done.resume(false)}
+                    }
+                    if(!dispatchGesture(gesture,cb,null))done.resume(false)
+                }
+            }
+        }
+    }
 
     internal fun bindApps(apps: Map<String, Launchable>, typing: Boolean = false): AppWindows = object : AppWindows {
         private val original = generation

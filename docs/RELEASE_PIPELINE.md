@@ -14,11 +14,15 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ไฟล์ `scripts/android_versions.py` ตรวจรุ่นใหม่กับฐานก่อนประกอบแพ็กเกจ ทดสอบกฎด้วย `python3 scripts/test_android_versions.py` และปรับเลขรุ่นในแอป ไฟล์แพ็กเกจและขั้นเผยแพร่ให้ตรงกัน
 
+## 0.6.8 · แชร์ทั้งโทรศัพท์และแยกขอบเขตชัดเจน
+
+เจ้าของขอเข้าสู่ขั้นตอนลงลายเซ็นทันที 28 ธ.ค. 20:50 น. เฉพาะ Stable 0.6.8 (44) จาก main ต่อจาก `37d9d65d2722ecf1df9f8e04b7f9cd397863bdee` ด้วยหัวข้อ `[publish-stable-v0.6.8] Package full display sharing for all Stable platforms`. ใช้ฐาน signed 0.6.7 (43) คงตรวจ APK/ลายเซ็น/แฮช/แพตช์/เว็บหลักครบถ้วน. PR #64 head 0d48b60f: Web CI, projection, Android build/unit/lint, API 35 regression ผ่าน; canonical device ผ่าน 70 ข้าม 8 ตก 1 ที่ปุ่มเริ่มเกมสองจอเดิม. ไม่รันชุดใหญ่ซ้ำบนคอมมิตแพ็กเกจ, timed Cloud และ signed install-over; ยังไม่ยืนยัน Redfinger จริง.
+
 ## 0.6.7 · แก้การเริ่มวิดีโอ
 
 เจ้าของอนุมัติ 28 ธ.ค. ให้ข้ามเทสต์ปุ่มเริ่มเกมสองจอที่ตกซ้ำ 1 รายการ (ผ่าน 70 ข้าม 8 ตก 1) แล้วสร้าง/ลงลายเซ็น Stable 0.6.7 (43) ทันที ผล Web/Cloud/Desktop และ Android build/unit/lint/งานอื่นผ่านใน PR #63; ไม่ได้ยืนยันการทดสอบซ้ำบนคอมมิตแพ็กเกจ, timed Cloud หรือ signed upgrade. คงตรวจลายเซ็น, SHA-256, แพตช์จาก 0.6.6, แพ็กเกจและเว็บหลักครบถ้วน. ยังไม่ยืนยันบน Redfinger จริง.
 
-จำกัดข้อยกเว้นให้คอมมิต main ต่อจาก `607be4a11d7f9854f90c4d05a12b580ecb5bb8e7` ด้วยหัวข้อ `[publish-stable-v0.6.7] Package video startup recovery for all Stable platforms` เท่านั้น.
+จำกัดข้อยกเว้นเดิมให้คอมมิต main ต่อจาก `607be4a11d7f9854f90c4d05a12b580ecb5bb8e7` ด้วยหัวข้อ `[publish-stable-v0.6.7] Package video startup recovery for all Stable platforms` เท่านั้น.
 
 ## 0.6.6 · วิดีโอต่อเนื่อง Redfinger และ WutFlow
 

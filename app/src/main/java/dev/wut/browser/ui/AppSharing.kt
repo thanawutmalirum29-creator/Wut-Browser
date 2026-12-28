@@ -36,6 +36,10 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
     val first = handle.isEmpty()
     val access = details.optJSONObject("appAccess")?.optJSONObject(handle)
     val sharing = access != null
+    if(!first&&Build.VERSION.SDK_INT>=34) {
+        FullDisplaySharing(activity,th,handle,details)
+        if(access?.optBoolean("fullDisplay")==true)return
+    }
     val selection = access?.optString("ownerSelection").orEmpty()
     val approved = remember(selection) {
         val versions = runCatching { JSONObject(selection) }.getOrNull() ?: JSONObject()
@@ -227,4 +231,73 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
             }
         },
         dismissButton = { TextButton({ choosing = false }) { Text(t("Cancel","ยกเลิก")) } })
+}
+
+
+private data class FullDisplayChoice(val mode:String,val edge:Int,val fps:Int,val control:Boolean)
+
+@android.annotation.TargetApi(34)
+@Composable
+private fun FullDisplaySharing(activity:MainActivity,th:Boolean,handle:String,details:JSONObject){
+    fun t(en:String,thai:String)=if(th)thai else en
+    val access=details.optJSONObject("appAccess")?.optJSONObject(handle)
+    val active=access?.optBoolean("fullDisplay")==true
+    val enabled=details.optBoolean("appService")
+    var open by remember(handle){mutableStateOf(false)}
+    var mode by remember(handle){mutableStateOf("video")}
+    var edge by remember(handle){mutableIntStateOf(960)}
+    var fps by remember(handle){mutableIntStateOf(30)}
+    var control by remember(handle){mutableStateOf(false)}
+    var pending by remember(handle){mutableStateOf<FullDisplayChoice?>(null)}
+    var error by remember(handle){mutableStateOf(false)}
+    val picker=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){r->
+        val p=pending;pending=null
+        if(p!=null&&r.resultCode==Activity.RESULT_OK&&r.data!=null){
+            activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
+                .putExtra("op","startFullDisplay").putExtra("value",handle)
+                .putExtra("fullMode",p.mode).putExtra("videoEdge",p.edge).putExtra("videoFps",p.fps)
+                .putExtra("control",p.control).putExtra("projectionGrant",r.data))
+        }else error=true
+    }
+    HorizontalDivider(Modifier.padding(vertical=4.dp))
+    Text(t("Share phone display","แชร์ทั้งหน้าจอโทรศัพท์"),style=MaterialTheme.typography.titleSmall)
+    if(active){
+        val transport=if(access?.optString("fullMode")=="video")"H.264" else "JPEG"
+        val permission=if(access?.optString("appMode")=="control")t("Control allowed","อนุญาตควบคุม") else t("View only","ดูอย่างเดียว")
+        Text(t("Entire phone display","แชร์ทั้งโทรศัพท์")+" · "+transport+" · "+permission,color=MaterialTheme.colorScheme.primary)
+        Text(t("Temporary display session · open a normal app or launcher. Stop anytime.","กำลังแชร์ทั้งจอชั่วคราว · เปิดแอปทั่วไปหรือหน้าจอหลัก หยุดได้ทุกเวลา"))
+        Button({activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
+            .putExtra("op","stopFullDisplay").putExtra("value",handle))}){
+            Text(t("Stop full-display sharing","หยุดแชร์ทั้งโทรศัพท์"))
+        }
+    }else{
+        Text(t("Full display not active. Sharing individual apps below does not grant phone-wide access.","ยังไม่ได้แชร์ทั้งโทรศัพท์ การแชร์เฉพาะแอปด้านล่างไม่ให้สิทธิ์คุมทั้งจอ"))
+        OutlinedButton({open=true;error=false},enabled=enabled){Text(t("Choose full-display sharing","แชร์ทั้งโทรศัพท์ · ภาพหรือวิดีโอ"))}
+        if(!enabled)Text(t("Enable the existing Wut accessibility service locally first.","ให้เจ้าของเปิดบริการช่วยการเข้าถึง Wut ก่อน"))
+    }
+    if(error)Text(t("Screen capture not approved. Try again locally.","ไม่ได้รับอนุญาตแชร์หน้าจอ ให้เจ้าของลองใหม่"))
+    if(open)AlertDialog(onDismissRequest={open=false},title={Text(t("Share the entire phone display?","อนุญาตแชร์ทั้งโทรศัพท์?"))},
+        text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text(t("This temporary session is for this paired receiver only. It can see ordinary apps, launcher and visible notifications. No audio, recording, or automatic permission. Sensitive screens, lock screen and system permission controls remain local. Stop using the Android capture notification or Wut. The session ends on lock, disconnect, inactivity or 30 minutes.",
+                "สิทธิ์ชั่วคราวเฉพาะเครื่องรับที่จับคู่นี้ อาจเห็นแอป หน้าหลัก และการแจ้งเตือน ไม่มีเสียง ไม่บันทึก ไม่จำสิทธิ์ จอล็อก หน้าจออ่อนไหว และสิทธิ์ระบบสำคัญให้เจ้าของจัดการเอง หยุดได้จากการแจ้งเตือน Android หรือ Wut และสิ้นสุดเมื่อล็อก หลุด พักนาน หรือครบ 30 นาที"))
+            Row(horizontalArrangement=Arrangement.spacedBy(7.dp)){
+                FilterChip(mode=="snapshot",{mode="snapshot";edge=960},{Text(t("JPEG snapshots","ภาพนิ่ง JPEG"))})
+                FilterChip(mode=="video",{mode="video";edge=960},{Text(t("H.264 video","วิดีโอ H.264"))})
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState())){for(n in if(mode=="snapshot")listOf(720,960) else listOf(640,960,1280,1920))FilterChip(edge==n,{edge=n},{Text("$n px")})}
+            if(mode=="video")Row(Modifier.horizontalScroll(rememberScrollState())){for(n in listOf(15,30,60))FilterChip(fps==n,{fps=n},{Text("$n FPS")})}
+            Row(verticalAlignment=Alignment.CenterVertically){
+                Checkbox(control,{control=it})
+                Text(t("Allow touch, drag, Home and Back on ordinary apps","อนุญาตแตะ ลาก ปุ่ม Home/Back บนแอปทั่วไป"))
+            }
+            Text(t("After Android approves, leave Wut and go to the home screen or the app you want to share.","หลัง Android อนุญาต ให้กลับหน้าจอหลักหรือเปิดแอปที่ต้องการแชร์"))
+        }},confirmButton={Button({
+            open=false
+            pending=FullDisplayChoice(mode,edge,fps,control)
+            error=runCatching {
+                val manager=activity.getSystemService(MediaProjectionManager::class.java)
+                picker.launch(manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()))
+            }.isFailure
+            if(error)pending=null
+        }){Text(t("Ask Android for consent","ขออนุญาตจาก Android"))}},dismissButton={TextButton({open=false}){Text(t("Cancel","ยกเลิก"))}})
 }

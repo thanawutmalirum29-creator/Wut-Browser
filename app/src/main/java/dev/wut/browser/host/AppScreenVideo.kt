@@ -57,6 +57,7 @@ internal class AppScreenVideo(
         private set
     @Volatile private var lastFrame=0L
     val moving get()= !closed && SystemClock.elapsedRealtime()-lastFrame<2500
+    val lastFrameTime get()=lastFrame
     private val callback=object:MediaProjection.Callback(){
         override fun onStop(){closeWithReason("projection-ended")}
         override fun onCapturedContentResize(width:Int,height:Int){
@@ -151,6 +152,8 @@ internal class AppScreenVideo(
         if(next==plan){requestedEdge=edge;requestedRate=fps;return true}
         return replaceOutput(next,edge,fps)
     }
+
+    fun resetForDisplayChange():Boolean= !closed && replaceOutput(plan,requestedEdge,requestedRate)
 
     private fun replaceOutput(next:Plan,edge:Int,fps:Int):Boolean {
         return try{

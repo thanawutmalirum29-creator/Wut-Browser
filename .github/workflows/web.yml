@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '607be4a11d7f9854f90c4d05a12b580ecb5bb8e7' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.7] Package video startup recovery for all Stable platforms')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '37d9d65d2722ecf1df9f8e04b7f9cd397863bdee' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.8] Package full display sharing for all Stable platforms')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:
@@ -430,6 +430,20 @@ jobs:
       - name: Check local touch keyboard with a stopped origin
         if: matrix.engine == 'chromium' || matrix.engine == 'webkit'
         run: node tests/keyboard.mjs "${{ matrix.engine }}"
+      - name: Install synthetic AVC fixture encoder
+        if: matrix.engine == 'chromium'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Verify authorized full-display receiver and AVC fallback
+        if: matrix.engine == 'chromium'
+        env:
+          WUT_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          node tests/full-display.mjs
+          node tests/app-video.mjs
       - name: Verify unified Local and Cloud tabs
         if: matrix.engine == 'chromium'
         run: npm run test:tabs

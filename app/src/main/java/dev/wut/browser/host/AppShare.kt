@@ -30,6 +30,9 @@ internal class AppShare(
     private var stopped = false
     val active: Boolean get() = !stopped && now() < expires && windows.ready
     val native get() = windows.independent
+    val fullDisplay get() = windows.fullDisplay
+    val fullMode get() = windows.fullMode
+    private var fullLastUsed=now()
     val mode get() = if (control) "control" else "view"
     val requestedApp get() = streams[""]?.requestedApp
     private var video: AppScreenVideo? = null
@@ -37,12 +40,19 @@ internal class AppShare(
     private var videoBegan=0L
     private var videoUsed=0L
     private var videoStarted=false
+    private var fullVideoRevision=-1L
     // Called only by the local host consent flow, never by a peer command.
     val videoTarget get() = streams[""]?.takeIf { it.supportsVideo }?.requestedApp
     val videoActive get() = video?.closed == false
     var videoStatus="not-started"
         private set
     fun noteVideoStatus(reason:String){videoStatus=reason}
+    fun attachFullVideo(feed:AppScreenVideo):Boolean {
+        if(!fullDisplay || fullMode!="video" || !active || feed.closed)return false
+        video=feed;videoPackage=FULL_DISPLAY_KEY
+        videoBegan=now();videoUsed=now();videoStarted=false;fullVideoRevision=-1;videoStatus="starting"
+        return true
+    }
     fun attachVideo(pkg:String, feed:AppScreenVideo):Boolean {
         if (!active || native || videoTarget != pkg || feed.closed) return false
         stopVideo()
@@ -60,19 +70,30 @@ internal class AppShare(
         if(old!=null)videoStatus=reason
     }
     fun expireVideo() {
+        if(fullDisplay && (!active || now()-fullLastUsed>=90_000)){stop();return}
         if(video==null)return
         when {
             !active -> stopVideo("permission-ended")
             now()-videoBegan>=30*60_000 -> stopVideo("session-limit")
-            now()-videoUsed>=20_000 -> stopVideo("viewer-idle")
-            videoStarted && videoPackage?.let(windows::videoEligible)!=true -> stopVideo("game-hidden")
+            now()-videoUsed>=(if(fullDisplay&&!videoStarted)90_000 else 20_000) -> stopVideo("viewer-idle")
+            !fullDisplay && videoStarted && videoPackage?.let(windows::videoEligible)!=true -> stopVideo("game-hidden")
         }
     }
     private fun videoEligibleNow(pkg:String,feed:AppScreenVideo):Boolean {
         expireVideo()
         if(video!==feed||feed.closed)return false
         videoUsed=now()
-        if(!windows.videoEligible(pkg))return false
+        if(!windows.videoEligible(pkg)){
+            if(fullDisplay){videoStarted=false;feed.buffer.discardFrames();fullVideoRevision=-1}
+            return false
+        }
+        if(fullDisplay && fullVideoRevision!=windows.fullRevision){
+            // Dispose all old output before accepting a new window. Same
+            // projection only; do not replay queued frames from private UI.
+            fullVideoRevision=windows.fullRevision
+            if(!feed.resetForDisplayChange())return false
+            videoStarted=false
+        }
         if(!videoStarted){
             videoStarted=true;videoStatus="active"
             // Discard the consent/settings transition. Only a fresh keyframe
@@ -117,20 +138,23 @@ internal class AppShare(
         private var capturing = false
         suspend fun dispatch(pkg: String, action: String, body: JSONObject, req: PeerGrants.Request, grants: PeerGrants): JSONObject {
             if (action == "open") {
-                if (!native) stopVideo("receiver-reopened")
+                if (!native && !fullDisplay) stopVideo("receiver-reopened")
                 supportsVideo=body.optBoolean("continuousVideo")
+                if(fullDisplay && fullMode=="video")require(supportsVideo && video?.closed==false)
                 invalidate()
                 stream = null
-                if (control) windows.open(pkg)
+                if (control && !fullDisplay) windows.open(pkg)
                 selected = pkg
-                maxFps = if (native) (if (body.optBoolean("performanceV2")) 15 else 10) else 3
-                maxEdgeLimit = if (native && body.optBoolean("performanceV2")) 720 else 960
+                maxFps = if (fullDisplay) 15 else if (native) (if (body.optBoolean("performanceV2")) 15 else 10) else 3
+                maxEdgeLimit = if (fullDisplay) windows.maxEdge else if (native && body.optBoolean("performanceV2")) 720 else 960
                 stream = PeerWire.token()
                 streamUntil = minOf(expires, now() + 90_000)
+                if(fullDisplay)fullLastUsed=now()
                 return JSONObject().put("stream", stream).put("maxEdge",maxEdgeLimit).put("maxFps",maxFps)
             }
             require(selected == pkg && body.getString("stream") == stream)
             if (action == "leave") {
+                if(fullDisplay){stop();return JSONObject()}
                 if (!native) stopVideo()
                 invalidate()
                 stream = null
@@ -138,10 +162,15 @@ internal class AppShare(
                 return JSONObject()
             }
             require(now() < streamUntil)
-            if (action == "input") {
+            if(fullDisplay)fullLastUsed=now()
+            if (action == "input" || action == "navigate") {
                 require(control)
                 val frame = requireNotNull(frames.firstOrNull { it.token == body.getString("frame") })
                 require(now() - frame.time in 0..4500)
+                if(action=="navigate"){
+                    require(fullDisplay && body.optString("kind") in setOf("home","back"))
+                    invalidate();return JSONObject().put("accepted",windows.navigate(pkg,frame,body.getString("kind")))
+                }
                 if (body.optString("kind") == "text") {
                     val editor = frame.editor
                     require(editor != null && editor == body.getString("editor"))
@@ -162,7 +191,7 @@ internal class AppShare(
             if (action == "videoFrames" || action == "videoAnchor" || action == "videoQuality") {
                 val feed=activeVideo ?: throw HostRejection("gone")
                 if (!videoEligibleNow(pkg,feed)) {
-                    if(!videoStarted && video===feed && !feed.closed)return JSONObject().put("state","wait").put("retryMs",100)
+                    if(!videoStarted && video===feed && !feed.closed){invalidate();return JSONObject().put("state","wait").put("reason",if(fullDisplay)"display-private" else "capture-busy").put("retryMs",100)}
                     stopVideo(); invalidate(); throw HostRejection("gone")
                 }
                 streamUntil=minOf(expires,now()+90_000)
@@ -181,6 +210,7 @@ internal class AppShare(
                     val cursor=body.optLong("after",0L)
                     require(cursor>=0)
                     val generation=feed.epoch
+                    val windowRevision=windows.fullRevision
                     val videoPlan=feed.plan
                     val codec=feed.buffer.codec
                         ?: return JSONObject().put("state","wait").put("retryMs",25)
@@ -196,6 +226,10 @@ internal class AppShare(
                             .put("reset",batch.reset).put("units",units).put("retryMs",if(batch.units.isEmpty())20 else 0)
                     }
                     grants.authorize(req); requireLive()
+                    if(fullDisplay && (windowRevision!=windows.fullRevision||!windows.videoEligible(pkg))){
+                        videoStarted=false;fullVideoRevision=-1;feed.buffer.discardFrames();invalidate()
+                        return JSONObject().put("state","wait").put("reason","display-private").put("retryMs",100)
+                    }
                     if (feed!==video || feed.closed || !windows.videoEligible(pkg)) {
                         stopVideo();invalidate();throw HostRejection("gone")
                     }
@@ -212,6 +246,7 @@ internal class AppShare(
                     // these pixels never leave the host.
                     val frame=windows.capture(pkg,144)
                     grants.authorize(req);requireLive()
+                    if(fullDisplay&&!windows.videoEligible(pkg)){invalidate();return JSONObject().put("state","wait")}
                     if(feed!==video || feed.closed || !windows.videoEligible(pkg))throw HostRejection("gone")
                     if(frame==null || revision!=before){
                         invalidate()
@@ -228,10 +263,11 @@ internal class AppShare(
                 }finally{capturing=false}
             }
             require(action == "frame")
+            if(fullDisplay && fullMode=="video" && (activeVideo==null||body.optBoolean("snapshotOnly")||body.optString("rejectedVideoGrant")==activeVideo.grant)){stop();return JSONObject().put("state","hidden").put("reason","projection-ended")}
             if(activeVideo!=null && !body.optBoolean("snapshotOnly") && body.optString("rejectedVideoGrant")!=activeVideo.grant){
                 if(!videoEligibleNow(pkg,activeVideo)){
                     if(!videoStarted && video===activeVideo && !activeVideo.closed)
-                        return JSONObject().put("state","wait").put("reason","capture-busy").put("retryMs",100)
+                        return JSONObject().put("state","wait").put("reason",if(fullDisplay)"display-private" else "capture-busy").put("retryMs",100)
                     stopVideo();invalidate();return JSONObject().put("state","hidden").put("reason","background")
                 }
                 return JSONObject().put("state","video").put("videoGrant",activeVideo.grant).put("width",activeVideo.plan.width)
@@ -245,21 +281,28 @@ internal class AppShare(
             // stricter minimum interval than independent native surfaces.
             val fps = if (body.has("fps")) body.get("fps") as Int else 2
             require(fps in 1..maxFps)
+            if (fullDisplay && !windows.videoEligible(pkg)) {
+                // An unapproved/sensitive foreground must not be exposed or
+                // controlled. Local owner can restart a fresh consent.
+                invalidate();return JSONObject().put("state","hidden").put("reason","display-private")
+            }
             if (capturing || now() < nextCapture)
                 return JSONObject().put("state","wait").put("retryMs",(nextCapture-now()).coerceIn(50L,1000L))
             capturing = true
             val current = stream
             val beforeCapture = revision
             try {
-                nextCapture = now() + maxOf(if (native) 67L else 334L, (1000L + fps - 1) / fps)
+                nextCapture = now() + maxOf(if (native || fullDisplay) 67L else 334L, (1000L + fps - 1) / fps)
                 val began = now()
                 val frame = windows.capture(pkg,maxEdge)
                 val captureMs = (now()-began).coerceIn(0L,4500L)
                 grants.authorize(req)
                 requireLive()
                 require(current == stream)
+                if(fullDisplay && !windows.videoEligible(pkg)){invalidate();return JSONObject().put("state","hidden").put("reason","display-private")}
                 if (frame == null) {
                     invalidate()
+                    if(fullDisplay && windows.videoEligible(pkg))return JSONObject().put("state","wait").put("reason","capture-busy").put("retryMs",150)
                     // A rate-limited or temporarily unstable but still approved
                     // window is not a hidden/protected window. The receiver may
                     // show its last authorized image until its original expiry,
@@ -282,6 +325,7 @@ internal class AppShare(
                 return JSONObject().put("state","ready").put("jpeg",frame.jpeg).put("frame",frame.token)
                     .put("editor", frame.editor?.takeIf { control }).put("captureMs", captureMs)
                     .put("videoStatus",if(supportsVideo)videoStatus else "receiver-unsupported")
+                    .put("frameAgeMs",(now()-frame.time).coerceIn(0L,4500L))
             } finally { capturing = false }
         }
     }
@@ -309,16 +353,17 @@ internal class AppShare(
             ids.forEach { (id, pkg) ->
                 val target = if (native) packages[pkg] else pkg
                 rows.put(JSONObject().put("id", id).put("name", apps.getValue(pkg)).put("tab", tabs[pkg])
+                    .put("fullDisplay",fullDisplay).put("fullMode",if(fullDisplay)fullMode else null)
                     .put("group", target?.let { PeerWire.hash("wut-game|${grants.routeKey}|$owner|$it") })
                     .put("pending", request == pkg)
-                    .put("canRequest", control && target != null && request == null && now() >= nextRequest))
+                    .put("canRequest", !fullDisplay && control && target != null && request == null && now() >= nextRequest))
             }
             return JSONObject().put("independent", native).put("lease", lease).put("mode", mode).put("apps", rows)
         }
         require(body.getString("lease") == lease)
         val pkg = requireNotNull(ids[body.getString("app")])
         if (action == "requestScreen") {
-            require(control && (!native || pkg in packages))
+            require(!fullDisplay && control && (!native || pkg in packages))
             if (pending != pkg) {
                 require(pending == null && now() >= nextRequest)
                 grants.protect(req)
@@ -332,7 +377,7 @@ internal class AppShare(
             }
             return JSONObject().put("pending", true)
         }
-        if (action == "open" || action == "input" || action == "leave") {
+        if (action == "open" || action == "input" || action == "navigate" || action == "leave") {
             grants.protect(req)
             save()
             grants.authorize(req)
@@ -349,7 +394,13 @@ internal data class AppImage(
     val editor: String? = null, val generation: Long = 0, val overlays: List<OverlayStamp> = emptyList()
 )
 
+internal const val FULL_DISPLAY_KEY = "wut-full-display-session"
+
 internal interface AppWindows {
+    val fullDisplay: Boolean get() = false
+    val fullMode: String get() = ""
+    val fullRevision: Long get() = 0
+    val maxEdge: Int get() = 960
     val independent: Boolean get() = false
     fun end() {}
     fun useReceiverKeyboard(pkg: String, key: String) {}
@@ -359,6 +410,7 @@ internal interface AppWindows {
     val captureTemporary: Boolean get() = false
     fun videoEligible(pkg:String):Boolean = false
     fun open(pkg: String)
+    suspend fun navigate(pkg:String,frame:AppImage,kind:String):Boolean = false
     suspend fun capture(pkg: String, maxEdge: Int): AppImage?
     suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean
 }
