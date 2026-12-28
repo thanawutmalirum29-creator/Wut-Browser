@@ -12,6 +12,7 @@ class AppShareTest {
     private val windows = object : AppWindows {
         override var independent = false
         var editor: String? = null
+        var overlays: List<OverlayStamp> = emptyList()
         var writes = 0
         override suspend fun write(pkg: String, frame: AppImage, text: String): Boolean {
             if (editor == null || editor != frame.editor) return false
@@ -30,7 +31,7 @@ class AppShareTest {
             edge = maxEdge
             delayed?.await()
             if (!visible || protectedWindow) return null
-            return AppImage(1,120,320,now,"image", editor = editor)
+            return AppImage(1,120,320,now,"image", editor = editor, overlays = overlays)
         }
         override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
             if (!independent) assertEquals("my.app",pkg)
@@ -107,6 +108,19 @@ class AppShareTest {
         permission.stop()
         assertTrue(runCatching { send("frame") }.isFailure)
     }
+    @Test fun previousFrameIsNotRetainedAcrossCompanionMovement() = runBlocking {
+        windows.overlays = listOf(OverlayStamp(7,10,20,40,50,2))
+        open()
+        val old = base.getString("frame")
+        now += 550
+        windows.overlays = listOf(OverlayStamp(7,15,20,45,50,2))
+        val next = send("frame").getString("frame")
+        base.put("frame", old)
+        assertTrue(runCatching { send("input") }.isFailure)
+        base.put("frame", next)
+        assertTrue(send("input").getBoolean("accepted"))
+    }
+
     @Test fun separateApprovalAndFrameOwnership() = runBlocking {
         val other = PeerGrants.Device(PeerWire.token(),"other",now).also { grants.devices[it.handle]=it }
         assertTrue(runCatching { permission.execute(request("list",other),grants) {} }.isFailure)
