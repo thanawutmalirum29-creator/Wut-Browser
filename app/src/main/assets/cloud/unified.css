@@ -84,3 +84,6 @@ main:focus-visible { box-shadow:inset 0 0 0 2px #abaaff }
 #retry { background:#52f2ca; color:#04231e; font-weight:700 }
 #smart-stream #stream-metrics { border-left:3px solid #74dfff }
 button:focus-visible,select:focus-visible { outline:2px solid #52f2ca; outline-offset:-2px }
+
+#quick-quality { color:#03251e; background:#52f2ca; font-weight:700; min-height:44px; font-variant-numeric:tabular-nums }
+#boost-stream { color:#03251e; background:#52f2ca; font-weight:700 }

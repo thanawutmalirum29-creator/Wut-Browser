@@ -52,6 +52,7 @@ internal class AppShare(
             revision++
             frames = emptyList()
         }
+        private val maxFps get() = if (native) 10 else 3
         private var nextCapture = 0L
         private var capturing = false
         suspend fun dispatch(pkg: String, action: String, body: JSONObject, req: PeerGrants.Request, grants: PeerGrants): JSONObject {
@@ -62,7 +63,7 @@ internal class AppShare(
                 selected = pkg
                 stream = PeerWire.token()
                 streamUntil = minOf(expires, now() + 90_000)
-                return JSONObject().put("stream", stream).put("maxEdge",960)
+                return JSONObject().put("stream", stream).put("maxEdge",960).put("maxFps",maxFps)
             }
             require(selected == pkg && body.getString("stream") == stream)
             if (action == "leave") {
@@ -91,12 +92,18 @@ internal class AppShare(
             require(action == "frame")
             val maxEdge = if (body.has("maxEdge")) body.get("maxEdge") as Int else 960
             require(maxEdge in listOf(144,240,360,480,720,960))
-            if (capturing || now() < nextCapture) return JSONObject().put("state","wait")
+            // Older clients retain the original 2 FPS ceiling. Only an approved
+            // stream can request a faster rate; Android window capture has a
+            // stricter minimum interval than independent native surfaces.
+            val fps = if (body.has("fps")) body.get("fps") as Int else 2
+            require(fps in 1..maxFps)
+            if (capturing || now() < nextCapture)
+                return JSONObject().put("state","wait").put("retryMs",(nextCapture-now()).coerceIn(50L,1000L))
             capturing = true
             val current = stream
             val beforeCapture = revision
             try {
-                nextCapture = now() + 500
+                nextCapture = now() + maxOf(if (native) 100L else 350L, (1000L + fps - 1) / fps)
                 val frame = windows.capture(pkg,maxEdge)
                 grants.authorize(req)
                 requireLive()

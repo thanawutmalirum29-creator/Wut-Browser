@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '3483eba62f3127d501effdbf1466b10172f4a81e' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.4] Package WutFlow overlay support for all Stable platforms')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'f832bf4cc864d6c70b2d243cf8cd13d08c5c22c4' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.5] Package focused FPS controls for all Stable platforms')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

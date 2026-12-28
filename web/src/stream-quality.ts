@@ -1,4 +1,5 @@
 import './stream-quality.css';
+import { overlayBounds, watchViewport } from './overlay-bounds';
 
 export type StreamState = {
   siteRequests?:number; sends?:{frames:number;commands:number};
@@ -17,6 +18,7 @@ export interface Stream {
 interface Shell {
   panes():Map<string,HTMLElement>;
   profile():string;
+  focused?():string;
   active():boolean;
   shared(pane:HTMLElement):Stream|undefined;
   name(pane:HTMLElement):string;
@@ -74,18 +76,79 @@ function set(el:HTMLElement,value:string) {
 export function pictureControls(shell:Shell) {
   const address=document.querySelector<HTMLButtonElement>('#live-quality')!;
   const monitor=document.querySelector<HTMLElement>('#monitor-stream')!;
+  const floating=button('',()=>show(active,true));
+  floating.id='focused-quality';
+  floating.hidden=true;
+  floating.setAttribute('aria-haspopup','dialog');
+  document.body.append(floating);
   const key=()=> 'wut.quality.focus.v1.'+shell.profile();
   let profile='', smart=false, active:HTMLElement|undefined, redraw:(()=>void)|undefined;
   const visible=()=>[...shell.panes().values()].filter(p=>!p.hidden).sort((a,b)=>+a.style.order- +b.style.order);
   const stream=(p:HTMLElement):Stream|undefined=>p.dataset.kind==='cloud' ?
     p.querySelector('iframe')?.contentWindow?.wutTab : shell.shared(p);
   const remote=(p:HTMLElement)=>p.dataset.kind==='cloud' || p.dataset.kind==='app';
+  let observedRoom:HTMLElement|undefined;
+  const roomObserver=new MutationObserver(()=>placeFloating());
+  function placeFloating() {
+    if (floating.hidden) return;
+    const area=document.querySelector<HTMLElement>('#workspace-view:not([hidden]) .workspace')?.getBoundingClientRect();
+    const bounds=overlayBounds(visible(),area?.height ? area : undefined);
+    const {left,top,right,bottom}=bounds;
+    const w=floating.offsetWidth, h=floating.offsetHeight;
+    const room=document.querySelector<HTMLElement>('#room-ball');
+    if (room && room!==observedRoom) {
+      roomObserver.disconnect();
+      observedRoom=room;
+      roomObserver.observe(room,{attributes:true,attributeFilter:['style']});
+    }
+    // Reserve the top edge for game controls, and keep the existing quick
+    // actions, tab switcher and pane toolbars tappable as the layout changes.
+    const minY=top+Math.min(64,Math.max(0,(bottom-top-h)/3)), maxY=bottom-h-8;
+    const desired=top+(bottom-top-h)*.52;
+    const boxes=[...document.querySelectorAll('#room-ball,#tab-ball,#scan-now,#address-form,#panes .pane:not([hidden]) .pane-head')]
+      .filter(el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden')
+      .map(el=>el.getBoundingClientRect());
+    // In a dense grid, even a narrow floating badge can cover the centre
+    // of an adjacent game pane. Reserve a small touch area around every
+    // visible surface centre rather than moving the game itself.
+    for (const pane of visible()) {
+      const surface=pane.querySelector('iframe,.app-player > div');
+      const rect=surface?.getBoundingClientRect();
+      if (!rect?.width || !rect.height) continue;
+      const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+      boxes.push(new DOMRect(cx-22,cy-22,44,44));
+    }
+    for (const x of [right-w-8,left+8]) {
+      if (x<left || x+w>right) continue;
+      const blockers=boxes.filter(b=>x+w+6>b.left && x-6<b.right);
+      const candidates=[Math.max(minY,Math.min(maxY,desired)),minY,maxY,
+        ...blockers.flatMap(b=>[b.top-h-8,b.bottom+8])];
+      const free=candidates.filter(y=>y>=minY && y<=maxY &&
+        blockers.every(b=>y+h+6<=b.top || y-6>=b.bottom));
+      if (free.length) {
+        const y=free.sort((a,b)=>Math.abs(a-desired)-Math.abs(b-desired))[0];
+        floating.style.left=Math.round(x)+'px';
+        floating.style.top=Math.round(y)+'px';
+        floating.style.right='auto';
+        floating.style.visibility='';
+        return;
+      }
+    }
+    // Tiny keyboard-reduced viewports can have no safe gap; the original
+    // quality menu remains reachable and the float returns when space opens.
+    floating.style.visibility='hidden';
+  }
+  watchViewport(placeFloating);
+  window.addEventListener('wut-tab-position',placeFloating);
+
   function refresh() {
     if (document.hidden) return;
     if (shell.profile()!==profile) {
       active=undefined; profile=shell.profile(); smart=saved(key())==='1';
     }
     const panes=visible();
+    const focused=shell.focused?.();
+    if (focused) active=panes.find(p=>p.dataset.tabId===focused);
     if (!active || !panes.includes(active)) active=panes[0];
     const selected=active;
     for (const pane of panes) {
@@ -112,6 +175,13 @@ export function pictureControls(shell:Shell) {
       if (on) paint(address);
     }
     address.hidden=!selected || !remote(selected) || !shell.active();
+    floating.hidden=address.hidden;
+    if (!floating.hidden && selected) {
+      const info=stream(selected)?.streamState?.();
+      set(floating,'⚡ '+screen(selected)+'\n'+(info?.fps && info.fps!=='—' ? Number(info.fps).toFixed(1)+' FPS' : tr('Picture','ภาพ')));
+      floating.title=tr('Adjust FPS and resolution for the focused screen only','ปรับ FPS และความละเอียดเฉพาะจอโฟกัส');
+      placeFloating();
+    }
     if (monitor.getClientRects().length) {
       const info=selected && stream(selected)?.streamState?.();
       const actualFps=info?.fps ?? '—';
@@ -129,11 +199,13 @@ export function pictureControls(shell:Shell) {
     active=pane;
     refresh();
   }
-  function show(pane=active ?? visible()[0]) {
+  function show(pane=active ?? visible()[0], focusedOnly=false) {
     if (!pane || !shell.panes().has(pane.dataset.tabId!)) {
       shell.notice(tr('Open a game tab first','เปิดแท็บเกมก่อน')); return;
     }
+    if (document.querySelector('#picture-quality[open]')) return;
     const owner=shell.panes(), anchor=pane;
+    const focusedCurrent=()=>!focusedOnly || active===anchor;
     if (pane.dataset.kind==='cloud' && pane.querySelector('iframe')?.contentDocument?.getElementById('details')?.hidden===false)
       void stream(pane)?.connection?.();
     const candidates=visible().filter(remote);
@@ -156,6 +228,11 @@ export function pictureControls(shell:Shell) {
       <div class="picture-scope"></div>
       <div class="picture-choices" hidden></div>
       <div class="picture-levels"></div>
+      <div class="picture-fps" hidden>
+        <label>${tr('Target FPS · this screen','เป้าหมาย FPS · จอนี้')}<select data-fps></select></label>
+        <button type="button" data-boost>${tr('⚡ Boost stream FPS','⚡ บูสต์ FPS')}</button>
+        <p class="hint">${tr('Actual stream FPS depends on the host and network. This does not change game rendering FPS.','FPS ที่รับจริงขึ้นกับโฮสต์และเครือข่าย ไม่ได้เปลี่ยน FPS ภายในเกม')}</p>
+      </div>
       <p role="status" class="picture-result"></p>
       <div class="picture-preferences"></div>
       <details><summary>${tr('Advanced · this screen','ขั้นสูง · เฉพาะจอนี้')}</summary><section></section></details>`;
@@ -164,6 +241,25 @@ export function pictureControls(shell:Shell) {
     find('[data-dismiss]').onclick=()=>panel.close();
     const scope=find('.picture-scope'), choices=find('.picture-choices'), quality=find('.picture-levels');
     const result=find('.picture-result'), prefs=find('.picture-preferences');
+    const fpsGroup=find('.picture-fps'), rateSelect=find<HTMLSelectElement>('[data-fps]');
+    const boost=find<HTMLButtonElement>('[data-boost]');
+    let rateSignature='';
+    function rateLabel(rate:string) {
+      return rate==='auto' ? tr('Auto','อัตโนมัติ') :
+        (rate.startsWith('s') || rate==='1' ? 'Snapshot · '+rate.replace('s','') : 'WebRTC · '+rate)+' FPS';
+    }
+    function setRate(rate:string) {
+      if (!focusedCurrent() || shell.panes()!==owner || owner.get(anchor.dataset.tabId!)!==anchor || anchor.hidden) return panel.close();
+      if (!stream(anchor)?.changeStream({rate})) set(result,tr('Host busy or unavailable','โฮสต์กำลังทำงานหรือยังปรับไม่ได้'));
+      else set(result,screen(anchor)+' · '+rateLabel(rate));
+      refresh();
+    }
+    rateSelect.onchange=()=>setRate(rateSelect.value);
+    boost.onclick=()=>{
+      const rates=state()?.rates || [];
+      const best=['60','30','24','20','15','10','5','s10','s5','s3','s2','auto','s1','1'].find(v=>rates.includes(v));
+      if (best) setRate(best);
+    };
     const offline=button(tr('Connection details','รายละเอียดการเชื่อมต่อ'),()=>{
       panel.close(); void stream(anchor)?.connection?.();
     });
@@ -176,7 +272,7 @@ export function pictureControls(shell:Shell) {
     const available=(p:HTMLElement)=>p===anchor && mode==='one' || !p.hidden;
     const value=(p:HTMLElement)=>owner.get(p.dataset.tabId!)===p && available(p) ? stream(p)?.streamState?.() : undefined;
     function apply(height:number) {
-      if (shell.panes()!==owner) return panel.close();
+      if (shell.panes()!==owner || !focusedCurrent()) return panel.close();
       const list=targets(), failed:string[]=[];
       for (const p of list) {
         const s=value(p);
@@ -187,7 +283,7 @@ export function pictureControls(shell:Shell) {
       else { panel.close(); shell.notice(message); }
       refresh();
     }
-    if (!local && !anchor.hidden && candidates.length>1) {
+    if (!focusedOnly && !local && !anchor.hidden && candidates.length>1) {
       for (const [id,text] of [['one',tr('This screen','จอนี้')],['all',tr('All visible','ทุกจอที่เห็น')+' ('+candidates.length+')'],['some',tr('Select','เลือกบางจอ')]]) {
         const b=button(text,()=>{ mode=id; choices.hidden=mode!=='some'; result.textContent=''; render(); });
         b.dataset.scope=id; scope.append(b);
@@ -200,7 +296,7 @@ export function pictureControls(shell:Shell) {
         b.dataset.pick=number(p); choices.append(b);
       }
     } else scope.hidden=true;
-    if (!local && !app) {
+    if (!focusedOnly && !local && !app) {
       const focus=button(tr('Prioritize active screen','เน้นจอที่เล่น'),()=>{
         smart=!smart;
         try { localStorage.setItem(key(),smart?'1':'0'); } catch { /* Memory only. */ }
@@ -255,7 +351,7 @@ export function pictureControls(shell:Shell) {
         }));
     }
     function render() {
-      if (shell.panes()!==owner || !owner.has(anchor.dataset.tabId!)) return panel.close();
+      if (shell.panes()!==owner || owner.get(anchor.dataset.tabId!)!==anchor || !focusedCurrent()) return panel.close();
       const s=state();
       find('.picture-readings').hidden=local;
       set(readings[0],s ? heightName(s.requested,s.edge) : '—');
@@ -263,6 +359,15 @@ export function pictureControls(shell:Shell) {
       set(readings[2],s?.fps ?? '—');
       set(find('.picture-status'),local ? tr('Local · this website controls rendering and game FPS.',
         'Local · เว็บไซต์เป็นผู้กำหนดความละเอียดและ FPS ของเกม') : description(s));
+      const rates=s?.rates ?? [];
+      fpsGroup.hidden=local || !s?.online || !rates.length;
+      const rateKey=JSON.stringify(rates);
+      if (rateSignature!==rateKey) {
+        rateSignature=rateKey;
+        rateSelect.replaceChildren(...rates.map(r=>new Option(rateLabel(r),r)));
+      }
+      if (s?.rate && rateSelect.value!==s.rate) rateSelect.value=s.rate;
+      rateSelect.disabled=boost.disabled=!!s?.busy || mode!=='one' || !focusedCurrent();
       const list=targets();
       const states=new Map(candidates.map(p=>[p,value(p)]));
       states.set(anchor,s);
@@ -313,7 +418,7 @@ export function pictureControls(shell:Shell) {
     };
     redraw=render;
     document.body.append(panel);
-    render(); panel.showModal();
+    panel.showModal(); render();
   }
   address.onclick=()=>show();
   monitor.querySelector('button')!.onclick=()=>show();
