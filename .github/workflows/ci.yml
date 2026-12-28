@@ -75,11 +75,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Owner-approved packaging for the 0.6.7 video startup recovery release. Use fresh main builds
+  # Owner-approved packaging for the 0.6.8 full display sharing release. Use fresh main builds
   # without credentials and keep app tests out of this one release.
-  package-067:
-    if: github.event_name == 'push' && github.event.before == '607be4a11d7f9854f90c4d05a12b580ecb5bb8e7' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.7] Package video startup recovery for all Stable platforms')
-    name: package-067-${{ matrix.platform }}
+  package-068:
+    if: github.event_name == 'push' && github.event.before == '37d9d65d2722ecf1df9f8e04b7f9cd397863bdee' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.8] Package full display sharing for all Stable platforms')
+    name: package-068-${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -133,20 +133,20 @@ jobs:
         if: matrix.platform == 'cloud'
         run: |
           mkdir packaged
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.6.7 .
-          docker save wut-cloud-host:0.6.7 | gzip -1 > packaged/wut-cloud-host-0.6.7.docker.tar.gz
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.6.8 .
+          docker save wut-cloud-host:0.6.8 | gzip -1 > packaged/wut-cloud-host-0.6.8.docker.tar.gz
       - name: Bind packages to exact main
         run: python scripts/package_only.py "$PLATFORM"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: package-067-${{ matrix.platform }}-${{ github.run_attempt }}
+          name: package-068-${{ matrix.platform }}-${{ github.run_attempt }}
           path: packaged/
           retention-days: 14
           if-no-files-found: error
           compression-level: 0
 
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '607be4a11d7f9854f90c4d05a12b580ecb5bb8e7' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.7] Package video startup recovery for all Stable platforms')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '37d9d65d2722ecf1df9f8e04b7f9cd397863bdee' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.8] Package full display sharing for all Stable platforms')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -181,7 +181,7 @@ jobs:
 
   desktop:
     name: desktop-${{ matrix.platform }}
-    if: ${{ !(github.event_name == 'push' && github.event.before == '607be4a11d7f9854f90c4d05a12b580ecb5bb8e7' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.7] Package video startup recovery for all Stable platforms')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '37d9d65d2722ecf1df9f8e04b7f9cd397863bdee' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.8] Package full display sharing for all Stable platforms')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     strategy:
