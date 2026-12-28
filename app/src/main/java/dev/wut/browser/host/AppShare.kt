@@ -111,7 +111,7 @@ internal class AppShare(
                     windows.useReceiverKeyboard(pkg, frame.editor)
                 val previous = frames.firstOrNull()?.takeIf {
                     it.window == frame.window && it.width == frame.width && it.height == frame.height &&
-                        it.left == frame.left && it.top == frame.top && now() - it.time in 0..4500
+                        it.left == frame.left && it.top == frame.top && it.overlays == frame.overlays && now() - it.time in 0..4500
                 }
                 frames = listOfNotNull(frame.copy(jpeg = ""), previous)
                 streamUntil = minOf(expires, now() + 90_000)
@@ -180,7 +180,7 @@ internal class AppShare(
 internal data class AppImage(
     val window: Int, val width: Int, val height: Int, val time: Long,
     val jpeg: String, val token: String = PeerWire.token(), val left: Int = 0, val top: Int = 0,
-    val editor: String? = null, val generation: Long = 0
+    val editor: String? = null, val generation: Long = 0, val overlays: List<OverlayStamp> = emptyList()
 )
 
 internal interface AppWindows {

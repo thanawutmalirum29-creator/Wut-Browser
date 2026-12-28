@@ -16,6 +16,9 @@ import dev.wut.browser.MainActivity
 import dev.wut.browser.host.CloudHostService
 import dev.wut.browser.host.launchableApps
 import dev.wut.browser.host.approvedLaunch
+import dev.wut.browser.host.HAY_DAY_PACKAGE
+import dev.wut.browser.host.WUT_FLOW_PACKAGE
+import dev.wut.browser.host.selectSharedApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -81,7 +84,11 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
         }
     }
     if (!choosing) return
-    var selected by remember(available) { mutableStateOf(available.keys.toSet()) }
+    var selected by remember(available, apps.keys) {
+        val existing = available.keys.toSet()
+        mutableStateOf(if (HAY_DAY_PACKAGE in existing && WUT_FLOW_PACKAGE in apps)
+            selectSharedApp(existing,HAY_DAY_PACKAGE,true,apps.keys) else existing)
+    }
     var search by remember { mutableStateOf("") }
     var control by remember { mutableStateOf(currentControl) }
     var typing by remember { mutableStateOf(!sharing || access?.optBoolean("typing") == true) }
@@ -116,12 +123,17 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
                     if (control) Toggle(t("Allow receiver keyboard", "อนุญาตแป้นพิมพ์ฝั่งรับ"), typing) { typing = it }
                     if (!control) Text(t("View only. After sharing, tap Open on this host.","ดูอย่างเดียว หลังให้สิทธิ์แล้วให้กดเปิดแอปบนโฮสต์"))
                     if (sharing) Text(t("The paired device gets your changes without scanning again.","เครื่องที่จับคู่จะเห็นรายการที่บันทึกโดยไม่ต้องสแกนใหม่"))
+                    if (HAY_DAY_PACKAGE in apps && WUT_FLOW_PACKAGE in apps) {
+                        Text(t("Hay Day + WutFlow: selecting Hay Day also selects WutFlow if space is available. Uncheck WutFlow to share the game alone. When W is running over Hay Day, the authorized receiver can see and control it according to your grant.",
+                            "Hay Day + WutFlow: เมื่อเลือก Hay Day จะเลือก WutFlow ให้ด้วยหากมีช่องว่าง ยกเลิกติ๊ก WutFlow เพื่อแชร์เฉพาะเกม เมื่อเปิด W ลอยเหนือเกม เครื่องรับจะเห็นและควบคุมตามสิทธิ์ที่คุณยืนยัน"),
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                     WutTextField(th, search, { search = it }, label = { Text(t("Find game or app","ค้นหาเกมหรือแอป")) }, singleLine = true)
                     for ((pkg,app) in apps.entries.sortedWith(compareBy({ !it.value.game }, { it.value.label }))) {
                         if (!app.label.contains(search,true) && !pkg.contains(search,true)) continue
                         val checked = pkg in selected
                         Row(Modifier.fillMaxWidth().toggleable(checked, enabled = checked || selected.size < 24,
-                            role = Role.Checkbox, onValueChange = { selected = if (it) selected + pkg else selected - pkg })
+                            role = Role.Checkbox, onValueChange = { selected = selectSharedApp(selected, pkg, it, apps.keys) })
                             .padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
                             Checkbox(checked,null)
                             Column(Modifier.padding(start=12.dp)) {
