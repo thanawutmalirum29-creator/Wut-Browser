@@ -3,12 +3,12 @@ import { overlayBounds, watchViewport } from './overlay-bounds';
 
 export type StreamState = {
   siteRequests?:number; sends?:{frames:number;commands:number};
-  online:boolean; serverError?:number; snapshot:boolean; requested:number; target:number; max:number;
+  online:boolean; connected?:boolean; boosted?:boolean; capturedMs?:number; requestMs?:number; serverError?:number; snapshot:boolean; requested:number; target:number; max:number;
   width:number; height:number; fps?:string; sent?:number; rtt?:number; load?:number; busy?:boolean;
   jpeg?:number; encoding?:number; limit?:number; kbps?:number; groupLimit?:number;
   edge?:boolean; rates?:string[]; rate?:string; delivery?:string;
 };
-export type CaptureChange = {height?:number; jpeg?:number; limit?:number; rate?:string};
+export type CaptureChange = {height?:number; jpeg?:number; limit?:number; rate?:string; boost?:boolean};
 export interface Stream {
   streamState(): StreamState|undefined;
   changeStream(value:CaptureChange): boolean;
@@ -40,15 +40,22 @@ export function initialQuality(profile:string):Record<string,string> {
 }
 const number = (pane:HTMLElement)=>pane.dataset.sessionNumber!;
 const screen = (pane:HTMLElement)=>tr('Screen ','จอ ')+number(pane);
-const supported = (s?:StreamState)=>!!s?.online && (!s.edge || !!s.max);
+const supported = (s?:StreamState)=>!!(s?.online || s?.edge && s.connected) && (!s?.edge || !!s.max);
 const actual = (s?:StreamState)=>s?.online && s.height ?
   (s.edge ? Math.max(s.width,s.height)+' px' : s.height+'p') : '—';
 const received = (s?:StreamState)=>s?.online && s.height ? s.width+' × '+s.height+' px' : '—';
 const heightName = (n:number,edge?:boolean)=>edge && n ? n+' px' : label(n);
 const description = (s?:StreamState)=>{
+  if (s?.edge && (s.online || s.connected)) {
+    const status=[tr('Android app · longest side','แอป Android · ด้านยาว')+
+      (s.max ? ' ≤ '+s.max+' px' : tr(' · Update host to adjust',' · อัปเดตโฮสต์เพื่อปรับภาพ'))];
+    if (s.target) status.push(tr('Target','เป้าหมาย')+' '+s.target+' px');
+    if (s.capturedMs!==undefined) status.push(tr('Host capture','จับภาพฝั่งโฮสต์')+' '+Math.round(s.capturedMs)+' ms');
+    if (s.requestMs!==undefined) status.push(tr('Frame request','คำขอเฟรมรวม')+' '+Math.round(s.requestMs)+' ms');
+    if (!s.online) status.push(tr('Waiting for a new frame; settings retained','รอเฟรมใหม่ · คงการตั้งค่าเดิม'));
+    return status.join(' · ');
+  }
   if (!s?.online) return tr('Waiting for the host','กำลังรอภาพจากโฮสต์');
-  if (s.edge) return tr('Android app · longest side','แอป Android · ด้านยาว')+
-    (s.max ? ' ≤ '+s.max+' px' : tr(' · Update host to adjust',' · อัปเดตโฮสต์เพื่อปรับภาพ'));
   const limit = s.kbps || s.limit || s.groupLimit;
   const status = [s.snapshot ? 'Snapshot' : 'WebRTC'];
   if (s.sends) status.push(tr('To host · 60 s · frames/status ','ไปโฮสต์ · 60 วิ · ภาพและสถานะ ')+s.sends.frames+
@@ -248,17 +255,17 @@ export function pictureControls(shell:Shell) {
       return rate==='auto' ? tr('Auto','อัตโนมัติ') :
         (rate.startsWith('s') || rate==='1' ? 'Snapshot · '+rate.replace('s','') : 'WebRTC · '+rate)+' FPS';
     }
-    function setRate(rate:string) {
+    function setRate(rate:string,boost=false) {
       if (!focusedCurrent() || shell.panes()!==owner || owner.get(anchor.dataset.tabId!)!==anchor || anchor.hidden) return panel.close();
-      if (!stream(anchor)?.changeStream({rate})) set(result,tr('Host busy or unavailable','โฮสต์กำลังทำงานหรือยังปรับไม่ได้'));
+      if (!stream(anchor)?.changeStream({rate,boost})) set(result,tr('Host busy or unavailable','โฮสต์กำลังทำงานหรือยังปรับไม่ได้'));
       else set(result,screen(anchor)+' · '+rateLabel(rate));
       refresh();
     }
     rateSelect.onchange=()=>setRate(rateSelect.value);
     boost.onclick=()=>{
       const rates=state()?.rates || [];
-      const best=['60','30','24','20','15','10','5','s10','s5','s3','s2','auto','s1','1'].find(v=>rates.includes(v));
-      if (best) setRate(best);
+      const best=['60','30','24','20','15','s15','10','s10','5','s5','s3','s2','auto','s1','1'].find(v=>rates.includes(v));
+      if (best) setRate(best,true);
     };
     const offline=button(tr('Connection details','รายละเอียดการเชื่อมต่อ'),()=>{
       panel.close(); void stream(anchor)?.connection?.();
@@ -280,6 +287,7 @@ export function pictureControls(shell:Shell) {
       }
       const message=heightName(height,list.every(p=>p.dataset.kind==='app'))+' · '+(list.length-failed.length)+'/'+list.length+tr(' screens',' จอ');
       if (failed.length) set(result,message+tr(' · Unavailable ',' · ยังปรับไม่ได้ จอ ')+failed.join(', '));
+      else if (focusedOnly) set(result,message);
       else { panel.close(); shell.notice(message); }
       refresh();
     }
@@ -360,7 +368,7 @@ export function pictureControls(shell:Shell) {
       set(find('.picture-status'),local ? tr('Local · this website controls rendering and game FPS.',
         'Local · เว็บไซต์เป็นผู้กำหนดความละเอียดและ FPS ของเกม') : description(s));
       const rates=s?.rates ?? [];
-      fpsGroup.hidden=local || !s?.online || !rates.length;
+      fpsGroup.hidden=local || !(s?.online || s?.edge && s.connected) || !rates.length;
       const rateKey=JSON.stringify(rates);
       if (rateSignature!==rateKey) {
         rateSignature=rateKey;
@@ -368,6 +376,7 @@ export function pictureControls(shell:Shell) {
       }
       if (s?.rate && rateSelect.value!==s.rate) rateSelect.value=s.rate;
       rateSelect.disabled=boost.disabled=!!s?.busy || mode!=='one' || !focusedCurrent();
+      if (app) boost.setAttribute('aria-pressed',String(!!s?.boosted));
       const list=targets();
       const states=new Map(candidates.map(p=>[p,value(p)]));
       states.set(anchor,s);

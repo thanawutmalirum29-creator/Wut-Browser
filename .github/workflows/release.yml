@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.6.5' || inputs.tag }}
+  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.6.6' || inputs.tag }}
   RELEASE_CHANNEL: stable
   WUT_PACKAGE_065: ${{ github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.6.5] Package focused FPS controls for all Stable platforms') && 'yes' || 'no' }}
   EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
@@ -44,7 +44,7 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_sha == github.sha &&
-       startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.6.5] ')))
+       startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.6.6] ')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

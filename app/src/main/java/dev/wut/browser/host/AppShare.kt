@@ -52,7 +52,11 @@ internal class AppShare(
             revision++
             frames = emptyList()
         }
-        private val maxFps get() = if (native) 10 else 3
+        // Older receivers know only the 10 FPS independent-window cap.
+        // The newer independent JPEG source can request its actual 15 FPS
+        // ceiling without imposing an arbitrary lower limit.
+        private var maxFps = if (native) 10 else 3
+        private var maxEdgeLimit = 960
         private var nextCapture = 0L
         private var capturing = false
         suspend fun dispatch(pkg: String, action: String, body: JSONObject, req: PeerGrants.Request, grants: PeerGrants): JSONObject {
@@ -61,9 +65,11 @@ internal class AppShare(
                 stream = null
                 if (control) windows.open(pkg)
                 selected = pkg
+                maxFps = if (native) (if (body.optBoolean("performanceV2")) 15 else 10) else 3
+                maxEdgeLimit = if (native && body.optBoolean("performanceV2")) 720 else 960
                 stream = PeerWire.token()
                 streamUntil = minOf(expires, now() + 90_000)
-                return JSONObject().put("stream", stream).put("maxEdge",960).put("maxFps",maxFps)
+                return JSONObject().put("stream", stream).put("maxEdge",maxEdgeLimit).put("maxFps",maxFps)
             }
             require(selected == pkg && body.getString("stream") == stream)
             if (action == "leave") {
@@ -90,8 +96,8 @@ internal class AppShare(
                 return JSONObject().put("accepted", windows.act(pkg,frame,touch))
             }
             require(action == "frame")
-            val maxEdge = if (body.has("maxEdge")) body.get("maxEdge") as Int else 960
-            require(maxEdge in listOf(144,240,360,480,720,960))
+            val maxEdge = if (body.has("maxEdge")) body.get("maxEdge") as Int else maxEdgeLimit
+            require(maxEdge in listOf(144,240,360,480,720,960) && maxEdge <= maxEdgeLimit)
             // Older clients retain the original 2 FPS ceiling. Only an approved
             // stream can request a faster rate; Android window capture has a
             // stricter minimum interval than independent native surfaces.
@@ -103,13 +109,22 @@ internal class AppShare(
             val current = stream
             val beforeCapture = revision
             try {
-                nextCapture = now() + maxOf(if (native) 100L else 350L, (1000L + fps - 1) / fps)
+                nextCapture = now() + maxOf(if (native) 67L else 334L, (1000L + fps - 1) / fps)
+                val began = now()
                 val frame = windows.capture(pkg,maxEdge)
+                val captureMs = (now()-began).coerceIn(0L,4500L)
                 grants.authorize(req)
                 requireLive()
                 require(current == stream)
                 if (frame == null) {
                     invalidate()
+                    // A rate-limited or temporarily unstable but still approved
+                    // window is not a hidden/protected window. The receiver may
+                    // show its last authorized image until its original expiry,
+                    // but the old frame token must not authorize a new touch.
+                    if (windows.captureTemporary && !windows.protectedWindow)
+                        return JSONObject().put("state","wait").put("reason","capture-busy")
+                            .put("retryMs",(nextCapture-now()).coerceIn(100L,500L)).put("captureMs",captureMs)
                     return JSONObject().put("state","hidden")
                         .put("reason", if (windows.protectedWindow) "protected" else "background")
                 }
@@ -123,7 +138,7 @@ internal class AppShare(
                 frames = listOfNotNull(frame.copy(jpeg = ""), previous)
                 streamUntil = minOf(expires, now() + 90_000)
                 return JSONObject().put("state","ready").put("jpeg",frame.jpeg).put("frame",frame.token)
-                    .put("editor", frame.editor?.takeIf { control })
+                    .put("editor", frame.editor?.takeIf { control }).put("captureMs", captureMs)
             } finally { capturing = false }
         }
     }
@@ -197,6 +212,7 @@ internal interface AppWindows {
     suspend fun write(pkg: String, frame: AppImage, text: String): Boolean = false
     val ready: Boolean
     val protectedWindow: Boolean get() = false
+    val captureTemporary: Boolean get() = false
     fun open(pkg: String)
     suspend fun capture(pkg: String, maxEdge: Int): AppImage?
     suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean
