@@ -14,6 +14,10 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ไฟล์ `scripts/android_versions.py` ตรวจรุ่นใหม่กับฐานก่อนประกอบแพ็กเกจ ทดสอบกฎด้วย `python3 scripts/test_android_versions.py` และปรับเลขรุ่นในแอป ไฟล์แพ็กเกจและขั้นเผยแพร่ให้ตรงกัน
 
+## 0.6.4 · หน้าต่างลอย WutFlow คู่กับ Hay Day
+
+เจ้าของอนุมัติเฉพาะรุ่นนี้ให้ข้ามการทดสอบและสร้างแพ็กเกจทันทีจาก main ต่อจาก `3483eba62f3127d501effdbf1466b10172f4a81e` ด้วยหัวข้อ `[publish-stable-v0.6.4] Package WutFlow overlay support for all Stable platforms` ใช้ code 40 และฐาน 0.6.3 (39) ทุกแพลตฟอร์ม บันทึก tests, signedUpgrade และ cloudEndurance เป็น not_run; คงการตรวจ SHA-256, ลายเซ็นเดิม, ข้อมูลแพตช์, แพ็กเกจสาธารณะ และเว็บหลักตามเดิม ยังไม่ยืนยัน W บน Redfinger จริง
+
 ## 0.6.3 · คงผังหลายจอและแสดงเหตุการณ์เครือข่ายรายจอ
 
 เจ้าของขอแพ็กและลงนามโดยข้ามการทดสอบทั้งหมด รวมการติดตั้งทับและ Cloud Play เฉพาะ Stable 0.6.3 (39) ที่มาจาก main ต่อจาก `c095e5485dce03a3480453316ef0e00b8ddf1475` และตรงชื่อคอมมิตใน `scripts/package_only.py` ใช้รูปแบบเดียวกับรุ่น 0.6.2 และบันทึก `tests`, `signedUpgrade`, `cloudEndurance` เป็น `not_run` ผลก่อนคำขอนี้เก็บไว้ในงานเดิม
