@@ -3,7 +3,7 @@ import { overlayBounds, watchViewport } from './overlay-bounds';
 
 export type StreamState = {
   siteRequests?:number; sends?:{frames:number;commands:number};
-  online:boolean; connected?:boolean; transport?:string; videoTargetFps?:number; boosted?:boolean; capturedMs?:number; requestMs?:number; serverError?:number; snapshot:boolean; requested:number; target:number; max:number;
+  online:boolean; connected?:boolean; transport?:string; videoTargetFps?:number; videoStatus?:string; boosted?:boolean; capturedMs?:number; requestMs?:number; serverError?:number; snapshot:boolean; requested:number; target:number; max:number;
   width:number; height:number; fps?:string; sent?:number; rtt?:number; load?:number; busy?:boolean;
   jpeg?:number; encoding?:number; limit?:number; kbps?:number; groupLimit?:number;
   edge?:boolean; rates?:string[]; rate?:string; delivery?:string;
@@ -50,6 +50,28 @@ const description = (s?:StreamState)=>{
   if (s?.edge && (s.online || s.connected)) {
     const status=[tr('Android app · longest side','แอป Android · ด้านยาว')+
       (s.max ? ' ≤ '+s.max+' px' : tr(' · Update host to adjust',' · อัปเดตโฮสต์เพื่อปรับภาพ'))];
+    const reasons:Record<string,[string,string]>={
+      "not-started":["Host video not started","โฮสต์ยังไม่ได้เริ่มวิดีโอ"],
+      "starting":["Waiting for video","กำลังรอวิดีโอ"],
+      "encoder-start":["Host encoder failed to start","ตัวเข้ารหัสฝั่งโฮสต์เริ่มไม่สำเร็จ"],
+      "encoder-error":["Host encoder failed","ตัวเข้ารหัสฝั่งโฮสต์ขัดข้อง"],
+      "encoder-reconfigure":["Host could not change video quality","โฮสต์ปรับคุณภาพวิดีโอไม่ได้"],
+      "display-size":["Display size unsupported","ขนาดหน้าจอไม่รองรับ"],
+      "projection-ended":["Android ended capture","Android หยุดแชร์หน้าจอ"],
+      "projection-hidden":["Capture not visible","หน้าจอที่แชร์ไม่ปรากฏ"],
+      "receiver-unsupported":["Receiver lacks video decoder","เบราว์เซอร์รับวิดีโอไม่รองรับ"],
+      "decoder-config":["Receiver rejected H.264","ตัวถอดรหัสฝั่งรับไม่รองรับ H.264 ที่ส่งมา"],
+      "video-timeout":["No video frames received","ไม่ได้รับเฟรมวิดีโอ"],
+      "video-disconnected":["Video connection ended","การเชื่อมต่อวิดีโอหยุด"],
+      "receiver-stopped":["Receiver stopped video","ฝั่งรับหยุดวิดีโอ"],
+      "receiver-reopened":["Receiver reopened game","ฝั่งรับเปิดเกมใหม่"],
+      "viewer-idle":["Viewer idle","ฝั่งรับไม่ได้ใช้งาน"],
+      "game-hidden":["Approved game not foreground","เกมที่อนุญาตไม่ได้อยู่ด้านหน้า"],
+      "permission-ended":["Sharing permission ended","สิทธิ์แชร์สิ้นสุด"],
+      "session-limit":["Video duration limit reached","ครบเวลาสตรีม"]
+    };
+    status.unshift(tr("Snapshots","ภาพนิ่ง"));
+    if(s.videoStatus&&reasons[s.videoStatus])status.push(tr(...reasons[s.videoStatus]));
     if (s.target) status.push(tr('Target','เป้าหมาย')+' '+s.target+' px');
     if (s.capturedMs!==undefined) status.push(tr('Host capture','จับภาพฝั่งโฮสต์')+' '+Math.round(s.capturedMs)+' ms');
     if (s.requestMs!==undefined) status.push(tr('Frame request','คำขอเฟรมรวม')+' '+Math.round(s.requestMs)+' ms');

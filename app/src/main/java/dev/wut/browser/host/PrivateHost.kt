@@ -92,6 +92,8 @@ internal class PrivateHost(
         return sharing[handle]?.attachVideo(pkg,feed)==true
     }
 
+    fun noteVideoStatus(handle:String,reason:String){sharing[handle]?.noteVideoStatus(reason)}
+
     fun stopVideo(handle:String?=null){
         if(handle==null)sharing.values.forEach { it.stopVideo() }
         else sharing[handle]?.stopVideo()
@@ -433,6 +435,7 @@ internal class PrivateHost(
                         .put("requestedApp", live?.requestedApp)
                         .put("videoTarget",live?.videoTarget)
                         .put("videoActive",live?.videoActive==true)
+                        .put("videoStatus",live?.videoStatus)
                         .put("appMode", live?.mode ?: if (grant?.control == true) "control" else "view")
                         .put("rememberApps", grant != null))
                 }
