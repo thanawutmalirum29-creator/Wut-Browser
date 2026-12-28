@@ -1,4 +1,5 @@
 import './stream-quality.css';
+import { overlayBounds, watchViewport } from './overlay-bounds';
 
 export type StreamState = {
   siteRequests?:number; sends?:{frames:number;commands:number};
@@ -86,6 +87,60 @@ export function pictureControls(shell:Shell) {
   const stream=(p:HTMLElement):Stream|undefined=>p.dataset.kind==='cloud' ?
     p.querySelector('iframe')?.contentWindow?.wutTab : shell.shared(p);
   const remote=(p:HTMLElement)=>p.dataset.kind==='cloud' || p.dataset.kind==='app';
+  let observedRoom:HTMLElement|undefined;
+  const roomObserver=new MutationObserver(()=>placeFloating());
+  function placeFloating() {
+    if (floating.hidden) return;
+    const area=document.querySelector<HTMLElement>('#workspace-view:not([hidden]) .workspace')?.getBoundingClientRect();
+    const bounds=overlayBounds(visible(),area?.height ? area : undefined);
+    const {left,top,right,bottom}=bounds;
+    const w=floating.offsetWidth, h=floating.offsetHeight;
+    const room=document.querySelector<HTMLElement>('#room-ball');
+    if (room && room!==observedRoom) {
+      roomObserver.disconnect();
+      observedRoom=room;
+      roomObserver.observe(room,{attributes:true,attributeFilter:['style']});
+    }
+    // Reserve the top edge for game controls, and keep the existing quick
+    // actions, tab switcher and pane toolbars tappable as the layout changes.
+    const minY=top+Math.min(64,Math.max(0,(bottom-top-h)/3)), maxY=bottom-h-8;
+    const desired=top+(bottom-top-h)*.52;
+    const boxes=[...document.querySelectorAll('#room-ball,#tab-ball,#scan-now,#address-form,#panes .pane:not([hidden]) .pane-head')]
+      .filter(el=>el.getClientRects().length && getComputedStyle(el).visibility!=='hidden')
+      .map(el=>el.getBoundingClientRect());
+    // In a dense grid, even a narrow floating badge can cover the centre
+    // of an adjacent game pane. Reserve a small touch area around every
+    // visible surface centre rather than moving the game itself.
+    for (const pane of visible()) {
+      const surface=pane.querySelector('iframe,.app-player > div');
+      const rect=surface?.getBoundingClientRect();
+      if (!rect?.width || !rect.height) continue;
+      const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+      boxes.push(new DOMRect(cx-22,cy-22,44,44));
+    }
+    for (const x of [right-w-8,left+8]) {
+      if (x<left || x+w>right) continue;
+      const blockers=boxes.filter(b=>x+w+6>b.left && x-6<b.right);
+      const candidates=[Math.max(minY,Math.min(maxY,desired)),minY,maxY,
+        ...blockers.flatMap(b=>[b.top-h-8,b.bottom+8])];
+      const free=candidates.filter(y=>y>=minY && y<=maxY &&
+        blockers.every(b=>y+h+6<=b.top || y-6>=b.bottom));
+      if (free.length) {
+        const y=free.sort((a,b)=>Math.abs(a-desired)-Math.abs(b-desired))[0];
+        floating.style.left=Math.round(x)+'px';
+        floating.style.top=Math.round(y)+'px';
+        floating.style.right='auto';
+        floating.style.visibility='';
+        return;
+      }
+    }
+    // Tiny keyboard-reduced viewports can have no safe gap; the original
+    // quality menu remains reachable and the float returns when space opens.
+    floating.style.visibility='hidden';
+  }
+  watchViewport(placeFloating);
+  window.addEventListener('wut-tab-position',placeFloating);
+
   function refresh() {
     if (document.hidden) return;
     if (shell.profile()!==profile) {
@@ -123,8 +178,9 @@ export function pictureControls(shell:Shell) {
     floating.hidden=address.hidden;
     if (!floating.hidden && selected) {
       const info=stream(selected)?.streamState?.();
-      set(floating,'⚡ '+screen(selected)+' · '+(info?.fps && info.fps!=='—' ? info.fps+' FPS' : tr('Picture','ภาพ')));
+      set(floating,'⚡ '+screen(selected)+'\n'+(info?.fps && info.fps!=='—' ? Number(info.fps).toFixed(1)+' FPS' : tr('Picture','ภาพ')));
       floating.title=tr('Adjust FPS and resolution for the focused screen only','ปรับ FPS และความละเอียดเฉพาะจอโฟกัส');
+      placeFloating();
     }
     if (monitor.getClientRects().length) {
       const info=selected && stream(selected)?.streamState?.();

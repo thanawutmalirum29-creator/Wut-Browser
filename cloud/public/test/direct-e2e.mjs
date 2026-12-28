@@ -322,6 +322,9 @@ try {
   const box = await first.locator('main').boundingBox()
   const gesture = (type, x, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints:
     y == null ? [] : [{ x: box.x + box.width * x, y: box.y + box.height * y }] })
+  assert.ok(await page.evaluate(({x,y})=>!document.elementFromPoint(x,y)?.closest('#focused-quality'),
+    {x:box.x+box.width*.98,y:box.y+box.height*.025}),
+    'floating picture controls must leave the former keyboard corner clear')
   await gesture('touchStart', .98, .025)
   await gesture('touchEnd')
   await wait(() => game.evaluate(() => presses.length === 6 && taps === 3), 'former keyboard area is interactive')
