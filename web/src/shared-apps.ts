@@ -29,7 +29,7 @@ export async function listApps(peer: AppHost, send: Send) {
 }
 
 export function appButton(peer: AppHost, mode: string, send: Send, play: (tab:GameTab)=>void, playAll: (tabs:GameTab[])=>void) {
-  const entry = button(tr('Play host apps','เล่นแอปบนโฮสต์'), show);
+  const entry = button(tr('Choose phone sharing','เลือกการแชร์หน้าจอโฮสต์'), show);
   entry.className = 'primary app-entry';
   function show() {
     const dialog = document.createElement('dialog');
@@ -50,8 +50,8 @@ export function appButton(peer: AppHost, mode: string, send: Send, play: (tab:Ga
     empty.hidden = true;
     function filter() {
       const query = search.value.trim().toLowerCase();
-      for (const b of list.querySelectorAll('button')) b.hidden = !b.textContent?.toLowerCase().includes(query);
-      empty.hidden = !!list.querySelector('button:not([hidden])');
+      for (const b of list.querySelectorAll<HTMLButtonElement>('button[data-app-choice]')) b.hidden = !b.textContent?.toLowerCase().includes(query);
+      empty.hidden = !query || !!list.querySelector('button[data-app-choice]:not([hidden])');
     }
     search.oninput = filter;
     dialog.append(bar, message, search, empty, list);
@@ -73,20 +73,35 @@ export function appButton(peer: AppHost, mode: string, send: Send, play: (tab:Ga
         const next = JSON.stringify(rows);
         if (previous === next) return;
         previous = next;
-        message.textContent = rows[0].control ? tr('Choose a game to open in a tab.','เลือกเกมเพื่อเปิดในแท็บ')
-          : tr('View only. The owner must open the app first.','ดูอย่างเดียว เจ้าของต้องเปิดแอปก่อน');
+        message.textContent = tr('Choose a sharing scope. Access is granted by the phone owner.','เลือกขอบเขตที่จะแชร์ สิทธิ์ขึ้นอยู่กับเจ้าของโทรศัพท์');
         search.hidden = rows.length <= 4;
         if (search.hidden) search.value = '';
-        list.replaceChildren(...rows.map(({tab})=>button(tab.name,()=>{ dialog.close(); play(tab); })));
-        if (rows.length>1 && rows.every(r=>r.tab.independent)) list.prepend(button(
-          tr('Open all screens','เปิดทุกจอ'),()=>{ dialog.close(); playAll(rows.map(row=>row.tab)); }));
+        const full=rows.filter(r=>r.tab.fullDisplay), apps=rows.filter(r=>!r.tab.fullDisplay);
+        const scope=(title:string, choices:typeof rows, unavailable:string)=>{
+          const heading=document.createElement('h3');heading.textContent=title;list.append(heading);
+          if(!choices.length){const hint=document.createElement('p');hint.textContent=unavailable;list.append(hint);return;}
+          for(const {tab,control} of choices){
+            const label=tab.fullDisplay
+              ? tr('Open entire phone','เปิดทั้งโทรศัพท์')+' · '+(tab.fullMode==='video'?'H.264':'JPEG')
+              : tab.name;
+            const choice=button(label+' · '+(control?tr('Control allowed','อนุญาตควบคุม'):tr('View only','ดูอย่างเดียว')),()=>{dialog.close();play(tab);});
+            choice.dataset.appChoice='true';list.append(choice);
+          }
+        };
+        list.replaceChildren();
+        scope(tr('Entire phone display','แชร์ทั้งโทรศัพท์'),full,tr('Not authorized: ask the owner to start full-display sharing on Android.','ยังไม่เปิดสิทธิ์ ให้เจ้าของเปิดแชร์ทั้งโทรศัพท์ใน Android'));
+        scope(tr('Selected apps only','แชร์เฉพาะแอป'),apps,tr('No individual apps currently shared.','ยังไม่มีแอปที่เปิดแชร์แยก'));
+        if(apps.length>1 && apps.every(r=>r.tab.independent)) list.append(button(
+          tr('Open all screens','เปิดทุกจอ'),()=>{dialog.close();playAll(apps.map(r=>r.tab));}));
         filter();
       } catch {
         previous = '';
         search.hidden = empty.hidden = true;
         message.textContent = tr('Waiting for access. On Android, share games with the paired device above. This list updates automatically.',
           'รอสิทธิ์จากโฮสต์ ให้เจ้าของเลือกเกมให้เครื่องรหัสด้านบนใน “อุปกรณ์ที่จับคู่” รายการจะอัปเดตเอง');
-        list.replaceChildren(retry);
+        const heading=document.createElement('h3');heading.textContent=tr('Entire phone display','แชร์ทั้งโทรศัพท์');
+        const hint=document.createElement('p');hint.textContent=tr('Waiting for the owner to authorize full-display or selected-app sharing.','รอเจ้าของอนุญาตแชร์ทั้งโทรศัพท์หรือแชร์เฉพาะแอป');
+        list.replaceChildren(heading,hint,retry);
       } finally {
         pending = false;
         if (dialog.open && !document.hidden) timer = window.setTimeout(load,3000);
@@ -140,6 +155,10 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   const player = document.createElement('section');
   player.className = 'app-player';
   const bar = document.createElement('header'), message = document.createElement('span');
+  const scopeBadge=document.createElement('b');scopeBadge.className='app-scope';
+  scopeBadge.textContent=tab.fullDisplay?tr('Entire phone','ทั้งโทรศัพท์'):tr('Single app','เฉพาะแอป');
+  const permissionBadge=document.createElement('b');permissionBadge.className='app-permission';
+  permissionBadge.textContent=tr('Checking permission','ตรวจสิทธิ์');
   const transport = document.createElement('b');transport.className='app-transport';transport.textContent='—';
   message.setAttribute('role','status');
   const stage = document.createElement('div');
@@ -172,7 +191,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   const homeButton=button('Home',()=>void navigate('home'));
   const backButton=button(tr('Back','ย้อนกลับ'),()=>void navigate('back'));
   homeButton.hidden=backButton.hidden=true;
-  bar.append(transport,message,homeButton,backButton,more,keyboard,retry,back);
+  bar.append(scopeBadge,permissionBadge,transport,message,homeButton,backButton,more,keyboard,retry,back);
   if (/wolvesville/i.test(tab.name)) bar.append(button(tr('Play Wolvesville in a new web tab on this host','เล่น Wolvesville ในแท็บเว็บใหม่บนโฮสต์นี้'),wolves));
   bar.append(button(tr('Close tab','ปิดแท็บ'),()=>pane.querySelector<HTMLButtonElement>('[data-close-pane]')!.click()));
   stage.append(img,canvas,resume);
@@ -396,6 +415,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   }
   function unavailable() {
     clear();
+    permissionBadge.textContent=tr('Disconnected','ไม่เชื่อมต่อ');
     retry.hidden = false;
     resume.hidden = false;
     message.textContent = tr('Check the host connection and game access.','ตรวจการเชื่อมต่อและสิทธิ์เกมบนโฮสต์');
@@ -420,6 +440,8 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       if (rate > (maxFps || 2)) rate = 0;
       binding = {app,lease,stream};
       control = row.control;
+      scopeBadge.textContent=tab.fullDisplay?tr('Entire phone','ทั้งโทรศัพท์'):tr('Single app','เฉพาะแอป');
+      permissionBadge.textContent=control?tr('Control allowed','อนุญาตควบคุม'):tr('View only','ดูอย่างเดียว');
       homeButton.hidden=backButton.hidden=!(tab.fullDisplay&&control);
       retries=0;void refresh(n,false);
     } catch { if (current(n)) unavailable(); }
@@ -430,6 +452,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     snapshotOnly=false;rejectedVideoGrant="";failedVideoStatus="";
     leave(); binding = undefined;
     retry.hidden = resume.hidden = true;
+    permissionBadge.textContent=tr('Checking permission','ตรวจสิทธิ์');
     message.textContent = tr('Connecting…','กำลังเชื่อมต่อ…');
     void connect(epoch);
   }
@@ -476,7 +499,10 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
           expires = window.setTimeout(()=>expirePicture(n),until-performance.now());
         }
       } else if (next.state==='wait') {
-        if (next.reason==='capture-busy') {
+        if(next.reason==='display-private'||next.reason==='projection-ended'){
+          clear();modeLabel('waiting');
+          message.textContent=tr('Private or system screen. Open a normal app on the phone.','หน้าจอส่วนตัว/ระบบ ให้เจ้าของเปิดแอปทั่วไป');
+        } else if (next.reason==='capture-busy') {
           // Keep the last authorized picture until its existing expiry. Do
           // not keep a stale input token or mislabel a temporary capture wait
           // as an app-switch/reconnect. A real hidden/protected reply clears it.

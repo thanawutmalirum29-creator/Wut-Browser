@@ -430,6 +430,13 @@ jobs:
       - name: Check local touch keyboard with a stopped origin
         if: matrix.engine == 'chromium' || matrix.engine == 'webkit'
         run: node tests/keyboard.mjs "${{ matrix.engine }}"
+      - name: Install synthetic AVC fixture encoder
+        if: matrix.engine == 'chromium'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
       - name: Verify authorized full-display receiver and AVC fallback
         if: matrix.engine == 'chromium'
         env:

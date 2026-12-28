@@ -240,7 +240,8 @@ private data class FullDisplayChoice(val mode:String,val edge:Int,val fps:Int,va
 @Composable
 private fun FullDisplaySharing(activity:MainActivity,th:Boolean,handle:String,details:JSONObject){
     fun t(en:String,thai:String)=if(th)thai else en
-    val active=details.optJSONObject("appAccess")?.optJSONObject(handle)?.optBoolean("fullDisplay")==true
+    val access=details.optJSONObject("appAccess")?.optJSONObject(handle)
+    val active=access?.optBoolean("fullDisplay")==true
     val enabled=details.optBoolean("appService")
     var open by remember(handle){mutableStateOf(false)}
     var mode by remember(handle){mutableStateOf("video")}
@@ -261,12 +262,16 @@ private fun FullDisplaySharing(activity:MainActivity,th:Boolean,handle:String,de
     HorizontalDivider(Modifier.padding(vertical=4.dp))
     Text(t("Share phone display","แชร์ทั้งหน้าจอโทรศัพท์"),style=MaterialTheme.typography.titleSmall)
     if(active){
-        Text(t("Temporary display session · open a normal app or launcher. Stop anytime.","กำลังแชร์ทั้งจอชั่วคราว · เปิดแอปทั่วไปหรือหน้าจอหลัก หยุดได้ทุกเวลา"),color=MaterialTheme.colorScheme.primary)
+        val transport=if(access?.optString("fullMode")=="video")"H.264" else "JPEG"
+        val permission=if(access?.optString("appMode")=="control")t("Control allowed","อนุญาตควบคุม") else t("View only","ดูอย่างเดียว")
+        Text(t("Entire phone display","แชร์ทั้งโทรศัพท์")+" · "+transport+" · "+permission,color=MaterialTheme.colorScheme.primary)
+        Text(t("Temporary display session · open a normal app or launcher. Stop anytime.","กำลังแชร์ทั้งจอชั่วคราว · เปิดแอปทั่วไปหรือหน้าจอหลัก หยุดได้ทุกเวลา"))
         Button({activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
             .putExtra("op","stopFullDisplay").putExtra("value",handle))}){
             Text(t("Stop full-display sharing","หยุดแชร์ทั้งโทรศัพท์"))
         }
     }else{
+        Text(t("Full display not active. Sharing individual apps below does not grant phone-wide access.","ยังไม่ได้แชร์ทั้งโทรศัพท์ การแชร์เฉพาะแอปด้านล่างไม่ให้สิทธิ์คุมทั้งจอ"))
         OutlinedButton({open=true;error=false},enabled=enabled){Text(t("Choose full-display sharing","แชร์ทั้งโทรศัพท์ · ภาพหรือวิดีโอ"))}
         if(!enabled)Text(t("Enable the existing Wut accessibility service locally first.","ให้เจ้าของเปิดบริการช่วยการเข้าถึง Wut ก่อน"))
     }
