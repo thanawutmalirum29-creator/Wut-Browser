@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '73c8a6827fe57ef132b5d193543088da8eeceff2' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.6] Package continuous video for all Stable platforms')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '607be4a11d7f9854f90c4d05a12b580ecb5bb8e7' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.7] Package video startup recovery for all Stable platforms')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

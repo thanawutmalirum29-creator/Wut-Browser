@@ -2,6 +2,8 @@
 
 ภาพจริงของผู้ใช้ 0.6.6 แสดง snapshot 960×540; capture 2,016ms, round-trip 2,162ms แม้เจ้าของกดสตรีม. ตรวจพบ source-level defect: callback resize ปิด MediaProjection เมื่อจอเปลี่ยนแนว และ fallback ล็อก snapshotOnly จนเปิดแท็บใหม่. แก้ใช้ virtual display เดิมและ encoder ใหม่เมื่อหมุนจอ, แยก token ของ grant จาก encoder epoch, ยอมรับการอนุญาตใหม่ที่ชัดเจนในแท็บเดิม, แจ้งเหตุผลฝั่ง host และ receiver, เริ่มรับ video ก่อนยิง anchor capture. TypeScript และ browser synthetic video/quality/touch/fallback/reapproval ผ่าน; ยังไม่ได้พิสูจน์ต้นเหตุบน Redfinger จริงหรือ FPS จริง.
 
+เจ้าของอนุมัติ 28 ธ.ค. ให้ข้ามเทสต์ปุ่มเริ่มเกมสองจอที่ตกซ้ำ 1 รายการ (ผ่าน 70 ข้าม 8 ตก 1) แล้วสร้าง/ลงลายเซ็น Stable 0.6.7 (43) ทันที ผล Web/Cloud/Desktop และ Android build/unit/lint/งานอื่นผ่านใน PR #63; ไม่ได้ยืนยันการทดสอบซ้ำบนคอมมิตแพ็กเกจ, timed Cloud หรือ signed upgrade. คงตรวจลายเซ็น, SHA-256, แพตช์จาก 0.6.6, แพ็กเกจและเว็บหลักครบถ้วน. ยังไม่ยืนยันบน Redfinger จริง.
+
 # Wut Browser 0.6.6 · งานแก้สตรีม Android Performance
 
 ผู้ใช้รายงาน 1.2 FPS ที่ 960×540 และภาพหายชั่วคราวหลังบูสต์ใน Hay Day + WutFlow. เพิ่ม capture batch สำหรับหน้าต่างที่อนุญาตแยกกัน ลดการคัดลอกภาพก่อนรวม JPEG คุมจังหวะที่ขอบ API 334 ms (Android Accessibility จำกัดการขอภาพต่อหน้าต่างอย่างน้อย 333 ms) และแยก transient wait จากหน้าต่างถูกป้องกันหรือหลุดสิทธิ์. โหมด Boost คงความละเอียดที่เลือก ไม่ลด JPEG หรือความละเอียดอัตโนมัติ; ขอเฟรมถัดไปทันทีที่พร้อมและแสดงเวลา capture/round-trip. Native JPEG ที่รองรับเจรจาได้ 15 FPS โดยคง 10 สำหรับรุ่นเก่า; WebRTC ใช้เพดานโฮสต์ที่รองรับ. ยังไม่เผยแพร่และยังไม่ได้วัด Redfinger จริง.

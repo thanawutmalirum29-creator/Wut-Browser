@@ -14,6 +14,12 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ไฟล์ `scripts/android_versions.py` ตรวจรุ่นใหม่กับฐานก่อนประกอบแพ็กเกจ ทดสอบกฎด้วย `python3 scripts/test_android_versions.py` และปรับเลขรุ่นในแอป ไฟล์แพ็กเกจและขั้นเผยแพร่ให้ตรงกัน
 
+## 0.6.7 · แก้การเริ่มวิดีโอ
+
+เจ้าของอนุมัติ 28 ธ.ค. ให้ข้ามเทสต์ปุ่มเริ่มเกมสองจอที่ตกซ้ำ 1 รายการ (ผ่าน 70 ข้าม 8 ตก 1) แล้วสร้าง/ลงลายเซ็น Stable 0.6.7 (43) ทันที ผล Web/Cloud/Desktop และ Android build/unit/lint/งานอื่นผ่านใน PR #63; ไม่ได้ยืนยันการทดสอบซ้ำบนคอมมิตแพ็กเกจ, timed Cloud หรือ signed upgrade. คงตรวจลายเซ็น, SHA-256, แพตช์จาก 0.6.6, แพ็กเกจและเว็บหลักครบถ้วน. ยังไม่ยืนยันบน Redfinger จริง.
+
+จำกัดข้อยกเว้นให้คอมมิต main ต่อจาก `607be4a11d7f9854f90c4d05a12b580ecb5bb8e7` ด้วยหัวข้อ `[publish-stable-v0.6.7] Package video startup recovery for all Stable platforms` เท่านั้น.
+
 ## 0.6.6 · วิดีโอต่อเนื่อง Redfinger และ WutFlow
 
 เจ้าของขอข้ามการทดสอบจำลองที่เหลือและสร้างแพ็กเกจลงลายเซ็นทันทีเฉพาะ Stable 0.6.6 (42) จาก main ต่อจาก `73c8a6827fe57ef132b5d193543088da8eeceff2` ด้วยหัวข้อ `[publish-stable-v0.6.6] Package continuous video for all Stable platforms`. ใช้ฐาน signed Stable 0.6.5 (41). ผล Android build/unit/lint, Web CI/runtime และ Desktop จาก PR ก่อนข้ามแยกจากหลักฐานแพ็กเกจ; บันทึก tests, signedUpgrade และ cloudEndurance เป็น not_run สำหรับคอมมิตแพ็กเกจ. คงตรวจ APK/ลายเซ็นเดิม/SHA-256/แพตช์/เว็บหลักครบถ้วน. ยังไม่ได้ยืนยัน FPS บน Redfinger จริง.
