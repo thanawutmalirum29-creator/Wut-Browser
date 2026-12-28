@@ -22,16 +22,16 @@ import android.view.Surface
 @TargetApi(34)
 internal class AppScreenVideo(
     private val projection: MediaProjection,
-    sourceWidth: Int,
-    sourceHeight: Int,
+    initialWidth: Int,
+    initialHeight: Int,
     density: Int,
     maxEdge: Int,
     requestedFps: Int,
     private val onClosed: (String) -> Unit,
 ) : AutoCloseable {
-    var sourceWidth=sourceWidth
+    var sourceWidth=initialWidth
         private set
-    var sourceHeight=sourceHeight
+    var sourceHeight=initialHeight
         private set
     val grant=PeerWire.token()
     data class Plan(val width:Int,val height:Int,val fps:Int,val codecName:String)
