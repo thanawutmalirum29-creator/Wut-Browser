@@ -153,6 +153,8 @@ class CloudHostService : Service() {
                 "stopApps" -> revokeApps(value)
                 "stopAppVideo" -> peer?.stopVideo(value)
                 "startAppVideo" -> startAppVideo(value,intent)
+                "startFullDisplay" -> startFullDisplay(value,intent)
+                "stopFullDisplay" -> peer?.stopFullDisplay(value)
                 "invite" -> {
                     val host = peer ?: return
                     if (runCatching { owner.resetPending = true }.isFailure) { stopByOwner(); return }
@@ -260,6 +262,7 @@ class CloudHostService : Service() {
         val edge=request.getIntExtra("videoEdge",1280)
         val fps=request.getIntExtra("videoFps",60)
         if(edge !in listOf(640,960,1280,1920)||fps !in listOf(15,30,60))return
+        host.stopFullDisplay()
         host.stopVideo()
         val run=++videoRun
         try{
@@ -290,6 +293,48 @@ class CloudHostService : Service() {
             host.noteVideoStatus(handle,"encoder-start")
             if(!terminating)runCatching{startForeground(NOTICE,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)}
         }
+        report()
+    }
+
+    /** Owner-only command following a local MediaProjection consent. Never
+     * persist the grant or accept a peer-provided projection intent. */
+    private fun startFullDisplay(handle:String,request:Intent){
+        if(Build.VERSION.SDK_INT<34||terminating||state!="ready"||!owner.notifications)return
+        val host=peer?:return
+        if(!host.canShareFullDisplay(handle))return
+        val service=AppWindowService.current?:return
+        @Suppress("DEPRECATION")
+        val consent=request.getParcelableExtra<Intent>("projectionGrant")?:return
+        val mode=request.getStringExtra("fullMode")?:return
+        val edge=request.getIntExtra("videoEdge",960)
+        val fps=request.getIntExtra("videoFps",30)
+        val control=request.getBooleanExtra("control",false)
+        if(mode !in listOf("snapshot","video")||edge !in (if(mode=="snapshot")listOf(720,960) else listOf(640,960,1280,1920))||fps !in listOf(15,30,60))return
+        host.stopFullDisplay();host.stopVideo()
+        val run=++videoRun
+        fun ended(reason:String){
+            if(videoRun!=run)return
+            host.noteVideoStatus(handle,reason)
+            videoOn=false
+            if(!terminating&&state!="off")runCatching{startForeground(NOTICE,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)}
+            // Do not recursively stop a share from its resource callback.
+            scope.launch { if(videoRun==run){host.stopFullDisplay(handle);report()} }
+        }
+        try{
+            startForeground(NOTICE,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+            videoOn=true
+            val projection=checkNotNull(getSystemService(android.media.projection.MediaProjectionManager::class.java)
+                .getMediaProjection(android.app.Activity.RESULT_OK,consent))
+            try{
+                val metrics=android.util.DisplayMetrics()
+                @Suppress("DEPRECATION")
+                getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(android.view.Display.DEFAULT_DISPLAY).getRealMetrics(metrics)
+                val video=if(mode=="video")AppScreenVideo(projection,metrics.widthPixels,metrics.heightPixels,metrics.densityDpi,edge,fps,::ended) else null
+                val snap=if(mode=="snapshot")FullDisplaySnapshot(projection,metrics.widthPixels,metrics.heightPixels,metrics.densityDpi,edge,::ended) else null
+                val windows=service.bindFullDisplay(snap,video,edge)
+                if(!host.attachFullDisplay(handle,windows,video,control))windows.end()
+            }catch(e:Exception){runCatching{projection.stop()};throw e}
+        }catch(_:Exception){ended("encoder-start")}
         report()
     }
 
@@ -332,7 +377,7 @@ class CloudHostService : Service() {
             "failed" -> if (th) "เริ่มไม่ได้" else "Unavailable"
             else -> if (th) "กำลังเชื่อมต่อ · $count แท็บ" else "Connecting · $count tabs"
         }
-        val label = if(videoOn) (if(th) "กำลังสตรีมวิดีโอทั้งหน้าจอ" else "Sharing full display video")
+        val label = if(videoOn) (if(th) "กำลังแชร์หน้าจอโทรศัพท์ · แตะหยุดได้" else "Sharing phone display · Stop anytime")
         else if (request != null) request.owner.take(10) + if (th) " ขอเพิ่มจอเกม · แตะเพื่อจัดการ" else " requests a game screen · Review"
         else if (apps.isEmpty()) message else {
             val mode = if (apps.any { it.mode == "control" }) (if (th) "ควบคุมแอป" else "Controlling apps")

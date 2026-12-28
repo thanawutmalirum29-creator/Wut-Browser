@@ -57,6 +57,41 @@ class AppShareTest {
         base.put("stream",send("open").getString("stream"))
         base.put("frame",send("frame").getString("frame")).put("x",.45).put("y",.3).put("kind","tap")
     }
+    @Test fun fullDisplaySnapshotIsTemporaryAndNavigationIsTokenBound()=runBlocking {
+        var ended=0;var commands=0;var allowed=true;var opened=0
+        val source=object:AppWindows{
+            override val fullDisplay=true
+            override val fullMode="snapshot"
+            override val ready get()=ended==0
+            override fun end(){ended++}
+            override fun open(pkg:String){opened++}
+            override fun videoEligible(pkg:String)=allowed&&pkg==FULL_DISPLAY_KEY&&ready
+            override suspend fun capture(pkg:String,maxEdge:Int)=if(allowed)AppImage(1,720,960,now,"jpeg") else null
+            override suspend fun act(pkg:String,frame:AppImage,touch:AppTouch):Boolean{commands++;return true}
+            override suspend fun navigate(pkg:String,frame:AppImage,kind:String):Boolean{commands++;return true}
+        }
+        permission=AppShare(device.handle,mapOf(FULL_DISPLAY_KEY to "Phone display"),true,source,false,{now})
+        val list=send("list");val row=list.getJSONArray("apps").getJSONObject(0)
+        assertTrue(row.getBoolean("fullDisplay"));assertEquals("snapshot",row.getString("fullMode"))
+        assertFalse(row.getBoolean("canRequest"));assertFalse(list.toString().contains(FULL_DISPLAY_KEY))
+        base.put("app",row.getString("id")).put("lease",list.getString("lease"))
+        base.put("stream",send("open").getString("stream"))
+        assertEquals(0,opened)
+        assertTrue(runCatching{send("requestScreen")}.isFailure)
+        base.put("kind","home")
+        assertTrue(runCatching{send("navigate")}.isFailure)
+        base.put("frame",send("frame").getString("frame"))
+        assertTrue(send("navigate").getBoolean("accepted"));assertEquals(1,commands)
+        assertTrue(runCatching{send("navigate")}.isFailure)
+        now+=500;allowed=false
+        assertEquals("display-private",send("frame").getString("reason"))
+        assertTrue(runCatching{send("navigate")}.isFailure)
+        now+=91_000;permission.expireVideo()
+        assertFalse(permission.active);assertEquals(1,ended)
+        assertTrue(runCatching{send("list")}.isFailure)
+        assertTrue(grants.appApprovals.isEmpty())
+    }
+
     @Test fun screenRequestOnlyNotifiesOwnerAndExpires() = runBlocking {
         open()
         val list = send("list")

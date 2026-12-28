@@ -430,6 +430,13 @@ jobs:
       - name: Check local touch keyboard with a stopped origin
         if: matrix.engine == 'chromium' || matrix.engine == 'webkit'
         run: node tests/keyboard.mjs "${{ matrix.engine }}"
+      - name: Verify authorized full-display receiver and AVC fallback
+        if: matrix.engine == 'chromium'
+        env:
+          WUT_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          node tests/full-display.mjs
+          node tests/app-video.mjs
       - name: Verify unified Local and Cloud tabs
         if: matrix.engine == 'chromium'
         run: npm run test:tabs

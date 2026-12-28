@@ -18,7 +18,7 @@ export class AppVideoDecoder {
   private raf=0;
   private closed=false;
   private presented=0;
-  constructor(private canvas:HTMLCanvasElement,private error:()=>void) {}
+  constructor(private canvas:HTMLCanvasElement,private error:()=>void,private painted:()=>void=()=>{}) {}
   get cursor(){return this.last}
   get frames(){return this.presented}
   get fps(){
@@ -48,6 +48,7 @@ export class AppVideoDecoder {
           }
           this.canvas.getContext('2d',{alpha:false})?.drawImage(next,0,0);
           this.canvas.hidden=false;
+          this.painted();
           this.times.push(now);this.presented++;
           while(this.times.length&&this.times[0]<now-3000)this.times.shift();
         }finally{next.close();}

@@ -1,3 +1,11 @@
+# Wut Browser v0.6.8 (candidate)
+
+- โหมดแชร์ทั้งโทรศัพท์ Android 14+ แบบ local consent สำหรับเครื่องรับที่เลือก แยกภาพนิ่ง JPEG และ H.264; อนุญาต Home/Back และแตะ/ลากแอปทั่วไปเมื่อเจ้าของอนุญาต ไม่ใช่สิทธิ์ root หรือระบบสำคัญ.
+- ป้าย transport คงที่, ลดหน้าดำเมื่อเฟรมช้าและ network retry โดยยังคงตรวจอายุเฟรมและสิทธิ์.
+- Browser fixture/AVC synthetic ผ่าน; การทดสอบ Android/Redfinger จริงยังไม่ยืนยัน. [รายละเอียด](FULL_DISPLAY_SHARE.th.md)
+
+---
+
 # Wut Browser v0.6.7 (candidate)
 
 - แก้การปิดวิดีโอตอนหมุนจากหน้าโฮสต์เข้าเกมแนวนอน: ปรับ virtual display เดิม ไม่ขอสร้างซ้ำจาก consent token เดิม.

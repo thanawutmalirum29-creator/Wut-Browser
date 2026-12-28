@@ -84,6 +84,24 @@ internal class PrivateHost(
         }
     }
 
+    /** Temporary full display sharing is only created after the local UI
+     * obtains a fresh OS projection grant. It never becomes appApprovals. */
+    fun canShareFullDisplay(handle:String)=handle.isNotEmpty()&&grants.devices[handle]?.paused==false
+    fun attachFullDisplay(handle:String,windows:AppWindows,feed:AppScreenVideo?,control:Boolean):Boolean {
+        if(!canShareFullDisplay(handle)||!windows.fullDisplay||!windows.ready)return false
+        stopApps(handle)
+        val th=context.resources.configuration.locales[0].language=="th"
+        val label=if(th)"หน้าจอโทรศัพท์" else "Phone display"
+        val share=AppShare(handle,mapOf(FULL_DISPLAY_KEY to label),control,windows,false,SystemClock::elapsedRealtime,
+            tabs=mapOf(FULL_DISPLAY_KEY to PeerWire.token()))
+        if(feed!=null&&!share.attachFullVideo(feed)){share.stop();return false}
+        sharing[handle]=share
+        return true
+    }
+    fun stopFullDisplay(handle:String?=null) {
+        sharing.filter{(k,v)->v.fullDisplay&&(handle==null||handle==k)}.keys.toList().forEach{stopApps(it)}
+    }
+
     fun videoTarget(handle:String):String? =
         sharing[handle]?.takeIf { it.active && grants.devices[handle]?.paused==false }?.videoTarget
 
@@ -165,6 +183,7 @@ internal class PrivateHost(
 
     private fun listedApps(handle: String): AppShare? {
         sharing[handle]?.takeIf { it.active }?.let { return it }
+        if(sharing[handle]?.fullDisplay==true)stopApps(handle)
         val grant = grants.appApprovals[handle] ?: return null
         return bindApps(handle,grant.packages,grant.control,true,grant.typing,restoring = true)?.also { sharing[handle] = it }
     }
@@ -413,7 +432,8 @@ internal class PrivateHost(
         val thermal = if (android.os.Build.VERSION.SDK_INT >= 29) context.getSystemService(PowerManager::class.java).currentThermalStatus else 0
         tabs.load.update(elapsed, cpu, memory.availMem, memory.totalMem, memory.lowMemory, thermal)
         tabs.checkVideo()
-        sharing.values.forEach { it.expireVideo() }
+        sharing.values.toList().forEach { it.expireVideo() }
+        sharing.filterValues{it.fullDisplay&&!it.active}.keys.toList().forEach{stopApps(it)}
         val devices = JSONArray()
         grants.devices.values.forEach { device ->
             devices.put(JSONObject().put("id", device.handle).put("name", device.name)
@@ -430,6 +450,7 @@ internal class PrivateHost(
                     if (live == null && grant == null) continue
                     put(handle, JSONObject().put("ownerSelection", live?.ownerSelection ?: grant?.packages)
                         .put("native", live?.native == true)
+                        .put("fullDisplay",live?.fullDisplay==true).put("fullMode",live?.fullMode)
                         .put("screenRequest", live?.screenRequest)
                         .put("typing", live?.typing ?: grant?.typing ?: false)
                         .put("requestedApp", live?.requestedApp)
