@@ -26,12 +26,12 @@ try{
    window.WutKeyboard={hide(){},focusLocal(){}};const {appPlayer}=await import('/src/shared-apps.ts');
    const {pictureControls}=await import('/src/stream-quality.ts');
    let opens=0,rate=30,edge=1280,generation=0;const key='b'.repeat(64),host='a'.repeat(64),lease='c'.repeat(64),stream='d'.repeat(64);
-   window.events=[];window.videoEnabled=true;const send=async req=>{
+   window.events=[];window.videoEnabled=true;window.videoGrant="1".repeat(64);window.reapprove=()=>{window.videoGrant="2".repeat(64);window.videoEnabled=true;generation=0};const send=async req=>{
       window.events.push(req.action);
       if(req.action==='list')return{apps:[{id:key,name:'Fixture'}],lease,mode:'control'};
       if(req.action==='open'){opens++;window.fixtureOpens=opens;window.negotiated=req.continuousVideo;return{stream,maxEdge:960,maxFps:3}}
       if(req.action==='frame'){
-         if(window.videoEnabled&&!req.snapshotOnly)return{state:'video',width:320,height:180,fps:30,requestedEdge:edge,requestedFps:rate};
+         if(window.videoEnabled&&!req.snapshotOnly&&req.rejectedVideoGrant!==window.videoGrant)return{state:'video',videoGrant:window.videoGrant,width:320,height:180,fps:30,requestedEdge:edge,requestedFps:rate};
          const c=document.createElement('canvas');c.width=320;c.height=180;
          return{state:'ready',frame:'f'.repeat(64),jpeg:c.toDataURL('image/jpeg').split(',')[1]};
       }
@@ -44,7 +44,7 @@ try{
          return{state:'ready',codec:data.codec,epoch:'test'+generation,width:320,height:180,fps:30,reset:req.after===0||req.after<first-1,units,retryMs:0}
       }
       if(req.action==='videoQuality'){edge=req.edge;rate=req.fps;generation++;return{accepted:true,width:320,height:180,fps:30,requestedEdge:edge,requestedFps:rate}}
-      if(req.action==='videoStop'){window.videoEnabled=false;return{}}
+      if(req.action==='videoStop'){if(req.videoGrant===window.videoGrant)window.videoEnabled=false;return{}}
       if(req.action==='input'){window.input=[req.x,req.y];return {accepted:true}}
       if(req.action==='leave')return{};
       throw Error('unexpected '+req.action);
@@ -74,5 +74,9 @@ try{
  await p.getByRole('button',{name:'หยุดวิดีโอ',exact:true}).tap();
  await p.waitForFunction(()=>window.player.streamState().snapshot&&window.player.streamState().online);
  assert.equal(await p.locator('canvas.app-video').isVisible(),false);
- console.log('PASS: continuous video, mapped touch, requested vs negotiated FPS, resolution control and snapshot fallback on same app session');
+ assert.equal(await p.evaluate(()=>window.player.streamState().videoStatus),'receiver-stopped');
+ await p.evaluate(()=>window.reapprove());
+ await p.waitForFunction(()=>window.player.streamState().transport==='H.264'&&window.player.streamState().online);
+ assert.equal(await p.evaluate(()=>window.fixtureOpens),1);
+ console.log('PASS: continuous video, mapped touch, requested vs negotiated FPS, resolution control, snapshot fallback, fresh host grant on same session');
 }finally{await browser.close();await server.close()}

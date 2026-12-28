@@ -273,8 +273,9 @@ class CloudHostService : Service() {
                 @Suppress("DEPRECATION")
                 getSystemService(android.hardware.display.DisplayManager::class.java)
                     .getDisplay(android.view.Display.DEFAULT_DISPLAY).getRealMetrics(metrics)
-                val feed=AppScreenVideo(projection,metrics.widthPixels,metrics.heightPixels,metrics.densityDpi,edge,fps){
+                val feed=AppScreenVideo(projection,metrics.widthPixels,metrics.heightPixels,metrics.densityDpi,edge,fps){reason->
                     if(videoRun==run){
+                        host.noteVideoStatus(handle,reason)
                         videoOn=false
                         if(!terminating&&state!="off")runCatching{
                             startForeground(NOTICE,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -282,10 +283,11 @@ class CloudHostService : Service() {
                         report()
                     }
                 }
-                if(!host.attachVideo(handle,pkg,feed))feed.close()
+                if(!host.attachVideo(handle,pkg,feed)){feed.close();host.noteVideoStatus(handle,"receiver-reopened")}
             }catch(e:Exception){runCatching{projection.stop()};throw e}
         }catch(_:Exception){
             videoOn=false
+            host.noteVideoStatus(handle,"encoder-start")
             if(!terminating)runCatching{startForeground(NOTICE,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)}
         }
         report()

@@ -175,6 +175,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   pane.append(player);
   let epoch = 0, timer = 0, expires = 0, until = 0;
   let videoDecoder:AppVideoDecoder|undefined, videoMode=false, snapshotOnly=false, videoFps=0, videoLast=0;
+  let videoGrant="", rejectedVideoGrant="", videoStatus="", failedVideoStatus="";
   let videoRequestedEdge=1280,videoRequestedFps=60,videoQualityBusy=false;
   let anchorAt=-Infinity,anchorBusy=false;
   let anchorGeometry:{left:number;top:number;width:number;height:number;displayWidth:number;displayHeight:number}|undefined;
@@ -248,21 +249,24 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     } finally { if (current(n)) { busy=false; token=''; } }
   };
   function clearVideo(notify:boolean) {
-    const wasVideo=videoMode;
+    const wasVideo=videoMode, oldGrant=videoGrant;
+    videoGrant="";
     videoMode=false;videoDecoder?.close();videoDecoder=undefined;videoQualityBusy=false;
     canvas.hidden=true; stopStreaming.hidden=true;
     anchorGeometry=undefined;anchorAt=-Infinity;anchorBusy=false;token='';
-    if(notify&&wasVideo&&binding)void call('videoStop',binding).catch(()=>{});
+    if(notify&&wasVideo&&binding)void call('videoStop',{...binding,...(oldGrant?{videoGrant:oldGrant}:{})}).catch(()=>{});
   }
-  function fallbackVideo(n:number) {
+  function fallbackVideo(n:number,reason="receiver-stopped") {
     if(!current(n))return;
-    clearVideo(true);snapshotOnly=true;
+    rejectedVideoGrant=videoGrant; failedVideoStatus=reason;
+    snapshotOnly=!videoGrant;clearVideo(true);
     message.textContent=tr('Video stopped · returning to snapshots','วิดีโอหยุด · กลับสู่ภาพนิ่ง');
     clearTimeout(timer);
     timer=window.setTimeout(()=>refresh(n),0);
   }
   async function updateVideoAnchor(n:number) {
-    if(!videoMode||!control||!foreground||anchorBusy||start||busy||!binding||performance.now()-anchorAt<700)return;
+    if(!videoMode||canvas.hidden||!control||!foreground||anchorBusy||start||busy||!binding||performance.now()-anchorAt<700)return;
+    if(token && until-performance.now()>2200)return;
     const began=performance.now();anchorAt=began;anchorBusy=true;
     try{
       const result=await call('videoAnchor',binding) as {state:string;frame:string;left:number;top:number;width:number;height:number;displayWidth:number;displayHeight:number};
@@ -283,26 +287,27 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       const result=await call('videoFrames',{...binding,after:player.cursor}) as VideoBatch & {state:string;retryMs?:number};
       if(!current(n)||!videoMode||player!==videoDecoder)return;
       if(result.state==='ready'){
-        if(!player.push(result))return fallbackVideo(n);
+        if(!player.push(result))return fallbackVideo(n,"decoder-config");
         // A static display may yield no new encoded units; a valid host
         // heartbeat must not tear down a working video session.
         if(result.units.length||!canvas.hidden)videoLast=performance.now();
         videoFps=result.fps;
       }
-      if(performance.now()-videoLast>4500)return fallbackVideo(n);
+      if(performance.now()-videoLast>12000)return fallbackVideo(n,"video-timeout");
       timer=window.setTimeout(()=>refreshVideo(n),Math.min(150,Math.max(0,result.retryMs||0)));
-    }catch{if(current(n)&&videoMode)fallbackVideo(n);}
+    }catch{if(current(n)&&videoMode)fallbackVideo(n,"video-disconnected");}
   }
-  function startVideo(n:number,fps:number,edge?:number,rate?:number){
-    if(!canDecodeAppVideo())return fallbackVideo(n);
+  function startVideo(n:number,fps:number,edge?:number,rate?:number,grant?:string){
+    if(!canDecodeAppVideo())return fallbackVideo(n,"receiver-unsupported");
     clearTimeout(expires);
     img.hidden=true;img.removeAttribute('src');selectEditor();token='';
+    videoGrant=valid(grant)?grant:"";failedVideoStatus="";videoStatus="";
     videoMode=true;videoFps=fps;videoLast=performance.now();anchorAt=-Infinity;
     videoRequestedEdge=edge&&[640,960,1280,1920].includes(edge)?edge:1280;
     videoRequestedFps=rate&&[15,30,60].includes(rate)?rate:fps;
     stopStreaming.hidden=false;
     message.textContent=tr('Continuous video · H.264','วิดีโอต่อเนื่อง · H.264');
-    videoDecoder=new AppVideoDecoder(canvas,()=>fallbackVideo(n));
+    videoDecoder=new AppVideoDecoder(canvas,()=>fallbackVideo(n,"decoder-config"));
     void refreshVideo(n);
   }
   async function configureVideo(edge:number,fps:number){
@@ -364,7 +369,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   function restart() {
     if (!visible || document.hidden) return;
     pause();
-    snapshotOnly=false;
+    snapshotOnly=false;rejectedVideoGrant="";failedVideoStatus="";
     leave(); binding = undefined;
     retry.hidden = resume.hidden = true;
     message.textContent = tr('Connecting…','กำลังเชื่อมต่อ…');
@@ -378,9 +383,10 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       const deadline = began+4500;
       let retryMs = 0;
       const edge = targetEdge();
-      const next = await call('frame',{...binding,...(adjustable && edge ? {maxEdge:edge} : {}),...(maxFps ? {fps:currentFps()} : {}),keyboard:foreground && control,snapshotOnly}) as {state:string,frame:string,jpeg:string,reason?:string,editor?:string,retryMs?:number,captureMs?:number,fps?:number,requestedEdge?:number,requestedFps?:number};
+      const next = await call('frame',{...binding,...(adjustable && edge ? {maxEdge:edge} : {}),...(maxFps ? {fps:currentFps()} : {}),keyboard:foreground && control,snapshotOnly,rejectedVideoGrant}) as {state:string,frame:string,jpeg:string,reason?:string,editor?:string,retryMs?:number,captureMs?:number,fps?:number,requestedEdge?:number,requestedFps?:number,videoGrant?:string,videoStatus?:string};
       if (!current(n)) return;
-      if(next.state==='video' && !snapshotOnly){startVideo(n,next.fps||30,next.requestedEdge,next.requestedFps);return;}
+      if(next.state==='video' && !snapshotOnly){startVideo(n,next.fps||30,next.requestedEdge,next.requestedFps,next.videoGrant);return;}
+      if(typeof next.videoStatus==="string")videoStatus=next.videoStatus;
       requestMs=performance.now()-began;
       capturedMs=typeof next.captureMs==='number' && Number.isFinite(next.captureMs) ?
         Math.max(0,Math.min(4500,next.captureMs)) : undefined;
@@ -491,7 +497,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
         snapshot:false,edge:true,transport:'H.264',max:1920,requested:videoRequestedEdge,
         target:Math.max(canvas.width,canvas.height),width:canvas.width,height:canvas.height,
         fps:videoDecoder?.fps||'—',rate:'v'+videoRequestedFps,rates:['v15','v30','v60'],videoTargetFps:videoFps,busy:videoQualityBusy};
-      return {online:visible && !!binding && !img.hidden, connected:visible && !!binding, snapshot:true, max:adjustable ? maxAllowedEdge : 0,
+      return {online:visible && !!binding && !img.hidden, connected:visible && !!binding, snapshot:true, videoStatus:failedVideoStatus||videoStatus, max:adjustable ? maxAllowedEdge : 0,
         requested:adjustable ? requested : 0, target:adjustable ? targetEdge() : 960, edge:true, boosted, capturedMs, requestMs,
         width:img.hidden ? 0 : img.naturalWidth, height:img.hidden ? 0 : img.naturalHeight,
         fps:img.hidden || paints.length<2 || performance.now()-paints[paints.length-1]>2000 ? '—' :

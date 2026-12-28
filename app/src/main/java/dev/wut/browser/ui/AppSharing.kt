@@ -87,6 +87,16 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
                 Text(t("Continuous video · performance","สตรีมวิดีโอต่อเนื่อง · ประสิทธิภาพสูง"))
             }
         }
+        val videoStatus=access?.optString("videoStatus").orEmpty()
+        val statusText=when(videoStatus){
+            "starting"->t("Waiting for the approved game and encoder","กำลังรอเกมที่อนุญาตและตัวเข้ารหัส")
+            "encoder-start","encoder-error","encoder-reconfigure"->t("Video encoder could not start. Try 960 / 30 FPS.","ตัวเข้ารหัสวิดีโอเริ่มไม่สำเร็จ ลอง 960 / 30 FPS")
+            "display-size"->t("Display size changed and could not be encoded","ขนาดหน้าจอเปลี่ยนและเข้ารหัสไม่ได้")
+            "projection-ended","projection-hidden"->t("Android ended screen capture; approve again","Android หยุดแชร์หน้าจอ ให้กดอนุญาตอีกครั้ง")
+            "receiver-reopened","receiver-stopped","viewer-idle","game-hidden","session-limit"->t("Video ended; start a new share while the receiver stays on the game","วิดีโอหยุด ให้เปิดใหม่โดยฝั่งรับค้างที่เกม")
+            else->""
+        }
+        if(statusText.isNotBlank())Text(statusText,style=MaterialTheme.typography.bodySmall)
         if(videoError)Text(t("Could not open the approved game. Try opening it here.","เปิดเกมที่อนุญาตไม่สำเร็จ ลองเปิดบนโฮสต์"))
         if(videoDialog)AlertDialog(onDismissRequest={videoDialog=false},
             title={Text(t("Share the full Android display?","อนุญาตแชร์วิดีโอทั้งหน้าจอ?"))},

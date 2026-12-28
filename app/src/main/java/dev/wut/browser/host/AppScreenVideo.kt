@@ -22,13 +22,18 @@ import android.view.Surface
 @TargetApi(34)
 internal class AppScreenVideo(
     private val projection: MediaProjection,
-    val sourceWidth: Int,
-    val sourceHeight: Int,
+    sourceWidth: Int,
+    sourceHeight: Int,
     density: Int,
     maxEdge: Int,
     requestedFps: Int,
-    private val onClosed: () -> Unit,
+    private val onClosed: (String) -> Unit,
 ) : AutoCloseable {
+    var sourceWidth=sourceWidth
+        private set
+    var sourceHeight=sourceHeight
+        private set
+    val grant=PeerWire.token()
     data class Plan(val width:Int,val height:Int,val fps:Int,val codecName:String)
     @Volatile var plan:Plan = choose(sourceWidth,sourceHeight,maxEdge,requestedFps)
         private set
@@ -53,14 +58,19 @@ internal class AppScreenVideo(
     @Volatile private var lastFrame=0L
     val moving get()= !closed && SystemClock.elapsedRealtime()-lastFrame<2500
     private val callback=object:MediaProjection.Callback(){
-        override fun onStop(){close()}
+        override fun onStop(){closeWithReason("projection-ended")}
         override fun onCapturedContentResize(width:Int,height:Int){
-            // Do not stream distorted or stale geometry through an old encoder.
-            // The owner explicitly restarts the video after a rotation/resize.
-            if(width!=sourceWidth||height!=sourceHeight)close()
+            if(closed || (width==sourceWidth && height==sourceHeight))return
+            if(width<2||height<2||width>8192||height>8192){closeWithReason("display-size");return}
+            // Default-display consent follows the same physical display during
+            // a rotation (settings portrait -> landscape game). Never create
+            // a second virtual display from the same grant.
+            sourceWidth=width;sourceHeight=height
+            val next=runCatching{choose(width,height,requestedEdge,requestedRate)}.getOrNull()
+            if(next==null || !replaceOutput(next,requestedEdge,requestedRate))closeWithReason("display-size")
         }
         override fun onCapturedContentVisibilityChanged(isVisible:Boolean){
-            if(!isVisible)close()
+            if(!isVisible)closeWithReason("projection-hidden")
         }
     }
 
@@ -74,7 +84,7 @@ internal class AppScreenVideo(
             display=checkNotNull(projection.createVirtualDisplay("Wut authorized video",plan.width,plan.height,density,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,input,null,main))
         }catch(e:Exception){
-            close()
+            closeWithReason("encoder-start")
             throw e
         }
     }
@@ -98,7 +108,7 @@ internal class AppScreenVideo(
                             ByteArray(b.remaining()).also{b.get(it)}
                         }}
                         if(csd.isNotEmpty())synchronized(buffer){if(codec===c&&!closed)buffer.configuration(csd.fold(ByteArray(0)){all,b->all+b})}
-                    }.onFailure{main.post{if(codec===c)close()}}
+                    }.onFailure{main.post{if(codec===c)closeWithReason("encoder-error")}}
                 }
                 override fun onOutputBufferAvailable(c:MediaCodec,index:Int,info:MediaCodec.BufferInfo){
                     try{
@@ -118,10 +128,10 @@ internal class AppScreenVideo(
                                 }
                             }
                         }
-                    }catch(_:Exception){main.post{if(codec===c)close()}}
+                    }catch(_:Exception){main.post{if(codec===c)closeWithReason("encoder-error")}}
                     finally{runCatching{c.releaseOutputBuffer(index,false)}}
                 }
-                override fun onError(c:MediaCodec,error:MediaCodec.CodecException){main.post{if(codec===c)close()}}
+                override fun onError(c:MediaCodec,error:MediaCodec.CodecException){main.post{if(codec===c)closeWithReason("encoder-error")}}
             },handler)
             encoder.configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE)
             val input=encoder.createInputSurface().also{surface=it}
@@ -139,6 +149,10 @@ internal class AppScreenVideo(
         if(closed)return false
         val next=runCatching{choose(sourceWidth,sourceHeight,edge,fps)}.getOrNull()?:return false
         if(next==plan){requestedEdge=edge;requestedRate=fps;return true}
+        return replaceOutput(next,edge,fps)
+    }
+
+    private fun replaceOutput(next:Plan,edge:Int,fps:Int):Boolean {
         return try{
             val vd=checkNotNull(display)
             val handler=checkNotNull(worker)
@@ -158,7 +172,7 @@ internal class AppScreenVideo(
             vd.resize(plan.width,plan.height,displayDensity)
             vd.surface=createEncoder(handler)
             true
-        }catch(_:Exception){close();false}
+        }catch(_:Exception){closeWithReason("encoder-reconfigure");false}
     }
 
     fun requestKey() {
@@ -172,7 +186,9 @@ internal class AppScreenVideo(
         }
     }
 
-    override fun close(){
+    override fun close()=closeWithReason("stopped")
+
+    private fun closeWithReason(reason:String){
         if(closed)return
         closed=true
         buffer.clear()
@@ -191,7 +207,7 @@ internal class AppScreenVideo(
             Unit
         }
         if(handler!=null)handler.post{dispose()}else dispose()
-        onClosed()
+        onClosed(reason)
     }
 
     companion object{

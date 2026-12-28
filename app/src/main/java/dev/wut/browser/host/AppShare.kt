@@ -40,25 +40,33 @@ internal class AppShare(
     // Called only by the local host consent flow, never by a peer command.
     val videoTarget get() = streams[""]?.takeIf { it.supportsVideo }?.requestedApp
     val videoActive get() = video?.closed == false
+    var videoStatus="not-started"
+        private set
+    fun noteVideoStatus(reason:String){videoStatus=reason}
     fun attachVideo(pkg:String, feed:AppScreenVideo):Boolean {
         if (!active || native || videoTarget != pkg || feed.closed) return false
         stopVideo()
         videoPackage=pkg
         video=feed
-        videoBegan=now();videoUsed=now();videoStarted=false
+        videoBegan=now();videoUsed=now();videoStarted=false;videoStatus="starting"
         return true
     }
-    fun stopVideo() {
+    fun stopVideo(reason:String="stopped") {
         val old=video
         video=null
         videoPackage=null
         videoStarted=false
         old?.close()
+        if(old!=null)videoStatus=reason
     }
     fun expireVideo() {
         if(video==null)return
-        if(!active || now()-videoBegan>=30*60_000 || now()-videoUsed>=20_000 ||
-            videoStarted && videoPackage?.let(windows::videoEligible)!=true)stopVideo()
+        when {
+            !active -> stopVideo("permission-ended")
+            now()-videoBegan>=30*60_000 -> stopVideo("session-limit")
+            now()-videoUsed>=20_000 -> stopVideo("viewer-idle")
+            videoStarted && videoPackage?.let(windows::videoEligible)!=true -> stopVideo("game-hidden")
+        }
     }
     private fun videoEligibleNow(pkg:String,feed:AppScreenVideo):Boolean {
         expireVideo()
@@ -66,7 +74,7 @@ internal class AppShare(
         videoUsed=now()
         if(!windows.videoEligible(pkg))return false
         if(!videoStarted){
-            videoStarted=true
+            videoStarted=true;videoStatus="active"
             // Discard the consent/settings transition. Only a fresh keyframe
             // after the game is confirmed foreground may begin the remote view.
             feed.buffer.discardFrames()
@@ -109,7 +117,7 @@ internal class AppShare(
         private var capturing = false
         suspend fun dispatch(pkg: String, action: String, body: JSONObject, req: PeerGrants.Request, grants: PeerGrants): JSONObject {
             if (action == "open") {
-                if (!native) stopVideo()
+                if (!native) stopVideo("receiver-reopened")
                 supportsVideo=body.optBoolean("continuousVideo")
                 invalidate()
                 stream = null
@@ -148,7 +156,7 @@ internal class AppShare(
             }
             val activeVideo=video?.takeIf { supportsVideo && videoPackage==pkg && !it.closed }
             if(action=="videoStop"){
-                if(activeVideo!=null){stopVideo();invalidate()}
+                if(activeVideo!=null && (!body.has("videoGrant") || body.optString("videoGrant")==activeVideo.grant)){stopVideo("receiver-stopped");invalidate()}
                 return JSONObject()
             }
             if (action == "videoFrames" || action == "videoAnchor" || action == "videoQuality") {
@@ -220,13 +228,13 @@ internal class AppShare(
                 }finally{capturing=false}
             }
             require(action == "frame")
-            if(activeVideo!=null && !body.optBoolean("snapshotOnly")){
+            if(activeVideo!=null && !body.optBoolean("snapshotOnly") && body.optString("rejectedVideoGrant")!=activeVideo.grant){
                 if(!videoEligibleNow(pkg,activeVideo)){
                     if(!videoStarted && video===activeVideo && !activeVideo.closed)
                         return JSONObject().put("state","wait").put("reason","capture-busy").put("retryMs",100)
                     stopVideo();invalidate();return JSONObject().put("state","hidden").put("reason","background")
                 }
-                return JSONObject().put("state","video").put("width",activeVideo.plan.width)
+                return JSONObject().put("state","video").put("videoGrant",activeVideo.grant).put("width",activeVideo.plan.width)
                     .put("height",activeVideo.plan.height).put("fps",activeVideo.plan.fps)
                     .put("requestedEdge",activeVideo.requestedEdge).put("requestedFps",activeVideo.requestedRate)
             }
@@ -273,6 +281,7 @@ internal class AppShare(
                 streamUntil = minOf(expires, now() + 90_000)
                 return JSONObject().put("state","ready").put("jpeg",frame.jpeg).put("frame",frame.token)
                     .put("editor", frame.editor?.takeIf { control }).put("captureMs", captureMs)
+                    .put("videoStatus",if(supportsVideo)videoStatus else "receiver-unsupported")
             } finally { capturing = false }
         }
     }
