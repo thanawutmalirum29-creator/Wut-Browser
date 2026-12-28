@@ -75,11 +75,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Owner-approved packaging for the 0.6.4 WutFlow overlay release. Use fresh main builds
+  # Owner-approved packaging for the 0.6.5 focused FPS release. Use fresh main builds
   # without credentials and keep app tests out of this one release.
-  package-064:
-    if: github.event_name == 'push' && github.event.before == '3483eba62f3127d501effdbf1466b10172f4a81e' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.4] Package WutFlow overlay support for all Stable platforms')
-    name: package-064-${{ matrix.platform }}
+  package-065:
+    if: github.event_name == 'push' && github.event.before == 'f832bf4cc864d6c70b2d243cf8cd13d08c5c22c4' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.5] Package focused FPS controls for all Stable platforms')
+    name: package-065-${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -133,20 +133,20 @@ jobs:
         if: matrix.platform == 'cloud'
         run: |
           mkdir packaged
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.6.4 .
-          docker save wut-cloud-host:0.6.4 | gzip -1 > packaged/wut-cloud-host-0.6.4.docker.tar.gz
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.6.5 .
+          docker save wut-cloud-host:0.6.5 | gzip -1 > packaged/wut-cloud-host-0.6.5.docker.tar.gz
       - name: Bind packages to exact main
         run: python scripts/package_only.py "$PLATFORM"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: package-064-${{ matrix.platform }}-${{ github.run_attempt }}
+          name: package-065-${{ matrix.platform }}-${{ github.run_attempt }}
           path: packaged/
           retention-days: 14
           if-no-files-found: error
           compression-level: 0
 
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '3483eba62f3127d501effdbf1466b10172f4a81e' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.4] Package WutFlow overlay support for all Stable platforms')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'f832bf4cc864d6c70b2d243cf8cd13d08c5c22c4' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.5] Package focused FPS controls for all Stable platforms')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -181,7 +181,7 @@ jobs:
 
   desktop:
     name: desktop-${{ matrix.platform }}
-    if: ${{ !(github.event_name == 'push' && github.event.before == '3483eba62f3127d501effdbf1466b10172f4a81e' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.4] Package WutFlow overlay support for all Stable platforms')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'f832bf4cc864d6c70b2d243cf8cd13d08c5c22c4' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.5] Package focused FPS controls for all Stable platforms')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     strategy:

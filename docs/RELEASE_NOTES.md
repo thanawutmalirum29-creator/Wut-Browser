@@ -1,4 +1,4 @@
-# Wut Browser v0.6.5 (candidate)
+# Wut Browser v0.6.5 Stable
 
 Android versionCode 41 · Windows/Linux · Web/PWA · Cloud Host
 
@@ -7,7 +7,7 @@ Android versionCode 41 · Windows/Linux · Web/PWA · Cloud Host
 - เป้าหมาย Accessibility 3 FPS, Native 10 FPS, Cloud Snapshot 10 FPS, WebRTC ตามที่โฮสต์รองรับสูงสุด 60 FPS. เครื่องจริงและเครือข่ายอาจรับได้ต่ำกว่า
 - คงขอบเขตการอนุญาตเดิมและไม่เปลี่ยน FPS ภายในเกมหรือหน้าต่างที่ไม่ได้แชร์
 
-ยังไม่เผยแพร่; ต้องตรวจ CI และการลงนามตามปกติ
+เจ้าของขอข้ามการทดสอบเพิ่มเติม รวมถึงการติดตั้งทับและ Cloud Play ต่อเนื่อง การตรวจและลงนามไฟล์เผยแพร่ยังคงใช้ตามปกติ ผลทดสอบก่อนเผยแพร่แยกจากหลักฐานแพ็กเกจ; ยังไม่ยืนยัน FPS บน Redfinger จริง
 
 ---
 
