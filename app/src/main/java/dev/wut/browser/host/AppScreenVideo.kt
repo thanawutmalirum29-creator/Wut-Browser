@@ -208,7 +208,7 @@ internal class AppScreenVideo(
                 for(info in encoders.filter{it.isHardwareAccelerated==hardware}){
                     val candidate=runCatching{
                         val caps=info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
-                        val va=caps.videoCapabilities
+                        val va=caps.videoCapabilities ?: return@runCatching null
                         val width=((w*scale).toInt()/va.widthAlignment*va.widthAlignment).coerceAtLeast(va.widthAlignment)
                         val height=((h*scale).toInt()/va.heightAlignment*va.heightAlignment).coerceAtLeast(va.heightAlignment)
                         if(width>w||height>h||maxOf(width,height)>maxEdge||
