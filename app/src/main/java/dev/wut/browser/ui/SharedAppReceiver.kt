@@ -253,6 +253,7 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
     val host = tab.host
     var reload by remember { mutableIntStateOf(0) }
     var cap by remember { mutableIntStateOf(0) }
+    var maxEdgeLimit by remember { mutableIntStateOf(960) }
     var targetFps by remember(tab.id) { mutableIntStateOf(0) }
     var targetEdge by remember(tab.id) { mutableIntStateOf(0) }
     var showQuality by remember { mutableStateOf(false) }
@@ -295,9 +296,10 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
                 if (grid && !match.independent) error("Single window")
                 selected = match
                 control = match.control
-                val opened = direct.sharedApp(host,"open",args())
+                val opened = direct.sharedApp(host,"open",args().put("performanceV2", true))
                 stream = opened.getString("stream").also { require(PeerWire.hex.matches(it)) }
-                cap = opened.optInt("maxFps").takeIf { it == 3 || it == 10 } ?: 0
+                cap = opened.optInt("maxFps").takeIf { it == 3 || it == 10 || it == 15 } ?: 0
+                maxEdgeLimit = if (opened.optInt("maxEdge") == 720) 720 else 960
                 if (targetFps > (if (cap == 0) 2 else cap)) targetFps = 0
                 val paints = ArrayDeque<Long>()
                 while (isActive) {
@@ -308,7 +310,7 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
                         val until = SystemClock.elapsedRealtime() + 4500
                         val frameArgs = args().put("keyboard", control && !grid)
                         if (cap > 0) frameArgs.put("fps",rate)
-                        val edge = if (!isFocused) 240 else if (targetEdge > 0) targetEdge else if (grid) 480 else 960
+                        val edge = if (!isFocused) 240 else if (targetEdge > 0) minOf(targetEdge,maxEdgeLimit) else if (grid) 480 else maxEdgeLimit
                         frameArgs.put("maxEdge",edge)
                         val result = withTimeoutOrNull(4500) { direct.sharedApp(host,"frame",frameArgs) } ?: error("Timeout")
                         if (!pressing && !touching && result.optString("state") == "ready") {
@@ -334,6 +336,12 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
                             retry = true
                             message = if (control) t("Tap, hold or drag","แตะ กดค้าง หรือลาก") else t("View only","ดูอย่างเดียว")
                         } else if (result.optString("state") == "wait") {
+                            if (result.optString("reason") == "capture-busy") {
+                                frame = ""
+                                editor = ""
+                                writing = false
+                                message = t("Waiting for next frame…","กำลังรอเฟรมถัดไป…")
+                            }
                             retryMs = result.optLong("retryMs",150).coerceIn(50L,1000L)
                         } else if (result.optString("state") == "hidden") {
                             retryMs = 1000
@@ -344,7 +352,7 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
                             else t("Open the game on the host and keep it visible.","เปิดเกมบนโฮสต์แล้วค้างไว้ด้านหน้า")
                         }
                     }
-                    delay(maxOf(50L,retryMs,(1000L + rate - 1) / rate - (SystemClock.elapsedRealtime()-began)))
+                    delay(maxOf(0L,retryMs,(1000L + rate - 1) / rate - (SystemClock.elapsedRealtime()-began)))
                 }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) {
@@ -453,13 +461,13 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(t("Target FPS","เป้าหมาย FPS") + " · " + measured + " FPS " + t("received","รับจริง"))
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        for (rate in listOf(0,1,2,3,5,10).filter { it <= (if (cap == 0) 2 else cap) })
+                        for (rate in listOf(0,1,2,3,5,10,15).filter { it <= (if (cap == 0) 2 else cap) })
                             FilterChip(targetFps==rate,{targetFps=rate},{Text(if(rate==0)t("Auto","อัตโนมัติ") else "$rate FPS")})
                     }
                     TextButton({targetFps=if(cap==0)2 else cap}) {Text(t("⚡ Boost FPS","⚡ บูสต์ FPS"))}
                     Text(t("Longest side","ความละเอียดด้านยาว"))
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        for (edge in listOf(0,144,240,360,480,720,960))
+                        for (edge in listOf(0,144,240,360,480,720,960).filter { it<=maxEdgeLimit })
                             FilterChip(targetEdge==edge,{targetEdge=edge},{Text(if(edge==0)t("Auto","อัตโนมัติ") else "$edge px")})
                     }
                     Text(t("Actual speed depends on host and network.","ความเร็วจริงขึ้นกับโฮสต์และเครือข่าย"))

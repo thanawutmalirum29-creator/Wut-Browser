@@ -1,11 +1,18 @@
 package dev.wut.browser.ui
 
 import android.content.Intent
+import android.app.Activity
+import android.media.projection.MediaProjectionConfig
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.provider.Settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -50,6 +57,60 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
             else emptyMap()
     }
     val available = approved.filter { (pkg, version) -> apps[pkg]?.installed == version }
+    val videoTarget = access?.optString("videoTarget").orEmpty()
+    var videoDialog by remember(handle) { mutableStateOf(false) }
+    var videoEdge by remember(handle) { mutableIntStateOf(1920) }
+    var videoFps by remember(handle) { mutableIntStateOf(60) }
+    var videoPending by remember(handle) { mutableStateOf<Triple<String,Int,Int>?>(null) }
+    var videoError by remember(handle) { mutableStateOf(false) }
+    val projectionPicker=rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()){result->
+        val chosen=videoPending
+        videoPending=null
+        if(chosen!=null&&result.resultCode==Activity.RESULT_OK&&result.data!=null&&
+            chosen.first==videoTarget&&chosen.first in available){
+            activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
+                .putExtra("op","startAppVideo").putExtra("value",handle)
+                .putExtra("videoPackage",chosen.first).putExtra("videoEdge",chosen.second)
+                .putExtra("videoFps",chosen.third).putExtra("projectionGrant",result.data))
+            // Consent belongs to this game and paired device. Return to the
+            // already-approved game so the receiver gets a fresh keyframe.
+            videoError=runCatching{activity.startActivity(approvedLaunch(activity,chosen.first,available.getValue(chosen.first)))}.isFailure
+        }
+    }
+    if(sharing && !first && Build.VERSION.SDK_INT>=34 && videoTarget.isNotBlank()){
+        HorizontalDivider(Modifier.padding(vertical=4.dp))
+        if(access?.optBoolean("videoActive")==true){
+            Text(t("Continuous full-display video is active","กำลังสตรีมวิดีโอทั้งหน้าจอ"),color=MaterialTheme.colorScheme.primary)
+            OutlinedButton({command("stopAppVideo")}){Text(t("Stop video (keep app sharing)","หยุดวิดีโอ (คงแชร์แอป)"))}
+        }else{
+            OutlinedButton({videoDialog=true;videoError=false},enabled=videoTarget in available){
+                Text(t("Continuous video · performance","สตรีมวิดีโอต่อเนื่อง · ประสิทธิภาพสูง"))
+            }
+        }
+        if(videoError)Text(t("Could not open the approved game. Try opening it here.","เปิดเกมที่อนุญาตไม่สำเร็จ ลองเปิดบนโฮสต์"))
+        if(videoDialog)AlertDialog(onDismissRequest={videoDialog=false},
+            title={Text(t("Share the full Android display?","อนุญาตแชร์วิดีโอทั้งหน้าจอ?"))},
+            text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
+                Text(t("This is a separate, temporary full-display consent for this paired receiver only. Other windows and notifications may be visible, including the WutFlow overlay. No audio or recording; control remains limited to the approved game. Lock, switch away, stop or wait for expiry to end it.",
+                    "นี่เป็นสิทธิ์ชั่วคราวแยกจากแชร์เฉพาะแอป ให้เครื่องรับที่เลือกเครื่องเดียว ภาพอาจเห็นหน้าต่างอื่นและการแจ้งเตือน รวมถึง WutFlow ไม่มีเสียงหรือบันทึกไฟล์ การควบคุมยังจำกัดเฉพาะเกมที่อนุญาต ล็อกจอ สลับออกจากเกม หรือกดหยุดเพื่อสิ้นสุด"))
+                Text(t("Longest side (actual size is bounded by the display)","ความละเอียดด้านยาว (ไม่เกินจอจริง)"))
+                Row(Modifier.horizontalScroll(rememberScrollState())){for(edge in listOf(640,960,1280,1920))FilterChip(edge==videoEdge,{videoEdge=edge},{Text("$edge")})}
+                Text(t("Requested maximum FPS (actual hardware capability is reported)","FPS สูงสุดที่ขอ (แสดงค่าที่ฮาร์ดแวร์รองรับจริง)"))
+                Row(Modifier.horizontalScroll(rememberScrollState())){for(rate in listOf(15,30,60))FilterChip(rate==videoFps,{videoFps=rate},{Text("$rate FPS")})}
+                Text(t("Android will ask again before video starts.","Android จะขออนุญาตอีกครั้งก่อนเริ่มสตรีม"))
+            }},confirmButton={Button({
+                videoDialog=false
+                if(Build.VERSION.SDK_INT>=34&&videoTarget in available){
+                    videoPending=Triple(videoTarget,videoEdge,videoFps)
+                    videoError=runCatching{
+                        val manager=activity.getSystemService(MediaProjectionManager::class.java)
+                        projectionPicker.launch(manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()))
+                    }.isFailure
+                    if(videoError)videoPending=null
+                }
+            }){Text(t("Allow full-display video","อนุญาตวิดีโอทั้งจอ"))}},
+            dismissButton={TextButton({videoDialog=false}){Text(t("Cancel","ยกเลิก"))}})
+    }
     if (sharing) {
         if (first) Text(t("Waiting for the first new device to scan", "กำลังรอเครื่องใหม่เครื่องแรกสแกน"))
         if (access.optBoolean("rememberApps")) Text(t("Approved until you stop sharing", "จำสิทธิ์ไว้จนกว่าจะหยุดแชร์"))

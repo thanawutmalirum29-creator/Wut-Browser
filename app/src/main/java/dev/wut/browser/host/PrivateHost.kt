@@ -84,6 +84,19 @@ internal class PrivateHost(
         }
     }
 
+    fun videoTarget(handle:String):String? =
+        sharing[handle]?.takeIf { it.active && grants.devices[handle]?.paused==false }?.videoTarget
+
+    fun attachVideo(handle:String,pkg:String,feed:AppScreenVideo):Boolean {
+        if(videoTarget(handle)!=pkg)return false
+        return sharing[handle]?.attachVideo(pkg,feed)==true
+    }
+
+    fun stopVideo(handle:String?=null){
+        if(handle==null)sharing.values.forEach { it.stopVideo() }
+        else sharing[handle]?.stopVideo()
+    }
+
     fun stopNative() {
         sharing.filterValues { it.native }.keys.forEach { stopApps(it) }
     }
@@ -398,6 +411,7 @@ internal class PrivateHost(
         val thermal = if (android.os.Build.VERSION.SDK_INT >= 29) context.getSystemService(PowerManager::class.java).currentThermalStatus else 0
         tabs.load.update(elapsed, cpu, memory.availMem, memory.totalMem, memory.lowMemory, thermal)
         tabs.checkVideo()
+        sharing.values.forEach { it.expireVideo() }
         val devices = JSONArray()
         grants.devices.values.forEach { device ->
             devices.put(JSONObject().put("id", device.handle).put("name", device.name)
@@ -417,6 +431,8 @@ internal class PrivateHost(
                         .put("screenRequest", live?.screenRequest)
                         .put("typing", live?.typing ?: grant?.typing ?: false)
                         .put("requestedApp", live?.requestedApp)
+                        .put("videoTarget",live?.videoTarget)
+                        .put("videoActive",live?.videoActive==true)
                         .put("appMode", live?.mode ?: if (grant?.control == true) "control" else "view")
                         .put("rememberApps", grant != null))
                 }

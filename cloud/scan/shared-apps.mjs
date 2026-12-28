@@ -141,6 +141,20 @@ for (const name of selectEngines(process.env.WUT_SHARED_APP_ENGINES || 'chromium
     for (let i=0;i<60 && (await host('status')).edge!==480;i++) await delay(50)
     assert.equal((await host('status')).edge,480)
     assert.deepEqual((await host('status')).events,[]) // no launch or extra grant
+    // A rate-limited capture must not clear the previous approved image or
+    // reset the resolution/FPS controls. No grant or game session reopens.
+    await page.tap('#focused-quality')
+    const quality=page.locator('#picture-quality[open]')
+    await quality.locator('[data-boost]').tap()
+    await host('temporary',{value:true})
+    await player.getByText(/กำลังรอเฟรมถัดไป/).waitFor()
+    assert.equal(await picture.isVisible(),true)
+    assert.equal(await quality.locator('[data-height="480"]').getAttribute('aria-pressed'),'true')
+    assert.equal(await quality.locator('[data-fps]').inputValue(),'s3')
+    await host('temporary',{value:false})
+    await player.getByText(/ดูอย่างเดียว/).waitFor()
+    await quality.locator('[data-dismiss]').tap()
+    assert.deepEqual((await host('status')).events,[])
     await host('protected',{value:true})
     await player.getByText(/หน้าต่างนี้ป้องกันการจับภาพ/).waitFor()
     assert.equal(await picture.isVisible(),false)

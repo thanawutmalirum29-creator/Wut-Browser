@@ -22,6 +22,7 @@ private class SharedAppBrowserHost : AppWindows {
     private var edge = 0
     private var visible = false
     override var protectedWindow = false
+    override var captureTemporary = false
     private lateinit var jpeg: String
     override var independent = false
     override val ready = true
@@ -32,7 +33,7 @@ private class SharedAppBrowserHost : AppWindows {
 
     override suspend fun capture(pkg: String, maxEdge: Int): AppImage? {
         edge = maxEdge
-        return if (visible && !protectedWindow) AppImage(1, 320, 180, System.currentTimeMillis(), jpeg, editor = editor) else null
+        return if (visible && !protectedWindow && !captureTemporary) AppImage(1, 320, 180, System.currentTimeMillis(), jpeg, editor = editor) else null
     }
 
     override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
@@ -97,6 +98,7 @@ private class SharedAppBrowserHost : AppWindows {
             }
             "editor" -> editor = if (input.getBoolean("value")) PeerWire.token() else null
             "protected" -> protectedWindow = input.getBoolean("value")
+            "temporary" -> captureTemporary = input.getBoolean("value")
             "visible" -> visible = input.getBoolean("value")
             "stop" -> { sharing?.stop(); sharing = null }
             "status" -> result.put("request",sharing?.screenRequest).put("edits",edits).put("events", events).put("device", grants.devices.keys.first().take(10))

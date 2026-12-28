@@ -25,12 +25,13 @@ class AppShareTest {
         var delayed: CompletableDeferred<Unit>? = null
         override var ready = true
         override var protectedWindow = false
+        override var captureTemporary = false
         var visible = true
         override fun open(pkg: String) { if (!independent) assertEquals("my.app",pkg); opened++ }
         override suspend fun capture(pkg: String, maxEdge: Int): AppImage? {
             edge = maxEdge
             delayed?.await()
-            if (!visible || protectedWindow) return null
+            if (!visible || protectedWindow || captureTemporary) return null
             return AppImage(1,120,320,now,"image", editor = editor, overlays = overlays)
         }
         override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
@@ -93,6 +94,25 @@ class AppShareTest {
         assertEquals(0, windows.opened)
     }
 
+    @Test fun temporaryCaptureWaitInvalidatesInputWithoutPretendingWindowIsHidden() = runBlocking {
+        open()
+        now += 550
+        windows.captureTemporary = true
+        val wait = send("frame")
+        assertEquals("wait",wait.getString("state"))
+        assertEquals("capture-busy",wait.getString("reason"))
+        assertFalse(wait.has("jpeg"))
+        assertTrue(runCatching { send("input") }.isFailure)
+        now += 550
+        windows.protectedWindow = true
+        assertEquals("protected",send("frame").getString("reason"))
+        now += 550
+        windows.protectedWindow = false
+        windows.captureTemporary = false
+        assertEquals("ready",send("frame").getString("state"))
+        assertEquals(1,windows.opened)
+    }
+
     @Test fun fasterCaptureIsNegotiatedAndRateLimitedPerStream() = runBlocking {
         select()
         val opened = send("open")
@@ -101,7 +121,7 @@ class AppShareTest {
         assertEquals("ready",send("frame").getString("state"))
         now += 333
         assertEquals("wait",send("frame").getString("state"))
-        now += 17
+        now += 1
         assertEquals("ready",send("frame").getString("state"))
         base.put("fps",10)
         assertTrue(runCatching { send("frame") }.isFailure)
@@ -113,6 +133,18 @@ class AppShareTest {
         base.put("stream",native.getString("stream")).put("fps",10)
         assertEquals("ready",send("frame").getString("state"))
         now += 99
+        assertEquals("wait",send("frame").getString("state"))
+        now += 1
+        assertEquals("ready",send("frame").getString("state"))
+        permission=share()
+        select()
+        base.put("performanceV2",true)
+        val performance=send("open")
+        assertEquals(15,performance.getInt("maxFps"))
+        assertEquals(720,performance.getInt("maxEdge"))
+        base.put("stream",performance.getString("stream")).put("fps",15)
+        assertEquals("ready",send("frame").getString("state"))
+        now += 66
         assertEquals("wait",send("frame").getString("state"))
         now += 1
         assertEquals("ready",send("frame").getString("state"))

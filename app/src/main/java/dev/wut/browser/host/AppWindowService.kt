@@ -12,6 +12,7 @@ import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.graphics.RectF
 import android.os.PowerManager
 import android.os.Bundle
 import android.os.Handler
@@ -24,6 +25,11 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -72,6 +78,21 @@ class AppWindowService : AccessibilityService() {
             private set
     }
     private var generation = 0
+    private val captureGate = Mutex()
+    private val lastWindowCapture = LinkedHashMap<Int,Long>()
+    // The platform rejects a repeated request for the same window at <=333 ms.
+    // Enforce that exact interval at the API call boundary, not an extra delay
+    // after a frame is returned or decoded.
+    private suspend fun paceWindow(id: Int) {
+        val previous = lastWindowCapture[id]
+        if (previous != null) {
+            val remaining = previous + 334L - SystemClock.uptimeMillis()
+            if (remaining > 0) delay(remaining)
+        }
+        lastWindowCapture.remove(id)
+        lastWindowCapture[id] = SystemClock.uptimeMillis()
+        while (lastWindowCapture.size > 32) lastWindowCapture.remove(lastWindowCapture.keys.first())
+    }
     override fun onServiceConnected() { current = this }
     // Android exposes a device-wide IME mode. Only hold it while a visible,
     // approved text field is being streamed. Never override a user preference.
@@ -163,6 +184,8 @@ class AppWindowService : AccessibilityService() {
                 }.sortedBy { it.layer }
         }
 
+        override fun videoEligible(pkg:String):Boolean = valid(pkg) && targetWindow(pkg)!=null
+
         override fun open(pkg: String) {
             require(valid(pkg))
             if (targetWindow(pkg) != null) return
@@ -217,6 +240,11 @@ class AppWindowService : AccessibilityService() {
 
         override var protectedWindow = false
             private set
+        override var captureTemporary = false
+            private set
+
+        private fun temporaryError(code: Int) = code == ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT ||
+            code == ERROR_TAKE_SCREENSHOT_INTERNAL_ERROR
 
         private suspend fun captureSingle(pkg: String, maxEdge: Int): AppImage? {
             protectedWindow = false
@@ -224,6 +252,8 @@ class AppWindowService : AccessibilityService() {
             val target = allowedWindow(pkg) ?: run { end(); return null }
             val id = target.id
             val bounds = Rect().also(target::getBoundsInScreen)
+            var error = ERROR_TAKE_SCREENSHOT_INTERNAL_ERROR
+            paceWindow(id)
             val result = withTimeoutOrNull(2000) {
                 suspendCancellableCoroutine<ScreenshotResult?> { done ->
                     takeScreenshotOfWindow(id, mainExecutor, object : TakeScreenshotCallback {
@@ -231,12 +261,21 @@ class AppWindowService : AccessibilityService() {
                             done.resume(value) { _, image, _ -> image?.hardwareBuffer?.close() }
                         }
                         override fun onFailure(errorCode: Int) {
-                            if (done.isActive) protectedWindow = errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
+                            if (done.isActive) {
+                                error = errorCode
+                                protectedWindow = errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
+                            }
                             done.resume(null)
                         }
                     })
                 }
-            } ?: run { end(); return null }
+            } ?: run {
+                val current = allowedWindow(pkg)
+                captureTemporary = temporaryError(error) && valid(pkg) && current?.id == id &&
+                    bounds == Rect().also(current::getBoundsInScreen) && companionWindows(pkg,current).isEmpty()
+                end()
+                return null
+            }
             val frame = result.hardwareBuffer.use { buffer ->
                 withContext(Dispatchers.Default) {
                     val bitmap = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace) ?: return@withContext null
@@ -265,7 +304,10 @@ class AppWindowService : AccessibilityService() {
             return frame.copy(editor = editorFor(pkg, current))
         }
 
-        private suspend fun readWindow(id: Int): Bitmap? {
+        private suspend fun readWindow(id: Int, width: Int, height: Int, scale: Double,
+                                       owned: MutableList<Bitmap>): Pair<Bitmap?,Int> {
+            var error = ERROR_TAKE_SCREENSHOT_INTERNAL_ERROR
+            paceWindow(id)
             val result = withTimeoutOrNull(2000) {
                 suspendCancellableCoroutine<ScreenshotResult?> { done ->
                     takeScreenshotOfWindow(id, mainExecutor, object : TakeScreenshotCallback {
@@ -273,76 +315,119 @@ class AppWindowService : AccessibilityService() {
                             done.resume(value) { _, image, _ -> image?.hardwareBuffer?.close() }
                         }
                         override fun onFailure(errorCode: Int) {
-                            if (done.isActive) protectedWindow = errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
+                            if (done.isActive) error = errorCode
                             done.resume(null)
                         }
                     })
                 }
-            } ?: return null
+            } ?: return null to error
             return result.hardwareBuffer.use { buffer ->
                 withContext(Dispatchers.Default) {
-                    val bitmap = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace) ?: return@withContext null
-                    try { bitmap.copy(Bitmap.Config.ARGB_8888, false) } finally { bitmap.recycle() }
+                    val bitmap = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
+                        ?: return@withContext null to ERROR_TAKE_SCREENSHOT_INTERNAL_ERROR
+                    try {
+                        if (bitmap.width != width || bitmap.height != height)
+                            return@withContext null to ERROR_TAKE_SCREENSHOT_INVALID_WINDOW
+                        // Resize the individual approved surface before copying
+                        // out of GPU memory. The merged JPEG remains one frame.
+                        val scaled = Bitmap.createScaledBitmap(bitmap,(scale*width).toInt().coerceAtLeast(1),
+                            (scale*height).toInt().coerceAtLeast(1),true)
+                        var keepScaled = false
+                        try {
+                            val software = if (scaled !== bitmap && scaled.config != Bitmap.Config.HARDWARE)
+                                scaled else scaled.copy(Bitmap.Config.ARGB_8888,false)
+                            if (software == null) return@withContext null to ERROR_TAKE_SCREENSHOT_INTERNAL_ERROR
+                            keepScaled = software === scaled
+                            synchronized(owned) { owned.add(software) }
+                            software to 0
+                        } finally { if (scaled !== bitmap && !keepScaled) scaled.recycle() }
+                    } finally { bitmap.recycle() }
                 }
             }
         }
 
         override suspend fun capture(pkg: String, maxEdge: Int): AppImage? {
             protectedWindow = false
+            captureTemporary = false
             if (!valid(pkg)) return null
+            if (targetWindow(pkg) == null) { end(); return null }
+            // Different paired receivers cannot race the same Accessibility service.
+            if (!captureGate.tryLock()) {
+                captureTemporary = true
+                return null
+            }
+            try {
+                return captureApproved(pkg,maxEdge)
+            } finally { captureGate.unlock() }
+        }
+
+        private suspend fun captureApproved(pkg: String, maxEdge: Int): AppImage? {
             val target = targetWindow(pkg) ?: run { end(); return null }
             val id = target.id
             val bounds = Rect().also(target::getBoundsInScreen)
             val overlays = companionWindows(pkg, target)
-            // Never capture the whole device. Compose only separately approved
-            // window surfaces, so notifications, other apps and secure pixels
-            // cannot be transmitted as part of the Hay Day image.
+            // Never capture the whole device, never cache a companion separately.
             if (overlays.isEmpty()) return captureSingle(pkg,maxEdge)
-            if (overlays.size > 4) return null
+            if (overlays.size > 4 || bounds.isEmpty) return null
+            fun stillApproved(): Boolean {
+                val current = targetWindow(pkg) ?: return false
+                return valid(pkg) && companionAllowed(pkg) && current.id == id
+            }
             fun unchanged(): Boolean {
                 val current = targetWindow(pkg) ?: return false
-                return valid(pkg) && current.id == id && bounds == Rect().also(current::getBoundsInScreen) &&
+                return stillApproved() && current.id == id && bounds == Rect().also(current::getBoundsInScreen) &&
                     companionWindows(pkg, current) == overlays
             }
-            val game = readWindow(id) ?: run { end(); return null }
-            val layers = mutableListOf<Pair<OverlayStamp, Bitmap>>()
+            val w = bounds.width()
+            val h = bounds.height()
+            val scale = minOf(1.0, maxEdge.toDouble()/maxOf(w,h))
+            val owned = mutableListOf<Bitmap>()
             try {
-                if (!unchanged()) return null
-                if (overlays.isNotEmpty() && (game.width != bounds.width() || game.height != bounds.height())) return null
-                for (overlay in overlays) {
-                    val bmp = readWindow(overlay.id) ?: return null
-                    layers.add(overlay to bmp)
-                    if (bmp.width != overlay.right - overlay.left || bmp.height != overlay.bottom - overlay.top ||
-                        !unchanged()) return null
+                // Android's window API limits captures per window ID, rather
+                // than per service. Start the approved surfaces in one batch
+                // instead of waiting for a complete game readback before W.
+                val shots = coroutineScope {
+                    (listOf(async { readWindow(id,w,h,scale,owned) }) +
+                        overlays.map { stamp -> async {
+                            readWindow(stamp.id,stamp.right-stamp.left,stamp.bottom-stamp.top,scale,owned)
+                        } }).awaitAll()
                 }
+                protectedWindow = shots.any { it.second == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW }
+                if (!unchanged() || protectedWindow || shots.any { it.first == null }) {
+                    // An approved overlay can move while W is being opened or
+                    // dragged. Refuse the mixed geometry but keep this a short
+                    // wait only if the same game and companion remain approved.
+                    captureTemporary = !protectedWindow && stillApproved() &&
+                        shots.all { it.first != null || temporaryError(it.second) }
+                    end()
+                    return null
+                }
+                val game = requireNotNull(shots.first().first)
                 val frame = withContext(Dispatchers.Default) {
-                    val w = game.width
-                    val h = game.height
-                    val scale = minOf(1.0, maxEdge.toDouble() / maxOf(w,h))
-                    val merged = Bitmap.createBitmap((scale*w).toInt().coerceAtLeast(1),
-                        (scale*h).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+                    val merged = Bitmap.createBitmap(game.width,game.height,Bitmap.Config.ARGB_8888)
                     try {
                         val canvas = Canvas(merged)
-                        canvas.scale(merged.width.toFloat()/w, merged.height.toFloat()/h)
-                        canvas.drawBitmap(game, 0f, 0f, null)
-                        for ((stamp,bmp) in layers)
-                            canvas.drawBitmap(bmp, (stamp.left-bounds.left).toFloat(), (stamp.top-bounds.top).toFloat(), null)
+                        canvas.drawBitmap(game,0f,0f,null)
+                        val sx = merged.width.toFloat()/w
+                        val sy = merged.height.toFloat()/h
+                        for ((index,stamp) in overlays.withIndex()) {
+                            val bmp = requireNotNull(shots[index+1].first)
+                            val dst = RectF((stamp.left-bounds.left)*sx,(stamp.top-bounds.top)*sy,
+                                (stamp.right-bounds.left)*sx,(stamp.bottom-bounds.top)*sy)
+                            canvas.drawBitmap(bmp,null,dst,null)
+                        }
                         val bytes = ByteArrayOutputStream()
                         check(merged.compress(Bitmap.CompressFormat.JPEG,70,bytes))
-                        require(bytes.size() <= 1024 * 1024)
-                        AppImage(id,w,h,SystemClock.elapsedRealtime(),Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP),
-                            left = bounds.left, top = bounds.top, overlays = overlays)
+                        require(bytes.size() <= 1024*1024)
+                        AppImage(id,w,h,SystemClock.elapsedRealtime(),Base64.encodeToString(bytes.toByteArray(),Base64.NO_WRAP),
+                            left=bounds.left,top=bounds.top,overlays=overlays)
                     } finally { merged.recycle() }
                 }
-                if (!unchanged()) { end(); return null }
-                val current = targetWindow(pkg) ?: return null
-                // Text belongs to the foreground game only, never a floating panel.
-                if (overlays.isNotEmpty()) { end(); return frame }
-                return frame.copy(editor = editorFor(pkg, current))
-            } finally {
-                game.recycle()
-                layers.forEach { it.second.recycle() }
-            }
+                if (!unchanged()) { captureTemporary = stillApproved(); end(); return null }
+                // A visible overlay must not grant text editing of the game under it.
+                end()
+                return frame
+            } finally { synchronized(owned) { owned.forEach { it.recycle() }; owned.clear() } }
         }
 
         override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
