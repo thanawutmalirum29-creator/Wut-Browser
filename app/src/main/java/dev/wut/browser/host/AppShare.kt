@@ -1,5 +1,8 @@
 package dev.wut.browser.host
 
+import android.util.Base64
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -29,6 +32,49 @@ internal class AppShare(
     val native get() = windows.independent
     val mode get() = if (control) "control" else "view"
     val requestedApp get() = streams[""]?.requestedApp
+    private var video: AppScreenVideo? = null
+    private var videoPackage: String? = null
+    private var videoBegan=0L
+    private var videoUsed=0L
+    private var videoStarted=false
+    // Called only by the local host consent flow, never by a peer command.
+    val videoTarget get() = streams[""]?.takeIf { it.supportsVideo }?.requestedApp
+    val videoActive get() = video?.closed == false
+    fun attachVideo(pkg:String, feed:AppScreenVideo):Boolean {
+        if (!active || native || videoTarget != pkg || feed.closed) return false
+        stopVideo()
+        videoPackage=pkg
+        video=feed
+        videoBegan=now();videoUsed=now();videoStarted=false
+        return true
+    }
+    fun stopVideo() {
+        val old=video
+        video=null
+        videoPackage=null
+        videoStarted=false
+        old?.close()
+    }
+    fun expireVideo() {
+        if(video==null)return
+        if(!active || now()-videoBegan>=30*60_000 || now()-videoUsed>=20_000 ||
+            videoStarted && videoPackage?.let(windows::videoEligible)!=true)stopVideo()
+    }
+    private fun videoEligibleNow(pkg:String,feed:AppScreenVideo):Boolean {
+        expireVideo()
+        if(video!==feed||feed.closed)return false
+        videoUsed=now()
+        if(!windows.videoEligible(pkg))return false
+        if(!videoStarted){
+            videoStarted=true
+            // Discard the consent/settings transition. Only a fresh keyframe
+            // after the game is confirmed foreground may begin the remote view.
+            feed.buffer.discardFrames()
+            feed.requestKey()
+        }
+        return true
+    }
+
     // A request is an expiring note in the owner's UI. The receiver cannot
     // specify a package or profile, trigger provisioning or change a grant.
     private var requestedKey: String? = null
@@ -42,6 +88,8 @@ internal class AppShare(
         private var streamUntil = 0L
         private var selected: String? = null
         private var stream: String? = null
+        var supportsVideo = false
+            private set
         // Local owner UI only. Never expose package names in a peer response.
         val requestedApp get() = selected?.takeIf { stream != null && now() < streamUntil && active }
         // A new screenshot can reach the host while the receiver is still touching
@@ -61,6 +109,8 @@ internal class AppShare(
         private var capturing = false
         suspend fun dispatch(pkg: String, action: String, body: JSONObject, req: PeerGrants.Request, grants: PeerGrants): JSONObject {
             if (action == "open") {
+                if (!native) stopVideo()
+                supportsVideo=body.optBoolean("continuousVideo")
                 invalidate()
                 stream = null
                 if (control) windows.open(pkg)
@@ -73,6 +123,7 @@ internal class AppShare(
             }
             require(selected == pkg && body.getString("stream") == stream)
             if (action == "leave") {
+                if (!native) stopVideo()
                 invalidate()
                 stream = null
                 if (!native) windows.end()
@@ -95,7 +146,90 @@ internal class AppShare(
                 invalidate()
                 return JSONObject().put("accepted", windows.act(pkg,frame,touch))
             }
+            val activeVideo=video?.takeIf { supportsVideo && videoPackage==pkg && !it.closed }
+            if(action=="videoStop"){
+                if(activeVideo!=null){stopVideo();invalidate()}
+                return JSONObject()
+            }
+            if (action == "videoFrames" || action == "videoAnchor" || action == "videoQuality") {
+                val feed=activeVideo ?: throw HostRejection("gone")
+                if (!videoEligibleNow(pkg,feed)) {
+                    if(!videoStarted && video===feed && !feed.closed)return JSONObject().put("state","wait").put("retryMs",100)
+                    stopVideo(); invalidate(); throw HostRejection("gone")
+                }
+                streamUntil=minOf(expires,now()+90_000)
+                if(action=="videoQuality"){
+                    val edge=body.getInt("edge")
+                    val rate=body.getInt("fps")
+                    require(edge in listOf(640,960,1280,1920) && rate in listOf(15,30,60))
+                    invalidate()
+                    val ok=feed.change(edge,rate)
+                    grants.authorize(req);requireLive()
+                    if(feed!==video || feed.closed)throw HostRejection("gone")
+                    return JSONObject().put("accepted",ok).put("width",feed.plan.width).put("height",feed.plan.height)
+                        .put("fps",feed.plan.fps).put("requestedEdge",feed.requestedEdge).put("requestedFps",feed.requestedRate)
+                }
+                if (action=="videoFrames") {
+                    val cursor=body.optLong("after",0L)
+                    require(cursor>=0)
+                    val generation=feed.epoch
+                    val videoPlan=feed.plan
+                    val codec=feed.buffer.codec
+                        ?: return JSONObject().put("state","wait").put("retryMs",25)
+                    val batch=feed.buffer.read(cursor)
+                    if(batch.needKey)feed.requestKey()
+                    val out=withContext(Dispatchers.Default) {
+                        val units=JSONArray()
+                        batch.units.forEach { part -> units.put(JSONObject()
+                            .put("sequence",part.sequence).put("ptsUs",part.ptsUs).put("key",part.key)
+                            .put("data",Base64.encodeToString(part.bytes,Base64.NO_WRAP))) }
+                        JSONObject().put("state","ready").put("codec",codec).put("epoch",generation)
+                            .put("width",videoPlan.width).put("height",videoPlan.height).put("fps",videoPlan.fps)
+                            .put("reset",batch.reset).put("units",units).put("retryMs",if(batch.units.isEmpty())20 else 0)
+                    }
+                    grants.authorize(req); requireLive()
+                    if (feed!==video || feed.closed || !windows.videoEligible(pkg)) {
+                        stopVideo();invalidate();throw HostRejection("gone")
+                    }
+                    if(feed.epoch!=generation)return JSONObject().put("state","wait").put("retryMs",25)
+                    return out
+                }
+                require(control)
+                if(capturing)return JSONObject().put("state","wait")
+                capturing=true
+                val before=revision
+                try{
+                    // Mint a touch anchor only from a successful approved
+                    // window screenshot. It is not the displayed video and
+                    // these pixels never leave the host.
+                    val frame=windows.capture(pkg,144)
+                    grants.authorize(req);requireLive()
+                    if(feed!==video || feed.closed || !windows.videoEligible(pkg))throw HostRejection("gone")
+                    if(frame==null || revision!=before){
+                        invalidate()
+                        return JSONObject().put("state","wait")
+                    }
+                    val previous=frames.firstOrNull()?.takeIf {
+                        it.window==frame.window && it.width==frame.width && it.height==frame.height &&
+                        it.left==frame.left && it.top==frame.top && it.overlays==frame.overlays && now()-it.time in 0..4500
+                    }
+                    frames=listOfNotNull(frame.copy(jpeg=""),previous)
+                    return JSONObject().put("state","ready").put("frame",frame.token)
+                        .put("left",frame.left).put("top",frame.top).put("width",frame.width).put("height",frame.height)
+                        .put("displayWidth",feed.sourceWidth).put("displayHeight",feed.sourceHeight)
+                }finally{capturing=false}
+            }
             require(action == "frame")
+            if(activeVideo!=null && !body.optBoolean("snapshotOnly")){
+                if(!videoEligibleNow(pkg,activeVideo)){
+                    if(!videoStarted && video===activeVideo && !activeVideo.closed)
+                        return JSONObject().put("state","wait").put("reason","capture-busy").put("retryMs",100)
+                    stopVideo();invalidate();return JSONObject().put("state","hidden").put("reason","background")
+                }
+                return JSONObject().put("state","video").put("width",activeVideo.plan.width)
+                    .put("height",activeVideo.plan.height).put("fps",activeVideo.plan.fps)
+                    .put("requestedEdge",activeVideo.requestedEdge).put("requestedFps",activeVideo.requestedRate)
+            }
             val maxEdge = if (body.has("maxEdge")) body.get("maxEdge") as Int else maxEdgeLimit
             require(maxEdge in listOf(144,240,360,480,720,960) && maxEdge <= maxEdgeLimit)
             // Older clients retain the original 2 FPS ceiling. Only an approved
@@ -144,6 +278,7 @@ internal class AppShare(
     }
 
     fun stop() {
+        stopVideo()
         if (!stopped) windows.end()
         stopped = true
         streams.clear()
@@ -213,6 +348,7 @@ internal interface AppWindows {
     val ready: Boolean
     val protectedWindow: Boolean get() = false
     val captureTemporary: Boolean get() = false
+    fun videoEligible(pkg:String):Boolean = false
     fun open(pkg: String)
     suspend fun capture(pkg: String, maxEdge: Int): AppImage?
     suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean

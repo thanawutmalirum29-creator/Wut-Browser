@@ -3,7 +3,7 @@ import { overlayBounds, watchViewport } from './overlay-bounds';
 
 export type StreamState = {
   siteRequests?:number; sends?:{frames:number;commands:number};
-  online:boolean; connected?:boolean; boosted?:boolean; capturedMs?:number; requestMs?:number; serverError?:number; snapshot:boolean; requested:number; target:number; max:number;
+  online:boolean; connected?:boolean; transport?:string; videoTargetFps?:number; boosted?:boolean; capturedMs?:number; requestMs?:number; serverError?:number; snapshot:boolean; requested:number; target:number; max:number;
   width:number; height:number; fps?:string; sent?:number; rtt?:number; load?:number; busy?:boolean;
   jpeg?:number; encoding?:number; limit?:number; kbps?:number; groupLimit?:number;
   edge?:boolean; rates?:string[]; rate?:string; delivery?:string;
@@ -46,6 +46,7 @@ const actual = (s?:StreamState)=>s?.online && s.height ?
 const received = (s?:StreamState)=>s?.online && s.height ? s.width+' × '+s.height+' px' : '—';
 const heightName = (n:number,edge?:boolean)=>edge && n ? n+' px' : label(n);
 const description = (s?:StreamState)=>{
+  if(s?.transport==='H.264')return tr('Continuous H.264 video','วิดีโอ H.264 ต่อเนื่อง')+' · '+tr('Negotiated target','เป้าหมายที่เครื่องรองรับ')+' '+(s.videoTargetFps||'—')+' FPS';
   if (s?.edge && (s.online || s.connected)) {
     const status=[tr('Android app · longest side','แอป Android · ด้านยาว')+
       (s.max ? ' ≤ '+s.max+' px' : tr(' · Update host to adjust',' · อัปเดตโฮสต์เพื่อปรับภาพ'))];
@@ -252,7 +253,7 @@ export function pictureControls(shell:Shell) {
     const boost=find<HTMLButtonElement>('[data-boost]');
     let rateSignature='';
     function rateLabel(rate:string) {
-      return rate==='auto' ? tr('Auto','อัตโนมัติ') :
+      return rate.startsWith('v') ? 'Video · '+rate.slice(1)+' FPS' : rate==='auto' ? tr('Auto','อัตโนมัติ') :
         (rate.startsWith('s') || rate==='1' ? 'Snapshot · '+rate.replace('s','') : 'WebRTC · '+rate)+' FPS';
     }
     function setRate(rate:string,boost=false) {
@@ -264,7 +265,7 @@ export function pictureControls(shell:Shell) {
     rateSelect.onchange=()=>setRate(rateSelect.value);
     boost.onclick=()=>{
       const rates=state()?.rates || [];
-      const best=['60','30','24','20','15','s15','10','s10','5','s5','s3','s2','auto','s1','1'].find(v=>rates.includes(v));
+      const best=['v60','v30','v15','60','30','24','20','15','s15','10','s10','5','s5','s3','s2','auto','s1','1'].find(v=>rates.includes(v));
       if (best) setRate(best,true);
     };
     const offline=button(tr('Connection details','รายละเอียดการเชื่อมต่อ'),()=>{
@@ -383,7 +384,7 @@ export function pictureControls(shell:Shell) {
       const ready=list.map(p=>states.get(p)).filter((v):v is StreamState=>supported(v));
       const edge=ready.length>0 && ready.every(v=>v.edge);
       const cap=Math.min(...ready.map(v=>v.max || 720));
-      const options=ready.length ? (edge?[0,144,240,360,480,720,960]:levels)
+      const options=ready.length ? (ready.every(v=>v.transport==='H.264')?[640,960,1280,1920]:edge?[0,144,240,360,480,720,960]:levels)
         .filter(n=>n<=cap && (n || ready.every(v=>v.snapshot))) : [];
       for (const b of scope.querySelectorAll('button')) b.setAttribute('aria-pressed',String(mode===b.dataset.scope));
       choices.querySelectorAll('button').forEach((b,i)=>{

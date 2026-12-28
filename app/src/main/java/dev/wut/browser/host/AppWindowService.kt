@@ -184,6 +184,8 @@ class AppWindowService : AccessibilityService() {
                 }.sortedBy { it.layer }
         }
 
+        override fun videoEligible(pkg:String):Boolean = valid(pkg) && targetWindow(pkg)!=null
+
         override fun open(pkg: String) {
             require(valid(pkg))
             if (targetWindow(pkg) != null) return

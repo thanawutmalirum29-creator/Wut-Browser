@@ -1,4 +1,5 @@
 import './shared-apps.css';
+import {AppVideoDecoder,canDecodeAppVideo,type VideoBatch} from './app-video';
 
 export type Send = (data: Record<string, unknown>) => Promise<unknown>;
 export type AppHost = { host: string; device: string; label: string };
@@ -144,6 +145,10 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   img.alt = tab.name;
   img.draggable = false;
   img.hidden = true;
+  const canvas=document.createElement('canvas');
+  canvas.className='app-video';
+  canvas.setAttribute('aria-label',tab.name+' · Video');
+  canvas.hidden=true;
   const retry = button(tr('Reconnect','เชื่อมต่ออีกครั้ง'), () => restart());
   const resume = button(tr('Resume ','เล่นต่อ · ')+tab.name,()=>visible ? restart() : focus());
   const back = button(tr('Choose another app','เปลี่ยนแอป'),change);
@@ -165,10 +170,18 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   bar.append(message,more,keyboard,retry,back);
   if (/wolvesville/i.test(tab.name)) bar.append(button(tr('Play Wolvesville in a new web tab on this host','เล่น Wolvesville ในแท็บเว็บใหม่บนโฮสต์นี้'),wolves));
   bar.append(button(tr('Close tab','ปิดแท็บ'),()=>pane.querySelector<HTMLButtonElement>('[data-close-pane]')!.click()));
-  stage.append(img,resume);
+  stage.append(img,canvas,resume);
   player.append(bar,edit,stage);
   pane.append(player);
   let epoch = 0, timer = 0, expires = 0, until = 0;
+  let videoDecoder:AppVideoDecoder|undefined, videoMode=false, snapshotOnly=false, videoFps=0, videoLast=0;
+  let videoRequestedEdge=1280,videoRequestedFps=60,videoQualityBusy=false;
+  let anchorAt=-Infinity,anchorBusy=false;
+  let anchorGeometry:{left:number;top:number;width:number;height:number;displayWidth:number;displayHeight:number}|undefined;
+  const stopStreaming=button(tr('Stop video','หยุดวิดีโอ'),()=>fallbackVideo(epoch));
+  stopStreaming.hidden=true;
+  bar.append(stopStreaming);
+
   let adjustable = false, requested = 0, rate = 0, maxFps = 0, maxAllowedEdge=960;
   let boosted=false, capturedMs:number|undefined, requestMs:number|undefined;
   function targetEdge() {
@@ -234,7 +247,85 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       }
     } finally { if (current(n)) { busy=false; token=''; } }
   };
+  function clearVideo(notify:boolean) {
+    const wasVideo=videoMode;
+    videoMode=false;videoDecoder?.close();videoDecoder=undefined;videoQualityBusy=false;
+    canvas.hidden=true; stopStreaming.hidden=true;
+    anchorGeometry=undefined;anchorAt=-Infinity;anchorBusy=false;token='';
+    if(notify&&wasVideo&&binding)void call('videoStop',binding).catch(()=>{});
+  }
+  function fallbackVideo(n:number) {
+    if(!current(n))return;
+    clearVideo(true);snapshotOnly=true;
+    message.textContent=tr('Video stopped · returning to snapshots','วิดีโอหยุด · กลับสู่ภาพนิ่ง');
+    clearTimeout(timer);
+    timer=window.setTimeout(()=>refresh(n),0);
+  }
+  async function updateVideoAnchor(n:number) {
+    if(!videoMode||!control||!foreground||anchorBusy||start||busy||!binding||performance.now()-anchorAt<700)return;
+    const began=performance.now();anchorAt=began;anchorBusy=true;
+    try{
+      const result=await call('videoAnchor',binding) as {state:string;frame:string;left:number;top:number;width:number;height:number;displayWidth:number;displayHeight:number};
+      if(!current(n)||!videoMode||videoQualityBusy||start||busy)return;
+      if(result.state==='ready'&&valid(result.frame)&&[result.left,result.top,result.width,result.height,result.displayWidth,result.displayHeight].every(Number.isFinite)&&
+         result.width>0&&result.height>0&&result.displayWidth>0&&result.displayHeight>0){
+        token=result.frame;until=began+4500;anchorGeometry=result;
+      }else{token='';anchorGeometry=undefined;}
+    }catch{if(current(n)){token='';anchorGeometry=undefined;}}
+    finally{if(current(n))anchorBusy=false;}
+  }
+  async function refreshVideo(n:number){
+    if(!current(n)||!videoMode||!videoDecoder||!binding)return;
+    const player=videoDecoder;
+    if(videoQualityBusy){timer=window.setTimeout(()=>refreshVideo(n),80);return;}
+    void updateVideoAnchor(n);
+    try{
+      const result=await call('videoFrames',{...binding,after:player.cursor}) as VideoBatch & {state:string;retryMs?:number};
+      if(!current(n)||!videoMode||player!==videoDecoder)return;
+      if(result.state==='ready'){
+        if(!player.push(result))return fallbackVideo(n);
+        // A static display may yield no new encoded units; a valid host
+        // heartbeat must not tear down a working video session.
+        if(result.units.length||!canvas.hidden)videoLast=performance.now();
+        videoFps=result.fps;
+      }
+      if(performance.now()-videoLast>4500)return fallbackVideo(n);
+      timer=window.setTimeout(()=>refreshVideo(n),Math.min(150,Math.max(0,result.retryMs||0)));
+    }catch{if(current(n)&&videoMode)fallbackVideo(n);}
+  }
+  function startVideo(n:number,fps:number,edge?:number,rate?:number){
+    if(!canDecodeAppVideo())return fallbackVideo(n);
+    clearTimeout(expires);
+    img.hidden=true;img.removeAttribute('src');selectEditor();token='';
+    videoMode=true;videoFps=fps;videoLast=performance.now();anchorAt=-Infinity;
+    videoRequestedEdge=edge&&[640,960,1280,1920].includes(edge)?edge:1280;
+    videoRequestedFps=rate&&[15,30,60].includes(rate)?rate:fps;
+    stopStreaming.hidden=false;
+    message.textContent=tr('Continuous video · H.264','วิดีโอต่อเนื่อง · H.264');
+    videoDecoder=new AppVideoDecoder(canvas,()=>fallbackVideo(n));
+    void refreshVideo(n);
+  }
+  async function configureVideo(edge:number,fps:number){
+    const n=epoch;
+    if(!current(n)||!videoMode||!binding||videoQualityBusy)return;
+    videoQualityBusy=true;token='';anchorGeometry=undefined;
+    const oldEdge=videoRequestedEdge,oldRate=videoRequestedFps;
+    videoRequestedEdge=edge;videoRequestedFps=fps;
+    try{
+      const result=await call('videoQuality',{...binding,edge,fps}) as {accepted:boolean;fps:number;requestedEdge:number;requestedFps:number};
+      if(!current(n)||!videoMode)return;
+      if(!result.accepted){videoRequestedEdge=oldEdge;videoRequestedFps=oldRate;}
+      else {
+        videoRequestedEdge=result.requestedEdge;videoRequestedFps=result.requestedFps;videoFps=result.fps;
+        // New epoch batches reconfigure the decoder. A previous cursor still
+        // works because the host resets from the next independently decodable key.
+        videoLast=performance.now();anchorAt=-Infinity;
+      }
+    }catch{if(current(n)&&videoMode){videoRequestedEdge=oldEdge;videoRequestedFps=oldRate;fallbackVideo(n);}}
+    finally{if(current(n))videoQualityBusy=false;}
+  }
   function clear() {
+    if(videoMode)clearVideo(false);
     selectEditor();
     clearTimeout(expires);
     token = ''; start = undefined; paints.length=0; img.hidden = true; img.removeAttribute('src');
@@ -242,6 +333,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   function pause() {
     epoch++;
     clearTimeout(timer);
+    clearVideo(true);
     clear();
     busy = false;
   }
@@ -257,7 +349,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       if (!current(n)) return;
       if (!row || (!foreground && !row.tab.independent)) { unavailable(); return; }
       const {app,lease} = row;
-      const {stream,maxEdge,maxFps:cap} = await call('open',{app,lease,performanceV2:true}) as {stream:string;maxEdge?:number;maxFps?:number};
+      const {stream,maxEdge,maxFps:cap} = await call('open',{app,lease,performanceV2:true,continuousVideo:canDecodeAppVideo()}) as {stream:string;maxEdge?:number;maxFps?:number};
       if (!valid(stream)) throw Error();
       if (!current(n)) { leave({app,lease,stream}); return; }
       adjustable = maxEdge===960 || maxEdge===720;
@@ -272,6 +364,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   function restart() {
     if (!visible || document.hidden) return;
     pause();
+    snapshotOnly=false;
     leave(); binding = undefined;
     retry.hidden = resume.hidden = true;
     message.textContent = tr('Connecting…','กำลังเชื่อมต่อ…');
@@ -285,8 +378,9 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       const deadline = began+4500;
       let retryMs = 0;
       const edge = targetEdge();
-      const next = await call('frame',{...binding,...(adjustable && edge ? {maxEdge:edge} : {}),...(maxFps ? {fps:currentFps()} : {}),keyboard:foreground && control}) as {state:string,frame:string,jpeg:string,reason?:string,editor?:string,retryMs?:number,captureMs?:number};
+      const next = await call('frame',{...binding,...(adjustable && edge ? {maxEdge:edge} : {}),...(maxFps ? {fps:currentFps()} : {}),keyboard:foreground && control,snapshotOnly}) as {state:string,frame:string,jpeg:string,reason?:string,editor?:string,retryMs?:number,captureMs?:number,fps?:number,requestedEdge?:number,requestedFps?:number};
       if (!current(n)) return;
+      if(next.state==='video' && !snapshotOnly){startVideo(n,next.fps||30,next.requestedEdge,next.requestedFps);return;}
       requestMs=performance.now()-began;
       capturedMs=typeof next.captureMs==='number' && Number.isFinite(next.captureMs) ?
         Math.max(0,Math.min(4500,next.captureMs)) : undefined;
@@ -342,22 +436,28 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       else unavailable();
     }
   }
-  img.oncontextmenu = e=>e.preventDefault();
-  img.onpointerdown = e=>{
+  img.oncontextmenu = canvas.oncontextmenu = e=>e.preventDefault();
+  img.onpointerdown = canvas.onpointerdown = e=>{
     if (!foreground) { focus(); return; }
     if (!control || !token || busy || !e.isPrimary || e.button!==0 || performance.now()>=until) return;
-    img.setPointerCapture(e.pointerId);
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     start = {x:e.clientX,y:e.clientY,at:performance.now(),id:e.pointerId};
   };
-  img.onpointercancel = img.onlostpointercapture = () => { start = undefined; };
-  img.onpointerup = async e=>{
+  img.onpointercancel = img.onlostpointercapture = canvas.onpointercancel = canvas.onlostpointercapture = () => { start = undefined; };
+  img.onpointerup = canvas.onpointerup = async e=>{
     const n = epoch;
     if (!start || start.id!==e.pointerId || !current(n) || !token || busy || !binding) return;
     const p = start;
     start = undefined;
-    const rect = img.getBoundingClientRect();
-    const x = (p.x-rect.left)/rect.width, y = (p.y-rect.top)/rect.height;
-    const endX = (e.clientX-rect.left)/rect.width, endY = (e.clientY-rect.top)/rect.height;
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    let x = (p.x-rect.left)/rect.width, y = (p.y-rect.top)/rect.height;
+    let endX = (e.clientX-rect.left)/rect.width, endY = (e.clientY-rect.top)/rect.height;
+    if(videoMode){
+      const g=anchorGeometry;
+      if(!g)return;
+      x=(x*g.displayWidth-g.left)/g.width;y=(y*g.displayHeight-g.top)/g.height;
+      endX=(endX*g.displayWidth-g.left)/g.width;endY=(endY*g.displayHeight-g.top)/g.height;
+    }
     if (performance.now()>=until || ![x,y,endX,endY].every(v=>v>=0 && v<1)) return;
     const dx = e.clientX-p.x, dy = e.clientY-p.y;
     const kind = Math.hypot(dx,dy)>12 ? (Math.abs(dx)>Math.abs(dy) ? 'drag' : dy<0 ? 'forward' : 'backward')
@@ -387,6 +487,10 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       if (changed || !binding) restart();
     },
     streamState() {
+      if(videoMode)return {online:visible&&!!binding&&!canvas.hidden,connected:visible&&!!binding,
+        snapshot:false,edge:true,transport:'H.264',max:1920,requested:videoRequestedEdge,
+        target:Math.max(canvas.width,canvas.height),width:canvas.width,height:canvas.height,
+        fps:videoDecoder?.fps||'—',rate:'v'+videoRequestedFps,rates:['v15','v30','v60'],videoTargetFps:videoFps,busy:videoQualityBusy};
       return {online:visible && !!binding && !img.hidden, connected:visible && !!binding, snapshot:true, max:adjustable ? maxAllowedEdge : 0,
         requested:adjustable ? requested : 0, target:adjustable ? targetEdge() : 960, edge:true, boosted, capturedMs, requestMs,
         width:img.hidden ? 0 : img.naturalWidth, height:img.hidden ? 0 : img.naturalHeight,
@@ -395,6 +499,15 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
         rate:rate===0?'auto':'s'+rate, rates:['auto',...[1,2,3,5,10,15].filter(v=>v<=(maxFps||2)).map(v=>'s'+v)]};
     },
     changeStream({height,rate:nextRate,boost}:{height?:number;rate?:string;boost?:boolean}) {
+      if(videoMode){
+        if(!foreground||videoQualityBusy)return false;
+        const edge=height??videoRequestedEdge;
+        const fps=nextRate===undefined?videoRequestedFps:Number(nextRate.slice(1));
+        if(![640,960,1280,1920].includes(edge)||![15,30,60].includes(fps)||
+            (nextRate!==undefined&&nextRate!=='v'+fps))return false;
+        void configureVideo(edge,fps);
+        return true;
+      }
       if (nextRate!==undefined) {
         const value = nextRate==='auto' ? 0 : Number(nextRate.slice(1));
         if (!foreground || !binding || ![0,1,2,3,5,10,15].includes(value) || value>(maxFps||2) ||

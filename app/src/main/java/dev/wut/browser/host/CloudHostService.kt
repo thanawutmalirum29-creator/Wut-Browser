@@ -80,6 +80,8 @@ class CloudHostService : Service() {
     private var reusableStart = false
     private var wake: PowerManager.WakeLock? = null
     private var terminating = false
+    private var videoRun=0
+    private var videoOn=false
     private var lastSaved: String? = null
     private var lastNotice: String? = null
     private var observingNetwork = false
@@ -149,6 +151,8 @@ class CloudHostService : Service() {
                     intent.getBooleanExtra("control",false), intent.getBooleanExtra("remember",false),
                     intent.getBooleanExtra("typing",false))
                 "stopApps" -> revokeApps(value)
+                "stopAppVideo" -> peer?.stopVideo(value)
+                "startAppVideo" -> startAppVideo(value,intent)
                 "invite" -> {
                     val host = peer ?: return
                     if (runCatching { owner.resetPending = true }.isFailure) { stopByOwner(); return }
@@ -242,6 +246,51 @@ class CloudHostService : Service() {
         return restart
     }
 
+    /** A fresh Android OS consent returned to our local owner Activity.
+     * Never accept projection grants through peer RPC or restore them from disk.
+     */
+    private fun startAppVideo(handle:String,request:Intent){
+        if(Build.VERSION.SDK_INT<34 || terminating || state!="ready" || !owner.notifications)return
+        val host=peer?:return
+        val pkg=host.videoTarget(handle)?:return
+        // Match the locally confirmed game/receiver; reject stale UI choices.
+        if(pkg!=request.getStringExtra("videoPackage"))return
+        @Suppress("DEPRECATION")
+        val consent=request.getParcelableExtra<Intent>("projectionGrant")?:return
+        val edge=request.getIntExtra("videoEdge",1280)
+        val fps=request.getIntExtra("videoFps",60)
+        if(edge !in listOf(640,960,1280,1920)||fps !in listOf(15,30,60))return
+        host.stopVideo()
+        val run=++videoRun
+        try{
+            startForeground(NOTICE,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE or
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+            videoOn=true
+            val projection=checkNotNull(getSystemService(android.media.projection.MediaProjectionManager::class.java)
+                .getMediaProjection(android.app.Activity.RESULT_OK,consent))
+            try{
+                val metrics=android.util.DisplayMetrics()
+                @Suppress("DEPRECATION")
+                getSystemService(android.hardware.display.DisplayManager::class.java)
+                    .getDisplay(android.view.Display.DEFAULT_DISPLAY).getRealMetrics(metrics)
+                val feed=AppScreenVideo(projection,metrics.widthPixels,metrics.heightPixels,metrics.densityDpi,edge,fps){
+                    if(videoRun==run){
+                        videoOn=false
+                        if(!terminating&&state!="off")runCatching{
+                            startForeground(NOTICE,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                        }
+                        report()
+                    }
+                }
+                if(!host.attachVideo(handle,pkg,feed))feed.close()
+            }catch(e:Exception){runCatching{projection.stop()};throw e}
+        }catch(_:Exception){
+            videoOn=false
+            if(!terminating)runCatching{startForeground(NOTICE,notification(),ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)}
+        }
+        report()
+    }
+
     private fun revokeApps(handle: String? = null) {
         if (runCatching { owner.stopAppsPending = true }.isFailure) { stopByOwner(); return }
         peer?.stopApps(handle)
@@ -281,7 +330,8 @@ class CloudHostService : Service() {
             "failed" -> if (th) "เริ่มไม่ได้" else "Unavailable"
             else -> if (th) "กำลังเชื่อมต่อ · $count แท็บ" else "Connecting · $count tabs"
         }
-        val label = if (request != null) request.owner.take(10) + if (th) " ขอเพิ่มจอเกม · แตะเพื่อจัดการ" else " requests a game screen · Review"
+        val label = if(videoOn) (if(th) "กำลังสตรีมวิดีโอทั้งหน้าจอ" else "Sharing full display video")
+        else if (request != null) request.owner.take(10) + if (th) " ขอเพิ่มจอเกม · แตะเพื่อจัดการ" else " requests a game screen · Review"
         else if (apps.isEmpty()) message else {
             val mode = if (apps.any { it.mode == "control" }) (if (th) "ควบคุมแอป" else "Controlling apps")
                 else (if (th) "ดูแอป" else "Viewing apps")
@@ -413,7 +463,7 @@ class CloudHostService : Service() {
     }
 
     private fun report() {
-        val label = state + (sessions?.count ?: 0) + peer?.shares?.map { Triple(it.owner, it.mode, it.screenRequest != null) } + grants.appApprovals.size
+        val label = state + videoOn + (sessions?.count ?: 0) + peer?.shares?.map { Triple(it.owner, it.mode, it.screenRequest != null) } + grants.appApprovals.size
         if (!terminating && state != "off" && lastNotice != label && owner.notifications) {
             getSystemService(NotificationManager::class.java).notify(NOTICE,notification())
             lastNotice = label
