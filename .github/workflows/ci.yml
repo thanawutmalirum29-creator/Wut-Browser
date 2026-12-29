@@ -78,7 +78,7 @@ jobs:
   # Owner-approved packaging for the 0.6.9 receiver reconnect release. Use fresh main builds
   # without credentials and keep app tests out of this one release.
   package-069:
-    if: github.event_name == 'push' && github.event.before == 'a964e8a201e70fd7a4399032a0de6b8fd98eb2fd' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms')
+    if: github.event_name == 'push' && github.event.before == '177dcbf7b2f60003cd0d8b11328c39c971c6f3d5' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms')
     name: package-069-${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -146,7 +146,7 @@ jobs:
           compression-level: 0
 
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'a964e8a201e70fd7a4399032a0de6b8fd98eb2fd' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '177dcbf7b2f60003cd0d8b11328c39c971c6f3d5' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -181,7 +181,7 @@ jobs:
 
   desktop:
     name: desktop-${{ matrix.platform }}
-    if: ${{ !(github.event_name == 'push' && github.event.before == 'a964e8a201e70fd7a4399032a0de6b8fd98eb2fd' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == '177dcbf7b2f60003cd0d8b11328c39c971c6f3d5' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms')) && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     strategy:

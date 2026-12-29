@@ -11,7 +11,7 @@ from android_versions import VERSION, CODE
 from desktop_evidence import WEB_ARCHIVE, package_names, package_hashes
 from merge_evidence import Evidence, REPO, api, check, digest, git, verify_run
 
-BASE = "a964e8a201e70fd7a4399032a0de6b8fd98eb2fd"
+BASE = "177dcbf7b2f60003cd0d8b11328c39c971c6f3d5"
 TITLE = "[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms"
 IMAGE = "wut-cloud-host-0.6.9.docker.tar.gz"
 PLATFORMS = ("linux", "windows", "cloud")

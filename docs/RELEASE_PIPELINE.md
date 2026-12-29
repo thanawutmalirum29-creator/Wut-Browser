@@ -16,7 +16,7 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ## 0.6.9 · แก้การแชร์ทั้งโทรศัพท์
 
-เจ้าของเลือก “ลงลายเซ็น 0.6.9 เลย” วันที่ 29 ธ.ค. 18:16 น. เฉพาะ Stable 0.6.9 (45) จาก main ต่อจาก `a964e8a201e70fd7a4399032a0de6b8fd98eb2fd` ด้วยหัวข้อ `[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms`. ใช้ฐาน signed 0.6.8 (44) คงตรวจ APK/ลายเซ็นเดิมทุก ABI/SHA-256/แพตช์/ไฟล์ทั้งห้าแพลตฟอร์มและเว็บหลัก. PR #65 head e4c8c67f: Chromium JPEG/H.264 reconnect fixtures, Web CI/runtime, projection, Android build/unit/lint, API 35 regression และ desktop/cloud ผ่าน; canonical device ผ่าน 70 ข้าม 8 ตก 1 ที่ปุ่มเริ่มเกมสองจอเดิม. ไม่รันชุดใหญ่ซ้ำ, timed Cloud หรือ signed install-over บนคอมมิตแพ็กเกจ. ไม่ยืนยัน Redfinger/iPad จริง. ข้อยกเว้นนี้ใช้ครั้งเดียว ไม่ครอบคลุมรุ่นถัดไป.
+เจ้าของเลือก “ลงลายเซ็น 0.6.9 เลย” วันที่ 29 ธ.ค. 18:16 น. เฉพาะ Stable 0.6.9 (45) จาก main ต่อจาก `177dcbf7b2f60003cd0d8b11328c39c971c6f3d5` ด้วยหัวข้อ `[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms`. ใช้ฐาน signed 0.6.8 (44) คงตรวจ APK/ลายเซ็นเดิมทุก ABI/SHA-256/แพตช์/ไฟล์ทั้งห้าแพลตฟอร์มและเว็บหลัก. PR #65 head e4c8c67f: Chromium JPEG/H.264 reconnect fixtures, Web CI/runtime, projection, Android build/unit/lint, API 35 regression และ desktop/cloud ผ่าน; canonical device ผ่าน 70 ข้าม 8 ตก 1 ที่ปุ่มเริ่มเกมสองจอเดิม. ไม่รันชุดใหญ่ซ้ำ, timed Cloud หรือ signed install-over บนคอมมิตแพ็กเกจ. ไม่ยืนยัน Redfinger/iPad จริง. การสร้างครั้งแรกจบขั้นลงลายเซ็นแต่ assemble ล้มเหลวเพราะตัวแปร PACKAGE_068 ใน release_pipeline.py และ release_notes.py ไม่ตรงเวอร์ชัน แก้เฉพาะตัวแปรและ parent สำหรับการสร้างทดแทนครั้งนี้ก่อนมี tag/เผยแพร่ ข้อยกเว้นนี้ใช้เฉพาะรุ่นเดียว ไม่ครอบคลุมรุ่นถัดไป.
 
 ## 0.6.8 · แชร์ทั้งโทรศัพท์และแยกขอบเขตชัดเจน
 
