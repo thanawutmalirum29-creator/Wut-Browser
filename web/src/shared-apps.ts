@@ -198,7 +198,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   player.append(bar,edit,stage);
   pane.append(player);
   let epoch = 0, timer = 0, expires = 0, until = 0;
-  let retries=0, videoExpiry=0, videoWaiting=false;
+  let retries=0, videoExpiry=0, videoWaiting=false, fullRecoveryUsed=false;
   let videoDecoder:AppVideoDecoder|undefined, videoMode=false, snapshotOnly=false, videoFps=0, videoLast=0;
   let videoGrant="", rejectedVideoGrant="", videoStatus="", failedVideoStatus="";
   let videoRequestedEdge=1280,videoRequestedFps=60,videoQualityBusy=false;
@@ -296,9 +296,13 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   function fallbackVideo(n:number,reason="receiver-stopped") {
     if(!current(n)||!videoMode)return;
     rejectedVideoGrant=videoGrant; failedVideoStatus=reason;
-    snapshotOnly=!videoGrant;clearVideo(true);
+    // Only an explicit stop tears down full-display consent. A temporary
+    // decoder/transport error leaves the owner's grant available to reconnect.
+    snapshotOnly=!videoGrant;clearVideo(!tab.fullDisplay||reason==="receiver-stopped");
     if(tab.fullDisplay&&tab.fullMode==='video'){
-      clear();modeLabel('waiting');message.textContent=tr('Video consent ended. Start a new share on the phone or choose JPEG.','วิดีโอหยุดแล้ว ให้เจ้าของเริ่มแชร์ใหม่หรือเลือกภาพนิ่ง JPEG');
+      clear();modeLabel('waiting');message.textContent=reason==="receiver-stopped"
+        ?tr('Video stopped. Start a new share on the phone.','หยุดวิดีโอแล้ว ให้เจ้าของเริ่มแชร์ใหม่')
+        :tr('Video interrupted. Reconnect or ask the owner to renew sharing.','วิดีโอสะดุด กดเชื่อมต่ออีกครั้ง หากสิทธิ์หมดให้โฮสต์เริ่มแชร์ใหม่');
       retry.hidden=false;resume.hidden=false;return;
     }
     modeLabel('snapshot');
@@ -311,11 +315,14 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     if(token && until-performance.now()>2200)return;
     const began=performance.now();anchorAt=began;anchorBusy=true;
     try{
-      const result=await call('videoAnchor',binding) as {state:string;frame:string;left:number;top:number;width:number;height:number;displayWidth:number;displayHeight:number};
+      const result=await call('videoAnchor',binding) as {state:string;frame:string;left:number;top:number;width:number;height:number;displayWidth:number;displayHeight:number;frameAgeMs?:number};
       if(!current(n)||!videoMode||videoQualityBusy||start||busy)return;
       if(result.state==='ready'&&valid(result.frame)&&[result.left,result.top,result.width,result.height,result.displayWidth,result.displayHeight].every(Number.isFinite)&&
          result.width>0&&result.height>0&&result.displayWidth>0&&result.displayHeight>0){
-        token=result.frame;until=began+4500;anchorGeometry=result;
+        const age=Number.isFinite(result.frameAgeMs)?Math.max(0,Math.min(4500,result.frameAgeMs!)):0;
+        until=began+4500-age;
+        if(performance.now()<until){token=result.frame;anchorGeometry=result;}
+        else{token='';anchorGeometry=undefined;}
       }else{token='';anchorGeometry=undefined;}
     }catch{if(current(n)){token='';anchorGeometry=undefined;}}
     finally{if(current(n))anchorBusy=false;}
@@ -346,13 +353,13 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
           message.textContent=tr('Waiting for current video','กำลังรอภาพวิดีโอล่าสุด');
         }},4500);
       }
-      if(performance.now()-videoLast>12000)return fallbackVideo(n,"video-timeout");
+      if(performance.now()-videoLast>12000){if(recoverFullDisplay(n))return;return fallbackVideo(n,"video-timeout");}
       timer=window.setTimeout(()=>refreshVideo(n),Math.min(150,Math.max(0,result.retryMs||0)));
     }catch(error){
       if(!current(n)||!videoMode||player!==videoDecoder)return;
       const status=Number((error as {status?:number})?.status||0);
       token='';anchorGeometry=undefined;
-      if(status===403||status===410||performance.now()-videoLast>12000)fallbackVideo(n,"video-disconnected");
+      if(status===403||status===410||performance.now()-videoLast>12000){if(!recoverFullDisplay(n))fallbackVideo(n,"video-disconnected");}
       else{message.textContent=tr('Reconnecting video…','กำลังเชื่อมต่อวิดีโอใหม่…');timer=window.setTimeout(()=>refreshVideo(n),300);}
     }
   }
@@ -404,7 +411,8 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   function pause() {
     epoch++;
     clearTimeout(timer);
-    clearVideo(true);
+    // Backgrounding the receiver must not revoke local Android projection consent.
+    clearVideo(!tab.fullDisplay);
     clear();
     busy = false;
   }
@@ -433,7 +441,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       }
       const {stream,maxEdge,maxFps:cap} = await call('open',{app,lease,performanceV2:true,continuousVideo:canDecodeAppVideo()}) as {stream:string;maxEdge?:number;maxFps?:number};
       if (!valid(stream)) throw Error();
-      if (!current(n)) { leave({app,lease,stream}); return; }
+      if (!current(n)) { if(!tab.fullDisplay)leave({app,lease,stream}); return; }
       adjustable = maxEdge===960 || maxEdge===720;
       maxAllowedEdge = maxEdge===720 ? 720 : 960;
       maxFps = cap===3 || cap===10 || cap===15 ? cap : 0;
@@ -446,15 +454,22 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       retries=0;void refresh(n,false);
     } catch { if (current(n)) unavailable(); }
   }
-  function restart() {
+  function restart(recovering=false) {
     if (!visible || document.hidden) return;
+    if(!recovering)fullRecoveryUsed=false;
     pause();
     snapshotOnly=false;rejectedVideoGrant="";failedVideoStatus="";
-    leave(); binding = undefined;
+    if(!tab.fullDisplay)leave(); binding = undefined;
     retry.hidden = resume.hidden = true;
     permissionBadge.textContent=tr('Checking permission','ตรวจสิทธิ์');
     message.textContent = tr('Connecting…','กำลังเชื่อมต่อ…');
     void connect(epoch);
+  }
+  function recoverFullDisplay(n:number):boolean {
+    if(!tab.fullDisplay||!current(n)||fullRecoveryUsed)return false;
+    fullRecoveryUsed=true;
+    restart(true);
+    return true;
   }
   async function refresh(n:number, recover = true) {
     if (!current(n) || !binding) return;
@@ -509,6 +524,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
           token=''; start=undefined; selectEditor();
           if (performance.now()>=hintUntil)
             message.textContent=tr('Waiting for next frame…','กำลังรอเฟรมถัดไป…');
+          if(tab.fullDisplay&&img.hidden)retry.hidden=false;
         }
         retryMs = Number.isFinite(next.retryMs) ? Math.min(1000,Math.max(50,next.retryMs!)) : 150;
       } else {
@@ -530,7 +546,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       if (!current(n)) return;
       const status=Number((error as {status?:number})?.status||0);
       token='';start=undefined;selectEditor();
-      if(status===403||status===410){unavailable();message.textContent=tr('Host declined the session. Check permission and reconnect.','โฮสต์ปฏิเสธเซสชัน ตรวจสิทธิ์แล้วเชื่อมต่ออีกครั้ง');return;}
+      if(status===403||status===410){if(recoverFullDisplay(n))return;unavailable();message.textContent=tr('Host declined the session. Check permission and reconnect.','โฮสต์ปฏิเสธเซสชัน ตรวจสิทธิ์แล้วเชื่อมต่ออีกครั้ง');return;}
       // Transient network failures must not open the app repeatedly (which
       // invalidates a valid stream and stops MediaProjection consent).
       if(binding&&retries++<5){
@@ -571,7 +587,9 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       if (!result.accepted) throw Error();
     } catch {
       if (current(n)) {
-        message.textContent = tr('Touch declined. Keep the game visible and unobstructed.','แตะไม่ได้ ตรวจว่าเกมอยู่ด้านหน้าและไม่มีหน้าต่างบัง');
+        message.textContent = tab.fullDisplay
+          ?tr('Touch declined. Wait for a fresh frame; private/system areas remain local.','แตะไม่ได้ รอภาพล่าสุดหรือให้เจ้าของออกจากหน้าจอระบบ/ส่วนตัว')
+          :tr('Touch declined. Keep the game visible and unobstructed.','แตะไม่ได้ ตรวจว่าเกมอยู่ด้านหน้าและไม่มีหน้าต่างบัง');
         hintUntil = performance.now()+2200;
       }
     } finally { if (current(n)) { busy=false; token=''; } }
@@ -632,6 +650,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       if (visible===active) return;
       visible=active;
       if (!active) { pause(); resume.hidden=false; retry.hidden=true; message.textContent=tab.name; }
+      else if (tab.fullDisplay) restart();
       else if (binding) { resume.hidden=true; void refresh(epoch); }
       else restart();
     },

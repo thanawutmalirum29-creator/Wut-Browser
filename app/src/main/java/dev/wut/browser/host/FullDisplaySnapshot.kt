@@ -38,6 +38,7 @@ internal class FullDisplaySnapshot(
     private val lock=Any()
     private var display:VirtualDisplay?=null
     private var reader:ImageReader?=null
+    private var lastRefresh=SystemClock.elapsedRealtime()
     @Volatile private var newest:Bitmap?=null
     @Volatile private var newestAt=0L
     @Volatile private var readerEpoch=0
@@ -115,6 +116,22 @@ internal class FullDisplaySnapshot(
         },worker)
         reader=next
         return next
+    }
+    /** Android may stop delivering ImageReader frames on an unchanged screen.
+     * Reattach a fresh surface to the original virtual display (never a new
+     * projection) when its last real frame ages out. Do not re-date old pixels. */
+    fun ensureFreshAfter(minTime:Long){
+        require(Looper.myLooper()==Looper.getMainLooper())
+        val now=SystemClock.elapsedRealtime()
+        if(closed||now-lastRefresh<1500||
+            newestAt>=minTime&&now-newestAt in 0..3000)return
+        lastRefresh=now
+        try{
+            val vd=checkNotNull(display)
+            vd.surface=null
+            val previous=reader
+            try { vd.surface=makeReader().surface } finally { previous?.close() }
+        }catch(_:Exception){finish("display-refresh")}
     }
     // A fresh frame is copied for encoding off the main thread. No old frame
     // is returned as a new one after its original capture deadline.

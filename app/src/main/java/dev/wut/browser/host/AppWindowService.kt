@@ -211,6 +211,7 @@ class AppWindowService : AccessibilityService() {
                 val before=selected()?:return null
                 val stamp=stamps(before)
                 val (w,h)=sourceSize()
+                snapshot?.ensureFreshAfter(displayWindowChangedAt+150)
                 val picture=snapshot?.picture(maxEdge)
                 if(snapshot!=null&&picture==null)return null
                 val at=picture?.time?:video!!.lastFrameTime
@@ -242,7 +243,8 @@ class AppWindowService : AccessibilityService() {
                 val region=Region(area)
                 region.op(Region().also(target::getRegionInScreen),Region.Op.DIFFERENCE)
                 if(!region.isEmpty||windows.any{it.displayId==Display.DEFAULT_DISPLAY&&it.id!=target.id&&it.layer>=target.layer&&
-                    Rect.intersects(area,Rect().also(it::getBoundsInScreen))})return false
+                    (if(companion(it))Region(area).op(Region().also(it::getRegionInScreen),Region.Op.INTERSECT)
+                     else Rect.intersects(area,Rect().also(it::getBoundsInScreen)))})return false
                 val root=target.root?:return false
                 val targetPkg=root.packageName?.toString()?:return false
                 // Bound traversal and deny sensitive intersecting nodes, including

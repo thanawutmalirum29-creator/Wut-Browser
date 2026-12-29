@@ -1,3 +1,7 @@
+# งานแก้ไขการแชร์ทั้งโทรศัพท์หลัง 0.6.8
+
+แก้การพักแอปฝั่งรับและเชื่อมกลับซึ่งเดิมส่ง videoStop/leave ไปยกเลิกสิทธิ์ MediaProjection โดยไม่ตั้งใจ; เปิด stream ใหม่ใน consent เดิมที่ยังใช้ได้ (ไม่เกิน 90 วินาทีที่ไม่มีคำขอ และ 30 นาทีรวม) โดยตรวจสิทธิ์ใหม่และไม่เก็บ token ข้ามการปิดแอป. แก้การขอเฟรมใหม่เมื่อจอนิ่งด้วยการเปลี่ยน Surface ของ VirtualDisplay เดิม, ตรวจอายุ anchor และพื้นที่สัมผัสจริงของ WutFlow โดยไม่ลดการป้องกันหน้าจอระบบ/ส่วนตัว. เพิ่ม regression tests ฝั่งเว็บ JPEG/H.264 และ Android host. ยังต้องตรวจ Redfinger/iPad จริง.
+
 # Wut Browser 0.6.8 · แชร์ทั้งโทรศัพท์ (candidate)
 
 [แผนและวิธีใช้](docs/FULL_DISPLAY_SHARE.th.md) — แยก consent ชั่วคราวจากแชร์รายแอป, JPEG/H.264, ป้าย transport, Home/Back และแตะ/ลากบนแอปทั่วไป. Browser fixture และ synthetic AVC ผ่าน; Android/Redfinger จริงยังไม่ยืนยัน.
