@@ -28,7 +28,8 @@ internal class AppShare(
     // each own their stream, in-flight capture and two consumable frame tokens.
     private val streams = mutableMapOf<String, Stream>()
     private var stopped = false
-    val active: Boolean get() = !stopped && now() < expires && windows.ready
+    val active: Boolean get() = !stopped && now() < expires && windows.ready &&
+        (!fullDisplay || now()-fullLastUsed<90_000)
     val native get() = windows.independent
     val fullDisplay get() = windows.fullDisplay
     val fullMode get() = windows.fullMode
@@ -75,7 +76,7 @@ internal class AppShare(
         when {
             !active -> stopVideo("permission-ended")
             now()-videoBegan>=30*60_000 -> stopVideo("session-limit")
-            now()-videoUsed>=(if(fullDisplay&&!videoStarted)90_000 else 20_000) -> stopVideo("viewer-idle")
+            now()-videoUsed>=(if(fullDisplay)90_000 else 20_000) -> stopVideo("viewer-idle")
             !fullDisplay && videoStarted && videoPackage?.let(windows::videoEligible)!=true -> stopVideo("game-hidden")
         }
     }
@@ -94,6 +95,7 @@ internal class AppShare(
             if(!feed.resetForDisplayChange())return false
             videoStarted=false
         }
+        if(fullDisplay&&!feed.refreshStaticOutput())return false
         if(!videoStarted){
             videoStarted=true;videoStatus="active"
             // Discard the consent/settings transition. Only a fresh keyframe
@@ -149,7 +151,12 @@ internal class AppShare(
                 maxEdgeLimit = if (fullDisplay) windows.maxEdge else if (native && body.optBoolean("performanceV2")) 720 else 960
                 stream = PeerWire.token()
                 streamUntil = minOf(expires, now() + 90_000)
-                if(fullDisplay)fullLastUsed=now()
+                if(fullDisplay){
+                    fullLastUsed=now()
+                    // Reopening the same consent invalidates the previous
+                    // receiver stream and starts at a newly encoded frame.
+                    videoStarted=false;fullVideoRevision=-1
+                }
                 return JSONObject().put("stream", stream).put("maxEdge",maxEdgeLimit).put("maxFps",maxFps)
             }
             require(selected == pkg && body.getString("stream") == stream)
@@ -162,7 +169,10 @@ internal class AppShare(
                 return JSONObject()
             }
             require(now() < streamUntil)
-            if(fullDisplay)fullLastUsed=now()
+            if(fullDisplay){
+                fullLastUsed=now()
+                streamUntil=minOf(expires,now()+90_000)
+            }
             if (action == "input" || action == "navigate") {
                 require(control)
                 val frame = requireNotNull(frames.firstOrNull { it.token == body.getString("frame") })
@@ -260,6 +270,7 @@ internal class AppShare(
                     return JSONObject().put("state","ready").put("frame",frame.token)
                         .put("left",frame.left).put("top",frame.top).put("width",frame.width).put("height",frame.height)
                         .put("displayWidth",feed.sourceWidth).put("displayHeight",feed.sourceHeight)
+                         .put("frameAgeMs",(now()-frame.time).coerceIn(0L,4500L))
                 }finally{capturing=false}
             }
             require(action == "frame")

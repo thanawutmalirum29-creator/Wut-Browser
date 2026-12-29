@@ -53,6 +53,7 @@ internal class AppScreenVideo(
     private var display:VirtualDisplay?=null
     private var started=false
     private var lastKeyRequest=-1000L
+    private var lastDisplayRefresh=SystemClock.elapsedRealtime()
     @Volatile var closed=false
         private set
     @Volatile private var lastFrame=0L
@@ -155,6 +156,15 @@ internal class AppScreenVideo(
 
     fun resetForDisplayChange():Boolean= !closed && replaceOutput(plan,requestedEdge,requestedRate)
 
+    // The encoder may stop output on a static launcher. Refresh its Surface
+    // on the existing consent; never manufacture a fresh timestamp for old pixels.
+    fun refreshStaticOutput():Boolean {
+        val now=SystemClock.elapsedRealtime()
+        if(closed)return false
+        if(now-lastDisplayRefresh<3500 || lastFrame>0 && now-lastFrame<3500)return true
+        return replaceOutput(plan,requestedEdge,requestedRate)
+    }
+
     private fun replaceOutput(next:Plan,edge:Int,fps:Int):Boolean {
         return try{
             val vd=checkNotNull(display)
@@ -171,7 +181,7 @@ internal class AppScreenVideo(
             runCatching{oldSurface?.release()}
             buffer.clear()
             plan=next;requestedEdge=edge;requestedRate=fps;epoch=PeerWire.token()
-            lastFrame=0L
+            lastFrame=0L;lastDisplayRefresh=SystemClock.elapsedRealtime()
             vd.resize(plan.width,plan.height,displayDensity)
             vd.surface=createEncoder(handler)
             true

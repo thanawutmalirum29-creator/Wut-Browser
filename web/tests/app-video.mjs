@@ -20,7 +20,7 @@ try{
    const end=starts[i+1]?.at??bytes.length;
    return {sequence:i+1,ptsUs:Math.round(i*1e6/30),key:nals.some(n=>n.at>=a.at&&n.at<end&&n.type===5),data:bytes.subarray(a.at,end).toString('base64')};
  })};
- await p.evaluate(async data=>{
+ await p.evaluate(async ({data,fullDisplay})=>{
    document.body.innerHTML='<button id="live-quality">quality</button><div id="monitor-stream" hidden><strong></strong><p></p><button></button></div><div id="workspace-view"><div class="workspace"><div id="pane-tabs"></div><div id="panes"><article class="pane" data-kind="app" data-tab-id="fixture" data-session-number="1"><strong>Fixture</strong><button data-close-pane></button></article></div></div></div>';
    document.querySelector('.workspace').style='height:700px;width:1120px';document.querySelector('.pane').style='height:650px;width:1100px';
    window.WutKeyboard={hide(){},focusLocal(){}};const {appPlayer}=await import('/src/shared-apps.ts');
@@ -28,7 +28,7 @@ try{
    let opens=0,rate=30,edge=1280,generation=0;const key='b'.repeat(64),host='a'.repeat(64),lease='c'.repeat(64),stream='d'.repeat(64);
    window.events=[];window.videoEnabled=true;window.videoGrant="1".repeat(64);window.reapprove=()=>{window.videoGrant="2".repeat(64);window.videoEnabled=true;generation=0};const send=async req=>{
       window.events.push(req.action);
-      if(req.action==='list')return{apps:[{id:key,name:'Fixture'}],lease,mode:'control'};
+      if(req.action==='list')return{apps:[{id:key,name:'Fixture',fullDisplay,fullMode:fullDisplay?'video':undefined}],lease,mode:'control'};
       if(req.action==='open'){opens++;window.fixtureOpens=opens;window.negotiated=req.continuousVideo;return{stream,maxEdge:960,maxFps:3}}
       if(req.action==='frame'){
          if(window.videoEnabled&&!req.snapshotOnly&&req.rejectedVideoGrant!==window.videoGrant)return{state:'video',videoGrant:window.videoGrant,width:320,height:180,fps:30,requestedEdge:edge,requestedFps:rate};
@@ -50,10 +50,10 @@ try{
       throw Error('unexpected '+req.action);
    };
    const pane=document.querySelector('.pane');window.paneMap=new Map([['fixture',pane]]);
-   const player=appPlayer(pane,{host,device:'fixture',label:'Host',key,name:'Fixture'},send,()=>{},()=>{},()=>{},()=>{});
+   const player=appPlayer(pane,{host,device:'fixture',label:'Host',key,name:'Fixture',fullDisplay,fullMode:fullDisplay?'video':undefined},send,()=>{},()=>{},()=>{},()=>{});
    pictureControls({panes:()=>window.paneMap,profile:()=> 'main',focused:()=> 'fixture',active:()=>true,shared:()=>player,name:()=> 'Fixture',notice:()=>{},resize:()=>{}});
    window.player=player;player.show(true);
- },data);
+ },{data,fullDisplay:process.env.WUT_TEST_FULL_VIDEO==='1'});
  await p.waitForFunction(()=>window.player.streamState().transport==='H.264'&&window.player.streamState().online);
  assert.equal(await p.evaluate(()=>window.negotiated),true);
  await p.waitForFunction(()=>window.player.streamState().fps!=='—'&&window.events.includes('videoAnchor'));
@@ -71,6 +71,17 @@ try{
  const info=await p.evaluate(()=>window.player.streamState());console.log('video state',info);
  assert.equal(info.videoTargetFps,30);
  assert.equal(await p.evaluate(()=>window.fixtureOpens),1);
+ if(process.env.WUT_TEST_FULL_VIDEO==='1'){
+   await p.evaluate(()=>window.player.show(false));
+   await p.waitForFunction(()=>!window.player.streamState().online);
+   await p.evaluate(()=>window.player.show(true));
+   await p.waitForFunction(()=>window.fixtureOpens===2&&window.player.streamState().online);
+   assert.equal(await p.evaluate(()=>window.events.filter(x=>x==='videoStop'||x==='leave').length),0);
+   await p.getByRole('button',{name:'หยุดวิดีโอ',exact:true}).tap();
+   await p.waitForFunction(()=>window.events.includes('videoStop'));
+   assert.equal(await p.locator('canvas.app-video').isVisible(),false);
+   console.log('PASS: full display H.264 background/resume preserves consent; explicit stop revokes');
+ }else{
  await p.getByRole('button',{name:'หยุดวิดีโอ',exact:true}).tap();
  await p.waitForFunction(()=>window.player.streamState().snapshot&&window.player.streamState().online);
  assert.equal(await p.locator('canvas.app-video').isVisible(),false);
@@ -79,4 +90,5 @@ try{
  await p.waitForFunction(()=>window.player.streamState().transport==='H.264'&&window.player.streamState().online);
  assert.equal(await p.evaluate(()=>window.fixtureOpens),1);
  console.log('PASS: continuous video, mapped touch, requested vs negotiated FPS, resolution control, snapshot fallback, fresh host grant on same session');
+ }
 }finally{await browser.close();await server.close()}

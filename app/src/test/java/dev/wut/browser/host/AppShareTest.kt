@@ -83,11 +83,26 @@ class AppShareTest {
         base.put("frame",send("frame").getString("frame"))
         assertTrue(send("navigate").getBoolean("accepted"));assertEquals(1,commands)
         assertTrue(runCatching{send("navigate")}.isFailure)
+        // Receiver background/resume opens a new stream under the same local
+        // consent, but an old stream must never acquire a fresh frame or input.
+        val oldStream=base.getString("stream")
+        now+=25_000
+        val newStream=send("open").getString("stream")
+        assertNotEquals(oldStream,newStream);assertEquals(0,ended)
+        base.put("stream",oldStream)
+        assertTrue(runCatching{send("frame")}.isFailure)
+        base.put("stream",newStream)
+        assertTrue(runCatching{send("navigate")}.isFailure)
+        base.put("frame",send("frame").getString("frame"))
+        assertTrue(send("navigate").getBoolean("accepted"));assertEquals(2,commands)
         now+=500;allowed=false
         assertEquals("display-private",send("frame").getString("reason"))
         assertTrue(runCatching{send("navigate")}.isFailure)
-        now+=91_000;permission.expireVideo()
-        assertFalse(permission.active);assertEquals(1,ended)
+        now+=91_000
+        assertFalse(permission.active)
+        assertTrue(runCatching{send("open")}.isFailure)
+        permission.expireVideo()
+        assertEquals(1,ended)
         assertTrue(runCatching{send("list")}.isFailure)
         assertTrue(grants.appApprovals.isEmpty())
     }
