@@ -1,4 +1,4 @@
-"""Owner-approved packaging of 0.6.8 only. No test or upgrade pass is implied."""
+"""Owner-approved packaging of 0.6.9 only. No test or upgrade pass is implied."""
 import json
 import os
 from pathlib import Path
@@ -11,18 +11,18 @@ from android_versions import VERSION, CODE
 from desktop_evidence import WEB_ARCHIVE, package_names, package_hashes
 from merge_evidence import Evidence, REPO, api, check, digest, git, verify_run
 
-BASE = "37d9d65d2722ecf1df9f8e04b7f9cd397863bdee"
-TITLE = "[publish-stable-v0.6.8] Package full display sharing for all Stable platforms"
-IMAGE = "wut-cloud-host-0.6.8.docker.tar.gz"
+BASE = "a964e8a201e70fd7a4399032a0de6b8fd98eb2fd"
+TITLE = "[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms"
+IMAGE = "wut-cloud-host-0.6.9.docker.tar.gz"
 PLATFORMS = ("linux", "windows", "cloud")
 
 
 def source():
     sha = os.environ["GITHUB_SHA"]
-    check((VERSION, CODE) == ("0.6.8", 44) and os.environ["GITHUB_REPOSITORY"] == REPO
+    check((VERSION, CODE) == ("0.6.9", 45) and os.environ["GITHUB_REPOSITORY"] == REPO
           and os.environ["GITHUB_REF"] == "refs/heads/main" and git("rev-parse", "HEAD") == sha
           and git("log", "-1", "--format=%P") == BASE and git("log", "-1", "--format=%s") == TITLE,
-          "Not the approved one-time 0.6.8 packaging commit")
+          "Not the approved one-time 0.6.9 packaging commit")
     return {"source": sha, "tree": git("rev-parse", "HEAD^{tree}"), "version": VERSION, "code": CODE}
 
 
@@ -66,7 +66,7 @@ def stage():
     dist.mkdir()
     packages = {}
     for platform in PLATFORMS:
-        job = "package-068-" + platform
+        job = "package-069-" + platform
         owner = evidence.for_job(job)
         with tempfile.TemporaryDirectory() as directory:
             src = Path(directory)
@@ -82,7 +82,7 @@ def stage():
             packages[platform] = dict(receipt, artifactId=artifact["id"], digest=artifact["digest"])
     report = dict(ctx, releaseChannel="stable", mainRunId=run_id, mainRunAttempt=run["run_attempt"],
                   mode="packaging_only", tests="not_run", signedUpgrade="not_run", cloudEndurance="not_run",
-                  packages=packages, testScope="Packaging only by owner request. No app suites, timed Cloud Play or signed install-over run for this packaging commit. Earlier checks of app code are separate. PR #64 source 0d48b60f84d20d5b7dad10db2f16753458e7ff1c: Web CI, projection, Android build/lint/unit and API 35 regression passed. Canonical device suite passed 70, skipped 8 and failed 1 (existing split-pane button test startAndReplayReachSplitGamesWithoutHidingEitherPane). Owner requested immediate signing; no full-suite repeat, timed Cloud Play or signed install-over on packaging main. Physical Redfinger full display remains unverified.")
+                  packages=packages, testScope="Packaging only by owner request. No app suites, timed Cloud Play or signed install-over run for this packaging commit. Earlier checks of app code are separate. PR #65 source e4c8c67f8ec8f0e85e11baa6efada6c6ceed0791: Chromium JPEG/H.264 reconnect fixtures, Web CI/runtime, projection, Android build/lint/unit, API 35 regression and desktop/cloud checks passed. Canonical device suite passed 70, skipped 8 and failed 1 (existing split-pane button test startAndReplayReachSplitGamesWithoutHidingEitherPane). Owner explicitly selected immediate 0.6.9 signing on 29 Dec 18:16 ICT; no full-suite repeat, timed Cloud Play or signed install-over on packaging main. Physical Redfinger full display remains unverified.")
     (dist / "ci-evidence.json").write_text(json.dumps(report, indent=2) + "\n")
     # This binding records only the package producers, never a successful test suite.
     Path("checkpoint/tested.json").write_text(json.dumps([["ci", run_id, run["run_attempt"], ctx["source"], "push"]]))

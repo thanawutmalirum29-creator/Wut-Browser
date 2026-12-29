@@ -14,6 +14,10 @@ Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เ�
 
 ไฟล์ `scripts/android_versions.py` ตรวจรุ่นใหม่กับฐานก่อนประกอบแพ็กเกจ ทดสอบกฎด้วย `python3 scripts/test_android_versions.py` และปรับเลขรุ่นในแอป ไฟล์แพ็กเกจและขั้นเผยแพร่ให้ตรงกัน
 
+## 0.6.9 · แก้การแชร์ทั้งโทรศัพท์
+
+เจ้าของเลือก “ลงลายเซ็น 0.6.9 เลย” วันที่ 29 ธ.ค. 18:16 น. เฉพาะ Stable 0.6.9 (45) จาก main ต่อจาก `a964e8a201e70fd7a4399032a0de6b8fd98eb2fd` ด้วยหัวข้อ `[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms`. ใช้ฐาน signed 0.6.8 (44) คงตรวจ APK/ลายเซ็นเดิมทุก ABI/SHA-256/แพตช์/ไฟล์ทั้งห้าแพลตฟอร์มและเว็บหลัก. PR #65 head e4c8c67f: Chromium JPEG/H.264 reconnect fixtures, Web CI/runtime, projection, Android build/unit/lint, API 35 regression และ desktop/cloud ผ่าน; canonical device ผ่าน 70 ข้าม 8 ตก 1 ที่ปุ่มเริ่มเกมสองจอเดิม. ไม่รันชุดใหญ่ซ้ำ, timed Cloud หรือ signed install-over บนคอมมิตแพ็กเกจ. ไม่ยืนยัน Redfinger/iPad จริง. ข้อยกเว้นนี้ใช้ครั้งเดียว ไม่ครอบคลุมรุ่นถัดไป.
+
 ## 0.6.8 · แชร์ทั้งโทรศัพท์และแยกขอบเขตชัดเจน
 
 เจ้าของขอเข้าสู่ขั้นตอนลงลายเซ็นทันที 28 ธ.ค. 20:50 น. เฉพาะ Stable 0.6.8 (44) จาก main ต่อจาก `37d9d65d2722ecf1df9f8e04b7f9cd397863bdee` ด้วยหัวข้อ `[publish-stable-v0.6.8] Package full display sharing for all Stable platforms`. ใช้ฐาน signed 0.6.7 (43) คงตรวจ APK/ลายเซ็น/แฮช/แพตช์/เว็บหลักครบถ้วน. PR #64 head 0d48b60f: Web CI, projection, Android build/unit/lint, API 35 regression ผ่าน; canonical device ผ่าน 70 ข้าม 8 ตก 1 ที่ปุ่มเริ่มเกมสองจอเดิม. ไม่รันชุดใหญ่ซ้ำบนคอมมิตแพ็กเกจ, timed Cloud และ signed install-over; ยังไม่ยืนยัน Redfinger จริง.

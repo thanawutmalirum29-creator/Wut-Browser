@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '37d9d65d2722ecf1df9f8e04b7f9cd397863bdee' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.8] Package full display sharing for all Stable platforms')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'a964e8a201e70fd7a4399032a0de6b8fd98eb2fd' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:
