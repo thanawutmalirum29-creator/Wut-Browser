@@ -22,8 +22,11 @@ BASELINE_ZIPS = {
     "wut-browser-0.6.9-x86_64.apk.zip": "2cbb3eafb8caf22d4752f73d71eef46c02e534eb44952bbcdea016396773661f",
 }
 VERSION, CODE = "0.7.1", 47
-# Owner requested 0.7.1 Android + Web after the unpublished 0.7.0 attempt.
-if (VERSION, CODE, BASELINE_VERSION, BASELINE_CODE) != ("0.7.1", 47, "0.6.9", 45) and (VERSION != next_stable(BASELINE_VERSION) or CODE != BASELINE_CODE + 1):
+# One release only: 0.7.0 never published; Android/Web 0.7.1 advances
+# beyond the reserved 0.7.0 code without relabeling any other artifact.
+ANDROID_WEB_ONLY = (VERSION, CODE, BASELINE_VERSION, BASELINE_CODE) == ("0.7.1", 47, "0.6.9", 45)
+CLOUD_SOURCE_VERSION = "0.7.0" if ANDROID_WEB_ONLY else VERSION
+if not ANDROID_WEB_ONLY and (VERSION != next_stable(BASELINE_VERSION) or CODE != BASELINE_CODE + 1):
     raise ValueError("Stable version and Android code must follow the last published release")
 NEXT_CODE = CODE + 1  # Disposable same-source upgrade only. Never a production APK.
 SEQUENCE = [

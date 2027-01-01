@@ -38,6 +38,8 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --console=plain -PwutReleaseSlices=true :app:assembleRelease -x :app:lintVitalRelease
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          grep -F '?: "0.7.1"' app/build.gradle.kts
+          grep -F '?: 47' app/build.gradle.kts
           mkdir -p distribution unsigned abis
           for abi in universal arm64-v8a armeabi-v7a x86 x86_64; do
             input="app/build/outputs/apk/release/app-$abi-release-unsigned.apk"
@@ -153,7 +155,7 @@ jobs:
           (cd distribution && sha256sum * > ../SHA256SUMS)
           mv SHA256SUMS distribution/
           gh release create "$TAG" distribution/* --target "$GITHUB_SHA" --title 'Wut Browser 0.7.1 — Android + Web' --notes 'Owner-approved Android and Web-only release. WP Live Physics Lab Phase 05; Android code 47. Desktop and Cloud Host remain on 0.6.9. App/device tests not run; production APK signatures and hashes checked. Full APK download, no delta for this release.' --draft
-          gh release view "$TAG" --json assets > assets.json
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > assets.json
           python3 - <<'PY'
           import json,hashlib,pathlib
           assets={a["name"]:a["digest"] for a in json.load(open("assets.json"))["assets"]}
