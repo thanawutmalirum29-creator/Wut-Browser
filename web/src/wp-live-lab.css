@@ -1,0 +1,18 @@
+.app-player.wp-lab-open{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,34%);grid-template-rows:auto auto minmax(0,1fr);gap:3px}
+.app-player.wp-lab-open>header,.app-player.wp-lab-open>.app-editor{grid-column:1/-1}
+.app-player.wp-lab-open>div{grid-column:1;grid-row:3;min-height:0;min-width:0}
+.app-player.wp-lab-open>.wp-live-lab{grid-column:2;grid-row:3;min-height:0;min-width:0}
+.app-player.wp-lab-expanded{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:9000;background:#07080c}
+.wp-live-lab{color:var(--text,#fff);background:var(--surface,#17202a);overflow:auto;padding:9px;display:flex;flex-direction:column;gap:7px;border-left:1px solid var(--line,#455);font-size:14px}
+.wp-live-lab[hidden]{display:none!important}
+.wp-live-lab input,.wp-live-lab select{width:100%;min-width:0;color:var(--text,#fff);background:var(--surface,#17202a);border:1px solid var(--line,#455);border-radius:6px;padding:5px}
+.wp-lab-header,.wp-lab-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.wp-lab-header strong{flex:1;font-size:16px}
+.wp-lab-actions button,.wp-lab-header button{min-height:36px;padding:5px 9px}
+.wp-lab-actions select,.wp-lab-actions input{flex:1;min-width:90px}
+.wp-lab-field{display:grid;grid-template-columns:minmax(0,1fr) 100px;align-items:center;gap:5px;padding:4px;border-bottom:1px solid var(--line,#455)}
+.wp-lab-field span{overflow-wrap:anywhere}.wp-lab-field small{display:block;color:var(--muted,#aaa)}
+.wp-lab-fields{max-height:32dvh;overflow:auto;flex:none}
+.wp-live-lab canvas{width:100%;height:auto;max-height:23dvh;object-fit:contain;flex:none}
+.wp-lab-readout{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:22dvh;overflow:auto}
+@media(max-width:700px){.app-player.wp-lab-open{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(25dvh,1fr) minmax(0,40dvh)}.app-player.wp-lab-open>.wp-live-lab{grid-column:1;grid-row:4}.wp-lab-fields{max-height:17dvh}.wp-live-lab canvas{max-height:15dvh}}

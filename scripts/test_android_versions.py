@@ -2,7 +2,7 @@ import unittest
 import json
 from pathlib import Path
 
-from android_versions import BASELINE_CODE, BASELINE_VERSION, CODE, VERSION, next_stable
+from android_versions import ANDROID_WEB_ONLY, BASELINE_CODE, BASELINE_VERSION, CLOUD_SOURCE_VERSION, CODE, VERSION, next_stable
 
 
 class StableVersionsTest(unittest.TestCase):
@@ -19,13 +19,16 @@ class StableVersionsTest(unittest.TestCase):
                 next_stable(invalid)
 
     def test_current_release_pair(self):
-        self.assertEqual(VERSION, next_stable(BASELINE_VERSION))
-        self.assertEqual(CODE, BASELINE_CODE + 1)
+        if ANDROID_WEB_ONLY:
+            self.assertEqual((VERSION, CODE, BASELINE_VERSION, BASELINE_CODE), ("0.7.1", 47, "0.6.9", 45))
+        else:
+            self.assertEqual(VERSION, next_stable(BASELINE_VERSION))
+            self.assertEqual(CODE, BASELINE_CODE + 1)
 
     def test_cloud_host_image_uses_current_release_pair(self):
         root = Path(__file__).resolve().parents[1]
-        self.assertEqual(json.loads((root / "cloud/package.json").read_text())["version"], VERSION)
-        self.assertIn(f"    image: wut-cloud-host:{VERSION}",
+        self.assertEqual(json.loads((root / "cloud/package.json").read_text())["version"], CLOUD_SOURCE_VERSION)
+        self.assertIn(f"    image: wut-cloud-host:{CLOUD_SOURCE_VERSION}",
                       (root / "cloud/compose.host.yaml").read_text().splitlines())
         workflow = (root / ".github/workflows/ci.yml").read_text()
         host = workflow.split("\n  cloud-host:\n", 1)[1].split("\n  cloud-play:\n", 1)[0]

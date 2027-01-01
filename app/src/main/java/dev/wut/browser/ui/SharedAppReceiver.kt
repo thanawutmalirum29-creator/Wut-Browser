@@ -64,7 +64,7 @@ internal fun tabBookmarks(tabs: List<SharedAppTab>) = JSONArray().apply {
 
 private data class SharedChoice(
     val tab: SharedAppTab, val app: String, val lease: String, val control: Boolean,
-    val independent: Boolean, val group: String?, val pending: Boolean, val canRequest: Boolean,
+    val independent: Boolean, val group: String?, val pending: Boolean, val canRequest: Boolean, val wpLab:Boolean=false,
 )
 
 private suspend fun DirectHosts.choices(host: CloudMachine): List<SharedChoice> {
@@ -79,7 +79,7 @@ private suspend fun DirectHosts.choices(host: CloudMachine): List<SharedChoice> 
         val key = row.optString("tab",id).also { require(PeerWire.hex.matches(it)) }
         SharedChoice(SharedAppTab(host,key,row.getString("name").take(64)),id,lease,control,
             data.optBoolean("independent"), row.optString("group").takeIf { PeerWire.hex.matches(it) },
-            row.optBoolean("pending"), row.optBoolean("canRequest"))
+            row.optBoolean("pending"), row.optBoolean("canRequest"), row.optBoolean("wpLab"))
     }
 }
 
@@ -276,6 +276,7 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
     val lifecycleScope = LocalLifecycleOwner.current.lifecycleScope
     val unavailable = t("Check the host and game access.","ตรวจการเชื่อมต่อและสิทธิ์เกมที่โฮสต์")
     var selected by remember { mutableStateOf<SharedChoice?>(null) }
+    var showWpLab by remember(tab.id){mutableStateOf(false)}
     fun args() = JSONObject().put("lease",selected?.lease).put("app",selected?.app).put("stream",stream)
     fun clear() { editor = ""; writing = false; image = null; frame = ""; imageUntil = 0L; measured = "—" }
     LaunchedEffect(imageUntil) {
@@ -369,11 +370,20 @@ private fun SharedAppPlayer(direct: DirectHosts, tab: SharedAppTab, th: Boolean,
             }
         }
     }
+    if(showWpLab && selected?.wpLab==true && stream.isNotBlank() && foreground) {
+        WpLiveLabReceiver(image,th,{ data->
+            check(foreground && stream.isNotBlank() && selected?.wpLab==true)
+            val body=args()
+            data.keys().forEach{body.put(it,data.get(it))}
+            direct.sharedApp(host,"wpLab",body)
+        },{showWpLab=false})
+    }
     Surface(Modifier.fillMaxSize()) {
         Column {
             Text((if (grid) tab.title + " · " else "") + message, Modifier.padding(horizontal = 8.dp),
                 style = MaterialTheme.typography.bodySmall, maxLines = 2)
             Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment=Alignment.CenterVertically) {
+                if(selected?.wpLab==true && stream.isNotBlank()) FilledTonalButton({showWpLab=true}){Text("WP Lab")}
                 FilledTonalButton(add) { Text(t("+ Add game screen", "+ เพิ่มจอเกม")) }
                 if (image == null) TextButton({ reload++ }) { Text(t("Retry","ลองอีกครั้ง")) }
                 if (editor.isNotEmpty()) TextButton({ writing = true }) { Text(t("Keyboard","แป้นพิมพ์")) }

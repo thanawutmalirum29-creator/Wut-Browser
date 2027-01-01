@@ -63,6 +63,7 @@ internal class PrivateHost(
     private var checks = 0
     private var lastProblem: DirectIssue? = null
     private val sharing = mutableMapOf<String, AppShare>()
+    private val wpLab=WpHostLab(context)
     val shares get() = sharing.values.filter { it.active }
     private var screens: PeerScreens? = null
     fun stopScreens() {
@@ -77,6 +78,7 @@ internal class PrivateHost(
     }
 
     fun stopApps(handle: String? = null) {
+        wpLab.close(handle)
         if (handle != null) sharing.remove(handle)?.stop()
         else {
             sharing.values.forEach { it.stop() }
@@ -325,9 +327,22 @@ internal class PrivateHost(
                     }
                     body.getString("op") == "sharedApp" -> withTimeout(6000) {
                         val apps = if (body.optString("action") == "list") listedApps(device.handle) else sharing[device.handle]
-                        val result = (apps ?: throw HostRejection("denied")).execute(req,grants,persist)
-                        if (body.optString("action") == "requestScreen") onScreenRequest()
-                        result
+                        val share=apps ?: throw HostRejection("denied")
+                        if(body.optString("action")=="wpLab"){
+                            val control=share.wpLabRequest(req,grants)
+                            val app=body.getString("app");val lease=body.getString("lease")
+                            if(body.optString("labAction")!="status"){
+                                grants.protect(req);persist();share.wpLabRequest(req,grants)
+                            }
+                            wpLab.execute(device.handle,app,body,control){
+                                grants.devices[device.handle]===device&&!device.paused&&
+                                    sharing[device.handle]===share&&share.wpLabLeaseValid(app,lease)
+                            }
+                        } else {
+                            val result=share.execute(req,grants,persist)
+                            if(body.optString("action")=="requestScreen")onScreenRequest()
+                            result
+                        }
                     }
                     else -> withTimeout(16000) { tabs.executePeer(req, grants, receipt, persist) }
                 }

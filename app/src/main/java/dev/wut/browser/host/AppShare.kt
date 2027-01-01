@@ -84,6 +84,7 @@ internal class AppShare(
         expireVideo()
         if(video!==feed||feed.closed)return false
         videoUsed=now()
+        if(WpHostConsent.localConsentActive){videoStarted=false;feed.buffer.discardFrames();fullVideoRevision=-1;return false}
         if(!windows.videoEligible(pkg)){
             if(fullDisplay){videoStarted=false;feed.buffer.discardFrames();fullVideoRevision=-1}
             return false
@@ -119,6 +120,14 @@ internal class AppShare(
         private var streamUntil = 0L
         private var selected: String? = null
         private var stream: String? = null
+        fun wpLabSelected(pkg:String)=selected==pkg&&stream!=null&&now()<streamUntil&&active
+        fun wpLabStream(pkg:String,key:String):Boolean {
+            if(!wpLabSelected(pkg)||stream!=key)return false
+            streamUntil=minOf(expires,now()+90_000)
+            if(fullDisplay)fullLastUsed=now()
+            return true
+        }
+        fun pauseForConsent(){invalidate()}
         var supportsVideo = false
             private set
         // Local owner UI only. Never expose package names in a peer response.
@@ -236,7 +245,7 @@ internal class AppShare(
                             .put("reset",batch.reset).put("units",units).put("retryMs",if(batch.units.isEmpty())20 else 0)
                     }
                     grants.authorize(req); requireLive()
-                    if(fullDisplay && (windowRevision!=windows.fullRevision||!windows.videoEligible(pkg))){
+                    if(WpHostConsent.localConsentActive || fullDisplay && (windowRevision!=windows.fullRevision||!windows.videoEligible(pkg))){
                         videoStarted=false;fullVideoRevision=-1;feed.buffer.discardFrames();invalidate()
                         return JSONObject().put("state","wait").put("reason","display-private").put("retryMs",100)
                     }
@@ -256,7 +265,7 @@ internal class AppShare(
                     // these pixels never leave the host.
                     val frame=windows.capture(pkg,144)
                     grants.authorize(req);requireLive()
-                    if(fullDisplay&&!windows.videoEligible(pkg)){invalidate();return JSONObject().put("state","wait")}
+                    if(WpHostConsent.localConsentActive||fullDisplay&&!windows.videoEligible(pkg)){invalidate();return JSONObject().put("state","wait")}
                     if(feed!==video || feed.closed || !windows.videoEligible(pkg))throw HostRejection("gone")
                     if(frame==null || revision!=before){
                         invalidate()
@@ -310,6 +319,7 @@ internal class AppShare(
                 grants.authorize(req)
                 requireLive()
                 require(current == stream)
+                if(WpHostConsent.localConsentActive){invalidate();return JSONObject().put("state","wait").put("reason","local-consent").put("retryMs",300)}
                 if(fullDisplay && !windows.videoEligible(pkg)){invalidate();return JSONObject().put("state","hidden").put("reason","display-private")}
                 if (frame == null) {
                     invalidate()
@@ -349,6 +359,20 @@ internal class AppShare(
         streams.clear()
     }
 
+    private fun supportsWpLab(pkg:String)=!native && (fullDisplay || pkg==POOL_PACKAGE && WUT_FLOW_PACKAGE in apps)
+    fun wpLabLeaseValid(app:String,leaseId:String):Boolean {
+        val pkg=ids[app] ?: return false
+        return active&&lease==leaseId&&supportsWpLab(pkg)&&streams[""]?.wpLabSelected(pkg)==true
+    }
+    fun wpLabRequest(req:PeerGrants.Request,grants:PeerGrants):Boolean {
+        grants.authorize(req);requireLive()
+        val body=req.body
+        require(!req.paired && owner==req.device.handle && body.getString("host")==grants.id)
+        val pkg=requireNotNull(ids[body.getString("app")])
+        require(wpLabLeaseValid(body.getString("app"),body.getString("lease")))
+        require(streams[""]?.wpLabStream(pkg,body.getString("stream"))==true)
+        return control
+    }
     private fun requireLive() {
         if (!active) { stop(); throw HostRejection("denied") }
     }
@@ -359,13 +383,20 @@ internal class AppShare(
         val body = req.body
         require(!req.paired && owner == req.device.handle && body.getString("host") == grants.id)
         val action = body.getString("action")
+        if(WpHostConsent.localConsentActive && action!="list"){
+            streams.values.forEach{it.pauseForConsent()}
+            video?.buffer?.discardFrames()
+            if(action in setOf("frame","videoFrames","videoAnchor"))return JSONObject().put("state","wait").put("reason","local-consent").put("retryMs",300)
+            if(action in setOf("input","navigate"))return JSONObject().put("accepted",false)
+            throw HostRejection("denied")
+        }
         if (action == "list") {
             val rows = JSONArray()
             val request = pending
             ids.forEach { (id, pkg) ->
                 val target = if (native) packages[pkg] else pkg
                 rows.put(JSONObject().put("id", id).put("name", apps.getValue(pkg)).put("tab", tabs[pkg])
-                    .put("fullDisplay",fullDisplay).put("fullMode",if(fullDisplay)fullMode else null)
+                    .put("wpLab",supportsWpLab(pkg)).put("fullDisplay",fullDisplay).put("fullMode",if(fullDisplay)fullMode else null)
                     .put("group", target?.let { PeerWire.hash("wut-game|${grants.routeKey}|$owner|$it") })
                     .put("pending", request == pkg)
                     .put("canRequest", !fullDisplay && control && target != null && request == null && now() >= nextRequest))
