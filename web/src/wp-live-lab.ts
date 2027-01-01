@@ -22,7 +22,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   const hide=button(tr('Close Lab','ปิด Lab'),()=>close());
   header.append(title,full,hide);
   let rev=-1,scope='',ready=false,busy=false,opened=false,epoch=0,timer=0,schema:JObject[]=[],values:JObject={};
-  let latest: JObject|undefined;
+  let latest: JObject|undefined, evidence: JObject|undefined;
   const controls=node('div');controls.className='wp-lab-actions';
   const approve=button(tr('Request owner consent','ขอสิทธิ์เจ้าของ'),()=>void run(async()=>{
     const r=object(await send({labAction:'authorize'}));showHost(r);
@@ -51,6 +51,18 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   const edits=node('div');edits.className='wp-lab-actions';edits.append(apply,reset,save,freeze,live,view);
   const canvas=node('canvas');canvas.width=800;canvas.height=400;canvas.setAttribute('aria-label','Original and experimental predicted paths');
   const result=node('div');result.className='wp-lab-result';
+  const exportEvidence=button(tr('Download JSON','ดาวน์โหลดข้อมูล JSON'),()=>{
+    if(!evidence)return;
+    const url=URL.createObjectURL(new Blob([JSON.stringify(evidence,null,2)],{type:'application/json'}));
+    const a=node('a');a.href=url;a.download='wp-lab-evidence-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  const copyEvidence=button(tr('Copy JSON','คัดลอก JSON'),()=>void (async()=>{
+    if(!evidence)return;
+    try{await navigator.clipboard.writeText(JSON.stringify(evidence,null,2));status.textContent=tr('Evidence copied','คัดลอกข้อมูลแล้ว');}
+    catch{status.textContent=tr('Use Download JSON instead','ใช้ปุ่มดาวน์โหลด JSON แทน');}
+  })());
+  const evidenceActions=node('div');evidenceActions.className='wp-lab-actions';evidenceActions.append(exportEvidence,copyEvidence);
+
   const replayHeader=node('div');replayHeader.className='wp-lab-actions';
   const shots=node('select');shots.setAttribute('aria-label','Recorded WP shot');
   const list=button(tr('Shots','รายชื่อช็อต'),()=>void run(loadShots));
@@ -58,7 +70,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   const compare=button(tr('Compare','ผลทวน'),()=>void run(async()=>{if(shots.value)showComparison(await command('getComparison',{shotId:shots.value},-1));}));
   replayHeader.append(shots,list,replay,compare);
   const readout=node('pre');readout.className='wp-lab-readout';readout.setAttribute('aria-label','Replay comparison and metrics JSON');
-  panel.append(header,status,controls,filters,fields,edits,canvas,result,replayHeader,readout);
+  panel.append(header,status,controls,filters,fields,edits,canvas,result,replayHeader,evidenceActions,readout);
   player.append(panel);
   function showHost(r:JObject){
     status.textContent=r.state==='PENDING_OWNER'?tr('On the Android host, tap WP Lab notification and approve once.','แตะการแจ้งเตือน WP Lab บนโฮสต์ Android แล้วอนุญาตหนึ่งครั้ง'):
@@ -82,7 +94,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   async function load(){
     const r=object(await send({labAction:'status'}));showHost(r);scope=String(r.scope||'');ready=false;
     if(r.state==='PENDING_OWNER'){schedule();return;}
-    if(r.state!=='AUTHORIZED'){renderButtons();return;}
+    if(r.state!=='AUTHORIZED'){schema=[];values={};changes.clear();paintFields();renderButtons();return;}
     const st=await command('getStatus',{},-1);ready=st.ok===true&&st.result?.ready===true;
     if(!ready){status.textContent=tr('Open WutFlow → WP → Physics → Live Lab once on host.','เปิด WutFlow → WP → ฟิสิกส์ → Live Lab บนโฮสต์หนึ่งครั้ง');renderButtons();return;}
     const sc=await command('getSchema',{},-1);
@@ -102,6 +114,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
     for(const b of [apply,reset,save,freeze,live,view,replay])b.disabled=!edit||busy;
     list.disabled=compare.disabled=!ready||busy;
     stop.disabled=!scope||busy;
+    exportEvidence.disabled=copyEvidence.disabled=!evidence||busy;
     approve.disabled=busy;refresh.disabled=busy;
   }
   function paintFields(){
@@ -116,6 +129,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
       if(number(p.min))input.min=String(p.min);if(number(p.max))input.max=String(p.max);
       input.value=String(changes.get(p.id)??values[p.id]??'');input.disabled=!ready||scope!=='EXPERIMENT'||!p.editable;
       input.oninput=()=>{
+        input.setCustomValidity('');
         const v=input.valueAsNumber;
         if(number(v)&&input.validity.valid){changes.set(p.id,v);input.setCustomValidity('');}
         else {changes.delete(p.id);input.setCustomValidity('Invalid range');}
@@ -127,7 +141,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   group.onchange=search.oninput=paintFields;
   async function preview(){
     const r=await command('preview');
-    if(r.ok){latest=object(r.result);drawPreview(latest);result.textContent='Frame '+String(r.frameId??'—')+' · '+String(latest.powerPct??'—')+'% · '+(latest.complete?tr('Prediction only','คำทำนายเท่านั้น'):tr('Incomplete','ยังไม่ครบ'));}
+    if(r.ok){latest=object(r.result);evidence={kind:"preview",ack:r,parameters:{...values}};drawPreview(latest);result.textContent='Frame '+String(r.frameId??'—')+' · '+String(latest.powerPct??'—')+'% · '+(latest.complete?tr('Prediction only','คำทำนายเท่านั้น'):tr('Incomplete','ยังไม่ครบ'));}
     else if(r.status==='NOT_READY') schedulePreview();
   }
   function drawPreview(data:JObject){
@@ -152,6 +166,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   }
   function showComparison(r:JObject){
     if(!r.ok)return;
+    evidence={kind:"replay-comparison",ack:r,parameters:{...values}};
     const p=object(r.result),summary={status:p.status,shotId:p.shot_id,frameId:p.frameId,traceOmitted:p.traceOmitted,reasons:p.reasons,original:object(p.a).metrics,experimental:object(p.b).metrics};
     readout.textContent=JSON.stringify(summary,null,2);
   }
@@ -164,7 +179,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
     try{await work();}catch{if(e===epoch)status.textContent=tr('Command unavailable; check host or consent.','ส่งคำสั่งไม่ได้ ตรวจโฮสต์หรือสิทธิ์');}
     finally{busy=false;renderButtons();}
   }
-  function close(){opened=false;epoch++;clearTimeout(timer);panel.hidden=true;player.classList.remove('wp-lab-expanded','wp-lab-open');full.textContent=tr('Full screen','เต็มจอ');}
+  function close(){opened=false;evidence=undefined;changes.clear();epoch++;clearTimeout(timer);panel.hidden=true;player.classList.remove('wp-lab-expanded','wp-lab-open');full.textContent=tr('Full screen','เต็มจอ');}
   const launch=button('WP Lab',()=>{if(!available())return;opened=true;epoch++;panel.hidden=false;player.classList.add('wp-lab-open','wp-lab-expanded');full.textContent=tr('Exit full screen','ออกเต็มจอ');void run(load);});
   launch.hidden=true;
   return {launch,showCapability(value:boolean){launch.hidden=!value;if(!value)close();},close};
