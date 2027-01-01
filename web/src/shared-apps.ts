@@ -1,10 +1,11 @@
 import './shared-apps.css';
+import {wpLiveLab} from './wp-live-lab';
 import {AppVideoDecoder,canDecodeAppVideo,type VideoBatch} from './app-video';
 
 export type Send = (data: Record<string, unknown>) => Promise<unknown>;
 export type AppHost = { host: string; device: string; label: string };
-export type GameTab = AppHost & { key: string; name: string; independent?: boolean; fullDisplay?:boolean; fullMode?:"snapshot"|"video" };
-type App = { id: string; name: string; fullDisplay?:boolean; fullMode?:string; tab?: string; group?: string; pending?: boolean; canRequest?: boolean };
+export type GameTab = AppHost & { key: string; name: string; independent?: boolean; fullDisplay?:boolean; fullMode?:"snapshot"|"video";wpLab?:boolean };
+type App = { id: string; name: string; fullDisplay?:boolean; fullMode?:string; tab?: string; group?: string; pending?: boolean; canRequest?: boolean;wpLab?:boolean };
 const valid = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 const tr = (en:string, th:string) => document.documentElement.lang === 'th' ? th : en;
 const button = (text: string, click: () => void) => {
@@ -22,7 +23,7 @@ export async function listApps(peer: AppHost, send: Send) {
   if (new Set(data.apps.map(app=>app.tab ?? app.id)).size!==data.apps.length) throw Error();
   return data.apps.map(app=>{
     if (!valid(app.id) || typeof app.name !== 'string' || (app.tab != null && !valid(app.tab))) throw Error();
-    const tab:GameTab = {...peer,independent:data.independent===true,key:app.tab ?? app.id,name:app.name.slice(0,64),fullDisplay:app.fullDisplay===true,fullMode:app.fullMode==="snapshot"||app.fullMode==="video"?app.fullMode:undefined};
+    const tab:GameTab = {...peer,independent:data.independent===true,key:app.tab ?? app.id,name:app.name.slice(0,64),fullDisplay:app.fullDisplay===true,fullMode:app.fullMode==="snapshot"||app.fullMode==="video"?app.fullMode:undefined,wpLab:app.wpLab===true};
     return {tab, app:app.id, lease:data.lease, control:data.mode==='control',
       group:valid(app.group) ? app.group : undefined, pending:app.pending===true, canRequest:app.canRequest===true};
   });
@@ -234,6 +235,11 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   let start: {x:number,y:number,at:number,id:number}|undefined;
   let binding: {app:string,lease:string,stream:string}|undefined;
   const call = (action:string, data:Record<string,unknown>) => send({host:tab.host,device:tab.device,action,...data});
+  const lab=wpLiveLab(player,(data)=>{
+    if(!binding||!foreground||!visible||document.hidden) return Promise.reject(Error('WP Lab not connected'));
+    return call('wpLab',{...data,...binding});
+  },()=>!!binding&&foreground&&visible&&!document.hidden);
+  bar.insertBefore(lab.launch,scopeBadge);
   const current = (n:number) => n === epoch && visible && !document.hidden && pane.isConnected;
   const modeLabel=(mode:'waiting'|'snapshot'|'video')=>{
     const value=mode==='video'?'H.264':mode==='snapshot'?'JPEG':tr('Waiting','รอภาพ');if(transport.textContent!==value)transport.textContent=value;
@@ -447,6 +453,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       maxFps = cap===3 || cap===10 || cap===15 ? cap : 0;
       if (rate > (maxFps || 2)) rate = 0;
       binding = {app,lease,stream};
+      lab.showCapability(tab.wpLab===true);
       control = row.control;
       scopeBadge.textContent=tab.fullDisplay?tr('Entire phone','ทั้งโทรศัพท์'):tr('Single app','เฉพาะแอป');
       permissionBadge.textContent=control?tr('Control allowed','อนุญาตควบคุม'):tr('View only','ดูอย่างเดียว');
@@ -662,6 +669,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     },
     show(active:boolean, selected=active) {
       foreground=selected;
+      if(!foreground)lab.close();
       if (!foreground) { selectEditor(); start=undefined; }
       active=active && (selected || tab.independent===true);
       if (visible===active) return;
@@ -673,7 +681,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     },
     restart,
     close() {
-      visible=false; pause(); leave(); binding=undefined;
+      visible=false; lab.close(); pause(); leave(); binding=undefined;
       try { localStorage.removeItem(preference); sessionStorage.removeItem(preference); localStorage.removeItem(ratePreference); } catch { /* Memory only. */ }
     }
   };

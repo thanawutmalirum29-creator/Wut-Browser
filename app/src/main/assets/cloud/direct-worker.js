@@ -535,7 +535,7 @@
     }
     const saved = await savedRows(['saved', 'list', 'inspect', 'retry', 'select'].includes(op),trace)
     if ((op === 'sharedApp' || op === 'gameScreens') && !native) {
-      const actions = op === 'gameScreens' ? ['list','frame','tap','request'] : ['list','open','input','frame','leave','requestScreen','videoFrames','videoAnchor','videoStop','videoQuality']
+      const actions = op === 'gameScreens' ? ['list','frame','tap','request'] : ['list','open','input','frame','leave','requestScreen','videoFrames','videoAnchor','videoStop','videoQuality','wpLab']
       check(hex(value?.host) && actions.includes(value.action))
       const row = saved.find(r => !r.pending && r.peer && r.id === value.host)
       check(row && (await sha(row.token)).slice(0,10) === value.device)

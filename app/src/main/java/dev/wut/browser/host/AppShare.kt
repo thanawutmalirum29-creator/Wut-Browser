@@ -84,6 +84,7 @@ internal class AppShare(
         expireVideo()
         if(video!==feed||feed.closed)return false
         videoUsed=now()
+        if(WpHostConsent.localConsentActive){videoStarted=false;feed.buffer.discardFrames();fullVideoRevision=-1;return false}
         if(!windows.videoEligible(pkg)){
             if(fullDisplay){videoStarted=false;feed.buffer.discardFrames();fullVideoRevision=-1}
             return false
@@ -119,6 +120,7 @@ internal class AppShare(
         private var streamUntil = 0L
         private var selected: String? = null
         private var stream: String? = null
+        fun wpLabStream(pkg:String,key:String)=selected==pkg&&stream==key&&now()<streamUntil&&active
         var supportsVideo = false
             private set
         // Local owner UI only. Never expose package names in a peer response.
@@ -349,6 +351,20 @@ internal class AppShare(
         streams.clear()
     }
 
+    private fun supportsWpLab(pkg:String)=!native && (fullDisplay || pkg==POOL_PACKAGE && WUT_FLOW_PACKAGE in apps)
+    fun wpLabLeaseValid(app:String,leaseId:String):Boolean {
+        val pkg=ids[app] ?: return false
+        return active&&lease==leaseId&&supportsWpLab(pkg)
+    }
+    fun wpLabRequest(req:PeerGrants.Request,grants:PeerGrants):Boolean {
+        grants.authorize(req);requireLive()
+        val body=req.body
+        require(!req.paired && owner==req.device.handle && body.getString("host")==grants.id)
+        val pkg=requireNotNull(ids[body.getString("app")])
+        require(wpLabLeaseValid(body.getString("app"),body.getString("lease")))
+        require(streams[""]?.wpLabStream(pkg,body.getString("stream"))==true)
+        return control
+    }
     private fun requireLive() {
         if (!active) { stop(); throw HostRejection("denied") }
     }
@@ -359,13 +375,14 @@ internal class AppShare(
         val body = req.body
         require(!req.paired && owner == req.device.handle && body.getString("host") == grants.id)
         val action = body.getString("action")
+        if(WpHostConsent.localConsentActive && action!="list")throw HostRejection("denied")
         if (action == "list") {
             val rows = JSONArray()
             val request = pending
             ids.forEach { (id, pkg) ->
                 val target = if (native) packages[pkg] else pkg
                 rows.put(JSONObject().put("id", id).put("name", apps.getValue(pkg)).put("tab", tabs[pkg])
-                    .put("fullDisplay",fullDisplay).put("fullMode",if(fullDisplay)fullMode else null)
+                    .put("wpLab",supportsWpLab(pkg)).put("fullDisplay",fullDisplay).put("fullMode",if(fullDisplay)fullMode else null)
                     .put("group", target?.let { PeerWire.hash("wut-game|${grants.routeKey}|$owner|$it") })
                     .put("pending", request == pkg)
                     .put("canRequest", !fullDisplay && control && target != null && request == null && now() >= nextRequest))

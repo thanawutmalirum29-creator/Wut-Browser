@@ -18,6 +18,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
     <queries>
+        <package android:name="com.wutflow.app" />
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="com.topjohnwu.magisk" />
         <package android:name="me.weishu.kernelsu" />
@@ -66,6 +67,7 @@
             android:authorities="${applicationId}.shizuku"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
             android:enabled="true" android:exported="true" android:multiprocess="false" />
+        <activity android:name=".host.WpHostConsentActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="false" android:excludeFromRecents="true" />
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTask"
