@@ -331,7 +331,7 @@ internal class PrivateHost(
                         if(body.optString("action")=="wpLab"){
                             val control=share.wpLabRequest(req,grants)
                             val app=body.getString("app");val lease=body.getString("lease")
-                            if(body.optString("labAction")!="status"){
+                            if(body.optString("labAction")!="status"&& !(body.optString("labAction")=="command"&&body.optString("command")=="getBoard")){
                                 grants.protect(req);persist();share.wpLabRequest(req,grants)
                             }
                             wpLab.execute(device.handle,app,body,control,share.wpApprovalId.takeIf{share.wpLabOwnerApproved}){

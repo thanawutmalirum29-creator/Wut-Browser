@@ -26,7 +26,7 @@ private const val WP_DESCRIPTOR="com.wutflow.app.WP_COMMAND_V1"
 private const val WP_LEASE="dev.wut.browser.WP_PAIRING_LEASE_V1"
 private const val WP_SIGNER="8e57162c57f7ddecf4eb39de0cae6b0fa21798958b6a4766507e146542f6d717"
 private const val WP_NOTICE=46170
-private val wpRead=setOf("getStatus","getSchema","getProfile","getComparison","stop")
+private val wpRead=setOf("getStatus","getSchema","getProfile","getComparison","getBoard","stop")
 private val wpEdit=setOf("setParameters","preview","freezeSnapshot","replayShot","resetExperiment","saveExperiment")
 
 @Suppress("DEPRECATION")
