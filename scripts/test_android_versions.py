@@ -1,4 +1,6 @@
 import unittest
+import json
+from pathlib import Path
 
 from android_versions import BASELINE_CODE, BASELINE_VERSION, CODE, VERSION, next_stable
 
@@ -19,6 +21,22 @@ class StableVersionsTest(unittest.TestCase):
     def test_current_release_pair(self):
         self.assertEqual(VERSION, next_stable(BASELINE_VERSION))
         self.assertEqual(CODE, BASELINE_CODE + 1)
+
+    def test_cloud_host_image_uses_current_release_pair(self):
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual(json.loads((root / "cloud/package.json").read_text())["version"], VERSION)
+        self.assertIn(f"    image: wut-cloud-host:{VERSION}",
+                      (root / "cloud/compose.host.yaml").read_text().splitlines())
+        workflow = (root / ".github/workflows/ci.yml").read_text()
+        host = workflow.split("\n  cloud-host:\n", 1)[1].split("\n  cloud-play:\n", 1)[0]
+        self.assertEqual(host.count("from android_versions import VERSION; print(VERSION)"), 2)
+        self.assertIn('docker build -f cloud/Dockerfile --target host -t "$image" .', host)
+        self.assertIn('docker save "$image" | gzip -1 > "evidence/image/$archive"', host)
+        self.assertIn('archive="wut-cloud-host-$version.docker.tar.gz"', host)
+        self.assertNotRegex(host, r"wut-cloud-host[:\-]\d+\.\d+\.\d+")
+        self.assertIn('evidence/host/image.txt', host)
+        self.assertIn('[publish-stable-v0.6.9] Package receiver reconnect fixes', workflow)
+        self.assertNotIn('[publish-stable-v0.7.0] Package receiver reconnect fixes', workflow)
 
 
 if __name__ == "__main__":
