@@ -263,7 +263,7 @@ internal class AppShare(
                         return JSONObject().put("state","wait")
                     }
                     val previous=frames.firstOrNull()?.takeIf {
-                        it.window==frame.window && it.width==frame.width && it.height==frame.height &&
+                        it.window==frame.window && it.layer==frame.layer && it.width==frame.width && it.height==frame.height &&
                         it.left==frame.left && it.top==frame.top && it.overlays==frame.overlays && now()-it.time in 0..4500
                     }
                     frames=listOfNotNull(frame.copy(jpeg=""),previous)
@@ -328,13 +328,14 @@ internal class AppShare(
                 if (control && frame.editor != null && body.optBoolean("keyboard"))
                     windows.useReceiverKeyboard(pkg, frame.editor)
                 val previous = frames.firstOrNull()?.takeIf {
-                    it.window == frame.window && it.width == frame.width && it.height == frame.height &&
+                    it.window == frame.window && it.layer == frame.layer && it.width == frame.width && it.height == frame.height &&
                         it.left == frame.left && it.top == frame.top && it.overlays == frame.overlays && now() - it.time in 0..4500
                 }
                 frames = listOfNotNull(frame.copy(jpeg = ""), previous)
                 streamUntil = minOf(expires, now() + 90_000)
                 return JSONObject().put("state","ready").put("jpeg",frame.jpeg).put("frame",frame.token)
                     .put("editor", frame.editor?.takeIf { control }).put("captureMs", captureMs)
+                    .put("overlayCount", if (fullDisplay) 0 else frame.overlays.size)
                     .put("videoStatus",if(supportsVideo)videoStatus else "receiver-unsupported")
                     .put("frameAgeMs",(now()-frame.time).coerceIn(0L,4500L))
             } finally { capturing = false }
@@ -402,7 +403,7 @@ internal class AppShare(
 internal data class AppImage(
     val window: Int, val width: Int, val height: Int, val time: Long,
     val jpeg: String, val token: String = PeerWire.token(), val left: Int = 0, val top: Int = 0,
-    val editor: String? = null, val generation: Long = 0, val overlays: List<OverlayStamp> = emptyList()
+    val editor: String? = null, val generation: Long = 0, val overlays: List<OverlayStamp> = emptyList(), val layer: Int = 0
 )
 
 internal const val FULL_DISPLAY_KEY = "wut-full-display-session"

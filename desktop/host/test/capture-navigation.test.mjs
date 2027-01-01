@@ -8,8 +8,10 @@ import { sessions } from '../sessions.mjs'
 import { hostState } from '../state.mjs'
 
 test('a finite history transition abandons only its capture and keeps the same profile ready for fresh scaled images',
-  { timeout: 30000 }, async t => {
-    const directory = await mkdtemp(join(tmpdir(), 'wut-capture-history-'))
+  // Two real persistent Chromium launches can consume up to 30s each on
+  // hosted Windows. The 18s operation and 8s health deadlines still apply.
+  { timeout: 90000 }, async t => {
+    const directory = await mkdtemp(join(tmpdir(), 'wut-hist-'))
     const pages = [], profiles = []
     let pool
     t.after(async () => {

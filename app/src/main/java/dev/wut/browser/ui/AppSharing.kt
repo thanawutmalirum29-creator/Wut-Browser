@@ -23,7 +23,6 @@ import dev.wut.browser.MainActivity
 import dev.wut.browser.host.CloudHostService
 import dev.wut.browser.host.launchableApps
 import dev.wut.browser.host.approvedLaunch
-import dev.wut.browser.host.HAY_DAY_PACKAGE
 import dev.wut.browser.host.WUT_FLOW_PACKAGE
 import dev.wut.browser.host.selectSharedApp
 import kotlinx.coroutines.Dispatchers
@@ -105,8 +104,8 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
         if(videoDialog)AlertDialog(onDismissRequest={videoDialog=false},
             title={Text(t("Share the full Android display?","อนุญาตแชร์วิดีโอทั้งหน้าจอ?"))},
             text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(7.dp)){
-                Text(t("This is a separate, temporary full-display consent for this paired receiver only. Other windows and notifications may be visible, including the WutFlow overlay. No audio or recording; control remains limited to the approved game. Lock, switch away, stop or wait for expiry to end it.",
-                    "นี่เป็นสิทธิ์ชั่วคราวแยกจากแชร์เฉพาะแอป ให้เครื่องรับที่เลือกเครื่องเดียว ภาพอาจเห็นหน้าต่างอื่นและการแจ้งเตือน รวมถึง WutFlow ไม่มีเสียงหรือบันทึกไฟล์ การควบคุมยังจำกัดเฉพาะเกมที่อนุญาต ล็อกจอ สลับออกจากเกม หรือกดหยุดเพื่อสิ้นสุด"))
+                Text(t("This is a separate, temporary full-display consent for this paired receiver only. Other windows and notifications may be visible, including floating windows. No audio or recording. Control is limited to the selected app and approved overlays. Lock, switch away, stop or wait for expiry to end it.",
+                    "นี่เป็นสิทธิ์ชั่วคราวแยกจากแชร์เฉพาะแอป ให้เครื่องรับที่เลือกเครื่องเดียว ภาพอาจเห็นหน้าต่างอื่นและการแจ้งเตือน รวมถึงหน้าต่างลอย ไม่มีเสียงหรือบันทึกไฟล์ ควบคุมได้เฉพาะแอปและหน้าต่างลอยที่อนุญาต ล็อกจอ สลับออกจากเกม หรือกดหยุดเพื่อสิ้นสุด"))
                 Text(t("Longest side (actual size is bounded by the display)","ความละเอียดด้านยาว (ไม่เกินจอจริง)"))
                 Row(Modifier.horizontalScroll(rememberScrollState())){for(edge in listOf(640,960,1280,1920))FilterChip(edge==videoEdge,{videoEdge=edge},{Text("$edge")})}
                 Text(t("Requested maximum FPS (actual hardware capability is reported)","FPS สูงสุดที่ขอ (แสดงค่าที่ฮาร์ดแวร์รองรับจริง)"))
@@ -159,11 +158,9 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
         }
     }
     if (!choosing) return
-    var selected by remember(available, apps.keys) {
-        val existing = available.keys.toSet()
-        mutableStateOf(if (HAY_DAY_PACKAGE in existing && WUT_FLOW_PACKAGE in apps)
-            selectSharedApp(existing,HAY_DAY_PACKAGE,true,apps.keys) else existing)
-    }
+    var selected by remember(available, apps.keys) { mutableStateOf(available.keys.toSet()) }
+    // An explicit opt-out survives selecting another game in this dialog.
+    var suggestFlow by remember(available, apps.keys) { mutableStateOf(available.isEmpty()) }
     var search by remember { mutableStateOf("") }
     var control by remember { mutableStateOf(currentControl) }
     var typing by remember { mutableStateOf(!sharing || access?.optBoolean("typing") == true) }
@@ -198,17 +195,23 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
                     if (control) Toggle(t("Allow receiver keyboard", "อนุญาตแป้นพิมพ์ฝั่งรับ"), typing) { typing = it }
                     if (!control) Text(t("View only. After sharing, tap Open on this host.","ดูอย่างเดียว หลังให้สิทธิ์แล้วให้กดเปิดแอปบนโฮสต์"))
                     if (sharing) Text(t("The paired device gets your changes without scanning again.","เครื่องที่จับคู่จะเห็นรายการที่บันทึกโดยไม่ต้องสแกนใหม่"))
-                    if (HAY_DAY_PACKAGE in apps && WUT_FLOW_PACKAGE in apps) {
-                        Text(t("Hay Day + WutFlow: selecting Hay Day also selects WutFlow if space is available. Uncheck WutFlow to share the game alone. When W is running over Hay Day, the authorized receiver can see and control it according to your grant.",
-                            "Hay Day + WutFlow: เมื่อเลือก Hay Day จะเลือก WutFlow ให้ด้วยหากมีช่องว่าง ยกเลิกติ๊ก WutFlow เพื่อแชร์เฉพาะเกม เมื่อเปิด W ลอยเหนือเกม เครื่องรับจะเห็นและควบคุมตามสิทธิ์ที่คุณยืนยัน"),
+                    Text(t("Floating windows from selected apps appear over any shared game or app. Select their owners too. Turn off control to share view only.",
+                        "หน้าต่างลอยใช้ได้กับทุกเกมและแอปที่แชร์ ให้เลือกแอปเจ้าของหน้าต่างลอยด้วย หากต้องการให้ดูอย่างเดียวให้ปิดสิทธิ์ควบคุม"),
+                        style = MaterialTheme.typography.bodySmall)
+                    if (WUT_FLOW_PACKAGE in apps) {
+                        Text(t("For WP, select both WutFlow and 8 Ball Pool. You can uncheck WutFlow before confirming.",
+                            "สำหรับ WP ให้เลือกทั้ง WutFlow และ 8 Ball Pool หากไม่ต้องการแชร์ WutFlow ให้เอาเครื่องหมายออกก่อนยืนยัน"),
                             style = MaterialTheme.typography.bodySmall)
                     }
                     WutTextField(th, search, { search = it }, label = { Text(t("Find game or app","ค้นหาเกมหรือแอป")) }, singleLine = true)
-                    for ((pkg,app) in apps.entries.sortedWith(compareBy({ !it.value.game }, { it.value.label }))) {
-                        if (!app.label.contains(search,true) && !pkg.contains(search,true)) continue
+                    for ((pkg,app) in apps.entries.sortedWith(compareBy({ it.key != WUT_FLOW_PACKAGE }, { !it.value.game }, { it.value.label }))) {
+                        if (pkg != WUT_FLOW_PACKAGE && !app.label.contains(search,true) && !pkg.contains(search,true)) continue
                         val checked = pkg in selected
                         Row(Modifier.fillMaxWidth().toggleable(checked, enabled = checked || selected.size < 24,
-                            role = Role.Checkbox, onValueChange = { selected = selectSharedApp(selected, pkg, it, apps.keys) })
+                            role = Role.Checkbox, onValueChange = {
+                                if (pkg == WUT_FLOW_PACKAGE) suggestFlow = false
+                                selected = selectSharedApp(selected, pkg, it, apps.keys, suggestFlow && app.game)
+                            })
                             .padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
                             Checkbox(checked,null)
                             Column(Modifier.padding(start=12.dp)) {
@@ -288,7 +291,7 @@ private fun FullDisplaySharing(activity:MainActivity,th:Boolean,handle:String,de
             if(mode=="video")Row(Modifier.horizontalScroll(rememberScrollState())){for(n in listOf(15,30,60))FilterChip(fps==n,{fps=n},{Text("$n FPS")})}
             Row(verticalAlignment=Alignment.CenterVertically){
                 Checkbox(control,{control=it})
-                Text(t("Allow touch, drag, Home and Back on ordinary apps","อนุญาตแตะ ลาก ปุ่ม Home/Back บนแอปทั่วไป"))
+                Text(t("Allow touch and drag on apps and floating controls, plus Home and Back","อนุญาตแตะและลากบนแอปและหน้าต่างลอย รวมถึงปุ่ม Home/Back"))
             }
             Text(t("After Android approves, leave Wut and go to the home screen or the app you want to share.","หลัง Android อนุญาต ให้กลับหน้าจอหลักหรือเปิดแอปที่ต้องการแชร์"))
         }},confirmButton={Button({

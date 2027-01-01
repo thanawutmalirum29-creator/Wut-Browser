@@ -197,7 +197,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   stage.append(img,canvas,resume);
   player.append(bar,edit,stage);
   pane.append(player);
-  let epoch = 0, timer = 0, expires = 0, until = 0;
+  let epoch = 0, inputRevision = 0, timer = 0, expires = 0, until = 0;
   let retries=0, videoExpiry=0, videoWaiting=false, fullRecoveryUsed=false;
   let videoDecoder:AppVideoDecoder|undefined, videoMode=false, snapshotOnly=false, videoFps=0, videoLast=0;
   let videoGrant="", rejectedVideoGrant="", videoStatus="", failedVideoStatus="";
@@ -264,7 +264,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     const n=epoch;
     if (!current(n) || !binding || !control || !foreground || busy || !editor ||
         !token || performance.now()>=until || edit.hidden || field.value.length>512) return;
-    busy=true;
+    busy=true; inputRevision++;
     try {
       const sent=call('input',{...binding,frame:token,kind:'text',editor,text:field.value});
       resetEditor();
@@ -280,7 +280,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   async function navigate(kind:'home'|'back'){
     const n=epoch;
     if(!tab.fullDisplay||!current(n)||!binding||!control||!foreground||!token||busy||performance.now()>=until)return;
-    busy=true;
+    busy=true; inputRevision++;
     try{const result=await call('navigate',{...binding,frame:token,kind}) as {accepted:boolean};if(!result.accepted)throw Error();}
     catch{if(current(n))message.textContent=tr('Navigation needs an ordinary visible app.','ต้องอยู่บนหน้าจอแอปทั่วไปก่อนกดปุ่ม');}
     finally{if(current(n)){busy=false;token='';anchorGeometry=undefined;}}
@@ -476,10 +476,11 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     if (start || busy) { timer = window.setTimeout(()=>refresh(n),100); return; }
     try {
       const began = performance.now();
+      const beforeInput = inputRevision;
       let deadline = began+4500;
       let retryMs = 0;
       const edge = targetEdge();
-      const next = await call('frame',{...binding,...(adjustable && edge ? {maxEdge:edge} : {}),...(maxFps ? {fps:currentFps()} : {}),keyboard:foreground && control,snapshotOnly,rejectedVideoGrant}) as {state:string,frame:string,jpeg:string,reason?:string,editor?:string,retryMs?:number,captureMs?:number,frameAgeMs?:number,fps?:number,requestedEdge?:number,requestedFps?:number,videoGrant?:string,videoStatus?:string};
+      const next = await call('frame',{...binding,...(adjustable && edge ? {maxEdge:edge} : {}),...(maxFps ? {fps:currentFps()} : {}),keyboard:foreground && control,snapshotOnly,rejectedVideoGrant}) as {state:string,frame:string,jpeg:string,reason?:string,editor?:string,overlayCount?:number,retryMs?:number,captureMs?:number,frameAgeMs?:number,fps?:number,requestedEdge?:number,requestedFps?:number,videoGrant?:string,videoStatus?:string};
       if (!current(n)) return;
       if(next.state==='video' && !snapshotOnly){startVideo(n,next.fps||30,next.requestedEdge,next.requestedFps,next.videoGrant);return;}
       if(typeof next.videoStatus==="string")videoStatus=next.videoStatus;
@@ -499,8 +500,14 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
         if (!current(n)) return;
         if (decoded.naturalWidth>960 || decoded.naturalHeight>960) throw Error();
         if (performance.now()>=deadline) expirePicture(n);
-        else if (!start && !busy) {
+        else if (!start && !busy && beforeInput===inputRevision) {
           until=deadline;
+          if (!tab.fullDisplay) {
+            const count=next.overlayCount;
+            scopeBadge.textContent=typeof count==='number' && Number.isSafeInteger(count) && count>0
+              ? tr('App + overlays ('+count+')','แอป + หน้าต่างลอย ('+count+')')
+              : tr('Single app','เฉพาะแอป');
+          }
           img.src = decoded.src;
           img.hidden = false;modeLabel('snapshot');
           paints.push(performance.now());
@@ -546,7 +553,17 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
       if (!current(n)) return;
       const status=Number((error as {status?:number})?.status||0);
       token='';start=undefined;selectEditor();
-      if(status===403||status===410){if(recoverFullDisplay(n))return;unavailable();message.textContent=tr('Host declined the session. Check permission and reconnect.','โฮสต์ปฏิเสธเซสชัน ตรวจสิทธิ์แล้วเชื่อมต่ออีกครั้ง');return;}
+      if(status===403||status===410){
+        if(recoverFullDisplay(n))return;
+        // One foreground stream per Android host. A tab switch or renewed grant
+        // invalidates its predecessor. Re-list once and match the opaque tab ID.
+        // Never replay input or send leave for an already invalid stream.
+        if(!tab.fullDisplay && recover){
+          binding=undefined;
+          restart(true);
+          return;
+        }
+        unavailable();message.textContent=tr('Host declined the session. Check permission and reconnect.','โฮสต์ปฏิเสธเซสชัน ตรวจสิทธิ์แล้วเชื่อมต่ออีกครั้ง');return;}
       // Transient network failures must not open the app repeatedly (which
       // invalidates a valid stream and stops MediaProjection consent).
       if(binding&&retries++<5){
@@ -581,7 +598,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     const dx = e.clientX-p.x, dy = e.clientY-p.y;
     const kind = Math.hypot(dx,dy)>12 ? (Math.abs(dx)>Math.abs(dy) ? 'drag' : dy<0 ? 'forward' : 'backward')
       : performance.now()-p.at>520 ? 'hold' : 'tap';
-    busy = true;
+    busy = true; inputRevision++;
     try {
       const result = await call('input',{...binding,frame:token,x,y,endX,endY,kind}) as {accepted:boolean};
       if (!result.accepted) throw Error();
