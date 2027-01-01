@@ -290,7 +290,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
     val devices = mutableMapOf<String, Device>()
     // Local owner choice. An unbound selection is claimed once, by the next
     // receiver. A second scan cannot take the first device's app permission.
-    data class AppApproval(val device: String, val packages: String, val control: Boolean, val typing: Boolean = false)
+    data class AppApproval(val device: String, val packages: String, val control: Boolean, val typing: Boolean = false, val wpLab: Boolean = false, val wpApprovalId:String?=null)
     val appApprovals = mutableMapOf<String, AppApproval>()
     private var recoveredAt = 0L
     private var mutationAfter = 0L
@@ -318,7 +318,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
             .put("appApprovals", JSONArray().apply {
                 appApprovals.values.forEach {
                     put(JSONObject().put("device", it.device).put("packages", JSONObject(it.packages))
-                        .put("control", it.control).put("typing", it.control && it.typing))
+                        .put("control", it.control).put("typing", it.control && it.typing).put("wpLab",it.control && it.wpLab).put("wpApprovalId",it.wpApprovalId))
                 }
             })
             .put("replayVersion", 1).put("mutationAfter", mutationAfter)
@@ -383,7 +383,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
             val owner = row.getString("device")
             if ((owner.isEmpty() && reusable && interrupted.isEmpty()) || devices[owner]?.paused == false) {
                 appApprovals[owner] = AppApproval(owner, row.getJSONObject("packages").toString(), row.getBoolean("control"),
-                    row.getBoolean("control") && row.opt("typing") == true)
+                    row.getBoolean("control") && row.opt("typing") == true, row.getBoolean("control") && row.opt("wpLab") == true, row.optString("wpApprovalId").takeIf{it.matches(Regex("[0-9a-f]{64}"))})
             }
         }
     }

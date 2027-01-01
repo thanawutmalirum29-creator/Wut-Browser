@@ -24,6 +24,7 @@ import dev.wut.browser.host.CloudHostService
 import dev.wut.browser.host.launchableApps
 import dev.wut.browser.host.approvedLaunch
 import dev.wut.browser.host.WUT_FLOW_PACKAGE
+import dev.wut.browser.host.POOL_PACKAGE
 import dev.wut.browser.host.selectSharedApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -50,10 +51,10 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
     var rememberDevice by remember(handle, sharing, selection, access?.optBoolean("rememberApps")) {
         mutableStateOf(first || !sharing || access.optBoolean("rememberApps"))
     }
-    fun command(op: String, apps: JSONObject? = null, control: Boolean = false, typing: Boolean = false) {
+    fun command(op: String, apps: JSONObject? = null, control: Boolean = false, typing: Boolean = false, wpLab:Boolean=false) {
         activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
             .putExtra("op",op).putExtra("value",handle)
-            .putExtra("typing",control && typing).putExtra("remember",rememberDevice).putExtra("apps",apps?.toString()).putExtra("control",control))
+            .putExtra("typing",control && typing).putExtra("wpLab",control && wpLab).putExtra("remember",rememberDevice).putExtra("apps",apps?.toString()).putExtra("control",control))
     }
     val apps by produceState(emptyMap<String, dev.wut.browser.host.Launchable>(), enabled, sharing, choosing, selection) {
         value = if (enabled && (sharing || choosing)) withContext(Dispatchers.IO) { launchableApps(activity) }
@@ -130,6 +131,7 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
         Text(if (currentControl) t("App control is on","กำลังให้ควบคุมแอป")
             else t("View only · open the selected app here and keep it visible.",
                 "ดูอย่างเดียว · เปิดแอปที่นี่และค้างไว้หน้าเกม เครื่องรับจะเห็นภาพแต่แตะไม่ได้"))
+        if(access?.optBoolean("wpLab")==true) Text(t("WP Live Lab approved with this device","อนุญาต WP Live Lab พร้อมเครื่องนี้แล้ว"))
         if (currentControl) Text(if (access.optBoolean("typing")) t("Receiver keyboard allowed", "อนุญาตแป้นพิมพ์ฝั่งรับแล้ว")
             else t("Touch only. Change access to enable typing.", "แตะได้อย่างเดียว แก้สิทธิ์เพื่อให้พิมพ์จากเครื่องรับได้"))
         if (!first) {
@@ -164,6 +166,8 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
     var search by remember { mutableStateOf("") }
     var control by remember { mutableStateOf(currentControl) }
     var typing by remember { mutableStateOf(!sharing || access?.optBoolean("typing") == true) }
+    var wpLab by remember { mutableStateOf(access?.optBoolean("wpLab")==true) }
+    val wpEligible=control && POOL_PACKAGE in selected && WUT_FLOW_PACKAGE in selected
     AlertDialog(onDismissRequest = { choosing = false },
         title = { Text(if (first) t("First new device", "เครื่องใหม่เครื่องแรก") else t("Share with ","แชร์ให้ ") + handle.take(10)) },
         text = {
@@ -188,11 +192,20 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
                     }
                     TextButton({ command("status") }) { Text(t("Check again","ตรวจอีกครั้ง")) }
                 } else {
+                    if(POOL_PACKAGE in apps && WUT_FLOW_PACKAGE in apps){
+                        OutlinedButton(onClick={selected=setOf(POOL_PACKAGE,WUT_FLOW_PACKAGE);control=true;wpLab=true}){
+                            Text(t("WP setup · both apps + tuning", "ตั้งค่า WP ครบชุด · เกม + WutFlow + จูน"))
+                        }
+                    }
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                         Text(t("Allow opening and control","อนุญาตให้เปิดและควบคุม"), Modifier.weight(1f))
                         Switch(control,{ control = it })
                     }
                     if (control) Toggle(t("Allow receiver keyboard", "อนุญาตแป้นพิมพ์ฝั่งรับ"), typing) { typing = it }
+                    if (wpEligible) {
+                        Toggle(t("WP Live Lab · allow physics experiments", "WP Live Lab · อนุญาตจูนฟิสิกส์ทันที"),wpLab){wpLab=it}
+                        Text(t("One approval with this QR or paired device. The receiver can change experimental WP values only; revoke by stopping this app share.", "อนุญาตพร้อม QR หรือเครื่องที่จับคู่ครั้งเดียว ผู้รับแก้ได้เฉพาะค่าทดลอง WP ยกเลิกได้เมื่อหยุดแชร์แอป"),style=MaterialTheme.typography.bodySmall)
+                    }
                     if (!control) Text(t("View only. After sharing, tap Open on this host.","ดูอย่างเดียว หลังให้สิทธิ์แล้วให้กดเปิดแอปบนโฮสต์"))
                     if (sharing) Text(t("The paired device gets your changes without scanning again.","เครื่องที่จับคู่จะเห็นรายการที่บันทึกโดยไม่ต้องสแกนใหม่"))
                     Text(t("Floating windows from selected apps appear over any shared game or app. Select their owners too. Turn off control to share view only.",
@@ -227,7 +240,7 @@ internal fun AppSharing(activity: MainActivity, th: Boolean, handle: String, det
             Button({
                 val versions = JSONObject()
                 for (pkg in selected) versions.put(pkg,apps.getValue(pkg).installed)
-                command("shareApps",versions,control,typing)
+                command("shareApps",versions,control,typing,wpEligible && wpLab)
                 choosing = false
             },enabled = enabled && selected.isNotEmpty() && selected.all { it in apps }) {
                 Text(if (control) t("Allow control","ให้ควบคุม") else t("Share view","ให้ดูภาพ"))

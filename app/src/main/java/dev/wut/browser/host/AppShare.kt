@@ -18,6 +18,8 @@ internal class AppShare(
     private val tabs: Map<String,String> = emptyMap(),
     val typing: Boolean = false,
     private val packages: Map<String, String> = emptyMap(),
+    private val wpLabApproved: Boolean = false,
+    val wpApprovalId:String?=null,
 ) {
     constructor(owner: String, apps: Map<String,String>, control: Boolean, windows: AppWindows, now: () -> Long) :
         this(owner, apps, control, windows, false, now)
@@ -359,6 +361,7 @@ internal class AppShare(
         streams.clear()
     }
 
+    val wpLabOwnerApproved get()=wpLabApproved && wpApprovalId!=null && control && !native && !fullDisplay && POOL_PACKAGE in apps && WUT_FLOW_PACKAGE in apps
     private fun supportsWpLab(pkg:String)=!native && (fullDisplay || pkg==POOL_PACKAGE && WUT_FLOW_PACKAGE in apps)
     fun wpLabLeaseValid(app:String,leaseId:String):Boolean {
         val pkg=ids[app] ?: return false
