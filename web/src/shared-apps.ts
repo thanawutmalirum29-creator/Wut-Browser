@@ -238,7 +238,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
   const lab=wpLiveLab(player,(data)=>{
     if(!binding||!foreground||!visible||document.hidden) return Promise.reject(Error('WP Lab not connected'));
     return call('wpLab',{...data,...binding});
-  },()=>!!binding&&foreground&&visible&&!document.hidden);
+  },()=>!!binding&&foreground&&visible&&!document.hidden,'wut.wp.lab.open.'+pane.dataset.tabId);
   bar.insertBefore(lab.launch,scopeBadge);
   const current = (n:number) => n === epoch && visible && !document.hidden && pane.isConnected;
   const modeLabel=(mode:'waiting'|'snapshot'|'video')=>{
@@ -415,6 +415,7 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     token = ''; start = undefined; paints.length=0; img.hidden = true; img.removeAttribute('src');
   }
   function pause() {
+    lab.suspend();
     epoch++;
     clearTimeout(timer);
     // Backgrounding the receiver must not revoke local Android projection consent.
@@ -669,14 +670,14 @@ export function appPlayer(pane:HTMLElement, tab:GameTab, send:Send, change:()=>v
     },
     show(active:boolean, selected=active) {
       foreground=selected;
-      if(!foreground)lab.close();
+      if(!foreground)lab.suspend();
       if (!foreground) { selectEditor(); start=undefined; }
       active=active && (selected || tab.independent===true);
-      if (visible===active) return;
+      if (visible===active) {if(active&&foreground)lab.resume();return;}
       visible=active;
       if (!active) { pause(); resume.hidden=false; retry.hidden=true; message.textContent=tab.name; }
       else if (tab.fullDisplay) restart();
-      else if (binding) { resume.hidden=true; void refresh(epoch); }
+      else if (binding) { resume.hidden=true;lab.resume();void refresh(epoch); }
       else restart();
     },
     restart,
