@@ -65,7 +65,11 @@ internal fun WpLiveLabReceiver(
     }
     suspend fun refresh(){
         val r=requestNow(JSONObject().put("labAction","status"))
-        status=r.optString("state");permission=r.optString("scope").takeUnless{it=="null"}.orEmpty()
+        status=when(r.optString("state")){
+            "PAIR_PERMISSION_REQUIRED"->t("Enable WP setup for the paired device on host","เปิด ตั้งค่า WP ครบชุด ให้เครื่องที่จับคู่บนโฮสต์")
+            "STOPPED_ON_HOST"->t("Owner stopped tuning","เจ้าของหยุดจูนแล้ว")
+            else->r.optString("state")
+        };permission=r.optString("scope").takeUnless{it=="null"}.orEmpty()
         ready=false
         if(r.optString("state")!="AUTHORIZED")return
         val state=command("getStatus",expected=-1)

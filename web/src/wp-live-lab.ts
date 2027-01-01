@@ -73,7 +73,9 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   panel.append(header,status,controls,filters,fields,edits,canvas,result,replayHeader,evidenceActions,readout);
   player.append(panel);
   function showHost(r:JObject){
-    status.textContent=r.state==='PENDING_OWNER'?tr('On the Android host, tap WP Lab notification and approve once.','แตะการแจ้งเตือน WP Lab บนโฮสต์ Android แล้วอนุญาตหนึ่งครั้ง'):
+    status.textContent=r.state==='PAIR_PERMISSION_REQUIRED'?tr('Enable the WP setup preset for this paired device on the host; no new QR needed.','บนโฮสต์เลือก ตั้งค่า WP ครบชุด ให้เครื่องนี้ครั้งเดียว ไม่ต้องสแกน QR ใหม่'):
+      r.state==='STOPPED_ON_HOST'?tr('Owner stopped remote tuning. Reapprove in host pairing settings.','เจ้าของหยุดจูนแล้ว ให้เปิดสิทธิ์ WP อีกครั้งจากอุปกรณ์ที่จับคู่'):
+      r.state==='PENDING_OWNER'?tr('On the Android host, tap WP Lab notification and approve once.','แตะการแจ้งเตือน WP Lab บนโฮสต์ Android แล้วอนุญาตหนึ่งครั้ง'):
       r.state==='AUTHORIZED'?tr('Paired WP access: ','สิทธิ์ WP: ')+String(r.scope):
       String(r.state||'NOT_READY');
   }

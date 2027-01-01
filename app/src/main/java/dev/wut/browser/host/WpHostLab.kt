@@ -201,9 +201,11 @@ internal class WpHostLab(private val context:Context) {
     suspend fun execute(peer:String,app:String,body:JSONObject,control:Boolean,approvalId:String?,valid:()->Boolean):JSONObject{
         require(valid())
         if(peer in stopped)return JSONObject().put("state","STOPPED_ON_HOST").put("ok",false)
+        // New hosts no longer send a second owner-consent notification. The same
+        // local QR/app-sharing grant must explicitly include WP experiments.
+        if(approvalId==null)return JSONObject().put("state","PAIR_PERMISSION_REQUIRED").put("ok",false)
         when(body.optString("labAction")){
-            "status"->return report(if(approvalId!=null)pairedSession(peer,app,control,approvalId,valid) else current(peer,app))
-            "authorize"->return if(approvalId!=null)report(pairedSession(peer,app,control,approvalId,valid)) else request(peer,app,control,valid)
+            "status","authorize"->return report(pairedSession(peer,app,control,approvalId,valid))
             "command"->Unit
             else->throw HostRejection("denied")
         }
