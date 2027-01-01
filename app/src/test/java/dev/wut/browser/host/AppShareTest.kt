@@ -215,6 +215,22 @@ class AppShareTest {
         permission.stop()
         assertTrue(runCatching { send("frame") }.isFailure)
     }
+    @Test fun onlyCountLeavesHostAndOldTouchExpiresWhenOverlayOwnerChanges() = runBlocking {
+        windows.overlays = (2..8).map { OverlayStamp(it,10,20,40,50,it,"private.overlay") }
+        open()
+        now += 550
+        val current = send("frame")
+        assertEquals(7,current.getInt("overlayCount"))
+        assertFalse(current.toString().contains("private.overlay"))
+        base.put("frame",current.getString("frame"))
+        windows.overlays = windows.overlays.map { it.copy(owner="different.app") }
+        now += 550
+        val fresh = send("frame")
+        assertTrue(runCatching { send("input") }.isFailure)
+        base.put("frame",fresh.getString("frame"))
+        assertTrue(send("input").getBoolean("accepted"))
+    }
+
     @Test fun previousFrameIsNotRetainedAcrossCompanionMovement() = runBlocking {
         windows.overlays = listOf(OverlayStamp(7,10,20,40,50,2))
         open()

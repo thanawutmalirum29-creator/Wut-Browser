@@ -56,7 +56,7 @@ internal fun launchableApps(context: Context): Map<String, Launchable> {
                 pkg to Launchable(name.ifBlank { pkg },pm.getPackageInfo(pkg,0).lastUpdateTime,
                     activity.applicationInfo.category == ApplicationInfo.CATEGORY_GAME ||
                         activity.applicationInfo.flags and ApplicationInfo.FLAG_IS_GAME != 0 ||
-                        pkg in setOf("com.roblox.client", "com.werewolfapps.online", HAY_DAY_PACKAGE))
+                        pkg in setOf("com.roblox.client", "com.werewolfapps.online", HAY_DAY_PACKAGE, POOL_PACKAGE))
             }.getOrNull()
         }.toMap()
 }
@@ -70,7 +70,7 @@ internal fun approvedLaunch(context: Context, pkg: String, installed: Long): Int
     return intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 }
 
-/** Capture only the selected window. Touch fallback is limited to approved foreground games. */
+/** Capture only approved surfaces. Gestures are bound to the current foreground frame. */
 @TargetApi(34)
 class AppWindowService : AccessibilityService() {
     companion object {
@@ -140,14 +140,42 @@ class AppWindowService : AccessibilityService() {
         windows.singleOrNull { it.displayId == Display.DEFAULT_DISPLAY && it.isActive && it.isFocused &&
             it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.root?.packageName?.toString() == pkg }
 
+    private fun AccessibilityWindowInfo.stamp(owner: String): OverlayStamp {
+        val b = Rect().also(::getBoundsInScreen)
+        return OverlayStamp(id, b.left, b.top, b.right, b.bottom, layer, owner)
+    }
+
+    private fun AccessibilityWindowInfo.floating() = type == AccessibilityWindowInfo.TYPE_SYSTEM ||
+        type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY
+
+    private fun rootSafe(node: AccessibilityNodeInfo?): Boolean {
+        if (node == null || !node.isVisibleToUser || node.isPassword || node.isAccessibilityDataSensitive) return false
+        val focus = node.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+        return focus == null || (!focus.isPassword && !focus.isAccessibilityDataSensitive)
+    }
+
+    private fun safeArea(root: AccessibilityNodeInfo, area: Rect, windowId: Int, targetPkg: String): Boolean {
+        // Bound traversal and deny sensitive intersecting nodes, including
+        // an obscured password field. No text injection or OS permission UI.
+        var budget=1024
+        fun safe(node:AccessibilityNodeInfo,depth:Int):Boolean{
+            if(--budget<0||depth>35)return false
+            if(!node.isVisibleToUser||!Rect.intersects(area,Rect().also(node::getBoundsInScreen)))return true
+            if(node.windowId!=windowId||node.packageName?.toString()!=targetPkg||
+                node.isPassword||node.isAccessibilityDataSensitive||!node.isEnabled||node.childCount>budget)return false
+            return (0 until node.childCount).all{index->node.getChild(index)?.let{safe(it,depth+1)}?:true}
+        }
+        return safe(root, 0)
+    }
+
     /** Local owner-approved full-display session, distinct from persistent
      * per-app permission. Never dispatch into system/protected/host windows.
-     * An ordinary launcher/app or approved WutFlow overlay can be controlled;
+     * Ordinary launchers, apps and their floating controls can be controlled;
      * Android's permission, security and sensitive input surfaces stay local. */
     internal fun bindFullDisplay(snapshot:FullDisplaySnapshot?,video:AppScreenVideo?,edge:Int):AppWindows {
         require((snapshot==null)!=(video==null))
         val original=generation
-        val ownerApps=launchableApps(this).keys
+        val ownerApps=launchableApps(this)
         val homes=packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),0)
             .map { it.activityInfo.packageName }.toSet()
         fun sourceSize()=(snapshot?.width?:video!!.sourceWidth) to (snapshot?.height?:video!!.sourceHeight)
@@ -158,18 +186,19 @@ class AppWindowService : AccessibilityService() {
                 .getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(metrics)
             return metrics.widthPixels to metrics.heightPixels
         }
-        fun rootSafe(node:AccessibilityNodeInfo?):Boolean {
-            if(node==null||!node.isVisibleToUser||node.isPassword||node.isAccessibilityDataSensitive)return false
-            val focus=node.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-            return focus==null||(!focus.isPassword&&!focus.isAccessibilityDataSensitive)
-        }
         fun plain(w:AccessibilityWindowInfo):Boolean{
             val pkg=w.root?.packageName?.toString()?:return false
             return w.type==AccessibilityWindowInfo.TYPE_APPLICATION&&pkg!=packageName&&
                 (pkg in ownerApps||pkg in homes)&&rootSafe(w.root)
         }
-        fun companion(w:AccessibilityWindowInfo)=w.type in setOf(AccessibilityWindowInfo.TYPE_SYSTEM,AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY)&&
-            WUT_FLOW_PACKAGE in ownerApps&&w.root?.packageName?.toString()==WUT_FLOW_PACKAGE&&rootSafe(w.root)
+        fun companion(w: AccessibilityWindowInfo): Boolean {
+            if (!w.floating()) return false
+            val node = w.root ?: return false
+            val pkg = node.packageName?.toString() ?: return false
+            val installed = ownerApps[pkg]?.installed ?: return false
+            return rootSafe(node) && runCatching { packageManager.getPackageInfo(pkg, 0).lastUpdateTime }
+                .getOrNull() == installed
+        }
         fun selected():List<AccessibilityWindowInfo>?{
             if(sourceSize()!=displaySize())return null
             val all=windows.filter{it.displayId==Display.DEFAULT_DISPLAY}
@@ -180,13 +209,11 @@ class AppWindowService : AccessibilityService() {
             if(all.any{it.type==AccessibilityWindowInfo.TYPE_APPLICATION&&it.layer>base.layer&&it.id!=base.id})return null
             return (listOf(base)+all.filter{it.layer>base.layer&&companion(it)}).sortedBy{it.layer}
         }
-        fun stamps(ws:List<AccessibilityWindowInfo>)=ws.map{w->
-            val b=Rect().also(w::getBoundsInScreen);OverlayStamp(w.id,b.left,b.top,b.right,b.bottom,w.layer)
-        }
-        var signature:List<Pair<OverlayStamp,String>>?=null
+        fun stamps(ws:List<AccessibilityWindowInfo>)=ws.map { it.stamp(it.root?.packageName?.toString().orEmpty()) }
+        var signature:List<OverlayStamp>?=null
         var revision=0L
         fun observe(){
-            val current=selected()?.let{ws->stamps(ws).zip(ws.map{it.root?.packageName?.toString().orEmpty()})}
+            val current=selected()?.let(::stamps)
             if(current!=signature){signature=current;revision++;displayWindowChangedAt=SystemClock.elapsedRealtime()}
         }
         val observer:()->Unit={observe()}
@@ -240,24 +267,22 @@ class AppWindowService : AccessibilityService() {
                 val ex=(touch.endX*frame.width).toInt();val ey=(touch.endY*frame.height).toInt()
                 val area=Rect(minOf(x,ex),minOf(y,ey),maxOf(x,ex)+1,maxOf(y,ey)+1)
                 val target=chosen.lastOrNull{Region().also(it::getRegionInScreen).contains(x,y)}?:return false
-                val region=Region(area)
-                region.op(Region().also(target::getRegionInScreen),Region.Op.DIFFERENCE)
-                if(!region.isEmpty||windows.any{it.displayId==Display.DEFAULT_DISPLAY&&it.id!=target.id&&it.layer>=target.layer&&
-                    (if(companion(it))Region(area).op(Region().also(it::getRegionInScreen),Region.Op.INTERSECT)
-                     else Rect.intersects(area,Rect().also(it::getBoundsInScreen)))})return false
+                // Android keeps the pointer on the window that received DOWN.
+                // A floating handle may travel beyond its original small window.
+                val movingOverlay = target.floating() && (x != ex || y != ey)
+                val region = Region(area)
+                region.op(Region().also(target::getRegionInScreen), Region.Op.DIFFERENCE)
+                if (movingOverlay) region.op(Region().also(chosen.first()::getRegionInScreen), Region.Op.DIFFERENCE)
+                if (!region.isEmpty || windows.any { other ->
+                        other.displayId == Display.DEFAULT_DISPLAY && other.id != target.id &&
+                            (other.layer >= target.layer || movingOverlay && other.layer > chosen.first().layer &&
+                                chosen.none { it.id == other.id }) &&
+                            Region(area).op(Region().also(other::getRegionInScreen), Region.Op.INTERSECT)
+                    }) return false
                 val root=target.root?:return false
                 val targetPkg=root.packageName?.toString()?:return false
-                // Bound traversal and deny sensitive intersecting nodes, including
-                // an obscured password field. No text injection or OS permission UI.
-                var budget=1024
-                fun safe(node:AccessibilityNodeInfo,depth:Int):Boolean{
-                    if(--budget<0||depth>35)return false
-                    if(!node.isVisibleToUser||!Rect.intersects(area,Rect().also(node::getBoundsInScreen)))return true
-                    if(node.windowId!=target.id||node.packageName?.toString()!=targetPkg||
-                        node.isPassword||node.isAccessibilityDataSensitive||!node.isEnabled||node.childCount>budget)return false
-                    return (0 until node.childCount).all{index->node.getChild(index)?.let{safe(it,depth+1)}?:true}
-                }
-                if(!rootSafe(root)||!safe(root,0)||validFrame(pkg,frame)==null)return false
+                if (!rootSafe(root) || !safeArea(root, area, target.id, targetPkg) ||
+                    validFrame(pkg,frame)==null) return false
                 val path=Path().apply{moveTo(x.toFloat(),y.toFloat());if(x!=ex||y!=ey)lineTo(ex.toFloat(),ey.toFloat())}
                 val duration=when(touch.kind){"tap"->65L;"hold"->android.view.ViewConfiguration.getLongPressTimeout().toLong()+100;else->270L}
                 val gesture=GestureDescription.Builder().setDisplayId(Display.DEFAULT_DISPLAY)
@@ -286,40 +311,32 @@ class AppWindowService : AccessibilityService() {
             return ready && installed == runCatching { packageManager.getPackageInfo(pkg,0).lastUpdateTime }.getOrNull()
         }
 
-        private fun isCompanion(window: AccessibilityWindowInfo): Boolean =
-            window.displayId == Display.DEFAULT_DISPLAY &&
-                window.type in setOf(AccessibilityWindowInfo.TYPE_SYSTEM, AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) &&
-                window.root?.packageName?.toString() == WUT_FLOW_PACKAGE
-
-        private fun companionAllowed(pkg: String) =
-            companionPermitted(pkg, apps.keys) && valid(WUT_FLOW_PACKAGE)
-
-        private fun targetWindow(pkg: String): AccessibilityWindowInfo? {
-            allowedWindow(pkg)?.let { return it }
-            if (!companionAllowed(pkg)) return null
-            // A focusable WutFlow panel may briefly own focus. Never treat a
-            // background Hay Day window as foreground if any other app owns focus.
-            val all = windows.filter { it.displayId == Display.DEFAULT_DISPLAY }
-            if (all.none { it.isActive && it.isFocused && isCompanion(it) } ||
-                all.any { (it.isActive || it.isFocused) && !isCompanion(it) &&
-                    it.root?.packageName?.toString() != pkg }) return null
-            val game = all.singleOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION &&
-                it.root?.packageName?.toString() == pkg } ?: return null
-            val gameBounds = Rect().also(game::getBoundsInScreen)
-            if (all.any { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.id != game.id &&
-                it.layer >= game.layer && Rect.intersects(gameBounds, Rect().also(it::getBoundsInScreen)) }) return null
-            return game
+        // Read focus, layer order and ownership from one window enumeration.
+        // Only the local owner's selection for this receiver participates.
+        private fun layout(pkg: String): SharedLayout? {
+            if (!valid(pkg)) return null
+            val checked = mutableMapOf(pkg to true)
+            val layers = windows.filter { it.displayId == Display.DEFAULT_DISPLAY }.map { w ->
+                val application = w.type == AccessibilityWindowInfo.TYPE_APPLICATION
+                val node = if (application || w.floating()) w.root else null
+                val owner = node?.packageName?.toString().orEmpty()
+                val approved = owner in apps && checked.getOrPut(owner) { valid(owner) }
+                val kind = when {
+                    application -> WindowKind.APPLICATION
+                    approved && w.floating() && rootSafe(node) -> WindowKind.FLOATING
+                    else -> WindowKind.OTHER
+                }
+                // Keep unapproved application layers as blockers, never as surfaces.
+                WindowLayer(w.stamp(if (approved) owner else ""), kind, w.isActive, w.isFocused,
+                    if (application && owner == pkg) w.parent?.id else null)
+            }
+            return sharedLayout(pkg, apps.keys, layers)
         }
 
-        private fun companionWindows(pkg: String, target: AccessibilityWindowInfo): List<OverlayStamp> {
-            if (!companionAllowed(pkg)) return emptyList()
-            val targetBounds = Rect().also(target::getBoundsInScreen)
-            return windows.filter { it.layer > target.layer && isCompanion(it) }
-                .mapNotNull {
-                    val bounds = Rect().also(it::getBoundsInScreen)
-                    if (bounds.isEmpty || !Rect.intersects(bounds, targetBounds)) null
-                    else OverlayStamp(it.id, bounds.left, bounds.top, bounds.right, bounds.bottom, it.layer)
-                }.sortedBy { it.layer }
+        private fun targetWindow(pkg: String): AccessibilityWindowInfo? {
+            val base = layout(pkg)?.base ?: return null
+            return windows.singleOrNull { it.id == base.id && it.displayId == Display.DEFAULT_DISPLAY &&
+                it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.root?.packageName?.toString() == pkg }
         }
 
         override fun videoEligible(pkg:String):Boolean = valid(pkg) && targetWindow(pkg)!=null
@@ -410,7 +427,7 @@ class AppWindowService : AccessibilityService() {
             } ?: run {
                 val current = allowedWindow(pkg)
                 captureTemporary = temporaryError(error) && valid(pkg) && current?.id == id &&
-                    bounds == Rect().also(current::getBoundsInScreen) && companionWindows(pkg,current).isEmpty()
+                    bounds == Rect().also(current::getBoundsInScreen) && layout(pkg)?.overlays?.isEmpty() == true
                 end()
                 return null
             }
@@ -428,14 +445,14 @@ class AppWindowService : AccessibilityService() {
                             check(scaled.compress(Bitmap.CompressFormat.JPEG,70,bytes))
                             require(bytes.size() <= 1024 * 1024)
                             AppImage(id,w,h,SystemClock.elapsedRealtime(),Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP),
-                                left = bounds.left, top = bounds.top)
+                                left = bounds.left, top = bounds.top, layer = target.layer)
                         } finally { if (scaled !== bitmap) scaled.recycle() }
                     } finally { bitmap.recycle() }
                 }
             }
             val current = allowedWindow(pkg)
             if (frame == null || !valid(pkg) || current?.id != id || bounds != Rect().also(current::getBoundsInScreen) ||
-                companionWindows(pkg,current).isNotEmpty()) {
+                layout(pkg)?.overlays?.isEmpty() != true) {
                 end()
                 return null
             }
@@ -488,7 +505,7 @@ class AppWindowService : AccessibilityService() {
             protectedWindow = false
             captureTemporary = false
             if (!valid(pkg)) return null
-            if (targetWindow(pkg) == null) { end(); return null }
+            if (layout(pkg) == null) { end(); return null }
             // Different paired receivers cannot race the same Accessibility service.
             if (!captureGate.tryLock()) {
                 captureTemporary = true
@@ -500,81 +517,73 @@ class AppWindowService : AccessibilityService() {
         }
 
         private suspend fun captureApproved(pkg: String, maxEdge: Int): AppImage? {
-            val target = targetWindow(pkg) ?: run { end(); return null }
-            val id = target.id
-            val bounds = Rect().also(target::getBoundsInScreen)
-            val overlays = companionWindows(pkg, target)
-            // Never capture the whole device, never cache a companion separately.
+            val initial = layout(pkg) ?: run { end(); return null }
+            val base = initial.base
+            val id = base.id
+            val bounds = Rect(base.left, base.top, base.right, base.bottom)
+            val overlays = initial.overlays
             if (overlays.isEmpty()) return captureSingle(pkg,maxEdge)
-            if (overlays.size > 4 || bounds.isEmpty) return null
-            fun stillApproved(): Boolean {
-                val current = targetWindow(pkg) ?: return false
-                return valid(pkg) && companionAllowed(pkg) && current.id == id
-            }
-            fun unchanged(): Boolean {
-                val current = targetWindow(pkg) ?: return false
-                return stillApproved() && current.id == id && bounds == Rect().also(current::getBoundsInScreen) &&
-                    companionWindows(pkg, current) == overlays
-            }
+            fun stillApproved() = layout(pkg)?.base?.id == id && overlays.all { valid(it.owner) }
+            fun unchanged() = layout(pkg) == initial
             val w = bounds.width()
             val h = bounds.height()
             val scale = minOf(1.0, maxEdge.toDouble()/maxOf(w,h))
-            val owned = mutableListOf<Bitmap>()
+            // Limit concurrent GPU readbacks, not the number of visible controls.
+            // Each batch is drawn and released before requesting the next one.
+            val merged = Bitmap.createBitmap((w*scale).toInt().coerceAtLeast(1),
+                (h*scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
             try {
-                // Android's window API limits captures per window ID, rather
-                // than per service. Start the approved surfaces in one batch
-                // instead of waiting for a complete game readback before W.
-                val shots = coroutineScope {
-                    (listOf(async { readWindow(id,w,h,scale,owned) }) +
-                        overlays.map { stamp -> async {
-                            readWindow(stamp.id,stamp.right-stamp.left,stamp.bottom-stamp.top,scale,owned)
-                        } }).awaitAll()
-                }
-                protectedWindow = shots.any { it.second == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW }
-                if (!unchanged() || protectedWindow || shots.any { it.first == null }) {
-                    // An approved overlay can move while W is being opened or
-                    // dragged. Refuse the mixed geometry but keep this a short
-                    // wait only if the same game and companion remain approved.
-                    captureTemporary = !protectedWindow && stillApproved() &&
-                        shots.all { it.first != null || temporaryError(it.second) }
-                    end()
-                    return null
-                }
-                val game = requireNotNull(shots.first().first)
-                val frame = withContext(Dispatchers.Default) {
-                    val merged = Bitmap.createBitmap(game.width,game.height,Bitmap.Config.ARGB_8888)
+                val sx = merged.width.toFloat()/w
+                val sy = merged.height.toFloat()/h
+                for (batch in (listOf(base) + overlays).chunked(4)) {
+                    val owned = mutableListOf<Bitmap>()
                     try {
-                        val canvas = Canvas(merged)
-                        canvas.drawBitmap(game,0f,0f,null)
-                        val sx = merged.width.toFloat()/w
-                        val sy = merged.height.toFloat()/h
-                        for ((index,stamp) in overlays.withIndex()) {
-                            val bmp = requireNotNull(shots[index+1].first)
-                            val dst = RectF((stamp.left-bounds.left)*sx,(stamp.top-bounds.top)*sy,
-                                (stamp.right-bounds.left)*sx,(stamp.bottom-bounds.top)*sy)
-                            canvas.drawBitmap(bmp,null,dst,null)
+                        val shots = coroutineScope {
+                            batch.map { stamp -> async {
+                                readWindow(stamp.id, stamp.right-stamp.left, stamp.bottom-stamp.top, scale, owned)
+                            } }.awaitAll()
                         }
-                        val bytes = ByteArrayOutputStream()
-                        check(merged.compress(Bitmap.CompressFormat.JPEG,70,bytes))
-                        require(bytes.size() <= 1024*1024)
-                        AppImage(id,w,h,SystemClock.elapsedRealtime(),Base64.encodeToString(bytes.toByteArray(),Base64.NO_WRAP),
-                            left=bounds.left,top=bounds.top,overlays=overlays)
-                    } finally { merged.recycle() }
+                        protectedWindow = shots.any { it.second == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW }
+                        if (!unchanged() || protectedWindow || shots.any { it.first == null }) {
+                            captureTemporary = !protectedWindow && stillApproved() &&
+                                shots.all { it.first != null || temporaryError(it.second) ||
+                                    it.second == ERROR_TAKE_SCREENSHOT_INVALID_WINDOW }
+                            end()
+                            return null
+                        }
+                        withContext(Dispatchers.Default) {
+                            val canvas = Canvas(merged)
+                            batch.forEachIndexed { index, stamp ->
+                                val dst = RectF((stamp.left-bounds.left)*sx, (stamp.top-bounds.top)*sy,
+                                    (stamp.right-bounds.left)*sx, (stamp.bottom-bounds.top)*sy)
+                                canvas.drawBitmap(requireNotNull(shots[index].first), null, dst, null)
+                            }
+                        }
+                    } finally { synchronized(owned) { owned.forEach { it.recycle() } } }
                 }
-                if (!unchanged()) { captureTemporary = stillApproved(); end(); return null }
-                // A visible overlay must not grant text editing of the game under it.
+                val frame = withContext(Dispatchers.Default) {
+                    val bytes = ByteArrayOutputStream()
+                    check(merged.compress(Bitmap.CompressFormat.JPEG,70,bytes))
+                    require(bytes.size() <= 1024*1024)
+                    AppImage(id,w,h,SystemClock.elapsedRealtime(),Base64.encodeToString(bytes.toByteArray(),Base64.NO_WRAP),
+                        left=bounds.left,top=bounds.top,overlays=overlays,layer=base.layer)
+                }
+                // A visible overlay must not grant text editing underneath it.
                 end()
+                if (!unchanged()) { captureTemporary = stillApproved(); return null }
                 return frame
-            } finally { synchronized(owned) { owned.forEach { it.recycle() }; owned.clear() } }
+            } finally { merged.recycle() }
         }
 
         override suspend fun act(pkg: String, frame: AppImage, touch: AppTouch): Boolean {
-            if (!valid(pkg)) return false
-            val window = targetWindow(pkg)?.takeIf { it.id == frame.window } ?: return false
+            val expected = SharedLayout(OverlayStamp(frame.window, frame.left, frame.top,
+                frame.left + frame.width, frame.top + frame.height, frame.layer, pkg), frame.overlays)
+            fun currentFrame() = SystemClock.elapsedRealtime() - frame.time in 0..4500 &&
+                layout(pkg) == expected
+            if (!currentFrame()) return false
+            val window = windows.singleOrNull { it.id == frame.window && it.displayId == Display.DEFAULT_DISPLAY }
+                ?: return false
             val bounds = Rect().also(window::getBoundsInScreen)
-            if (bounds.width() != frame.width || bounds.height() != frame.height ||
-                bounds.left != frame.left || bounds.top != frame.top ||
-                companionWindows(pkg,window) != frame.overlays) return false
             val action = when (touch.kind) {
                 "tap" -> AccessibilityNodeInfo.ACTION_CLICK
                 "hold" -> AccessibilityNodeInfo.ACTION_LONG_CLICK
@@ -594,21 +603,28 @@ class AppWindowService : AccessibilityService() {
             val sx = bounds.left + x
             val sy = bounds.top + y
             val screenArea = Rect(area).apply { offset(bounds.left,bounds.top) }
-            val overlay = frame.overlays.lastOrNull { it.contains(sx,sy) }
+            if (!bounds.contains(screenArea)) return false
+            val visible = windows.filter { it.displayId == Display.DEFAULT_DISPLAY }
+            val overlay = frame.overlays.lastOrNull { stamp ->
+                stamp.contains(sx,sy) && visible.any { it.id == stamp.id &&
+                    Region().also(it::getRegionInScreen).contains(sx,sy) }
+            }
+            // A non-rectangular floating window may surround an uncovered game
+            // area. Check the touchable region, not its enclosing rectangle.
+            fun obstructed(target: AccessibilityWindowInfo) = windows.any { other ->
+                other.displayId == Display.DEFAULT_DISPLAY && other.id != target.id &&
+                    (other.layer >= target.layer || other.layer > window.layer &&
+                        frame.overlays.none { it.id == other.id }) &&
+                    Region(screenArea).op(Region().also(other::getRegionInScreen), Region.Op.INTERSECT)
+            }
             if (overlay != null) {
-                if (!companionAllowed(pkg) || !bounds.contains(screenArea)) return false
-                val current = windows.singleOrNull { it.id == overlay.id && isCompanion(it) } ?: return false
-                if (!Region().also(current::getRegionInScreen).contains(sx,sy)) return false
-                if (windows.any { other -> other.displayId == Display.DEFAULT_DISPLAY &&
-                    other.id != overlay.id && other.layer >= overlay.layer &&
-                    Rect.intersects(screenArea, Rect().also(other::getBoundsInScreen)) }) return false
-                val latest = targetWindow(pkg)?.takeIf { it.id == frame.window } ?: return false
-                if (!valid(pkg) || !companionAllowed(pkg) || bounds != Rect().also(latest::getBoundsInScreen) ||
-                    companionWindows(pkg, latest) != frame.overlays ||
-                    SystemClock.elapsedRealtime() - frame.time !in 0..4500) return false
+                val current = visible.singleOrNull { it.id == overlay.id } ?: return false
+                val root = current.root ?: return false
+                if (root.packageName?.toString() != overlay.owner || !rootSafe(root) ||
+                    !safeArea(root, screenArea, current.id, overlay.owner) ||
+                    !currentFrame() || obstructed(current)) return false
                 return gesture(bounds,x,y,endX,endY,touch.kind)
             }
-            if (frame.overlays.any { Rect.intersects(screenArea,Rect(it.left,it.top,it.right,it.bottom)) }) return false
             var remaining = 512
             var blocked = false
             fun safe(node: AccessibilityNodeInfo) = node.windowId == frame.window &&
@@ -627,33 +643,22 @@ class AppWindowService : AccessibilityService() {
                 return node.takeIf { rect.contains(x,y) && it.actionList.any { item -> item.id == action } }
             }
             val root = window.root ?: return false
-            if (!safe(root) || !Rect().also(root::getBoundsInWindow).contains(area)) return false
+            if (!rootSafe(root) || !safe(root) || !Rect().also(root::getBoundsInWindow).contains(area)) return false
             val node = find(root,0)
             if (blocked) return false
-            val current = allowedWindow(pkg)?.takeIf { it.id == frame.window } ?: return false
-            if (bounds != Rect().also(current::getBoundsInScreen) || !valid(pkg) ||
-                companionWindows(pkg,current) != frame.overlays) return false
+            if (!currentFrame() || obstructed(window)) return false
             if (node != null && action != null) {
                 if (!node.refresh() || !safe(node) || !Rect().also(node::getBoundsInWindow).contains(x,y) ||
                     node.actionList.none { it.id == action }) return false
                 if (node.performAction(action)) return true
             }
 
-            // Canvas and SurfaceView often have no clickable descendants. Android
-            // dispatches by display, so reject covered regions and other windows.
-            if (apps[pkg]?.game != true || (touch.kind !in setOf("tap","hold") && x == endX && y == endY)) return false
-            area.offset(bounds.left, bounds.top)
-            if (!bounds.contains(area)) return false
-            val uncovered = Region(area)
-            uncovered.op(Region().also(current::getRegionInScreen), Region.Op.DIFFERENCE)
-            if (!uncovered.isEmpty || windows.any { other ->
-                    other.displayId == Display.DEFAULT_DISPLAY && other.id != current.id &&
-                        other.layer >= current.layer && Rect.intersects(area, Rect().also(other::getBoundsInScreen))
-                }) return false
-            val latest = allowedWindow(pkg)?.takeIf { it.id == frame.window } ?: return false
-            if (!valid(pkg) || bounds != Rect().also(latest::getBoundsInScreen) ||
-                companionWindows(pkg,latest) != frame.overlays ||
-                SystemClock.elapsedRealtime() - frame.time !in 0..4500) return false
+            // New games and sideloaded SurfaceViews often have no Android
+            // game category or clickable nodes. Scope by grant and region.
+            if (touch.kind !in setOf("tap","hold") && x == endX && y == endY) return false
+            val uncovered = Region(screenArea)
+            uncovered.op(Region().also(window::getRegionInScreen), Region.Op.DIFFERENCE)
+            if (!uncovered.isEmpty || !currentFrame() || obstructed(window)) return false
             return gesture(bounds,x,y,endX,endY,touch.kind)
         }
 
