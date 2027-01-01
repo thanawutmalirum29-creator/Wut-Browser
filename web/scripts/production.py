@@ -43,7 +43,10 @@ if tuple(map(int, tag[1:].split("."))) >= (0, 4, 0):
         sig.flush()
         subprocess.run(["openssl", "dgst", "-sha256", "-verify", root / "public/wut-release.pub",
                         "-signature", sig.name], input=payload, check=True)
-    if json.loads(payload)["version"] != tag[1:] or json.loads(payload)["format"] != "wut-delivery-v1":
+    delivery_tag = pin.get("deliveryRelease", tag)
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", delivery_tag) or tuple(map(int, delivery_tag[1:].split("."))) > tuple(map(int, tag[1:].split("."))):
+        raise ValueError("Invalid delivery release")
+    if json.loads(payload)["version"] != delivery_tag[1:] or json.loads(payload)["format"] != "wut-delivery-v1":
         raise ValueError("Wrong delivery receipt")
     (out / "wut-update.json").write_bytes(receipt)
 print("Serving verified release", tag, name, pin["digest"])

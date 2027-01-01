@@ -1,0 +1,174 @@
+name: Wut Browser 0.7.1 Android and Web
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-android-web-071.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: signed-release
+  cancel-in-progress: false
+env:
+  TAG: v0.7.1
+  APK: wut-browser-0.7.1.apk
+  WEB: wut-web-0.7.1-static.zip
+  WUT_WEB_CHANNEL: stable
+jobs:
+  android:
+    if: github.repository == 'thanawutmalirum29-creator/Wut-Browser' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[release-android-web-v0.7.1]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-37.2' 'build-tools;37.0.0' 'build-tools;36.0.0' 'platforms;android-36'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      - name: Assemble Android package only
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain -PwutReleaseSlices=true :app:assembleRelease -x :app:lintVitalRelease
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p distribution unsigned abis
+          for abi in universal arm64-v8a armeabi-v7a x86 x86_64; do
+            input="app/build/outputs/apk/release/app-$abi-release-unsigned.apk"
+            if [[ "$abi" == x86 ]]; then cp "$input" unsigned/x86-raw.apk; zip -qd unsigned/x86-raw.apk assets/omni.ja; input=unsigned/x86-raw.apk; fi
+            "$ANDROID_HOME/build-tools/36.0.0/zipalign" -P 16 4 "$input" "unsigned/$abi.apk"
+          done
+      - name: Sign using existing production key
+        env:
+          WUT_SIGNING_KEYSTORE_BASE64: ${{ secrets.WUT_SIGNING_KEYSTORE_BASE64 }}
+          WUT_KEYSTORE_PATH: ${{ runner.temp }}/wut-release.keystore
+          WUT_KEYSTORE_PASSWORD: ${{ secrets.WUT_KEYSTORE_PASSWORD }}
+          WUT_KEY_ALIAS: ${{ secrets.WUT_KEY_ALIAS }}
+          WUT_KEY_PASSWORD: ${{ secrets.WUT_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f "$WUT_KEYSTORE_PATH"' EXIT
+          printf '%s' "$WUT_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$WUT_KEYSTORE_PATH"
+          unset WUT_SIGNING_KEYSTORE_BASE64
+          for abi in universal arm64-v8a armeabi-v7a x86 x86_64; do
+            output="abis/$abi.apk"
+            if [[ "$abi" == universal ]]; then output="distribution/$APK"; fi
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks "$WUT_KEYSTORE_PATH" --ks-key-alias "$WUT_KEY_ALIAS" --ks-pass env:WUT_KEYSTORE_PASSWORD --key-pass env:WUT_KEY_PASSWORD --v4-signing-enabled false --out "$output" "unsigned/$abi.apk"
+          done
+      - name: Verify package identity and signatures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.6.9 --pattern wut-browser-0.6.9.apk --dir baseline
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          python3 scripts/verify-release-version.py 0.7.1 app/build/outputs/apk/release/output-metadata.json --apk "distribution/$APK" --baseline-apk baseline/wut-browser-0.6.9.apk --build-tools "$tools" > distribution/version-and-signer-continuity.json
+          "$tools/apksigner" verify --verbose --print-certs "distribution/$APK" > distribution/apk-signature.txt
+          python3 scripts/verify-network-fixture-packaging.py "distribution/$APK" --expect-fixtures no
+          PYTHONPATH=scripts python3 - <<'PY'
+          import os,zipfile,subprocess
+          from pathlib import Path
+          from abi_packages import ABIS, contents, compare, android
+          tools=Path(os.environ["ANDROID_HOME"])/"build-tools/36.0.0"
+          base=contents(Path("distribution/wut-browser-0.7.1.apk"))
+          for abi in ABIS:
+              path=Path("abis")/(abi+".apk")
+              info=android.inspect_apk(path,tools)
+              assert (info["versionName"],info["versionCode"])==("0.7.1",47)
+              subprocess.run([tools/"zipalign","-c","-P","16","4",path],check=True)
+              compare(base,path,abi)
+              name=f"wut-browser-0.7.1-{abi}.apk"
+              with zipfile.ZipFile(Path("distribution")/(name+".zip"),"x") as z:
+                  z.writestr(zipfile.ZipInfo(name),path.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-071
+          path: distribution/
+          compression-level: 0
+  web:
+    if: github.repository == 'thanawutmalirum29-creator/Wut-Browser' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[release-android-web-v0.7.1]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.24.0'
+      - working-directory: web
+        run: npm ci && npm run build:source
+      - run: |
+          mkdir -p distribution
+          (cd web/dist && zip -rq "$GITHUB_WORKSPACE/distribution/$WEB" .)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: web-071
+          path: distribution/
+          compression-level: 0
+  publish:
+    needs: [android,web]
+    environment: release
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: android-071
+          path: distribution
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: web-071
+          path: distribution
+      - name: Publish exact Android and Web assets, retain old delivery profile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
+          gh release download v0.6.9 --pattern wut-update.json --dir distribution
+          python3 - <<'PY'
+          import base64,json,subprocess,tempfile
+          from pathlib import Path
+          e=json.loads(Path("distribution/wut-update.json").read_text())
+          payload=base64.b64decode(e["payload"],validate=True)
+          assert json.loads(payload)["version"]=="0.6.9"
+          with tempfile.NamedTemporaryFile() as f:
+              f.write(base64.b64decode(e["signature"],validate=True));f.flush()
+              subprocess.run(["openssl","dgst","-sha256","-verify","web/public/wut-release.pub","-signature",f.name],input=payload,check=True)
+          PY
+          (cd distribution && sha256sum * > ../SHA256SUMS)
+          mv SHA256SUMS distribution/
+          gh release create "$TAG" distribution/* --target "$GITHUB_SHA" --title 'Wut Browser 0.7.1 — Android + Web' --notes 'Owner-approved Android and Web-only release. WP Live Physics Lab Phase 05; Android code 47. Desktop and Cloud Host remain on 0.6.9. App/device tests not run; production APK signatures and hashes checked. Full APK download, no delta for this release.' --draft
+          gh release view "$TAG" --json assets > assets.json
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          assets={a["name"]:a["digest"] for a in json.load(open("assets.json"))["assets"]}
+          for p in pathlib.Path("distribution").iterdir():
+              assert assets[p.name]=="sha256:"+hashlib.sha256(p.read_bytes()).hexdigest(),p.name
+          PY
+          gh release edit "$TAG" --draft=false --latest
+          test "$(gh release view --json tagName --jq .tagName)" = "$TAG"
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
+          DIGEST="sha256:$(sha256sum "distribution/$WEB" | cut -d' ' -f1)"
+          export DIGEST
+          python3 - <<'PY'
+          import os,json,base64,subprocess
+          from pathlib import Path
+          pin=dict(release=os.environ["TAG"],archive=os.environ["WEB"],digest=os.environ["DIGEST"],deliveryRelease="v0.6.9")
+          data=dict(message="Deploy verified Wut Web from v0.7.1",content=base64.b64encode((json.dumps(pin,indent=2)+"\n").encode()).decode(),sha=json.loads(subprocess.check_output(["gh","api","repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/web/production-web.json"]))["sha"],branch="main")
+          subprocess.run(["gh","api","--method","PUT","repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/web/production-web.json","--input","-"],input=json.dumps(data).encode(),check=True)
+          PY
