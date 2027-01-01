@@ -22,3 +22,11 @@
 .wp-lab-practice-panel[hidden],.wp-lab-actions[hidden]{display:none!important}
 .wp-lab-practice button[aria-pressed=true]{outline:2px solid #50e2ce;outline-offset:-2px}
 .wp-lab-practice-panel small{color:var(--muted,#aaa)}
+/* Larger live board in the expanded workspace, direct coordinates stay visible. */
+.app-player.wp-lab-open.wp-lab-expanded{grid-template-columns:minmax(0,1fr) minmax(360px,52%)}
+.wp-lab-board-tools label{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:3px 7px;border:1px solid var(--line,#455);border-radius:6px}
+.wp-lab-board-tools input{flex:none;width:17px;height:17px;min-width:17px;accent-color:#50e2ce}
+.wp-lab-board-info{font-variant-numeric:tabular-nums;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.wp-lab-legend{display:flex;flex-wrap:wrap;gap:4px 12px}.wp-lab-legend-aim{color:#f9f9ff}.wp-lab-legend-original{color:#57e1fa}.wp-lab-legend-experiment{color:#ffb34c}
+@media(max-width:700px){.app-player.wp-lab-open.wp-lab-expanded{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(22dvh,1fr) minmax(0,48dvh)}}
+.wp-lab-power-actions button[aria-pressed=true]{outline:2px solid #50e2ce;outline-offset:-2px}

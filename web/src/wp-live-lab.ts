@@ -1,4 +1,5 @@
 import './wp-live-lab.css';
+import {matchedBoardGeometry} from './wp-board-match';
 type JObject=Record<string,any>;
 type Transport=(value:JObject)=>Promise<unknown>;
 const tr=(en:string,th:string)=>document.documentElement.lang==='th'?th:en;
@@ -23,6 +24,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   header.append(title,full,hide);
   let rev=-1,scope='',ready=false,busy=false,opened=false,epoch=0,timer=0,schema:JObject[]=[],values:JObject={};
   let latest: JObject|undefined, evidence: JObject|undefined;
+  let latestAt=0, gridVisible=true, predictionVisible=true, originalVisible=true, boardExpiryTimer=0;
   let boardTimer=0, boardEnabled=false, liveMode=true, lastPreviewAt=0,recoveryTimer=0;
   let wanted=false,expanded=true,ownerStopped=false,capable=false,boardMisses=0;
   let capabilities=new Set<string>(),actualBoard:JObject|undefined,boardReceivedAt=0;
@@ -56,11 +58,24 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   }));
   const reset=button(tr('Reset','คืนเดิม'),()=>void run(async()=>{const r=await command('resetExperiment');if(r.ok){changes.clear();setProfile(object(r.result));await preview();}}));
   const save=button(tr('Save experiment','เก็บชุดทดลอง'),()=>void run(async()=>{await command('saveExperiment');}));
-  const freeze=button(tr('Freeze','พักภาพ'),()=>void run(async()=>{const r=await command('freezeSnapshot',{frozen:true});if(r.ok){liveMode=false;await preview();}}));
+  const freeze=button(tr('Freeze','พักภาพ'),()=>void run(async()=>{const r=await command('freezeSnapshot',{frozen:true});if(r.ok){liveMode=false;drawActual();await preview();}}));
   const live=button(tr('Live','ภาพสด'),()=>void run(async()=>{const r=await command('freezeSnapshot',{frozen:false});if(r.ok){liveMode=true;await preview();}}));
   const view=button(tr('Preview lines','ดูเส้นทำนาย'),()=>void run(async()=>{evidence=undefined;await preview()}));
   const edits=node('div');edits.className='wp-lab-actions';edits.append(apply,reset,save,freeze,live,view);
   const actualTitle=node('strong',tr('Live board · WutFlow observations','กระดานสด · WutFlow อ่านจากเกมจริง'));
+  const boardView=node('div');boardView.className='wp-lab-actions wp-lab-board-tools';
+  function toggleView(label:string,initial:boolean,update:(v:boolean)=>void){
+    const l=node('label');const c=node('input');c.type='checkbox';c.checked=initial;c.onchange=()=>{update(c.checked);drawActual();};l.append(c,document.createTextNode(label));boardView.append(l);
+  }
+  toggleView(tr('Grid','ตาราง'),true,v=>{gridVisible=v;});
+  toggleView(tr('Prediction','เส้นทดลอง'),true,v=>{predictionVisible=v;});
+  toggleView(tr('Original','เส้นเดิม'),true,v=>{originalVisible=v;});
+  const boardInfo=node('div');boardInfo.className='wp-lab-board-info';boardInfo.setAttribute('aria-live','polite');
+  const boardLegend=node('small');boardLegend.className='wp-lab-legend';
+  const aimLegend=node('span',tr('White: measured aim','ขาว: มุมจริง'));aimLegend.className='wp-lab-legend-aim';
+  const aLegend=node('span',tr('Blue dashed: original','ฟ้าประ: สูตรเดิม'));aLegend.className='wp-lab-legend-original';
+  const bLegend=node('span',tr('Orange: experimental','ส้ม: สูตรทดลอง'));bLegend.className='wp-lab-legend-experiment';
+  boardLegend.append(aimLegend,aLegend,bLegend);
   const actualStatus=node('div',tr('Waiting for observed board','รอตำแหน่งลูกจริง'));actualStatus.className='wp-lab-result';
   const actualCanvas=node('canvas');actualCanvas.width=800;actualCanvas.height=400;actualCanvas.setAttribute('aria-label','Live game ball positions and observed pockets');
   actualCanvas.className='wp-lab-live-canvas';
@@ -74,13 +89,18 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   }
   const targetX=numeric('Target X (0–2 H)',0,2,'0.001'),targetY=numeric('Target Y (0–1 H)',0,1,'0.001');
   const angle=numeric('Aim angle (degrees)',0,360,'0.1');angle.oninput=()=>{angleEdited=true;};
+  const useBall=button(tr('Use ball X/Y','ใช้พิกัดลูก'),()=>{const b=actualBoard?.balls?.[Number(ballSelect.value)];if(number(b?.x)&&number(b?.y)){targetX.value=b.x.toFixed(3);targetY.value=b.y.toFixed(3);}});
+  ballSelect.onchange=()=>{drawActual();};
   const moveButton=button(tr('Move to X/Y','ย้ายไป X/Y'),()=>void sendPractice('move',Number(ballSelect.value),targetX.valueAsNumber,targetY.valueAsNumber));
   const aimButton=button(tr('Rotate to angle','หมุนตามองศา'),()=>void sendPractice('aim',-1,angle.valueAsNumber,0));
-  const positionFields=node('div');positionFields.className='wp-lab-actions';positionFields.append(ballSelect,targetX,targetY,moveButton);
+  const positionFields=node('div');positionFields.className='wp-lab-actions';positionFields.append(ballSelect,targetX,targetY,useBall,moveButton);
   const angleFields=node('div');angleFields.className='wp-lab-actions';angleFields.append(angle,aimButton);
   practiceControls.append(modeMove,modeAim);
+  const powerActions=node('div');powerActions.className='wp-lab-actions wp-lab-power-actions';
+  powerActions.append(node('strong',tr('Shot power','แรงแทง')));
+  const powerChoices=[25,50,75,100].map(v=>{const b=button(v+'%',()=>void sendPower(v));b.setAttribute('aria-pressed','false');powerActions.append(b);return {v,b};});
   const practiceHint=node('small',tr('Offline practice only. Drag a ball or point along the desired cue line; edits are confirmed by WutFlow camera frames, not by the drawing.','โต๊ะฝึกออฟไลน์เท่านั้น ลากลูกหรือแตะทิศทางไม้คิว ระบบยืนยันจากภาพจริง ไม่ใช่ภาพวาด'));
-  const practicePanel=node('section');practicePanel.className='wp-lab-practice-panel';practicePanel.append(practiceControls,positionFields,angleFields,practiceStatus,practiceHint);
+  const practicePanel=node('section');practicePanel.className='wp-lab-practice-panel';practicePanel.append(practiceControls,positionFields,angleFields,powerActions,practiceStatus,practiceHint);
   const recordingPanel=node('section');recordingPanel.className='wp-lab-practice-panel';
   const recordingStatus=node('div',tr('Recording unavailable','ยังไม่พร้อมบันทึก'));recordingStatus.setAttribute('role','status');
   const recordStart=button(tr('Record practice','อัดคลิปฝึก'),()=>void run(()=>recordCommand('startPracticeRecording')));
@@ -110,7 +130,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   const compare=button(tr('Compare','ผลทวน'),()=>void run(async()=>{if(shots.value)showComparison(await command('getComparison',{shotId:shots.value},-1));}));
   replayHeader.append(shots,list,replay,compare);
   const readout=node('pre');readout.className='wp-lab-readout';readout.setAttribute('aria-label','Replay comparison and metrics JSON');
-  panel.append(header,status,controls,actualTitle,actualCanvas,actualStatus,practicePanel,recordingPanel,filters,fields,edits,predictionTitle,canvas,result,replayHeader,evidenceActions,readout);
+  panel.append(header,status,controls,actualTitle,boardView,actualCanvas,boardInfo,actualStatus,boardLegend,practicePanel,recordingPanel,filters,fields,edits,predictionTitle,canvas,result,replayHeader,evidenceActions,readout);
   player.append(panel);
   function showHost(r:JObject){
     status.textContent=r.state==='PAIR_PERMISSION_REQUIRED'?tr('Enable the WP setup preset for this paired device on the host; no new QR needed.','บนโฮสต์เลือก ตั้งค่า WP ครบชุด ให้เครื่องนี้ครั้งเดียว ไม่ต้องสแกน QR ใหม่'):
@@ -134,7 +154,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
     return r;
   }
   function setProfile(p:JObject){
-    values=object(p.parameters);
+    latest=undefined;latestAt=0;drawActual();values=object(p.parameters);
     result.textContent=tr('Profile ','โปรไฟล์ ')+String(p.model||'')+' · '+String(p.origin||'')+' · '+String(p.profileRevision??'');
     paintFields();
   }
@@ -204,14 +224,31 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   group.onchange=search.oninput=paintFields;
   async function preview(){
     const r=await command('preview');
-    if(r.ok){latest=object(r.result);if(!evidence||evidence.kind!=="replay-comparison")evidence={kind:"preview",ack:r,parameters:{...values}};drawPreview(latest);result.textContent='Frame '+String(r.frameId??'—')+' · '+String(latest.powerPct??'—')+'% · '+(latest.complete?tr('Prediction only','คำทำนายเท่านั้น'):tr('Incomplete','ยังไม่ครบ'));}
+    if(r.ok){latest=object(r.result);latestAt=performance.now();drawActual();if(!evidence||evidence.kind!=="replay-comparison")evidence={kind:"preview",ack:r,parameters:{...values}};drawPreview(latest);result.textContent='Frame '+String(r.frameId??'—')+' · '+String(latest.powerPct??'—')+'% · '+(latest.complete?tr('Prediction only','คำทำนายเท่านั้น'):tr('Incomplete','ยังไม่ครบ'));}
     else if(r.status==='NOT_READY') schedulePreview();
   }
   const ballColors=['#fff','#e5bd23','#3569cb','#d6403b','#8246aa','#ef8a33','#269752','#8c3529','#171a20'];
-  function drawBoard(target:HTMLCanvasElement,board:JObject){
+  function drawGrid(ctx:CanvasRenderingContext2D,w:number,h:number){
+    ctx.save();
+    for(let i=1;i<20;i++){
+      const x=i*w/20;ctx.strokeStyle=i%5===0?'rgba(255,255,255,.36)':'rgba(255,255,255,.14)';
+      ctx.lineWidth=i%5===0?1.4:1;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();
+    }
+    for(let i=1;i<10;i++){
+      const y=i*h/10;ctx.strokeStyle=i%5===0?'rgba(255,255,255,.36)':'rgba(255,255,255,.14)';
+      ctx.lineWidth=i%5===0?1.4:1;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+    }
+    ctx.font='bold 15px sans-serif';ctx.fillStyle='#e2edf2';ctx.textAlign='center';ctx.textBaseline='top';
+    for(let i=2;i<20;i+=2)ctx.fillText((i/10).toFixed(1),i*w/20,11);
+    ctx.textAlign='left';ctx.textBaseline='middle';
+    for(let i=2;i<10;i+=2)ctx.fillText((i/10).toFixed(1),12,i*h/10);
+    ctx.font='bold 14px sans-serif';ctx.textAlign='right';ctx.fillText('X 2.0H',w-12,18);
+    ctx.textAlign='left';ctx.fillText('Y 1.0H',12,h-18);ctx.restore();
+  }
+  function drawBoard(target:HTMLCanvasElement,board:JObject,grid=false){
     const ctx=target.getContext('2d');if(!ctx)return;
     const w=target.width,h=target.height,x=(v:number)=>v*w/2,y=(v:number)=>v*h;
-    ctx.fillStyle='#16515b';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#bb794f';ctx.lineWidth=9;ctx.strokeRect(5,5,w-10,h-10);
+    ctx.fillStyle='#16515b';ctx.fillRect(0,0,w,h);if(grid)drawGrid(ctx,w,h);ctx.strokeStyle='#bb794f';ctx.lineWidth=9;ctx.strokeRect(5,5,w-10,h-10);
     for(const p of Array.isArray(board.pockets)?board.pockets:[]){if(!Array.isArray(p)||!number(p[0])||!number(p[1]))continue;ctx.fillStyle='#12151b';ctx.beginPath();ctx.arc(x(p[0]),y(p[1]),h*.035,0,Math.PI*2);ctx.fill();}
     for(const b of Array.isArray(board.balls)?board.balls:[]){
       if(!number(b.x)||!number(b.y)||!number(b.radius)||b.radius<=0)continue;
@@ -223,15 +260,52 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
       if(id!==null&&id!==0){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x(b.x),y(b.y),radius*.53,0,Math.PI*2);ctx.fill();ctx.fillStyle='#151515';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=Math.max(8,radius*.85)+'px sans-serif';ctx.fillText(String(id),x(b.x),y(b.y));}
     }
   }
+  function observedAngle(b:JObject){return number(b.aimDeg)?b.aimDeg:number(b.aimAngle)?b.aimAngle:null;}
+  function normalizedAngle(a:number){return (a%360+360)%360;}
+  function predictionMatchesBoard(b:JObject){
+    if(!latest||!liveMode||latest.frozen===true||!freshBoard()||performance.now()-latestAt>2500||pendingPractice||practiceSubmitting||drag)return false;
+    return matchedBoardGeometry(b,object(latest.board));
+  }
+  function drawPaths(target:HTMLCanvasElement,data:JObject,showOriginal=true,showExperiment=true){
+    const ctx=target.getContext('2d');if(!ctx)return;ctx.save();ctx.lineWidth=3;
+    for(const [key,color,dash,visible] of [['original','#57e1fa',[9,5],showOriginal],['experimental','#ffb34c',[],showExperiment]] as [string,string,number[],boolean][]){
+      if(!visible)continue;ctx.strokeStyle=color;ctx.setLineDash(dash);
+      for(const line of object(data[key]).lines||[]){if(!Array.isArray(line.points))continue;ctx.beginPath();let start=true;
+        for(const p of line.points){if(!Array.isArray(p)||!number(p[0])||!number(p[1]))continue;
+          const x=p[0]*target.width/2,y=p[1]*target.height;if(start){ctx.moveTo(x,y);start=false;}else ctx.lineTo(x,y);}
+        ctx.stroke();}
+    }
+    ctx.restore();
+  }
   function drawActual(){
-    const b=actualBoard||{};drawBoard(actualCanvas,b);
+    const b=actualBoard||{};drawBoard(actualCanvas,b,gridVisible);
     const ctx=actualCanvas.getContext('2d');if(!ctx)return;
     const w=actualCanvas.width,h=actualCanvas.height;
+    const matching=predictionMatchesBoard(b);if(matching&&(predictionVisible||originalVisible))drawPaths(actualCanvas,latest!,originalVisible,predictionVisible);
+    const observed=observedAngle(b),power=number(b.power)?b.power*100:null;
+    const age=number(b.ageMs)?Math.round(b.ageMs+performance.now()-boardReceivedAt):null;
+    const select=b.balls?.[Number(ballSelect.value)];
+    boardInfo.textContent=[
+      observed===null?tr('Aim —','มุม —'):tr('Aim ','มุม ')+normalizedAngle(observed).toFixed(1)+'°',
+      number(b.cueAngle)?tr('Cue ','ไม้คิว ')+normalizedAngle(b.cueAngle).toFixed(1)+'°':'',
+      power!==null?tr('Measured ','แรงจริง ')+power.toFixed(1)+'%':'',
+      number(b.powerPct)?tr('Selected power ','ตั้งแรง ')+b.powerPct.toFixed(0)+'%':'',
+      matching&&number(latest?.powerPct)?tr('Prediction ','แรงทำนาย ')+latest!.powerPct.toFixed(1)+'%':'',
+      number(select?.x)&&number(select?.y)?tr('Selected ','ลูกที่เลือก ')+select.x.toFixed(3)+', '+select.y.toFixed(3)+'H':'',
+      age!==null?age+' ms':'',
+      matching?tr('Matched paths','เส้นตรงเฟรม'):tr('Waiting for matched prediction','รอเส้นที่ตรงกับภาพจริง')
+    ].filter(Boolean).join(' · ');
+    if(number(select?.x)&&number(select?.y)&&number(select?.radius)){ctx.strokeStyle='#a7ffba';ctx.lineWidth=2;ctx.beginPath();ctx.arc(select.x*w/2,select.y*h,select.radius*h+5,0,Math.PI*2);ctx.stroke();}
     const cue=Array.isArray(b.balls)?b.balls.find((p:JObject)=>p.number===0):undefined;
-    if(cue&&number(cue.x)&&number(cue.y)&&number(b.aimDeg)){
-      const a=b.aimDeg*Math.PI/180;
+    if(cue&&number(cue.x)&&number(cue.y)&&observed!==null){
+      const a=observed*Math.PI/180;
       ctx.strokeStyle='#f9f9ff';ctx.lineWidth=2;ctx.setLineDash([7,5]);
       ctx.beginPath();ctx.moveTo(cue.x*w/2,cue.y*h);ctx.lineTo((cue.x+Math.cos(a)*.65)*w/2,(cue.y+Math.sin(a)*.65)*h);ctx.stroke();ctx.setLineDash([]);
+      const cueA=number(b.cueAngle)?b.cueAngle*Math.PI/180:a;
+      ctx.strokeStyle='#a27c55';ctx.lineWidth=5;ctx.beginPath();
+      ctx.moveTo((cue.x-Math.cos(cueA)*.07)*w/2,(cue.y-Math.sin(cueA)*.07)*h);
+      ctx.lineTo((cue.x-Math.cos(cueA)*.27)*w/2,(cue.y-Math.sin(cueA)*.27)*h);ctx.stroke();
+      ctx.fillStyle='#f9f9ff';ctx.font='bold 15px sans-serif';ctx.fillText(normalizedAngle(observed).toFixed(1)+'°',Math.min(w-64,Math.max(9,cue.x*w/2+14)),Math.min(h-10,Math.max(18,cue.y*h-10)));
     }
     if(marker){ctx.strokeStyle='#ffd270';ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(marker.x*w/2,marker.y*h,Math.max(7,h*.025),0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
   }
@@ -245,12 +319,14 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
   function setMode(next:'move'|'aim'){mode=next;marker=undefined;drag=undefined;renderPractice();drawActual();}
   function announcePractice(text:string){practiceStatus.textContent=text;practiceNoticeUntil=performance.now()+6000;}
   function renderPractice(){
-    practicePanel.hidden=!capabilities.has('movePracticeBall')&&!capabilities.has('aimPracticeCue');
+    practicePanel.hidden=!capabilities.has('movePracticeBall')&&!capabilities.has('aimPracticeCue')&&!capabilities.has('setPracticePower');
+    powerActions.hidden=!capabilities.has('setPracticePower');
+    for(const {v,b} of powerChoices){b.disabled=!canPractice('aim')||!capabilities.has('setPracticePower');b.setAttribute('aria-pressed',String(actualBoard?.powerPct===v));}
     const blocked=(!canPractice('move')&&!canPractice('aim'));
     modeMove.disabled=practiceSubmitting||!!pendingPractice;modeAim.disabled=modeMove.disabled;
     modeMove.setAttribute('aria-pressed',String(mode==='move'));modeAim.setAttribute('aria-pressed',String(mode==='aim'));
     positionFields.hidden=mode!=='move';angleFields.hidden=mode!=='aim';
-    moveButton.disabled=!canPractice('move');aimButton.disabled=!canPractice('aim');
+    moveButton.disabled=!canPractice('move');aimButton.disabled=!canPractice('aim');useBall.disabled=!freshBoard();
     actualCanvas.style.cursor=blocked?'default':mode==='move'?'grab':'crosshair';
     if(!practiceSubmitting&&!pendingPractice&&!drag&&!marker&&performance.now()>practiceNoticeUntil){
       if(!freshBoard())practiceStatus.textContent=tr('Waiting for fresh observed practice frame.','รอภาพจริงของโต๊ะฝึก');
@@ -309,6 +385,20 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
     }catch{announcePractice(tr('Connection interrupted; inspect the actual board before trying again.','การเชื่อมต่อสะดุด ตรวจตำแหน่งจริงก่อนสั่งใหม่'));}
     finally{if(e===epoch){busy=false;practiceSubmitting=false;if(!pendingPractice)marker=undefined;drawActual();renderButtons();scheduleBoard(80);}}
   }
+  async function sendPower(powerPct:number){
+    if(!canPractice('aim')||!capabilities.has('setPracticePower'))return;
+    const e=epoch;practiceSubmitting=true;announcePractice(tr('Setting practice power…','ตั้งแรงแทงฝึก…'));renderButtons();
+    try{
+      const deadline=performance.now()+2500;
+      while(busy&&performance.now()<deadline&&e===epoch)await new Promise(resolve=>setTimeout(resolve,40));
+      if(e!==epoch||busy||!opened||!ready||!freshBoard()||actualBoard?.aimReady!==true)return;
+      busy=true;const r=await command('setPracticePower',{powerPct});
+      if(e!==epoch||!opened)return;
+      if(r.ok&&typeof r.result?.operationId==='string'){pendingPractice={id:r.result.operationId,until:performance.now()+20000};await practiceResult();}
+      else announcePractice(tr('Power unchanged: ','ยังไม่เปลี่ยนแรง: ')+String(r.status||'NOT_READY'));
+    }catch{announcePractice(tr('Check the actual setting before retrying.','ตรวจแรงจริงก่อนลองใหม่'));}
+    finally{if(e===epoch){busy=false;practiceSubmitting=false;drawActual();renderButtons();scheduleBoard(80);}}
+  }
   async function practiceResult(){
     const p=pendingPractice;if(!p)return;
     if(performance.now()>p.until){pendingPractice=undefined;marker=undefined;announcePractice(tr('No confirmation; inspect the actual board before retrying.','ยังไม่ได้รับผลยืนยัน ตรวจตำแหน่งจริงก่อนสั่งซ้ำ'));return;}
@@ -317,7 +407,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
     if(r.ok&&r.result?.phase==='CONFIRMED'){
       pendingPractice=undefined;marker=undefined;
       const a=object(r.result.actual);
-      announcePractice(tr('Confirmed in real game: ','เกมจริงยืนยันแล้ว: ')+(number(a.angleDeg)?a.angleDeg.toFixed(1)+'°':number(a.x)&&number(a.y)?a.x.toFixed(3)+', '+a.y.toFixed(3):String(r.result.frameId||'OK')));
+      announcePractice(tr('Confirmed in real game: ','เกมจริงยืนยันแล้ว: ')+(number(a.powerPct)?a.powerPct.toFixed(0)+'%':number(a.angleDeg)?a.angleDeg.toFixed(1)+'°':number(a.x)&&number(a.y)?a.x.toFixed(3)+', '+a.y.toFixed(3):String(r.result.frameId||'OK')));
     }else if(r.ok&&r.result?.phase==='FAILED'||!r.ok&&!['BUSY','NOT_READY','RECONNECTING','SUSPENDED'].includes(r.status)){
       pendingPractice=undefined;marker=undefined;announcePractice(tr('Not confirmed: ','ยังไม่ยืนยัน: ')+String(r.result?.reason||r.status||'FAILED'));
     }
@@ -338,17 +428,8 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
     renderRecording();
   }
   function drawPreview(data:JObject){
-    drawBoard(canvas,object(data.board));
-    const ctx=canvas.getContext('2d');if(!ctx)return;
-    ctx.lineWidth=3;
-    for(const [key,color,dash] of [['original','#57e1fa',[9,5]],['experimental','#ffb34c',[]]] as [string,string,number[]][]){
-      ctx.strokeStyle=color;ctx.setLineDash(dash);
-      for(const line of object(data[key]).lines||[]){if(!Array.isArray(line.points))continue;ctx.beginPath();let start=true;
-        for(const p of line.points){if(!Array.isArray(p)||!number(p[0])||!number(p[1]))continue;
-          const x=p[0]*canvas.width/2,y=p[1]*canvas.height;if(start){ctx.moveTo(x,y);start=false;}else ctx.lineTo(x,y);}
-        ctx.stroke();}
-    }
-    ctx.setLineDash([]);
+    drawBoard(canvas,object(data.board),gridVisible);
+    drawPaths(canvas,data);
   }
   function scheduleBoard(delay=450){
     clearTimeout(boardTimer);
@@ -362,14 +443,14 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
           const r=await command('getBoard',{},-1);
           if(generation!==epoch||!opened)return;
           if(r.ok){
-            const b=object(r.result);actualBoard=b;boardReceivedAt=performance.now();boardMisses=0;syncBallChoices();drawActual();actualStatus.textContent=(b.stationary?tr('Stationary','โต๊ะนิ่ง'):tr('Not confirmed stationary','ยังไม่ยืนยันนิ่ง'))+' · '+(b.complete?tr('Observed','ตรวจพบจริง'):tr('Partial observation','เห็นบางส่วน'))+' · '+String(b.ageMs??'—')+' ms';
+            const b=object(r.result);actualBoard=b;boardReceivedAt=performance.now();boardMisses=0;syncBallChoices();drawActual();clearTimeout(boardExpiryTimer);boardExpiryTimer=window.setTimeout(()=>{drawActual();renderPractice();},Math.max(10,1505-Number(b.ageMs||0)));actualStatus.textContent=(b.stationary?tr('Stationary','โต๊ะนิ่ง'):tr('Not confirmed stationary','ยังไม่ยืนยันนิ่ง'))+' · '+(b.complete?tr('Observed','ตรวจพบจริง'):tr('Partial observation','เห็นบางส่วน'))+' · '+String(b.ageMs??'—')+' ms';
             if(number(b.aimDeg)&&!angleEdited&&document.activeElement!==angle&&!drag&&!pendingPractice)angle.value=String(((b.aimDeg%360+360)%360).toFixed(1));
             if(liveMode&&!b.stationary&&latest)result.textContent=tr('Previous stationary prediction (balls not confirmed stopped)','คำทำนายเฟรมนิ่งก่อนหน้า (ยังไม่ยืนยันว่าลูกหยุด)');
             if(liveMode&&scope==='EXPERIMENT'&&b.stationary&&!pendingPractice&&Date.now()-lastPreviewAt>1500){
               lastPreviewAt=Date.now();
               const p=await command('preview');
               if(generation!==epoch||!opened)return;
-              if(p.ok){latest=object(p.result);drawPreview(latest);result.textContent='Frame '+String(p.frameId??'—')+' · '+String(latest.powerPct??'—')+'%';if(!evidence||evidence.kind!=='replay-comparison')evidence={kind:'preview',ack:p,parameters:{...values}};}
+              if(p.ok){latest=object(p.result);latestAt=performance.now();drawPreview(latest);drawActual();result.textContent='Frame '+String(p.frameId??'—')+' · '+String(latest.powerPct??'—')+'%';if(!evidence||evidence.kind!=='replay-comparison')evidence={kind:'preview',ack:p,parameters:{...values}};}
             }
           }else{actualBoard=undefined;drawActual();actualStatus.textContent=tr('No fresh observed board','ไม่มีข้อมูลกระดานล่าสุด');if(++boardMisses>=4){ready=false;schedule();}}
         }
@@ -411,7 +492,7 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
     finally{if(e===epoch){busy=false;renderButtons();}}
   }
   function suspend(){
-    opened=false;ready=false;boardEnabled=false;actualBoard=undefined;boardMisses=0;clearTimeout(boardTimer);clearTimeout(recoveryTimer);clearTimeout(timer);
+    opened=false;ready=false;boardEnabled=false;actualBoard=undefined;boardMisses=0;clearTimeout(boardTimer);clearTimeout(recoveryTimer);clearTimeout(timer);clearTimeout(boardExpiryTimer);
     epoch++;busy=false;practiceSubmitting=false;pendingPractice=undefined;drag=undefined;marker=undefined;drawActual();
     panel.hidden=true;player.classList.remove('wp-lab-expanded','wp-lab-open');
   }

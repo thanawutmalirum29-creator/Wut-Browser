@@ -28,7 +28,7 @@ private const val WP_SIGNER="8e57162c57f7ddecf4eb39de0cae6b0fa21798958b6a4766507
 private const val WP_NOTICE=46170
 private val wpRead=setOf("getStatus","getSchema","getProfile","getComparison","getBoard","getPracticeAction","getRecordingStatus","stop")
 private val wpEdit=setOf("setParameters","preview","freezeSnapshot","replayShot","resetExperiment","saveExperiment",
-    "movePracticeBall","aimPracticeCue","startPracticeRecording","stopPracticeRecording","sendPracticeRecording")
+    "movePracticeBall","aimPracticeCue","setPracticePower","startPracticeRecording","stopPracticeRecording","sendPracticeRecording")
 
 @Suppress("DEPRECATION")
 private fun wpTrusted(context:Context,uid:Int?=null):Boolean=runCatching {
