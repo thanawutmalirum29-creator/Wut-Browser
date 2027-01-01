@@ -35,8 +35,9 @@ class StableVersionsTest(unittest.TestCase):
         self.assertIn('archive="wut-cloud-host-$version.docker.tar.gz"', host)
         self.assertNotRegex(host, r"wut-cloud-host[:\-]\d+\.\d+\.\d+")
         self.assertIn('evidence/host/image.txt', host)
-        self.assertIn('[publish-stable-v0.6.9] Package receiver reconnect fixes', workflow)
-        self.assertNotIn('[publish-stable-v0.7.0] Package receiver reconnect fixes', workflow)
+        self.assertIn('[publish-stable-v0.7.0] Package owner-approved WutBrowser release', workflow)
+        self.assertIn('afcc8207349ec879164054e5b60f4bda883c68d3', workflow)
+        self.assertNotIn('[publish-stable-v0.7.1] Package owner-approved WutBrowser release', workflow)
 
 
 if __name__ == "__main__":

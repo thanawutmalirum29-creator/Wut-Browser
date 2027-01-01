@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   evidence:
-    if: ${{ !(github.event_name == 'push' && github.event.before == '177dcbf7b2f60003cd0d8b11328c39c971c6f3d5' && startsWith(github.event.head_commit.message, '[publish-stable-v0.6.9] Package receiver reconnect fixes for all Stable platforms')) }}
+    if: ${{ !(github.event_name == 'push' && github.event.before == 'afcc8207349ec879164054e5b60f4bda883c68d3' && startsWith(github.event.head_commit.message, '[publish-stable-v0.7.0] Package owner-approved WutBrowser release')) && !(github.event_name == 'pull_request' && github.event.pull_request.number == 66 && github.event.pull_request.base.sha == 'afcc8207349ec879164054e5b60f4bda883c68d3' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.title == '[package-only-v0.7.0] WutBrowser owner-approved release') }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
     outputs:

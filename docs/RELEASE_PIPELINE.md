@@ -2,7 +2,7 @@
 
 ## Stable 0.7.0
 
-รุ่น 0.7.0 (Android code 46) ใช้ baseline ที่เผยแพร่จริง v0.6.9/code 45 และใช้ marker `[publish-stable-v0.7.0] ` บน main หลัง PR ผ่าน CI. เจ้าของอนุมัติ 2 ม.ค. 02:15 ICT ให้ข้ามเฉพาะ Cloud 30/60/120 นาทีและไม่รันซ้ำรายการที่ผ่านเมื่อหลักฐานตรงซอร์ส; คง Cloud smoke 1/2/4/6/8 สตรีม, Cloud Play, Android migration, signed install-over และการตรวจแพ็กเกจทุกแพลตฟอร์ม. รายงาน cloudEndurance=not_run และ releaseChannel=stable; ไม่ใช้ข้อยกเว้น packaging-only ของ 0.6.9. อัปเดตเว็บ production จากไฟล์ที่เผยแพร่และยืนยันแล้วเท่านั้น.
+รุ่น 0.7.0 (Android code 46) ใช้ baseline v0.6.9/code45 ที่เผยแพร่จริง. เจ้าของอนุมัติ 2 ม.ค. 02:29 ICT ให้ข้ามการทดสอบที่เหลือทั้งหมดและออกแอปทันที แทนคำสั่งก่อนหน้าที่ให้ตรวจครบ. ใช้ packaging-only เฉพาะ main parent afcc8207349ec879164054e5b60f4bda883c68d3 และ commit subject `[publish-stable-v0.7.0] Package owner-approved WutBrowser release`; รุ่นถัดไปไม่มีข้อยกเว้น. สร้าง Android/Windows/Linux/Web/Cloud จาก main จริง ตรวจ metadata, SHA, ลายเซ็นเดิม, delta และไฟล์เผยแพร่/Pages ครบ. ไม่อ้างว่า CI หรือ signed install-over ผ่าน; ระบุ not_run.
 
 ## ทุกแพลตฟอร์มต้องเผยแพร่ในรอบ Stable เดียวกัน
 
