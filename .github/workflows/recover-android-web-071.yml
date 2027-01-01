@@ -1,0 +1,96 @@
+name: Recover verified Android and Web 0.7.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-android-web-071.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: signed-release
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.repository == 'thanawutmalirum29-creator/Wut-Browser' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[recover-android-web-v0.7.1]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE: d785316de554b7f80b020aafff161f77552b2db0
+      ORIGINAL_RUN: '53190616313'
+      TAG: v0.7.1
+      WEB: wut-web-0.7.1-static.zip
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify original signed build and static Web package
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^1)" = "$SOURCE"
+          test "$(git diff --name-only "$SOURCE" HEAD)" = ".github/workflows/recover-android-web-071.yml"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGINAL_RUN" > original.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGINAL_RUN/jobs" > jobs.json
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open("original.json"))
+          assert r["head_sha"]==os.environ["SOURCE"] and r["head_branch"]=="main" and r["conclusion"]=="failure"
+          jobs={j["name"]:j["conclusion"] for j in json.load(open("jobs.json"))["jobs"]}
+          assert jobs=={"android":"success","web":"success","publish":"failure"}, jobs
+          PY
+          mkdir distribution
+          gh run download "$ORIGINAL_RUN" --name android-071 --dir distribution
+          gh run download "$ORIGINAL_RUN" --name web-071 --dir distribution
+          gh release download v0.6.9 --pattern wut-update.json --dir distribution
+          python3 - <<'PY'
+          import json,base64,subprocess,tempfile
+          from pathlib import Path
+          e=json.loads(Path("distribution/wut-update.json").read_text())
+          payload=base64.b64decode(e["payload"],validate=True)
+          assert json.loads(payload)["version"]=="0.6.9"
+          with tempfile.NamedTemporaryFile() as f:
+              f.write(base64.b64decode(e["signature"],validate=True));f.flush()
+              subprocess.run(["openssl","dgst","-sha256","-verify","web/public/wut-release.pub","-signature",f.name],input=payload,check=True)
+          PY
+          (cd distribution && sha256sum * > ../SHA256SUMS)
+          mv SHA256SUMS distribution/
+      - name: Recover exact uploaded draft by ID; verify bytes and publish
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > releases.json
+          python3 - <<'PY'
+          import json,hashlib,os,pathlib,subprocess
+          repo=os.environ["GITHUB_REPOSITORY"];source=os.environ["SOURCE"];tag=os.environ["TAG"]
+          matches=[r for r in json.load(open("releases.json")) if r["draft"] and r["name"]=="Wut Browser 0.7.1 — Android + Web" and r["target_commitish"]==source and (r["tag_name"]==tag or r["tag_name"].startswith("untagged-"))]
+          assert len(matches)==1, f"Expected one exact original draft: {len(matches)}"
+          r=matches[0]
+          files={p.name:"sha256:"+hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path("distribution").iterdir()}
+          assets={a["name"]:a["digest"] for a in r["assets"] if a["state"]=="uploaded"}
+          assert assets==files, "Draft assets differ from verified original artifacts"
+          def api(path,method="GET",data=None,check=True):
+              args=["gh","api","--method",method,f"repos/{repo}/{path}"]
+              if data is not None:args+=["--input","-"]
+              return subprocess.run(args,input=json.dumps(data).encode() if data is not None else None,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=check)
+          ref=api("git/ref/tags/"+tag,check=False)
+          if ref.returncode:
+              assert b"404" in ref.stderr,ref.stderr
+              api("git/refs","POST",dict(ref="refs/tags/"+tag,sha=source))
+          tagref=json.loads(api("git/ref/tags/"+tag).stdout)
+          assert tagref["object"]["sha"]==source and tagref["object"]["type"]=="commit"
+          assert json.loads(api("commits/main").stdout)["sha"]==os.environ["GITHUB_SHA"]
+          published=json.loads(api("releases/"+str(r["id"]),"PATCH",dict(tag_name=tag,target_commitish=source,draft=False,prerelease=False,make_latest="true")).stdout)
+          assert not published["draft"] and published["tag_name"]==tag
+          latest=json.loads(api("releases/latest").stdout)
+          assert latest["id"]==published["id"] and {a["name"]:a["digest"] for a in latest["assets"]}==files
+          pin=dict(release=tag,archive=os.environ["WEB"],digest=files[os.environ["WEB"]],deliveryRelease="v0.6.9")
+          assert json.loads(api("commits/main").stdout)["sha"]==os.environ["GITHUB_SHA"]
+          old=json.loads(api("contents/web/production-web.json").stdout)
+          import base64
+          api("contents/web/production-web.json","PUT",dict(message="Deploy verified Wut Web from v0.7.1",content=base64.b64encode((json.dumps(pin,indent=2)+"\n").encode()).decode(),sha=old["sha"],branch="main"))
+          print("Published exact Android and Web artifacts and advanced production pin:",published["html_url"])
+          PY
