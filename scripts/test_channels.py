@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from cloud_evidence import DURATIONS, channel_for, remaining, stable_minutes, validate_report, workloads, require_release_measurements
 from merge_evidence import REPO
+from android_versions import VERSION
 
 
 class Channels(unittest.TestCase):
@@ -108,7 +109,7 @@ class Channels(unittest.TestCase):
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "smoke"), ("cloud", "stable")]:
-            pr = {"title": "[qualify-" + marker + "-v0.7.0] candidate", "head": {"repo": {"full_name": REPO}}}
+            pr = {"title": f"[qualify-{marker}-v{VERSION}] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")

@@ -26,8 +26,9 @@ private const val WP_DESCRIPTOR="com.wutflow.app.WP_COMMAND_V1"
 private const val WP_LEASE="dev.wut.browser.WP_PAIRING_LEASE_V1"
 private const val WP_SIGNER="8e57162c57f7ddecf4eb39de0cae6b0fa21798958b6a4766507e146542f6d717"
 private const val WP_NOTICE=46170
-private val wpRead=setOf("getStatus","getSchema","getProfile","getComparison","getBoard","stop")
-private val wpEdit=setOf("setParameters","preview","freezeSnapshot","replayShot","resetExperiment","saveExperiment")
+private val wpRead=setOf("getStatus","getSchema","getProfile","getComparison","getBoard","getPracticeAction","getRecordingStatus","stop")
+private val wpEdit=setOf("setParameters","preview","freezeSnapshot","replayShot","resetExperiment","saveExperiment",
+    "movePracticeBall","aimPracticeCue","startPracticeRecording","stopPracticeRecording","sendPracticeRecording")
 
 @Suppress("DEPRECATION")
 private fun wpTrusted(context:Context,uid:Int?=null):Boolean=runCatching {
@@ -92,14 +93,14 @@ internal class WpHostLab(private val context:Context) {
         var granted=false
     }
     private var session:Session?=null
-    private val stopped=mutableSetOf<String>()
+    private val stopped=mutableMapOf<String,String>()
     /** Only a local owner change of the app-sharing grant resets an explicit stop. */
     fun ownerChanged(peer:String?=null){
         if(peer==null)stopped.clear() else stopped.remove(peer)
         close(peer)
     }
     private fun pairedSession(peer:String,app:String,control:Boolean,approvalId:String,valid:()->Boolean):Session? {
-        if(!control||peer in stopped||!wpTrusted(context)||!valid())return null
+        if(!control||stopped[peer]==approvalId||!wpTrusted(context)||!valid())return null
         current(peer,app)?.let{if(it.approvalId==approvalId)return it}
         if(session!=null)return null
         return Session(peer,PeerWire.token(),app,valid,true,PeerWire.token(),SystemClock.elapsedRealtime()+30*60_000L,approvalId).also{
@@ -176,7 +177,7 @@ internal class WpHostLab(private val context:Context) {
     private suspend fun bind(s:Session):IBinder {
         s.service?.takeIf{it.isBinderAlive}?.let{return it}
         require(session===s&&s.valid()&&wpTrusted(context))
-        s.connection?.let { runCatching{context.unbindService(it)} };s.connection=null;s.service=null
+        s.connection?.let { runCatching{context.unbindService(it)} };s.connection=null;s.service=null;s.granted=false
         val result=CompletableDeferred<IBinder>()
         val conn=object:ServiceConnection{
             override fun onServiceConnected(name:ComponentName?,service:IBinder?){
@@ -184,9 +185,9 @@ internal class WpHostLab(private val context:Context) {
                     s.service=service;result.complete(service)
                 }else result.completeExceptionally(IllegalStateException("WP unavailable"))
             }
-            override fun onServiceDisconnected(name:ComponentName?){if(s.connection===this)s.service=null}
+            override fun onServiceDisconnected(name:ComponentName?){if(s.connection===this){s.service=null;s.granted=false}}
             override fun onNullBinding(name:ComponentName?){result.completeExceptionally(IllegalStateException("WP not ready"))}
-            override fun onBindingDied(name:ComponentName?){if(s.connection===this)s.service=null}
+            override fun onBindingDied(name:ComponentName?){if(s.connection===this){s.service=null;s.granted=false}}
         }
         s.connection=conn
         if(!context.bindService(Intent().setComponent(ComponentName(WUT_FLOW_PACKAGE,WP_SERVICE)),conn,Context.BIND_AUTO_CREATE)){
@@ -200,7 +201,7 @@ internal class WpHostLab(private val context:Context) {
     // by PrivateHost. Recheck after each suspension and before forwarding.
     suspend fun execute(peer:String,app:String,body:JSONObject,control:Boolean,approvalId:String?,valid:()->Boolean):JSONObject{
         require(valid())
-        if(peer in stopped)return JSONObject().put("state","STOPPED_ON_HOST").put("ok",false)
+        if(stopped[peer]!=null&&stopped[peer]==approvalId)return JSONObject().put("state","STOPPED_ON_HOST").put("ok",false)
         // New hosts no longer send a second owner-consent notification. The same
         // local QR/app-sharing grant must explicitly include WP experiments.
         if(approvalId==null)return JSONObject().put("state","PAIR_PERMISSION_REQUIRED").put("ok",false)
@@ -209,7 +210,7 @@ internal class WpHostLab(private val context:Context) {
             "command"->Unit
             else->throw HostRejection("denied")
         }
-        val s=current(peer,app) ?: return report(null)
+        val s=pairedSession(peer,app,control,approvalId,valid) ?: return report(null)
         val scope=s.scope ?: return report(s)
         require(!s.automatic||s.approvalId==approvalId)
         val command=body.getString("command")
@@ -243,7 +244,9 @@ internal class WpHostLab(private val context:Context) {
                 }
                 require(session===s&&s.valid())
                 if(!grantReply.optBoolean("ok")){
-                    if(grantReply.optString("status")=="NOT_AUTHORIZED"){stopped.add(peer);close(peer)}
+                    val code=grantReply.optString("status")
+                    if(code=="OWNER_REVOKED"){stopped[peer]=approvalId;close(peer)}
+                    else if(code=="NOT_AUTHORIZED"){close(peer);return JSONObject().put("status","RECONNECTING").put("ok",false)}
                     return grantReply
                 }
                 s.granted=true
@@ -260,10 +263,15 @@ internal class WpHostLab(private val context:Context) {
             }
             require(session===s&&s.valid())
             require(reply.optString("requestId")==id&&reply.optInt("version")==1&&reply.optString("gameId")=="pool")
-            if(command=="stop"||reply.optString("status")=="NOT_AUTHORIZED"){
-                if(s.automatic&&s.granted)stopped.add(peer)
+            val code=reply.optString("status")
+            if(command=="stop"&&reply.optBoolean("ok")||code=="OWNER_REVOKED"){
+                stopped[peer]=approvalId;close(peer)
+            }else if(code=="NOT_AUTHORIZED"||code=="EXPIRED"){
+                // A Binder/service/observer restart is not an owner revocation.
+                // Re-authenticate on the next command, never replay a mutation.
                 close(peer)
-            }else if(reply.optString("status")=="EXPIRED")close(peer)
+                return JSONObject().put("status","RECONNECTING").put("ok",false)
+            }
             return reply
         }catch(e:kotlinx.coroutines.CancellationException){throw e}
         catch(_:Exception){return JSONObject().put("status","NOT_READY").put("ok",false)}
