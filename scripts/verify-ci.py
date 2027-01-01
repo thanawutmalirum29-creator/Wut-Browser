@@ -124,8 +124,8 @@ def negative_controls(full, sha, android_source):
 
     designated = {"event": "push", "head_branch": "main",
                   "head_commit": {"message": "[publish-stable-v0.7.0] Release Wut Browser"}}
-    require(gate.require_endurance("stable", designated) == "stable",
-            "0.7.0 requires full Stable Cloud measurements")
+    require(gate.require_endurance("stable", designated) == "smoke",
+            "0.7.0 requires the owner-approved five short Cloud measurements")
     reject("preview-publication", lambda: gate.require_endurance("preview", designated))
     reject("unmarked-stable", lambda: gate.require_endurance("stable", dict(designated, head_commit={})))
     reject("pr-as-stable", lambda: gate.require_endurance("stable", dict(designated, event="pull_request")))

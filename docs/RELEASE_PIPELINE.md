@@ -2,7 +2,7 @@
 
 ## Stable 0.7.0
 
-รุ่น 0.7.0 (Android code 46) ใช้ baseline ที่เผยแพร่จริง v0.6.9/code 45 และใช้ marker `[publish-stable-v0.7.0] ` บน main หลัง PR ผ่าน CI. รุ่นนี้ต้องผ่านการทดสอบเต็มรูปแบบ รวม 30/60/120 นาที Cloud, Android migration และ signed install-over; ไม่ใช้ข้อยกเว้น packaging-only ของ 0.6.9. อัปเดตเว็บ production จากไฟล์ที่เผยแพร่และยืนยันแล้วเท่านั้น.
+รุ่น 0.7.0 (Android code 46) ใช้ baseline ที่เผยแพร่จริง v0.6.9/code 45 และใช้ marker `[publish-stable-v0.7.0] ` บน main หลัง PR ผ่าน CI. เจ้าของอนุมัติ 2 ม.ค. 02:15 ICT ให้ข้ามเฉพาะ Cloud 30/60/120 นาทีและไม่รันซ้ำรายการที่ผ่านเมื่อหลักฐานตรงซอร์ส; คง Cloud smoke 1/2/4/6/8 สตรีม, Cloud Play, Android migration, signed install-over และการตรวจแพ็กเกจทุกแพลตฟอร์ม. รายงาน cloudEndurance=not_run และ releaseChannel=stable; ไม่ใช้ข้อยกเว้น packaging-only ของ 0.6.9. อัปเดตเว็บ production จากไฟล์ที่เผยแพร่และยืนยันแล้วเท่านั้น.
 
 ## ทุกแพลตฟอร์มต้องเผยแพร่ในรอบ Stable เดียวกัน
 
