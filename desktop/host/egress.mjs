@@ -77,7 +77,7 @@ export async function tunnel({ onlyHost } = {}) {
 
 export function browserOptions(executablePath, home, proxy) {
   return {
-    executablePath, chromiumSandbox: true, headless: true, timeout: 15000,
+    executablePath, chromiumSandbox: true, headless: true, timeout: 30000,
     env: { HOME: home, LANG: 'en_US.UTF-8', PATH: process.env.PATH,
       // Windows must be able to resolve its real known folders to distinguish
       // the default browser profile from Playwright's private user-data-dir.

@@ -49,9 +49,11 @@ class Tab {
       const browser = await launchTab({ ...this.options, state: this.state, onFault: () => this.recover() })
       if (this.#closed || this.#retry) { await browser.close(); throw new Error('gone') }
       this.#browser = browser
-    } catch {
+    } catch (cause) {
       this.recover()
-      throw new Error('recovering')
+      // Keep the public recovery code stable while preserving the launch failure
+      // for local diagnostics and CI (remote responses still carry only message).
+      throw new Error('recovering', { cause })
     }
   }
 

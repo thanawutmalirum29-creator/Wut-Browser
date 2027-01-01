@@ -1,5 +1,9 @@
 # การเผยแพร่ Wut Browser และการรันต่อเมื่อบางขั้นตอนไม่ผ่าน
 
+## Stable 0.7.0
+
+รุ่น 0.7.0 (Android code 46) ใช้ baseline ที่เผยแพร่จริง v0.6.9/code 45 และใช้ marker `[publish-stable-v0.7.0] ` บน main หลัง PR ผ่าน CI. รุ่นนี้ต้องผ่านการทดสอบเต็มรูปแบบ รวม 30/60/120 นาที Cloud, Android migration และ signed install-over; ไม่ใช้ข้อยกเว้น packaging-only ของ 0.6.9. อัปเดตเว็บ production จากไฟล์ที่เผยแพร่และยืนยันแล้วเท่านั้น.
+
 ## ทุกแพลตฟอร์มต้องเผยแพร่ในรอบ Stable เดียวกัน
 
 Android, Windows, Linux, Web/PWA และ Cloud Host ต้องใช้เลขรุ่นเดียวกันทุกครั้ง ขั้นตรวจแพ็กเกจจะปฏิเสธ Web ZIP ที่เลขรุ่น ช่องเผยแพร่ หรือไฟล์กำกับไม่ตรง หลังยืนยันไฟล์สาธารณะและ GitHub Latest แล้ว ขั้น `post` จะอัปเดต `web/production-web.json` จากแฮชของ Web ZIP รุ่นเดียวกันผ่าน GitHub และรอ Cloudflare Pages ที่ [เว็บหลัก](https://wut-browser-web.pages.dev/) โดยไม่มีข้อยกเว้นรายรุ่น
