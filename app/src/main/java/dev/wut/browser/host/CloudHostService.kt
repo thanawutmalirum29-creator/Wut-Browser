@@ -149,7 +149,7 @@ class CloudHostService : Service() {
                 "stopGames" -> peer?.stopScreens()
                 "shareApps" -> peer?.allowApps(value,intent.getStringExtra("apps").orEmpty(),
                     intent.getBooleanExtra("control",false), intent.getBooleanExtra("remember",false),
-                    intent.getBooleanExtra("typing",false))
+                    intent.getBooleanExtra("typing",false), intent.getBooleanExtra("wpLab",false))
                 "stopApps" -> revokeApps(value)
                 "stopAppVideo" -> peer?.stopVideo(value)
                 "startAppVideo" -> startAppVideo(value,intent)

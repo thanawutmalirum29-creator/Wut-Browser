@@ -96,7 +96,13 @@ export function wpLiveLab(player:HTMLElement,send:Transport,available:()=>boolea
     if(r.state==='PENDING_OWNER'){schedule();return;}
     if(r.state!=='AUTHORIZED'){schema=[];values={};changes.clear();paintFields();renderButtons();return;}
     const st=await command('getStatus',{},-1);ready=st.ok===true&&st.result?.ready===true;
-    if(!ready){status.textContent=tr('Open WutFlow → WP → Physics → Live Lab once on host.','เปิด WutFlow → WP → ฟิสิกส์ → Live Lab บนโฮสต์หนึ่งครั้ง');renderButtons();return;}
+    if(!ready){
+      if(r.paired===true&&st.status==='NOT_READY'){
+        status.textContent=tr('Starting WP Live Lab on the paired host…','กำลังเปิด WP Live Lab บนโฮสต์ที่อนุญาตแล้ว…');schedule();
+      }else if(st.status==='UPDATE_WUTFLOW_REQUIRED')status.textContent=tr('Update WutFlow to the paired-grant version','อัปเดต WutFlow รุ่นรองรับสิทธิ์ QR');
+      else status.textContent=tr('Open WutFlow → WP → Physics → Live Lab once on host.','เปิด WutFlow → WP → ฟิสิกส์ → Live Lab บนโฮสต์หนึ่งครั้ง');
+      renderButtons();return;
+    }
     const sc=await command('getSchema',{},-1);
     if(sc.ok&&Array.isArray(sc.result?.parameters)){
       schema=sc.result.parameters.filter((p:unknown)=>typeof object(p).id==='string');

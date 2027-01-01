@@ -20,7 +20,7 @@ class StableVersionsTest(unittest.TestCase):
 
     def test_current_release_pair(self):
         if ANDROID_WEB_ONLY:
-            self.assertEqual((VERSION, CODE, BASELINE_VERSION, BASELINE_CODE), ("0.7.1", 47, "0.6.9", 45))
+            self.assertEqual((VERSION, CODE, BASELINE_VERSION, BASELINE_CODE), ("0.7.2", 48, "0.7.1", 47))
         else:
             self.assertEqual(VERSION, next_stable(BASELINE_VERSION))
             self.assertEqual(CODE, BASELINE_CODE + 1)

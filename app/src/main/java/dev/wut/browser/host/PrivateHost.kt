@@ -78,7 +78,7 @@ internal class PrivateHost(
     }
 
     fun stopApps(handle: String? = null) {
-        wpLab.close(handle)
+        wpLab.ownerChanged(handle)
         if (handle != null) sharing.remove(handle)?.stop()
         else {
             sharing.values.forEach { it.stop() }
@@ -150,20 +150,20 @@ internal class PrivateHost(
     }
 
     /** Only the private owner receiver can choose apps and grant access. */
-    fun allowApps(handle: String, selection: String, control: Boolean, remember: Boolean = false, typing: Boolean = false) {
+    fun allowApps(handle: String, selection: String, control: Boolean, remember: Boolean = false, typing: Boolean = false, wpLab: Boolean = false) {
         if (android.os.Build.VERSION.SDK_INT < 34) return
         if (handle.isEmpty()) {
             if (!remember || !grants.reusable) return
         } else if (grants.devices[handle]?.paused != false) return
-        val approved = bindApps(handle,selection,control,remember,control && typing) ?: return
+        val approved = bindApps(handle,selection,control,remember,control && typing,wpLab=control && wpLab, wpApprovalId=if(control&&wpLab)PeerWire.token()else null) ?: return
         stopApps(handle)
         if (handle.isNotEmpty()) sharing[handle] = approved
-        if (remember) grants.appApprovals[handle] = PeerGrants.AppApproval(handle,selection,control,control && typing)
+        if (remember) grants.appApprovals[handle] = PeerGrants.AppApproval(handle,selection,control,control && typing,approved.wpLabOwnerApproved,approved.wpApprovalId)
         else grants.appApprovals.remove(handle)
         scope.launch { runCatching { persist() } }
     }
 
-    private fun bindApps(handle: String, selection: String, control: Boolean, remembered: Boolean, typing: Boolean, restoring: Boolean = false): AppShare? {
+    private fun bindApps(handle: String, selection: String, control: Boolean, remembered: Boolean, typing: Boolean, restoring: Boolean = false, wpLab:Boolean=false, wpApprovalId:String?=null): AppShare? {
         if (android.os.Build.VERSION.SDK_INT < 34) return null
         val service = AppWindowService.current ?: return null
         return runCatching {
@@ -179,7 +179,7 @@ internal class PrivateHost(
                 // Stable, opaque tab IDs survive a new lease. Never expose a package name or use this ID as authority.
                 approved.mapValues { (pkg, app) ->
                     PeerWire.hash("wut-app|${grants.routeKey}|$handle|$pkg|${app.installed}")
-                }, typing = control && typing)
+                }, typing = control && typing, wpLabApproved=wpLab && control && POOL_PACKAGE in approved && WUT_FLOW_PACKAGE in approved, wpApprovalId=wpApprovalId)
         }.getOrNull()
     }
 
@@ -187,7 +187,7 @@ internal class PrivateHost(
         sharing[handle]?.takeIf { it.active }?.let { return it }
         if(sharing[handle]?.fullDisplay==true)stopApps(handle)
         val grant = grants.appApprovals[handle] ?: return null
-        return bindApps(handle,grant.packages,grant.control,true,grant.typing,restoring = true)?.also { sharing[handle] = it }
+        return bindApps(handle,grant.packages,grant.control,true,grant.typing,restoring = true,wpLab=grant.wpLab,wpApprovalId=grant.wpApprovalId)?.also { sharing[handle] = it }
     }
     private var addresses = emptyList<String>()
     private var lastCpu = android.os.Process.getElapsedCpuTime()
@@ -334,7 +334,7 @@ internal class PrivateHost(
                             if(body.optString("labAction")!="status"){
                                 grants.protect(req);persist();share.wpLabRequest(req,grants)
                             }
-                            wpLab.execute(device.handle,app,body,control){
+                            wpLab.execute(device.handle,app,body,control,share.wpApprovalId.takeIf{share.wpLabOwnerApproved}){
                                 grants.devices[device.handle]===device&&!device.paused&&
                                     sharing[device.handle]===share&&share.wpLabLeaseValid(app,lease)
                             }
@@ -468,6 +468,7 @@ internal class PrivateHost(
                         .put("fullDisplay",live?.fullDisplay==true).put("fullMode",live?.fullMode)
                         .put("screenRequest", live?.screenRequest)
                         .put("typing", live?.typing ?: grant?.typing ?: false)
+                        .put("wpLab",live?.wpLabOwnerApproved ?: grant?.wpLab ?: false)
                         .put("requestedApp", live?.requestedApp)
                         .put("videoTarget",live?.videoTarget)
                         .put("videoActive",live?.videoActive==true)

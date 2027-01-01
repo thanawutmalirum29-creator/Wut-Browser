@@ -80,7 +80,8 @@ class WpHostConsentActivity:Activity(){
 internal class WpHostLab(private val context:Context) {
     private val main=Handler(Looper.getMainLooper())
     private class Session(val peer:String,val id:String,val app:String,val valid:()->Boolean,
-                          val canEdit:Boolean,val ticket:String,val requestedUntil:Long) {
+                          val canEdit:Boolean,val ticket:String,val requestedUntil:Long,val approvalId:String?=null) {
+        val automatic get()=approvalId!=null
         var scope:String?=null
         var until=0L
         var connection:ServiceConnection?=null
@@ -88,11 +89,26 @@ internal class WpHostLab(private val context:Context) {
         var denied=false
         var lease:IBinder?=null
         var busy=false
+        var granted=false
     }
     private var session:Session?=null
+    private val stopped=mutableSetOf<String>()
+    /** Only a local owner change of the app-sharing grant resets an explicit stop. */
+    fun ownerChanged(peer:String?=null){
+        if(peer==null)stopped.clear() else stopped.remove(peer)
+        close(peer)
+    }
+    private fun pairedSession(peer:String,app:String,control:Boolean,approvalId:String,valid:()->Boolean):Session? {
+        if(!control||peer in stopped||!wpTrusted(context)||!valid())return null
+        current(peer,app)?.let{if(it.approvalId==approvalId)return it}
+        if(session!=null)return null
+        return Session(peer,PeerWire.token(),app,valid,true,PeerWire.token(),SystemClock.elapsedRealtime()+30*60_000L,approvalId).also{
+            it.scope="EXPERIMENT";it.until=it.requestedUntil;session=it
+        }
+    }
     private fun report(s:Session?)=JSONObject().put("available",wpTrusted(context))
         .put("state",when {s==null->"CONSENT_REQUIRED";s.denied->"DENIED";s.scope==null->"PENDING_OWNER";else->"AUTHORIZED"})
-        .put("scope",s?.scope?:JSONObject.NULL)
+        .put("scope",s?.scope?:JSONObject.NULL).put("paired",s?.automatic==true)
     private fun current(peer:String,app:String):Session? {
         val old=session ?: return null
         if(!old.valid()||SystemClock.elapsedRealtime()>=(if(old.scope==null)old.requestedUntil else old.until)){close();return null}
@@ -147,7 +163,7 @@ internal class WpHostLab(private val context:Context) {
                 val answer=java.util.concurrent.atomic.AtomicBoolean(false)
                 val verify=Runnable {
                     try{answer.set(session===s&&s.valid()&&s.id==sid&&s.peer==peer&&
-                        s.scope!=null&&(scope=="READ"||scope=="EXPERIMENT"&&s.scope=="EXPERIMENT"&&s.canEdit)&&
+                        s.scope!=null&&(scope=="READ"||scope=="EXPERIMENT"&&s.scope=="EXPERIMENT"&&s.canEdit||scope=="PAIRED_EXPERIMENT"&&s.automatic&&s.scope=="EXPERIMENT"&&s.canEdit)&&
                         SystemClock.elapsedRealtime()<s.until&&System.currentTimeMillis()<expiry)}
                     finally{latch.countDown()}
                 }
@@ -182,16 +198,18 @@ internal class WpHostLab(private val context:Context) {
     }
     // Every call is already authenticated and scoped to a live AppShare
     // by PrivateHost. Recheck after each suspension and before forwarding.
-    suspend fun execute(peer:String,app:String,body:JSONObject,control:Boolean,valid:()->Boolean):JSONObject{
+    suspend fun execute(peer:String,app:String,body:JSONObject,control:Boolean,approvalId:String?,valid:()->Boolean):JSONObject{
         require(valid())
+        if(peer in stopped)return JSONObject().put("state","STOPPED_ON_HOST").put("ok",false)
         when(body.optString("labAction")){
-            "status"->return report(current(peer,app))
-            "authorize"->return request(peer,app,control,valid)
+            "status"->return report(if(approvalId!=null)pairedSession(peer,app,control,approvalId,valid) else current(peer,app))
+            "authorize"->return if(approvalId!=null)report(pairedSession(peer,app,control,approvalId,valid)) else request(peer,app,control,valid)
             "command"->Unit
             else->throw HostRejection("denied")
         }
         val s=current(peer,app) ?: return report(null)
         val scope=s.scope ?: return report(s)
+        require(!s.automatic||s.approvalId==approvalId)
         val command=body.getString("command")
         require(command in wpRead||command in wpEdit)
         require(command !in wpEdit||scope=="EXPERIMENT"&&s.canEdit&&control)
@@ -210,6 +228,24 @@ internal class WpHostLab(private val context:Context) {
                 .put("expiryMs",System.currentTimeMillis()+12_000).put("args",args)
             require(payload.toString().toByteArray().size<=32768)
             val token=s.lease?:lease(s).also{s.lease=it}
+            if(s.automatic&&!s.granted){
+                val grantReply=withContext(Dispatchers.IO){
+                    val input=Parcel.obtain();val out=Parcel.obtain()
+                    try{
+                        input.writeInterfaceToken(WP_DESCRIPTOR);input.writeString(s.id);input.writeString(s.peer);input.writeString(s.approvalId)
+                        input.writeLong(System.currentTimeMillis()+12_000L);input.writeStrongBinder(token)
+                        if(!endpoint.transact(IBinder.FIRST_CALL_TRANSACTION+2,input,out,0))
+                            JSONObject().put("status","UPDATE_WUTFLOW_REQUIRED").put("ok",false)
+                        else {out.readException();JSONObject(requireNotNull(out.readString()))}
+                    }finally{input.recycle();out.recycle()}
+                }
+                require(session===s&&s.valid())
+                if(!grantReply.optBoolean("ok")){
+                    if(grantReply.optString("status")=="NOT_AUTHORIZED"){stopped.add(peer);close(peer)}
+                    return grantReply
+                }
+                s.granted=true
+            }
             val reply=withContext(Dispatchers.IO){
                 val input=Parcel.obtain();val out=Parcel.obtain()
                 try{
@@ -222,7 +258,10 @@ internal class WpHostLab(private val context:Context) {
             }
             require(session===s&&s.valid())
             require(reply.optString("requestId")==id&&reply.optInt("version")==1&&reply.optString("gameId")=="pool")
-            if(command=="stop"||reply.optString("status") in setOf("NOT_AUTHORIZED","EXPIRED"))close(peer)
+            if(command=="stop"||reply.optString("status")=="NOT_AUTHORIZED"){
+                if(s.automatic&&s.granted)stopped.add(peer)
+                close(peer)
+            }else if(reply.optString("status")=="EXPIRED")close(peer)
             return reply
         }catch(e:kotlinx.coroutines.CancellationException){throw e}
         catch(_:Exception){return JSONObject().put("status","NOT_READY").put("ok",false)}
