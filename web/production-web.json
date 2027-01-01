@@ -1,5 +1,6 @@
 {
-  "release": "v0.6.9",
-  "archive": "wut-web-0.6.9-static.zip",
-  "digest": "sha256:7b221ced40b1e91e8d6592ebc5a63ac303824153e192fc5a2ef5ed33dbff20d9"
+  "release": "v0.7.1",
+  "archive": "wut-web-0.7.1-static.zip",
+  "digest": "sha256:15ffbd7f3432f22b44d99bae07cf73d19b765534859cc319cf83395be016a15f",
+  "deliveryRelease": "v0.6.9"
 }
